@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simuladores de Robótica · Atenas School</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{--bg:#FBF8F0;--fg:#1B1A2B;--mut:#5B5670;--card:#fff;--line:#E6E0D0;--blue:#2D7FF9;--yel:#FFC21A;--grn:#14B37D;--red:#E0382F;--pur:#7C6CF0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 18px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding-block:40px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-bottom:30px}
+.logo{width:84px;height:84px;flex-shrink:0}
+h1{font:800 clamp(30px,5vw,48px)/1.05 "Bricolage Grotesque",system-ui,sans-serif;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--mut);font-size:19px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:34px}
+.how div{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 18px;font-size:16px;color:var(--mut)}
+.how b{display:block;color:var(--fg);font-size:17px}
+h2{font:800 24px "Bricolage Grotesque",system-ui,sans-serif;margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+h2 span{font:700 13px "Atkinson Hyperlegible",sans-serif;letter-spacing:.08em;text-transform:uppercase;background:var(--fg);color:#fff;padding:4px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+a.c{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit;background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px 22px;transition:transform .15s,border-color .15s,box-shadow .15s;min-width:0}
+a.c:hover,a.c:focus-visible{transform:translateY(-3px);border-color:var(--ac);box-shadow:0 12px 26px -16px var(--ac);outline:none}
+.top{display:flex;align-items:center;gap:12px}
+.ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:27px;background:var(--ac);flex-shrink:0}
+.lv{font:800 26px "Bricolage Grotesque",system-ui,sans-serif;line-height:1}
+.tt{font-weight:700;color:var(--mut);font-size:16px}
+ul{margin:0;padding-left:20px;font-size:16.5px}
+.go{margin-top:auto;align-self:flex-start;background:var(--ac);color:#fff;font-weight:700;border-radius:999px;padding:8px 18px;font-size:16px}
+footer{margin-top:44px;color:var(--mut);font-size:15px;border-top:2px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <svg class="logo" viewBox="0 0 84 84" aria-hidden="true"><rect x="4" y="10" width="76" height="64" rx="16" fill="#F3EEDF" stroke="#1B1A2B" stroke-width="3"/><g fill="#1B1A2B" opacity=".55">
+  <circle cx="20" cy="30" r="3"/><circle cx="32" cy="30" r="3"/><circle cx="44" cy="30" r="3"/><circle cx="56" cy="30" r="3"/><circle cx="68" cy="30" r="3"/><circle cx="20" cy="54" r="3"/><circle cx="32" cy="54" r="3"/><circle cx="56" cy="54" r="3"/><circle cx="68" cy="54" r="3"/></g>
+  <path d="M44 40 v18" stroke="#1B1A2B" stroke-width="3"/><path d="M36 40 a8 8 0 0 1 16 0 v6 h-16z" fill="#FF4A3D"/><circle cx="44" cy="38" r="14" fill="#FF4A3D" opacity=".25"/></svg>
+  <div><h1>Simuladores de Robótica</h1><p class="sub">Atenas School · Ing. Bryan Guañuna · Para repasar en casa lo que armamos en clase</p></div>
+</header>
+
+<div class="how">
+  <div><b>1. Elige tu curso</b>Toca la tarjeta de tu curso.</div>
+  <div><b>2. Misiones guiadas</b>«Siguiente paso» arma el circuito pieza por pieza. Arma lo mismo en tu protoboard.</div>
+  <div><b>3. Desafíos 🏆</b>Ahí armas tú solo. Usa la vista 2D o la 3D.</div>
+</div>
+
+<h2><span>Básica superior</span></h2>
+<div class="grid">
+  <a class="c" href="8egb.html" style="--ac:var(--blue)"><div class="top"><div class="ic">💡</div><div><div class="lv">8.º EGB</div><div class="tt">LEDs</div></div></div>
+    <ul><li>Un LED y dos LEDs, paso a paso</li><li>Desafío: tres LEDs</li><li>Arduino, porta pilas o batería</li></ul><span class="go">Abrir simulador →</span></a>
+  <a class="c" href="9egb.html" style="--ac:var(--red)"><div class="top"><div class="ic">🔘</div><div><div class="lv">9.º EGB</div><div class="tt">LEDs y botón</div></div></div>
+    <ul><li>LEDs paso a paso</li><li>Botón de 4 patas con uno y dos LEDs</li><li>Desafíos con tres LEDs</li></ul><span class="go">Abrir simulador →</span></a>
+  <a class="c" href="10egb.html" style="--ac:#E8A400"><div class="top"><div class="ic">☀️</div><div><div class="lv">10.º EGB</div><div class="tt">LEDs y LDR</div></div></div>
+    <ul><li>LEDs paso a paso</li><li>LDR en serie con resistencia y LED</li><li>Desafío: un LDR y dos LEDs</li></ul><span class="go">Abrir simulador →</span></a>
+</div>
+
+<h2><span>Bachillerato</span></h2>
+<div class="grid">
+  <a class="c" href="1bgu.html" style="--ac:#D97A2B"><div class="top"><div class="ic">✋</div><div><div class="lv">1.º BGU</div><div class="tt">LEDs y sensor IR</div></div></div>
+    <ul><li>LEDs paso a paso</li><li>Sensor IR: patitas VCC, GND y OUT</li><li>Acerca la mano y el LED se enciende</li></ul><span class="go">Abrir simulador →</span></a>
+  <a class="c" href="2bgu.html" style="--ac:var(--grn)"><div class="top"><div class="ic">🚗</div><div><div class="lv">2.º BGU</div><div class="tt">LEDs y auto robot</div></div></div>
+    <ul><li>LEDs paso a paso</li><li>Programa el auto con bloques de motor izquierdo y derecho</li><li>Del punto A al B, laberinto y ruta de puntos</li></ul><span class="go">Abrir simulador →</span></a>
+  <a class="c" href="3bgu.html" style="--ac:var(--pur)"><div class="top"><div class="ic">↷</div><div><div class="lv">3.º BGU</div><div class="tt">Sensor IR e inclinación</div></div></div>
+    <ul><li>LEDs y sensor IR</li><li>Sensor de inclinación en serie con resistencia y LED</li><li>Desafíos con dos LEDs</li></ul><span class="go">Abrir simulador →</span></a>
+</div>
+
+<footer>Funciona mejor en computadora con Chrome o Edge. Tu avance se guarda en este navegador.</footer>
+</div>
+</body>
+</html>
