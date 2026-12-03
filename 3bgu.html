@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simulador 3.º BGU · Sensor IR e inclinación</title>
+<title>Simulador 3.º BGU · LEDs e inclinación</title>
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
 <script>document.documentElement.classList.add("tc")</script>
@@ -857,7 +857,7 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
     <div class="simR">
       <div class="stepbig" data-out="step"></div>
       <div class="kbtns" data-out="kb"></div>
-      <button class="hold" data-act="hold" hidden>🔘 Mantén presionado el botón</button><button class="hold hand" data-act="hand" hidden>✋ Acercar la mano al sensor</button><button class="hold tiltb" data-act="tiltb" hidden>↷ Inclinar el sensor</button>
+      <button class="hold" data-act="hold" hidden>🔘 Mantén presionado el botón</button><button class="hold tiltb" data-act="tiltb" hidden>↷ Inclinar el sensor</button>
       <div class="status" data-out="diag"><b>…</b><span></span></div>
       <div class="srcrow"><span>Fuente:</span><div class="srcs"><button class="btn" data-src="ard"><span>🟦</span>Arduino <b>5 V</b></button><button class="btn" data-src="aa"><span>🔋</span>Pilas <b>3 V</b></button><button class="btn" data-src="9v"><span>🟨</span>Batería <b>9 V</b></button></div></div>
       <div class="row edrow"><button class="btn" data-act="undo">↶ Deshacer</button><button class="btn" data-act="clear">🗑 Borrar</button><button class="btn" data-act="newm">↺ Empezar de nuevo</button><span class="prog" data-out="prog"></span></div>
@@ -3133,7 +3133,7 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
 function celebrate(s){const c=out(s,'conf');if(!c)return;c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#FF4A3D','#FFC21A','#2FB55A','#2D7FF9','#8B5CF6'][i%5]};animation-delay:${Math.random()*0.4}s;transform:rotate(${Math.random()*360}deg)"></i>`).join('');c.classList.remove('go');void c.offsetWidth;c.classList.add('go');}
 
 document.body.classList.add("simdeck");
-Object.assign(H,{sim:simHandler([M_LED1,M_LED2,M_LED3,M_IR1,M_IR2,M_TILT1,M_TILT2])});
+Object.assign(H,{sim:simHandler([M_LED1,M_LED2,M_LED3,M_TILT1,M_TILT2])});
 document.addEventListener('click',e=>{const lb=e.target.closest('.lab.pk');if(lb&&onPick&&lb.dataset.id)onPick(lb.dataset.id);});
 document.addEventListener('click',e=>{const b=e.target.closest('.vbtn[data-act]');if(!b||!active||!world)return;const a=b.dataset.act;
   const h=H[slides[cur].dataset.id];
