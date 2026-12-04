@@ -842,6 +842,10 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
 .crow2 .btn{font-size:18px;padding:8px 12px}.crow2 .cn{margin-left:auto;font-weight:800;color:#6B6680}
 .carR .status b{font-size:22px}.carR .status span{font-size:18px}
 .clegend{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:16px;color:#5B5670;font-weight:700}.clegend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:4px;vertical-align:-2px}
+/* 2.º BGU: Laboratorio de Robots a todo el ancho */
+.carmode .simw{grid-template-columns:minmax(0,1fr)!important}.carmode .simR{display:none!important}
+.carmode .carL{position:relative;overflow:hidden;background:#F3F5F8;border-radius:24px}
+.carL iframe.labf{position:absolute;left:0;top:0;width:calc(100% / 1.3);height:calc(100% / 1.3);transform:scale(1.3);transform-origin:0 0;border:0;background:#F3F5F8}
 </style>
 <div class="deck" id="deck"><div class="scaler" id="scaler">
 
@@ -1721,16 +1725,19 @@ function circ2d(specs,o){o=o||{};const r=c2solve(specs,o),G=r.G,{X,RY,RP,RN}=G,W
   const nodeCol=k=>{k=r.fa(k);if(o.nodeCols&&o.nodeCols[k])return o.nodeCols[k];if(o.hlNodes&&o.hlNodes.has(k))return C2.hl;if(o.plain)return C2.idle;
     if(showF&&r.flow&&r.cur.has(k)&&!r.short)return C2.path;if(r.plus.has(k))return C2.plus;if(r.minus.has(k))return C2.minus;return C2.idle;};
   const glowK=k=>{k=r.fa(k);return(showF&&r.flow&&r.cur.has(k)&&!r.short)||(o.hlNodes&&o.hlNodes.has(k));};
-  let g=`<rect x="232" y="20" width="${W-252}" height="610" rx="26" fill="#F7F3EA" stroke="#E2DBCB" stroke-width="3"/><rect x="232" y="370" width="${W-252}" height="22" fill="#E9E2D2"/>`;
-  const rail=(y,k)=>{const c=nodeCol(k);return`<rect x="262" y="${y-15}" width="${W-292}" height="30" rx="14" fill="${c}" opacity="${c===C2.idle?0.55:0.85}"/>`;};
+  const BK=!!o.banco;
+  let g=BK?`<rect x="232" y="20" width="${W-252}" height="610" rx="16" fill="#F1EEE5" stroke="#CFC9B8" stroke-width="3"/><rect x="252" y="370" width="${W-292}" height="22" rx="6" fill="#DAD5C6"/>
+    <line x1="268" y1="${RP-30}" x2="${W-36}" y2="${RP-30}" stroke="#D7262B" stroke-width="4"/><line x1="268" y1="${RN+13}" x2="${W-36}" y2="${RN+13}" stroke="#2E6FCE" stroke-width="4"/>`
+    :`<rect x="232" y="20" width="${W-252}" height="610" rx="26" fill="#F7F3EA" stroke="#E2DBCB" stroke-width="3"/><rect x="232" y="370" width="${W-252}" height="22" fill="#E9E2D2"/>`;
+  const rail=(y,k)=>{const c=nodeCol(k);if(BK&&c===C2.idle)return'';return`<rect x="262" y="${y-15}" width="${W-292}" height="30" rx="14" fill="${c}" opacity="${BK?0.32:c===C2.idle?0.55:0.85}"/>`;};
   if(o.noStrips)g+=`<rect x="262" y="${RP-17}" width="${W-292}" height="4" fill="#E0382F"/><rect x="262" y="${RN+13}" width="${W-292}" height="4" fill="#2D5BD8"/>`;else g+=rail(RP,'rp')+rail(RN,'rn');
   g+=`<text x="246" y="${RP+9}" font-size="28" font-weight="800" fill="#E0382F">+</text><text x="247" y="${RN+9}" font-size="30" font-weight="800" fill="#2D5BD8">−</text>`;
   if(!o.noStrips)for(let c=G.c0;c<=G.c1;c++)['t','b'].forEach(h=>{const k=h+c,cl=nodeCol(k);
-    g+=`<rect x="${X(c)-18}" y="${h==='t'?148:392}" width="36" height="220" rx="16" fill="${cl}" opacity="${cl===C2.idle?0.5:0.85}"/>`;});
-  const hole=(x,y,h)=>{const sl=Array.isArray(o.sel)?o.sel.includes(h):o.sel===h;return`${sl&&o.ring?`<circle cx="${x}" cy="${y}" r="17" fill="#FF8A1F" opacity=".25"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#FF8A1F" stroke-width="4"/>`:''}<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="3" fill="${sl?'#FF8A1F':'#3A3F45'}" data-h="${h}"${o.click?' style="cursor:pointer"':''}/>`;};
+    if(BK&&cl===C2.idle)return;g+=`<rect x="${X(c)-18}" y="${h==='t'?148:392}" width="36" height="220" rx="16" fill="${cl}" opacity="${BK?0.32:cl===C2.idle?0.5:0.85}"/>`;});
+  const hole=(x,y,h)=>{const sl=Array.isArray(o.sel)?o.sel.includes(h):o.sel===h;return`${sl&&o.ring?`<circle cx="${x}" cy="${y}" r="17" fill="#FF8A1F" opacity=".25"/><circle cx="${x}" cy="${y}" r="17" fill="none" stroke="#FF8A1F" stroke-width="4"/>`:''}<rect x="${x-8}" y="${y-8}" width="16" height="16" rx="${BK?2.5:3}" fill="${sl?'#FF8A1F':BK?'#2E3238':'#3A3F45'}" data-h="${h}"${o.click?' style="cursor:pointer"':''}/>`;};
   for(let c=G.c0;c<=G.c1;c++){g+=hole(X(c),RP,'T+'+c)+hole(X(c),RN,'T-'+c);for(const rw of ROWS2)g+=hole(X(c),RY[rw],rw+c);
-    g+=`<text x="${X(c)}" y="141" text-anchor="middle" font-size="17" font-weight="700" fill="#8A8496">${c}</text><text x="${X(c)}" y="622" text-anchor="middle" font-size="17" font-weight="700" fill="#8A8496">${c}</text>`;}
-  for(const rw of ROWS2)g+=`<text x="${X(G.c0)-36}" y="${RY[rw]+6}" font-size="17" font-weight="700" fill="#8A8496">${rw}</text>`;
+    g+=`<text x="${X(c)}" y="141" text-anchor="middle" font-size="17" font-weight="700" fill="${BK?'#8A8574':'#8A8496'}">${c}</text><text x="${X(c)}" y="622" text-anchor="middle" font-size="17" font-weight="700" fill="${BK?'#8A8574':'#8A8496'}">${c}</text>`;}
+  for(const rw of ROWS2)g+=`<text x="${X(G.c0)-36}" y="${RY[rw]+6}" font-size="17" font-weight="700" fill="${BK?'#8A8574':'#8A8496'}">${rw}</text>`;
   if(o.src==='aa'||o.src==='9v'){const a5=nodeCol('5V'),ag=nodeCol('GND'),hp=a5!==C2.idle&&a5!==C2.plus,hn=ag!==C2.idle&&ag!==C2.minus;
     if(o.src==='9v')g+=`<g filter="url(#shc)"><rect x="18" y="58" width="118" height="214" rx="14" fill="#1B2A4A"/></g><rect x="18" y="58" width="118" height="70" rx="14" fill="#E0B12E"/><rect x="18" y="114" width="118" height="14" fill="#E0B12E"/>
       <text x="77" y="200" text-anchor="middle" font-size="54" font-weight="900" fill="#fff">9V</text><text x="77" y="236" text-anchor="middle" font-size="15" font-weight="800" fill="#9FB4D6" letter-spacing="2">BATERÍA</text>
@@ -1742,6 +1749,18 @@ function circ2d(specs,o){o=o||{};const r=c2solve(specs,o),G=r.G,{X,RY,RP,RN}=G,W
       <path d="M46,56 C46,10 150,10 165,112" stroke="#E0382F" stroke-width="9" fill="none"/><path d="M140,180 C150,180 155,176 165,176" stroke="#24272D" stroke-width="9" fill="none"/>`;
     g+=`<g><circle cx="174" cy="112" r="18" fill="#E0382F"${hp?' stroke="#FFC21A" stroke-width="5"':''}/><text x="174" y="121" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">+</text>
       <circle cx="174" cy="176" r="18" fill="#24272D"${hn?' stroke="#FFC21A" stroke-width="5"':''}/><text x="174" y="185" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">−</text></g>`;}
+  else if(o.ard!==false&&BK){const a5=nodeCol('5V'),ag=nodeCol('GND'),on5=a5!==C2.idle&&a5!==C2.plus,onG=ag!==C2.idle&&ag!==C2.minus;
+    const used={112:['5V',on5?'#FFC21A':0],176:['GND',onG?'#FFC21A':0]};if(o.dpins){used[232]=['12',o.hi12?'#2FD25E':0];used[272]=['2',0];}if(o.a0)used[250]=['A0',0];
+    g+=`<rect x="10" y="28" width="184" height="292" rx="14" fill="#0B7F8A" stroke="#075F68" stroke-width="3"/>
+      <rect x="-8" y="196" width="58" height="62" rx="5" fill="#B8BEC6" stroke="#7D848D" stroke-width="3"/><rect x="-4" y="266" width="50" height="46" rx="6" fill="#2A2E35"/>
+      <text x="22" y="58" font-size="19" font-weight="900" fill="#fff">ARDUINO UNO</text>
+      <circle cx="30" cy="84" r="6" fill="#2FD25E"/><text x="42" y="90" font-size="13" font-weight="800" fill="#fff">ON</text><circle cx="30" cy="106" r="6" fill="#5A4A20"/><text x="42" y="112" font-size="13" font-weight="800" fill="#fff">L</text>
+      <rect x="20" y="130" width="24" height="24" rx="3" fill="#C8CED6" stroke="#7D848D"/><circle cx="32" cy="142" r="7" fill="#B3261E"/><text x="32" y="170" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">RESET</text>
+      <rect x="70" y="96" width="40" height="118" rx="4" fill="#23272E"/>${Array.from({length:9},(_,i)=>`<rect x="63" y="${102+i*13}" width="7" height="5" fill="#AEB5BD"/><rect x="110" y="${102+i*13}" width="7" height="5" fill="#AEB5BD"/>`).join('')}
+      <text x="94" y="155" text-anchor="middle" font-size="11" font-family="monospace" fill="#AEB5BD" transform="rotate(-90 90 155)">ATmega328P</text>
+      <rect x="164" y="44" width="28" height="268" rx="3" fill="#20242B"/>
+      ${[56,72,88,112,136,152,176,200,216,232,250,272,292].map(y=>{const u=used[y];return`${u&&u[1]?`<circle cx="178" cy="${y}" r="15" fill="none" stroke="${u[1]}" stroke-width="5"/>`:''}<rect x="172" y="${y-6}" width="12" height="12" rx="1" fill="#0D0F13" stroke="#4A5058" stroke-width="2"/>${u?`<text x="158" y="${y+6}" text-anchor="end" font-size="${u[0].length>2?17:19}" font-weight="900" fill="#fff">${u[0]==='12'||u[0]==='2'?'pin '+u[0]:u[0]}</text>`:''}`;}).join('')}`;
+    if(o.usb!==false)g+=`<path d="M-8,227 L-48,227" stroke="#555" stroke-width="10"/>`;}
   else if(o.ard!==false){const a5=nodeCol('5V'),ag=nodeCol('GND');
     g+=`<rect x="8" y="36" width="190" height="250" rx="18" fill="#0F7F8C" stroke="#0A5E68" stroke-width="3"/><rect x="0" y="210" width="44" height="50" rx="6" fill="#B9C0C8" stroke="#7D858F" stroke-width="3"/>
       <rect x="60" y="200" width="70" height="56" rx="8" fill="#1D2329"/><text x="95" y="234" text-anchor="middle" font-size="13" font-weight="800" fill="#9FB4BF">ATMEGA</text>
@@ -3063,11 +3082,11 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
   const kOf=()=>Math.min(st.k[M().id]||0,(M().steps||[1]).length-1);
   const guidedSp=()=>{const m=M(),k=kOf(),o=baseOf(st.mi);m.steps.slice(0,k+1).forEach(S=>{if(S.w)o.push(Object.assign({},S.w));});return o;};
   const irSt=()=>{const ie=irEval(st.sp);return{pow:ie.pow,det:ie.pow&&hand,hand,hi12:ie.pow&&ie.out&&hand};};
-  const sync3d=anim=>{if(st.view!=='3d'||M().car)return;const B=W('board');if(!B)return;B.setSource(SRCS[st.src||'ard'][4]);B.light=light;B.setIR(!!M().ir,irSt());B.tilted=tilted;const sp=to3d(st.sp);
+  const sync3d=anim=>{if(st.view!=='3d'||M().car)return;const B=W('board');if(!B)return;B.scene.bg=[0.90,0.925,0.95];B.setSource(SRCS[st.src||'ard'][4]);B.light=light;B.setIR(!!M().ir,irSt());B.tilted=tilted;const sp=to3d(st.sp);
     if(anim&&lastAdd>=0&&sp.length){const last=sp.pop();B.load(sp);B.addSpec(last);}else B.load(sp);B.setPressed(pr);};
   const draw=()=>{const m=M();if(s.classList.toggle('carmode',!!m.car)){tabs();carDraw(m);return;}if(m.ard)st.src='ard';const g=guided();if(g)st.sp=guidedSp();const k=g?kOf():-1,S=g?m.steps[k]:null;
     let hlI=[],sel=first?[first]:[];if(g&&S&&S.w){const i=st.sp.length-1;hlI=[i];sel=S.w.t==='btn4'?[S.w.at,S.w.at.replace(/\d+/,c=>+c+2),'F'+S.w.at.slice(1),'F'+(+S.w.at.slice(1)+2)]:[S.w.a,S.w.b];}
-    const vs=SRCS[st.src||'ard'][3],o={c1:20,holeD:true,pressed:pr,light,vs,src:st.src||'ard',sel,ring:true,hl:hlI,pick:!g&&st.tool==='del',usb:st.src==='ard'||!st.src};
+    const vs=SRCS[st.src||'ard'][3],o={c1:20,holeD:true,banco:true,pressed:pr,light,vs,src:st.src||'ard',sel,ring:true,hl:hlI,pick:!g&&st.tool==='del',usb:st.src==='ard'||!st.src};
     const ie=irEval(st.sp);if(m.ir||ie.any)Object.assign(o,{ir:true,dpins:true,irLoad:ie.pow,hand,irOn:ie.pow,irDet:ie.pow&&hand,hi12:ie.pow&&ie.out&&hand});if(tilted)o.tilted=true;
     if(!st.src&&!st.sp.length)Object.assign(o,{src:'none',ard:false});const r=d2(v,st.sp,o);
     $$('[data-t]',tb).forEach(b=>press(b,b.dataset.t===st.tool));tb.classList.toggle('dim',st.view==='3d');$$('[data-src]',s).forEach(b=>press(b,b.dataset.src===st.src));
