@@ -855,6 +855,13 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
 .dragghost .gmove{font-size:28px}.dragghost .gwire{display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff}
 .svgv svg{touch-action:none}
 .tools8 .btn.tcard[aria-pressed="true"]{color:#1B1A2B!important;background:#E8F0FF!important}
+.svgv{position:relative}
+.ptool{position:absolute;z-index:20;transform:translateX(-50%);display:flex;gap:6px;background:#1B1A2B;border-radius:14px;padding:6px;box-shadow:0 10px 24px -8px rgba(0,0,0,.5)}
+.ptool button{border:0;border-radius:10px;padding:8px 14px;font:800 20px var(--body);cursor:pointer;background:#fff;color:#1B1A2B}
+.ptool button[data-pt="del"]{background:#FDE2E0;color:#B3261E}
+.carL iframe.temf{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.carL iframe[hidden]{display:none}
+.mtab.temt{background:#FFF4D6;border-color:#FFC21A}.mtab.temt.cur{background:#FFC21A;color:#3B2B00}
 </style>
 <div class="deck" id="deck"><div class="scaler" id="scaler">
 
@@ -866,8 +873,8 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
 
 <section class="slide" data-id="ruta" data-sec="Introducción" data-notes="Índice del temario.">
   <div class="head"><p class="eyebrow">Temario · 2.º BGU · Examen del 1.er trimestre</p><h2>Estudia estos temas: toca uno para ir a su diapositiva</h2></div>
-<div class="temidx"><div class="tcol"><h3>¿Qué es un robot?</h3><button data-go="maqrob"><span>Máquina o robot: criterios</span><i>→</i></button><button data-go="ciclo"><span>El robot y el cuerpo humano</span><i>→</i></button><button data-go="sensores"><span>Sensores del kit</span><i>→</i></button><button data-go="actuadores"><span>Actuadores</span><i>→</i></button><button data-go="leyes"><span>Las tres leyes</span><i>→</i></button></div><div class="tcol"><h3>¿Cómo funciona un robot?</h3><button data-go="ciclo"><span>Si falla un sensor</span><i>→</i></button><button data-go="riego"><span>Decisiones con condiciones</span><i>→</i></button></div><div class="tcol"><h3>Energía y decisiones</h3><button data-go="enrob"><span>Fuentes de energía de los robots</span><i>→</i></button><button data-go="bateria"><span>Gasto de energía y batería</span><i>→</i></button></div><div class="tcol prac"><h3>Parte práctica</h3><button data-go="laberinto"><span>El laberinto</span><i>→</i></button><button data-go="simulacro"><span>Simulacro de la práctica</span><i>→</i></button><button data-go="lbdet"><span>Errores comunes</span><i>→</i></button>
-      <a class="simlink" href="https://soldado3j2-lab.github.io/simuladores-/" target="_blank" rel="noopener">🧪 Abrir los simuladores</a></div></div><p class="temnote">El examen tiene una <b>parte teórica (5 puntos)</b> y una <b>parte práctica con el kit o en el laboratorio (5 puntos)</b>. En cada diapositiva lee «📌 Lo que debes saber» y luego prueba la maqueta o el simulador.</p>
+<p class="temnote">El examen tiene una <b>parte teórica (5 puntos)</b> y una <b>parte práctica con el kit o en el laboratorio (5 puntos)</b>. En cada diapositiva lee «📌 Lo que debes saber» y luego prueba la maqueta o el simulador.</p><div class="temidx"><div class="tcol"><h3>¿Qué es un robot?</h3><button data-go="maqrob"><span>Máquina o robot: criterios</span><i>→</i></button><button data-go="ciclo"><span>El robot y el cuerpo humano</span><i>→</i></button><button data-go="sensores"><span>Sensores del kit</span><i>→</i></button><button data-go="actuadores"><span>Actuadores</span><i>→</i></button><button data-go="leyes"><span>Las tres leyes</span><i>→</i></button></div><div class="tcol"><h3>¿Cómo funciona un robot?</h3><button data-go="ciclo"><span>Si falla un sensor</span><i>→</i></button><button data-go="riego"><span>Decisiones con condiciones</span><i>→</i></button></div><div class="tcol"><h3>Energía y decisiones</h3><button data-go="enrob"><span>Fuentes de energía de los robots</span><i>→</i></button><button data-go="bateria"><span>Gasto de energía y batería</span><i>→</i></button></div><div class="tcol prac"><h3>Parte práctica</h3><button data-go="laberinto"><span>El laberinto</span><i>→</i></button><button data-go="simulacro"><span>Simulacro de la práctica</span><i>→</i></button><button data-go="lbdet"><span>Errores comunes</span><i>→</i></button>
+      <a class="simlink" href="https://soldado3j2-lab.github.io/simuladores-/" target="_blank" rel="noopener">🧪 Abrir los simuladores</a></div></div>
 </section>
 
 <section class="slide" data-id="ciclo" data-sec="Robots" data-notes="Maqueta para EXPLICAR el ciclo: el robot avanza; cuando su sensor IR ve un mueble, se detiene, el Arduino recibe el dato, el programa decide y los motores lo hacen girar. Activar «Cámara lenta» y seguir los cuadros. «Como el cuerpo humano» cambia las etiquetas: ojos, cerebro, músculos, comida. Luego «Dañar el sensor»: sin información del entorno, el programa no puede decidir y el robot choca.">
@@ -4087,7 +4094,7 @@ const css=`.tem #teamBtn,.tem .tscore,.tem #notesBtn,.tem #notes{display:none!im
 .tcol button:hover{background:#E8F0FF}.tcol button i{font-style:normal;color:#2F6BE6;font-weight:900}
 .tcol.prac{background:#FFF8E6;border-color:#FFC21A}.tcol.prac button{background:#fff}
 .simlink{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;background:#14B37D;color:#fff!important;text-decoration:none;font-weight:800;font-size:22px;border-radius:999px;padding:12px 22px}
-.temnote{font-size:24px;color:#4B4860;margin:18px 0 0;max-width:1600px}
+.temnote{font-size:21px;color:#4B4860;margin:0 0 12px;max-width:1700px}
 .slide aside.saber{position:absolute;right:56px;top:128px;width:610px;max-height:800px;overflow:auto;z-index:40;background:#FFF8E6;border:4px solid #FFC21A;border-radius:26px;padding:20px 26px 22px;box-shadow:0 24px 60px -20px rgba(40,30,0,.45);display:none}
 .slide aside.saber.open{display:block}
 .saber h4{margin:0 40px 8px 0;font:800 30px var(--display);color:#6B4E00}
