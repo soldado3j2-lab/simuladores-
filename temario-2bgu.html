@@ -878,14 +878,14 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
 </section>
 
 <section class="slide" data-id="ciclo" data-sec="Robots" data-notes="Maqueta para EXPLICAR el ciclo: el robot avanza; cuando su sensor IR ve un mueble, se detiene, el Arduino recibe el dato, el programa decide y los motores lo hacen girar. Activar «Cámara lenta» y seguir los cuadros. «Como el cuerpo humano» cambia las etiquetas: ojos, cerebro, músculos, comida. Luego «Dañar el sensor»: sin información del entorno, el programa no puede decidir y el robot choca.">
-  <div class="head"><p class="eyebrow">Robots · Maqueta: el robot aspirador por dentro</p><h2>El ciclo del robot: siente, piensa y actúa</h2></div>
+  <div class="head"><p class="eyebrow">Robots · Maqueta: el auto seguidor de línea por dentro</p><h2>El ciclo del robot: siente, piensa y actúa</h2></div>
   <div class="split">
     <div class="svgv"><div data-out="svg2d" style="width:100%;height:100%"></div></div>
     <div class="panel tight"><div class="cyc" data-out="cyc"></div><div data-out="cinfo"></div>
       <div class="row trk"><button class="btn" data-act="cpause">❚❚ Pausa</button><button class="btn" data-act="cstep">👣 Paso a paso</button><button class="btn primary" data-act="cnext" hidden>Siguiente paso ›</button><button class="btn" data-act="cbroken">🩹 Dañar el sensor</button><button class="btn" data-act="cbody">🧍 Como el cuerpo humano</button><button class="btn" data-act="creset">↺</button></div>
     </div>
   </div>
-<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Como el cuerpo humano: <b>sensores</b> = ojos, oídos y piel; <b>controlador</b> = cerebro; <b>actuadores</b> = músculos; <b>batería</b> = la comida; <b>estructura</b> = esqueleto.</li><li>Si <b>falla un sensor</b>, el robot decide con datos equivocados: por ejemplo, el IR no ve la pared y el robot <b>choca</b>.</li></ul></aside></section>
+<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Como el cuerpo humano: <b>sensores</b> = ojos, oídos y piel; <b>controlador</b> = cerebro; <b>actuadores</b> = músculos; <b>batería</b> = la comida; <b>estructura</b> = esqueleto.</li><li>Ejemplo: el <b>auto seguidor de línea</b>. Sus sensores IR miran el piso (ojos), el Arduino decide (cerebro) y los motores lo mueven (músculos).</li><li>Si <b>falla un sensor</b>, el robot decide con datos equivocados: el sensor ya no ve la línea negra y el auto <b>se sale de la pista</b>.</li></ul></aside></section>
 
 <section class="slide" data-id="maqrob" data-sec="Robots" data-notes="Maqueta para EXPLICAR: a la izquierda una máquina, a la derecha un robot que hace lo mismo. Tocar el evento y mirar ambas: el robot SIENTE (sensor), DECIDE (programa) y ACTÚA solo; la máquina se queda quieta hasta que una persona la usa. Probar las tres parejas. Cerrar con la idea: un robot tiene sensores, un controlador con programa y actuadores.">
   <div class="head"><p class="eyebrow">Robots · Maqueta: máquina y robot</p><h2>La misma tarea, dos aparatos: ¿qué tiene el robot que la máquina no?</h2></div>
@@ -894,7 +894,7 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
     <div class="panel tight"><div class="row trk" data-out="mrt"></div><div class="row"><button class="btn primary" data-act="mrev">Evento</button><button class="btn" data-act="mruse">Usar</button><button class="btn" data-act="mrreset">↺</button></div><div class="status" data-out="mrs"><b>…</b><span></span></div>
       <div class="icards c2"><div class="icard o"><span class="em">⚙️</span><b>Máquina</b><p>Hace un trabajo, pero necesita que una persona la maneje.</p></div><div class="icard b"><span class="em">🤖</span><b>Robot</b><p>Siente con sensores, decide con un programa y actúa solo.</p></div></div></div>
   </div>
-<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Una <b>máquina</b> hace siempre lo mismo y no se da cuenta de lo que pasa alrededor (licuadora, ventilador).</li><li>Un <b>robot</b> <b>percibe</b> con sensores, <b>decide</b> con un programa y <b>actúa</b>; cambia lo que hace según lo que siente.</li><li>Pregunta clave: <b>¿tiene sensores y decide solo?</b> Si es así, es un robot.</li></ul></aside></section>
+<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Criterios para saber si es un robot: <b>1)</b> ¿tiene <b>sensores</b>? <b>2)</b> ¿<b>decide</b> con un programa? <b>3)</b> ¿<b>actúa solo</b>, sin que nadie lo maneje?</li><li>La <b>bomba de agua con botón</b> es una máquina: si nadie aplasta el botón, la planta se seca.</li><li>El <b>riego automático</b> es un robot: mide la humedad de la tierra y riega solo. Igual el auto que esquiva paredes frente al carro a control remoto.</li></ul></aside></section>
 
 <section class="slide" data-id="sensores" data-sec="Sensores" data-notes="Recorrer los cuatro sensores del kit. Mover el control y mirar el dibujo, el número del monitor serie y la gráfica de lo que ve el Arduino. Pedir que describan qué cambia en el mundo y qué cambia en el número. Relacionar con proyectos: farola, sensor de reversa, estación del clima, riego.">
   <div class="head"><p class="eyebrow">Sensores · Banco de sensores</p><h2>Los sensores del kit: qué mide cada uno</h2></div>
@@ -919,7 +919,7 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
     <div class="svgv"><div data-out="svg2d" style="width:100%;height:100%"></div></div>
     <div class="panel tight"><div class="row trk" data-out="lt"></div><button class="btn primary" data-act="lnext">⚡ Ver qué leyes entran en juego</button><div class="status" data-out="lst"><b>…</b><span></span></div></div>
   </div>
-<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Isaac Asimov escribió las tres leyes en 1942:</li><li><b>1.</b> Un robot no puede hacer daño a una persona, ni dejar que le pase algo malo por no actuar.</li><li><b>2.</b> Un robot debe obedecer las órdenes de las personas, menos si eso rompe la ley 1.</li><li><b>3.</b> Un robot debe cuidarse a sí mismo, menos si eso rompe la ley 1 o la 2.</li><li>Cuando chocan, <b>manda la de arriba</b>: la 1 es la más importante.</li></ul></aside></section>
+<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Isaac Asimov escribió las tres leyes en 1942:</li><li><b>1.</b> Un robot no puede hacer daño a una persona, ni dejar que le pase algo malo por no actuar.</li><li><b>2.</b> Un robot debe obedecer las órdenes de las personas, menos si eso rompe la ley 1.</li><li><b>3.</b> Un robot debe cuidarse a sí mismo, menos si eso rompe la ley 1 o la 2.</li><li>Cuando chocan, <b>manda la de arriba</b>: la 1 es la más importante.</li><li>Ejemplo: en la bodega le ordenan ir <b>más rápido</b> por un pasillo con un trabajador; el robot baja la velocidad, porque la ley 1 está sobre la 2.</li></ul></aside></section>
 
 <section class="slide" data-id="enrob" data-sec="Energía" data-notes="Elegir cada robot y seguir los puntos amarillos: fuente → lo que la transforma o la guarda → el robot. Comentar las etiquetas (¿se mueve?, ¿necesita cable?) y lo bueno y el límite de cada fuente. En el rover, mover la hora: de noche el panel no produce y se usa la batería. Terminar con el Arduino: 5 V de corriente continua.">
   <div class="head"><p class="eyebrow">Energía · Energía para robots</p><h2>¿De dónde saca su energía cada robot?</h2></div>
@@ -927,7 +927,7 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
     <div class="svgv"><div data-out="svg2d" style="width:100%;height:100%"></div></div>
     <div class="panel tight"><div class="row trk" data-out="ert"></div><label class="rng"><span>Hora del día: <b data-out="erhv"></b></span><input type="range" data-act="erh" min="0" max="23" step="1"></label><div class="status" data-out="ers"><b>…</b><span></span></div></div>
   </div>
-<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>Los robots sacan energía de <b>baterías recargables</b> (los móviles), <b>pilas</b>, <b>paneles solares</b> (los de exploración) o el <b>cable a la red</b> (los brazos de fábrica).</li><li>La energía se guarda en la batería y se gasta sobre todo en los <b>motores</b>.</li></ul></aside></section>
+<aside class="saber"><h4>📌 Lo que debes saber</h4><ul><li>El <b>brazo de una fábrica</b> se conecta a la red eléctrica con cable: tiene energía sin límite, pero no se puede mover de su sitio.</li><li>El <b>robot aspirador</b> usa batería y vuelve solo a su base para cargarse.</li><li>El <b>auto de hidrógeno</b> convierte el hidrógeno en electricidad y solo bota vapor de agua.</li></ul></aside></section>
 
 <section class="slide" data-id="bateria" data-sec="Energía" data-notes="Simulador por equipos: con todo encendido el dron se queda sin batería a medio camino. Cada equipo decide qué apagar (sin hélices ni controlador no vuela) y despega. Gana +2 si entrega el paquete. Discutir: ¿qué parte gasta más? ¿por qué no se pueden apagar todas?">
   <div class="head"><p class="eyebrow">Energía · Simulador: la batería del dron</p><h2>Que el dron llegue con el paquete: ¿qué parte gasta más?</h2></div>
@@ -3542,29 +3542,62 @@ function cicloSVG(S){const ph=S.ph,t=S.t,br=S.broken,sx=S.shake?Math.sin(t*90)*5
   if(S.crashT)g+=`<text x="${Math.min(S.ox,700)-10}" y="300" text-anchor="end" font-size="40" font-weight="900" fill="#E0382F">¡PUM!</text><path d="M${S.ox+4},420 l10,-26 l8,22 l20,-14 l-8,24 l24,6 l-26,10" fill="#FFD21F" stroke="#E07B00" stroke-width="3"/>`;
   if(S.manual&&!br)g+=`<g transform="translate(830,40)"><rect x="-120" y="0" width="240" height="56" rx="28" fill="#1B1A2B"/><text y="36" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">paso ${ph+1} de 5</text></g>`;
   return g;}
-function cicloHandler(o){o=o||{};return{enter(s){const self=this,v=out(s,'svg2d'),ch=out(s,'cyc'),info=out(s,'cinfo');rpClear();
+function cicloHandler(o){o=o||{};const CY=o.cyc||CYC,SVGF=o.svg||cicloSVG,TRIG=o.trig||728,CRASH=o.crash||644;return{enter(s){const self=this,v=out(s,'svg2d'),ch=out(s,'cyc'),info=out(s,'cinfo');rpClear();
   const S={ph:0,t:0,pt:0,scroll:0,ox:1000,ob:0,fade:1,wheel:0,broken:false,body:false,manual:false,run:true,crashT:0,shake:0};self.S=S;
-  ch.innerHTML=CYC.map((c,k)=>`<div class="cy" data-k="${k}"><span>${c[0]}</span><div><b>${c[1]}</b><p>${c[2]}</p></div></div>`).join('');
+  ch.innerHTML=CY.map((c,k)=>`<div class="cy" data-k="${k}"><span>${c[0]}</span><div><b>${c[1]}</b><p>${c[2]}</p></div></div>`).join('');
   const sync=()=>{$$('.cy',ch).forEach(e=>{const k=+e.dataset.k;e.classList.toggle('on',k===S.ph);e.classList.toggle('off',S.broken&&k===1);});
-    info.innerHTML=S.broken?`<div class="cyinfo bad"><span>🩹</span><div><b>Sensor dañado</b><p>No llega información del entorno: el programa siempre lee «libre», nunca decide girar y el robot choca.</p></div></div>`:'';};
+    info.innerHTML=S.broken?`<div class="cyinfo bad"><span>🩹</span><div><b>Sensor dañado</b><p>${o.bt||'No llega información del entorno: el programa siempre lee «libre», nunca decide girar y el robot choca.'}</p></div></div>`:'';};
   const next=()=>{if(S.ph<4){S.ph++;S.pt=0;}else{S.ph=0;S.pt=0;S.ob=(S.ob+1)%OBST.length;S.ox=1000;S.fade=1;}sync();};
   const DUR=[0,2.2,2.0,2.2,2.6];
-  rpEvery(()=>{const dt=0.05;S.t+=dt;if(!S.run){v.innerHTML=stage2(1000,640,cicloSVG(S));return;}S.pt+=dt;
+  rpEvery(()=>{const dt=0.05;S.t+=dt;if(!S.run){v.innerHTML=stage2(1000,640,SVGF(S));return;}S.pt+=dt;
     if(S.crashT){S.crashT-=dt;S.shake=S.crashT>1.2?1:0;S.wheel+=0.25;if(S.crashT<=0){S.crashT=0;S.shake=0;S.ox=1000;S.ob=(S.ob+1)%OBST.length;}}
-    else if(S.ph===0){S.scroll+=4;S.wheel+=0.2;S.ox-=4;if(!S.broken&&S.ox<=728){S.ox=728;if(!S.manual)next();}else if(S.broken&&S.ox<=644){S.ox=644;S.crashT=2.6;}}
+    else if(S.ph===0){S.scroll+=4;S.wheel+=0.2;S.ox-=4;if(!S.broken&&S.ox<=TRIG){S.ox=TRIG;if(!S.manual)next();}else if(S.broken&&S.ox<=CRASH){S.ox=CRASH;S.crashT=2.6;}}
     else if(S.ph===4){S.wheel-=0.2;S.ox+=6;S.fade=Math.max(0,S.fade-0.025);if(!S.manual&&S.pt>DUR[4])next();}
     else if(!S.manual&&S.pt>DUR[S.ph])next();
-    v.innerHTML=stage2(1000,640,cicloSVG(S));},50);
+    v.innerHTML=stage2(1000,640,SVGF(S));},50);
   const B=(a,f)=>{const b=$(`[data-act="${a}"]`,s);if(b)b.onclick=()=>f(b);};
   const pb=$('[data-act="cpause"]',s),sb=$('[data-act="cstep"]',s),bb=$('[data-act="cbroken"]',s),hb=$('[data-act="cbody"]',s);
   const ui=()=>{if(pb)pb.textContent=S.run?'❚❚ Pausa':'▶ Seguir';if(sb){press(sb,S.manual);}const nb=$('[data-act="cnext"]',s);if(nb)nb.hidden=!S.manual;if(bb){press(bb,S.broken);bb.textContent=S.broken?'🔧 Reparar el sensor':'🩹 Dañar el sensor';}if(hb)press(hb,S.body);};
-  B('cpause',()=>{S.run=!S.run;ui();});B('cstep',()=>{S.manual=!S.manual;S.run=true;ui();});B('cnext',()=>{if(S.ph===0&&S.ox>728){S.ox=728;}next();});
+  B('cpause',()=>{S.run=!S.run;ui();});B('cstep',()=>{S.manual=!S.manual;S.run=true;ui();});B('cnext',()=>{if(S.ph===0&&S.ox>TRIG){S.ox=TRIG;}next();});
   B('cbroken',()=>{S.broken=!S.broken;S.ph=0;S.pt=0;S.ox=1000;S.fade=1;S.crashT=0;ui();sync();});B('cbody',()=>{S.body=!S.body;ui();});
   B('creset',()=>{Object.assign(S,{ph:0,pt:0,ox:1000,fade:1,crashT:0});sync();});ui();sync();},leave(){rpClear();}};}
 
+/* ---------------- 1b. el ciclo con otro ejemplo (2.º BGU): el auto seguidor de línea, visto desde arriba ---------------- */
+const CYC2=[['🌍','Entorno','La pista: una línea negra sobre el piso blanco, con curvas.'],['👁️','Sensores','Dos sensores IR miran el piso. El negro casi no refleja la luz: así «ven» la línea.'],['🧠','Controlador','El Arduino recibe por un pin de ENTRADA qué sensor está sobre la línea.'],['📜','Programa','Decide con un SI: si el sensor derecho ve negro → girar a la derecha; si no → seguir recto.'],['💪','Actuadores','Por los pines de SALIDA: el motor izquierdo acelera, el derecho frena y el auto vuelve a la línea.']];
+const BODYL2={bat:'🍎 comida',ard:'🧠 cerebro',ir:'👀 ojos',mot:'💪 músculos',chs:'🦴 esqueleto'};
+function lineSVG(S){const ph=S.ph,t=S.t,br=S.broken;let g=`<rect x="0" y="0" width="1000" height="640" fill="#F4F2EC"/>`;
+  for(let i=-1;i<13;i++){const x=((i*100-S.scroll)%1300+1300)%1300-100;g+=`<line x1="${x}" y1="210" x2="${x}" y2="640" stroke="#E2DED3" stroke-width="3"/>`;}
+  for(let j=0;j<5;j++)g+=`<line x1="0" y1="${230+j*100}" x2="1000" y2="${230+j*100}" stroke="#E2DED3" stroke-width="3"/>`;
+  const ox=S.ox;g+=`<path d="M-40,420 L${ox},420 Q${ox+130},420 ${ox+130},560 L${ox+130},700" stroke="#1B1A2B" stroke-width="34" fill="none" stroke-linecap="round" opacity="${S.fade}"/>`;
+  if(S.fade<1)g+=`<path d="M-40,420 L1040,420" stroke="#1B1A2B" stroke-width="34" opacity="${1-S.fade}"/>`;
+  const crash=S.crashT>0,turn=ph===4?Math.min(1,S.pt/1.2)*24:0,off=crash?Math.min(70,(2.6-S.crashT)*70):0;
+  g+=`<g transform="translate(${off},${-off*0.4}) rotate(${turn} 400 420)"><ellipse cx="400" cy="432" rx="230" ry="128" fill="#1B1A2B" opacity=".12"/>`;
+  const wv=(S.wheel*40)%40;[[300,286],[300,554]].forEach(([x,y],k)=>{const fast=ph===4&&k===0;g+=`<rect x="${x-62}" y="${y-20}" width="124" height="40" rx="10" fill="#24272D"/>${[0,1,2,3].map(i=>`<rect x="${x-58+((i*40+wv*(fast?2:1))%116)}" y="${y-20}" width="8" height="40" fill="#3A3F45"/>`).join('')}`;});
+  g+=`<rect x="190" y="300" width="420" height="240" rx="40" fill="${br?'#7D858F':'#E0382F'}"/><rect x="210" y="320" width="380" height="200" rx="28" fill="#F3F6FA"/>`;
+  const glow=(on,x,y,w,h)=>on?`<rect x="${x-8}" y="${y-8}" width="${w+16}" height="${h+16}" rx="14" fill="none" stroke="#FFC21A" stroke-width="6" opacity="${0.6+0.4*Math.sin(t*8)}"/>`:'';
+  g+=`<rect x="226" y="390" width="70" height="60" rx="8" fill="#1B1D21"/>${[0,1,2].map(i=>`<rect x="${234+i*20}" y="400" width="14" height="40" rx="3" fill="#2FD25E"/>`).join('')}<text x="261" y="472" text-anchor="middle" font-size="13" font-weight="800" fill="#6B6680">batería</text>`;
+  const ardOn=ph===2||ph===3;g+=glow(ardOn,326,376,140,88)+`<rect x="326" y="376" width="140" height="88" rx="8" fill="#0F7F8C"/><rect x="368" y="402" width="56" height="34" rx="4" fill="#1D2329"/><text x="396" y="456" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">Arduino</text>${ardOn?'<circle cx="452" cy="386" r="5" fill="#FFC21A"/>':''}`;
+  [[300,336],[300,504]].forEach(([x,y],k)=>{g+=glow(ph===4,x-40,y-16,80,32)+`<rect x="${x-40}" y="${y-16}" width="80" height="32" rx="8" fill="#9AA3AD"/><rect x="${x-40}" y="${y-16}" width="18" height="32" rx="4" fill="#F28C28"/>`;
+    if(ph===4)g+=`<text x="${x+50}" y="${y+7}" font-size="15" font-weight="900" fill="${k===0?'#14B37D':'#E0382F'}">${k===0?'rápido':'lento'}</text>`;});
+  const W2=(d,c,on)=>`<path d="${d}" stroke="${c}" stroke-width="${on?7:5}" fill="none" stroke-linecap="round" opacity="${on?1:0.7}"/>`;
+  g+=W2('M560,404 C520,404 500,400 466,400','#2D7FF9',ph===1||ph===2)+W2('M560,436 C520,436 500,440 466,440','#2D7FF9',ph===1||ph===2)+W2('M326,392 C320,370 320,350 340,336','#F28C28',ph===4)+W2('M326,448 C320,470 320,490 340,504','#F28C28',ph===4)+W2('M296,420 L326,420','#E0382F',false);
+  const seeR=!br&&ph>=1&&ph<=4;[[400,'izq.'],[440,'der.']].forEach(([y,n],k)=>{const on=k===1&&seeR;g+=glow(on&&ph===1,560,y-14,40,28)+`<rect x="560" y="${y-14}" width="40" height="28" rx="6" fill="${br&&k===1?'#7D858F':'#1F4FB0'}"/><circle cx="590" cy="${y}" r="7" fill="${on?'#FF3B30':'#EEF2F6'}"/><text x="612" y="${y+5}" font-size="13" font-weight="800" fill="#1B1A2B">${n}</text>`;});
+  if(br)g+=`<path d="M566,428 l12,10 l-8,8 l14,10" stroke="#E0382F" stroke-width="4" fill="none"/>`;
+  if(S.body)g+=Object.entries({bat:[261,372],ard:[396,362],ir:[580,372],mot:[300,250],chs:[230,590]}).map(([k,[x,y]])=>pill2(x,y,BODYL2[k],'#8B5CF6','#fff',15)).join('');
+  g+=`</g>`;
+  const pin=br?0:(ph>=1&&ph<=4?1:0);g+=`<g transform="translate(24,24)"><rect width="290" height="96" rx="18" fill="#0E1A22"/><text x="20" y="34" font-size="17" fill="#7CF7C4" font-family="JetBrains Mono,monospace">sensor der. (pin 3)</text><text x="20" y="78" font-size="32" font-weight="800" fill="#fff" font-family="JetBrains Mono,monospace">${pin} = ${pin?'negro':'blanco'}</text></g>`;
+  const L=[['por siempre',0],['si sensor der. = negro entonces',1],['izq. rápido, der. lento',2],['si no',1],['los dos iguales: recto',2]];const act=ph<=2&&!crash?4:ph===4?2:-1;
+  g+=`<g transform="translate(336,16)"><rect width="450" height="${L.length*30+26}" rx="18" fill="#fff" stroke="${ph===3?'#FFC21A':'#E4EAF1'}" stroke-width="${ph===3?6:3}"/>${L.map((l,i)=>{const hl=(i===1&&ph===3)||i===act;
+    return`${hl?`<rect x="10" y="${12+i*30}" width="430" height="28" rx="8" fill="#FFF3C4"/>`:''}<text x="${22+l[1]*24}" y="${33+i*30}" font-size="18" font-weight="${i===1||i===3?800:600}" fill="#1B1A2B" font-family="JetBrains Mono,monospace">${l[0]}</text>`;}).join('')}</g>`;
+  if(crash)g+=`<text x="760" y="620" text-anchor="middle" font-size="36" font-weight="900" fill="#E0382F">¡Se salió de la línea!</text>`;
+  if(S.manual&&!br)g+=`<g transform="translate(890,150)"><rect x="-96" y="0" width="192" height="56" rx="28" fill="#1B1A2B"/><text y="36" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">paso ${ph+1} de 5</text></g>`;
+  return g;}
+
 /* ---------------- 2. ¿máquina o robot? dos maquetas lado a lado ---------------- */
-const MR={puerta:{m:'Puerta con manija',r:'Puerta automática',ev:'🚶 Llega una persona',use:'✋ La persona empuja',
-    sense:'El sensor de movimiento detecta a la persona.',dec:'El programa decide: SI hay alguien → abrir.',act:'El motor desliza las hojas de la puerta.'},
+const MR={riego:{m:'Bomba de agua con botón',r:'Riego automático',ev:'☀️ La tierra se seca',use:'✋ Alguien aplasta el botón',
+    sense:'El sensor de humedad del suelo mide que la tierra está seca.',dec:'El programa decide: SI la humedad está baja → regar.',act:'La bomba se enciende sola y riega la planta.'},
+  vent:{m:'Ventilador con perilla',r:'Ventilador inteligente',ev:'🌡️ Sube la temperatura',use:'✋ Alguien gira la perilla',
+    sense:'El sensor DHT11 mide que la temperatura subió a 30 °C.',dec:'El programa decide: SI la temperatura > 28 °C → encender.',act:'El motor hace girar las aspas solo.'},
   luz:{m:'Foco con interruptor',r:'Farola automática',ev:'🌙 Se hace de noche',use:'✋ Alguien aplasta el interruptor',
     sense:'El LDR mide que hay poca luz.',dec:'El programa decide: SI hay poca luz → encender.',act:'El foco LED se enciende solo.'},
   carro:{m:'Carro a control remoto',r:'Robot que esquiva',ev:'🧱 Aparece una pared',use:'🎮 La persona gira con el control',
@@ -3586,6 +3619,27 @@ function mrScene(k,side,T,useA,t){const X=side==='m'?256:744,R=side==='r',ph=T<1
     if(!R&&useA>0.4){const e=cl01((useA-0.4)/0.6);px=X+50-e*50;sc=0.95-e*0.2;walk=e<1;op=1-e*0.9;}
     g+=`<g opacity="${op}">${walker2(px,bot-140*sc,sc,'#F59E0B',t,walk,!R&&useA>0&&useA<0.5?-70:undefined)}</g>`;
     if(!R&&T>2&&useA===0)g+=`<g transform="translate(${X+90},${280})"><rect x="-50" y="-30" width="100" height="44" rx="18" fill="#fff" stroke="#1B1A2B" stroke-width="3"/><text y="0" text-anchor="middle" font-size="24" font-weight="900">¿…?</text></g>`;}
+  else if(k==='riego'){const dry=cl01((T-0.2)/1.4),wet=R?act:useA;const soil=wet>0.5?'#5A3A22':dry>0.5?'#C9A06A':'#7A5232',droop=(dry>0.5?1:0)*(1-wet)*28;
+    g+=`<rect x="${L}" y="${top}" width="${W}" height="${bot-top}" rx="16" fill="#FFF3D6"/><circle cx="${X+150}" cy="${top+56}" r="${30+dry*8}" fill="#FFC21A"/>
+      <rect x="${X-120}" y="${bot-130}" width="240" height="110" rx="14" fill="#C26A3A"/><rect x="${X-130}" y="${bot-140}" width="260" height="26" rx="10" fill="#A8552B"/><rect x="${X-118}" y="${bot-136}" width="236" height="18" fill="${soil}"/>
+      <path d="M${X},${bot-136} q${-6},-70 ${droop*0.6},-120" stroke="#2F8F3E" stroke-width="10" fill="none"/>
+      <ellipse cx="${X-36+droop*0.4}" cy="${bot-210+droop}" rx="36" ry="14" fill="#4FB55E" transform="rotate(${-20+droop} ${X-36} ${bot-210})"/><ellipse cx="${X+38+droop*0.4}" cy="${bot-236+droop}" rx="36" ry="14" fill="#4FB55E" transform="rotate(${20+droop} ${X+38} ${bot-236})"/>
+      <circle cx="${X+droop*0.6}" cy="${bot-262+droop*0.5}" r="16" fill="#FF6B9A"/>
+      <rect x="${X+110}" y="${bot-230}" width="70" height="90" rx="10" fill="#2D7FF9"/><text x="${X+145}" y="${bot-178}" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">BOMBA</text>
+      <path d="M${X+145},${bot-230} q0,-50 -60,-60 L${X+20},${bot-290}" stroke="#4A505B" stroke-width="10" fill="none"/>`;
+    if(wet>0.05)for(let i=0;i<5;i++){const f=((t*2+i/5)%1);g+=`<circle cx="${X+10-i*12}" cy="${bot-286+f*130}" r="6" fill="#4FA8FF" opacity="${1-f*0.6}"/>`;}
+    if(R)g+=`<path d="M${X-80},${bot-118} v-40" stroke="#1F4FB0" stroke-width="8"/><rect x="${X-96}" y="${bot-176}" width="32" height="26" rx="6" fill="#1F4FB0"/><text x="${X-80}" y="${bot-184}" text-anchor="middle" font-size="13" font-weight="800" fill="#1F4FB0">sensor</text>${ph>=1&&act<1?`<circle cx="${X-80}" cy="${bot-130}" r="${16+6*Math.sin(t*8)}" fill="#FFC21A" opacity=".4"/>`:''}`;
+    else{g+=`<rect x="${X+122}" y="${bot-130}" width="46" height="34" rx="8" fill="#FBFAF6" stroke="#9AA3AD" stroke-width="3"/><circle cx="${X+145}" cy="${bot-113}" r="9" fill="${useA>0.3?'#14B37D':'#E0382F'}"/>`;
+      if(useA>0)g+=walker2(X+210,bot-150,0.8,'#F59E0B',t,false,useA<0.5?-120:-40);else if(dry>0.6)g+=`<text x="${L+20}" y="${top+40}" font-size="22" font-weight="900" fill="#B45309">la planta se marchita…</text>`;}}
+  else if(k==='vent'){const hot=cl01((T-0.2)/1.4),on=R?act:useA,ang=(t*600*on)%360,deg=Math.round(22+hot*8);
+    g+=`<rect x="${L}" y="${top}" width="${W}" height="${bot-top}" rx="16" fill="${hot>0.5?'#FFE3D6':'#EAF4FB'}"/><rect x="${L}" y="${bot-60}" width="${W}" height="60" fill="#D9C7AE"/>
+      <g transform="translate(${X+130},${top+70})"><rect x="-34" y="-30" width="68" height="60" rx="10" fill="#fff" stroke="#9AA3AD" stroke-width="3"/><text y="10" text-anchor="middle" font-size="24" font-weight="900" fill="${hot>0.5?'#E0382F':'#1B1A2B'}">${deg}°</text></g>
+      <rect x="${X-12}" y="${bot-180}" width="24" height="120" fill="#4A505B"/><ellipse cx="${X}" cy="${bot-56}" rx="80" ry="16" fill="#2B2F36"/>
+      <circle cx="${X}" cy="${bot-250}" r="78" fill="none" stroke="#9AA3AD" stroke-width="5"/>${[0,120,240].map(a=>`<ellipse cx="${X}" cy="${bot-290}" rx="18" ry="40" fill="#5BA8F0" opacity=".9" transform="rotate(${a+ang} ${X} ${bot-250})"/>`).join('')}<circle cx="${X}" cy="${bot-250}" r="14" fill="#2B2F36"/>
+      ${on>0.3?[0,1,2].map(i=>{const f=(t*1.5+i/3)%1;return`<path d="M${X-100-f*50},${bot-290+i*36} q-20,-10 -40,0" stroke="#5BA8F0" stroke-width="4" fill="none" opacity="${1-f}"/>`;}).join(''):''}`;
+    if(R)g+=`<rect x="${X+30}" y="${bot-200}" width="40" height="30" rx="6" fill="#2D7FF9"/><text x="${X+50}" y="${bot-160}" text-anchor="middle" font-size="13" font-weight="800" fill="#1F4FB0">DHT11</text>${ph>=1&&act<1?`<circle cx="${X+50}" cy="${bot-185}" r="${20+6*Math.sin(t*8)}" fill="#FFC21A" opacity=".4"/>`:''}`;
+    else{g+=`<circle cx="${X}" cy="${bot-140}" r="14" fill="#E4E8EE" stroke="#4A505B" stroke-width="3"/><line x1="${X}" y1="${bot-140}" x2="${X+(useA>0.3?10:-10)}" y2="${bot-150}" stroke="#4A505B" stroke-width="3"/>`;
+      if(useA>0)g+=walker2(X-120,bot-150,0.8,'#F59E0B',t,false,useA<0.5?-60:-20);else if(hot>0.6)g+=`<text x="${L+20}" y="${top+40}" font-size="22" font-weight="900" fill="#B45309">¡qué calor!…</text>`;}}
   else if(k==='luz'){const n=cl01((T-0.2)/1.4),sky=n>0.5?'#1E2A55':'#9FD3E6',lit=R?act>0:useA>0.3;
     g+=`<rect x="${L}" y="${top}" width="${W}" height="${bot-top}" rx="16" fill="${sky}"/><rect x="${L}" y="${top}" width="${W}" height="${bot-top}" rx="16" fill="#F59E0B" opacity="${n>0.2&&n<0.8?0.25:0}"/>
       ${n<0.6?`<circle cx="${X+120}" cy="${200+n*220}" r="30" fill="#FFD21F"/>`:`<circle cx="${X+120}" cy="206" r="22" fill="#F7F3D0"/>${[[X-150,190],[X-60,214],[X+40,186],[X-110,240],[X+170,250]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="2.5" fill="#fff"/>`).join('')}`}
@@ -3627,6 +3681,8 @@ function maqrobHandler(list){return{k:list[0],enter(s){const self=this,v=out(s,'
 const LEYES=[['1.ª','No dañar a una persona','ni dejar que sufra daño por no actuar.','#E0382F'],['2.ª','Obedecer a las personas','salvo que la orden choque con la 1.ª.','#2D7FF9'],['3.ª','Protegerse a sí mismo','salvo que choque con la 1.ª o la 2.ª.','#14B37D']];
 const LSC={orden:{n:'La orden peligrosa',e:'🗣️',d:'Un señor le ordena al robot de la tienda: «¡Empuja a ese cliente!».',laws:[1,2],win:1,act:'El robot NO obedece: dañar a una persona va contra la ley más alta de la pirámide.',bub:'¡Empújalo!',haz:'🧍'},
   nino:{n:'Barrer o ayudar',e:'🧹',d:'Le ordenaron barrer la vereda. De pronto, un niño corre hacia la calle con autos.',laws:[1,2],win:1,act:'Deja de barrer y detiene al niño: no actuar también sería dejar que sufra daño.',bub:'Barre la vereda',haz:'🚗'},
+  bodega:{n:'¡Más rápido!',e:'📦',d:'En la bodega le ordenan llevar las cajas muy rápido por un pasillo donde está trabajando una persona.',laws:[1,2],win:1,act:'Baja la velocidad o espera a que la persona pase: obedecer nunca puede ponerla en peligro.',bub:'¡Más rápido!',haz:'👷'},
+  pila:{n:'Saltar al agua',e:'🌊',d:'El dueño le pide que traiga una pelota que cayó al lago. El robot no es resistente al agua y se dañaría.',laws:[2,3],win:2,act:'Va por la pelota aunque se moje: obedecer está más arriba que protegerse.',bub:'¡Trae la pelota!',haz:'⚽'},
   humo:{n:'El cuarto con humo',e:'💨',d:'El bombero le ordena entrar a un cuarto con humo para cerrar la llave del gas. Sus circuitos se pueden dañar.',laws:[2,3],win:2,act:'Obedece y entra, aunque se dañe: la orden está más arriba que cuidarse a sí mismo.',bub:'¡Cierra el gas!',haz:'🔥'},
   bateria:{n:'Batería al 5 %',e:'🔋',d:'Nadie le pide nada y su batería está casi vacía.',laws:[3],win:3,act:'Va solo a su base a cargarse: protegerse está permitido cuando no choca con las otras leyes.',bub:'',haz:'🔌'},
   rescate:{n:'El rescate',e:'🧱',d:'Tras un temblor, una persona quedó atrapada. Para sacarla, el robot debe meterse bajo escombros que lo pueden aplastar.',laws:[1,3],win:1,act:'Entra y la rescata: salvar a la persona está por encima de cuidarse a sí mismo.',bub:'',haz:'🆘'}};
@@ -4080,8 +4136,8 @@ window.__bgu={c2geo,bwEval,IF,A,CND,BW_IR,BW_RIEGO,BW_ALARMA,TILT,DETT,DETIR,LB_
 
 /* ---------- Repaso 2.º BGU ---------- */
 Object.assign(H,{portada:{enter(s){const C=W("ciclo");C.set({labels:false,broken:false,paused:false,slow:false,body:false});C.reset();cam.set(C.camHome,true);cam.set({dist:40},true);autoSpin=!matchMedia("(prefers-reduced-motion: reduce)").matches;active.kind="run";},leave(){W("ciclo").set({labels:true});}},
-  ciclo:cicloHandler(),maqrob:maqrobHandler(['carro','puerta','luz']),sensores:sbankHandler(['ldr','us','dht','suelo']),actuadores:abankHandler(['motor','servo','buzzer','led']),
-  leyes:leyesHandler(['nino','orden','rescate','bateria']),enrob:enrobHandler(['brazo','dron','rover','auto','aspira']),bateria:bateriaHandler(),riego:bwHandler(BW_RIEGO),
+  ciclo:cicloHandler({cyc:CYC2,svg:lineSVG,trig:620,crash:470,bt:'El sensor derecho ya no ve la línea: el programa siempre lee «blanco», nunca gira y el auto se sale de la pista.'}),maqrob:maqrobHandler(['carro','riego']),sensores:sbankHandler(['ldr','us','dht','suelo']),actuadores:abankHandler(['motor','servo','buzzer','led']),
+  leyes:leyesHandler(['bodega','pila','rescate','humo']),enrob:enrobHandler(['brazo','aspira','auto']),bateria:bateriaHandler(),riego:bwHandler(BW_RIEGO),
   laberinto:lbHandler(),lbdet:lbDetHandler(),simulacro:misionHandler(10)});
 
 /* Temario interactivo: modo estudiante (sin notas del docente ni equipos), recuadro «Lo que debes saber» y botón al índice */
