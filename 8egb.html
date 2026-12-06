@@ -846,6 +846,15 @@ body.simdeck #prev,body.simdeck #next,body.simdeck .bar .prog,body.simdeck #note
 .carmode .simw{grid-template-columns:minmax(0,1fr)!important}.carmode .simR{display:none!important}
 .carmode .carL{position:relative;overflow:hidden;background:#F3F5F8;border-radius:24px}
 .carL iframe.labf{position:absolute;left:0;top:0;width:calc(100% / 1.3);height:calc(100% / 1.3);transform:scale(1.3);transform-origin:0 0;border:0;background:#F3F5F8}
+/* Paleta de piezas con dibujo (estilo Banco de Arduino) y arrastrar */
+.simL .tools8{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.tools8 .btn.tcard{flex-direction:column;justify-content:center;gap:2px;padding:6px 6px 8px;font-size:18px;line-height:1.1;text-align:center;border-radius:16px;background:#fff;touch-action:none;cursor:grab}
+.tools8 .btn.tcard svg{display:block}.tools8 .btn.tcard span{font-weight:800}
+.tools8 .btn.tcard.on,.tools8 .btn.tcard[aria-pressed="true"]{background:#E8F0FF;border-color:#2F6BE6;box-shadow:0 0 0 3px #2F6BE6 inset}
+.dragghost{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-60%) scale(1.5);filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.dragghost .gmove{font-size:28px}.dragghost .gwire{display:block;width:18px;height:18px;border-radius:50%;border:3px solid #fff}
+.svgv svg{touch-action:none}
+.tools8 .btn.tcard[aria-pressed="true"]{color:#1B1A2B!important;background:#E8F0FF!important}
 </style>
 <div class="deck" id="deck"><div class="scaler" id="scaler">
 
@@ -3014,6 +3023,16 @@ const to3d=sp=>sp.map(s=>{const m=x=>x==='5V'?'BAT+':x==='GND'?'BAT-':x;if(s.t==
 const SG=c2geo({c1:20,holeD:true});const NN=x=>x==='5V'||x==='GND'?x:SG.node(x);
 const pieceIs=(s,w)=>{if(s.t!==w.t)return false;if(w.t==='btn4')return s.at===w.at;if(w.t==='led')return NN(s.a)===NN(w.a)&&NN(s.b)===NN(w.b);
   return(NN(s.a)===NN(w.a)&&NN(s.b)===NN(w.b))||(NN(s.a)===NN(w.b)&&NN(s.b)===NN(w.a));};
+const ICO=k=>{const c=SIMT[k][1],w=(col)=>`<path d="M6,22 C12,2 32,2 38,22" stroke="${col}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="6" cy="22" r="3.5" fill="#9AA3AD"/><circle cx="38" cy="22" r="3.5" fill="#9AA3AD"/>`;
+  const I={wr:w('#E0382F'),wk:w('#24272D'),wy:w('#F2B21B'),wg:w('#1FA35A'),
+    res:`<path d="M2,14 H42" stroke="#9AA3AD" stroke-width="2.5"/><rect x="11" y="7" width="22" height="14" rx="6" fill="#5FA8DE" stroke="#2F6FA8"/><path d="M15,7v14M19,7v14M23,7v14M27,7v14" stroke-width="2.4" stroke="#C0392B"/><path d="M23,7v14" stroke="#111" stroke-width="2.4"/><path d="M29,7v14" stroke="#8B5A2B" stroke-width="2.4"/>`,
+    btn:`<rect x="10" y="3" width="24" height="22" rx="3" fill="#2A2E35"/><circle cx="22" cy="14" r="7" fill="#E0382F"/><path d="M12,25v3M32,25v3" stroke="#9AA3AD" stroke-width="2"/>`,
+    ldr:`<path d="M18,22v6M26,22v6" stroke="#9AA3AD" stroke-width="2"/><circle cx="22" cy="12" r="10" fill="#E9D3A6" stroke="#B08A4A"/><path d="M15,9 h4 v6 h4 v-6 h4 v6 h3" stroke="#C0392B" stroke-width="1.6" fill="none"/>`,
+    tilt:`<path d="M18,22v6M26,22v6" stroke="#9AA3AD" stroke-width="2"/><rect x="15" y="2" width="14" height="21" rx="4" fill="#2B2F36"/><rect x="15" y="2" width="14" height="4" rx="2" fill="#B9C0C8"/>`,
+    del:`<circle cx="22" cy="14" r="11" fill="#FDE2E0" stroke="#E0382F" stroke-width="2.5"/><path d="M17,9 l10,10 M27,9 l-10,10" stroke="#E0382F" stroke-width="3" stroke-linecap="round"/>`};
+  if(!I[k]&&k[0]==='l')return`<path d="M18,20v8M26,20v6" stroke="#9AA3AD" stroke-width="2.4"/><path d="M14,21 v-9 a8,8 0 0 1 16,0 v9 z" fill="${c}"/><rect x="12" y="19" width="20" height="3.5" rx="1.5" fill="${c}"/><path d="M18,8 a4,4 0 0 1 4,-3" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`;
+  return I[k]||'';};
+const ICOS=k=>`<svg viewBox="0 0 44 30" width="56" height="38" aria-hidden="true">${ICO(k)}</svg>`;
 const XP=x=>/^(5V|GND|IR[VGO]|PIN\d+)$/.test(x);const SW=(a,b,c)=>({t:'wire',a,b,color:c}),SR=(a,b)=>({t:'res',a,b}),SL2=(a,b)=>({t:'led',a,b,color:'red'}),SLD=(a,b)=>({t:'ldr',a,b}),SBTN=at=>({t:'btn4',at});
 const STEP={src:{src:true,t:'Elige de dónde sale la energía',d:'Toca la fuente que vas a usar en tu protoboard. Luego toca «Siguiente paso».'},
   pos:a=>({w:SW('5V',a,'red'),tool:'wr',t:'Cable rojo: del + al riel rojo',d:'Conecta un cable rojo desde el + de la fuente (5V en el Arduino) hasta el riel rojo (+) de arriba.'}),
@@ -3076,7 +3095,7 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
   const vp=$('.vp',s),sv=$('.svgv',s),tb=out(s,'tools'),ms=out(s,'mis'),LS=$('[data-act="luz"]',s);
   const allowed=[...new Set(['wr','wk','wy','res','lr','ly','lg',...(MS.some(m=>m.id.startsWith('btn'))?['btn']:[]),...(MS.some(m=>m.id.startsWith('ldr'))?['ldr']:[]),...(MS.some(m=>m.ir)?['wg']:[]),...(MS.some(m=>m.tilt)?['tilt']:[]),'del'])];
-  tb.innerHTML=allowed.map(k=>`<button class="btn" data-t="${k}"><i style="background:${SIMT[k][1]}"></i>${SIMT[k][0]}</button>`).join('');
+  tb.innerHTML=allowed.map(k=>`<button class="btn tcard" data-t="${k}" title="Toca para elegir o arrastra a la protoboard">${ICOS(k)}<span>${k==='del'?'Borrar':SIMT[k][0]}</span></button>`).join('');
   const M=()=>MS[st.mi],guided=()=>!M().reto;
   function baseOf(i){let j=i;while(j>0&&!MS[j].fresh)j--;const o=[];for(let q=j;q<i;q++)(MS[q].steps||[]).forEach(S=>{if(S.w)o.push(Object.assign({},S.w));});return o;}
   const kOf=()=>Math.min(st.k[M().id]||0,(M().steps||[1]).length-1);
@@ -3093,7 +3112,7 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
     tabs();
     const E=simEval(st.sp,vs),okNow=m.ok(E),last=g&&k===m.steps.length-1,tested=(!m.press||pr||st.done[m.id])&&(!m.ir||handUsed||st.done[m.id])&&(!m.tilt||tiltUsed||st.done[m.id])&&(!m.light||lightMoved||st.done[m.id]);const card=out(s,'step');
     const kb=out(s,'kb'),win=last&&okNow&&tested;
-    if(!g){card.innerHTML=`<div class="snum reto">🏆 Desafío · ahora armas tú</div><h3>${(t=>t[0].toUpperCase()+t.slice(1))(m.n.replace('Desafío: ',''))}</h3><p>${m.g}</p><p class="gtip">👇 Elige una pieza abajo del tablero y toca los huecos. Para el LED, primero la pata larga.</p>`;kb.innerHTML='';}
+    if(!g){card.innerHTML=`<div class="snum reto">🏆 Desafío · ahora armas tú</div><h3>${(t=>t[0].toUpperCase()+t.slice(1))(m.n.replace('Desafío: ',''))}</h3><p>${m.g}</p><p class="gtip">👇 <b>Arrastra</b> una pieza de abajo hasta la protoboard (el LED cae con la pata larga donde lo sueltas), o elígela y toca los huecos. Para mover una pieza, arrástrala. Para un cable, arrastra de un hueco a otro.</p>`;kb.innerHTML='';}
     else{card.innerHTML=`<div class="snum">Paso ${k+1} de ${m.steps.length}</div><h3>${win?'🎉 ¡Misión cumplida!':S.t}</h3><p>${win?m.fin:S.d}</p><div class="stbar"><i style="width:${(k+1)/m.steps.length*100}%"></i></div>${!win&&!S.src?'<p class="gtip">🔧 Arma lo mismo en tu protoboard.</p>':''}${S.src?`<div class="bigsrc">${Object.entries(SRCS).map(([k2,v2])=>`<button class="bsrc${st.src===k2?' on':''}" data-bsrc="${k2}"><span>${k2==='ard'?'🟦':k2==='aa'?'🔋':'🟨'}</span><b>${k2==='aa'?'Pilas':v2[1]}</b><em>${v2[2]}</em></button>`).join('')}</div>`:''}`;
       $$('[data-bsrc]',card).forEach(b=>b.onclick=()=>{st.src=b.dataset.bsrc;save();draw();sync3d(false);});
       kb.innerHTML=`<button class="btn" data-act="kprev"${k===0?' disabled':''}>◀</button><button class="btn primary" data-act="knext"${last?' disabled':''}>${last?'Último paso':'Siguiente paso ▶'}</button>`;
@@ -3125,7 +3144,41 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
     const cands=['5V','GND',...(M().ir?['IRV','IRG','IRO','PIN2','PIN12']:[])];for(let c=SG.c0;c<=20;c++)cands.push('T+'+c,'T-'+c,...ROWS2.split('').map(r=>r+c));
     cands.forEach(h=>{const q=SG.pos(h),d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<(XP(h)?34:26)&&d<(best?best.d:99)){best={h,d};}});return best&&best.h;};
   const msg=(t,d)=>setStatus(out(s,'diag'),{k:'warn',t,d});
-  v.onclick=e=>{if(guided()){msg('En las misiones guiadas, el simulador arma por ti','Usa «Siguiente paso» y arma lo mismo en tu protoboard. En los desafíos (🏆) armas tú aquí.');return;}
+  /* ---- arrastrar: piezas desde la paleta, cables de hueco a hueco y mover piezas ya puestas ---- */
+  const nearT=(e,th)=>{const svg=$('svg',v);if(!svg)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());let best=null;
+    const cands=['5V','GND',...(M().ir?['IRV','IRG','IRO','PIN2','PIN12']:[])];for(let c=SG.c0;c<=20;c++)cands.push('T+'+c,'T-'+c,...ROWS2.split('').map(r=>r+c));
+    cands.forEach(h=>{const q=SG.pos(h),d=Math.hypot(q[0]-p.x,q[1]-p.y);if(d<th&&d<(best?best.d:1e9))best={h,d};});return best&&best.h;};
+  const SPAN={res:4,ldr:3,tilt:3,lr:1,ly:1,lg:1};let drag=null,dragT=0;
+  const ghost=document.createElement('div');ghost.className='dragghost';ghost.hidden=true;document.body.appendChild(ghost);
+  const shiftH=(h,dc,dr)=>{let m=/^T([+-])(\d+)$/.exec(h);if(m){const c=+m[2]+dc;return c>=1&&c<=20?'T'+m[1]+c:null;}m=/^([A-J])(\d+)$/.exec(h);if(!m)return null;const c=+m[2]+dc,r=ROWS2.indexOf(m[1])+dr;return c>=1&&c<=20&&r>=0&&r<10?ROWS2[r]+c:null;};
+  const place=(t,h)=>{if(!h){msg('Suelta la pieza sobre un hueco','Lleva la pieza encima de un hueco de la protoboard y suéltala.');return;}
+    st.tool=t;if(t[0]==='w'){first=h;save();draw();setStatus(out(s,'diag'),{k:'idle',t:'Cable: ahora el otro extremo',d:'Toca el otro hueco, o arrastra desde un hueco hasta otro.'});return;}
+    if(t==='del')return;const m=/^([A-J])(\d+)$/.exec(h);if(!m){msg('Esa pieza va en la protoboard','Suéltala sobre un hueco de las filas A a J. Al Arduino y a los rieles solo llegan cables.');save();draw();return;}
+    hist.push(st.sp.slice());const c=+m[2];
+    if(t==='btn'){const row=ROWS2.indexOf(m[1])<5?'E':'F';const cc=Math.min(c,18);st.sp.push(SBTN((row==='E'?'E':'E')+cc));}
+    else{const sp=SPAN[t]||3;let c2=c+sp;if(c2>20)c2=c-sp;const a=h,b=m[1]+c2;
+      st.sp.push(t==='res'?SR(a,b):t==='ldr'?SLD(a,b):t==='tilt'?{t:'tilt',a,b}:{t:'led',a,b,color:{lr:'red',ly:'yellow',lg:'green'}[t]});}
+    first=null;save();draw();};
+  const ptsOf=p=>p.t==='btn4'?[p.at]:[p.a,p.b];
+  const moveTo=(i,h0,h1,e)=>{const p=st.sp[i];if(!p||!h1||h0===h1)return;const P=Object.assign({},p);
+    if(p.t==='wire'){const q0=SG.pos(h0),da=Math.hypot(...SG.pos(p.a).map((v,k)=>v-q0[k])),db=Math.hypot(...SG.pos(p.b).map((v,k)=>v-q0[k]));const k=da<=db?'a':'b';if(h1===p[k==='a'?'b':'a'])return;P[k]=h1;}
+    else{const m0=/^([A-J]|T[+-])(\d+)$/.exec(h0),m1=/^([A-J]|T[+-])(\d+)$/.exec(h1);if(!m0||!m1){msg('No se puede poner ahí','Las piezas van en los huecos de la protoboard.');return;}
+      const dc=+m1[2]-+m0[2],dr=(m0[1].length===1&&m1[1].length===1)?ROWS2.indexOf(m1[1])-ROWS2.indexOf(m0[1]):0;
+      if(p.t==='btn4'){const n=shiftH(p.at,dc,0);if(!n||+n.slice(1)>18){msg('El botón no entra ahí','El botón va cruzando el canal del medio y ocupa 3 columnas.');return;}P.at=n;}
+      else{const a=shiftH(p.a,dc,dr),b=shiftH(p.b,dc,dr);if(!a||!b){msg('No entra ahí','Una de las patas quedaría fuera de la protoboard.');return;}P.a=a;P.b=b;}}
+    hist.push(st.sp.slice());st.sp[i]=P;save();draw();};
+  const startDrag=(e,o)=>{drag=Object.assign({x0:e.clientX,y0:e.clientY,moved:false},o);};
+  document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.moved){if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)<7)return;drag.moved=true;ghost.innerHTML=drag.html;ghost.hidden=false;}
+    ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';});
+  document.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;ghost.hidden=true;if(!d.moved)return;dragT=performance.now();
+    if(d.kind==='tool'){if(v.contains(document.elementFromPoint(e.clientX,e.clientY)))place(d.t,nearT(e,44));return;}
+    const h=nearT(e,44);if(d.kind==='wire'){if(h&&h!==d.a){const t=d.t;if((XP(d.a)&&XP(h))){}hist.push(st.sp.slice());st.sp.push(SW(d.a,h,{wr:'red',wk:'black',wy:'yellow',wg:'green'}[t]));first=null;save();draw();}return;}
+    if(d.kind==='move')moveTo(d.i,d.h0,h,e);});
+  $$('[data-t]',tb).forEach(b=>b.addEventListener('pointerdown',e=>{if(guided()||st.view==='3d')return;startDrag(e,{kind:'tool',t:b.dataset.t,html:ICOS(b.dataset.t)});}));
+  v.addEventListener('pointerdown',e=>{if(guided()||!st.src||st.view==='3d'||st.tool==='del')return;const g=e.target.closest('[data-i]');
+    if(g){const i=+g.dataset.i;if(st.sp[i]){e.preventDefault();startDrag(e,{kind:'move',i,h0:nearT(e,1e9),html:'<b class="gmove">✋</b>'});return;}}
+    if(st.tool[0]==='w'){const h=nearT(e,30);if(h){e.preventDefault();startDrag(e,{kind:'wire',a:h,t:st.tool,html:`<b class="gwire" style="background:${SIMT[st.tool][1]}"></b>`});}}});
+  v.onclick=e=>{if(performance.now()-dragT<120)return;if(guided()){msg('En las misiones guiadas, el simulador arma por ti','Usa «Siguiente paso» y arma lo mismo en tu protoboard. En los desafíos (🏆) armas tú aquí.');return;}
     if(!st.src){msg('Primero elige la fuente','Toca Arduino, porta pilas o batería.');return;}
     if(st.tool==='del'){const g=e.target.closest('[data-i]');if(!g)return;const i=+g.dataset.i;hist.push(st.sp.slice());st.sp=st.sp.filter((_,k)=>k!==i);save();draw();return;}
     const h=near(e);if(!h)return;
@@ -3136,7 +3189,7 @@ function simHandler(MS){const KEY='simled2_'+MS.map(m=>m.id).join('_');return{en
     if((t==='res'||t==='ldr'||t==='tilt'||t[0]==='l')&&(XP(a)||XP(b))){msg('Esa pieza va en la protoboard','Las patas de las piezas van en los huecos; al Arduino y al sensor solo se conectan cables.');draw();return;}
     hist.push(st.sp.slice());if(t[0]==='w')st.sp.push(SW(a,b,{wr:'red',wk:'black',wy:'yellow',wg:'green'}[t]));else if(t==='tilt')st.sp.push({t:'tilt',a,b});else if(t==='res')st.sp.push(SR(a,b));else if(t==='ldr')st.sp.push(SLD(a,b));else st.sp.push({t:'led',a,b,color:{lr:'red',ly:'yellow',lg:'green'}[t]});
     save();draw();};
-  $$('[data-t]',tb).forEach(b=>b.onclick=()=>{st.tool=b.dataset.t;first=null;save();draw();});
+  $$('[data-t]',tb).forEach(b=>b.onclick=()=>{if(performance.now()-dragT<120)return;st.tool=b.dataset.t;first=null;save();draw();});
   $$('[data-src]',s).forEach(b=>b.onclick=()=>{st.src=b.dataset.src;save();draw();sync3d(false);});
   const hb=$('[data-act="hold"]',s);if(hb)holdBtn(hb,()=>{pr=true;draw();if(st.view==='3d')W('board').setPressed(true);},()=>{pr=false;draw();if(st.view==='3d')W('board').setPressed(false);});
   const hh=$('[data-act="hand"]',s);if(hh)holdBtn(hh,()=>{hand=true;handUsed=true;draw();if(st.view==='3d'){const B=W('board');B.setIR(true,irSt());B.refresh();}},()=>{hand=false;draw();if(st.view==='3d'){const B=W('board');B.setIR(true,irSt());B.refresh();}});
