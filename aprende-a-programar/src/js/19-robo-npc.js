@@ -1,0 +1,205 @@
+"use strict";
+/* =========================================================
+   ROBO MISIONES · MUNDO 5 «TALLER DE NPC» + EFECTOS
+   Los alumnos siguen manejando su robot con el teclado y además
+   programan a los enemigos (NPC) en la pestaña «👾 Enemigos».
+   Cada NPC es un robot malvado que corre el programa de robotOf()[2]
+   (o code[2] en «Este nivel"). En el mapa: N = NPC.
+   ========================================================= */
+Object.assign(DEFS,{
+  n_avanzar:{cat:'mo',parts:['avanzar',{k:'n',type:'num',def:2},'pasos hacia donde miro']},
+  n_vuelta:{cat:'mo',parts:['dar la vuelta ↩️']},
+  n_mirar:{cat:'mo',parts:['mirar hacia el robot 👀']},
+  n_orbe:{cat:'ac',parts:['lanzar orbe de energía 🔮']},
+  n_borde:{cat:'se',bool:true,parts:['¿borde delante?']},
+  n_cerca:{cat:'se',bool:true,parts:['¿robot a menos de',{k:'n',type:'num',def:6},'casillas?']},
+  n_dist:{cat:'se',rep:true,parts:['distancia al robot']},
+  ev_golpe:{cat:'ev',hat:true,parts:['al golpear a un enemigo 💥']},
+  fx_sonido:{cat:'lo',parts:['tocar sonido',{k:'s',type:'snd',def:'explosion'}]},
+  fx_efecto:{cat:'lo',parts:['efecto',{k:'e',type:'fx',def:'chispas'}]},
+  fx_sacudir:{cat:'lo',parts:['sacudir pantalla con fuerza',{k:'n',type:'num',def:6}]},
+});
+ORDER.push('ev_golpe','n_avanzar','n_vuelta','n_mirar','n_orbe','n_borde','n_cerca','n_dist','fx_sonido','fx_efecto','fx_sacudir');
+const SNDS=[['explosion','💥 explosión'],['golpe','👊 golpe'],['moneda','🪙 moneda'],['poder','⚡ poder'],['salto','🦘 salto'],['victoria','🏆 victoria']];
+const FXS=[['chispas','✨ chispas'],['estrellas','⭐ estrellas'],['humo','💨 humo'],['confeti','🎉 confeti'],['corazones','💜 corazones']];
+const NPC_COL='#7d3cff';
+
+WORLDS.npc={kind:'pradera',n:5,name:'Taller de NPC',color:'#7d3cff',desc:'Programa a los enemigos para que se muevan solos mientras juegas con el teclado',slime:'#7d3cff',dirt:'#6b4a8a',dot:'#5a3b78',top:'#9b6bff',top2:'#b893ff',blk:'#3e3a5e',blk2:'#55507d',blk3:'#6d679a'};
+
+/* --- soluciones de ejemplo --- */
+const NP_INICIO=(...b)=>S(B('inicio'),B('siempre',{},b));
+const NPC_CAMINA=[NP_INICIO(B('n_avanzar',{n:2}))];
+const NPC_PATRULLA=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('smuro')))];
+const NPC_BORDE=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('op_or',{},null,null,null,{a:B('smuro'),b:B('n_borde')})))];
+const NPC_SALTA=[NP_INICIO(B('saltar',{n:12}),B('esperar',{n:1}))];
+const NPC_PERSIGUE=[NP_INICIO(B('si',{},[B('n_mirar'),B('n_avanzar',{n:2})],B('n_cerca',{n:7})))];
+const NPC_TORRE=[NP_INICIO(B('n_mirar'),B('n_orbe'),B('esperar',{n:1.5}))];
+const FX_GOLPE=S(B('ev_golpe'),B('fx_sonido',{s:'explosion'}),B('fx_efecto',{e:'estrellas'}),B('fx_sacudir',{n:6}));
+
+const NLEVELS=[
+ {world:'npc',id:'n1',title:'Un enemigo que camina',chips:['NPC','programar a otro'],newBlocks:['n_avanzar'],players:1,npc:true,npcGoal:{walk:5},
+  goal:'👾 Programa al robot malvado para que <b>camine solo</b> (al menos 5 casillas) y llega a la bandera antes de que te alcance.',
+  explain:'En los videojuegos, los enemigos (NPC) también tienen un programa. Abre la pestaña <b>«👾 Enemigos»</b>: lo que pongas ahí lo hace el robot malvado. Tú sigues manejando tu robot con el teclado.',
+  hint:'En «👾 Enemigos»: «al hacer clic en ▶» → «por siempre» → «avanzar 2 pasos hacia donde miro». Después corre hacia la bandera.',
+  sol:[CTRL_ALL,[],NPC_CAMINA], cheat:[CTRL_ALL,[],[]],
+  demo:[['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.N.1..............F.',G20,G20]},
+ {world:'npc',id:'n2',title:'Patrulla',chips:['si… entonces','dar la vuelta'],newBlocks:['smuro','n_vuelta'],players:1,npc:true,npcGoal:{turns:2},
+  goal:'🔁 Haz que el enemigo <b>patrulle</b>: que dé la vuelta cuando choque con un muro (al menos 2 vueltas). Luego pasa por debajo hasta la bandera.',
+  explain:'Un enemigo que solo avanza se queda pegado al muro. Con el sensor «¿muro delante?» y el bloque «dar la vuelta», tu NPC va y viene como los enemigos de los juegos de plataformas.',
+  hint:'En «👾 Enemigos», dentro de «por siempre»: «avanzar 2 pasos» y «si ¿muro delante? entonces dar la vuelta».',
+  sol:[CTRL_ALL,[],NPC_PATRULLA], cheat:[CTRL_ALL,[],NPC_CAMINA],
+  demo:[['',260],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'.......#..N..#......','.......#######......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n3',title:'Cuidado con el borde',chips:['¿borde delante?','o'],newBlocks:['n_borde','op_or'],players:1,npc:true,npcGoal:{turns:2,noFall:true},
+  goal:'🧗 Esta plataforma no tiene muros. Haz que el enemigo patrulle <b>sin caerse</b> (al menos 2 vueltas).',
+  explain:'«¿borde delante?» es verdadero cuando ya no hay suelo frente al NPC. Con «o» juntas dos preguntas: «si ¿muro delante? <b>o</b> ¿borde delante? entonces dar la vuelta».',
+  hint:'Cambia la condición de tu patrulla por «⟨¿muro delante?⟩ o ⟨¿borde delante?⟩».',
+  sol:[CTRL_ALL,[],NPC_BORDE], cheat:[CTRL_ALL,[],NPC_PATRULLA],
+  demo:[['',260],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'..........N.........','.......#######......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n4',title:'El saltarín',chips:['saltar','esperar'],newBlocks:['esperar'],players:1,npc:true,npcGoal:{jumps:3},
+  goal:'🦘 Haz que el enemigo <b>salte cada segundo</b> (al menos 3 saltos). Pasa por debajo cuando esté en el aire.',
+  explain:'Los NPC también pueden usar los bloques de tu robot, como «saltar». Con «esperar 1 segundos» el enemigo salta con un <b>ritmo</b>: obsérvalo y pasa cuando esté arriba.',
+  hint:'En «👾 Enemigos»: «por siempre» → «saltar con fuerza 12» y «esperar 1 segundos». Tú espera a que salte y corre por debajo.',
+  sol:[CTRL_ALL,[],NPC_SALTA], cheat:[CTRL_ALL,[],[NP_INICIO(B('saltar',{n:12}))]],
+  demo:[['',150],['ArrowRight',20],['',50],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1........N.......F.',G20,G20]},
+ {world:'npc',id:'n5',title:'El perseguidor',chips:['sensor de distancia','perseguir'],newBlocks:['n_cerca','n_mirar','n_dist'],players:1,npc:true,npcGoal:{chase:60},
+  goal:'🏃 Haz que el enemigo te <b>persiga</b> cuando estés cerca. Cuando venga, ¡congélalo con «pegar» y corre a la bandera!',
+  explain:'Un NPC inteligente reacciona: «si ¿robot a menos de 7 casillas? entonces mirar hacia el robot y avanzar». Así solo te persigue cuando te ve. Un golpe lo apaga unos segundos.',
+  hint:'En «👾 Enemigos»: «por siempre» → «si ¿robot a menos de 7 casillas? entonces» → «mirar hacia el robot» y «avanzar 2 pasos». Tú usa tu tecla de «pegar» cuando llegue.',
+  sol:[CTRL_ALL,[],NPC_PERSIGUE], cheat:[CTRL_ALL,[],[NP_INICIO(B('si',{},[B('n_avanzar',{n:2})],B('n_cerca',{n:7})))]],
+  demo:[['ArrowRight',50],['',40],['KeyX',4],['',20],['KeyX',4],['',10],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...........N....F.',G20,G20]},
+ {world:'npc',id:'n6',title:'Golpes con estilo',chips:['efectos','sonidos','evento nuevo'],newBlocks:['ev_golpe','fx_sonido','fx_efecto','fx_sacudir'],players:1,npc:true,npcGoal:{fx:true,defeat:true},
+  goal:'💥 Apaga a todos los enemigos y haz que cada golpe tenga <b>sonido y efecto</b>.',
+  explain:'Los juegos se sienten mejor con efectos. El evento «al golpear a un enemigo» se activa cada vez que tu robot apaga a uno: ahí programa un sonido, un efecto de partículas y que la pantalla se sacuda.',
+  hint:'En tu robot: «al golpear a un enemigo» → «tocar sonido 💥 explosión», «efecto ⭐ estrellas» y «sacudir pantalla con fuerza 6». Luego camina y pega a los enemigos.',
+  sol:[[...CTRL_ALL,FX_GOLPE],[],NPC_PATRULLA], cheat:[CTRL_ALL,[],NPC_PATRULLA],
+  demo:[['KeyX',400],['ArrowRight',112],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E....N....#F.',G20,G20]},
+ {world:'npc',id:'n7',title:'La torre de orbes',chips:['NPC que dispara','escudo'],newBlocks:['n_orbe'],players:1,npc:true,npcGoal:{orbs:3},
+  goal:'🔮 Programa la torre para que <b>lance orbes</b> hacia ti (al menos 3) y llega a la bandera protegido con tu escudo.',
+  explain:'Un enemigo que dispara usa dos bloques: «mirar hacia el robot» para apuntar y «lanzar orbe de energía». Ponle un «esperar» para que no dispare sin parar. Tu escudo detiene los orbes.',
+  hint:'En «👾 Enemigos»: «por siempre» → «mirar hacia el robot», «lanzar orbe de energía» y «esperar 1.5 segundos». Avanza con el escudo (tecla E) presionado.',
+  sol:[CTRL_ALL,[],NPC_TORRE], cheat:[CTRL_ALL,[],[NP_INICIO(B('n_mirar'),B('esperar',{n:1.5}))]],
+  demo:[['ArrowRight+KeyE+KeyX',420],['ArrowRight',120]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1..............N.F.',G20,G20]},
+ {world:'npc',id:'crea',editor:true,title:'Tu propio nivel',chips:['diseñar','presentar'],newBlocks:[],players:1,npc:true,
+  goal:'🛠️ Nivel final: <b>construye tu propio nivel</b>, juégalo con tu robot y llena tu ficha de habilidades para presentarla.',
+  explain:'Elige una pieza abajo y haz clic en el escenario para ponerla. Pon el inicio 🤖 y la bandera 🚩. Usa enemigos 👾 que corren tu programa de «Enemigos». Cuando ganes tu nivel, abre <b>📋 Mi ficha</b>.',
+  hint:'Primero dibuja el suelo, luego el inicio y la bandera. Prueba tu nivel con ▶ Jugar. Si algo que quieres no se puede programar, escríbelo en tu ficha.',
+  sol:[CTRL_ALL,[],NPC_PATRULLA],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1................F.',G20,G20]},
+];
+(function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of NLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];} LEVELS.push(...NLEVELS);})();
+
+/* --- estado de los NPC (npcs se declara en 10-motor.js) --- */
+const NPS={walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0};
+function npReset(){Object.assign(NPS,{walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0});}
+function mkNpc(c,r){return {i:2,npc:true,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,facing:1,sx:c*T+7,sy:r*T+T-34,held:null,crouch:false,crouchReq:false,shield:false,glide:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:0,off:0,cdO:0,msgs:new Set(),hitT:0,cdG:0,cdH:0,cdL:0,color:NPC_COL};}
+const nearestPlayer=n=>players.reduce((a,p)=>!a||Math.abs(p.x-n.x)<Math.abs(a.x-n.x)?p:a,null);
+function npDist(n){const p=nearestPlayer(n); return p?Math.hypot(p.x-n.x,p.y-n.y)/T:99;}
+function* npAct(p,b){
+  switch(b.type){
+    case 'n_avanzar': p.dx+=num(evalArg(p,b,'n'),-20,20)*p.facing; break;
+    case 'n_vuelta': p.facing*=-1; if(p.npc) NPS.turns++; break;
+    case 'n_mirar': {const q=p.npc?nearestPlayer(p):null; if(q){const f=Math.sign((q.x+q.w/2)-(p.x+p.w/2))||p.facing; p.facing=f; p.chased=true;} break;}
+    case 'n_orbe': if(p.cdO<=0){p.cdO=30; shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
+    case 'fx_sonido': fxSound(b.args.s); NPS.fxS++; break;
+    case 'fx_efecto': fxBurst(b.args.e,p.fxX??(p.x+p.w/2),p.fxY??(p.y+p.h/2)); NPS.fxE++; break;
+    case 'fx_sacudir': shakeAmt=Math.max(shakeAmt,num(evalArg(p,b,'n'),0,15)); break;
+  }
+}
+function npCond(p,c){
+  if(c.type==='n_borde'){ if(!p.onGround) return false; const fx=Math.floor((p.facing>0?p.x+p.w+3:p.x-3)/T); return !solidAt(fx,Math.floor((p.y+p.h+4)/T)); }
+  if(c.type==='n_cerca') return npDist(p)<num(evalArg(p,c,'n'),0,99);
+  return false;
+}
+function npRep(p,r){ if(r.type==='n_dist') return Math.round(npDist(p)*10)/10; return 0; }
+function fxSound(s){sfx({explosion:'boom',golpe:'hit',moneda:'coin',poder:'power',salto:'jump',victoria:'win'}[s]||'pop');}
+function fxBurst(e,x,y){
+  if(e==='estrellas'){for(let k=0;k<10;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*3; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:40,color:'#ffd60a',size:4,star:true});}}
+  else if(e==='humo'){for(let k=0;k<14;k++) parts.push({x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*1.2,vy:-0.8-Math.random(),life:45,color:'rgba(140,140,150,.7)',size:6+Math.random()*6,float:true});}
+  else if(e==='confeti'){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2']; for(let k=0;k<26;k++) parts.push({x,y,vx:(Math.random()-.5)*6,vy:-3-Math.random()*4,life:60,color:cols[k%5],size:4,conf:true});}
+  else if(e==='corazones'){for(let k=0;k<8;k++) parts.push({x:x+(Math.random()-.5)*24,y,vx:(Math.random()-.5)*1.5,vy:-1.2-Math.random(),life:50,color:'#bf5af2',size:5,heart:true,float:true});}
+  else burst(x,y,'#ffd60a',18,4.5);
+}
+// un NPC (o un slime) fue apagado por el robot p: dispara su evento «al golpear a un enemigo»
+function npGolpe(p,x,y){p.golpe=true; p.fxX=x; p.fxY=y;}
+function npKnock(n,by){
+  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:180; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
+}
+function updateNpcs(){
+  for(const n of npcs){
+    if(n.cdO>0) n.cdO--; if(n.bubbleT>0) n.bubbleT--;
+    if(n.off>0){ if(--n.off===0){n.x=n.sx;n.y=n.sy;n.vy=0;n.inv=40;n.restart=true;} continue; }
+    if(n.inv>0) n.inv--;
+    n.dx=Math.max(-4,Math.min(4,n.dx));
+    n.vx=n.dx; const x0=n.x;
+    moveX(n,n.vx); n.walk=(n.walk||0)+Math.abs(n.x-x0); NPS.walk+=Math.abs(n.x-x0)/T;
+    if(n.chased&&Math.abs(n.x-x0)>0.5) NPS.chase++; n.chased=false;
+    n.moving=Math.abs(n.x-x0)>0.2; if(n.moving) n.walkT++;
+    n.vy=Math.min(n.vy+0.6,14); moveY(n,n.vy);
+    if(n.jumpT===lt){ if(lt-(n.lastJ??-999)>=55) NPS.jumps++; n.lastJ=lt; }   // solo cuentan los saltos con pausa (≈1 s)
+    if(n.onGround) n.djUsed=false;
+    // peligros: se cae, lava, pinchos o agua → se apaga y vuelve a su lugar
+    let fell=n.y>H+40||n.y>n.sy+T*1.5;
+    const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
+    for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
+    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,H-20),NPC_COL,12,3); sfx('drop'); continue;}
+    for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
+  }
+}
+function npGoalOk(){
+  const g=level&&level.npcGoal; if(!g) return true;
+  if(g.walk&&NPS.walk<g.walk) return false;
+  if(g.turns&&NPS.turns<g.turns) return false;
+  if(g.noFall&&NPS.fell) return false;
+  if(g.jumps&&NPS.jumps<g.jumps) return false;
+  if(g.chase&&NPS.chase<g.chase) return false;
+  if(g.orbs&&NPS.orbs<g.orbs) return false;
+  if(g.fx&&(!NPS.fxS||!NPS.fxE)) return false;
+  if(g.defeat&&(enemies.some(e=>e.alive)||npcs.some(n=>n.off<=0))) return false;
+  return true;
+}
+function npGoalText(){
+  const g=level&&level.npcGoal; if(!g) return '';
+  const t=[];
+  if(g.walk) t.push(`caminó ${Math.min(g.walk,Math.floor(NPS.walk))}/${g.walk} casillas`);
+  if(g.turns) t.push(`vueltas ${Math.min(g.turns,NPS.turns)}/${g.turns}`);
+  if(g.noFall) t.push(NPS.fell?'❌ se cayó':'sin caerse ✓');
+  if(g.jumps) t.push(`saltos ${Math.min(g.jumps,NPS.jumps)}/${g.jumps}`);
+  if(g.chase) t.push(NPS.chase>=g.chase?'te persiguió ✓':'te persigue…');
+  if(g.orbs) t.push(`orbes ${Math.min(g.orbs,NPS.orbs)}/${g.orbs}`);
+  if(g.fx) t.push((NPS.fxS?'🔊✓':'🔊…')+' '+(NPS.fxE?'✨✓':'✨…'));
+  if(g.defeat) {const q=enemies.filter(e=>e.alive).length+npcs.filter(n=>n.off<=0).length; t.push(q?`faltan ${q} enemigos`:'todos apagados ✓');}
+  return '👾 '+t.join(' · ');
+}
+function drawNpcHUD(){
+  const t=npGoalText(); if(!t) return;
+  ctx.font='bold 13px system-ui'; const w=ctx.measureText(t).width+24;
+  ctx.fillStyle='rgba(60,30,110,.85)'; rr(W-w-10,10,w,28,14); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(t,W-w/2-10,29);
+}
+function drawNpc(n){
+  if(n.off>0){ if(n.off>150){ctx.globalAlpha=(n.off-150)/30;} else return; }
+  if(n.inv>0&&Math.floor(n.inv/5)%2===0) ctx.globalAlpha=.45;
+  const x=n.x+n.w/2, y=n.y+n.h, f=n.facing, bob=n.moving?Math.sin(n.walkT*0.4)*1.5:0;
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x,y,13,3,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#2c2440'; rr(x-11,y-8,8,8,3); ctx.fill(); rr(x+3,y-8,8,8,3); ctx.fill();
+  ctx.fillStyle=NPC_COL; rr(x-13,y-30+bob,26,23,7); ctx.fill();
+  ctx.fillStyle='#5a26c8'; rr(x-13,y-14+bob,26,7,3); ctx.fill();
+  ctx.fillStyle='#1c1426'; rr(x-9+f*2,y-27+bob,18,10,4); ctx.fill();
+  ctx.fillStyle='#ff453a'; circ(x-4+f*3,y-22+bob,2.4); ctx.fill(); circ(x+4+f*3,y-22+bob,2.4); ctx.fill();
+  ctx.strokeStyle='#ff453a'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x-7+f*3,y-27+bob); ctx.lineTo(x-2+f*3,y-25+bob); ctx.moveTo(x+7+f*3,y-27+bob); ctx.lineTo(x+2+f*3,y-25+bob); ctx.stroke();
+  ctx.strokeStyle='#2c2440'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y-30+bob); ctx.lineTo(x+3,y-37+bob); ctx.stroke();
+  ctx.fillStyle='#ff9f0a'; circ(x+3,y-38+bob,3); ctx.fill();
+  ctx.globalAlpha=1;
+  drawBubble(n);
+}
+function drawShotOrb(s){
+  ctx.fillStyle='rgba(191,90,242,.35)'; circ(s.x,s.y,s.r+5); ctx.fill();
+  ctx.fillStyle='#bf5af2'; circ(s.x,s.y,s.r); ctx.fill(); ctx.fillStyle='#fff'; circ(s.x-2,s.y-2,s.r*0.35); ctx.fill();
+}

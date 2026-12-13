@@ -17,6 +17,28 @@ Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo 
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
 
+### Mundo 5 · Taller de NPC (`19-robo-npc.js`, `NLEVELS` se agrega al final de `LEVELS`)
+
+El alumno sigue manejando su robot con el teclado y además programa a los enemigos en la pestaña **«👾 Enemigos»** (`robotOf()[2]`, o `code[id][2]` en «Este nivel»). Cada `N` del mapa es un robot malvado que corre ese programa (como los clones de Scratch). Si un NPC se cae o pisa lava/pinchos se apaga y vuelve; si el robot le pega, se apaga 3 s (en `defeat` queda apagado).
+
+| Misión | Concepto | Bloques nuevos | Meta del NPC (`npcGoal`) |
+|---|---|---|---|
+| n1 Un enemigo que camina | programar a otro personaje | `n_avanzar` | `walk:5` casillas |
+| n2 Patrulla | si + sensor | `smuro`, `n_vuelta` | `turns:2` |
+| n3 Cuidado con el borde | `o` | `n_borde`, `op_or` | `turns:2, noFall` |
+| n4 El saltarín | ritmo | `esperar` | `jumps:3` (con ≥ 55 cuadros entre saltos) |
+| n5 El perseguidor | sensor de distancia | `n_cerca`, `n_mirar`, `n_dist` | `chase:60` cuadros |
+| n6 Golpes con estilo | efectos y sonidos | `ev_golpe`, `fx_sonido`, `fx_efecto`, `fx_sacudir` | `fx` + `defeat` |
+| n7 La torre de orbes | NPC que dispara | `n_orbe` | `orbs:3` |
+| crea Tu propio nivel | diseñar y presentar | — | editor (`21-editor-nivel.js`) |
+
+- `ev_golpe` («al golpear a un enemigo») se activa al apagar un slime o un NPC; el efecto sale donde estaba el enemigo.
+- **Tu propio nivel:** piezas en el panel de la misión; clic o arrastre en el escenario mientras no se juega. Se guarda en `store.miNivel` (12 filas de 20). Necesita un inicio y una bandera. Al ganarlo se abre la **ficha de habilidades** (`store.ficha`: nombres, lo que crearon y lo que no se pudo; lista sola sus programas). Se descarga como `.html` y, con cuenta, el profe la ve en «👀 Ver programas» del panel.
+
+### Modo aventura (`20-aventura.js`)
+
+Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas las misiones ganadas del juego 1 (sin el nivel propio), sin editor, con 3 vidas. Usa el programa de «Mi robot» (en la Pradera, el de cada misión). Puntaje: 500 por misión, 100 por estrella y hasta 300 por rapidez; el récord va en `store.avBest`. Si a la misión le falta una habilidad que su solución usa, avisa.
+
 ### Juego 2 · Piloto automático (`GAMES.robo2`, `LEVELS2`, `store.robot2`)
 
 Aparece justo después del juego 1. El robot actúa solo con bucles, «si» y sensores: m9 (repetir, esperar), c3, m11 (por siempre, si, sensores) y f3 (sensor de peligro). Tiene su propio «Mi robot» y su paleta parte de todos los bloques de la Pradera. Las IDs m9, c3, m11 y f3 son las de antes, así que el progreso de los alumnos se conserva.

@@ -9,7 +9,7 @@ const gctx=canvas.getContext('2d');
 let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
-let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
+let npcs=[],plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
@@ -23,7 +23,7 @@ function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
-  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];
+  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
@@ -33,6 +33,7 @@ function loadWorld(lv){
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
     else if(ch==='O'){items.push(mkItem('box',c*T+4,r*T+8,32,32)); grid[r][c]='.';}
     else if(ch==='E'){enemies.push({x:c*T+4,y:r*T+14,w:32,h:26,vy:0,dir:lv.enemyDir||-1,alive:true,deadT:0,onGround:false}); grid[r][c]='.';}
+    else if(ch==='N'){npcs.push(mkNpc(c,r)); grid[r][c]='.';}
     else if(ch==='*'){stars.push({x:c*T+T/2,y:r*T+T/2,got:false}); grid[r][c]='.';}
     else if(ch==='F'){flag={c,r}; grid[r][c]='.';}
     else if('abc'.includes(ch)){buttons.push({ch,c,r,down:false}); grid[r][c]='.';}
@@ -141,7 +142,8 @@ function grab(p){
 function hit(p){
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
-  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');}
+  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
+  for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
   const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');}
   const B=boss;
@@ -158,6 +160,7 @@ function killPlayer(p,cause){
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
+  if(AV.on) avHurt();
 }
 function openDoor(c,r){
   const q=[[c,r]];
@@ -185,6 +188,7 @@ function evalRep(p,r){
   if(r.type.startsWith('fu_')) return fuRep(p,r);
   if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type.startsWith('mi_')) return mnRep(p,r);
+  if(r.type.startsWith('n_')) return npRep(p,r);
   if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
   return 0;
 }
@@ -202,6 +206,7 @@ function cond(p,c){
     case 'fu_tengo': case 'fu_lado': return fuCond(p,c);
     case 'ct_puerta': case 'ct_cliente': return ctCond(p,c);
     case 'mi_hay': return mnCond(p,c);
+    case 'n_borde': case 'n_cerca': return npCond(p,c);
     case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'sobjeto': return !!p.held;
@@ -243,31 +248,34 @@ function* execBlock(p,b){
     case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b);
   }
 }
-const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 function runPrograms(){
-  const alive=new Set();
-  for(const p of players){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
+  for(const p of agents){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
   let keyStarted=false;
-  for(const p of players){
+  threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
+  for(const p of agents){
     for(const st of stacksOf(p.i)){
       const top=st.blocks[0]; if(!top||hatOff(top)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
-      if(top.type==='tecla'&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
-      if(top.type==='inicio'&&startPending&&!running) threads.push({p,st,gen:execStack(p,st)});
+      if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
+      if(top.type==='tecla'&&!p.npc&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='inicio'&&(startPending||p.restart)&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
     }
   }
-  for(const p of players) if(p.msgs) p.msgs.clear();
+  for(const p of agents){if(p.msgs) p.msgs.clear(); p.golpe=false; p.restart=false;}
   startPending=false;
   for(const t of threads){ const h=t.st.blocks[0]; curHatKey=h&&h.type==='tecla'?h.args.key:null; if(t.gen.next().done) t.done=true; }
   curHatKey=null;
   const vis=new Set(threads.filter(t=>t.p.i===curPlayer).map(t=>t.st.id));
   threads=threads.filter(t=>!t.done);
   for(const p of players) p.dx=Math.max(-20,Math.min(20,p.dx));
+  for(const p of players) if(!p.golpe){p.fxX=undefined;p.fxY=undefined;}
   setGlow(vis);
   if(keysDown.size>0&&!keyStarted&&!threads.length&&!level.noKeys){ if(++noEffect>45&&!toastShown){toastShown=true;toast('🤖 Tu robot no sabe qué hacer con esa tecla. ¡Prográmala con bloques!');} }
   else noEffect=0;
@@ -401,6 +409,7 @@ function update(){
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
     if(e.y>H+40) e.alive=false;
   }
+  updateNpcs();
   for(const k of rocks){
     if(k.state==='wait'){
       if(k.periodic){ if(lt>=k.phase&&(lt-k.phase)%150===0){k.state='shake';k.t=30;} }
@@ -432,14 +441,14 @@ function update(){
     }
   }
   shots=shots.filter(s=>!s.dead);
-  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.15;q.life--;}
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=q.float?0:0.15;q.life--;}
   parts=parts.filter(q=>q.life>0);
   updateCam(false);
 
   if(!won&&!level.boss&&flag){
     const allStars=stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
-    if(allStars&&players.every(p=>overlap(p,zone))) winLevel();
+    if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
   }
 }
 
@@ -451,10 +460,12 @@ function winLevel(){
 }
 
 function finishLevel(title){
+  if(AV.on) return avWin();
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
   store.done[level.id]=true; save();
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
+  if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
   const last=levelIndex>=LV.length-1;
   const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
@@ -480,7 +491,7 @@ $('btnPlay').onclick=()=>{playing?stopGame():startGame();};
 window.addEventListener('keydown',e=>{
   if(!$('level').classList.contains('active')) return;
   const tag=e.target&&e.target.tagName;
-  if(tag==='INPUT'||tag==='SELECT') return;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA') return;
   if(!playing) return;
   if(level&&level.noKeys&&!toastShown){toastShown=true;toast('⌨️ En esta misión el teclado está apagado: ¡tu robot debe moverse solo con su programa!');}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();

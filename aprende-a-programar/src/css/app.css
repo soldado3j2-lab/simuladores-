@@ -238,3 +238,25 @@ button{font:inherit;cursor:pointer}
 .p-tabla td.p-ints{font-size:13px;line-height:1.35;color:#3a3a3c}
 .p-acc .pill{padding:5px 8px}
 .p-prog{margin-top:12px;max-height:50vh;overflow:auto}
+.tab.npc.on{background:#7d3cff;color:#fff}
+/* modo aventura: solo el juego, grande */
+#level.aventura .editor,#level.aventura .mission,#level.aventura #btnPlay,#level.aventura #btnHint{display:none}
+#level.aventura .main{grid-template-columns:1fr}
+#level.aventura #game{max-width:calc((100vh - 150px)*800/480);margin:0 auto}
+.aventura-btn{background:linear-gradient(90deg,#0a84ff,#7d3cff);color:#fff!important;border:none}
+#level.aventura .legend span:last-child{display:none}
+/* nivel final: piezas del editor y ficha */
+.ed-piezas{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ed-fila{display:flex;flex-wrap:wrap;gap:6px}
+.ed-pieza{border:2px solid transparent;background:#f2f2f7;border-radius:12px;padding:4px 8px;font-size:20px;display:flex;flex-direction:column;align-items:center;min-width:58px;cursor:pointer}
+.ed-pieza small{font-size:10px;color:#6e6e73;font-weight:600}
+.ed-pieza.on{border-color:#7d3cff;background:#efe7ff}
+.ficha{text-align:left;max-height:60vh;overflow:auto;font-size:14px}
+.ficha h4{margin:12px 0 4px}
+.ficha ul{margin:0;padding-left:20px}
+.ficha li{margin:3px 0}
+.ficha label{display:block;margin-top:10px;font-weight:600}
+.ficha textarea,.ficha input{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #d2d2d7;border-radius:10px;padding:8px;font:inherit;font-weight:400}
+.ficha .fnota{color:#6e6e73;font-size:13px}
+.p-ficha{margin-top:12px;text-align:left}
+.p-ficha-txt{background:#f5f5f7;border-radius:10px;padding:8px 12px;white-space:pre-wrap}

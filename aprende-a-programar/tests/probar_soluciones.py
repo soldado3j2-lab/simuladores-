@@ -46,8 +46,8 @@ JS = r"""
   const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : update;
   // carga una solución (lista de pilas por jugador) y arranca la misión
   const cargar = (sol) => {
-    const R = robotOf(); R[0] = []; R[1] = [];
-    store.code[lv.id] = [[], []];
+    const R = robotOf(); R[0] = []; R[1] = []; R[2] = [];
+    store.code[lv.id] = [[], [], []];
     if (lv.vars) for (const v of lv.vars) if (!store.vars.includes(v)) store.vars.push(v);
     sol.forEach((pl, pi) => pl.forEach((s, k) => {
       const st = {id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)};

@@ -31,6 +31,7 @@ function renderMap(){
     if(!locked) c.onclick=()=>openLevel(lv,i);
     g.appendChild(c);
   });
+  if(typeof avMapa==='function') avMapa();
 }
 
 function openLevel(lv,i){
@@ -39,6 +40,7 @@ function openLevel(lv,i){
   if(usesRobot(lv)&&GAME==='robo'&&!lv.free) seedRobot();
   const wd=GAMES[GAME].worlds[lv.world]||{name:'',color:'#888'};
   if(lv.vars) for(const v of lv.vars) if(!store.vars.includes(v)) store.vars.push(v);
+  if(lv.npc){const R=robotOf(); while(R.length<3) R.push([]); const C=codeFor(lv); while(C.length<3) C.push([]);}
   $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${lv.boss?'':'Misión '+(i+1)+' · '}${lv.title} ${lv.players===2?'<small>👥 cooperativo</small>':''}`;
   $('legendKeys').textContent=lv.noKeys?'⌨️ Teclado apagado: el robot se mueve solo con su programa':'🎮 Las teclas son las que tú programes';
   renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission(); ctCodeUI();
@@ -72,16 +74,18 @@ function renderMission(){
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
   $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${rv}`;
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
+  if(typeof edPanel==='function') edPanel();
 }
 function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
 
 function renderTabs(){
   const t=$('tabs'); t.innerHTML='';
-  if(level.players<2) return;
-  for(let p=0;p<2;p++){
+  if(level.players<2&&!level.npc) return;
+  const quien=[...Array(level.players).keys()]; if(level.npc) quien.push(2);
+  for(const p of quien){
     const b=document.createElement('button');
-    b.className='tab'+(p===curPlayer?' on':'');
-    b.innerHTML=`<span class="dot" style="background:${PCOLORS[p]}"></span>Jugador ${p+1}`;
+    b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${PCOLORS[p]}"></span>${level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }

@@ -390,7 +390,8 @@ function drawBoss(){
 function drawShotsWarns(){
   for(const w of warns){const gy=groundY(w.x), k=1-w.t/48; ctx.fillStyle=w.kind==='bomb'?`rgba(255,59,48,${0.25+0.35*k})`:`rgba(0,0,0,${0.15+0.3*k})`; ctx.beginPath(); ctx.ellipse(w.x,gy-2,10+16*k,4+3*k,0,0,Math.PI*2); ctx.fill();}
   for(const s of shots){
-    if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
+    if(s.kind==='orb'){drawShotOrb(s);}
+    else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
@@ -489,7 +490,7 @@ function drawHUD(){
     ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
     if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
-  if(!playing&&!won){
+  if(!playing&&!won&&!(level&&level.editor)){
     ctx.fillStyle='rgba(20,24,40,.55)'; rr(W/2-210,H/2-34,420,68,20); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
     ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+7);
@@ -518,14 +519,15 @@ function drawWorld(){
   drawTiles(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
+  for(const n of npcs) drawNpc(n);
   drawRocks(); drawChaser(); drawBoss();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns();
-  for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else{circ(q.x,q.y,q.size);ctx.fill();}}
+  for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
   ctx.globalAlpha=1;
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark) drawDark();
-  drawHUD();
+  drawHUD(); drawNpcHUD(); avHUD(); edOverlay();
 }
 

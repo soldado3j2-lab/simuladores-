@@ -247,6 +247,28 @@ button{font:inherit;cursor:pointer}
 .p-tabla td.p-ints{font-size:13px;line-height:1.35;color:#3a3a3c}
 .p-acc .pill{padding:5px 8px}
 .p-prog{margin-top:12px;max-height:50vh;overflow:auto}
+.tab.npc.on{background:#7d3cff;color:#fff}
+/* modo aventura: solo el juego, grande */
+#level.aventura .editor,#level.aventura .mission,#level.aventura #btnPlay,#level.aventura #btnHint{display:none}
+#level.aventura .main{grid-template-columns:1fr}
+#level.aventura #game{max-width:calc((100vh - 150px)*800/480);margin:0 auto}
+.aventura-btn{background:linear-gradient(90deg,#0a84ff,#7d3cff);color:#fff!important;border:none}
+#level.aventura .legend span:last-child{display:none}
+/* nivel final: piezas del editor y ficha */
+.ed-piezas{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.ed-fila{display:flex;flex-wrap:wrap;gap:6px}
+.ed-pieza{border:2px solid transparent;background:#f2f2f7;border-radius:12px;padding:4px 8px;font-size:20px;display:flex;flex-direction:column;align-items:center;min-width:58px;cursor:pointer}
+.ed-pieza small{font-size:10px;color:#6e6e73;font-weight:600}
+.ed-pieza.on{border-color:#7d3cff;background:#efe7ff}
+.ficha{text-align:left;max-height:60vh;overflow:auto;font-size:14px}
+.ficha h4{margin:12px 0 4px}
+.ficha ul{margin:0;padding-left:20px}
+.ficha li{margin:3px 0}
+.ficha label{display:block;margin-top:10px;font-weight:600}
+.ficha textarea,.ficha input{width:100%;box-sizing:border-box;margin-top:4px;border:1px solid #d2d2d7;border-radius:10px;padding:8px;font:inherit;font-weight:400}
+.ficha .fnota{color:#6e6e73;font-size:13px}
+.p-ficha{margin-top:12px;text-align:left}
+.p-ficha-txt{background:#f5f5f7;border-radius:10px;padding:8px 12px;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -291,6 +313,7 @@ button{font:inherit;cursor:pointer}
     <button class="ghost" id="mapBack">← Cursos</button>
     <h2 id="mapTitle">Misiones</h2>
     <button class="ghost oculto" id="btnRanking" type="button">🏆 Ranking</button>
+    <button class="ghost aventura-btn" id="btnAventura" type="button">🎮 Jugar aventura</button>
     <button class="ghost" id="btnFreeMap">🧪 Modo libre</button>
   </div>
   <div class="grid" id="levelGrid"></div>
@@ -890,6 +913,7 @@ function renderMap(){
     if(!locked) c.onclick=()=>openLevel(lv,i);
     g.appendChild(c);
   });
+  if(typeof avMapa==='function') avMapa();
 }
 
 function openLevel(lv,i){
@@ -898,6 +922,7 @@ function openLevel(lv,i){
   if(usesRobot(lv)&&GAME==='robo'&&!lv.free) seedRobot();
   const wd=GAMES[GAME].worlds[lv.world]||{name:'',color:'#888'};
   if(lv.vars) for(const v of lv.vars) if(!store.vars.includes(v)) store.vars.push(v);
+  if(lv.npc){const R=robotOf(); while(R.length<3) R.push([]); const C=codeFor(lv); while(C.length<3) C.push([]);}
   $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${lv.boss?'':'Misión '+(i+1)+' · '}${lv.title} ${lv.players===2?'<small>👥 cooperativo</small>':''}`;
   $('legendKeys').textContent=lv.noKeys?'⌨️ Teclado apagado: el robot se mueve solo con su programa':'🎮 Las teclas son las que tú programes';
   renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission(); ctCodeUI();
@@ -931,16 +956,18 @@ function renderMission(){
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
   $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${rv}`;
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
+  if(typeof edPanel==='function') edPanel();
 }
 function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
 
 function renderTabs(){
   const t=$('tabs'); t.innerHTML='';
-  if(level.players<2) return;
-  for(let p=0;p<2;p++){
+  if(level.players<2&&!level.npc) return;
+  const quien=[...Array(level.players).keys()]; if(level.npc) quien.push(2);
+  for(const p of quien){
     const b=document.createElement('button');
-    b.className='tab'+(p===curPlayer?' on':'');
-    b.innerHTML=`<span class="dot" style="background:${PCOLORS[p]}"></span>Jugador ${p+1}`;
+    b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${PCOLORS[p]}"></span>${level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }
@@ -961,6 +988,8 @@ function optsFor(type){
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;
+  if(type==='snd') return SNDS;
+  if(type==='fx') return FXS;
   if(type==='mdir') return MDIRS;
   if(type==='fnamep'){const n=new Set(); for(const st of [...(level&&usesRobot(level)?robotOf()[curPlayer]:[]),...(level?codeFor(level)[curPlayer]:[])]) if(st.blocks[0]&&st.blocks[0].type==='f_defp') n.add(String(st.blocks[0].args.name).trim()); if(!n.size) n.add('patear hacia'); return [...n].map(v=>[v,v]);}
   if(type==='fname'){const n=new Set(); for(const st of [...(level&&usesRobot(level)?robotOf()[curPlayer]:[]),...(level?codeFor(level)[curPlayer]:[])]) if(st.blocks[0]&&st.blocks[0].type==='f_def') n.add(String(st.blocks[0].args.name).trim()); if(!n.size) n.add('atacar'); return [...n].map(v=>[v,v]);}
@@ -977,7 +1006,7 @@ function partsInto(el,b,d,mode){
       else{const s=document.createElement('span');s.className='slot';if(mode==='ws')slotOwner.set(s,{b,k:p.type==='cond'?null:p.k});el.appendChild(s);}
       continue;
     }
-    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir'].includes(p.type)){
+    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir','snd','fx'].includes(p.type)){
       const s=document.createElement('select');
       for(const [c,l] of optsFor(p.type)){const o=document.createElement('option');o.value=c;o.textContent=l;s.appendChild(o);}
       if((p.type==='var'||p.type==='fname'||p.type==='fnamep')&&b.args[p.k]&&![...s.options].some(o=>o.value===b.args[p.k])){const o=document.createElement('option');o.value=b.args[p.k];o.textContent=b.args[p.k];s.appendChild(o);}
@@ -1300,6 +1329,9 @@ function sfx(n){
   else if(n==='pop') tone(700,0.12,'square',0.04,150);
   else if(n==='hurt') tone(300,0.25,'sawtooth',0.05,80);
   else if(n==='door') {tone(300,0.1,'triangle',0.06);setTimeout(()=>tone(450,0.15,'triangle',0.06),90);}
+  else if(n==='boom'){tone(160,0.35,'sawtooth',0.07,40);setTimeout(()=>tone(90,0.3,'square',0.04,30),60);}
+  else if(n==='coin'){tone(988,0.07,'square',0.04);setTimeout(()=>tone(1319,0.16,'square',0.04),70);}
+  else if(n==='power'){[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.09,'square',0.035),i*55));}
   else if(n==='snap') tone(1000,0.04,'triangle',0.03);
   else if(n==='win'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.07),i*120));}
 }
@@ -1316,7 +1348,7 @@ const gctx=canvas.getContext('2d');
 let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
-let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
+let npcs=[],plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
@@ -1330,7 +1362,7 @@ function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
-  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];
+  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
@@ -1340,6 +1372,7 @@ function loadWorld(lv){
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
     else if(ch==='O'){items.push(mkItem('box',c*T+4,r*T+8,32,32)); grid[r][c]='.';}
     else if(ch==='E'){enemies.push({x:c*T+4,y:r*T+14,w:32,h:26,vy:0,dir:lv.enemyDir||-1,alive:true,deadT:0,onGround:false}); grid[r][c]='.';}
+    else if(ch==='N'){npcs.push(mkNpc(c,r)); grid[r][c]='.';}
     else if(ch==='*'){stars.push({x:c*T+T/2,y:r*T+T/2,got:false}); grid[r][c]='.';}
     else if(ch==='F'){flag={c,r}; grid[r][c]='.';}
     else if('abc'.includes(ch)){buttons.push({ch,c,r,down:false}); grid[r][c]='.';}
@@ -1448,7 +1481,8 @@ function grab(p){
 function hit(p){
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
-  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');}
+  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
+  for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
   const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');}
   const B=boss;
@@ -1465,6 +1499,7 @@ function killPlayer(p,cause){
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
+  if(AV.on) avHurt();
 }
 function openDoor(c,r){
   const q=[[c,r]];
@@ -1492,6 +1527,7 @@ function evalRep(p,r){
   if(r.type.startsWith('fu_')) return fuRep(p,r);
   if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type.startsWith('mi_')) return mnRep(p,r);
+  if(r.type.startsWith('n_')) return npRep(p,r);
   if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
   return 0;
 }
@@ -1509,6 +1545,7 @@ function cond(p,c){
     case 'fu_tengo': case 'fu_lado': return fuCond(p,c);
     case 'ct_puerta': case 'ct_cliente': return ctCond(p,c);
     case 'mi_hay': return mnCond(p,c);
+    case 'n_borde': case 'n_cerca': return npCond(p,c);
     case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'sobjeto': return !!p.held;
@@ -1550,31 +1587,34 @@ function* execBlock(p,b){
     case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b);
   }
 }
-const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 function runPrograms(){
-  const alive=new Set();
-  for(const p of players){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
+  for(const p of agents){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
   let keyStarted=false;
-  for(const p of players){
+  threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
+  for(const p of agents){
     for(const st of stacksOf(p.i)){
       const top=st.blocks[0]; if(!top||hatOff(top)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
-      if(top.type==='tecla'&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
-      if(top.type==='inicio'&&startPending&&!running) threads.push({p,st,gen:execStack(p,st)});
+      if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
+      if(top.type==='tecla'&&!p.npc&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='inicio'&&(startPending||p.restart)&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
     }
   }
-  for(const p of players) if(p.msgs) p.msgs.clear();
+  for(const p of agents){if(p.msgs) p.msgs.clear(); p.golpe=false; p.restart=false;}
   startPending=false;
   for(const t of threads){ const h=t.st.blocks[0]; curHatKey=h&&h.type==='tecla'?h.args.key:null; if(t.gen.next().done) t.done=true; }
   curHatKey=null;
   const vis=new Set(threads.filter(t=>t.p.i===curPlayer).map(t=>t.st.id));
   threads=threads.filter(t=>!t.done);
   for(const p of players) p.dx=Math.max(-20,Math.min(20,p.dx));
+  for(const p of players) if(!p.golpe){p.fxX=undefined;p.fxY=undefined;}
   setGlow(vis);
   if(keysDown.size>0&&!keyStarted&&!threads.length&&!level.noKeys){ if(++noEffect>45&&!toastShown){toastShown=true;toast('🤖 Tu robot no sabe qué hacer con esa tecla. ¡Prográmala con bloques!');} }
   else noEffect=0;
@@ -1708,6 +1748,7 @@ function update(){
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
     if(e.y>H+40) e.alive=false;
   }
+  updateNpcs();
   for(const k of rocks){
     if(k.state==='wait'){
       if(k.periodic){ if(lt>=k.phase&&(lt-k.phase)%150===0){k.state='shake';k.t=30;} }
@@ -1739,14 +1780,14 @@ function update(){
     }
   }
   shots=shots.filter(s=>!s.dead);
-  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.15;q.life--;}
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=q.float?0:0.15;q.life--;}
   parts=parts.filter(q=>q.life>0);
   updateCam(false);
 
   if(!won&&!level.boss&&flag){
     const allStars=stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
-    if(allStars&&players.every(p=>overlap(p,zone))) winLevel();
+    if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
   }
 }
 
@@ -1758,10 +1799,12 @@ function winLevel(){
 }
 
 function finishLevel(title){
+  if(AV.on) return avWin();
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
   store.done[level.id]=true; save();
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
+  if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
   const last=levelIndex>=LV.length-1;
   const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
@@ -1787,7 +1830,7 @@ $('btnPlay').onclick=()=>{playing?stopGame():startGame();};
 window.addEventListener('keydown',e=>{
   if(!$('level').classList.contains('active')) return;
   const tag=e.target&&e.target.tagName;
-  if(tag==='INPUT'||tag==='SELECT') return;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA') return;
   if(!playing) return;
   if(level&&level.noKeys&&!toastShown){toastShown=true;toast('⌨️ En esta misión el teclado está apagado: ¡tu robot debe moverse solo con su programa!');}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
@@ -2187,7 +2230,8 @@ function drawBoss(){
 function drawShotsWarns(){
   for(const w of warns){const gy=groundY(w.x), k=1-w.t/48; ctx.fillStyle=w.kind==='bomb'?`rgba(255,59,48,${0.25+0.35*k})`:`rgba(0,0,0,${0.15+0.3*k})`; ctx.beginPath(); ctx.ellipse(w.x,gy-2,10+16*k,4+3*k,0,0,Math.PI*2); ctx.fill();}
   for(const s of shots){
-    if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
+    if(s.kind==='orb'){drawShotOrb(s);}
+    else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
@@ -2286,7 +2330,7 @@ function drawHUD(){
     ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
     if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
-  if(!playing&&!won){
+  if(!playing&&!won&&!(level&&level.editor)){
     ctx.fillStyle='rgba(20,24,40,.55)'; rr(W/2-210,H/2-34,420,68,20); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
     ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+7);
@@ -2315,15 +2359,16 @@ function drawWorld(){
   drawTiles(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
+  for(const n of npcs) drawNpc(n);
   drawRocks(); drawChaser(); drawBoss();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns();
-  for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else{circ(q.x,q.y,q.size);ctx.fill();}}
+  for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
   ctx.globalAlpha=1;
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark) drawDark();
-  drawHUD();
+  drawHUD(); drawNpcHUD(); avHUD(); edOverlay();
 }
 
 /* =========================================================
@@ -4284,6 +4329,441 @@ function mnUsedVars(){
   _mv=[...set]; return _mv;
 }
 /* =========================================================
+   ROBO MISIONES · MUNDO 5 «TALLER DE NPC» + EFECTOS
+   Los alumnos siguen manejando su robot con el teclado y además
+   programan a los enemigos (NPC) en la pestaña «👾 Enemigos».
+   Cada NPC es un robot malvado que corre el programa de robotOf()[2]
+   (o code[2] en «Este nivel"). En el mapa: N = NPC.
+   ========================================================= */
+Object.assign(DEFS,{
+  n_avanzar:{cat:'mo',parts:['avanzar',{k:'n',type:'num',def:2},'pasos hacia donde miro']},
+  n_vuelta:{cat:'mo',parts:['dar la vuelta ↩️']},
+  n_mirar:{cat:'mo',parts:['mirar hacia el robot 👀']},
+  n_orbe:{cat:'ac',parts:['lanzar orbe de energía 🔮']},
+  n_borde:{cat:'se',bool:true,parts:['¿borde delante?']},
+  n_cerca:{cat:'se',bool:true,parts:['¿robot a menos de',{k:'n',type:'num',def:6},'casillas?']},
+  n_dist:{cat:'se',rep:true,parts:['distancia al robot']},
+  ev_golpe:{cat:'ev',hat:true,parts:['al golpear a un enemigo 💥']},
+  fx_sonido:{cat:'lo',parts:['tocar sonido',{k:'s',type:'snd',def:'explosion'}]},
+  fx_efecto:{cat:'lo',parts:['efecto',{k:'e',type:'fx',def:'chispas'}]},
+  fx_sacudir:{cat:'lo',parts:['sacudir pantalla con fuerza',{k:'n',type:'num',def:6}]},
+});
+ORDER.push('ev_golpe','n_avanzar','n_vuelta','n_mirar','n_orbe','n_borde','n_cerca','n_dist','fx_sonido','fx_efecto','fx_sacudir');
+const SNDS=[['explosion','💥 explosión'],['golpe','👊 golpe'],['moneda','🪙 moneda'],['poder','⚡ poder'],['salto','🦘 salto'],['victoria','🏆 victoria']];
+const FXS=[['chispas','✨ chispas'],['estrellas','⭐ estrellas'],['humo','💨 humo'],['confeti','🎉 confeti'],['corazones','💜 corazones']];
+const NPC_COL='#7d3cff';
+
+WORLDS.npc={kind:'pradera',n:5,name:'Taller de NPC',color:'#7d3cff',desc:'Programa a los enemigos para que se muevan solos mientras juegas con el teclado',slime:'#7d3cff',dirt:'#6b4a8a',dot:'#5a3b78',top:'#9b6bff',top2:'#b893ff',blk:'#3e3a5e',blk2:'#55507d',blk3:'#6d679a'};
+
+/* --- soluciones de ejemplo --- */
+const NP_INICIO=(...b)=>S(B('inicio'),B('siempre',{},b));
+const NPC_CAMINA=[NP_INICIO(B('n_avanzar',{n:2}))];
+const NPC_PATRULLA=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('smuro')))];
+const NPC_BORDE=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('op_or',{},null,null,null,{a:B('smuro'),b:B('n_borde')})))];
+const NPC_SALTA=[NP_INICIO(B('saltar',{n:12}),B('esperar',{n:1}))];
+const NPC_PERSIGUE=[NP_INICIO(B('si',{},[B('n_mirar'),B('n_avanzar',{n:2})],B('n_cerca',{n:7})))];
+const NPC_TORRE=[NP_INICIO(B('n_mirar'),B('n_orbe'),B('esperar',{n:1.5}))];
+const FX_GOLPE=S(B('ev_golpe'),B('fx_sonido',{s:'explosion'}),B('fx_efecto',{e:'estrellas'}),B('fx_sacudir',{n:6}));
+
+const NLEVELS=[
+ {world:'npc',id:'n1',title:'Un enemigo que camina',chips:['NPC','programar a otro'],newBlocks:['n_avanzar'],players:1,npc:true,npcGoal:{walk:5},
+  goal:'👾 Programa al robot malvado para que <b>camine solo</b> (al menos 5 casillas) y llega a la bandera antes de que te alcance.',
+  explain:'En los videojuegos, los enemigos (NPC) también tienen un programa. Abre la pestaña <b>«👾 Enemigos»</b>: lo que pongas ahí lo hace el robot malvado. Tú sigues manejando tu robot con el teclado.',
+  hint:'En «👾 Enemigos»: «al hacer clic en ▶» → «por siempre» → «avanzar 2 pasos hacia donde miro». Después corre hacia la bandera.',
+  sol:[CTRL_ALL,[],NPC_CAMINA], cheat:[CTRL_ALL,[],[]],
+  demo:[['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.N.1..............F.',G20,G20]},
+ {world:'npc',id:'n2',title:'Patrulla',chips:['si… entonces','dar la vuelta'],newBlocks:['smuro','n_vuelta'],players:1,npc:true,npcGoal:{turns:2},
+  goal:'🔁 Haz que el enemigo <b>patrulle</b>: que dé la vuelta cuando choque con un muro (al menos 2 vueltas). Luego pasa por debajo hasta la bandera.',
+  explain:'Un enemigo que solo avanza se queda pegado al muro. Con el sensor «¿muro delante?» y el bloque «dar la vuelta», tu NPC va y viene como los enemigos de los juegos de plataformas.',
+  hint:'En «👾 Enemigos», dentro de «por siempre»: «avanzar 2 pasos» y «si ¿muro delante? entonces dar la vuelta».',
+  sol:[CTRL_ALL,[],NPC_PATRULLA], cheat:[CTRL_ALL,[],NPC_CAMINA],
+  demo:[['',260],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'.......#..N..#......','.......#######......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n3',title:'Cuidado con el borde',chips:['¿borde delante?','o'],newBlocks:['n_borde','op_or'],players:1,npc:true,npcGoal:{turns:2,noFall:true},
+  goal:'🧗 Esta plataforma no tiene muros. Haz que el enemigo patrulle <b>sin caerse</b> (al menos 2 vueltas).',
+  explain:'«¿borde delante?» es verdadero cuando ya no hay suelo frente al NPC. Con «o» juntas dos preguntas: «si ¿muro delante? <b>o</b> ¿borde delante? entonces dar la vuelta».',
+  hint:'Cambia la condición de tu patrulla por «⟨¿muro delante?⟩ o ⟨¿borde delante?⟩».',
+  sol:[CTRL_ALL,[],NPC_BORDE], cheat:[CTRL_ALL,[],NPC_PATRULLA],
+  demo:[['',260],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'..........N.........','.......#######......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n4',title:'El saltarín',chips:['saltar','esperar'],newBlocks:['esperar'],players:1,npc:true,npcGoal:{jumps:3},
+  goal:'🦘 Haz que el enemigo <b>salte cada segundo</b> (al menos 3 saltos). Pasa por debajo cuando esté en el aire.',
+  explain:'Los NPC también pueden usar los bloques de tu robot, como «saltar». Con «esperar 1 segundos» el enemigo salta con un <b>ritmo</b>: obsérvalo y pasa cuando esté arriba.',
+  hint:'En «👾 Enemigos»: «por siempre» → «saltar con fuerza 12» y «esperar 1 segundos». Tú espera a que salte y corre por debajo.',
+  sol:[CTRL_ALL,[],NPC_SALTA], cheat:[CTRL_ALL,[],[NP_INICIO(B('saltar',{n:12}))]],
+  demo:[['',150],['ArrowRight',20],['',50],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1........N.......F.',G20,G20]},
+ {world:'npc',id:'n5',title:'El perseguidor',chips:['sensor de distancia','perseguir'],newBlocks:['n_cerca','n_mirar','n_dist'],players:1,npc:true,npcGoal:{chase:60},
+  goal:'🏃 Haz que el enemigo te <b>persiga</b> cuando estés cerca. Cuando venga, ¡congélalo con «pegar» y corre a la bandera!',
+  explain:'Un NPC inteligente reacciona: «si ¿robot a menos de 7 casillas? entonces mirar hacia el robot y avanzar». Así solo te persigue cuando te ve. Un golpe lo apaga unos segundos.',
+  hint:'En «👾 Enemigos»: «por siempre» → «si ¿robot a menos de 7 casillas? entonces» → «mirar hacia el robot» y «avanzar 2 pasos». Tú usa tu tecla de «pegar» cuando llegue.',
+  sol:[CTRL_ALL,[],NPC_PERSIGUE], cheat:[CTRL_ALL,[],[NP_INICIO(B('si',{},[B('n_avanzar',{n:2})],B('n_cerca',{n:7})))]],
+  demo:[['ArrowRight',50],['',40],['KeyX',4],['',20],['KeyX',4],['',10],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...........N....F.',G20,G20]},
+ {world:'npc',id:'n6',title:'Golpes con estilo',chips:['efectos','sonidos','evento nuevo'],newBlocks:['ev_golpe','fx_sonido','fx_efecto','fx_sacudir'],players:1,npc:true,npcGoal:{fx:true,defeat:true},
+  goal:'💥 Apaga a todos los enemigos y haz que cada golpe tenga <b>sonido y efecto</b>.',
+  explain:'Los juegos se sienten mejor con efectos. El evento «al golpear a un enemigo» se activa cada vez que tu robot apaga a uno: ahí programa un sonido, un efecto de partículas y que la pantalla se sacuda.',
+  hint:'En tu robot: «al golpear a un enemigo» → «tocar sonido 💥 explosión», «efecto ⭐ estrellas» y «sacudir pantalla con fuerza 6». Luego camina y pega a los enemigos.',
+  sol:[[...CTRL_ALL,FX_GOLPE],[],NPC_PATRULLA], cheat:[CTRL_ALL,[],NPC_PATRULLA],
+  demo:[['KeyX',400],['ArrowRight',112],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E....N....#F.',G20,G20]},
+ {world:'npc',id:'n7',title:'La torre de orbes',chips:['NPC que dispara','escudo'],newBlocks:['n_orbe'],players:1,npc:true,npcGoal:{orbs:3},
+  goal:'🔮 Programa la torre para que <b>lance orbes</b> hacia ti (al menos 3) y llega a la bandera protegido con tu escudo.',
+  explain:'Un enemigo que dispara usa dos bloques: «mirar hacia el robot» para apuntar y «lanzar orbe de energía». Ponle un «esperar» para que no dispare sin parar. Tu escudo detiene los orbes.',
+  hint:'En «👾 Enemigos»: «por siempre» → «mirar hacia el robot», «lanzar orbe de energía» y «esperar 1.5 segundos». Avanza con el escudo (tecla E) presionado.',
+  sol:[CTRL_ALL,[],NPC_TORRE], cheat:[CTRL_ALL,[],[NP_INICIO(B('n_mirar'),B('esperar',{n:1.5}))]],
+  demo:[['ArrowRight+KeyE+KeyX',420],['ArrowRight',120]],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1..............N.F.',G20,G20]},
+ {world:'npc',id:'crea',editor:true,title:'Tu propio nivel',chips:['diseñar','presentar'],newBlocks:[],players:1,npc:true,
+  goal:'🛠️ Nivel final: <b>construye tu propio nivel</b>, juégalo con tu robot y llena tu ficha de habilidades para presentarla.',
+  explain:'Elige una pieza abajo y haz clic en el escenario para ponerla. Pon el inicio 🤖 y la bandera 🚩. Usa enemigos 👾 que corren tu programa de «Enemigos». Cuando ganes tu nivel, abre <b>📋 Mi ficha</b>.',
+  hint:'Primero dibuja el suelo, luego el inicio y la bandera. Prueba tu nivel con ▶ Jugar. Si algo que quieres no se puede programar, escríbelo en tu ficha.',
+  sol:[CTRL_ALL,[],NPC_PATRULLA],
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1................F.',G20,G20]},
+];
+(function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of NLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];} LEVELS.push(...NLEVELS);})();
+
+/* --- estado de los NPC (npcs se declara en 10-motor.js) --- */
+const NPS={walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0};
+function npReset(){Object.assign(NPS,{walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0});}
+function mkNpc(c,r){return {i:2,npc:true,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,facing:1,sx:c*T+7,sy:r*T+T-34,held:null,crouch:false,crouchReq:false,shield:false,glide:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:0,off:0,cdO:0,msgs:new Set(),hitT:0,cdG:0,cdH:0,cdL:0,color:NPC_COL};}
+const nearestPlayer=n=>players.reduce((a,p)=>!a||Math.abs(p.x-n.x)<Math.abs(a.x-n.x)?p:a,null);
+function npDist(n){const p=nearestPlayer(n); return p?Math.hypot(p.x-n.x,p.y-n.y)/T:99;}
+function* npAct(p,b){
+  switch(b.type){
+    case 'n_avanzar': p.dx+=num(evalArg(p,b,'n'),-20,20)*p.facing; break;
+    case 'n_vuelta': p.facing*=-1; if(p.npc) NPS.turns++; break;
+    case 'n_mirar': {const q=p.npc?nearestPlayer(p):null; if(q){const f=Math.sign((q.x+q.w/2)-(p.x+p.w/2))||p.facing; p.facing=f; p.chased=true;} break;}
+    case 'n_orbe': if(p.cdO<=0){p.cdO=30; shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
+    case 'fx_sonido': fxSound(b.args.s); NPS.fxS++; break;
+    case 'fx_efecto': fxBurst(b.args.e,p.fxX??(p.x+p.w/2),p.fxY??(p.y+p.h/2)); NPS.fxE++; break;
+    case 'fx_sacudir': shakeAmt=Math.max(shakeAmt,num(evalArg(p,b,'n'),0,15)); break;
+  }
+}
+function npCond(p,c){
+  if(c.type==='n_borde'){ if(!p.onGround) return false; const fx=Math.floor((p.facing>0?p.x+p.w+3:p.x-3)/T); return !solidAt(fx,Math.floor((p.y+p.h+4)/T)); }
+  if(c.type==='n_cerca') return npDist(p)<num(evalArg(p,c,'n'),0,99);
+  return false;
+}
+function npRep(p,r){ if(r.type==='n_dist') return Math.round(npDist(p)*10)/10; return 0; }
+function fxSound(s){sfx({explosion:'boom',golpe:'hit',moneda:'coin',poder:'power',salto:'jump',victoria:'win'}[s]||'pop');}
+function fxBurst(e,x,y){
+  if(e==='estrellas'){for(let k=0;k<10;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*3; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:40,color:'#ffd60a',size:4,star:true});}}
+  else if(e==='humo'){for(let k=0;k<14;k++) parts.push({x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*1.2,vy:-0.8-Math.random(),life:45,color:'rgba(140,140,150,.7)',size:6+Math.random()*6,float:true});}
+  else if(e==='confeti'){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2']; for(let k=0;k<26;k++) parts.push({x,y,vx:(Math.random()-.5)*6,vy:-3-Math.random()*4,life:60,color:cols[k%5],size:4,conf:true});}
+  else if(e==='corazones'){for(let k=0;k<8;k++) parts.push({x:x+(Math.random()-.5)*24,y,vx:(Math.random()-.5)*1.5,vy:-1.2-Math.random(),life:50,color:'#bf5af2',size:5,heart:true,float:true});}
+  else burst(x,y,'#ffd60a',18,4.5);
+}
+// un NPC (o un slime) fue apagado por el robot p: dispara su evento «al golpear a un enemigo»
+function npGolpe(p,x,y){p.golpe=true; p.fxX=x; p.fxY=y;}
+function npKnock(n,by){
+  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:180; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
+}
+function updateNpcs(){
+  for(const n of npcs){
+    if(n.cdO>0) n.cdO--; if(n.bubbleT>0) n.bubbleT--;
+    if(n.off>0){ if(--n.off===0){n.x=n.sx;n.y=n.sy;n.vy=0;n.inv=40;n.restart=true;} continue; }
+    if(n.inv>0) n.inv--;
+    n.dx=Math.max(-4,Math.min(4,n.dx));
+    n.vx=n.dx; const x0=n.x;
+    moveX(n,n.vx); n.walk=(n.walk||0)+Math.abs(n.x-x0); NPS.walk+=Math.abs(n.x-x0)/T;
+    if(n.chased&&Math.abs(n.x-x0)>0.5) NPS.chase++; n.chased=false;
+    n.moving=Math.abs(n.x-x0)>0.2; if(n.moving) n.walkT++;
+    n.vy=Math.min(n.vy+0.6,14); moveY(n,n.vy);
+    if(n.jumpT===lt){ if(lt-(n.lastJ??-999)>=55) NPS.jumps++; n.lastJ=lt; }   // solo cuentan los saltos con pausa (≈1 s)
+    if(n.onGround) n.djUsed=false;
+    // peligros: se cae, lava, pinchos o agua → se apaga y vuelve a su lugar
+    let fell=n.y>H+40||n.y>n.sy+T*1.5;
+    const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
+    for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
+    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,H-20),NPC_COL,12,3); sfx('drop'); continue;}
+    for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
+  }
+}
+function npGoalOk(){
+  const g=level&&level.npcGoal; if(!g) return true;
+  if(g.walk&&NPS.walk<g.walk) return false;
+  if(g.turns&&NPS.turns<g.turns) return false;
+  if(g.noFall&&NPS.fell) return false;
+  if(g.jumps&&NPS.jumps<g.jumps) return false;
+  if(g.chase&&NPS.chase<g.chase) return false;
+  if(g.orbs&&NPS.orbs<g.orbs) return false;
+  if(g.fx&&(!NPS.fxS||!NPS.fxE)) return false;
+  if(g.defeat&&(enemies.some(e=>e.alive)||npcs.some(n=>n.off<=0))) return false;
+  return true;
+}
+function npGoalText(){
+  const g=level&&level.npcGoal; if(!g) return '';
+  const t=[];
+  if(g.walk) t.push(`caminó ${Math.min(g.walk,Math.floor(NPS.walk))}/${g.walk} casillas`);
+  if(g.turns) t.push(`vueltas ${Math.min(g.turns,NPS.turns)}/${g.turns}`);
+  if(g.noFall) t.push(NPS.fell?'❌ se cayó':'sin caerse ✓');
+  if(g.jumps) t.push(`saltos ${Math.min(g.jumps,NPS.jumps)}/${g.jumps}`);
+  if(g.chase) t.push(NPS.chase>=g.chase?'te persiguió ✓':'te persigue…');
+  if(g.orbs) t.push(`orbes ${Math.min(g.orbs,NPS.orbs)}/${g.orbs}`);
+  if(g.fx) t.push((NPS.fxS?'🔊✓':'🔊…')+' '+(NPS.fxE?'✨✓':'✨…'));
+  if(g.defeat) {const q=enemies.filter(e=>e.alive).length+npcs.filter(n=>n.off<=0).length; t.push(q?`faltan ${q} enemigos`:'todos apagados ✓');}
+  return '👾 '+t.join(' · ');
+}
+function drawNpcHUD(){
+  const t=npGoalText(); if(!t) return;
+  ctx.font='bold 13px system-ui'; const w=ctx.measureText(t).width+24;
+  ctx.fillStyle='rgba(60,30,110,.85)'; rr(W-w-10,10,w,28,14); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(t,W-w/2-10,29);
+}
+function drawNpc(n){
+  if(n.off>0){ if(n.off>150){ctx.globalAlpha=(n.off-150)/30;} else return; }
+  if(n.inv>0&&Math.floor(n.inv/5)%2===0) ctx.globalAlpha=.45;
+  const x=n.x+n.w/2, y=n.y+n.h, f=n.facing, bob=n.moving?Math.sin(n.walkT*0.4)*1.5:0;
+  ctx.fillStyle='rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x,y,13,3,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#2c2440'; rr(x-11,y-8,8,8,3); ctx.fill(); rr(x+3,y-8,8,8,3); ctx.fill();
+  ctx.fillStyle=NPC_COL; rr(x-13,y-30+bob,26,23,7); ctx.fill();
+  ctx.fillStyle='#5a26c8'; rr(x-13,y-14+bob,26,7,3); ctx.fill();
+  ctx.fillStyle='#1c1426'; rr(x-9+f*2,y-27+bob,18,10,4); ctx.fill();
+  ctx.fillStyle='#ff453a'; circ(x-4+f*3,y-22+bob,2.4); ctx.fill(); circ(x+4+f*3,y-22+bob,2.4); ctx.fill();
+  ctx.strokeStyle='#ff453a'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x-7+f*3,y-27+bob); ctx.lineTo(x-2+f*3,y-25+bob); ctx.moveTo(x+7+f*3,y-27+bob); ctx.lineTo(x+2+f*3,y-25+bob); ctx.stroke();
+  ctx.strokeStyle='#2c2440'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(x,y-30+bob); ctx.lineTo(x+3,y-37+bob); ctx.stroke();
+  ctx.fillStyle='#ff9f0a'; circ(x+3,y-38+bob,3); ctx.fill();
+  ctx.globalAlpha=1;
+  drawBubble(n);
+}
+function drawShotOrb(s){
+  ctx.fillStyle='rgba(191,90,242,.35)'; circ(s.x,s.y,s.r+5); ctx.fill();
+  ctx.fillStyle='#bf5af2'; circ(s.x,s.y,s.r); ctx.fill(); ctx.fillStyle='#fff'; circ(s.x-2,s.y-2,s.r*0.35); ctx.fill();
+}
+/* =========================================================
+   ROBO MISIONES · MODO AVENTURA
+   Juega seguidas las misiones ya ganadas, sin el editor, con lo que
+   el alumno programó: 3 vidas, estrellas y puntaje.
+   - En la Pradera (persist:false) usa el programa de esa misión; si
+     está vacío, el de «Mi robot». En los demás mundos usa «Mi robot».
+   - Ganchos: stacksOf (10-motor), killPlayer → avHurt, finishLevel →
+     avWin, renderMap → avMapa, drawWorld → avHUD.
+   ========================================================= */
+const AV={on:false,list:[],k:0,lives:3,score:0,start:0};
+const SKILLS={saltar:'saltar',coger:'coger / soltar',pegar:'pegar',agachar:'agacharse',linterna:'linterna',dsalto:'doble salto',escudo:'escudo',planear:'planear'};
+function avStacks(pi){
+  const R=robotOf()[pi]||[], own=codeFor(level)[pi]||[];
+  if(!usesRobot(level)) return own.length?own:R;
+  return [...R,...own];
+}
+function tiposDe(stacks){const s=new Set(); const walk=b=>{if(!b) return; s.add(b.type); walk(b.cond); if(b.argBlocks) for(const k in b.argBlocks) walk(b.argBlocks[k]); (b.body||[]).forEach(walk); (b.body2||[]).forEach(walk);}; for(const st of stacks||[]) (st.blocks||[]).forEach(walk); return s;}
+function avLista(){
+  const L=GAMES.robo.levels, R=robotOf();
+  return L.map((lv,i)=>({lv,i})).filter(({lv})=>!lv.editor&&(store.done[lv.id]||store.teacher)&&(lv.players<2||(R[1]||[]).length||(codeFor(lv)[1]||[]).length));
+}
+function avMapa(){
+  const b=$('btnAventura'); if(!b) return;
+  b.style.display=GAME==='robo'?'':'none';
+  b.textContent='🎮 Jugar aventura'+(store.avBest?` · récord ${store.avBest}`:'');
+}
+function avStart(){
+  if(GAME!=='robo') return;
+  seedRobot();
+  const list=avLista();
+  if(!list.length){modal('<h3>🎮 Modo aventura</h3><p>Primero gana al menos una misión. En la aventura juegas seguidas todas las misiones que ya ganaste, con el robot que programaste.</p>',[['Entendido','big',()=>closeModal()]]); return;}
+  Object.assign(AV,{on:true,list,k:0,lives:3,score:0,start:0});
+  modal(`<h3>🎮 Modo aventura</h3><p>Vas a jugar <b>${list.length} misiones</b> seguidas con el programa de tu robot, sin el editor.</p><p>Tienes <b>❤️ 3 vidas</b>. Cada misión da 500 puntos, cada estrella 100 y un bonus si eres rápido.</p>`,
+    [['Cancelar','pill',()=>{closeModal(); avEnd();}],['▶ ¡Empezar!','big',()=>{closeModal(); avPlay(0);}]]);
+}
+function avPlay(k){
+  AV.k=k; AV.start=AV.score; const {lv,i}=AV.list[k];
+  openLevel(lv,i);
+  $('level').classList.add('aventura');
+  $('lvTitle').innerHTML=`🎮 Aventura · ${k+1}/${AV.list.length} · ${lv.title}`;
+  startGame();
+  // ¿le falta una habilidad que la misión usa?
+  const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
+  const falta=Object.keys(SKILLS).filter(t=>usa.has(t)&&!tiene.has(t));
+  if(falta.length) setTimeout(()=>toast(`⚠️ Esta misión usa «${falta.map(t=>SKILLS[t]).join('», «')}» y tu robot no lo tiene. Prográmalo en «Mi robot».`),400);
+  else if(lv.npc&&!avStacks(2).length) setTimeout(()=>toast('👾 Tus enemigos no tienen programa: prográmalos en la misión.'),400);
+}
+function avEnd(){AV.on=false; $('level').classList.remove('aventura');}
+function avHurt(){
+  if(!AV.on||!playing) return;
+  AV.lives--;
+  if(AV.lives>0) return;
+  playing=false; updatePlayBtn();
+  modal(`<h3>💥 ¡Sin vidas!</h3><p>Llegaste a la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.</p><p>Revisa tu programa o vuelve a intentarlo.</p>`,
+    [['Salir','pill',()=>{closeModal(); avGuardar(); avEnd(); stopGame(); renderMap(); show('map');}],
+     ['↻ Reintentar esta misión','big',()=>{closeModal(); AV.lives=3; AV.score=AV.start; avPlay(AV.k);}]]);
+}
+function avGuardar(){ if(AV.score>(store.avBest||0)){store.avBest=AV.score; save(); return true;} return false; }
+function avWin(){
+  playing=false; updatePlayBtn(); setGlow(new Set());
+  const got=stars.filter(s=>s.got).length, rapido=Math.max(0,300-Math.floor(lt/60)*10), pts=500+got*100+rapido;
+  AV.score+=pts;
+  const ultimo=AV.k>=AV.list.length-1;
+  if(ultimo){
+    const record=avGuardar();
+    modal(`<h3>🏆 ¡Terminaste la aventura!</h3><p>Puntaje final: <b>${AV.score}</b> ${record?'· ¡nuevo récord! 🎉':`· récord: ${store.avBest}`}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)}</p>`,
+      [['Volver al mapa','big',()=>{closeModal(); avEnd(); stopGame(); renderMap(); show('map');}]]);
+    return;
+  }
+  modal(`<h3>✅ ¡Misión superada!</h3><p>+500 misión · +${got*100} estrellas · +${rapido} rapidez = <b>${pts}</b></p><p>Total: <b>${AV.score}</b> · ${'❤️'.repeat(AV.lives)}</p>`,
+    [['Salir','pill',()=>{closeModal(); avGuardar(); avEnd(); stopGame(); renderMap(); show('map');}],['Siguiente misión →','big',()=>{closeModal(); avPlay(AV.k+1);}]]);
+}
+function avHUD(){
+  if(!AV.on) return;
+  const t=`${'❤️'.repeat(Math.max(0,AV.lives))}${'🖤'.repeat(Math.max(0,3-AV.lives))}   ${AV.score} pts`;
+  ctx.font='bold 15px system-ui'; const w=ctx.measureText(t).width+26;
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
+}
+(function(){
+  const b=$('btnAventura'); if(b) b.onclick=avStart;
+  const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){avGuardar(); avEnd();} back(); };
+})();
+/* =========================================================
+   ROBO MISIONES · NIVEL FINAL «TU PROPIO NIVEL» + FICHA
+   El alumno dibuja su nivel en el escenario (store.miNivel), lo
+   juega con su robot y sus enemigos, y llena su ficha de
+   habilidades (store.ficha) para presentarla al profesor.
+   ========================================================= */
+const ED_PIEZAS=[['#','🧱','Bloque'],['.','🧽','Borrar'],['1','🤖','Inicio'],['F','🚩','Bandera'],['*','⭐','Estrella'],['N','👾','Enemigo programable'],['E','🟣','Slime'],['^','🔺','Pinchos'],['L','🌋','Lava'],['~','💧','Agua'],['I','🧊','Hielo'],['W','🪵','Muro rompible'],['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta']];
+const ED_EJEMPLO=['....................','....................','....................','..........*.........','.........###........','....................','...*..........N.....','..###......#######..','....................','.1.....^^.....E...F.',G20,G20];
+let edPieza='#', edHover=null, edPintando=false;
+const lvCrea=LEVELS.find(l=>l.id==='crea');
+function edMapa(){
+  const m=store.miNivel;
+  if(Array.isArray(m)&&m.length===12&&m.every(r=>typeof r==='string'&&r.length===20)) return m.slice();
+  return ED_EJEMPLO.slice();
+}
+Object.defineProperty(lvCrea,'map',{get:edMapa});
+function edValido(){const m=edMapa().join(''); return m.includes('1')&&m.includes('F');}
+function edPoner(c,r){
+  if(c<0||c>=20||r<0||r>=12) return;
+  const m=edMapa().map(x=>x.split(''));
+  if(m[r][c]===edPieza) return;
+  if(edPieza==='1'||edPieza==='F') for(const row of m) for(let k=0;k<20;k++) if(row[k]===edPieza) row[k]='.';
+  m[r][c]=edPieza;
+  store.miNivel=m.map(x=>x.join('')); save(); stopGame();
+}
+function edCelda(ev){
+  const rc=canvas.getBoundingClientRect();
+  const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H;
+  return [Math.floor(x/T),Math.floor(y/T)];
+}
+const edActivo=()=>level&&level.editor&&!playing&&!AV.on;
+canvas.addEventListener('pointerdown',ev=>{if(!edActivo()) return; edPintando=true; edPoner(...edCelda(ev));});
+canvas.addEventListener('pointermove',ev=>{if(!edActivo()){edHover=null; return;} edHover=edCelda(ev); if(edPintando&&ev.buttons) edPoner(...edHover);});
+window.addEventListener('pointerup',()=>{edPintando=false;});
+canvas.addEventListener('pointerleave',()=>{edHover=null;});
+function edOverlay(){
+  if(!edActivo()) return;
+  ctx.save(); ctx.translate(-Math.round(camX),0);
+  ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
+  for(let c=0;c<=20;c++){ctx.beginPath(); ctx.moveTo(c*T+.5,0); ctx.lineTo(c*T+.5,H); ctx.stroke();}
+  for(let r=0;r<=12;r++){ctx.beginPath(); ctx.moveTo(0,r*T+.5); ctx.lineTo(20*T,r*T+.5); ctx.stroke();}
+  if(edHover){const [c,r]=edHover; ctx.fillStyle='rgba(255,214,10,.35)'; ctx.fillRect(c*T,r*T,T,T); ctx.font='22px system-ui'; ctx.textAlign='center'; const p=ED_PIEZAS.find(x=>x[0]===edPieza); ctx.fillText(p?p[1]:'',c*T+20,r*T+28);}
+  ctx.restore();
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(W/2-170,H-40,340,28,14); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.font='bold 13px system-ui'; ctx.textAlign='center'; ctx.fillText('✏️ Modo edición: haz clic o arrastra para poner piezas',W/2,H-21);
+}
+// panel de piezas debajo de la meta de la misión
+function edPanel(){
+  if(!level||!level.editor) return;
+  const box=document.createElement('div'); box.className='ed-piezas';
+  box.innerHTML=`<div class="ed-fila">${ED_PIEZAS.map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${ch}" title="${n}">${ic}<small>${n}</small></button>`).join('')}</div>
+    <div class="ed-fila"><button class="pill" id="edLimpiar">🧽 Empezar en blanco</button><button class="pill" id="edEjemplo">↺ Nivel de ejemplo</button><button class="pill big" id="edFicha">📋 Mi ficha</button></div>`;
+  $('mission').appendChild(box);
+  box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{edPieza=b.dataset.p; box.querySelectorAll('.ed-pieza').forEach(x=>x.classList.toggle('on',x===b));});
+  $('edLimpiar').onclick=()=>{store.miNivel=[...Array(10).fill('....................'),G20,G20]; save(); stopGame(); toast('🧽 Nivel en blanco: pon el inicio 🤖 y la bandera 🚩');};
+  $('edEjemplo').onclick=()=>{store.miNivel=ED_EJEMPLO.slice(); save(); stopGame();};
+  $('edFicha').onclick=abrirFicha;
+}
+function edGanado(title){
+  modal(`<h3>${title}</h3><p>¡Ganaste <b>tu propio nivel</b>! 🎉</p><p>Ahora llena tu <b>ficha de habilidades</b> para presentarla al profe: qué programaste, qué inventaste y qué no se pudo hacer.</p>`,
+    [['Seguir editando','pill',()=>{closeModal(); stopGame();}],['📋 Llenar mi ficha','big',()=>{closeModal(); stopGame(); abrirFicha();}]]);
+}
+
+/* --- ficha de habilidades --- */
+function nombreTecla(k){const x=KEYS.find(q=>q[0]===k); return x?x[1]:k;}
+function lineaBloque(b){
+  if(!b) return '';
+  const d=DEFS[b.type]; if(!d) return b.type;
+  let t=d.parts.map(p=>{
+    if(typeof p==='string') return p;
+    if(p.type==='flag') return '▶';
+    if(p.type==='cond') return '⟨'+lineaBloque(b.cond)+'⟩';
+    const ab=b.argBlocks&&b.argBlocks[p.k]; if(ab) return '('+lineaBloque(ab)+')';
+    const v=b.args[p.k];
+    if(p.type==='key') return nombreTecla(v);
+    let ops=null; try{ops=optsFor(p.type);}catch(e){}
+    const o=Array.isArray(ops)&&ops.find(q=>q[0]===v);
+    return o?o[1]:String(v??'');
+  }).join(' ');
+  if(b.body&&b.body.length) t+=' { '+b.body.map(lineaBloque).join('; ')+' }';
+  if(d.mid) t+=' si no { '+(b.body2||[]).map(lineaBloque).join('; ')+' }';
+  return t.replace(/\s+/g,' ').trim();
+}
+function resumenPilas(pilas){
+  return (pilas||[]).filter(st=>st&&st.blocks&&st.blocks[0]).map(st=>{
+    const [h,...r]=st.blocks; const cuando=lineaBloque(h);
+    return {cuando, hace:r.map(lineaBloque).join(' → ')||'(nada todavía)'};
+  });
+}
+function datosFicha(){
+  const f=store.ficha||{}, R=robotOf();
+  const L=GAMES.robo.levels, hechas=L.filter(l=>store.done[l.id]).length;
+  return {f, quien:(typeof cuenta!=='undefined'&&cuenta)?`${cuenta.equipo} (${cuenta.integrantes||''})`:(f.nombres||''),
+    robot:resumenPilas(R[0]), robot2:resumenPilas(R[1]), enemigos:resumenPilas(R[2]), hechas, total:L.length, record:store.avBest||0};
+}
+function abrirFicha(){
+  const d=datosFicha(), li=x=>`<li><b>${esc(x.cuando)}</b>: ${esc(x.hace)}</li>`;
+  const conCuenta=typeof cuenta!=='undefined'&&cuenta;
+  modal(`<h3>📋 Mi ficha de habilidades</h3>
+    <div class="ficha">
+      ${conCuenta?`<p>👥 <b>${esc(d.quien)}</b></p>`:`<label>Nombres (nombre e inicial del apellido)<input id="fNombres" maxlength="80" value="${esc(d.f.nombres||'')}" placeholder="Ana P., Luis M."></label>`}
+      <p>✅ Misiones ganadas: <b>${d.hechas}/${d.total}</b> · 🎮 Récord de la aventura: <b>${d.record}</b></p>
+      <h4>🤖 Lo que programé en mi robot</h4>
+      <ul>${d.robot.map(li).join('')||'<li>Todavía no hay programas en «Mi robot».</li>'}</ul>
+      ${d.robot2.length?`<h4>🤖 Jugador 2</h4><ul>${d.robot2.map(li).join('')}</ul>`:''}
+      <h4>👾 Lo que programé en mis enemigos</h4>
+      <ul>${d.enemigos.map(li).join('')||'<li>Todavía no hay programas de enemigos.</li>'}</ul>
+      <label>✨ ¿Qué habilidad creaste o mejoraste tú? ¿Cómo funciona?<textarea id="fCreadas" maxlength="800" rows="3">${esc(d.f.creadas||'')}</textarea></label>
+      <label>🚧 ¿Qué quisiste programar y no se pudo? (por ejemplo: «quería que mi robot vuele»)<textarea id="fNoSePudo" maxlength="800" rows="3">${esc(d.f.noSePudo||'')}</textarea></label>
+      <p class="fnota">${conCuenta?'Tu ficha se guarda en la cuenta del equipo y el profe la ve en su panel.':'Sin cuenta, descarga tu ficha y entrégala al profe.'}</p>
+    </div>`,
+    [['Cerrar','pill',()=>{fichaGuardar(); closeModal();}],['⬇️ Descargar','pill',()=>{fichaGuardar(); fichaDescargar();}],['💾 Guardar','big',()=>{fichaGuardar(); closeModal(); toast('📋 Ficha guardada');}]]);
+}
+function fichaGuardar(){
+  const v=id=>{const e=$(id); return e?e.value.slice(0,800):undefined;};
+  const f=Object.assign({},store.ficha||{});
+  if($('fNombres')) f.nombres=v('fNombres').slice(0,80);
+  if($('fCreadas')) f.creadas=v('fCreadas');
+  if($('fNoSePudo')) f.noSePudo=v('fNoSePudo');
+  f.fecha=new Date().toISOString().slice(0,10);
+  store.ficha=f; save();
+}
+function fichaHTML(){
+  const d=datosFicha(), li=x=>`<li><b>${esc(x.cuando)}</b>: ${esc(x.hace)}</li>`;
+  let img=''; try{ if(level&&level.editor) img=`<h2>🛠️ Mi nivel</h2><img src="${canvas.toDataURL('image/png')}" style="max-width:100%;border-radius:12px">`; }catch(e){}
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Ficha de habilidades</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;color:#1d1d1f}h1{color:#7d3cff}li{margin:4px 0}.caja{background:#f5f5f7;border-radius:12px;padding:12px 16px;white-space:pre-wrap}</style></head><body>
+  <h1>📋 Ficha de habilidades · Robo Misiones</h1>
+  <p><b>${esc(d.quien||'(sin nombre)')}</b> · ${esc(d.f.fecha||'')}</p>
+  <p>✅ Misiones ganadas: <b>${d.hechas}/${d.total}</b> · 🎮 Récord de la aventura: <b>${d.record}</b></p>
+  <h2>🤖 Lo que programé en mi robot</h2><ul>${d.robot.map(li).join('')}</ul>
+  ${d.robot2.length?`<h2>🤖 Jugador 2</h2><ul>${d.robot2.map(li).join('')}</ul>`:''}
+  <h2>👾 Mis enemigos</h2><ul>${d.enemigos.map(li).join('')}</ul>
+  <h2>✨ Lo que creé o mejoré</h2><div class="caja">${esc(d.f.creadas||'')}</div>
+  <h2>🚧 Lo que quise programar y no se pudo</h2><div class="caja">${esc(d.f.noSePudo||'')}</div>
+  ${img}</body></html>`;
+}
+function fichaDescargar(){
+  try{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([fichaHTML()],{type:'text/html'}));
+    const n=(datosFicha().quien||'mi-ficha').normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'mi-ficha';
+    a.download='ficha-'+n+'.html'; document.body.appendChild(a); a.click(); a.remove();
+    toast('⬇️ Ficha descargada');
+  }catch(e){toast('No se pudo descargar la ficha');}
+}
+(function(){
+  const play=$('btnPlay').onclick;
+  $('btnPlay').onclick=()=>{ if(level&&level.editor&&!playing&&!edValido()){toast('🚩 Tu nivel necesita un inicio 🤖 y una bandera 🚩'); return;} play(); };
+})();
+/* =========================================================
    CUENTAS DE EQUIPO
    Cada equipo tiene una cuenta (usuario y contraseña) que comparten
    todos sus integrantes: cualquiera entra y juegan el mismo progreso.
@@ -4726,6 +5206,14 @@ async function pintarEquipos(){
 /* --- ver los programas de un equipo (solo lectura) --- */
 const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
+// ficha de habilidades que el equipo llenó en el nivel final de Robo Misiones (texto de alumnos: siempre con esc)
+function fichaPanel(f){
+  if(!f||typeof f!=='object') return '';
+  return `<details class="p-ficha" open><summary>📋 Ficha de habilidades ${f.fecha?'· '+esc(f.fecha):''}</summary>
+    ${f.nombres?`<p><b>${esc(f.nombres)}</b></p>`:''}
+    <p><b>✨ Lo que crearon o mejoraron:</b></p><div class="p-ficha-txt">${esc(f.creadas||'—')}</div>
+    <p><b>🚧 Lo que quisieron programar y no se pudo:</b></p><div class="p-ficha-txt">${esc(f.noSePudo||'—')}</div></details>`;
+}
 async function verPrograma(a){
   modal(`<h3>👀 Programas de ${esc(a.equipo)}</h3><p>Cargando…</p>`,[['Cerrar','big',()=>closeModal()]]);
   const r=await pLlamar('profe.equipo',{usuario:a.usuario});
@@ -4736,13 +5224,13 @@ async function verPrograma(a){
   const hechas=Object.keys(st.done||{}).length;
   modal(`<h3>👀 Programas de ${esc(a.equipo)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>
     ${ops.length?`<select id="pVerMision" class="p-sel" aria-label="Programa">${ops.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select>`:'<p class="p-vacio">Todavía no tiene programas guardados.</p>'}
-    <div id="pVerProg" class="p-prog"></div>`,[['Cerrar','big',()=>closeModal()]]);
+    <div id="pVerProg" class="p-prog"></div>${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
   const pintar=()=>{
     const box=$('pVerProg'); box.innerHTML=''; const o=ops.find(x=>x[0]===$('pVerMision').value); if(!o) return;
     o[2].forEach((pilas,pi)=>{
       if(!Array.isArray(pilas)||!pilas.length) return;
       const s=document.createElement('div'); s.className='sol';
-      if(o[2].length>1&&o[2][1]&&o[2][1].length){const t=document.createElement('div'); t.className='sol-title'; t.textContent='Jugador '+(pi+1); s.appendChild(t);}
+      if(o[2].length>1&&((o[2][1]&&o[2][1].length)||(o[2][2]&&o[2][2].length))){const t=document.createElement('div'); t.className='sol-title'; t.textContent=pi===2?'👾 Enemigos':'Jugador '+(pi+1); s.appendChild(t);}
       for(const p of pilas){try{if(p&&Array.isArray(p.blocks)) s.appendChild(stackEl({id:uid(),blocks:JSON.parse(JSON.stringify(p.blocks))},'ro'));}catch(e){}}
       box.appendChild(s);
     });

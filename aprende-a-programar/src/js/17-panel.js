@@ -108,6 +108,14 @@ async function pintarEquipos(){
 /* --- ver los programas de un equipo (solo lectura) --- */
 const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
+// ficha de habilidades que el equipo llenó en el nivel final de Robo Misiones (texto de alumnos: siempre con esc)
+function fichaPanel(f){
+  if(!f||typeof f!=='object') return '';
+  return `<details class="p-ficha" open><summary>📋 Ficha de habilidades ${f.fecha?'· '+esc(f.fecha):''}</summary>
+    ${f.nombres?`<p><b>${esc(f.nombres)}</b></p>`:''}
+    <p><b>✨ Lo que crearon o mejoraron:</b></p><div class="p-ficha-txt">${esc(f.creadas||'—')}</div>
+    <p><b>🚧 Lo que quisieron programar y no se pudo:</b></p><div class="p-ficha-txt">${esc(f.noSePudo||'—')}</div></details>`;
+}
 async function verPrograma(a){
   modal(`<h3>👀 Programas de ${esc(a.equipo)}</h3><p>Cargando…</p>`,[['Cerrar','big',()=>closeModal()]]);
   const r=await pLlamar('profe.equipo',{usuario:a.usuario});
@@ -118,13 +126,13 @@ async function verPrograma(a){
   const hechas=Object.keys(st.done||{}).length;
   modal(`<h3>👀 Programas de ${esc(a.equipo)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>
     ${ops.length?`<select id="pVerMision" class="p-sel" aria-label="Programa">${ops.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select>`:'<p class="p-vacio">Todavía no tiene programas guardados.</p>'}
-    <div id="pVerProg" class="p-prog"></div>`,[['Cerrar','big',()=>closeModal()]]);
+    <div id="pVerProg" class="p-prog"></div>${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
   const pintar=()=>{
     const box=$('pVerProg'); box.innerHTML=''; const o=ops.find(x=>x[0]===$('pVerMision').value); if(!o) return;
     o[2].forEach((pilas,pi)=>{
       if(!Array.isArray(pilas)||!pilas.length) return;
       const s=document.createElement('div'); s.className='sol';
-      if(o[2].length>1&&o[2][1]&&o[2][1].length){const t=document.createElement('div'); t.className='sol-title'; t.textContent='Jugador '+(pi+1); s.appendChild(t);}
+      if(o[2].length>1&&((o[2][1]&&o[2][1].length)||(o[2][2]&&o[2][2].length))){const t=document.createElement('div'); t.className='sol-title'; t.textContent=pi===2?'👾 Enemigos':'Jugador '+(pi+1); s.appendChild(t);}
       for(const p of pilas){try{if(p&&Array.isArray(p.blocks)) s.appendChild(stackEl({id:uid(),blocks:JSON.parse(JSON.stringify(p.blocks))},'ro'));}catch(e){}}
       box.appendChild(s);
     });

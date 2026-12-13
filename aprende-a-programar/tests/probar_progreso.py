@@ -22,7 +22,7 @@ PRUEBAS = {}
 AYUDA = r"""
 const cargar = (id, juego = 'robo', cual = 'sol') => {
   GAME = juego; const L = GL(); const i = L.findIndex(l => l.id === id); const lv = i < 0 ? GAMES[GAME].free : L[i];
-  const R = robotOf(); R[0] = []; R[1] = []; store.code[lv.id] = [[], []];
+  const R = robotOf(); R[0] = []; R[1] = []; R[2] = []; store.code[lv.id] = [[], [], []];
   lv[cual].forEach((pl, pi) => pl.forEach((s, k) => {
     const st = {id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)};
     ((usesRobot(lv) && lv.zone !== 'nivel') ? R[pi] : store.code[lv.id][pi]).push(st);
@@ -258,6 +258,51 @@ prueba("normalizar completa un store viejo o incompleto sin perder lo que trae")
 """)
 prueba("sin servidor configurado no aparece nada de cuentas")(r"""
 () => [typeof SERVIDOR === 'string' && (SERVIDOR !== '' || !!window.SERVIDOR_PRUEBA) ? !!document.getElementById('cuentaChip') : !document.querySelector('#cuentaChip:not(.oculto)'), 'SERVIDOR=' + (typeof SERVIDOR === 'string' ? JSON.stringify(SERVIDOR) : 'no existe')]
+""")
+
+# 8.º: mundo de NPC, modo aventura y nivel propio
+prueba("NPC: el enemigo corre su propio programa y el robot puede apagarlo")(r"""
+() => {
+  cargar('n2');
+  for (let f = 0; f < 200; f++) { frame++; update(); }
+  const n = npcs[0], movio = NPS.walk > 3 && NPS.turns >= 1;
+  players[0].x = n.x - 40; players[0].y = n.y; players[0].facing = 1; players[0].inv = 0; hit(players[0]);
+  return [npcs.length === 1 && movio && n.off > 0, JSON.stringify({nps: NPS, off: n.off})];
+}
+""")
+prueba("NPC: el evento «al golpear a un enemigo» corre el sonido y el efecto")(r"""
+() => {
+  cargar('n6');
+  const p = players[0], e = enemies[0]; p.x = e.x - 40; p.y = e.y - 8; p.facing = 1; hit(p);
+  for (let f = 0; f < 3; f++) { frame++; update(); }
+  return [NPS.fxS > 0 && NPS.fxE > 0, JSON.stringify(NPS)];
+}
+""")
+prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r"""
+() => {
+  GAME = 'robo'; store.done = {m1: true, m2: true, crea: true}; store.teacher = false;
+  store.code.m1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
+  avStart(); closeModal(); avPlay(0);
+  const lista = AV.list.map(x => x.lv.id).join(','), usa = stacksOf(0).length;
+  pressKey('ArrowRight'); for (let f = 0; f < 400 && !won; f++) { frame++; update(); } releaseKey('ArrowRight');
+  if (won) finishLevel('ok');   // winLevel lo llama con setTimeout
+  const gano = !playing && AV.score >= 500; closeModal();
+  avPlay(1); players[0].inv = 0; killPlayer(players[0], 'pinchos');
+  const vidas = AV.lives; avEnd();
+  return [lista === 'm1,m2' && usa === 1 && gano && vidas === 2, JSON.stringify({lista, usa, gano, score: AV.score, vidas})];
+}
+""")
+prueba("nivel propio: se dibuja, se guarda y la ficha escapa el texto")(r"""
+() => {
+  GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'crea'); openLevel(L[i], i);
+  edPieza = 'L'; edPoner(4, 10);
+  const guardado = store.miNivel[10][4] === 'L' && grid[10][4] === 'L';
+  store.miNivel = [...Array(10).fill('....................'), G20, G20]; const sinInicio = !edValido();
+  edPieza = '1'; edPoner(1, 9); edPieza = 'F'; edPoner(18, 9); edPieza = '1'; edPoner(3, 9);
+  const unSoloInicio = store.miNivel.join('').split('1').length === 2 && edValido();
+  store.ficha = {noSePudo: '<b>volar</b>'}; const html = fichaHTML();
+  return [guardado && sinInicio && unSoloInicio && html.includes('&lt;b&gt;volar') && !html.includes('<b>volar'), JSON.stringify({guardado, sinInicio, unSoloInicio})];
+}
 """)
 
 def main():

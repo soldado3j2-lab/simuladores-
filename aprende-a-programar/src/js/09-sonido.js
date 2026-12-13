@@ -23,6 +23,9 @@ function sfx(n){
   else if(n==='pop') tone(700,0.12,'square',0.04,150);
   else if(n==='hurt') tone(300,0.25,'sawtooth',0.05,80);
   else if(n==='door') {tone(300,0.1,'triangle',0.06);setTimeout(()=>tone(450,0.15,'triangle',0.06),90);}
+  else if(n==='boom'){tone(160,0.35,'sawtooth',0.07,40);setTimeout(()=>tone(90,0.3,'square',0.04,30),60);}
+  else if(n==='coin'){tone(988,0.07,'square',0.04);setTimeout(()=>tone(1319,0.16,'square',0.04),70);}
+  else if(n==='power'){[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.09,'square',0.035),i*55));}
   else if(n==='snap') tone(1000,0.04,'triangle',0.03);
   else if(n==='win'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,0.18,'triangle',0.07),i*120));}
 }
