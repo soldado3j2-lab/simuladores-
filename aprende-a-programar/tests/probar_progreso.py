@@ -17,6 +17,20 @@ HTML = RAIZ / "src" / "index.html"
 # Cada prueba es JS que devuelve [ok, detalle]. Se corre en una página recién cargada.
 PRUEBAS = {}
 
+# Ayuda disponible en cada prueba: cargar(id, juego='robo', cual='sol') abre la misión con su solución
+# y arranca el juego (sin dibujar). Devuelve la misión.
+AYUDA = r"""
+const cargar = (id, juego = 'robo', cual = 'sol') => {
+  GAME = juego; const L = GL(); const i = L.findIndex(l => l.id === id); const lv = i < 0 ? GAMES[GAME].free : L[i];
+  const R = robotOf(); R[0] = []; R[1] = []; store.code[lv.id] = [[], []];
+  lv[cual].forEach((pl, pi) => pl.forEach((s, k) => {
+    const st = {id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)};
+    ((usesRobot(lv) && lv.zone !== 'nivel') ? R[pi] : store.code[lv.id][pi]).push(st);
+  }));
+  openLevel(lv, i); closeModal(); startGame(); return lv;
+};
+"""
+
 def prueba(nombre):
     def reg(js):
         PRUEBAS[nombre] = js
@@ -78,6 +92,19 @@ prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atravies
   return [ok, `crouch=${p.crouch} h=${p.h} y=${p.y.toFixed(1)} techo=${techo}`];
 }
 """)
+prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del robot más claro)")(r"""
+() => {
+  if (!GL().concat(LEVELS).some(l => l.id === 'c4')) return [false, 'no existe c4'];
+  cargar('c4'); const p = players[0];
+  const luz = () => { ctx = gctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawWorld();
+    const d = gctx.getImageData(Math.round((p.x + p.w / 2 + 100 - camX) * DPR), Math.round((p.y + p.h / 2) * DPR), 1, 1).data;
+    return d[0] + d[1] + d[2]; };
+  const antes = luz();
+  pressKey('KeyL'); update(); update(); releaseKey('KeyL'); update();
+  const despues = luz(); playing = false;
+  return [p.lamp === true && despues > antes + 40, `antes=${antes} después=${despues} lamp=${p.lamp}`];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")
@@ -94,7 +121,7 @@ def main():
             page.goto(HTML.as_uri())
             page.wait_for_timeout(200)
             try:
-                ok, det = page.evaluate(js)
+                ok, det = page.evaluate("() => {" + AYUDA + "return (" + js.strip() + ")(); }")
             except Exception as e:
                 ok, det = False, str(e).splitlines()[0]
             print(f"  {'✓' if ok else '✗'} {nombre}" + ("" if ok else f"   ({det})"))

@@ -72,6 +72,8 @@ function drawBlock(x,y,c,r){
   else if(th.kind==='fabrica'){ctx.fillStyle='#ffd60a';for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(x+4+k*9,y+T-5);ctx.lineTo(x+9+k*9,y+T-5);ctx.lineTo(x+5+k*9,y+T-11);ctx.lineTo(x+k*9,y+T-11);ctx.closePath();ctx.fill();}}
   else {ctx.fillStyle='rgba(0,0,0,.28)'; for(const [a,b] of [[7,T-8],[T-7,T-8]]){circ(x+a,y+b,2);ctx.fill();}}
 }
+// ¿algún robot con la linterna encendida alumbra este punto?
+const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<150);
 function drawTiles(){
   const cA=Math.max(0,Math.floor(camX/T)-1), cB=Math.min(GW-1,Math.floor((camX+W)/T)+1);
   for(let r=0;r<ROWS;r++)for(let c=cA;c<=cB;c++){
@@ -109,6 +111,7 @@ function drawTiles(){
       ctx.fillStyle=theme.blk3; for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+k*13+2,y+LOWH);ctx.lineTo(x+k*13+7,y+LOWH+5+(k%2)*3);ctx.lineTo(x+k*13+12,y+LOWH);ctx.closePath();ctx.fill();}
     }
     else if(ch==='^'){
+      if(level&&level.lamp&&!litAt(x+T/2,y+T/2)) continue;   // a oscuras no se ven los pinchos
       ctx.fillStyle='#8e8e93'; ctx.fillRect(x,y+T-6,T,6);
       ctx.fillStyle='#d1d1d6'; ctx.strokeStyle='#8e8e93'; ctx.lineWidth=1.5;
       for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+k*13+1,y+T-6);ctx.lineTo(x+k*13+7.5,y+T-26);ctx.lineTo(x+k*13+14,y+T-6);ctx.closePath();ctx.fill();ctx.stroke();}
@@ -355,7 +358,8 @@ function drawDark(){
   dctx.setTransform(DPR,0,0,DPR,0,0); dctx.globalCompositeOperation='source-over'; dctx.clearRect(0,0,W,H);
   dctx.fillStyle='rgba(6,4,12,0.93)'; dctx.fillRect(0,0,W,H); dctx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dctx.createRadialGradient(x,y,r*0.25,x,y,r); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)'); dctx.fillStyle=g; dctx.beginPath(); dctx.arc(x,y,r,0,Math.PI*2); dctx.fill();};
-  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2,125+Math.sin(frame*0.15)*4);
+  // con linterna (level.lamp): radio 30 apagada y 150 encendida; sin linterna, 125 como siempre
+  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2,level&&level.lamp?(p.lamp?150:30):125+Math.sin(frame*0.15)*4);
   for(const cr of crystals) hole(cr.x-camX,cr.y,80);
   for(const s of stars) if(!s.got) hole(s.x-camX,s.y,34);
   if(flag) hole(flag.c*T+20-camX,flag.r*T,60);

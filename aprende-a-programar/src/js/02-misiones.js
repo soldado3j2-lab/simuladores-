@@ -11,6 +11,7 @@ const E20='....................', G20='####################';
 const rp=(ch,n)=>ch.repeat(n);
 const CTRL=[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar'))];
 const CTRL_AG=[...CTRL,S(B('tecla',{key:'ArrowDown'}),B('agachar'))];
+const CTRL_LUZ=[...CTRL_AG,S(B('tecla',{key:'KeyL'}),B('linterna'))];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -92,6 +93,15 @@ const LEVELS=[
   demo:[['ArrowRight',36],['ArrowRight+ArrowDown',40],['ArrowRight',60],['ArrowRight+ArrowDown',70],['ArrowRight',60]],
   map:[rp('#',24),'#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#',...Array(7).fill('#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#'),
        '#1'+rp('.',4)+rp('n',4)+rp('.',5)+rp('n',3)+rp('.',3)+'F.#',rp('#',24),rp('#',24)]},
+ {world:'cueva',dark:true,lamp:true,id:'c4',title:'Sin luz',chips:['linterna','encender y apagar'],newBlocks:['linterna'],players:1,
+  goal:'🔦 La cueva está a oscuras. Enciende tu linterna, esquiva los pinchos y salta los huecos hasta la bandera.',
+  explain:'Aquí no hay cristales que alumbren: sin luz casi no ves nada. La habilidad nueva «encender / apagar linterna» cambia de estado <b>cada vez</b> que se ejecuta: si está apagada la enciende y si está encendida la apaga. Por eso basta con tocar la tecla una vez.',
+  hint:'En «Mi robot» agrega «al presionar tecla L» con «encender / apagar linterna». Toca L una sola vez y avanza saltando los pinchos y los huecos.',
+  sol:[CTRL_LUZ],
+  demo:[['KeyL',3],['ArrowRight',36],['ArrowRight+ArrowUp',3],['ArrowRight',41],['ArrowRight+ArrowUp',3],['ArrowRight',35],['ArrowRight+ArrowUp',6],['ArrowRight',38],['ArrowRight+ArrowUp',3],['ArrowRight',80]],
+  map:(()=>{const r9=('#1'+rp('.',29)+'#').split(''); r9[8]='^'; r9[18]='^'; r9[19]='^'; r9[28]='F';
+    const g=rp('#',32).split(''); for(const c of [13,14,23,24,25]) g[c]='.';
+    return [rp('#',32),...Array(8).fill('#'+rp('.',30)+'#'),r9.join(''),g.join(''),g.join('')];})()},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',

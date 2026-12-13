@@ -94,6 +94,7 @@ const DEFS={
   agachar:{cat:'mo',parts:['agacharse']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
   pegar :{cat:'ac',parts:['pegar 👊']},
+  linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
   decir :{cat:'lo',parts:['decir',{k:'t',type:'text',def:'¡Hola!'}]},
 };
 const ORDER=Object.keys(DEFS);
