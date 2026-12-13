@@ -49,7 +49,7 @@ function loadWorld(lv){
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
@@ -119,6 +119,11 @@ function updateCam(force){
   camX=force?tgt:camX+(tgt-camX)*0.12;
 }
 
+// impulso (|vx|≥15): si choca con un borde de hasta 14 px, lo sube (así cruza huecos que no se pueden saltar)
+function dashStep(p,dx){
+  for(let up=1;up<=14;up++) if(!rectSolid(p.x,p.y-up,p.w,p.h)&&!rectSolid(p.x+Math.sign(dx)*2,p.y-up,p.w,p.h)){p.y-=up; p.vy=0; return true;}
+  return false;
+}
 /* --- acciones --- */
 function grab(p){
   if(p.held){
@@ -213,7 +218,9 @@ function* execBlock(p,b){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
     case 'agachar': p.crouchReq=true; break;
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
-    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;if(p.vy<0)sfx('jump');} break;
+    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
+    // doble salto: en el aire, una vez por salto y solo con una tecla presionada DESPUÉS de despegar
+    case 'dsalto': if(!p.onGround&&!p.djUsed&&[...keysDown].some(k=>keyPressT[k]>p.jumpT)){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('jump');} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -343,9 +350,11 @@ function update(){
     if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
     if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;
     const conv=(p.onGround&&!p.onPlat)?(p.ground==='>'?2.5:p.ground==='<'?-2.5:0):0;
-    if(moveX(p,p.vx+conv)) p.vx=0;
+    const mvx=p.vx+conv;
+    if(moveX(p,mvx)&&!(Math.abs(mvx)>=15&&dashStep(p,mvx))) p.vx=0;
     p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
     p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
+    if(p.onGround) p.djUsed=false;
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
     if(p.y>H+40) killPlayer(p);
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);

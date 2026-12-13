@@ -92,6 +92,7 @@ const DEFS={
   mover :{cat:'mo',parts:['mover',{k:'n',type:'num',def:5},'pasos']},
   saltar:{cat:'mo',parts:['saltar con fuerza',{k:'n',type:'num',def:10}]},
   agachar:{cat:'mo',parts:['agacharse']},
+  dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},

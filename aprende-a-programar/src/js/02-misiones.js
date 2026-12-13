@@ -12,6 +12,11 @@ const rp=(ch,n)=>ch.repeat(n);
 const CTRL=[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar'))];
 const CTRL_AG=[...CTRL,S(B('tecla',{key:'ArrowDown'}),B('agachar'))];
 const CTRL_LUZ=[...CTRL_AG,S(B('tecla',{key:'KeyL'}),B('linterna'))];
+const CTRL_RUN=[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))];
+const CTRL_DASH=[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('repetir',{n:6},[B('mover',{n:20})]))];
+// ↑ con doble salto: si toca el suelo salta; si no, doble salto (hay que soltar ↑ y volver a presionarla)
+const UP_DJ=S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('saltar',{n:13})],B('ssuelo'),[B('dsalto',{n:13})]));
+const CTRL_DJ=[...CTRL_DASH.filter(st=>!(st[0][0]==='tecla'&&st[0][1].key==='ArrowUp')),UP_DJ];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -107,7 +112,7 @@ const LEVELS=[
   goal:'🪨 ¡Una roca gigante rueda detrás de ti! Corre hasta la bandera sin que te alcance.',
   explain:'Caminando con «mover 5» la roca te alcanza. No hace falta un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Programa una tecla para <b>correr</b>, por ejemplo «al presionar tecla Shift izq.» con «mover 9 pasos». Un parámetro más grande hace al robot más rápido.',
   hint:'En «Mi robot» agrega «al presionar tecla Shift izq.» con «mover 9 pasos». Mantén Shift para correr y salta los obstáculos con ↑.',
-  sol:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))]], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
+  sol:[CTRL_RUN], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
   demo:[['ShiftLeft',37],['ShiftLeft+ArrowUp',3],['ShiftLeft',44],['ShiftLeft+ArrowUp',3],['ShiftLeft',40],['ShiftLeft+ArrowUp',3],['ShiftLeft',90]],
   map:(()=>{const r9=('#1'+rp('.',45)+'#').split(''); r9[14]='#'; r9[34]='#'; r9[45]='F';
     const g=rp('#',48).split(''); for(const c of [24,25]) g[c]='.';
@@ -125,13 +130,32 @@ const LEVELS=[
   sol:[CTRL],
   map:[rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',10)+'*'+rp('.',10)+'*'+rp('.',10),'.1'+rp('.',20)+'#'+rp('.',6)+'F..',
        rp('#',6)+rp('I',8)+rp('~',3)+rp('I',7)+rp('#',3)+rp('I',5), rp('#',6)+rp('I',8)+rp('#',3)+rp('I',7)+rp('#',3)+rp('I',5)]},
+ {world:'hielo',id:'h2',title:'Impulso',chips:['repetir','impulso'],newBlocks:['repetir'],players:1,
+  goal:'💨 Cruza los huecos con techo: no se pueden saltar. ¡Necesitas un impulso!',
+  explain:'Un <b>bucle</b> repite acciones. «repetir 6 veces: mover 20 pasos» empuja al robot 20 pasos en cada vuelta (una vuelta por cuadro de animación): ¡120 pasos en un instante! Así se hace un <b>impulso</b>. Corriendo con «mover 9» el robot cae antes de llegar al otro lado.',
+  hint:'En «Mi robot» agrega «al presionar tecla D» con «repetir 6 veces» y adentro «mover 20 pasos». Acércate al borde y presiona D.',
+  sol:[CTRL_DASH], cheat:[[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('mover',{n:9}))]],
+  demo:[['ArrowRight',44],['KeyD',8],['ArrowRight',50],['KeyD',8],['ArrowRight',60]],
+  map:(()=>{const r9=('#1'+rp('.',27)+'#').split(''); r9[27]='F';
+    const r8=rp('.',30).split(''); for(let c=6;c<=14;c++) r8[c]='#'; for(let c=17;c<=25;c++) r8[c]='#';
+    const g=rp('#',30).split(''); for(const c of [9,10,11,20,21,22]) g[c]='.';
+    return [...Array(8).fill(rp('.',30)),r8.join(''),r9.join(''),g.join(''),g.join('')];})()},
  {world:'hielo',zone:'nivel',disabled:['tecla'],id:'m10',title:'El bucle del juego',chips:['por siempre','si… entonces'],newBlocks:['siempre','si','stecla'],players:1,
   goal:'🔁 En esta misión tus programas «al presionar tecla» están apagados. Crea tus controles como en un videojuego de verdad: con un bucle que nunca termina.',
   explain:'Los videojuegos tienen un <b>bucle por siempre</b> que revisa todo el tiempo qué teclas presionas. Adentro va una <b>condición</b>: «si ¿tecla → presionada? entonces mover 5». Si la respuesta es verdadera, se ejecuta lo de adentro; si es falsa, se salta.',
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» → adentro tres «si … entonces» con ¿tecla → presionada? (mover 5), ¿tecla ← presionada? (mover -5) y ¿tecla ↑ presionada? (saltar 11). Arrastra la pregunta celeste al hueco del «si».',
   sol:[[S(B('inicio'),B('siempre',{},[B('si',{},[B('mover',{n:5})],B('stecla',{key:'ArrowRight'})),B('si',{},[B('mover',{n:-5})],B('stecla',{key:'ArrowLeft'})),B('si',{},[B('saltar',{n:11})],B('stecla',{key:'ArrowUp'}))]))]],
   map:[E20,E20,E20,E20,E20,E20,E20,'......*.......#.....','.....###......#.....','.1...........##..F..',G20,G20]},
- {world:'hielo',id:'h3',title:'Desafío helado',chips:['desafío','sensores nuevos'],newBlocks:['ssuelo','sobjeto'],players:1,
+ {world:'hielo',id:'h4',title:'Doble salto',chips:['doble salto','si… si no'],newBlocks:['dsalto','ssuelo','sisino'],players:1,
+  goal:'🦘 Sube el muro gigante: con un solo salto no alcanzas, ni con fuerza 16.',
+  explain:'«doble salto» solo funciona <b>en el aire</b>, una vez por salto, y solo si <b>vuelves a presionar</b> la tecla. Usa la decisión «si … entonces … si no» con el sensor «¿tocando el suelo?»: si estás en el suelo, salta; si no, haz el doble salto.',
+  hint:'Cambia tu programa de ↑ en «Mi robot»: «al presionar tecla ↑» → «si ¿tocando el suelo? entonces saltar con fuerza 13, si no doble salto con fuerza 13». Presiona ↑, suelta y vuelve a presionar en lo más alto.',
+  sol:[CTRL_DJ], cheat:[CTRL_DASH],
+  demo:[['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowRight+ArrowUp',3],['ArrowRight',150]],
+  demoHold:[['ArrowRight',30],['ArrowRight+ArrowUp',140]],
+  map:(()=>{const r=k=>{const a=('.'+rp('.',22)+'.').split(''); if(k>=4&&k<=9){a[10]='#';a[11]='#';} if(k===9){a[1]='1';a[20]='F';} return a.join('');};
+    return [...Array(10).fill(0).map((_,k)=>r(k)),rp('#',24),rp('#',24)];})()},
+ {world:'hielo',id:'h3',title:'Desafío helado',chips:['desafío','sensores nuevos'],newBlocks:['sobjeto'],players:1,
   goal:'❄️ Coge la llave, abre la puerta y llega a la bandera sin que te caigan los carámbanos.',
   explain:'Este desafío junta todo: tus controles, coger objetos, pegar a los slimes de hielo y esquivar los carámbanos que caen cuando pasas debajo. Bonus: con «si ¿llevo un objeto?» tu robot puede avisar que tiene la llave.',
   hint:'Salta a la plataforma por la llave (cuidado con el agua de abajo) y pasa rápido bajo los carámbanos: tiemblan antes de caer.',

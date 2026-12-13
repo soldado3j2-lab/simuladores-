@@ -348,6 +348,7 @@ const DEFS={
   mover :{cat:'mo',parts:['mover',{k:'n',type:'num',def:5},'pasos']},
   saltar:{cat:'mo',parts:['saltar con fuerza',{k:'n',type:'num',def:10}]},
   agachar:{cat:'mo',parts:['agacharse']},
+  dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
@@ -374,6 +375,11 @@ const rp=(ch,n)=>ch.repeat(n);
 const CTRL=[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar'))];
 const CTRL_AG=[...CTRL,S(B('tecla',{key:'ArrowDown'}),B('agachar'))];
 const CTRL_LUZ=[...CTRL_AG,S(B('tecla',{key:'KeyL'}),B('linterna'))];
+const CTRL_RUN=[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))];
+const CTRL_DASH=[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('repetir',{n:6},[B('mover',{n:20})]))];
+// ↑ con doble salto: si toca el suelo salta; si no, doble salto (hay que soltar ↑ y volver a presionarla)
+const UP_DJ=S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('saltar',{n:13})],B('ssuelo'),[B('dsalto',{n:13})]));
+const CTRL_DJ=[...CTRL_DASH.filter(st=>!(st[0][0]==='tecla'&&st[0][1].key==='ArrowUp')),UP_DJ];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -469,7 +475,7 @@ const LEVELS=[
   goal:'🪨 ¡Una roca gigante rueda detrás de ti! Corre hasta la bandera sin que te alcance.',
   explain:'Caminando con «mover 5» la roca te alcanza. No hace falta un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Programa una tecla para <b>correr</b>, por ejemplo «al presionar tecla Shift izq.» con «mover 9 pasos». Un parámetro más grande hace al robot más rápido.',
   hint:'En «Mi robot» agrega «al presionar tecla Shift izq.» con «mover 9 pasos». Mantén Shift para correr y salta los obstáculos con ↑.',
-  sol:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))]], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
+  sol:[CTRL_RUN], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
   demo:[['ShiftLeft',37],['ShiftLeft+ArrowUp',3],['ShiftLeft',44],['ShiftLeft+ArrowUp',3],['ShiftLeft',40],['ShiftLeft+ArrowUp',3],['ShiftLeft',90]],
   map:(()=>{const r9=('#1'+rp('.',45)+'#').split(''); r9[14]='#'; r9[34]='#'; r9[45]='F';
     const g=rp('#',48).split(''); for(const c of [24,25]) g[c]='.';
@@ -487,13 +493,32 @@ const LEVELS=[
   sol:[CTRL],
   map:[rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',10)+'*'+rp('.',10)+'*'+rp('.',10),'.1'+rp('.',20)+'#'+rp('.',6)+'F..',
        rp('#',6)+rp('I',8)+rp('~',3)+rp('I',7)+rp('#',3)+rp('I',5), rp('#',6)+rp('I',8)+rp('#',3)+rp('I',7)+rp('#',3)+rp('I',5)]},
+ {world:'hielo',id:'h2',title:'Impulso',chips:['repetir','impulso'],newBlocks:['repetir'],players:1,
+  goal:'💨 Cruza los huecos con techo: no se pueden saltar. ¡Necesitas un impulso!',
+  explain:'Un <b>bucle</b> repite acciones. «repetir 6 veces: mover 20 pasos» empuja al robot 20 pasos en cada vuelta (una vuelta por cuadro de animación): ¡120 pasos en un instante! Así se hace un <b>impulso</b>. Corriendo con «mover 9» el robot cae antes de llegar al otro lado.',
+  hint:'En «Mi robot» agrega «al presionar tecla D» con «repetir 6 veces» y adentro «mover 20 pasos». Acércate al borde y presiona D.',
+  sol:[CTRL_DASH], cheat:[[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('mover',{n:9}))]],
+  demo:[['ArrowRight',44],['KeyD',8],['ArrowRight',50],['KeyD',8],['ArrowRight',60]],
+  map:(()=>{const r9=('#1'+rp('.',27)+'#').split(''); r9[27]='F';
+    const r8=rp('.',30).split(''); for(let c=6;c<=14;c++) r8[c]='#'; for(let c=17;c<=25;c++) r8[c]='#';
+    const g=rp('#',30).split(''); for(const c of [9,10,11,20,21,22]) g[c]='.';
+    return [...Array(8).fill(rp('.',30)),r8.join(''),r9.join(''),g.join(''),g.join('')];})()},
  {world:'hielo',zone:'nivel',disabled:['tecla'],id:'m10',title:'El bucle del juego',chips:['por siempre','si… entonces'],newBlocks:['siempre','si','stecla'],players:1,
   goal:'🔁 En esta misión tus programas «al presionar tecla» están apagados. Crea tus controles como en un videojuego de verdad: con un bucle que nunca termina.',
   explain:'Los videojuegos tienen un <b>bucle por siempre</b> que revisa todo el tiempo qué teclas presionas. Adentro va una <b>condición</b>: «si ¿tecla → presionada? entonces mover 5». Si la respuesta es verdadera, se ejecuta lo de adentro; si es falsa, se salta.',
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» → adentro tres «si … entonces» con ¿tecla → presionada? (mover 5), ¿tecla ← presionada? (mover -5) y ¿tecla ↑ presionada? (saltar 11). Arrastra la pregunta celeste al hueco del «si».',
   sol:[[S(B('inicio'),B('siempre',{},[B('si',{},[B('mover',{n:5})],B('stecla',{key:'ArrowRight'})),B('si',{},[B('mover',{n:-5})],B('stecla',{key:'ArrowLeft'})),B('si',{},[B('saltar',{n:11})],B('stecla',{key:'ArrowUp'}))]))]],
   map:[E20,E20,E20,E20,E20,E20,E20,'......*.......#.....','.....###......#.....','.1...........##..F..',G20,G20]},
- {world:'hielo',id:'h3',title:'Desafío helado',chips:['desafío','sensores nuevos'],newBlocks:['ssuelo','sobjeto'],players:1,
+ {world:'hielo',id:'h4',title:'Doble salto',chips:['doble salto','si… si no'],newBlocks:['dsalto','ssuelo','sisino'],players:1,
+  goal:'🦘 Sube el muro gigante: con un solo salto no alcanzas, ni con fuerza 16.',
+  explain:'«doble salto» solo funciona <b>en el aire</b>, una vez por salto, y solo si <b>vuelves a presionar</b> la tecla. Usa la decisión «si … entonces … si no» con el sensor «¿tocando el suelo?»: si estás en el suelo, salta; si no, haz el doble salto.',
+  hint:'Cambia tu programa de ↑ en «Mi robot»: «al presionar tecla ↑» → «si ¿tocando el suelo? entonces saltar con fuerza 13, si no doble salto con fuerza 13». Presiona ↑, suelta y vuelve a presionar en lo más alto.',
+  sol:[CTRL_DJ], cheat:[CTRL_DASH],
+  demo:[['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowRight+ArrowUp',3],['ArrowRight',150]],
+  demoHold:[['ArrowRight',30],['ArrowRight+ArrowUp',140]],
+  map:(()=>{const r=k=>{const a=('.'+rp('.',22)+'.').split(''); if(k>=4&&k<=9){a[10]='#';a[11]='#';} if(k===9){a[1]='1';a[20]='F';} return a.join('');};
+    return [...Array(10).fill(0).map((_,k)=>r(k)),rp('#',24),rp('#',24)];})()},
+ {world:'hielo',id:'h3',title:'Desafío helado',chips:['desafío','sensores nuevos'],newBlocks:['sobjeto'],players:1,
   goal:'❄️ Coge la llave, abre la puerta y llega a la bandera sin que te caigan los carámbanos.',
   explain:'Este desafío junta todo: tus controles, coger objetos, pegar a los slimes de hielo y esquivar los carámbanos que caen cuando pasas debajo. Bonus: con «si ¿llevo un objeto?» tu robot puede avisar que tiene la llave.',
   hint:'Salta a la plataforma por la llave (cuidado con el agua de abajo) y pasa rápido bajo los carámbanos: tiemblan antes de caer.',
@@ -1094,7 +1119,7 @@ function loadWorld(lv){
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
@@ -1164,6 +1189,11 @@ function updateCam(force){
   camX=force?tgt:camX+(tgt-camX)*0.12;
 }
 
+// impulso (|vx|≥15): si choca con un borde de hasta 14 px, lo sube (así cruza huecos que no se pueden saltar)
+function dashStep(p,dx){
+  for(let up=1;up<=14;up++) if(!rectSolid(p.x,p.y-up,p.w,p.h)&&!rectSolid(p.x+Math.sign(dx)*2,p.y-up,p.w,p.h)){p.y-=up; p.vy=0; return true;}
+  return false;
+}
 /* --- acciones --- */
 function grab(p){
   if(p.held){
@@ -1258,7 +1288,9 @@ function* execBlock(p,b){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
     case 'agachar': p.crouchReq=true; break;
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
-    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;if(p.vy<0)sfx('jump');} break;
+    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
+    // doble salto: en el aire, una vez por salto y solo con una tecla presionada DESPUÉS de despegar
+    case 'dsalto': if(!p.onGround&&!p.djUsed&&[...keysDown].some(k=>keyPressT[k]>p.jumpT)){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('jump');} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -1388,9 +1420,11 @@ function update(){
     if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
     if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;
     const conv=(p.onGround&&!p.onPlat)?(p.ground==='>'?2.5:p.ground==='<'?-2.5:0):0;
-    if(moveX(p,p.vx+conv)) p.vx=0;
+    const mvx=p.vx+conv;
+    if(moveX(p,mvx)&&!(Math.abs(mvx)>=15&&dashStep(p,mvx))) p.vx=0;
     p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
     p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
+    if(p.onGround) p.djUsed=false;
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
     if(p.y>H+40) killPlayer(p);
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);
