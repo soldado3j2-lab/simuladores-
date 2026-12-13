@@ -21,10 +21,10 @@ Object.assign(DEFS,{
 });
 ORDER.push('ev_golpe','n_avanzar','n_vuelta','n_mirar','n_orbe','n_borde','n_cerca','n_dist','fx_sonido','fx_efecto','fx_sacudir');
 const SNDS=[['explosion','💥 explosión'],['golpe','👊 golpe'],['moneda','🪙 moneda'],['poder','⚡ poder'],['salto','🦘 salto'],['victoria','🏆 victoria'],['escudo','🛡️ escudo'],['laser','🔺 láser'],['slime','🟣 slime'],['estrella','⭐ estrella'],['derrota','😵 derrota'],['inicio','🚀 inicio']];
-const FXS=[['chispas','✨ chispas'],['estrellas','⭐ estrellas'],['humo','💨 humo'],['confeti','🎉 confeti'],['corazones','💜 corazones']];
+const FXS=[['chispas','✨ chispas'],['estrellas','⭐ estrellas'],['humo','💨 humo'],['confeti','🎉 confeti'],['corazones','💜 corazones'],['notas','🎵 notas'],['onda','⭕ onda']];
 const NPC_COL='#7d3cff';
 
-WORLDS.npc={kind:'pradera',n:5,name:'Taller de NPC',color:'#7d3cff',desc:'Programa a los enemigos para que se muevan solos mientras juegas con el teclado',slime:'#7d3cff',dirt:'#6b4a8a',dot:'#5a3b78',top:'#9b6bff',top2:'#b893ff',blk:'#3e3a5e',blk2:'#55507d',blk3:'#6d679a'};
+WORLDS.npc={kind:'pradera',art:'workshop',n:5,name:'Taller de NPC',color:'#7d3cff',desc:'Programa a los enemigos para que se muevan solos mientras juegas con el teclado',slime:'#7d3cff',dirt:'#6b4a8a',dot:'#5a3b78',top:'#9b6bff',top2:'#b893ff',blk:'#3e3a5e',blk2:'#55507d',blk3:'#6d679a'};
 
 /* --- soluciones de ejemplo --- */
 const NP_INICIO=(...b)=>S(B('inicio'),B('siempre',{},b));
@@ -106,10 +106,10 @@ function* npAct(p,b){
     case 'n_avanzar': p.dx+=num(evalArg(p,b,'n'),-20,20)*p.facing; break;
     case 'n_vuelta': p.facing*=-1; if(p.npc) NPS.turns++; break;
     case 'n_mirar': {const q=p.npc?nearestPlayer(p):null; if(q){const f=Math.sign((q.x+q.w/2)-(p.x+p.w/2))||p.facing; p.facing=f; p.chased=true;} break;}
-    case 'n_orbe': if(p.cdO<=0){const D=p.npc?dif():DIFS.normal; p.cdO=Math.round(30/D.orbe); shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5*D.orbe,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
+    case 'n_orbe': if(p.cdO<=0){p.shotT=lt; const D=p.npc?dif():DIFS.normal; p.cdO=Math.round(30/D.orbe); shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5*D.orbe,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
     case 'fx_sonido': fxSound(b.args.s); NPS.fxS++; break;
     case 'fx_efecto': fxBurst(b.args.e,p.fxX??(p.x+p.w/2),p.fxY??(p.y+p.h/2)); NPS.fxE++; break;
-    case 'fx_sacudir': shakeAmt=Math.max(shakeAmt,num(evalArg(p,b,'n'),0,15)); break;
+    case 'fx_sacudir': {const v=num(evalArg(p,b,'n'),0,15); shakeAmt=Math.max(shakeAmt,v); if(v>0) fxOnda(p.x+p.w/2,p.y+p.h/2,60+v*10); break;}
   }
 }
 function npCond(p,c){
@@ -123,13 +123,18 @@ function fxBurst(e,x,y){
   if(e==='estrellas'){for(let k=0;k<10;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*3; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:40,color:'#ffd60a',size:4,star:true});}}
   else if(e==='humo'){for(let k=0;k<14;k++) parts.push({x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*1.2,vy:-0.8-Math.random(),life:45,color:'rgba(140,140,150,.7)',size:6+Math.random()*6,float:true});}
   else if(e==='confeti'){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2']; for(let k=0;k<26;k++) parts.push({x,y,vx:(Math.random()-.5)*6,vy:-3-Math.random()*4,life:60,color:cols[k%5],size:4,conf:true});}
-  else if(e==='corazones'){for(let k=0;k<8;k++) parts.push({x:x+(Math.random()-.5)*24,y,vx:(Math.random()-.5)*1.5,vy:-1.2-Math.random(),life:50,color:'#bf5af2',size:5,heart:true,float:true});}
-  else burst(x,y,'#ffd60a',18,4.5);
+  else if(e==='corazones'){if(tieneArte('fx_heart')) fxFlotan('fx_heart',x,y,5); else for(let k=0;k<8;k++) parts.push({x:x+(Math.random()-.5)*24,y,vx:(Math.random()-.5)*1.5,vy:-1.2-Math.random(),life:50,color:'#bf5af2',size:5,heart:true,float:true});}
+  else if(e==='notas') fxFlotan('fx_note',x,y,4);
+  else if(e==='onda') fxOnda(x,y,110);
+  else {burst(x,y,'#ffd60a',18,4.5); fxChispa(x,y);}
+  if(e==='humo') fxHumo(x,y);
+  if(e==='estrellas') fxBrillo(x,y);
+  if(e==='confeti') fxSpr('fx_confetti',x,y-20,{s0:30,s1:80,life:45});
 }
 // un NPC (o un slime) fue apagado por el robot p: dispara su evento «al golpear a un enemigo»
 function npGolpe(p,x,y){p.golpe=true; p.fxX=x; p.fxY=y;}
 function npKnock(n,by){
-  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:dif().off; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
+  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:dif().off; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); fxHumo(n.x+n.w/2,n.y+n.h/2); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
 }
 function updateNpcs(){
   for(const n of npcs){
@@ -184,6 +189,7 @@ function drawNpcHUD(){
   ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(t,W-w/2-10,29);
 }
 function drawNpc(n){
+  if(drawNpcSpr(n)){ if(!n.off) drawBubble(n); return; }
   if(n.off>0){ if(n.off>150){ctx.globalAlpha=(n.off-150)/30;} else return; }
   if(n.inv>0&&Math.floor(n.inv/5)%2===0) ctx.globalAlpha=.45;
   const x=n.x+n.w/2, y=n.y+n.h, f=n.facing, bob=n.moving?Math.sin(n.walkT*0.4)*1.5:0;
@@ -200,6 +206,7 @@ function drawNpc(n){
   drawBubble(n);
 }
 function drawShotOrb(s){
+  if(drawOrbSpr(s)) return;
   ctx.fillStyle='rgba(191,90,242,.35)'; circ(s.x,s.y,s.r+5); ctx.fill();
   ctx.fillStyle='#bf5af2'; circ(s.x,s.y,s.r); ctx.fill(); ctx.fillStyle='#fff'; circ(s.x-2,s.y-2,s.r*0.35); ctx.fill();
 }

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="neos" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141129"/><stop offset="55%" stop-color="#281D4D"/><stop offset="100%" stop-color="#4A276B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#neos)"/>
+  <circle cx="620" cy="130" r="56" fill="#FF5CA8" opacity="0.28"/>
+  <circle cx="620" cy="130" r="34" fill="#FF7EC4" opacity="0.55"/>
+  <g fill="#1D1838">
+    <rect x="40" y="180" width="76" height="300"/><rect x="140" y="130" width="88" height="350"/>
+    <rect x="260" y="210" width="82" height="270"/><rect x="370" y="150" width="96" height="330"/>
+    <rect x="500" y="196" width="84" height="284"/><rect x="640" y="146" width="92" height="334"/>
+  </g>
+  <g fill="#5CECE4" opacity="0.65">
+    <rect x="158" y="152" width="52" height="8" rx="2"/><rect x="158" y="172" width="52" height="8" rx="2"/>
+    <rect x="658" y="168" width="56" height="8" rx="2"/><rect x="658" y="188" width="40" height="8" rx="2"/>
+  </g>
+  <g fill="#FF66C4" opacity="0.65">
+    <rect x="388" y="174" width="60" height="8" rx="2"/><rect x="388" y="194" width="42" height="8" rx="2"/>
+    <rect x="518" y="218" width="48" height="8" rx="2"/>
+  </g>
+</svg>

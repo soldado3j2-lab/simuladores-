@@ -22,7 +22,7 @@ const SOLID='#DWI<>Z';
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
-  players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
+  players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[]; if(typeof fxs!=='undefined') fxs=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
@@ -142,14 +142,14 @@ function grab(p){
 function hit(p){
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
-  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
+  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');fxChispa(e.x+e.w/2,e.y+e.h/2);fxHumo(e.x+e.w/2,e.y+e.h/2);npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
   for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
   const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
-  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');}
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');fxChispa(c*T+T/2,r*T+T/2);}
   const B=boss;
   if(B&&B.vuln&&B.inv<=0&&B.state!=='dead'&&overlap(hb,B)){
-    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('boss_hit');
-    if(B.hp<=0){sfx('boss_down');B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('boss_hit'); fxChispa(hb.x+hb.w/2,p.y+p.h/2);
+    if(B.hp<=0){sfx('boss_down');fxOnda(B.x+B.w/2,B.y+B.h/2,200);B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
   }
 }
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
@@ -157,7 +157,7 @@ const SHIELD_OK=['laser','roca','disparo'];   // el escudo solo protege de estas
 function killPlayer(p,cause){
   if(p.inv>0) return;
   if(p.shield&&SHIELD_OK.includes(cause)) return;
-  burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
+  burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
   if(AV.on) avHurt();
@@ -231,9 +231,9 @@ function* execBlock(p,b){
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
-    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
+    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
-    case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');} break;
+    case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');fxPolvo(p);} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -382,7 +382,7 @@ function update(){
     p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
     const enAire=!p.onGround, vy0=p.vy;
     p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
-    if(enAire&&p.onGround&&vy0>7) sfx('land');
+    if(enAire&&p.onGround&&vy0>7){sfx('land');fxPolvo(p);}
     if(p.onGround) p.djUsed=false;
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
     if(p.y>H+40) killPlayer(p,'caida');
@@ -393,7 +393,7 @@ function update(){
       if((ch==='~'||ch==='L')&&overlap(p,{x:c*T+2,y:r*T+12,w:T-4,h:28})) killPlayer(p,ch==='L'?'lava':'agua');
     }
     for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p,'laser');
-    for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');}
+    for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');fxBrillo(s.x,s.y);}
     if(p.held&&p.held.type==='key'){
       const r={x:p.x-6,y:p.y,w:p.w+12,h:p.h};
       const a0=Math.floor(r.x/T),a1=Math.floor((r.x+r.w)/T),b0=Math.floor(r.y/T),b1=Math.floor((r.y+r.h-1)/T);
@@ -442,7 +442,7 @@ function update(){
     if(s.dead) continue;
     if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>H+30||hp){
       s.dead=true;
-      if(s.kind==='bomb'){burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p,'disparo');}
+      if(s.kind==='bomb'){fxOnda(s.x,s.y,110);burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p,'disparo');}
       else burst(s.x,s.y,s.kind==='snow'?'#ffffff':'#8e8e93',12,3);
     }
   }
@@ -460,7 +460,7 @@ function update(){
 
 function winLevel(){
   if(won) return;
-  won=true; sfx('win');
+  won=true; sfx('win'); fxConfeti();
   for(let i=0;i<120;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:camX+Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
   setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
 }

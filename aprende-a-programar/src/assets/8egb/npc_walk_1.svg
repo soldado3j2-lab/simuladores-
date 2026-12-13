@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <radialGradient id="npcEye" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FFF59D"/>
+      <stop offset="55%" stop-color="#FFD60A"/>
+      <stop offset="100%" stop-color="#FF9F0A"/>
+    </radialGradient>
+  </defs>
+  <!-- Far arm swinging forward -->
+  <path d="M 33 27 L 41 25 C 43 24.5 44.5 26 44.2 28 C 44 29.8 42.3 31 40.5 30.8 L 32 31.5 Z" fill="#5A2BC4" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="42" cy="27.8" r="2.4" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Back leg stepping back -->
+  <path d="M 21 37 L 17 43 L 13 41 L 17 35.5 Z" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 11 43.5 C 11.4 41.2 13.5 40.2 15.8 40.8 C 18.2 41.4 19.6 43.4 19.2 45.6 C 19 46.4 18.4 46.8 17.6 46.8 L 12 46.4 C 11.2 46.3 10.8 45 11 43.5 Z" fill="#5A2BC4" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Front leg stepping forward -->
+  <path d="M 25.5 37 L 30 37 L 31.5 42.5 L 27 42.5 Z" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 26 45 C 26 42.5 28 41.2 30.5 41.2 C 33.2 41.2 35.2 42.8 35.2 45.4 L 35.2 46 C 35.2 46.6 34.7 47 34 47 L 27.2 47 C 26.5 47 26 46.6 26 46 Z" fill="#7D3CFF" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="27.4" y1="45.3" x2="33.8" y2="45.3" stroke="#E5E5EA" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Quirky spring antenna leaning back with walk momentum -->
+  <path d="M 22 12 Q 19 8 15 6" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="14.5" cy="5.5" r="3" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="15.3" cy="4.6" r="1" fill="#FFFFFF"/>
+  <!-- Side ear bolt -->
+  <rect x="9" y="21" width="4.5" height="7" rx="2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Round egg-like mischievous purple body (#7D3CFF main, #5A2BC4 shade) -->
+  <path d="M 11.5 25 C 11.5 15.5 16.8 11 24.5 11 C 32.5 11 37.8 15.8 37.8 25 C 37.8 33.5 32.5 38.2 24.5 38.2 C 16.8 38.2 11.5 33.5 11.5 25 Z" fill="#7D3CFF"/>
+  <path d="M 11.5 25 C 11.5 16.8 15.8 12.2 22 11.2 C 17.6 14 16.2 18.8 16.2 24.8 C 16.2 31.2 20 34.8 26.8 34.8 L 34.5 34.8 C 32 37.2 28.6 38.2 24.5 38.2 C 16.8 38.2 11.5 33.5 11.5 25 Z" fill="#5A2BC4"/>
+  <path d="M 17 14.5 Q 23.5 12.5 30 14.8" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M 11.5 25 C 11.5 15.5 16.8 11 24.5 11 C 32.5 11 37.8 15.8 37.8 25 C 37.8 33.5 32.5 38.2 24.5 38.2 C 16.8 38.2 11.5 33.5 11.5 25 Z" fill="none" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Belly code-status strip -->
+  <rect x="22" y="32" width="10" height="3.6" rx="1.8" fill="#1C1C1E"/>
+  <circle cx="24.5" cy="33.8" r="1" fill="#64D2FF"/>
+  <circle cx="27.2" cy="33.8" r="1" fill="#FFD60A"/>
+  <circle cx="29.8" cy="33.8" r="1" fill="#FF77B7"/>
+  <!-- Giant expressive cyclops eye lens (facing RIGHT) -->
+  <circle cx="28" cy="22.5" r="8.2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="28.3" cy="22.5" r="6" fill="#1C1C1E"/>
+  <circle cx="29.4" cy="22.8" r="3.8" fill="url(#npcEye)"/>
+  <circle cx="30.2" cy="22.8" r="1.7" fill="#1C1C1E"/>
+  <circle cx="28" cy="20.4" r="1.5" fill="#FFFFFF"/>
+  <!-- Cheeky mischievous angled eyelid -->
+  <path d="M 21.8 18.2 L 34.4 20.6 L 34.4 16.8 C 31.2 14.5 24.8 14.8 21.8 18.2 Z" fill="#7D3CFF" stroke="#1C1C1E" stroke-width="1.8" stroke-linejoin="round"/>
+  <!-- Near arm swinging back -->
+  <path d="M 15.5 27.5 L 9.5 31 C 8 32 7.6 34 8.6 35.5 C 9.6 37 11.6 37.3 13.1 36.3 L 18.2 32.2 Z" fill="#7D3CFF" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="10.2" cy="34" r="2.5" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2"/>
+</svg>

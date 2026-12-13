@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
-  <path d="M0,365 Q120,322 250,358 T520,342 T800,365 L800,480 L0,480 Z" fill="#8CD2F0"/>
-  <path d="M0,415 Q160,382 320,410 T640,396 T800,415 L800,480 L0,480 Z" fill="#6BBCE0"/>
-  <g fill="#DDF5FF" opacity="0.75">
-    <polygon points="140,360 158,318 176,360"/><polygon points="560,355 580,310 600,355"/>
+  <path d="M0,364 Q120,322 250,356 T520,340 T800,364 L800,480 L0,480 Z" fill="#DDF5FF"/>
+  <path d="M0,414 Q160,382 320,408 T640,396 T800,414 L800,480 L0,480 Z" fill="#B8E4F7"/>
+  <g fill="#5B9EB8">
+    <polygon points="120,356 144,296 168,356"/><polygon points="126,326 144,284 162,326" fill="#FFFFFF"/>
+    <polygon points="520,348 548,284 576,348"/><polygon points="528,316 548,274 568,316" fill="#FFFFFF"/>
   </g>
 </svg>

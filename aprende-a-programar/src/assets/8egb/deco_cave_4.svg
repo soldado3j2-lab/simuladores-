@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <polygon points="6,39 14,14 21,39" fill="#6E5544" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="16,39 24,8 34,39" fill="#8C6B54" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <line x1="23" y1="14" x2="20" y2="32" stroke="#B59176" stroke-width="2" stroke-linecap="round"/>
+</svg>

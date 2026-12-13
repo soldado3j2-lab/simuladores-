@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="w3s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#191D2E"/><stop offset="60%" stop-color="#252B42"/><stop offset="100%" stop-color="#333B59"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#w3s)"/>
+  <path d="M0,48 Q100,88 200,48 T400,48 T600,48 T800,48" fill="none" stroke="#7D3CFF" stroke-width="3" opacity="0.5"/>
+  <g>
+    <rect x="120" y="154" width="170" height="114" rx="12" fill="#3B4361"/>
+    <rect x="130" y="164" width="150" height="94" rx="7" fill="#131826"/>
+    <rect x="144" y="180" width="84" height="14" rx="4" fill="#FFD60A"/>
+    <rect x="152" y="200" width="102" height="14" rx="4" fill="#64D2FF"/>
+    <rect x="152" y="220" width="76" height="14" rx="4" fill="#9A6BFF"/>
+    <rect x="520" y="154" width="170" height="114" rx="12" fill="#3B4361"/>
+    <rect x="530" y="164" width="150" height="94" rx="7" fill="#131826"/>
+    <rect x="544" y="180" width="90" height="14" rx="4" fill="#9A6BFF"/>
+    <rect x="552" y="200" width="104" height="14" rx="4" fill="#52D681"/>
+    <rect x="552" y="220" width="68" height="14" rx="4" fill="#FF9F43"/>
+  </g>
+  <rect x="0" y="346" width="800" height="10" fill="#7D3CFF" opacity="0.72"/>
+  <rect x="0" y="356" width="800" height="124" fill="#1E2336"/>
+</svg>

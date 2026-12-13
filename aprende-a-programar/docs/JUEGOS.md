@@ -41,6 +41,10 @@ Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas l
 
 Botón **«🎮 Con vidas»** en cada misión del juego 1: juega solo esa misión como en la aventura (con dificultad y vidas). No guarda récord y al salir vuelve a la práctica.
 
+### Arte de los escenarios (`24-arte.js`)
+
+Cada mundo tiene 3 fondos (por ejemplo mañana, atardecer y noche); las misiones de un mundo van rotando entre ellos (`level.bg` fija uno). Sobre el suelo aparecen adornos del mundo, distintos en cada misión. El Taller de NPC usa su propio arte (`art:'workshop'`) y el enemigo programable y sus orbes tienen imagen. Hay efectos con imagen: polvo al saltar y caer, chispa al golpear, humo al apagar un enemigo, brillo de estrella, onda, confeti al ganar y salpicadura en el agua. El bloque «efecto» de los NPC suma «🎵 notas» y «⭕ onda». En la aventura, las vidas son corazones y se ve la insignia de la dificultad.
+
 ### Sonido y música (`09-sonido.js`)
 
 Efectos para cada acción (salto, doble salto, caída, escudo, embestida, planear, láser, slime, jefe golpeado y derrotado, inicio y fin de la aventura) y una música corta por mundo (en el Taller de NPC, música propia; en heavy va un poco más rápida). El bloque «tocar sonido» de los NPC ofrece 12 sonidos. El botón del sonido cambia entre 🎵 música y efectos, 🔊 solo efectos y 🔇 nada.

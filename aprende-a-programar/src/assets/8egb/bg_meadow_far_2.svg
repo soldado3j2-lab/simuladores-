@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="msSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6F6FA8"/>
+      <stop offset="38%" stop-color="#C9839E"/>
+      <stop offset="72%" stop-color="#F5AD7A"/>
+      <stop offset="100%" stop-color="#FFE4A6"/>
+    </linearGradient>
+    <radialGradient id="msSunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF5C4" stop-opacity="0.85"/>
+      <stop offset="45%" stop-color="#FFBE73" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#FFBE73" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="msHillFar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#A6829B"/>
+      <stop offset="100%" stop-color="#7D6B8A"/>
+    </linearGradient>
+    <linearGradient id="msHillMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8FA67B"/>
+      <stop offset="100%" stop-color="#5D7D5C"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#msSky)"/>
+  <!-- Glowing low setting sun -->
+  <circle cx="560" cy="242" r="140" fill="url(#msSunGlow)"/>
+  <circle cx="560" cy="242" r="46" fill="#FFEAA3" opacity="0.65"/>
+  <circle cx="560" cy="242" r="32" fill="#FFF7D6"/>
+  <!-- Soft sunset clouds with golden undersides (seamless wrap at x=0/800) -->
+  <g>
+    <ellipse cx="150" cy="118" rx="64" ry="18" fill="#FFD3A3" opacity="0.72"/>
+    <ellipse cx="150" cy="111" rx="56" ry="16" fill="#E8A9B8" opacity="0.82"/>
+    <ellipse cx="182" cy="102" rx="34" ry="18" fill="#E8A9B8" opacity="0.82"/>
+    <ellipse cx="420" cy="86" rx="58" ry="15" fill="#FFD3A3" opacity="0.68"/>
+    <ellipse cx="420" cy="80" rx="52" ry="14" fill="#D998B0" opacity="0.78"/>
+    <ellipse cx="450" cy="72" rx="30" ry="16" fill="#D998B0" opacity="0.78"/>
+    <ellipse cx="760" cy="148" rx="56" ry="15" fill="#FFD3A3" opacity="0.72"/>
+    <ellipse cx="-40" cy="148" rx="56" ry="15" fill="#FFD3A3" opacity="0.72"/>
+    <ellipse cx="760" cy="142" rx="50" ry="13" fill="#E8A9B8" opacity="0.8"/>
+    <ellipse cx="-40" cy="142" rx="50" ry="13" fill="#E8A9B8" opacity="0.8"/>
+  </g>
+  <!-- Distant sunset mountain/hill silhouettes (seamless left-right) -->
+  <path d="M 0 302 Q 100 236 200 286 T 400 278 T 600 296 T 800 302 L 800 480 L 0 480 Z" fill="url(#msHillFar)"/>
+  <!-- Golden atmospheric rim haze -->
+  <path d="M 0 302 Q 100 236 200 286 T 400 278 T 600 296 T 800 302" fill="none" stroke="#FFE0A3" stroke-width="3" opacity="0.45"/>
+  <!-- Mid rolling meadow hills in warm evening olive-green -->
+  <path d="M 0 356 Q 130 296 260 344 T 530 332 T 800 356 L 800 480 L 0 480 Z" fill="url(#msHillMid)"/>
+  <!-- Soft distant rounded tree silhouettes -->
+  <g fill="#5E7B5D" opacity="0.75">
+    <circle cx="115" cy="312" r="22"/><circle cx="136" cy="318" r="16"/>
+    <circle cx="670" cy="328" r="20"/><circle cx="690" cy="334" r="15"/>
+  </g>
+</svg>

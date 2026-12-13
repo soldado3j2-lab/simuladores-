@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="wsWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#D7E0EE"/>
+      <stop offset="62%" stop-color="#C3CFE2"/>
+      <stop offset="100%" stop-color="#AAB8CF"/>
+    </linearGradient>
+    <linearGradient id="wsCone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF5C4" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#FFF5C4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="wsFloor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BA8BF"/>
+      <stop offset="100%" stop-color="#8492AB"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#wsWall)"/>
+  <!-- Architectural wall panels (seamless every 200px) -->
+  <g fill="#B9C6DB" opacity="0.55">
+    <rect x="0" y="0" width="800" height="24"/>
+    <rect x="198" y="24" width="4" height="330"/>
+    <rect x="398" y="24" width="4" height="330"/>
+    <rect x="598" y="24" width="4" height="330"/>
+    <rect x="798" y="24" width="2" height="330"/>
+    <rect x="0" y="24" width="2" height="330"/>
+  </g>
+  <!-- Soft recessed workshop skylight windows -->
+  <g fill="#EDF4FC" opacity="0.68">
+    <rect x="36" y="48" width="128" height="72" rx="10"/>
+    <rect x="436" y="48" width="128" height="72" rx="10"/>
+  </g>
+  <g fill="#FFFFFF" opacity="0.45">
+    <polygon points="56,48 92,48 64,120 36,120"/>
+    <polygon points="456,48 492,48 464,120 436,120"/>
+  </g>
+  <!-- Soft giant decorative wall gears -->
+  <g fill="#B3C0D6" opacity="0.65">
+    <circle cx="295" cy="145" r="46"/>
+    <rect x="287" y="88" width="16" height="114" rx="4"/>
+    <rect x="238" y="137" width="114" height="16" rx="4"/>
+    <rect x="287" y="88" width="16" height="114" rx="4" transform="rotate(45 295 145)"/>
+    <rect x="287" y="88" width="16" height="114" rx="4" transform="rotate(-45 295 145)"/>
+    <circle cx="295" cy="145" r="22" fill="#C7D3E6"/>
+  </g>
+  <g fill="#B3C0D6" opacity="0.55">
+    <circle cx="710" cy="128" r="34"/>
+    <rect x="704" y="84" width="12" height="88" rx="3"/>
+    <rect x="666" y="122" width="88" height="12" rx="3"/>
+    <rect x="704" y="84" width="12" height="88" rx="3" transform="rotate(45 710 128)"/>
+    <rect x="704" y="84" width="12" height="88" rx="3" transform="rotate(-45 710 128)"/>
+    <circle cx="710" cy="128" r="16" fill="#C7D3E6"/>
+  </g>
+  <!-- Wall-mounted coding monitor 1 (Scratch-like blocks, zero text) -->
+  <rect x="218" y="182" width="156" height="106" rx="12" fill="#6E7B94"/>
+  <rect x="228" y="192" width="136" height="86" rx="7" fill="#2A3245"/>
+  <path d="M 240 206 L 266 206 L 270 210 L 278 210 L 282 206 L 314 206 C 317 206 319 208 319 211 L 319 218 C 319 221 317 223 314 223 L 240 223 C 237 223 235 221 235 218 L 235 211 C 235 208 237 206 240 206 Z" fill="#FFBE3D"/>
+  <rect x="242" y="227" width="92" height="15" rx="4" fill="#4DA3FF"/>
+  <rect x="242" y="246" width="76" height="15" rx="4" fill="#9A6BFF"/>
+  <rect x="235" y="264" width="54" height="8" rx="4" fill="#52D681"/>
+  <!-- Wall-mounted coding monitor 2 -->
+  <rect x="618" y="182" width="156" height="106" rx="12" fill="#6E7B94"/>
+  <rect x="628" y="192" width="136" height="86" rx="7" fill="#2A3245"/>
+  <rect x="640" y="206" width="70" height="15" rx="4" fill="#9A6BFF"/>
+  <rect x="648" y="225" width="94" height="15" rx="4" fill="#4DA3FF"/>
+  <rect x="648" y="244" width="64" height="15" rx="4" fill="#FF9F43"/>
+  <circle cx="742" cy="256" r="10" fill="#7D3CFF" opacity="0.65"/>
+  <circle cx="742" cy="256" r="5" fill="#FFE680"/>
+  <!-- Overhead draped cables (seamless at y=42 on both left & right edges) -->
+  <path d="M 0 42 Q 100 84 200 42 T 400 42 T 600 42 T 800 42" fill="none" stroke="#8C99B3" stroke-width="4"/>
+  <path d="M 0 54 Q 100 94 200 54 T 400 54 T 600 54 T 800 54" fill="none" stroke="#9B7BE8" stroke-width="2.5" opacity="0.65"/>
+  <!-- Hanging warm workshop pendant lamps + soft light cones -->
+  <g>
+    <polygon points="100,140 26,356 174,356" fill="url(#wsCone)"/>
+    <line x1="100" y1="0" x2="100" y2="122" stroke="#7A87A0" stroke-width="3"/>
+    <path d="M 74 140 C 74 122 86 116 100 116 C 114 116 126 122 126 140 Z" fill="#6C7891"/>
+    <ellipse cx="100" cy="140" rx="16" ry="5" fill="#FFF3A8"/>
+    <polygon points="500,140 426,356 574,356" fill="url(#wsCone)"/>
+    <line x1="500" y1="0" x2="500" y2="122" stroke="#7A87A0" stroke-width="3"/>
+    <path d="M 474 140 C 474 122 486 116 500 116 C 514 116 526 122 526 140 Z" fill="#6C7891"/>
+    <ellipse cx="500" cy="140" rx="16" ry="5" fill="#FFF3A8"/>
+  </g>
+  <!-- Background workbenches & shelving -->
+  <g fill="#8F9CB5">
+    <rect x="44" y="294" width="116" height="62" rx="6"/>
+    <rect x="38" y="288" width="128" height="12" rx="4" fill="#A5B2C9"/>
+    <rect x="444" y="294" width="116" height="62" rx="6"/>
+    <rect x="438" y="288" width="128" height="12" rx="4" fill="#A5B2C9"/>
+  </g>
+  <!-- Purple #7D3CFF workshop accent stripe -->
+  <rect x="0" y="346" width="800" height="12" fill="#7D3CFF" opacity="0.58"/>
+  <rect x="0" y="358" width="800" height="122" fill="url(#wsFloor)"/>
+  <!-- Subtle checkered test-floor tiles (seamless every 80px) -->
+  <g fill="#7C8AA3" opacity="0.45">
+    <rect x="0" y="358" width="40" height="28"/><rect x="80" y="358" width="40" height="28"/>
+    <rect x="160" y="358" width="40" height="28"/><rect x="240" y="358" width="40" height="28"/>
+    <rect x="320" y="358" width="40" height="28"/><rect x="400" y="358" width="40" height="28"/>
+    <rect x="480" y="358" width="40" height="28"/><rect x="560" y="358" width="40" height="28"/>
+    <rect x="640" y="358" width="40" height="28"/><rect x="720" y="358" width="40" height="28"/>
+    <rect x="40" y="386" width="40" height="32"/><rect x="120" y="386" width="40" height="32"/>
+    <rect x="200" y="386" width="40" height="32"/><rect x="280" y="386" width="40" height="32"/>
+    <rect x="360" y="386" width="40" height="32"/><rect x="440" y="386" width="40" height="32"/>
+    <rect x="520" y="386" width="40" height="32"/><rect x="600" y="386" width="40" height="32"/>
+    <rect x="680" y="386" width="40" height="32"/><rect x="760" y="386" width="40" height="32"/>
+  </g>
+</svg>

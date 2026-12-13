@@ -107,9 +107,20 @@ function avWin(){
 }
 function avHUD(){
   if(!AV.on) return;
-  const max=DIFS[AV.dif].vidas;
-  const t=`${'❤️'.repeat(Math.max(0,AV.lives))}${'🖤'.repeat(Math.max(0,max-AV.lives))}   ${AV.score} pts`;
-  ctx.font='bold 15px system-ui'; const w=ctx.measureText(t).width+26;
+  const max=DIFS[AV.dif].vidas, vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
+  const conArte=sprReady(spr('heart_full'))&&sprReady(spr('heart_empty'));
+  ctx.font='bold 15px system-ui';
+  const pts=`${AV.score} pts`, wPts=ctx.measureText(pts).width;
+  if(conArte){
+    const w=14+(badge?26:0)+max*22+10+wPts+14;
+    ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
+    let x=22; if(badge&&drawSpr(badge,x,H-40,22,22)) x+=26;
+    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,H-39,20,20); x+=22; }
+    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,H-23);
+    return;
+  }
+  const t=`${'❤️'.repeat(vivas)}${'🖤'.repeat(Math.max(0,max-vivas))}   ${pts}`;
+  const w=ctx.measureText(t).width+26;
   ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
 }

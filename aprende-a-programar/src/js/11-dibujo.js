@@ -81,14 +81,14 @@ const POSE_ALT={idle_2:'idle_1',walk_1:'idle_1',walk_2:'walk_1',walk_3:'walk_1',
 function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,p.i===1?'p2':undefined))) return k; k=POSE_ALT[k]; } return null;}
 // fondo: 2 capas SVG con paralaje (lejos 0.2, cerca 0.5); si no hay, el fondo dibujado con código
 function drawBackground(){
-  const w=WNAME[theme.kind], far=spr('bg_'+w+'_far'), near=spr('bg_'+w+'_near');
+  const far=spr(bgNombre('far')), near=spr(bgNombre('near'));
   const layer=(im,f)=>{const o=((camX*f)%W+W)%W; ctx.drawImage(im,-o,0,W,H); ctx.drawImage(im,W-o,0,W,H);};
   if(sprReady(far)) layer(far,0.2); else ctx.drawImage(BG[theme.kind],0,0,W,H);
   if(sprReady(near)) layer(near,0.5);
 }
 // tiles con imagen; devuelve true si ya quedó dibujado
 function tileSprite(ch,x,y,c,r){
-  const w=WNAME[theme.kind], f2=Math.floor(frame/20)%2+1;
+  const w=artW(), f2=Math.floor(frame/20)%2+1;
   if(ch==='#'){ const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
@@ -103,6 +103,8 @@ function tileSprite(ch,x,y,c,r){
 }
 
 function drawBgAnim(){
+  if(theme.art) return;
+  if(theme.kind==='pradera'&&artVar()==='_3'){drawLuciernagas(); return;}
   if(theme.kind==='pradera'){const m=(v,n)=>((v%n)+n)%n; cloud(m(frame*0.15-camX*0.2,W+200)-100,70,1); cloud(m(frame*0.1+380-camX*0.2,W+200)-100,120,.8); cloud(m(frame*0.12+650-camX*0.2,W+200)-100,50,.65);}
   else if(theme.kind==='hielo'){ctx.fillStyle='rgba(255,255,255,.85)'; for(let i=0;i<45;i++){const x=((i*97+frame*0.3*(1+i%3)-camX*0.3)%W+W)%W, y=(i*53+frame*(0.5+(i%4)*0.25))%H; circ(x,y,1.2+(i%3)*0.7); ctx.fill();}}
   else if(theme.kind==='fabrica'){for(let i=0;i<30;i++){const x=((i*131-camX*0.3)%W+W)%W+Math.sin(frame*0.03+i)*8, y=H-((i*71+frame*(0.6+(i%4)*0.3))%H); ctx.fillStyle=`rgba(255,${120+(i%5)*20},40,${0.5+0.4*Math.sin(frame*0.1+i)})`; circ(x,y,1.5+(i%3)*0.6); ctx.fill();}}
@@ -516,7 +518,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),0);
-  drawTiles(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
@@ -525,6 +527,7 @@ function drawWorld(){
   drawShotsWarns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
   ctx.globalAlpha=1;
+  drawFxs();
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark) drawDark();

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="i3s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2A52"/><stop offset="55%" stop-color="#354B82"/><stop offset="100%" stop-color="#6B85B8"/>
+    </linearGradient>
+    <linearGradient id="i3a" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#5CF2C2" stop-opacity="0.18"/>
+      <stop offset="35%" stop-color="#64D2FF" stop-opacity="0.58"/>
+      <stop offset="70%" stop-color="#C780FF" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#5CF2C2" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#i3s)"/>
+  <path d="M0,118 Q200,44 400,112 T800,118 L800,204 Q600,136 400,196 T0,204 Z" fill="url(#i3a)"/>
+  <g fill="#FFFFFF" opacity="0.75">
+    <circle cx="110" cy="48" r="2.2"/><circle cx="290" cy="36" r="2"/><circle cx="515" cy="54" r="2.4"/><circle cx="710" cy="40" r="2"/>
+  </g>
+  <polygon points="0,334 130,192 260,334 390,178 530,334 660,206 800,334 800,480 0,480" fill="#4C6494"/>
+  <polygon points="130,192 174,240 130,232 94,242" fill="#B5D4F2" opacity="0.8"/>
+  <polygon points="390,178 440,236 390,224 344,238" fill="#B5D4F2" opacity="0.8"/>
+  <polygon points="660,206 704,252 660,242 622,254" fill="#B5D4F2" opacity="0.8"/>
+</svg>

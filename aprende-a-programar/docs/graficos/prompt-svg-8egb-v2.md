@@ -1,5 +1,7 @@
 # Encargo 2 · 8.º EGB (Robo Misiones): escenarios distintos, NPC, efectos y sonidos
 
+**Recibido y conectado (diciembre 2026):** los 112 SVG están en `src/assets/8egb/` y los usa `24-arte.js`.
+
 El profesor pega el prompt de abajo en su herramienta creadora y envía **un .zip** con todo.
 Cuando llegue, lo descomprimo en `src/assets/8egb/` (SVG) y `src/assets/8egb/sonidos/` (audio),
 lo conecto y regenero el `dist` (sigue funcionando sin internet: todo queda dentro del HTML).

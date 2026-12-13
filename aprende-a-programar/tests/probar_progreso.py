@@ -341,6 +341,15 @@ prueba("una misión con vidas: no guarda récord y vuelve a la práctica")(r"""
   return [visible && solo && !AV.on && !store.avBest && level.id === 'm2', JSON.stringify({visible, solo, best: store.avBest, lv: level.id})];
 }
 """)
+prueba("arte: cada misión de un mundo usa otro fondo, hay adornos y el taller tiene su arte")(r"""
+() => {
+  GAME = 'robo'; const L = GL(), abrir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); return [bgNombre('far'), decoLista().length]; };
+  const [a] = abrir('m1'), [b] = abrir('m2'), [c, decos] = abrir('m3'), [t] = abrir('n1');
+  const fx = (fxSpr('fx_spark', 10, 10), fxs.length);
+  return [a === 'bg_meadow_far' && b === 'bg_meadow_far_2' && c === 'bg_meadow_far_3' && decos > 0 && t.startsWith('bg_workshop_far') && artW() === 'workshop' && fx === 1,
+    JSON.stringify({a, b, c, decos, t, fx})];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

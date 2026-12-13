@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="c3s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E1C2A"/><stop offset="55%" stop-color="#312E42"/><stop offset="100%" stop-color="#295266"/>
+    </linearGradient>
+    <linearGradient id="c3w" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3CC8D9" stop-opacity="0.55"/><stop offset="100%" stop-color="#1B4F6B" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#c3s)"/>
+  <path d="M0,0 L800,0 L800,84 L690,126 L580,74 L460,132 L340,70 L220,124 L110,68 L0,84 Z" fill="#161421"/>
+  <path d="M0,290 Q100,240 200,282 T400,274 T600,286 T800,290 L800,360 L0,360 Z" fill="#272638"/>
+  <rect x="0" y="348" width="800" height="132" fill="url(#c3w)"/>
+  <g stroke="#9CF5FF" stroke-width="3" stroke-linecap="round" opacity="0.45">
+    <line x1="60" y1="378" x2="170" y2="378"/><line x1="290" y1="398" x2="430" y2="398"/>
+    <line x1="540" y1="374" x2="670" y2="374"/><line x1="140" y1="426" x2="250" y2="426"/>
+  </g>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="m3s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1E2749"/><stop offset="58%" stop-color="#30416E"/><stop offset="100%" stop-color="#4A628A"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#m3s)"/>
+  <circle cx="640" cy="96" r="38" fill="#FFF7CC" opacity="0.22"/>
+  <circle cx="640" cy="96" r="24" fill="#FFF7D6"/>
+  <circle cx="650" cy="90" r="20" fill="#2A3963"/>
+  <g fill="#FFFFFF" opacity="0.8">
+    <circle cx="90" cy="60" r="2.2"/><circle cx="185" cy="110" r="1.8"/><circle cx="290" cy="52" r="2.5"/>
+    <circle cx="410" cy="94" r="2"/><circle cx="510" cy="44" r="2.2"/><circle cx="740" cy="72" r="2"/>
+    <circle cx="140" cy="165" r="1.6"/><circle cx="355" cy="148" r="1.8"/><circle cx="560" cy="152" r="1.6"/>
+  </g>
+  <path d="M0,312 Q100,252 200,298 T400,288 T600,306 T800,312 L800,480 L0,480 Z" fill="#324B61"/>
+  <path d="M0,360 Q130,304 260,348 T530,338 T800,360 L800,480 L0,480 Z" fill="#28424D"/>
+  <g fill="#FFE66D" opacity="0.85">
+    <circle cx="170" cy="318" r="3"/><circle cx="320" cy="336" r="2.5"/><circle cx="480" cy="310" r="3.2"/><circle cx="710" cy="334" r="2.5"/>
+  </g>
+</svg>
