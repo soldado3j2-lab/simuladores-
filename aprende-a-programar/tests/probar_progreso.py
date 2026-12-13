@@ -183,6 +183,28 @@ prueba("mecha: el barrido no tiene huecos; con escudo no te apaga, sin escudo s�
   return [!g1 && g2 && e1 === 'open', `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1}`];
 }
 """)
+prueba("spr: carga un SVG una vez y lo pinta naranja para el jugador 2")(r"""
+() => {
+  if (typeof spr !== 'function') return [false, 'no existe spr'];
+  ASSETS['prueba_robot'] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0A84FF" stroke="#0062CC"/></svg>';
+  const a = spr('prueba_robot'), b = spr('prueba_robot'), c = spr('prueba_robot', 'p2');
+  const svgC = decodeURIComponent(c.src.split(',')[1]);
+  const ok = a && a === b && a !== c && svgC.includes('#FF9F0A') && svgC.includes('#C77700') && !svgC.includes('#0A84FF') && spr('no_existe') === null;
+  return [ok, svgC.slice(0, 120)];
+}
+""")
+prueba("robotPose: elige la pose según lo que hace el robot")(r"""
+() => {
+  if (typeof robotPose !== 'function') return [false, 'no existe robotPose'];
+  const base = {onGround: true, vx: 0, vy: 0, moving: false, walkT: 0, crouch: false, shield: false, glide: 0, djUsed: false, hitT: 0, held: null, inv: 0};
+  const casos = [[{}, /^idle_[12]$/], [{moving: true, vx: 5}, /^walk_[1-4]$/], [{moving: true, vx: 9}, /^run_[12]$/], [{vx: 20, moving: true}, /^dash$/],
+    [{onGround: false, vy: -5}, /^jump$/], [{onGround: false, vy: 4}, /^fall$/], [{onGround: false, vy: -5, djUsed: true}, /^doublejump$/],
+    [{crouch: true}, /^crouch$/], [{shield: true}, /^shield$/], [{onGround: false, vy: 1.5, glide: 2}, /^glide$/],
+    [{hitT: 10}, /^punch$/], [{held: {}}, /^carry$/], [{inv: 85}, /^hurt$/]];
+  const malos = casos.filter(([c, re]) => !re.test(robotPose(Object.assign({}, base, c)))).map(([c]) => JSON.stringify(c) + '→' + robotPose(Object.assign({}, base, c)));
+  return [!malos.length, malos.join(' | ')];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

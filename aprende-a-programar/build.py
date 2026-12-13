@@ -50,6 +50,11 @@ def construir():
 
 
 def main():
+    # primero las imágenes SVG de src/assets/ → src/js/00-assets.js
+    import subprocess
+    r = subprocess.run([sys.executable, str(RAIZ / "tools" / "assets_a_js.py")], capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(r.stderr or r.stdout)
     html = construir()
     SALIDA.parent.mkdir(exist_ok=True)
     SALIDA.write_text(html, encoding="utf-8")
