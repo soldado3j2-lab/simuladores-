@@ -35,8 +35,12 @@ Los extras para después (simuladores Pro): Ciudad de LEDs, Explorador, Fábrica
 ## Estructura
 
 ```
-src/index.html                 ← la app completa (HTML + CSS + JS en un archivo, ~215 KB)
-tests/probar_soluciones.py     ← simula cada misión automática con su solución
+src/index.html                 ← HTML de la app; carga css/app.css y js/*.js (se abre con doble clic para desarrollar)
+src/css/app.css                ← estilos
+src/js/NN-*.js                 ← el código, en scripts clásicos que comparten variables globales (el orden importa)
+build.py                       ← une todo en dist/aprende-a-programar.html
+dist/aprende-a-programar.html  ← LO QUE SE ENTREGA: un solo archivo, sin internet (se sube a git)
+tests/probar_soluciones.py     ← corre build.py y simula cada misión automática con su solución
 docs/PLAN.md                   ← plan pedagógico, juegos por curso y pendientes
 docs/ARQUITECTURA.md           ← cómo está hecho el código y cómo extenderlo
 docs/JUEGOS.md                 ← detalle de cada juego: misiones, bloques y ajustes
@@ -47,13 +51,14 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 
 ## Cómo probar
 
-- **A mano:** abre `src/index.html` en Chrome. En el mapa, el **Modo profesor** desbloquea todas las misiones.
-- **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol]`. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado y los jefes salen como «manual»: el profesor tiene que jugarlas.
+- **Después de cada cambio:** `python build.py` para regenerar `dist/aprende-a-programar.html` (las pruebas lo hacen solas).
+- **A mano:** abre `src/index.html` o `dist/aprende-a-programar.html` en Chrome. En el mapa, el **Modo profesor** desbloquea todas las misiones.
+- **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol] [--src]`. Sin `--src` construye y prueba el `dist`; con `--src` prueba los archivos separados. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado y los jefes salen como «manual»: el profesor tiene que jugarlas.
 - Para mirar el resultado, toma capturas con Playwright (`page.locator('#game').screenshot(...)`).
 
 ## Pendientes priorizados
 
-1. **(Opcional, recomendado)** Dividir `src/index.html` en varios archivos JS clásicos (no módulos ES) y crear un script `build` que los una en `dist/aprende-a-programar.html`, que es lo que se entrega. Las pruebas deben seguir pasando.
+1. ~~Dividir `src/index.html` y crear `build.py`~~ ✅ hecho (diciembre 2026).
 2. **Ciudad Tycoon (3.º BGU)** siguiendo la skill `nuevo-juego` y `docs/PLAN.md`.
 3. **Robo Royale (2.º BGU).**
 4. **Torneo en línea** (el profesor lo pidió): ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.

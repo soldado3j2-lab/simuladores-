@@ -1,26 +1,28 @@
-# Arquitectura de `src/index.html`
+# Arquitectura
 
-Es un solo archivo con `<style>`, el HTML de 3 pantallas (`#home`, `#map`, `#level`), un modal y un `<script>` clásico con todo el código en variables globales. No usa librerías. El juego se dibuja en `<canvas id="game">` de 800×480 (escalado por `devicePixelRatio`), en una cuadrícula de `T = 40` px, es decir, 20×12 casillas.
+`src/index.html` tiene el HTML de 3 pantallas (`#home`, `#map`, `#level`) y un modal. Carga `src/css/app.css` y los archivos `src/js/NN-*.js` con `<script src>` **clásicos** (sin módulos ES, para que funcione con `file://`). Todos comparten las mismas variables globales, así que **el orden de los `<script>` importa**: un archivo puede usar en su código de nivel superior solo lo que ya definieron los anteriores. Dentro de las funciones se puede usar lo de cualquier archivo. Cada archivo empieza con `"use strict";`.
 
-## Secciones del script, en orden
+`python build.py` mete el CSS y todos los JS dentro de un solo `dist/aprende-a-programar.html`, que es lo que se entrega. Los `<script src>` tienen que ir juntos, justo antes de `</body>`, y ningún JS puede contener el texto `</script`. No usa librerías. El juego se dibuja en `<canvas id="game">` de 800×480 (escalado por `devicePixelRatio`), en una cuadrícula de `T = 40` px, es decir, 20×12 casillas.
 
-| Sección (comentario `/* === … === */`) | Qué contiene |
+## Archivos de `src/js/`, en orden
+
+| Archivo · sección | Qué contiene |
 |---|---|
-| CONFIGURACIÓN | `KEYS` (teclas), `CATS` (categorías y colores de bloques), `DEFS` (definición de cada bloque), `ORDER`, helpers `B()` y `S()` para escribir soluciones |
-| MISIONES | `WORLDS` y `LEVELS` de Robo Misiones, `FREE` (modo libre) |
-| ALMACENAMIENTO | `store` (en `localStorage`), `save()` y la migración a `v:3` |
-| ESTADO GENERAL | `level`, `levelIndex`, `curPlayer`, `zone` (`'robot'` o `'nivel'`), `GAME`, `robotOf()`, `curStacks()`, `hatOff()` |
-| PANTALLAS | `renderMap()`, `openLevel()`, `usesRobot()`, `seedRobot()`, `renderZone()`, `renderMission()`, `renderTabs()` |
-| BLOQUES: RENDER | `partsInto()`, `blockEl()`, `stackEl()`, `newBlock()`, `buildSpec()`, `renderPalette()`, `renderWorkspace()`, `setGlow()` |
-| ARRASTRAR Y SOLTAR | eventos de puntero, `locate()`, `findCandidate()`, `endDrag()` |
-| MODAL Y TOAST | `modal()`, `toast()`, pista con solución |
-| SONIDO | `tone()` y `sfx(nombre)` con WebAudio (sin archivos) |
-| MOTOR DEL JUEGO | motor de Robo Misiones (física de plataformas, jefes) + **motor de programas común**: `cond`, `evalArg`, `evalRep`, `execBlock`, `runPrograms`, `finishLevel`, `startGame` y `stopGame` |
-| DIBUJO | dibujo de Robo Misiones (fondos por mundo, tiles, robot, jefes) |
-| HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
-| BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
-| FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
-| (final) | `GAMES` (registro de juegos), `SOON`, `GAME_ORDER`, `renderCourses()`, portada y `loop()` con `requestAnimationFrame` |
+| `01-configuracion.js` · CONFIGURACIÓN | `KEYS` (teclas), `CATS` (categorías y colores de bloques), `DEFS` (definición de cada bloque), `ORDER`, helpers `B()` y `S()` para escribir soluciones |
+| `02-misiones.js` · MISIONES | `WORLDS` y `LEVELS` de Robo Misiones, `FREE` (modo libre) |
+| `03-almacenamiento.js` · ALMACENAMIENTO | `store` (en `localStorage`), `save()` y la migración a `v:3` |
+| `04-estado.js` · ESTADO GENERAL | `level`, `levelIndex`, `curPlayer`, `zone` (`'robot'` o `'nivel'`), `GAME`, `robotOf()`, `curStacks()`, `hatOff()` |
+| `05-pantallas.js` · PANTALLAS | `renderMap()`, `openLevel()`, `usesRobot()`, `seedRobot()`, `renderZone()`, `renderMission()`, `renderTabs()` |
+| `06-bloques.js` · BLOQUES: RENDER | `partsInto()`, `blockEl()`, `stackEl()`, `newBlock()`, `buildSpec()`, `renderPalette()`, `renderWorkspace()`, `setGlow()` |
+| `07-arrastrar.js` · ARRASTRAR Y SOLTAR | eventos de puntero, `locate()`, `findCandidate()`, `endDrag()` |
+| `08-modal.js` · MODAL Y TOAST | `modal()`, `toast()`, pista con solución |
+| `09-sonido.js` · SONIDO | `tone()` y `sfx(nombre)` con WebAudio (sin archivos) |
+| `10-motor.js` · MOTOR DEL JUEGO | motor de Robo Misiones (física de plataformas, jefes) + **motor de programas común**: `cond`, `evalArg`, `evalRep`, `execBlock`, `runPrograms`, `finishLevel`, `startGame` y `stopGame` |
+| `11-dibujo.js` · DIBUJO | dibujo de Robo Misiones (fondos por mundo, tiles, robot, jefes) |
+| `12-huerto.js` · HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
+| `13-brawl.js` · BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
+| `14-futbol.js` · FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
+| `99-app.js` | `GAMES` (registro de juegos), `SOON`, `GAME_ORDER`, `renderCourses()`, portada y `loop()` con `requestAnimationFrame` |
 
 ## Modelo de datos de los programas
 
@@ -90,6 +92,7 @@ block = {
 
 ## Cuidado con
 
+- **Un juego nuevo** va en su propio archivo (por ejemplo `15-ciudad.js`), con su `<script src>` antes de `99-app.js`.
 - **No uses módulos ES** (`type="module"`): Chrome los bloquea al abrir el archivo con `file://`.
 - Las IDs de misión no deben cambiar: con ellas se guarda el progreso de los alumnos.
 - `drawBubble(p)` espera un objeto con `x, y, w, h, bubble, bubbleT, held`.

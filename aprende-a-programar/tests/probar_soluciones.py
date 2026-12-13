@@ -1,6 +1,10 @@
 """
 Prueba automática de las misiones de «Aprende a programar».
 
+Primero corre build.py y prueba el archivo que se entrega
+(dist/aprende-a-programar.html). Con --src prueba src/index.html, que carga
+los archivos de src/js/ por separado.
+
 Para cada misión que se resuelve sin teclado, carga la solución de ejemplo
 (level.sol) y simula el juego a máxima velocidad (sin dibujar) hasta que
 la misión se gana o se acaba el tiempo. Las misiones que necesitan teclado
@@ -10,6 +14,7 @@ Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
     python tests/probar_soluciones.py futbol     # solo un juego (robo, huerto, brawl, futbol)
+    python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
 Variables opcionales:
     CHROME_PATH=/ruta/a/chrome   usa ese navegador en vez del de Playwright
@@ -17,8 +22,17 @@ Variables opcionales:
 import os, sys, pathlib
 from playwright.sync_api import sync_playwright
 
-HTML = pathlib.Path(__file__).resolve().parent.parent / "src" / "index.html"
-SOLO = sys.argv[1] if len(sys.argv) > 1 else None
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+USAR_SRC = "--src" in sys.argv
+SOLO = ARGS[0] if ARGS else None
+if USAR_SRC:
+    HTML = RAIZ / "src" / "index.html"
+else:
+    sys.path.insert(0, str(RAIZ))
+    import build
+    build.main()
+    HTML = build.SALIDA
 
 JS = r"""
 (args)=>{
@@ -51,6 +65,7 @@ def main():
         page = browser.new_page(viewport={"width": 1400, "height": 860})
         errores = []
         page.on("pageerror", lambda e: errores.append(str(e)))
+        print("Probando", HTML.relative_to(RAIZ))
         page.goto(HTML.as_uri())
         page.wait_for_timeout(500)
         juegos = page.evaluate("GAME_ORDER")

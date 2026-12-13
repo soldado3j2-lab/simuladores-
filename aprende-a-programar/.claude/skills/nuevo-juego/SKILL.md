@@ -18,7 +18,7 @@ Al profesor le gusta que le pregunten las dudas primero. Usa 2 a 4 preguntas con
 
 ## 3. Código (prefijo propio, por ejemplo `ct_` para Ciudad Tycoon)
 1. En `DEFS`: bloques de acción (`cat:'mo'` o `'ac'`), sensores (`bool:true`), reporteros (`rep:true`) y tipos de campo nuevos (agrégalos a `optsFor()` y a la lista de selects de `partsInto()`).
-2. Sección nueva antes de `const GAMES=`, con: `XWORLDS`, `XLEVELS` (y el cálculo de `blocks` acumulados), `XFREE`, el objeto de estado del juego y estas funciones:
+2. Archivo nuevo `src/js/15-<juego>.js` (con `"use strict";` en la primera línea) y su `<script src>` en `src/index.html`, antes de `99-app.js`. Debe contener: `XWORLDS`, `XLEVELS` (y el cálculo de `blocks` acumulados), `XFREE`, el objeto de estado del juego y estas funciones:
    - `xLoad(lv)`: llena `players` con los agentes programables (`{i:0,…,bubble,bubbleT,w,h,held:null,msgs:new Set()}`) y fija `GW`, `lt=0` y `parts=[]`.
    - `*xAct(p,b)`: acciones. Usa `yield` si la acción toma tiempo; si se aplica en cada cuadro, no cedas.
    - `xCond(p,c)` y `xRep(p,r)`.
@@ -33,7 +33,8 @@ Al profesor le gusta que le pregunten las dudas primero. Usa 2 a 4 preguntas con
 4. Agrega el juego a `UPD` en `tests/probar_soluciones.py` (la línea `const upd = …`).
 
 ## 4. Verifica
-- `node --check` sobre el JS extraído, o abre la página y revisa la consola.
+- `node --check src/js/15-<juego>.js` y `python build.py`.
+- `python tests/probar_soluciones.py <juego> --src` (archivos separados) y sin `--src` (archivo que se entrega).
 - `python tests/probar_soluciones.py <juego>`: todas las misiones automáticas deben decir **GANA**.
 - Toma capturas del mapa, de una misión y del editor, y revísalas.
 - Actualiza `docs/JUEGOS.md`, `docs/PLAN.md` (estado) y la tabla de `CLAUDE.md`.

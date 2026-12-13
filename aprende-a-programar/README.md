@@ -2,7 +2,8 @@
 
 Videojuegos para aprender a programar con bloques, uno por curso, de 8.º EGB a 3.º BGU. Funciona sin internet.
 
-- **Jugar:** abre `src/index.html` en Chrome. Para publicarla, sube ese archivo a GitHub Pages como `index.html`.
+- **Jugar:** abre `dist/aprende-a-programar.html` en Chrome. Ese archivo único es el que se entrega y se publica en GitHub Pages.
+- **Volver a generar el archivo único** después de cambiar algo en `src/`: `python build.py`.
 - **Seguir desarrollando con Claude Code:**
   1. Descomprime esta carpeta donde quieras trabajar.
   2. Abre una terminal en la carpeta y escribe `claude`.

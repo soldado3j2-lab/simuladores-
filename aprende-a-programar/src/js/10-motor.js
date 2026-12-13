@@ -1,0 +1,445 @@
+"use strict";
+/* =========================================================
+   MOTOR DEL JUEGO
+   ========================================================= */
+const canvas=$('game');
+const DPR=Math.min(2,window.devicePixelRatio||1);
+canvas.width=W*DPR; canvas.height=H*DPR;
+const gctx=canvas.getContext('2d');
+let ctx=gctx;
+
+let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
+let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[];
+let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
+let theme=WORLDS.pradera;
+const keysDown=new Set();
+const SOLID='#DWI<>Z';
+
+function loadWorld(lv){
+  theme=WORLDS[lv.world||'pradera'];
+  grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
+  players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
+  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];
+  let bossAt=null, prc=0;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
+    const ch=grid[r][c];
+    if(ch==='1'||ch==='2'){const i=+ch-1; players[i]=mkPlayer(i,c,r); grid[r][c]='.';}
+    else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
+    else if(ch==='O'){items.push(mkItem('box',c*T+4,r*T+8,32,32)); grid[r][c]='.';}
+    else if(ch==='E'){enemies.push({x:c*T+4,y:r*T+14,w:32,h:26,vy:0,dir:lv.enemyDir||-1,alive:true,deadT:0,onGround:false}); grid[r][c]='.';}
+    else if(ch==='*'){stars.push({x:c*T+T/2,y:r*T+T/2,got:false}); grid[r][c]='.';}
+    else if(ch==='F'){flag={c,r}; grid[r][c]='.';}
+    else if('abc'.includes(ch)){buttons.push({ch,c,r,down:false}); grid[r][c]='.';}
+    else if('ABC'.includes(ch)){(gates[ch]=gates[ch]||[]).push({c,r}); gateOpen[ch]=false;}
+    else if(ch==='M'){plats.push({x:c*T,y:r*T,w:80,h:16,vx:1.5,dx:0}); grid[r][c]='.';}
+    else if(ch==='R'||ch==='v'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:false,ice:ch==='v'}); grid[r][c]='.';}
+    else if(ch==='r'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:true,phase:(prc++)*75,ice:false}); grid[r][c]='.';}
+    else if(ch==='Z'){lasers.push({c,r,x:c*T+T/2,y0:r*T+T,y1:H,phase:lasers.length*60});}
+    else if(ch==='H'){holes.push(c*T+T/2); grid[r][c]='.';}
+    else if(ch==='!'){crystals.push({x:c*T+T/2,y:r*T+T/2}); grid[r][c]='.';}
+    else if(ch==='X'){bossAt={c,r}; grid[r][c]='.';}
+  }
+  for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
+  players=players.filter(Boolean);
+  if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
+  introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
+}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
+function mkBoss(kind,a){
+  const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
+  const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
+  B.max=S.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
+  if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
+  if(kind==='mecha'){B.state='laser';B.baseY=B.y;}
+  return B;
+}
+
+const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+const at=(c,r)=>(r<0||r>=ROWS||c<0||c>=GW)?'.':grid[r][c];
+function solidAt(c,r){
+  if(c<0||c>=GW) return true;
+  if(r<0||r>=ROWS) return false;
+  const ch=grid[r][c];
+  if(SOLID.includes(ch)) return true;
+  if(ch==='A'||ch==='B'||ch==='C') return !gateOpen[ch];
+  return false;
+}
+function rectSolid(x,y,w,h){
+  const c0=Math.floor(x/T),c1=Math.floor((x+w-0.01)/T),r0=Math.floor(y/T),r1=Math.floor((y+h-0.01)/T);
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(solidAt(c,r)) return true;
+  return false;
+}
+function moveX(e,dx){
+  if(!dx) return false;
+  const n=Math.ceil(Math.abs(dx)/6), s=dx/n;
+  for(let i=0;i<n;i++){
+    e.x+=s;
+    if(rectSolid(e.x,e.y,e.w,e.h)){
+      if(s>0) e.x=Math.floor((e.x+e.w)/T)*T-e.w-0.01; else e.x=(Math.floor(e.x/T)+1)*T+0.01;
+      return true;
+    }
+  }
+  return false;
+}
+function moveY(e,dy){
+  e.onGround=false; e.onPlat=null;
+  if(!dy) return;
+  const n=Math.ceil(Math.abs(dy)/6), s=dy/n;
+  for(let i=0;i<n;i++){
+    const prevB=e.y+e.h; e.y+=s;
+    if(rectSolid(e.x,e.y,e.w,e.h)){
+      if(s>0){e.y=Math.floor((e.y+e.h)/T)*T-e.h-0.01; e.onGround=true;}
+      else e.y=(Math.floor(e.y/T)+1)*T+0.01;
+      e.vy=0; return;
+    }
+    if(s>0) for(const pl of plats){
+      if(prevB<=pl.y+0.6&&e.y+e.h>=pl.y&&e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2){e.y=pl.y-e.h-0.01;e.onGround=true;e.onPlat=pl;e.vy=0;return;}
+    }
+  }
+}
+const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
+function burst(x,y,color,n,spd){for(let i=0;i<(n||12);i++){const a=Math.random()*Math.PI*2,s=(spd||3)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30+Math.random()*20,color,size:3+Math.random()*3});}}
+function groundY(x){const c=Math.floor(x/T); for(let r=1;r<ROWS;r++) if(solidAt(c,r)) return r*T; return H;}
+function laserState(L){const t=(lt+L.phase)%180; return t<80?'on':(t>=150?'warn':'off');}
+const beamRect=L=>({x:L.x-5,y:L.y0,w:10,h:L.y1-L.y0});
+function updateCam(force){
+  const ww=GW*T; if(ww<=W||!players.length){camX=0;return;}
+  const cx=players.reduce((a,p)=>a+p.x+p.w/2,0)/players.length;
+  const tgt=Math.max(0,Math.min(ww-W,cx-W/2));
+  camX=force?tgt:camX+(tgt-camX)*0.12;
+}
+
+/* --- acciones --- */
+function grab(p){
+  if(p.held){
+    const it=p.held; it.heldBy=null; p.held=null;
+    it.x=p.facing>0?p.x+p.w+2:p.x-it.w-2; it.y=p.y+p.h-it.h; it.vy=0;
+    if(rectSolid(it.x,it.y,it.w,it.h)){it.x=p.x+p.w/2-it.w/2;}
+    sfx('drop');
+  } else {
+    const r={x:p.x-14,y:p.y-8,w:p.w+28,h:p.h+16};
+    const it=items.find(i=>!i.heldBy&&!i.gone&&overlap(r,i));
+    if(it){it.heldBy=p;p.held=it;sfx('pick');}
+  }
+}
+function hit(p){
+  p.hitT=14; sfx('hit');
+  const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
+  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');}
+  const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');}
+  const B=boss;
+  if(B&&B.vuln&&B.inv<=0&&B.state!=='dead'&&overlap(hb,B)){
+    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('pop');
+    if(B.hp<=0){B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+  }
+}
+function killPlayer(p){
+  if(p.inv>0) return;
+  burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
+  if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
+  p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90;
+}
+function openDoor(c,r){
+  const q=[[c,r]];
+  while(q.length){const [x,y]=q.pop(); if(at(x,y)!=='D')continue; grid[y][x]='.'; burst(x*T+T/2,y*T+T/2,'#ffcc00',10,3); q.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);}
+  sfx('door');
+}
+
+/* --- ejecutar el programa de cada robot (hilos tipo Scratch) --- */
+let threads=[];
+const fmtNum=v=>{const n=Number(v); return isNaN(n)?String(v):String(Math.round(n*100)/100);};
+const numOrStr=v=>{const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?String(v):n;};
+function evalArg(p,b,k){const ab=b.argBlocks&&b.argBlocks[k]; return ab?evalRep(p,ab):b.args[k];}
+function N(p,b,k){const v=parseFloat(String(evalArg(p,b,k)).replace(',','.')); return isNaN(v)?0:v;}
+function evalRep(p,r){
+  switch(r.type){
+    case 'op_add': return N(p,r,'a')+N(p,r,'b');
+    case 'op_sub': return N(p,r,'a')-N(p,r,'b');
+    case 'op_mul': return N(p,r,'a')*N(p,r,'b');
+    case 'op_rand': {const a=Math.round(N(p,r,'a')),b=Math.round(N(p,r,'b')),lo=Math.min(a,b),hi=Math.max(a,b); return lo+Math.floor(Math.random()*(hi-lo+1));}
+    case 'v_get': return runVars[r.args.v]??0;
+  }
+  if(DEFS[r.type]&&DEFS[r.type].bool) return cond(p,r)?1:0;
+  if(r.type.startsWith('h_')) return hbRep(p,r);
+  if(r.type.startsWith('b_')) return brRep(p,r);
+  if(r.type.startsWith('fu_')) return fuRep(p,r);
+  if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
+  return 0;
+}
+function cond(p,c){
+  if(!c) return false;
+  switch(c.type){
+    case 'op_gt': return N(p,c,'a')>N(p,c,'b');
+    case 'op_lt': return N(p,c,'a')<N(p,c,'b');
+    case 'op_eq': {const a=evalArg(p,c,'a'),b=evalArg(p,c,'b'),na=parseFloat(a),nb=parseFloat(b); return (!isNaN(na)&&!isNaN(nb))?na===nb:String(a).trim().toLowerCase()===String(b).trim().toLowerCase();}
+    case 'op_and': return cond(p,c.argBlocks&&c.argBlocks.a)&&cond(p,c.argBlocks&&c.argBlocks.b);
+    case 'op_or': return cond(p,c.argBlocks&&c.argBlocks.a)||cond(p,c.argBlocks&&c.argBlocks.b);
+    case 'op_not': return !cond(p,c.argBlocks&&c.argBlocks.a);
+    case 'h_maduro': case 'h_seco': case 'h_vacia': case 'h_lluvia': return hbCond(p,c);
+    case 'b_vista': case 'b_superok': case 'b_peligro': return brCond(p,c);
+    case 'fu_tengo': case 'fu_lado': return fuCond(p,c);
+    case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
+    case 'ssuelo': return p.onGround;
+    case 'sobjeto': return !!p.held;
+    case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
+    case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
+        const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
+    case 'speligro': {
+      const zoneR={x:p.facing>0?p.x+p.w:p.x-30,y:p.y,w:30,h:p.h};
+      if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
+      const c2=Math.floor((p.facing>0?p.x+p.w+12:p.x-12)/T), hz=ch=>ch==='^'||ch==='~'||ch==='L';
+      return hz(at(c2,Math.floor((p.y+p.h-4)/T)))||hz(at(c2,Math.floor((p.y+p.h+4)/T)));
+    }
+  }
+  return false;
+}
+function* execList(p,list){for(let i=0;i<list.length;i++) yield* execBlock(p,list[i]);}
+function* execStack(p,st){for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
+function* execBlock(p,b){
+  switch(b.type){
+    case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
+    case 'saltar': if(p.onGround){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;if(p.vy<0)sfx('jump');} break;
+    case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
+    case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
+    case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
+    case 'esperar': {let f=Math.round(num(evalArg(p,b,'n'),0,30)*60); while(f-->0) yield;} break;
+    case 'v_set': runVars[b.args.v]=numOrStr(evalArg(p,b,'n')); break;
+    case 'v_chg': runVars[b.args.v]=(parseFloat(runVars[b.args.v])||0)+num(evalArg(p,b,'n'),-1e9,1e9); break;
+    case 'hasta': {let g=0; while(!cond(p,b.cond)){yield* execList(p,b.body||[]); yield; if(++g>1e6) break;}} break;
+    case 'repetir': {const n=Math.floor(num(evalArg(p,b,'n'),0,1000)); for(let i=0;i<n;i++){yield* execList(p,b.body||[]); yield;}} break;
+    case 'siempre': while(true){yield* execList(p,b.body||[]); yield;}
+    case 'si': if(cond(p,b.cond)) yield* execList(p,b.body||[]); break;
+    case 'sisino': if(cond(p,b.cond)) yield* execList(p,b.body||[]); else yield* execList(p,b.body2||[]); break;
+    case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
+    case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
+    case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b);
+  }
+}
+const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+function runPrograms(){
+  const alive=new Set();
+  for(const p of players){p.dx=0; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
+  let keyStarted=false;
+  for(const p of players){
+    for(const st of stacksOf(p.i)){
+      const top=st.blocks[0]; if(!top||hatOff(top)) continue;
+      const running=threads.some(t=>t.st===st&&t.p===p);
+      if(top.type==='tecla'&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='inicio'&&startPending&&!running) threads.push({p,st,gen:execStack(p,st)});
+      if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
+    }
+  }
+  for(const p of players) if(p.msgs) p.msgs.clear();
+  startPending=false;
+  for(const t of threads){ if(t.gen.next().done) t.done=true; }
+  const vis=new Set(threads.filter(t=>t.p.i===curPlayer).map(t=>t.st.id));
+  threads=threads.filter(t=>!t.done);
+  for(const p of players) p.dx=Math.max(-20,Math.min(20,p.dx));
+  setGlow(vis);
+  if(keysDown.size>0&&!keyStarted&&!threads.length&&!level.noKeys){ if(++noEffect>45&&!toastShown){toastShown=true;toast('🤖 Tu robot no sabe qué hacer con esa tecla. ¡Prográmala con bloques!');} }
+  else noEffect=0;
+}
+
+/* --- jefes --- */
+function updateBoss(){
+  const B=boss; if(!B) return;
+  if(B.inv>0) B.inv--;
+  if(B.state==='dead'){
+    B.t++;
+    if(B.t%7===0){burst(B.x+Math.random()*B.w,B.y+Math.random()*B.h,['#ff9f0a','#ffd60a','#ff453a'][B.t%3],14,4);sfx('pop');}
+    shakeAmt=Math.max(shakeAmt,3);
+    if(B.t===95) winLevel();
+    return;
+  }
+  if(introT>0){ if(B.kind!=='topo'){B.vy=Math.min(B.vy+0.6,14); if(B.kind!=='mecha') moveY(B,B.vy);} return; }
+  const P=players[0], pcx=P.x+P.w/2, bcx=B.x+B.w/2; B.t++;
+  if(B.kind==='slime'){
+    const fast=B.hp<=2;
+    if(B.state==='idle'){B.harm=true;B.vuln=false; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
+      if(B.t>(fast?35:55)){B.state='jump';B.t=0;B.vy=-13;B.vx=(Math.sign(pcx-bcx)||1)*(fast?4.2:3.2);}}
+    else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
+      if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,B.y+B.h,theme.slime,20,4); B.jumps++;
+        if(B.jumps%2===0&&enemies.filter(e=>e.alive).length<2) enemies.push({x:bcx-16,y:B.y+B.h-30,w:32,h:26,vy:-6,dir:pcx<bcx?-1:1,alive:true,deadT:0,onGround:false});}}
+    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy); if(B.t>85){B.state='idle';B.t=0;B.vuln=false;}}
+  }
+  else if(B.kind==='topo'){
+    B.harm=false; const fast=B.hp<=3;
+    if(B.state==='hidden'){B.vuln=false;B.rise=0; if(B.t>(fast?40:60)&&holes.length){let h; do{h=Math.floor(Math.random()*holes.length);}while(holes.length>1&&h===B.hole); B.hole=h; B.x=holes[h]-B.w/2; B.state='rise';B.t=0;sfx('drop');}}
+    else if(B.state==='rise'){B.rise=Math.min(1,B.t/15); if(B.t>=15){B.state='up';B.t=0;}}
+    else if(B.state==='up'){B.vuln=true;B.rise=1; if(B.t===38){shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/48,vy:-9,g:0.4,r:11,kind:'rock'});sfx('hit');} if(B.t>(fast?78:100)){B.state='sink';B.t=0;}}
+    else if(B.state==='sink'){B.vuln=false;B.rise=Math.max(0,1-B.t/15); if(B.t>=15){B.state='hidden';B.t=0;}}
+    if(lt%(fast?75:105)===0) warns.push({x:Math.max(60,Math.min(GW*T-60,pcx+(Math.random()*160-80))),t:48,kind:'rock'});
+  }
+  else if(B.kind==='yeti'){
+    const fast=B.hp<=2;
+    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
+    if(B.state==='idle'){B.state='walk';B.t=0;}
+    if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; moveX(B,B.dir*1.2); if(B.t>60){B.state='throw';B.t=0;B.throws=fast?3:2;}}
+    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
+    else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>38){B.state='charge';B.t=0;sfx('hurt');}}
+    else if(B.state==='charge'){ if(moveX(B,B.dir*(fast?7.5:6))){B.state='stunned';B.t=0;shakeAmt=10;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#ffffff',20,4);} }
+    else if(B.state==='stunned'){B.harm=false;B.vuln=true; if(B.t>115){B.state='walk';B.t=0;B.vuln=false;}}
+  }
+  else if(B.kind==='mecha'){
+    const fast=B.hp<=3;
+    B.y=B.baseY+Math.sin(lt*0.05)*3;
+    if(B.state==='laser'){
+      B.harm=true;B.vuln=false;
+      const pulses=fast?4:3, per=fast?50:60, k=Math.floor(B.t/per), ph=B.t%per;
+      B.laserWarn=k<pulses&&ph<26; B.laserOn=k<pulses&&ph>=26&&ph<42;
+      if(B.laserOn){ if(ph===26) sfx('hit'); const beam={x:0,y:B.baseY+B.h-26,w:B.x,h:12}; for(const p of players) if(overlap(p,beam)) killPlayer(p); }
+      if(k>=pulses){B.state='bombs';B.t=0;B.laserOn=B.laserWarn=false;B.bombs=fast?4:3;}
+    }
+    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='open';B.t=0;sfx('door');}}
+    else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='laser';B.t=0;B.vuln=false;}}
+  }
+  if(B.harm) for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:B.x+8,y:B.y+8,w:B.w-16,h:B.h-8})) killPlayer(p);
+}
+
+function update(){
+  lt++;
+  for(const b of buttons){
+    const zone={x:b.c*T+4,y:b.r*T+T-14,w:T-8,h:16};
+    b.down=players.some(p=>overlap(zone,p))||items.some(i=>i.type==='box'&&!i.heldBy&&!i.gone&&overlap(zone,i));
+  }
+  for(const L of Object.keys(gates)){
+    const pressed=buttons.some(b=>b.down&&b.ch===L.toLowerCase());
+    const occupied=gates[L].some(g=>{const r={x:g.c*T,y:g.r*T,w:T,h:T};return players.some(p=>overlap(r,p))||items.some(i=>!i.heldBy&&overlap(r,i));});
+    gateOpen[L]=pressed||(gateOpen[L]&&occupied);
+  }
+
+  runPrograms();
+
+  for(const pl of plats){
+    const nx=pl.x+pl.vx, lead=pl.vx>0?nx+pl.w-0.01:nx;
+    if(solidAt(Math.floor(lead/T),Math.floor((pl.y+1)/T))){pl.vx*=-1;pl.dx=0;} else {pl.x=nx;pl.dx=pl.vx;}
+    for(const e of [...players,...items]) if(e.onPlat===pl&&!e.heldBy) moveX(e,pl.dx);
+  }
+
+  for(const p of players){
+    p.cdG--;p.cdH--;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
+    if(p.dx) p.facing=p.dx>0?1:-1;
+    if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
+    if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;
+    const conv=(p.onGround&&!p.onPlat)?(p.ground==='>'?2.5:p.ground==='<'?-2.5:0):0;
+    if(moveX(p,p.vx+conv)) p.vx=0;
+    p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
+    p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
+    p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
+    if(p.y>H+40) killPlayer(p);
+    const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);
+    for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
+      const ch=at(c,r);
+      if(ch==='^'&&overlap(p,{x:c*T+4,y:r*T+20,w:T-8,h:20})) killPlayer(p);
+      if((ch==='~'||ch==='L')&&overlap(p,{x:c*T+2,y:r*T+12,w:T-4,h:28})) killPlayer(p);
+    }
+    for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p);
+    for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');}
+    if(p.held&&p.held.type==='key'){
+      const r={x:p.x-6,y:p.y,w:p.w+12,h:p.h};
+      const a0=Math.floor(r.x/T),a1=Math.floor((r.x+r.w)/T),b0=Math.floor(r.y/T),b1=Math.floor((r.y+r.h-1)/T);
+      outer: for(let rr=b0;rr<=b1;rr++)for(let cc=a0;cc<=a1;cc++) if(at(cc,rr)==='D'){openDoor(cc,rr);p.held.gone=true;p.held.heldBy=null;p.held=null;break outer;}
+    }
+    if(p.held){p.held.x=p.x+p.w/2-p.held.w/2;p.held.y=p.y-p.held.h+2;}
+  }
+  for(const it of items){
+    if(it.heldBy||it.gone) continue;
+    it.vy=Math.min(it.vy+0.6,14); moveY(it,it.vy);
+    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;}
+  }
+  for(const e of enemies){
+    if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
+    e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
+    const bump=moveX(e,e.dir*1.3);
+    const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
+    if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
+    for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p);
+    if(e.y>H+40) e.alive=false;
+  }
+  for(const k of rocks){
+    if(k.state==='wait'){
+      if(k.periodic){ if(lt>=k.phase&&(lt-k.phase)%150===0){k.state='shake';k.t=30;} }
+      else if(players.some(p=>Math.abs((p.x+p.w/2)-(k.x+k.w/2))<36&&p.y>k.y)){k.state='shake';k.t=28;}
+    } else if(k.state==='shake'){ if(--k.t<=0){k.state='fall';k.vy=0;} }
+    else if(k.state==='fall'){
+      k.vy=Math.min(k.vy+0.5,12); k.y+=k.vy;
+      for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p);
+      if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
+    } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
+  }
+  if(introT>0) introT--;
+  updateBoss();
+  for(const w of warns){ if(--w.t<=0){ shots.push({x:w.x,y:w.kind==='bomb'?-20:44,vx:0,vy:0,g:0.5,r:w.kind==='bomb'?12:13,kind:w.kind}); w.done=true; } }
+  warns=warns.filter(w=>!w.done);
+  for(const s of shots){
+    s.vy+=s.g; s.x+=s.vx; s.y+=s.vy;
+    const hp=players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
+    if(hp&&s.kind!=='bomb'){killPlayer(hp); s.dead=true;}
+    if(s.dead) continue;
+    if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||s.y>H+30||hp){
+      s.dead=true;
+      if(s.kind==='bomb'){burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p);}
+      else burst(s.x,s.y,s.kind==='snow'?'#ffffff':'#8e8e93',12,3);
+    }
+  }
+  shots=shots.filter(s=>!s.dead);
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.15;q.life--;}
+  parts=parts.filter(q=>q.life>0);
+  updateCam(false);
+
+  if(!won&&!level.boss&&flag){
+    const allStars=stars.every(s=>s.got);
+    const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
+    if(allStars&&players.every(p=>overlap(p,zone))) winLevel();
+  }
+}
+
+function winLevel(){
+  if(won) return;
+  won=true; sfx('win');
+  for(let i=0;i<120;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:camX+Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
+  setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
+}
+
+function finishLevel(title){
+  playing=false; updatePlayBtn(); setGlow(new Set());
+  if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
+  store.done[level.id]=true; save();
+  const LV=GL(), WD=GAMES[GAME].worlds;
+  const last=levelIndex>=LV.length-1;
+  const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
+  const extra=last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[levelIndex+1].world].name}</b>.</p>`:'';
+  modal(`<h3>${title}</h3><p>Aprendiste: <b>${level.chips.join(', ')}</b>.</p>${extra}`,
+    [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
+     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();openLevel(LV[levelIndex+1],levelIndex+1);}]]);
+}
+const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):loadWorld(lv);
+/* --- jugar / detener --- */
+function startGame(){
+  runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0])))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
+  updatePlayBtn();
+}
+function stopGame(){
+  playing=false; won=false; threads=[]; runVars={}; if(level) loadLevelWorld(level); setGlow(new Set()); updatePlayBtn();
+}
+function updatePlayBtn(){const b=$('btnPlay');b.textContent=playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing);}
+$('btnPlay').onclick=()=>{playing?stopGame():startGame();};
+
+window.addEventListener('keydown',e=>{
+  if(!$('level').classList.contains('active')) return;
+  const tag=e.target&&e.target.tagName;
+  if(tag==='INPUT'||tag==='SELECT') return;
+  if(!playing) return;
+  if(level&&level.noKeys&&!toastShown){toastShown=true;toast('⌨️ En esta misión el teclado está apagado: ¡tu robot debe moverse solo con su programa!');}
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  keysDown.add(e.code);
+});
+window.addEventListener('keyup',e=>keysDown.delete(e.code));
+window.addEventListener('blur',()=>keysDown.clear());
+
