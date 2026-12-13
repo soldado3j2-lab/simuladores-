@@ -13,6 +13,8 @@ function optsFor(type){
   if(type==='msg') return MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
+  if(type==='mat') return MATS;
+  if(type==='mdir') return MDIRS;
   if(type==='fnamep'){const n=new Set(); for(const st of [...(level&&usesRobot(level)?robotOf()[curPlayer]:[]),...(level?codeFor(level)[curPlayer]:[])]) if(st.blocks[0]&&st.blocks[0].type==='f_defp') n.add(String(st.blocks[0].args.name).trim()); if(!n.size) n.add('patear hacia'); return [...n].map(v=>[v,v]);}
   if(type==='fname'){const n=new Set(); for(const st of [...(level&&usesRobot(level)?robotOf()[curPlayer]:[]),...(level?codeFor(level)[curPlayer]:[])]) if(st.blocks[0]&&st.blocks[0].type==='f_def') n.add(String(st.blocks[0].args.name).trim()); if(!n.size) n.add('atacar'); return [...n].map(v=>[v,v]);}
   if(type==='var') return (store.vars&&store.vars.length?store.vars:['mi variable']).map(v=>[v,v]);
@@ -28,7 +30,7 @@ function partsInto(el,b,d,mode){
       else{const s=document.createElement('span');s.className='slot';if(mode==='ws')slotOwner.set(s,{b,k:p.type==='cond'?null:p.k});el.appendChild(s);}
       continue;
     }
-    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev'].includes(p.type)){
+    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir'].includes(p.type)){
       const s=document.createElement('select');
       for(const [c,l] of optsFor(p.type)){const o=document.createElement('option');o.value=c;o.textContent=l;s.appendChild(o);}
       if((p.type==='var'||p.type==='fname'||p.type==='fnamep')&&b.args[p.k]&&![...s.options].some(o=>o.value===b.args[p.k])){const o=document.createElement('option');o.value=b.args[p.k];o.textContent=b.args[p.k];s.appendChild(o);}

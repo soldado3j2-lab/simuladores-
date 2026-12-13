@@ -27,7 +27,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 | Curso | Juego | Mundos y misiones | Conceptos |
 |---|---|---|---|
 | 8.º EGB | **Robo Misiones** (plataformas lateral, cooperativo de 2 en una PC) | Juego 1 (teclado): Pradera, Cueva, Hielo y Fábrica volcán · 21 misiones + 4 jefes. Juego 2 «Piloto automático»: 4 misiones | juego 1: eventos, parámetros, una habilidad por misión (agacharse, linterna, correr, embestida, doble salto, escudo, planear); juego 2: bucles, condiciones, sensores |
-| 9.º EGB | **Huerto Bot** (granja vista desde arriba con un dron) | La granja y El mercado · 8 misiones | bucles anidados, variables y monitor, operadores, «repetir hasta que», coordenadas, azar |
+| 9.º EGB | **Mina Bot** (juego 1: mina en cuadrícula, teclado, 1 o 2 jugadores) + **Huerto Bot** (juego 2: granja con un dron) | Mina Bot: La entrada, La mina profunda y El taller · 13 misiones + 3 jefes + modo libre. Huerto Bot: La granja y El mercado · 8 misiones | Mina Bot: eventos, acciones sobre lo de delante, variables que cuentan, y/o/no, × y +. Huerto Bot: bucles anidados, variables y monitor, operadores, «repetir hasta que», coordenadas, azar |
 | 10.º EGB | **Brawl Bots** (arena vista desde arriba, orbes de energía) | Entrenamiento, La arena y La liga · 8 misiones + Modo batalla | distancias, si/si no, energía, mensajes, bloques propios, súper |
 | 1.º BGU | **Fútbol Bots** (cancha vista desde arriba, 2 contra 2) | Entrenamiento, Coordenadas y ángulos, La liga · 7 misiones + Partido | coordenadas, ángulos, máquina de estados, roles, funciones con parámetro |
 | 2.º BGU | Robo Royale | pendiente | listas, búsqueda de caminos, estrategia |
@@ -79,4 +79,4 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (se probaron con un bot) y las misiones nuevas del juego 1. El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
 6. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión, tutorial animado en la misión 1 y editor de niveles.
 7. **Gráficos:** 8.º ya usa los 82 SVG del profesor (`src/assets/8egb/`, diciembre 2026). `door_open`, `gate` y `home_hero` todavía no se usan. Faltan los gráficos de los demás cursos.
-8. **Modelo de dos juegos en los demás cursos** (9.º a 3.º BGU), como en 8.º.
+8. **Modelo de dos juegos en los demás cursos** (10.º a 3.º BGU), como en 8.º. 9.º ya lo tiene (Mina Bot + Huerto Bot, diciembre 2026); falta que el profesor juegue a mano los 3 jefes de Mina Bot y le haga sus SVG.

@@ -25,7 +25,7 @@ Documento original del plan (en claude.ai): https://claude.ai/artifact/RhkFvrPwb
 | Curso | Juego | Inspirado en | Qué programa el alumno | Partes de la ruta | Estado |
 |---|---|---|---|---|---|
 | 8.º EGB | Robo Misiones (juego 1) + Piloto automático (juego 2) | Mario, Geometry Dash, Stumble Guys | Juego 1: los controles de un robot (21 misiones + 4 jefes). Juego 2: el robot solo | 1 y 2 | ✅ modelo nuevo |
-| 9.º EGB | Huerto Bot | Grow a Garden, granjas de Minecraft | Un dron granjero automático | 3 y 4 | ✅ |
+| 9.º EGB | Mina Bot (juego 1) + Huerto Bot (juego 2) | Minecraft (minería y construcción), Grow a Garden | Juego 1: los controles de un robot minero, 1 o 2 jugadores (13 misiones + 3 jefes). Juego 2: un dron granjero automático | 3 y 4 | ✅ modelo nuevo |
 | 10.º EGB | Brawl Bots | Brawl Stars | La IA de un robot y de su equipo en una arena | 4 a 6 | ✅ |
 | 1.º BGU | Fútbol Bots | EA FC, Rocket League, RoboCup Junior | Robots futbolistas 2 contra 2 | 6 y 7 | ✅ |
 | 2.º BGU | **Robo Royale** | Free Fire, Fortnite | Un robot explorador en una isla que se cierra: energía, inventario, escudos, tormenta. Sin violencia: los robots se "congelan" | 7 | **siguiente** |

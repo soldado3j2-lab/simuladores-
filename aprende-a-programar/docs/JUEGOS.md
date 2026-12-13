@@ -43,7 +43,38 @@ Causas de muerte (`killPlayer(p,causa)`): caida, pinchos, lava/agua, laser, slim
 
 Los SVG van en `src/assets/8egb/` con los nombres del encargo (`robot_idle.svg`, `slime_1.svg`, `tile_grass.svg`…). `python build.py` los convierte en `src/js/00-assets.js` (`tools/assets_a_js.py`). Lo que falte se sigue dibujando con código, así que se pueden entregar por partes. El jugador 2 usa el mismo SVG teñido de naranja.
 
-## 9.º · Huerto Bot (`GAME='huerto'`, objeto `HB`)
+## 9.º · Mina Bot (juego 1, `GAME='mina'`, objeto `MN`, archivo `src/js/18-mina.js`)
+
+Mina vista desde arriba en cuadrícula (inspirada en los juegos de minería y construcción). El robot minero avanza 1 casilla por pulsación, mira hacia donde intentó moverse y actúa sobre la casilla de **delante** (cuadro punteado). Es un juego **con teclado** para 1 o 2 jugadores (J1 flechas, J2 WASD). `store.robotM` guarda «🤖 Mi robot».
+
+| Mundo | Misión | Concepto | Bloques nuevos |
+|---|---|---|---|
+| 1 La entrada (`persist:false`, mochila visible) | mi1 Primeros pasos | eventos, 4 direcciones | `tecla`, `mi_mover` |
+| | mi2 ¡A picar! | acción sobre lo de delante | `mi_picar` |
+| | mi3 Puentes | usar lo que juntas | `mi_colocar` |
+| | mi4 Dos mineros 👥 | cooperativo, palanca y reja | — |
+| | mj1 Jefe: el derrumbe | las columnas se caen detrás | — |
+| 2 La mina profunda (mochila con «pantalla rota») | mv1 Cuenta tus gemas | variable que cuenta + sensor | `v_chg`, `v_get`, `decir`, `si`, `mi_hay` |
+| | mv2 Energía | fijar al inicio, restar en cada paso | `inicio`, `v_set`, `mi_cargar` |
+| | mv3 Puertas con clave | variable dentro de un bloque | `mi_abrir` |
+| | mv4 Dos mochilas 👥 | una variable por jugador (`piedras1`, `piedras2`) | — |
+| | mj2 Jefe: el Gólem de cristal | 3 preguntas (3, 6 y 9+ gemas) mientras caen piedras | — |
+| 3 El taller | mo1 Recetas | `>` e `y` (la mesa se rompe si fabricas sin materiales) | `mi_fabricar`, `op_gt`, `op_and` |
+| | mo2 Pasos seguros | `no` + sensor en la oscuridad | `op_not` |
+| | mo3 La tienda | `×` y `+` con reporteros que cambian cada partida | `mi_pagar`, `mi_cantidad`, `mi_precio`, `op_mul`, `op_add` |
+| | mo4 Cristales de energía | `o` (picar solo piedra o hierro) | `op_or` |
+| | mo5 Prueba final | todo junto | — |
+| | mj3 Jefe final: el volcán | la lava avanza por columnas | — |
+| Modo libre | 1 o 2 jugadores, cofres con premio al azar (`mi_cofre`, `mi_premio`) | | `op_rand`, `repetir`, `sisino`… |
+
+- **Mapa:** `#` muro, `.` suelo, `a`/`b` inicio, `E` salida, `r` piedra, `t` madera, `i` hierro, `g` gema, `k` cristal (descarga), `R` obsidiana (pico de hierro), `w` agua, `l` lava, `c` cargador, `1`–`9` puerta con número, `X` reja, `P` palanca, `G` guardián, `O` gólem, `M` mesa, `S` comerciante, `V` vagoneta, `C` cofre.
+- **Campos de misión:** `goal2` (`{k:'exit'}`, `{k:'load',n}`, `{k:'pay'}`), `hideInv`, `showInv`, `gemsRand:[min,max]`, `energy`, `fragile`, `dark`, `shop`, `golem:[…]`, `falling`, `collapse` y `flood` (cuadros por columna).
+- **Apagarse:** lava, sin energía, descarga o piedra que cae → el robot parpadea y vuelve a su inicio con su mochila. Derrumbe o lava de un jefe → la misión empieza de nuevo.
+- El guardián, el gólem y la vagoneta solo «escuchan» números dichos con `decir`.
+- Sensor `mi_hay` con dos campos nuevos: `mat` (`MATS`) y `mdir` (`MDIRS`, «delante» o una dirección).
+- Diferencia con el diseño: «al azar» no se puede exigir en una misión de teclado, así que mo4 enseña `o` con cristales y el azar queda en el modo libre (cofres).
+
+## 9.º · Huerto Bot (juego 2, `GAME='huerto'`, objeto `HB`)
 
 Granja vista desde arriba. El dron vuela de casilla en casilla.
 - Acciones: `h_mover` y `h_ir` se animan y ceden el control; también plantar, regar, cosechar, recargar en el pozo (`w`) y vender en el mercado (`m`).

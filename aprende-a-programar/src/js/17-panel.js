@@ -106,7 +106,7 @@ async function pintarEquipos(){
 }
 
 /* --- ver los programas de un equipo (solo lectura) --- */
-const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad'};
+const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
 async function verPrograma(a){
   modal(`<h3>👀 Programas de ${esc(a.equipo)}</h3><p>Cargando…</p>`,[['Cerrar','big',()=>closeModal()]]);

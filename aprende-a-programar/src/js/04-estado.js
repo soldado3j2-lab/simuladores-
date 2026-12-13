@@ -11,7 +11,7 @@ function codeFor(lv){
   return store.code[lv.id];
 }
 let GAME='robo';
-const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:store.robot;
+const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:GAME==='mina'?store.robotM:store.robot;
 const curStacks=()=>zone==='robot'?robotOf()[curPlayer]:codeFor(level)[curPlayer];
 const hatOff=top=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type));
 

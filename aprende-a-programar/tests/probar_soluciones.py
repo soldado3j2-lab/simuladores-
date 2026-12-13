@@ -16,7 +16,7 @@ grabación NO debe ganar.
 Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
-    python tests/probar_soluciones.py futbol     # solo un juego (robo, huerto, brawl, futbol, ciudad)
+    python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad)
     python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
 Variables opcionales:
@@ -43,7 +43,7 @@ JS = r"""
   GAME = game;
   const L = GAMES[GAME].levels;
   const lv = idx < 0 ? GAMES[GAME].free : L[idx];
-  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : update;
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : update;
   // carga una solución (lista de pilas por jugador) y arranca la misión
   const cargar = (sol) => {
     const R = robotOf(); R[0] = []; R[1] = [];

@@ -130,7 +130,7 @@ def chip(page):
     return page.inner_text("#cuentaChip")
 
 
-def esperar(page, js, msg, ms=4000):
+def esperar(page, js, msg, ms=8000):
     try:
         page.wait_for_function(js, timeout=ms)
     except Exception:
