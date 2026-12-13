@@ -49,12 +49,25 @@ def construir():
     return html
 
 
+def escribir_servidor():
+    """config/servidor.txt (URL del Apps Script) → src/js/00-servidor.js"""
+    import json
+    cfg = RAIZ / "config" / "servidor.txt"
+    url = cfg.read_text(encoding="utf-8").strip() if cfg.is_file() else ""
+    if url and not url.startswith("https://script.google.com/"):
+        sys.exit("config/servidor.txt debe tener la URL de la aplicación web de Apps Script (https://script.google.com/...)")
+    js = (STRICT + "/* GENERADO por build.py desde config/servidor.txt: no lo edites a mano */\n"
+          "const SERVIDOR=(typeof window!=='undefined'&&window.SERVIDOR_PRUEBA)||" + json.dumps(url) + ";\n")
+    (SRC / "js" / "00-servidor.js").write_text(js, encoding="utf-8")
+
+
 def main():
     # primero las imágenes SVG de src/assets/ → src/js/00-assets.js
     import subprocess
     r = subprocess.run([sys.executable, str(RAIZ / "tools" / "assets_a_js.py")], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr or r.stdout)
+    escribir_servidor()
     html = construir()
     SALIDA.parent.mkdir(exist_ok=True)
     SALIDA.write_text(html, encoding="utf-8")

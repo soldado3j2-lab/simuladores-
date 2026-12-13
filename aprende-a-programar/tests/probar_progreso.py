@@ -221,6 +221,44 @@ prueba("robotPose: elige la pose según lo que hace el robot")(r"""
   return [!malos.length, malos.join(' | ')];
 }
 """)
+prueba("sha256 del cliente: vectores conocidos (ASCII, UTF-8 y más de un bloque)")(r"""
+() => {
+  if (typeof sha256 !== 'function') return [false, 'no existe sha256'];
+  const c = [['abc', 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
+             ['', 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'],
+             ['ñandú 🤖', '05dd30ca86a0dba12fe656464a8d8695add2015224902b7413eab7da91452c76'],
+             ['x'.repeat(200), 'aa20c23e3201834050679e1d88941b9a6fed0557c9a705cb2c315e2e63fd486d']];
+  const malos = c.filter(([t, h]) => sha256(t) !== h).map(([t]) => t.slice(0, 10));
+  return [!malos.length, malos.join(', ')];
+}
+""")
+prueba("usarStore: la cuenta tiene su propio progreso y el del invitado queda intacto en robomisiones_v1")(r"""
+() => {
+  if (typeof usarStore !== 'function') return [false, 'no existe usarStore'];
+  store.done = {m1: true}; save();
+  usarStore('robomisiones_u_prueba');
+  const vacio = Object.keys(store.done).length === 0 && Array.isArray(store.robot2) && store.v === 3;
+  store.done.m3 = true; save();
+  const inv = JSON.parse(localStorage.getItem('robomisiones_v1'));
+  const cuenta = JSON.parse(localStorage.getItem('robomisiones_u_prueba'));
+  usarStore('robomisiones_v1');
+  const vuelve = store.done.m1 === true && !store.done.m3;
+  localStorage.removeItem('robomisiones_u_prueba');
+  return [vacio && inv.done.m1 && !inv.done.m3 && cuenta.done.m3 && vuelve, JSON.stringify({vacio, inv: inv.done, cuenta: cuenta.done, vuelve})];
+}
+""")
+prueba("normalizar completa un store viejo o incompleto sin perder lo que trae")(r"""
+() => {
+  if (typeof normalizar !== 'function') return [false, 'no existe normalizar'];
+  const s = normalizar({done: {m2: true}, robot: 'roto', vars: null, v: 3});
+  const ok = s.done.m2 && ['robot', 'robotH', 'robotB', 'robotF', 'robotC', 'robot2'].every(k => Array.isArray(s[k]) && s[k].length === 2) && Array.isArray(s.vars);
+  const n = normalizar(null);
+  return [ok && n.v === 3 && Object.keys(n.done).length === 0, JSON.stringify(s).slice(0, 150)];
+}
+""")
+prueba("sin servidor configurado no aparece nada de cuentas")(r"""
+() => [typeof SERVIDOR === 'string' && (SERVIDOR !== '' || !!window.SERVIDOR_PRUEBA) ? !!document.getElementById('cuentaChip') : !document.querySelector('#cuentaChip:not(.oculto)'), 'SERVIDOR=' + (typeof SERVIDOR === 'string' ? JSON.stringify(SERVIDOR) : 'no existe')]
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

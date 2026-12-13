@@ -2,24 +2,36 @@
 /* =========================================================
    ALMACENAMIENTO
    ========================================================= */
-const SKEY='robomisiones_v1';
-let store={done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],robot2:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null'); if(s) store=Object.assign(store,s);}catch(e){}
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));}catch(e){}}
-if(!Array.isArray(store.robot)||store.robot.length<2) store.robot=[[],[]];
-if(!Array.isArray(store.robotH)||store.robotH.length<2) store.robotH=[[],[]];
-if(!Array.isArray(store.robotB)||store.robotB.length<2) store.robotB=[[],[]];
-if(!Array.isArray(store.robotF)||store.robotF.length<2) store.robotF=[[],[]];
-if(!Array.isArray(store.robotC)||store.robotC.length<2) store.robotC=[[],[]];
-if(!Array.isArray(store.robot2)||store.robot2.length<2) store.robot2=[[],[]];
-if(!Array.isArray(store.vars)) store.vars=[];
-if(store.v!==3){
-  if(!store.robot[0].length&&!store.robot[1].length){
-    for(const id of ['m8','m7','m6','m5','m4','m3','m2','m1']){const c=store.code[id]; if(c&&((c[0]||[]).length||(c[1]||[]).length)){store.robot=JSON.parse(JSON.stringify(c)); break;}}
+const SKEY='robomisiones_v1';   // progreso del invitado (nunca cambia de forma)
+let SKEY_ACTUAL=SKEY;            // la clave que usa save(): la del invitado o la de una cuenta (robomisiones_u_<usuario>)
+const ROBOTS=['robot','robotH','robotB','robotF','robotC','robot2'];
+function storeBase(){return {done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],robot2:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};}
+// completa un store guardado (o null) con los campos que falten y aplica la migración a v:3
+function normalizar(s){
+  const st=Object.assign(storeBase(), s&&typeof s==='object'?s:{});
+  if(!s) st.v=3;
+  if(!st.done||typeof st.done!=='object') st.done={};
+  if(!st.code||typeof st.code!=='object') st.code={};
+  for(const k of ROBOTS) if(!Array.isArray(st[k])||st[k].length<2) st[k]=[[],[]];
+  if(!Array.isArray(st.vars)) st.vars=[];
+  if(st.v!==3){
+    if(!st.robot[0].length&&!st.robot[1].length){
+      for(const id of ['m8','m7','m6','m5','m4','m3','m2','m1']){const c=st.code[id]; if(c&&((c[0]||[]).length||(c[1]||[]).length)){st.robot=JSON.parse(JSON.stringify(c)); break;}}
+    }
+    for(const id of ['m1','m2','m3','m4','m5','m6','m7','m8']) delete st.code[id];
+    st.v=3; st._migrado=true;
   }
-  for(const id of ['m1','m2','m3','m4','m5','m6','m7','m8']) delete store.code[id];
-  store.v=3; save();
+  return st;
 }
+function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}
+function save(){
+  try{localStorage.setItem(SKEY_ACTUAL,JSON.stringify(store));}catch(e){}
+  if(typeof alGuardar==='function') alGuardar();   // 16-cuentas.js: marca «pendiente de subir»
+}
+// cambia el progreso en uso (al entrar o salir de una cuenta)
+function usarStore(clave){SKEY_ACTUAL=clave; store=normalizar(leerStore(clave)); if(store._migrado){delete store._migrado; save();}}
+let store=normalizar(leerStore(SKEY));
+if(store._migrado){delete store._migrado; save();}
 
 let _uid=Date.now()%100000;
 const uid=()=>'b'+(_uid++).toString(36);
