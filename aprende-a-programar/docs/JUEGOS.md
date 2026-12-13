@@ -1,20 +1,47 @@
 # Detalle de los juegos
 
-## 8.º · Robo Misiones (`GAME='robo'`)
+## 8.º · Robo Misiones (`GAME='robo'` y `GAME='robo2'`)
 
-Plataformas en vista lateral, gravedad y cámara que sigue al robot cuando el mapa es más ancho que 20 casillas. Hay cooperativo de 2 jugadores en la misma PC (misiones 7 y 8, una pestaña por jugador).
+Plataformas en vista lateral, gravedad y cámara que sigue al robot cuando el mapa es más ancho que 20 casillas. Hay cooperativo de 2 jugadores en la misma PC (misiones 7 y 8, una pestaña por jugador). Son **dos juegos** con tarjetas separadas en la portada:
 
-| Mundo | Misiones | Mecánicas | Conserva el código |
-|---|---|---|---|
-| Pradera | m1–m8 + jefe b1 (Rey Slime) | llave/puerta, caja/botón/reja, slimes, muro rompible | No (empieza vacío en cada misión) |
-| Cueva | c1, m9, c3 + jefe b2 (Topo Gigante) | vagonetas (`M`), oscuridad con cristales (`!`), rocas que caen (`R`) o con ritmo (`r`) | Sí. Al entrar, «Mi robot» se llena con los controles de la última misión de la Pradera |
-| Hielo | h1, m10, h3 + jefe b3 (Yeti) | hielo resbaloso (`I`), agua (`~`), carámbanos (`v`) | Sí |
-| Fábrica volcán | f1, m11, f3 + jefe b4 (Mecha X) | bandas (`>` `<`), lava (`L`), láseres (`Z`) | Sí |
+### Juego 1 · Robo Misiones (`GAMES.robo`, `LEVELS`) — solo teclado
 
-Leyenda del mapa: `#` bloque, `1`/`2` robots, `F` bandera, `*` estrella, `K` llave, `D` puerta, `O` caja, `a`/`b` botón, `A`/`B` reja, `E` slime, `W` muro rompible, `^` pinchos, `H` hoyo del topo, `X` jefe.
+Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. 24 misiones, 4 de ellas jefes.
 
-- Los jefes se vencen con los controles programados: el Rey Slime queda mareado al caer, el topo asoma de los hoyos, el Yeti queda aturdido al chocar con la pared y Mecha X abre su núcleo.
-- **Solo se probaron simulando golpes; hay que jugarlos a mano para ajustar la dificultad.**
+| Mundo | Misiones (bloque nuevo) | Mecánicas |
+|---|---|---|
+| Pradera | m1 (tecla, mover) · m2 · m3 (saltar) · m4 (coger) · m5 (decir) · m6 (pegar) · m7 · m8 (inicio) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible |
+| Cueva | c1 vagonetas · c2 (agacharse) · c4 (linterna) · c5 ¡Corre! (Shift = correr) · jefe b2 Topo Gigante | techo bajo `n`, oscuridad `lamp`, roca que persigue `chaser` |
+| Hielo | h1 · h2 (repetir = embestida con D) · m10 (por siempre, si, tecla presionada) · h4 (doble salto, en el suelo, si/si no) · h3 (tocando objeto) · jefe b3 Yeti | hielo, agua, carámbanos, muro de 6 casillas |
+| Fábrica volcán | f1 · f2 (escudo) · f4 (planear) · f5 prueba final con todo · jefe b4 Mecha X | láser siempre encendido, lago de lava de 15 casillas |
+
+Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
+
+### Juego 2 · Piloto automático (`GAMES.robo2`, `LEVELS2`, `store.robot2`)
+
+Aparece justo después del juego 1. El robot actúa solo con bucles, «si» y sensores: m9 (repetir, esperar), c3, m11 (por siempre, si, sensores) y f3 (sensor de peligro). Tiene su propio «Mi robot» y su paleta parte de todos los bloques de la Pradera. Las IDs m9, c3, m11 y f3 son las de antes, así que el progreso de los alumnos se conserva.
+
+### Campos de misión propios de Robo Misiones
+
+| Campo | Qué hace |
+|---|---|
+| `dark` + `lamp:true` | oscuridad; la linterna ilumina delante del robot y deja ver los pinchos |
+| `chaser:{speed,startDelay}` | una roca rueda detrás del robot; si lo alcanza, los dos vuelven al inicio |
+| `laserAlways` | los láseres `Z` no se apagan nunca |
+| `demo:[[cuadro,'tecla',+1/-1],…]` | grabación de teclas: la prueba la reproduce con la solución y debe ganar |
+| `cheat` | solución sin la habilidad nueva: la prueba exige que **no** gane |
+| `demoHold` | igual, pero manteniendo la tecla: debe fallar (la habilidad pide pulsar de nuevo) |
+
+Leyenda del mapa: `#` bloque, `n` techo bajo (deja pasar agachado), `1`/`2` robots, `F` bandera, `*` estrella, `K` llave, `D` puerta, `O` caja, `a`/`b` botón, `A`/`B` reja, `E` slime, `W` muro rompible, `^` pinchos, `H` hoyo del topo, `X` jefe.
+
+Causas de muerte (`killPlayer(p,causa)`): caida, pinchos, lava/agua, laser, slime, roca, rodante, jefe, disparo. El escudo salva de `laser`, `roca` y `disparo`.
+
+- Jefes: el Rey Slime queda mareado al caer; el Topo lanza terrones rectos (agáchate); el Yeti queda aturdido si lo saltas con doble salto mientras embiste; Mecha X barre con un rayo (escudo) y después abre el núcleo.
+- **Los jefes se probaron con un bot automático; hay que jugarlos a mano para ajustar la dificultad.**
+
+### Gráficos SVG
+
+Los SVG van en `src/assets/8egb/` con los nombres del encargo (`robot_idle.svg`, `slime_1.svg`, `tile_grass.svg`…). `python build.py` los convierte en `src/js/00-assets.js` (`tools/assets_a_js.py`). Lo que falte se sigue dibujando con código, así que se pueden entregar por partes. El jugador 2 usa el mismo SVG teñido de naranja.
 
 ## 9.º · Huerto Bot (`GAME='huerto'`, objeto `HB`)
 

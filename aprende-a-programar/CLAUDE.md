@@ -8,11 +8,12 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 
 1. **Funciona sin internet.** Las computadoras del laboratorio a veces no tienen conexión. No se usan CDN, fuentes externas, `fetch` a otros sitios ni módulos ES que fallen con `file://`. Lo que se entrega es **un solo archivo HTML** que se abre con doble clic y que también se publica en **GitHub Pages**.
 2. **Una sola app con menú por curso.** Cada curso tiene su juego, y todos comparten el mismo editor de bloques y el mismo motor de programas.
-3. **Patrón de cada juego:**
-   - **Mundo 1 = entrenamiento con teclado.** El código **se borra en cada misión** (`persist:false` en el mundo), para que los alumnos vuelvan a programar el movimiento hasta aprenderlo.
+3. **Patrón de cada curso: dos juegos.**
+   - **Juego 1 = solo teclado.** Cada habilidad nueva del personaje se programa con un evento de tecla, y la misión exige esa habilidad (`cheat` en la prueba).
+   - **Juego 2 = automático:** bots, «si», sensores.
+   - **Mundo 1 del juego 1 = entrenamiento con teclado.** El código **se borra en cada misión** (`persist:false` en el mundo), para que los alumnos vuelvan a programar el movimiento hasta aprenderlo.
    - **Mundos siguientes:** el robot conserva su programa en la pestaña **«🤖 Mi robot»**, que se guarda entre misiones. La pestaña **«📍 Este nivel»** sirve para el código de una sola misión.
    - **Un concepto nuevo por misión**, con su pista, su solución de ejemplo (`sol`) y un modo libre o de batalla.
-   - Primero se juega **a mano** y después el robot **actúa solo** con sensores.
 4. **Las misiones deben poder ganarse con su solución.** Después de cualquier cambio de juego o de motor, corre `python tests/probar_soluciones.py`.
 5. **Nada de violencia gráfica.** Los robots usan orbes de energía, se "congelan" o se "apagan" y reaparecen.
 6. **Pedagogía del profesor:** el monitor serie y los monitores de variables son clave. El alumno primero ve el número que da un sensor y después lo usa en sus bloques. En los juegos con electrónica, cada sensor debe manejar algo concreto, como un LDR para un poste de luz.
@@ -23,7 +24,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 
 | Curso | Juego | Mundos y misiones | Conceptos |
 |---|---|---|---|
-| 8.º EGB | **Robo Misiones** (plataformas lateral, cooperativo de 2 en una PC) | Pradera, Cueva, Hielo y Fábrica volcán · 21 misiones · 4 jefes | eventos, parámetros, bucles, condiciones, sensores |
+| 8.º EGB | **Robo Misiones** (plataformas lateral, cooperativo de 2 en una PC) | Juego 1 (teclado): Pradera, Cueva, Hielo y Fábrica volcán · 24 misiones con 4 jefes. Juego 2 «Piloto automático»: 4 misiones | juego 1: eventos, parámetros, una habilidad por misión (agacharse, linterna, correr, embestida, doble salto, escudo, planear); juego 2: bucles, condiciones, sensores |
 | 9.º EGB | **Huerto Bot** (granja vista desde arriba con un dron) | La granja y El mercado · 8 misiones | bucles anidados, variables y monitor, operadores, «repetir hasta que», coordenadas, azar |
 | 10.º EGB | **Brawl Bots** (arena vista desde arriba, orbes de energía) | Entrenamiento, La arena y La liga · 8 misiones + Modo batalla | distancias, si/si no, energía, mensajes, bloques propios, súper |
 | 1.º BGU | **Fútbol Bots** (cancha vista desde arriba, 2 contra 2) | Entrenamiento, Coordenadas y ángulos, La liga · 7 misiones + Partido | coordenadas, ángulos, máquina de estados, roles, funciones con parámetro |
@@ -40,7 +41,10 @@ src/css/app.css                ← estilos
 src/js/NN-*.js                 ← el código, en scripts clásicos que comparten variables globales (el orden importa)
 build.py                       ← une todo en dist/aprende-a-programar.html
 dist/aprende-a-programar.html  ← LO QUE SE ENTREGA: un solo archivo, sin internet (se sube a git)
-tests/probar_soluciones.py     ← corre build.py y simula cada misión automática con su solución
+tests/probar_soluciones.py     ← corre build.py y simula cada misión con su solución (y su grabación de teclas)
+tests/probar_progreso.py       ← progreso guardado, juego 2, mecánicas nuevas y sprites
+tests/test_assets.py           ← conversor de SVG
+src/assets/8egb/*.svg          ← gráficos del profesor (tools/assets_a_js.py → src/js/00-assets.js)
 docs/PLAN.md                   ← plan pedagógico, juegos por curso y pendientes
 docs/ARQUITECTURA.md           ← cómo está hecho el código y cómo extenderlo
 docs/JUEGOS.md                 ← detalle de cada juego: misiones, bloques y ajustes
@@ -53,7 +57,9 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 
 - **Después de cada cambio:** `python build.py` para regenerar `dist/aprende-a-programar.html` (las pruebas lo hacen solas).
 - **A mano:** abre `src/index.html` o `dist/aprende-a-programar.html` en Chrome. En el mapa, el **Modo profesor** desbloquea todas las misiones.
-- **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol] [--src]`. Sin `--src` construye y prueba el `dist`; con `--src` prueba los archivos separados. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado y los jefes salen como «manual»: el profesor tiene que jugarlas.
+- **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol] [--src]`. Sin `--src` construye y prueba el `dist`; con `--src` prueba los archivos separados. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado se prueban con su grabación `demo` (y `cheat`: sin la habilidad nueva no debe ganar). Los jefes salen como «jefe (jugar a mano)».
+- `python tests/probar_progreso.py` y `python tests/test_assets.py` también deben quedar en 0 fallos.
+- **Gráficos:** pon los SVG en `src/assets/8egb/` con los nombres del encargo y corre `python build.py`.
 - Para mirar el resultado, toma capturas con Playwright (`page.locator('#game').screenshot(...)`).
 
 ## Pendientes priorizados
@@ -62,6 +68,7 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 2. ~~Ciudad Tycoon (3.º BGU)~~ ✅ hecho (diciembre 2026). Falta que el profesor juegue las misiones 1 y 2 (con teclado) y revise los textos.
 3. **Robo Royale (2.º BGU)**: es el siguiente juego. Sigue la skill `nuevo-juego`.
 4. **Torneo en línea** (el profesor lo pidió): ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.
-5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (solo se probaron simulando golpes). El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
+5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (se probaron con un bot) y las misiones nuevas del juego 1. El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
 6. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión, tutorial animado en la misión 1 y editor de niveles.
-7. **Gráficos:** todo se dibuja con canvas. Si el profesor trae PNG de Canva (personajes de unos 200×200 px con fondo transparente), se incrustan como data URI para que la app siga funcionando sin internet.
+7. **Gráficos:** 8.º ya acepta SVG del profesor (`src/assets/8egb/`); lo que falte se dibuja con código.
+8. **Modelo de dos juegos en los demás cursos** (9.º a 3.º BGU), como en 8.º.

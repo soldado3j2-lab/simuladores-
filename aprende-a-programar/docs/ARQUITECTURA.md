@@ -8,8 +8,9 @@
 
 | Archivo · sección | Qué contiene |
 |---|---|
+| `00-assets.js` · GENERADO | `ASSETS = {nombre: '<svg…>'}`. Lo escribe `tools/assets_a_js.py` desde `src/assets/` (rechaza `<script`, `<image` y enlaces `http`). No se edita a mano |
 | `01-configuracion.js` · CONFIGURACIÓN | `KEYS` (teclas), `CATS` (categorías y colores de bloques), `DEFS` (definición de cada bloque), `ORDER`, helpers `B()` y `S()` para escribir soluciones |
-| `02-misiones.js` · MISIONES | `WORLDS` y `LEVELS` de Robo Misiones, `FREE` (modo libre) |
+| `02-misiones.js` · MISIONES | `WORLDS`, `LEVELS` (juego 1, teclado), `LEVELS2` (juego 2, automático), `FREE` y `FREE2` |
 | `03-almacenamiento.js` · ALMACENAMIENTO | `store` (en `localStorage`), `save()` y la migración a `v:3` |
 | `04-estado.js` · ESTADO GENERAL | `level`, `levelIndex`, `curPlayer`, `zone` (`'robot'` o `'nivel'`), `GAME`, `robotOf()`, `curStacks()`, `hatOff()` |
 | `05-pantallas.js` · PANTALLAS | `renderMap()`, `openLevel()`, `usesRobot()`, `seedRobot()`, `renderZone()`, `renderMission()`, `renderTabs()` |
@@ -18,7 +19,7 @@
 | `08-modal.js` · MODAL Y TOAST | `modal()`, `toast()`, pista con solución |
 | `09-sonido.js` · SONIDO | `tone()` y `sfx(nombre)` con WebAudio (sin archivos) |
 | `10-motor.js` · MOTOR DEL JUEGO | motor de Robo Misiones (física de plataformas, jefes) + **motor de programas común**: `cond`, `evalArg`, `evalRep`, `execBlock`, `runPrograms`, `finishLevel`, `startGame` y `stopGame` |
-| `11-dibujo.js` · DIBUJO | dibujo de Robo Misiones (fondos por mundo, tiles, robot, jefes) |
+| `11-dibujo.js` · DIBUJO | dibujo de Robo Misiones. Registro de sprites: `spr(nombre,tinte)` crea y guarda la `Image` del SVG, `drawSpr()`, `robotPose()` + `POSE_ALT` (pose de reemplazo), `tileSprite()`. Si no hay SVG, dibuja con código |
 | `12-huerto.js` · HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
 | `13-brawl.js` · BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
 | `14-futbol.js` · FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
@@ -61,8 +62,8 @@ block = {
 | Reporteros numéricos | `evalRep()` → `if(r.type.startsWith('xx_')) return xxRep(p,r)` |
 | Cargar o reiniciar el nivel | `loadLevelWorld` → `xxLoad(lv)` |
 | Bucle por cuadro | `loop()` → `xxUpdate()` y `xxDraw()` según `GAME` |
-| Programa guardado | `robotOf()` → `store.robotX` |
-| Registro | `GAMES[id] = {name, grade, color, desc, levels, worlds, free}` y `GAME_ORDER` |
+| Programa guardado | `robotOf()` → `store.robotX` (`store.robot2` para el juego 2 de 8.º) |
+| Registro | `GAMES[id] = {name, grade, tag, color, desc, levels, worlds, free}` y `GAME_ORDER` (`tag` = «Juego 1» / «Juego 2» cuando un curso tiene dos) |
 | Ganar | el juego llama `finishLevel(título)`, que marca la misión como hecha, desbloquea la siguiente y muestra el modal |
 
 ## Esquema de un nivel
@@ -83,15 +84,25 @@ block = {
 
 `B(type, args, body, cond, body2, argBlocks)` arma un bloque para las soluciones. Ejemplo con un reportero dentro: `B('decir',{t:''},null,null,null,{t:B('v_get',{v:'maduras'})})`.
 
+## Teclado
+
+`keydown`/`keyup` llaman a `pressKey(code)` y `releaseKey(code)`, que las pruebas también usan. `keyPressT[code]` guarda el cuadro de la última pulsación: así el doble salto exige una pulsación nueva y no basta con mantener la tecla.
+
+## Desbloqueo
+
+`isUnlocked(i)`: modo profesor, primera misión, misión ya hecha o anterior hecha. Una misión ganada queda abierta aunque se inserten misiones nuevas antes.
+
 ## Almacenamiento (`localStorage['robomisiones_v1']`)
 
 ```js
 { v:3, done:{misionId:true}, code:{misionId:[[pilas J1],[pilas J2]]},
-  robot, robotH, robotB, robotF, robotC: [[pilas J1],[pilas J2]],   // «Mi robot» por juego
+  robot, robot2, robotH, robotB, robotF, robotC: [[pilas J1],[pilas J2]],   // «Mi robot» por juego
   vars:[nombres], sound, teacher, rival, frival, ctRecord }       // ctRecord: récord de 🪙 en Ciudad completa
 ```
 
 ## Cuidado con
+
+- Las pruebas: `tests/probar_soluciones.py` (misiones con su solución y su `demo`), `tests/probar_progreso.py` (progreso, juego 2, mecánicas nuevas, sprites) y `tests/test_assets.py` (conversor de SVG).
 
 - **Un juego nuevo** va en su propio archivo (por ejemplo `15-ciudad.js`), con su `<script src>` antes de `99-app.js`.
 - **No uses módulos ES** (`type="module"`): Chrome los bloquea al abrir el archivo con `file://`.
