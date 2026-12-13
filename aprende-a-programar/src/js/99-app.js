@@ -1,6 +1,7 @@
 "use strict";
 const GAMES={
-  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa los controles de tu robot.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
   brawl:{id:'brawl',name:'Brawl Bots',grade:'10.º EGB',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
@@ -8,13 +9,13 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-const GAME_ORDER=['robo','huerto','brawl','futbol','ciudad'];
+const GAME_ORDER=['robo','robo2','huerto','brawl','futbol','ciudad'];
 function renderCourses(){
   const c=$('courses'); c.innerHTML='';
   for(const g of GAME_ORDER.map(k=>GAMES[k])){
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
     const done=g.levels.filter(l=>store.done[l.id]).length;
-    b.innerHTML=`<span class="cgrade">${g.grade}</span><span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
+    b.innerHTML=`<span class="cgrade">${g.grade}</span>${g.tag?`<span class="ctag">${g.tag}</span>`:''}<span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
     b.onclick=()=>{GAME=g.id; renderMap(); show('map');};
     c.appendChild(b);
   }

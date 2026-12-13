@@ -1,0 +1,96 @@
+"""
+Pruebas de reglas del juego que no son «ganar una misión»:
+progreso guardado de los alumnos, física de las habilidades nuevas, jefes y paleta del modo libre.
+
+Uso:
+    python tests/probar_progreso.py          # prueba src/index.html (los archivos separados)
+
+Variables opcionales:
+    CHROME_PATH=/ruta/a/chrome   usa ese navegador en vez del de Playwright
+"""
+import os, sys, pathlib
+from playwright.sync_api import sync_playwright
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+HTML = RAIZ / "src" / "index.html"
+
+# Cada prueba es JS que devuelve [ok, detalle]. Se corre en una página recién cargada.
+PRUEBAS = {}
+
+def prueba(nombre):
+    def reg(js):
+        PRUEBAS[nombre] = js
+        return js
+    return reg
+
+# Punto 1 de «En qué fijarse»: un alumno con progreso viejo no pierde misiones.
+prueba("progreso viejo: m10 abierta y completada en el juego 1")(r"""
+() => {
+  store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
+  GAME = 'robo'; renderMap();
+  const i = GL().findIndex(l => l.id === 'm10');
+  const card = document.querySelectorAll('#levelGrid .lcard')[i];
+  return [i >= 0 && !card.classList.contains('locked') && card.classList.contains('done'), card ? card.className : 'sin tarjeta'];
+}
+""")
+prueba("una misión completada siempre está abierta, aunque la anterior no lo esté")(r"""
+() => {
+  store.done = {m10:true}; store.teacher = false;
+  GAME = 'robo'; renderMap();
+  const i = GL().findIndex(l => l.id === 'm10');
+  const card = document.querySelectorAll('#levelGrid .lcard')[i];
+  return [!card.classList.contains('locked'), card.className];
+}
+""")
+prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
+() => {
+  store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
+  if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
+  GAME = 'robo2'; renderMap();
+  const cards = [...document.querySelectorAll('#levelGrid .lcard')];
+  const ids = GL().map(l => l.id);
+  const ok = ['m9','c3'].every(id => cards[ids.indexOf(id)] && cards[ids.indexOf(id)].classList.contains('done'));
+  const mapa1 = GAMES.robo.levels.some(l => ['m9','c3','m11','f3'].includes(l.id));
+  return [ok && !mapa1 && ids.join() === 'm9,c3,m11,f3', 'juego2=' + ids.join() + ' juego1 tiene automáticas=' + mapa1];
+}
+""")
+prueba("juego 2: su propio «Mi robot» y tarjeta «Juego 2» después del juego 1")(r"""
+() => {
+  if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
+  GAME = 'robo2'; const r2 = robotOf(); GAME = 'robo'; const r1 = robotOf();
+  renderCourses();
+  const cards = [...document.querySelectorAll('#courses .course')].map(c => c.textContent);
+  const i1 = cards.findIndex(t => t.includes('Robo Misiones') && !t.includes('Juego 2'));
+  const i2 = cards.findIndex(t => t.includes('Juego 2'));
+  return [r1 !== r2 && r2 === store.robot2 && i1 >= 0 && i2 === i1 + 1, `i1=${i1} i2=${i2}`];
+}
+""")
+
+def main():
+    exe = os.environ.get("CHROME_PATH")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1400, "height": 860})
+        errores = []
+        page.on("pageerror", lambda e: errores.append(str(e)))
+        print("Probando", HTML.relative_to(RAIZ))
+        malos = 0
+        for nombre, js in PRUEBAS.items():
+            page.goto(HTML.as_uri())
+            page.evaluate("localStorage.clear()")
+            page.goto(HTML.as_uri())
+            page.wait_for_timeout(200)
+            try:
+                ok, det = page.evaluate(js)
+            except Exception as e:
+                ok, det = False, str(e).splitlines()[0]
+            print(f"  {'✓' if ok else '✗'} {nombre}" + ("" if ok else f"   ({det})"))
+            malos += 0 if ok else 1
+        browser.close()
+        if errores:
+            print("\nErrores de JavaScript:", *errores, sep="\n  ")
+        print(f"\nPruebas de progreso que fallan: {malos}")
+        sys.exit(1 if (malos or errores) else 0)
+
+if __name__ == "__main__":
+    main()

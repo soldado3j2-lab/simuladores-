@@ -8,7 +8,8 @@ $('lvBack').onclick=()=>{stopGame();renderMap();show('map');};
 $('btnFreeMap').onclick=()=>openLevel(GAMES[GAME].free,-1);
 $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();};
 
-function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i-1].id];}
+// una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
+function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
 function renderMap(){
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;

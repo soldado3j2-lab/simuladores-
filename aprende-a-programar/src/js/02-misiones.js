@@ -82,18 +82,6 @@ const LEVELS=[
   map:[rp('#',36),'#'+rp('.',16)+'R'+rp('.',13)+'R'+rp('.',3)+'#','#'+rp('.',34)+'#','#..!'+rp('.',15)+'!'+rp('.',15)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#',
        '#'+rp('.',14)+'*'+rp('.',11)+'*'+rp('.',7)+'#','#'+rp('.',34)+'#','#1'+rp('.',5)+'!'+rp('.',21)+'!'+rp('.',3)+'F.#',
        rp('#',8)+'M'+rp('.',5)+rp('#',6)+'M'+rp('.',6)+rp('#',9), rp('#',8)+rp('^',6)+rp('#',6)+rp('^',7)+rp('#',9)]},
- {world:'cueva',zone:'nivel',id:'m9',title:'Piloto automático',chips:['repetir','secuencias'],newBlocks:['repetir','esperar'],players:1,noKeys:true,
-  goal:'🤖 El teclado está apagado. Programa todo el recorrido para que el robot atrape la estrella y llegue solo a la bandera.',
-  explain:'Un <b>bucle</b> repite acciones. «repetir 40 veces: mover 5 pasos» mueve 5 pasos en cada vuelta (una vuelta por cuadro de animación), o sea 200 pasos en total. Los bloques se ejecutan <b>en orden</b>, de arriba hacia abajo.',
-  hint:'En la pestaña «Este nivel», debajo de «al hacer clic en ▶»: «repetir 40 veces» con «mover 5 pasos» adentro, luego «saltar con fuerza 11» y otro «repetir 80 veces» con «mover 5 pasos». Si no atrapas la estrella, cambia los números y vuelve a probar.',
-  sol:[[S(B('inicio'),B('repetir',{n:40},[B('mover',{n:5})]),B('saltar',{n:11}),B('repetir',{n:80},[B('mover',{n:5})]))]],
-  map:[E20,E20,E20,E20,E20,E20,E20,'........*...........',E20,'.1.....#.......F....',G20,G20]},
- {world:'cueva',zone:'nivel',noKeys:true,id:'c3',title:'Lluvia de rocas',chips:['esperar','tiempos'],newBlocks:[],players:1,
-  goal:'🪨 El teclado está apagado. Programa al robot para que pase bajo las rocas sin que le caigan encima.',
-  explain:'Las rocas caen siempre con el mismo <b>ritmo</b>. Observa primero y usa «esperar» para que el robot se detenga antes de cada roca y siga cuando ya cayó. Programar con tiempos es como hacer un semáforo.',
-  hint:'En «Este nivel»: «al hacer clic en ▶», «repetir 46 veces: mover 5», «esperar 0.5», «repetir 48 veces: mover 5», «esperar 0.5» y «repetir 70 veces: mover 5». Ajusta los números si una roca te alcanza.',
-  sol:[[S(B('inicio'),B('repetir',{n:46},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:48},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:70},[B('mover',{n:5})]))]],
-  map:[rp('#',24),'#'+rp('.',7)+'r'+rp('.',5)+'r'+rp('.',8)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#1'+rp('.',19)+'F.#',rp('#',24),rp('#',24)]},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
@@ -134,7 +122,30 @@ const LEVELS=[
   sol:[CTRL],
   map:[rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',17)+'*'+rp('.',16),rp('.',16)+'###'+rp('.',15),'.1'+rp('.',29)+'F..',
        rp('#',5)+rp('>',6)+rp('L',3)+rp('<',6)+rp('#',3)+rp('L',3)+rp('>',4)+rp('#',4), rp('#',11)+rp('L',3)+rp('#',9)+rp('L',3)+rp('#',8)]},
- {world:'fabrica',zone:'nivel',id:'m11',title:'Robot inteligente',chips:['sensores','si… si no'],newBlocks:['smuro','sslime','sisino'],players:1,noKeys:true,enemyDir:1,
+ {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
+  goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
+  explain:'Mecha X dispara láseres bajos (sáltalos) y lanza bombas (mira su sombra). Después de atacar abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
+  hint:'Salta cada pulso del láser, aléjate de las sombras de las bombas y ataca solo cuando el núcleo brille.',
+  sol:[CTRL],
+  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
+];
+(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
+
+/* --- JUEGO 2 · Piloto automático: las misiones donde el robot se mueve solo --- */
+const LEVELS2=[
+ {world:'cueva',zone:'nivel',id:'m9',title:'Piloto automático',chips:['repetir','secuencias'],newBlocks:['repetir','esperar'],players:1,noKeys:true,
+  goal:'🤖 El teclado está apagado. Programa todo el recorrido para que el robot atrape la estrella y llegue solo a la bandera.',
+  explain:'Un <b>bucle</b> repite acciones. «repetir 40 veces: mover 5 pasos» mueve 5 pasos en cada vuelta (una vuelta por cuadro de animación), o sea 200 pasos en total. Los bloques se ejecutan <b>en orden</b>, de arriba hacia abajo.',
+  hint:'En la pestaña «Este nivel», debajo de «al hacer clic en ▶»: «repetir 40 veces» con «mover 5 pasos» adentro, luego «saltar con fuerza 11» y otro «repetir 80 veces» con «mover 5 pasos». Si no atrapas la estrella, cambia los números y vuelve a probar.',
+  sol:[[S(B('inicio'),B('repetir',{n:40},[B('mover',{n:5})]),B('saltar',{n:11}),B('repetir',{n:80},[B('mover',{n:5})]))]],
+  map:[E20,E20,E20,E20,E20,E20,E20,'........*...........',E20,'.1.....#.......F....',G20,G20]},
+ {world:'cueva',zone:'nivel',noKeys:true,id:'c3',title:'Lluvia de rocas',chips:['esperar','tiempos'],newBlocks:[],players:1,
+  goal:'🪨 El teclado está apagado. Programa al robot para que pase bajo las rocas sin que le caigan encima.',
+  explain:'Las rocas caen siempre con el mismo <b>ritmo</b>. Observa primero y usa «esperar» para que el robot se detenga antes de cada roca y siga cuando ya cayó. Programar con tiempos es como hacer un semáforo.',
+  hint:'En «Este nivel»: «al hacer clic en ▶», «repetir 46 veces: mover 5», «esperar 0.5», «repetir 48 veces: mover 5», «esperar 0.5» y «repetir 70 veces: mover 5». Ajusta los números si una roca te alcanza.',
+  sol:[[S(B('inicio'),B('repetir',{n:46},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:48},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:70},[B('mover',{n:5})]))]],
+  map:[rp('#',24),'#'+rp('.',7)+'r'+rp('.',5)+'r'+rp('.',8)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#1'+rp('.',19)+'F.#',rp('#',24),rp('#',24)]},
+ {world:'fabrica',zone:'nivel',id:'m11',title:'Robot inteligente',chips:['sensores','si… si no'],newBlocks:['siempre','si','smuro','sslime','sisino'],players:1,noKeys:true,enemyDir:1,
   goal:'🧠 Teclado apagado otra vez. Haz que tu robot avance solo y use sus sensores para saltar los muros y vencer a los slimes.',
   explain:'Los robots de verdad usan <b>sensores</b> para decidir. «¿muro delante?» y «¿slime cerca?» son preguntas que responden verdadero o falso. Con «si … entonces … si no» el robot elige entre dos caminos.',
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» con: «mover 3 pasos», «si ¿muro delante? entonces saltar con fuerza 11» y «si ¿slime cerca? entonces pegar».',
@@ -146,18 +157,12 @@ const LEVELS=[
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces decir ¡Alto! si no mover 3».',
   sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('decir',{t:'¡Alto!'})],B('speligro'),[B('mover',{n:3})])]))]],
   map:[rp('#',26),'#'+rp('.',5)+'Z'+rp('.',6)+'Z'+rp('.',5)+'Z'+rp('.',5)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#1'+rp('.',21)+'F.#',rp('#',26),rp('#',26)]},
- {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
-  goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
-  explain:'Mecha X dispara láseres bajos (sáltalos) y lanza bombas (mira su sombra). Después de atacar abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
-  hint:'Salta cada pulso del láser, aléjate de las sombras de las bombas y ataca solo cuando el núcleo brille.',
-  sol:[CTRL],
-  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
 ];
-(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
+(function(){const learned=new Set(LEVELS.filter(l=>l.world==='pradera').flatMap(l=>l.newBlocks)); for(const lv of LEVELS2){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
 const FREE={world:'pradera',id:'libre',title:'Modo libre',free:true,chips:['crea'],blocks:ORDER.slice(),newBlocks:[],players:2,
   goal:'🧪 Zona de pruebas: inventa tus propios controles y experimenta con todos los bloques.',
   explain:'Aquí no hay reglas. Prueba números grandes, varias acciones en una tecla o programas para dos jugadores. ¿Puedes alcanzar las estrellas de arriba?',
   hint:'Idea: un «súper salto» con fuerza 15, o una tecla que haga pegar y decir algo al mismo tiempo.',
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:6})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-6})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:14})),S(B('tecla',{key:'Space'}),B('pegar'),B('decir',{t:'¡Hiya!'}))]],
   map:[E20,E20,E20,E20,'...*.........*......','..###.......###.....',E20,'.........*..........','.......#####........','.12.O.......E...W.F.',G20,G20]};
-
+const FREE2=Object.assign({},FREE,{id:'libre2'});

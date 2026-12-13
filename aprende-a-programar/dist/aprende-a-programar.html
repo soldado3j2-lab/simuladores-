@@ -132,6 +132,7 @@ button{font:inherit;cursor:pointer}
 .course{border:none;text-align:left;background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(0,40,120,.08);display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}
 .course:hover{transform:translateY(-3px)}
 .course .cgrade{font-size:12px;font-weight:800;color:#fff;background:var(--cc);border-radius:999px;padding:4px 10px;align-self:flex-start}
+.course .ctag{font-size:11px;font-weight:800;color:var(--cc);border:2px solid var(--cc);border-radius:999px;padding:2px 8px;align-self:flex-start;margin-top:-4px}
 .course .cname{font-size:21px;font-weight:800;letter-spacing:-.3px}
 .course .cdesc{font-size:13.5px;color:var(--muted);line-height:1.45}
 .course.soon{opacity:.55;cursor:default;filter:grayscale(.5)}
@@ -441,18 +442,6 @@ const LEVELS=[
   map:[rp('#',36),'#'+rp('.',16)+'R'+rp('.',13)+'R'+rp('.',3)+'#','#'+rp('.',34)+'#','#..!'+rp('.',15)+'!'+rp('.',15)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#',
        '#'+rp('.',14)+'*'+rp('.',11)+'*'+rp('.',7)+'#','#'+rp('.',34)+'#','#1'+rp('.',5)+'!'+rp('.',21)+'!'+rp('.',3)+'F.#',
        rp('#',8)+'M'+rp('.',5)+rp('#',6)+'M'+rp('.',6)+rp('#',9), rp('#',8)+rp('^',6)+rp('#',6)+rp('^',7)+rp('#',9)]},
- {world:'cueva',zone:'nivel',id:'m9',title:'Piloto automático',chips:['repetir','secuencias'],newBlocks:['repetir','esperar'],players:1,noKeys:true,
-  goal:'🤖 El teclado está apagado. Programa todo el recorrido para que el robot atrape la estrella y llegue solo a la bandera.',
-  explain:'Un <b>bucle</b> repite acciones. «repetir 40 veces: mover 5 pasos» mueve 5 pasos en cada vuelta (una vuelta por cuadro de animación), o sea 200 pasos en total. Los bloques se ejecutan <b>en orden</b>, de arriba hacia abajo.',
-  hint:'En la pestaña «Este nivel», debajo de «al hacer clic en ▶»: «repetir 40 veces» con «mover 5 pasos» adentro, luego «saltar con fuerza 11» y otro «repetir 80 veces» con «mover 5 pasos». Si no atrapas la estrella, cambia los números y vuelve a probar.',
-  sol:[[S(B('inicio'),B('repetir',{n:40},[B('mover',{n:5})]),B('saltar',{n:11}),B('repetir',{n:80},[B('mover',{n:5})]))]],
-  map:[E20,E20,E20,E20,E20,E20,E20,'........*...........',E20,'.1.....#.......F....',G20,G20]},
- {world:'cueva',zone:'nivel',noKeys:true,id:'c3',title:'Lluvia de rocas',chips:['esperar','tiempos'],newBlocks:[],players:1,
-  goal:'🪨 El teclado está apagado. Programa al robot para que pase bajo las rocas sin que le caigan encima.',
-  explain:'Las rocas caen siempre con el mismo <b>ritmo</b>. Observa primero y usa «esperar» para que el robot se detenga antes de cada roca y siga cuando ya cayó. Programar con tiempos es como hacer un semáforo.',
-  hint:'En «Este nivel»: «al hacer clic en ▶», «repetir 46 veces: mover 5», «esperar 0.5», «repetir 48 veces: mover 5», «esperar 0.5» y «repetir 70 veces: mover 5». Ajusta los números si una roca te alcanza.',
-  sol:[[S(B('inicio'),B('repetir',{n:46},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:48},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:70},[B('mover',{n:5})]))]],
-  map:[rp('#',24),'#'+rp('.',7)+'r'+rp('.',5)+'r'+rp('.',8)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#1'+rp('.',19)+'F.#',rp('#',24),rp('#',24)]},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
@@ -493,7 +482,30 @@ const LEVELS=[
   sol:[CTRL],
   map:[rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',17)+'*'+rp('.',16),rp('.',16)+'###'+rp('.',15),'.1'+rp('.',29)+'F..',
        rp('#',5)+rp('>',6)+rp('L',3)+rp('<',6)+rp('#',3)+rp('L',3)+rp('>',4)+rp('#',4), rp('#',11)+rp('L',3)+rp('#',9)+rp('L',3)+rp('#',8)]},
- {world:'fabrica',zone:'nivel',id:'m11',title:'Robot inteligente',chips:['sensores','si… si no'],newBlocks:['smuro','sslime','sisino'],players:1,noKeys:true,enemyDir:1,
+ {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
+  goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
+  explain:'Mecha X dispara láseres bajos (sáltalos) y lanza bombas (mira su sombra). Después de atacar abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
+  hint:'Salta cada pulso del láser, aléjate de las sombras de las bombas y ataca solo cuando el núcleo brille.',
+  sol:[CTRL],
+  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
+];
+(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
+
+/* --- JUEGO 2 · Piloto automático: las misiones donde el robot se mueve solo --- */
+const LEVELS2=[
+ {world:'cueva',zone:'nivel',id:'m9',title:'Piloto automático',chips:['repetir','secuencias'],newBlocks:['repetir','esperar'],players:1,noKeys:true,
+  goal:'🤖 El teclado está apagado. Programa todo el recorrido para que el robot atrape la estrella y llegue solo a la bandera.',
+  explain:'Un <b>bucle</b> repite acciones. «repetir 40 veces: mover 5 pasos» mueve 5 pasos en cada vuelta (una vuelta por cuadro de animación), o sea 200 pasos en total. Los bloques se ejecutan <b>en orden</b>, de arriba hacia abajo.',
+  hint:'En la pestaña «Este nivel», debajo de «al hacer clic en ▶»: «repetir 40 veces» con «mover 5 pasos» adentro, luego «saltar con fuerza 11» y otro «repetir 80 veces» con «mover 5 pasos». Si no atrapas la estrella, cambia los números y vuelve a probar.',
+  sol:[[S(B('inicio'),B('repetir',{n:40},[B('mover',{n:5})]),B('saltar',{n:11}),B('repetir',{n:80},[B('mover',{n:5})]))]],
+  map:[E20,E20,E20,E20,E20,E20,E20,'........*...........',E20,'.1.....#.......F....',G20,G20]},
+ {world:'cueva',zone:'nivel',noKeys:true,id:'c3',title:'Lluvia de rocas',chips:['esperar','tiempos'],newBlocks:[],players:1,
+  goal:'🪨 El teclado está apagado. Programa al robot para que pase bajo las rocas sin que le caigan encima.',
+  explain:'Las rocas caen siempre con el mismo <b>ritmo</b>. Observa primero y usa «esperar» para que el robot se detenga antes de cada roca y siga cuando ya cayó. Programar con tiempos es como hacer un semáforo.',
+  hint:'En «Este nivel»: «al hacer clic en ▶», «repetir 46 veces: mover 5», «esperar 0.5», «repetir 48 veces: mover 5», «esperar 0.5» y «repetir 70 veces: mover 5». Ajusta los números si una roca te alcanza.',
+  sol:[[S(B('inicio'),B('repetir',{n:46},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:48},[B('mover',{n:5})]),B('esperar',{n:0.5}),B('repetir',{n:70},[B('mover',{n:5})]))]],
+  map:[rp('#',24),'#'+rp('.',7)+'r'+rp('.',5)+'r'+rp('.',8)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#'+rp('.',22)+'#','#1'+rp('.',19)+'F.#',rp('#',24),rp('#',24)]},
+ {world:'fabrica',zone:'nivel',id:'m11',title:'Robot inteligente',chips:['sensores','si… si no'],newBlocks:['siempre','si','smuro','sslime','sisino'],players:1,noKeys:true,enemyDir:1,
   goal:'🧠 Teclado apagado otra vez. Haz que tu robot avance solo y use sus sensores para saltar los muros y vencer a los slimes.',
   explain:'Los robots de verdad usan <b>sensores</b> para decidir. «¿muro delante?» y «¿slime cerca?» son preguntas que responden verdadero o falso. Con «si … entonces … si no» el robot elige entre dos caminos.',
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» con: «mover 3 pasos», «si ¿muro delante? entonces saltar con fuerza 11» y «si ¿slime cerca? entonces pegar».',
@@ -505,26 +517,20 @@ const LEVELS=[
   hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces decir ¡Alto! si no mover 3».',
   sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('decir',{t:'¡Alto!'})],B('speligro'),[B('mover',{n:3})])]))]],
   map:[rp('#',26),'#'+rp('.',5)+'Z'+rp('.',6)+'Z'+rp('.',5)+'Z'+rp('.',5)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#1'+rp('.',21)+'F.#',rp('#',26),rp('#',26)]},
- {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
-  goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
-  explain:'Mecha X dispara láseres bajos (sáltalos) y lanza bombas (mira su sombra). Después de atacar abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
-  hint:'Salta cada pulso del láser, aléjate de las sombras de las bombas y ataca solo cuando el núcleo brille.',
-  sol:[CTRL],
-  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
 ];
-(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
+(function(){const learned=new Set(LEVELS.filter(l=>l.world==='pradera').flatMap(l=>l.newBlocks)); for(const lv of LEVELS2){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
 const FREE={world:'pradera',id:'libre',title:'Modo libre',free:true,chips:['crea'],blocks:ORDER.slice(),newBlocks:[],players:2,
   goal:'🧪 Zona de pruebas: inventa tus propios controles y experimenta con todos los bloques.',
   explain:'Aquí no hay reglas. Prueba números grandes, varias acciones en una tecla o programas para dos jugadores. ¿Puedes alcanzar las estrellas de arriba?',
   hint:'Idea: un «súper salto» con fuerza 15, o una tecla que haga pegar y decir algo al mismo tiempo.',
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:6})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-6})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:14})),S(B('tecla',{key:'Space'}),B('pegar'),B('decir',{t:'¡Hiya!'}))]],
   map:[E20,E20,E20,E20,'...*.........*......','..###.......###.....',E20,'.........*..........','.......#####........','.12.O.......E...W.F.',G20,G20]};
-
+const FREE2=Object.assign({},FREE,{id:'libre2'});
 /* =========================================================
    ALMACENAMIENTO
    ========================================================= */
 const SKEY='robomisiones_v1';
-let store={done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};
+let store={done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],robot2:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null'); if(s) store=Object.assign(store,s);}catch(e){}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(store));}catch(e){}}
 if(!Array.isArray(store.robot)||store.robot.length<2) store.robot=[[],[]];
@@ -532,6 +538,7 @@ if(!Array.isArray(store.robotH)||store.robotH.length<2) store.robotH=[[],[]];
 if(!Array.isArray(store.robotB)||store.robotB.length<2) store.robotB=[[],[]];
 if(!Array.isArray(store.robotF)||store.robotF.length<2) store.robotF=[[],[]];
 if(!Array.isArray(store.robotC)||store.robotC.length<2) store.robotC=[[],[]];
+if(!Array.isArray(store.robot2)||store.robot2.length<2) store.robot2=[[],[]];
 if(!Array.isArray(store.vars)) store.vars=[];
 if(store.v!==3){
   if(!store.robot[0].length&&!store.robot[1].length){
@@ -556,7 +563,7 @@ function codeFor(lv){
   return store.code[lv.id];
 }
 let GAME='robo';
-const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:store.robot;
+const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:store.robot;
 const curStacks=()=>zone==='robot'?robotOf()[curPlayer]:codeFor(level)[curPlayer];
 const hatOff=top=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type));
 
@@ -569,7 +576,8 @@ $('lvBack').onclick=()=>{stopGame();renderMap();show('map');};
 $('btnFreeMap').onclick=()=>openLevel(GAMES[GAME].free,-1);
 $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();};
 
-function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i-1].id];}
+// una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
+function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
 function renderMap(){
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
@@ -3275,7 +3283,8 @@ function ctCodeTick(){
 }
 $('btnCode').onclick=()=>{ctCodeOpen=!ctCodeOpen; ctCodeUI();};
 const GAMES={
-  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa los controles de tu robot.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
   brawl:{id:'brawl',name:'Brawl Bots',grade:'10.º EGB',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
@@ -3283,13 +3292,13 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-const GAME_ORDER=['robo','huerto','brawl','futbol','ciudad'];
+const GAME_ORDER=['robo','robo2','huerto','brawl','futbol','ciudad'];
 function renderCourses(){
   const c=$('courses'); c.innerHTML='';
   for(const g of GAME_ORDER.map(k=>GAMES[k])){
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
     const done=g.levels.filter(l=>store.done[l.id]).length;
-    b.innerHTML=`<span class="cgrade">${g.grade}</span><span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
+    b.innerHTML=`<span class="cgrade">${g.grade}</span>${g.tag?`<span class="ctag">${g.tag}</span>`:''}<span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
     b.onclick=()=>{GAME=g.id; renderMap(); show('map');};
     c.appendChild(b);
   }
