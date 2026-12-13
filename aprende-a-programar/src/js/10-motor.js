@@ -9,7 +9,7 @@ const gctx=canvas.getContext('2d');
 let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
-let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[];
+let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
@@ -23,6 +23,8 @@ function loadWorld(lv){
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];
+  // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
+  chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
   for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
@@ -385,6 +387,10 @@ function update(){
       for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p);
       if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
     } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
+  }
+  if(chaser){
+    if(chaser.t<chaser.delay) chaser.t++; else {chaser.x+=chaser.speed; shakeAmt=Math.max(shakeAmt,1.5);}
+    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p); chaser.x=0; chaser.t=0;}
   }
   if(introT>0) introT--;
   updateBoss();

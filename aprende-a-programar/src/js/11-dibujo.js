@@ -386,6 +386,20 @@ function drawHUD(){
     ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+7);
   }
 }
+// roca gigante que persigue al robot (misión c5)
+function drawChaser(){
+  if(!chaser) return;
+  const R=chaser.R, cx=chaser.x-R, cy=10*T-R, a=chaser.x/R;
+  if(cx+R<camX){ // fuera de la pantalla: aviso en el borde izquierdo
+    const d=Math.max(0,Math.round((Math.min(...players.map(p=>p.x))-chaser.x)/T)); ctx.fillStyle='rgba(255,69,58,.9)'; ctx.beginPath(); ctx.moveTo(camX+6,cy); ctx.lineTo(camX+26,cy-16); ctx.lineTo(camX+26,cy+16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui'; ctx.textAlign='left'; ctx.fillText('🪨 '+d,camX+30,cy+4); return;
+  }
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx,10*T,R,7,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7c6a5c'; circ(cx,cy,R); ctx.fill(); ctx.fillStyle='#9a8572'; circ(cx-R*0.25,cy-R*0.3,R*0.55); ctx.fill();
+  ctx.strokeStyle='#4f4238'; ctx.lineWidth=4; ctx.lineCap='round';
+  for(let k=0;k<3;k++){const b=a+k*2.1; ctx.beginPath(); ctx.moveTo(cx+Math.cos(b)*R*0.2,cy+Math.sin(b)*R*0.2); ctx.lineTo(cx+Math.cos(b+0.4)*R*0.8,cy+Math.sin(b+0.4)*R*0.8); ctx.stroke();}
+  ctx.lineCap='butt';
+}
 function drawWorld(){
   ctx.drawImage(BG[theme.kind],0,0,W,H);
   drawBgAnim();
@@ -395,7 +409,7 @@ function drawWorld(){
   drawTiles(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
-  drawRocks(); drawBoss();
+  drawRocks(); drawChaser(); drawBoss();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else{circ(q.x,q.y,q.size);ctx.fill();}}

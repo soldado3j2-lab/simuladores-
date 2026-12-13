@@ -464,6 +464,16 @@ const LEVELS=[
   map:(()=>{const r9=('#1'+rp('.',29)+'#').split(''); r9[8]='^'; r9[18]='^'; r9[19]='^'; r9[28]='F';
     const g=rp('#',32).split(''); for(const c of [13,14,23,24,25]) g[c]='.';
     return [rp('#',32),...Array(8).fill('#'+rp('.',30)+'#'),r9.join(''),g.join(''),g.join('')];})()},
+ {world:'cueva',id:'c5',title:'¡Corre!',chips:['correr','mismo bloque, otro número'],newBlocks:[],players:1,
+  chaser:{speed:6.5,startDelay:60},
+  goal:'🪨 ¡Una roca gigante rueda detrás de ti! Corre hasta la bandera sin que te alcance.',
+  explain:'Caminando con «mover 5» la roca te alcanza. No hace falta un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Programa una tecla para <b>correr</b>, por ejemplo «al presionar tecla Shift izq.» con «mover 9 pasos». Un parámetro más grande hace al robot más rápido.',
+  hint:'En «Mi robot» agrega «al presionar tecla Shift izq.» con «mover 9 pasos». Mantén Shift para correr y salta los obstáculos con ↑.',
+  sol:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))]], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
+  demo:[['ShiftLeft',37],['ShiftLeft+ArrowUp',3],['ShiftLeft',44],['ShiftLeft+ArrowUp',3],['ShiftLeft',40],['ShiftLeft+ArrowUp',3],['ShiftLeft',90]],
+  map:(()=>{const r9=('#1'+rp('.',45)+'#').split(''); r9[14]='#'; r9[34]='#'; r9[45]='F';
+    const g=rp('#',48).split(''); for(const c of [24,25]) g[c]='.';
+    return [rp('#',48),...Array(8).fill('#'+rp('.',46)+'#'),r9.join(''),g.join(''),g.join('')];})()},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
@@ -1044,7 +1054,7 @@ const gctx=canvas.getContext('2d');
 let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
-let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[];
+let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
@@ -1058,6 +1068,8 @@ function loadWorld(lv){
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];
+  // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
+  chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
   for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
@@ -1420,6 +1432,10 @@ function update(){
       for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p);
       if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
     } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
+  }
+  if(chaser){
+    if(chaser.t<chaser.delay) chaser.t++; else {chaser.x+=chaser.speed; shakeAmt=Math.max(shakeAmt,1.5);}
+    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p); chaser.x=0; chaser.t=0;}
   }
   if(introT>0) introT--;
   updateBoss();
@@ -1880,6 +1896,20 @@ function drawHUD(){
     ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+7);
   }
 }
+// roca gigante que persigue al robot (misión c5)
+function drawChaser(){
+  if(!chaser) return;
+  const R=chaser.R, cx=chaser.x-R, cy=10*T-R, a=chaser.x/R;
+  if(cx+R<camX){ // fuera de la pantalla: aviso en el borde izquierdo
+    const d=Math.max(0,Math.round((Math.min(...players.map(p=>p.x))-chaser.x)/T)); ctx.fillStyle='rgba(255,69,58,.9)'; ctx.beginPath(); ctx.moveTo(camX+6,cy); ctx.lineTo(camX+26,cy-16); ctx.lineTo(camX+26,cy+16); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui'; ctx.textAlign='left'; ctx.fillText('🪨 '+d,camX+30,cy+4); return;
+  }
+  ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx,10*T,R,7,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7c6a5c'; circ(cx,cy,R); ctx.fill(); ctx.fillStyle='#9a8572'; circ(cx-R*0.25,cy-R*0.3,R*0.55); ctx.fill();
+  ctx.strokeStyle='#4f4238'; ctx.lineWidth=4; ctx.lineCap='round';
+  for(let k=0;k<3;k++){const b=a+k*2.1; ctx.beginPath(); ctx.moveTo(cx+Math.cos(b)*R*0.2,cy+Math.sin(b)*R*0.2); ctx.lineTo(cx+Math.cos(b+0.4)*R*0.8,cy+Math.sin(b+0.4)*R*0.8); ctx.stroke();}
+  ctx.lineCap='butt';
+}
 function drawWorld(){
   ctx.drawImage(BG[theme.kind],0,0,W,H);
   drawBgAnim();
@@ -1889,7 +1919,7 @@ function drawWorld(){
   drawTiles(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
-  drawRocks(); drawBoss();
+  drawRocks(); drawChaser(); drawBoss();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else{circ(q.x,q.y,q.size);ctx.fill();}}

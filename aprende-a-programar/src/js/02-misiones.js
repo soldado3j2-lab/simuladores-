@@ -102,6 +102,16 @@ const LEVELS=[
   map:(()=>{const r9=('#1'+rp('.',29)+'#').split(''); r9[8]='^'; r9[18]='^'; r9[19]='^'; r9[28]='F';
     const g=rp('#',32).split(''); for(const c of [13,14,23,24,25]) g[c]='.';
     return [rp('#',32),...Array(8).fill('#'+rp('.',30)+'#'),r9.join(''),g.join(''),g.join('')];})()},
+ {world:'cueva',id:'c5',title:'¡Corre!',chips:['correr','mismo bloque, otro número'],newBlocks:[],players:1,
+  chaser:{speed:6.5,startDelay:60},
+  goal:'🪨 ¡Una roca gigante rueda detrás de ti! Corre hasta la bandera sin que te alcance.',
+  explain:'Caminando con «mover 5» la roca te alcanza. No hace falta un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Programa una tecla para <b>correr</b>, por ejemplo «al presionar tecla Shift izq.» con «mover 9 pasos». Un parámetro más grande hace al robot más rápido.',
+  hint:'En «Mi robot» agrega «al presionar tecla Shift izq.» con «mover 9 pasos». Mantén Shift para correr y salta los obstáculos con ↑.',
+  sol:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:9}))]], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
+  demo:[['ShiftLeft',37],['ShiftLeft+ArrowUp',3],['ShiftLeft',44],['ShiftLeft+ArrowUp',3],['ShiftLeft',40],['ShiftLeft+ArrowUp',3],['ShiftLeft',90]],
+  map:(()=>{const r9=('#1'+rp('.',45)+'#').split(''); r9[14]='#'; r9[34]='#'; r9[45]='F';
+    const g=rp('#',48).split(''); for(const c of [24,25]) g[c]='.';
+    return [rp('#',48),...Array(8).fill('#'+rp('.',46)+'#'),r9.join(''),g.join(''),g.join('')];})()},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
