@@ -1,6 +1,6 @@
 # Instalar el servidor de cuentas (una sola vez)
 
-Con esto los alumnos pueden crear su cuenta y guardar su progreso en **una hoja de cálculo de tu Google Drive**. Toma unos 10 minutos. Necesitas tu cuenta de Google (la del colegio o la personal).
+Con esto cada **equipo** puede crear su cuenta y guardar su progreso en **una hoja de cálculo de tu Google Drive**. Toma unos 10 minutos. Necesitas tu cuenta de Google (la del colegio o la personal).
 
 ## 1. Crear la hoja de cálculo
 
@@ -32,20 +32,21 @@ Con esto los alumnos pueden crear su cuenta y guardar su progreso en **una hoja 
 4. **Implementar** → copia la **URL de la aplicación web**. Termina en `/exec`.
 5. Para comprobar que funciona, abre esa URL en el navegador: debe decir «Servidor de «Aprende a programar» funcionando ✔».
 
-> «Cualquier persona» es necesario para que la app de los alumnos pueda conectarse sin cuenta de Google. Nadie puede leer la hoja: solo pueden usar las acciones de la app, y para registrarse hace falta el código de un curso abierto.
+> «Cualquier persona» es necesario para que la app de los alumnos pueda conectarse sin cuenta de Google. Nadie puede leer la hoja: solo pueden usar las acciones de la app, y para crear un equipo hace falta el código de un curso abierto.
 
 ## 5. Poner la URL en la app
 
 1. Pega la URL en el archivo `config/servidor.txt`, en una sola línea.
 2. Corre `python build.py`.
-3. El nuevo `dist/aprende-a-programar.html` ya trae el botón **👤 Entrar** y el enlace **🧑‍🏫 Panel del profe** en la portada.
+3. El nuevo `dist/aprende-a-programar.html` ya trae el botón **👥 Entrar con mi equipo** y el enlace **🧑‍🏫 Panel del profe** en la portada.
 
 ## 6. Primer uso
 
 1. Abre la app → **🧑‍🏫 Panel del profe** → tu contraseña.
 2. **Crea un curso**, por ejemplo `8.º A`. Te da un código como `8A-K7QM`.
-3. Los alumnos: **👤 Entrar → Crear cuenta**, con ese código.
-4. Cuando todos estén registrados, puedes **cerrar el registro** del curso (🔓 Cerrar registro) para que nadie más entre con ese código.
+3. En cada equipo, **una sola persona** toca **👥 Entrar con mi equipo → Crear equipo** y escribe: el código, el nombre del equipo, los integrantes (hasta 6), un usuario y una contraseña.
+4. Los demás integrantes entran en su computadora con **el mismo usuario y contraseña**: todos juegan la misma cuenta y el progreso se junta solo.
+5. Cuando todos los equipos estén registrados, puedes **cerrar el registro** del curso (🔓 Cerrar registro) para que nadie más entre con ese código.
 
 ## Si cambias el código del servidor
 
@@ -60,7 +61,8 @@ Cuando el repositorio traiga un `Codigo.gs` nuevo, pégalo otra vez y luego:
 - **No edites a mano** las columnas `sal`, `hash`, `estado…` ni la pestaña Sesiones. Puedes mirar, filtrar y copiar todo lo que quieras.
 - **No cambies el formato de las celdas.** Están como «texto sin formato» a propósito.
 - **Copia de seguridad:** Archivo → Hacer una copia, cuando quieras.
-- **Sin internet:** la app funciona igual. El alumno que ya entró antes en esa computadora puede entrar, y su progreso se sube cuando vuelve la conexión.
-- **Contraseña olvidada:** Panel del profe → alumno → 🔑 → le das la contraseña temporal y la app le pide una nueva.
+- **Sin internet:** la app funciona igual. Un equipo que ya entró antes en esa computadora puede entrar, y su progreso se sube cuando vuelve la conexión.
+- **Contraseña olvidada:** Panel del profe → fila del equipo → 🔑 → le das la contraseña temporal al equipo y la app les pide una nueva.
+- **Cambiar integrantes o el nombre del equipo:** Panel del profe → ✏️. El equipo también puede cambiar sus integrantes desde su botón de cuenta.
 - **Límites de Google (gratis):** alcanzan para un colegio. La app sube el progreso como máximo cada 20 segundos y solo si hubo cambios.
 - **La página de vista previa en claude.ai no puede conectarse al servidor** (bloquea conexiones externas). Usa el archivo HTML o GitHub Pages.

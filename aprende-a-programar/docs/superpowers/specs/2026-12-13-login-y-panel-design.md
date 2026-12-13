@@ -124,3 +124,14 @@ Esto es gratis. Los límites de Google (unos 20 000 envíos al día y 30 alumnos
 - Yo **no puedo probar contra Google de verdad** desde aquí: mi entorno no tiene acceso a `script.google.com`. Pruebo la lógica con una hoja simulada y la app con un servidor falso que responde igual. La primera instalación real conviene hacerla juntos, con tu URL, y probar con 2 o 3 usuarios.
 - Apps Script tarda entre 0,5 y 2 s por envío. Por eso todo se guarda primero en la PC y se sube en segundo plano: el juego nunca espera al servidor.
 - **Datos de menores:** se guarda solo el nombre visible, el usuario y el curso, sin correo ni foto, en el Drive del profesor. Conviene avisar a la coordinación del colegio.
+
+## Cambio pedido por el profesor (13 de diciembre de 2026): cuentas por equipo
+
+El profesor pidió que el registro sea **por equipo**: cada equipo tiene integrantes y cualquiera de ellos entra con el mismo usuario y contraseña a la misma cuenta.
+
+- La pestaña **Alumnos** desaparece. La pestaña **Equipos** tiene una fila por cuenta: `usuario, equipo, curso, integrantes, sal, hash, …`. Los integrantes van como texto separado por comas (1 a 6 nombres).
+- **Crear equipo** (una persona del equipo): código del curso, nombre del equipo (único en el curso), integrantes, usuario y contraseña.
+- Varios integrantes pueden estar dentro a la vez en distintas PC; cada uno tiene su sesión. El progreso se junta con la mezcla de siempre (conflicto → mezclar → subir) y, además, al abrir el mapa la app baja lo último del equipo.
+- **Ranking:** equipos del curso por puntos (misión 1, jefe 3). Ya no hay promedio.
+- Se quitan el **jugador 2** (los dos de la PC son del mismo equipo), la acción `hecha`, la cola `robomisiones_cola` y `profe.asignar` / `profe.equipo` (crear, renombrar o borrar equipos vacíos).
+- **Panel:** pestañas Equipos (tabla con integrantes, progreso por juego, puntos y acciones 👀 ✏️ 🔑 🗑 «Mover a…») y Ranking.

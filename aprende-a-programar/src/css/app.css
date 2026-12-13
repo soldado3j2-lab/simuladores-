@@ -191,11 +191,17 @@ button{font:inherit;cursor:pointer}
 .ctabs button.on{background:#fff;color:var(--text);box-shadow:0 2px 6px rgba(0,0,0,.08)}
 .cform{display:grid;gap:10px}
 .cform label{display:grid;gap:4px;font-size:14px;font-weight:600;color:#3a3a3c}
-.cform input{font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1.5px solid #d1d1d6;border-radius:12px;background:#fff;color:var(--text)}
+.cform input,.cints input{font:inherit;font-size:16px;font-weight:400;padding:10px 12px;border:1.5px solid #d1d1d6;border-radius:12px;background:#fff;color:var(--text)}
 .cform input:focus{outline:none;border-color:#0a84ff;box-shadow:0 0 0 3px rgba(10,132,255,.2)}
 .cform button[type=submit]{margin-top:6px;justify-self:start}
+.cform .cnota{margin:0;font-size:14px;color:#6e6e73}
+.cints{border:0;margin:0;padding:0;display:grid;gap:6px}
+.cints legend{font-size:14px;font-weight:600;color:#3a3a3c;padding:0;margin-bottom:4px}
+.cints legend small{font-weight:400;color:#6e6e73}
+.c-ints{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#cMasInt{justify-self:start;font-size:14px}
+.cform textarea{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #d1d1d6;border-radius:12px;resize:vertical}
 .cerr{color:#d70015!important;font-weight:600;min-height:1.2em;margin-top:10px!important}
-.tab.pareja{margin-left:auto;background:#fff4e5;color:#a05a00}
 .rk{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
 .rk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#f5f6f8}
 .rk li.rk-mio{background:#e8f4ff;box-shadow:inset 0 0 0 2px #0a84ff}
@@ -229,9 +235,6 @@ button{font:inherit;cursor:pointer}
 .p-tabla td.p-cero{color:#b0b0b8}.p-tabla td.p-lleno{color:#1a7f37;font-weight:700}
 .p-tabla select{font:inherit;font-size:13px;padding:5px 6px;border-radius:10px;border:1.5px solid #d1d1d6;max-width:120px}
 .p-acc{display:flex;gap:4px;align-items:center}
+.p-tabla td.p-ints{font-size:13px;line-height:1.35;color:#3a3a3c}
 .p-acc .pill{padding:5px 8px}
-.p-equipos{display:grid;gap:8px}
-.p-eq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:14px;background:#f5f6f8}
-.p-eq small{grid-column:1;color:#6e6e73;overflow-wrap:anywhere}
-.p-eq span{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}
 .p-prog{margin-top:12px;max-height:50vh;overflow:auto}

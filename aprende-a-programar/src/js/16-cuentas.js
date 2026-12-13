@@ -1,8 +1,10 @@
 "use strict";
 /* =========================================================
-   CUENTAS DE ALUMNOS
+   CUENTAS DE EQUIPO
+   Cada equipo tiene una cuenta (usuario y contraseña) que comparten
+   todos sus integrantes: cualquiera entra y juegan el mismo progreso.
    Sesión, entrar sin internet, sincronización con el servidor
-   (servidor/Codigo.gs en Google Apps Script), pareja y ranking.
+   (servidor/Codigo.gs en Google Apps Script) y ranking.
    ========================================================= */
 
 /* --- SHA-256 en JS puro (funciona con file://, donde crypto.subtle no siempre está) --- */
@@ -31,7 +33,7 @@ function hashPass(sal,pass){let h=sal+'|'+pass; for(let i=0;i<1000;i++) h=sha256
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* --- cuentas guardadas en esta PC --- */
-// robomisiones_cuentas = {usuario: {usuario, nombre, curso, cursoNombre, equipo, token, salLocal, verificador, base, pendiente, importado}}
+// robomisiones_cuentas = {usuario: {usuario, equipo, integrantes, curso, cursoNombre, token, salLocal, verificador, base, pendiente, importado}}
 // verificador = hashPass(salLocal, contraseña): permite entrar sin internet solo en una PC donde ya entraste. La contraseña nunca se guarda.
 const CKEY='robomisiones_cuentas', SESKEY='robomisiones_sesion';
 let cuenta=null;            // la cuenta con la sesión abierta en esta pestaña (null = invitado)
@@ -39,7 +41,7 @@ let estadoRed='ok';         // 'ok' | 'sinred' | 'reauth' (la sesión del servid
 let sincEnCurso=false, verGuardado=0;
 function leerCuentas(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'{}'); return c&&typeof c==='object'?c:{};}catch(e){return {};}}
 function guardarCuentas(){if(!cuenta) return; try{const c=leerCuentas(); c[cuenta.usuario]=cuenta; localStorage.setItem(CKEY,JSON.stringify(c));}catch(e){}}
-const perfilLocal=p=>({nombre:String(p.nombre||''),curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||''),equipo:String(p.equipo||'')});
+const perfilLocal=p=>({equipo:String(p.equipo||''),integrantes:Array.isArray(p.integrantes)?p.integrantes.map(String):[],curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||'')});
 
 /* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
 async function llamar(accion,datos){
@@ -83,16 +85,20 @@ function alGuardar(){
 function iniciarSesion(c,remoto,actualizado){
   cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
   usarStore('robomisiones_u_'+c.usuario);
-  if(remoto){
-    const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; return JSON.stringify(x);};
-    if(sin(m)!==sin(normalizar(JSON.parse(JSON.stringify(remoto))))) c.pendiente=true;   // esta PC tenía algo que el servidor no
-    store=m; guardarLocal();
-  }
+  if(remoto) aplicarRemoto(c,remoto);
   if(actualizado) c.base=Math.max(c.base||0,actualizado);
   guardarCuentas(); pintarCuenta();
   if(typeof renderCourses==='function') renderCourses();
   preguntarImportar();
   if(c.pendiente) sincronizar();
+}
+// mezcla lo que hay en el servidor con lo de esta PC; si esta PC tenía algo que el servidor no, queda pendiente de subir
+function aplicarRemoto(c,remoto){
+  const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; return JSON.stringify(x);};
+  const cambio=sin(m)!==sin(store);
+  if(sin(m)!==sin(normalizar(JSON.parse(JSON.stringify(remoto))))) c.pendiente=true;
+  store=m; guardarLocal();
+  return cambio;
 }
 function restaurarSesion(){
   let u=null; try{u=sessionStorage.getItem(SESKEY);}catch(e){}
@@ -113,7 +119,7 @@ function preguntarImportar(){
   const inv=leerStore(SKEY), n=Object.keys((inv&&inv.done)||{}).length;
   c.importado=true; guardarCuentas();
   if(!n) return;
-  modal(`<h3>📦 Progreso de esta computadora</h3><p>Aquí hay <b>${n} misiones</b> jugadas sin cuenta. ¿Quieres pasarlas a tu cuenta, <b>${esc(c.nombre)}</b>?</p><p style="font-size:14px;color:#6e6e73">Pásalas solo si las jugaste tú.</p>`,
+  modal(`<h3>📦 Progreso de esta computadora</h3><p>Aquí hay <b>${n} misiones</b> jugadas sin cuenta. ¿Quieres pasarlas a la cuenta del equipo <b>${esc(c.equipo)}</b>?</p><p style="font-size:14px;color:#6e6e73">Pásalas solo si las jugó tu equipo.</p>`,
     [['No, gracias','pill',()=>closeModal()],
      ['Sí, pasarlas','big',()=>{store=mezclar(store,normalizar(inv)); save(); closeModal(); if(typeof renderCourses==='function') renderCourses(); sincronizar();}]]);
   const bs=document.querySelectorAll('#modalCard .modal-btns button'); bs[bs.length-1].id='cImportarSi';
@@ -140,119 +146,77 @@ async function sincronizar(){
     }
   }finally{sincEnCurso=false; pintarCuenta();}
 }
-function alGanar(lv){
-  if(pareja&&lv&&lv.players===2){encolar(pareja.usuario,[{id:lv.id,juego:GAME,valor:lv.boss?3:1}]); enviarCola();}
-  sincronizar();
-}
+function alGanar(){sincronizar();}
 
-/* --- jugar en pareja: el jugador 2 entra con su cuenta solo para que la misión cuente también para él --- */
-let pareja=null;   // {usuario, nombre} del jugador 2 conectado en este nivel
-const COLAKEY='robomisiones_cola';   // [{usuario, misiones:[{id,juego,valor}]}] por enviar
-function leerCola(){try{const c=JSON.parse(localStorage.getItem(COLAKEY)||'[]'); return Array.isArray(c)?c:[];}catch(e){return [];}}
-function guardarCola(c){try{localStorage.setItem(COLAKEY,JSON.stringify(c));}catch(e){}}
-function encolar(usuario,misiones){const c=leerCola(); c.push({usuario,misiones}); guardarCola(c);}
-let colaEnCurso=false;
-async function enviarCola(){
-  if(colaEnCurso||!SERVIDOR) return; colaEnCurso=true;
-  try{
-    for(const item of leerCola()){
-      const c=leerCuentas()[item.usuario];
-      if(!c||!c.token) continue;                       // se envía cuando esa cuenta vuelva a entrar
-      const r=await llamar('hecha',{token:c.token,misiones:item.misiones});
-      if(r.codigo==='red') break;
-      if(r.ok) guardarCola(leerCola().filter(x=>JSON.stringify(x)!==JSON.stringify(item)));
-      else if(r.codigo==='sesion'){const cs=leerCuentas(); if(cs[item.usuario]){cs[item.usuario].token=null; try{localStorage.setItem(CKEY,JSON.stringify(cs));}catch(e){}}}
-    }
-  }finally{colaEnCurso=false;}
+/* --- traer lo que jugaron los compañeros del equipo en otras PC (al abrir el mapa, como mucho cada 15 s) --- */
+let ultimaBajada=0;
+async function traerDelEquipo(){
+  const yo=cuenta;
+  if(!yo||!yo.token||sincEnCurso||Date.now()-ultimaBajada<15000) return;
+  ultimaBajada=Date.now();
+  const r=await llamar('bajar',{token:yo.token});
+  if(cuenta!==yo||!r.ok||sincEnCurso) return;
+  if(r.perfil) Object.assign(yo,perfilLocal(r.perfil));
+  if(r.estado&&(r.actualizado||0)>(yo.base||0)){
+    const cambio=aplicarRemoto(yo,r.estado); yo.base=r.actualizado;
+    guardarCuentas();
+    if(cambio&&typeof renderMap==='function'&&$('map')&&$('map').classList.contains('active')) renderMap();
+    if(yo.pendiente) sincronizar();
+  }else guardarCuentas();
+  pintarCuenta();
 }
-function soltarPareja(){pareja=null;}
-function alAbrirMapa(){soltarPareja(); const b=$('btnRanking'); if(b) b.classList.toggle('oculto',!cuenta);}
+function alAbrirMapa(){const b=$('btnRanking'); if(b) b.classList.toggle('oculto',!cuenta); traerDelEquipo();}
 
-/* --- ranking de equipos del curso (puntaje = promedio por integrante) --- */
+/* --- ranking de equipos del curso (puntos: misión 1, jefe 3) --- */
 async function verRanking(){
   if(!cuenta) return;
   modal('<h3>🏆 Ranking de equipos</h3><p>Cargando…</p>',[['Cerrar','big',()=>closeModal()]]);
   const r=cuenta.token?await llamar('ranking',{token:cuenta.token}):{ok:false,codigo:'sesion'};
   if(!r.ok){
-    const msg=r.codigo==='red'?'Necesitas internet para ver el ranking.':r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
+    const msg=r.codigo==='red'?'Necesitas internet para ver el ranking.':r.codigo==='sesion'?'Vuelve a entrar con la contraseña del equipo para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
     if(r.codigo==='sesion'){cuenta.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
     return modal(`<h3>🏆 Ranking de equipos</h3><p>${esc(msg)}</p>`,[['Cerrar','big',()=>closeModal()]]);
   }
   modal(rankingHTML(r.equipos||[],r.miEquipo,r.curso||cuenta.cursoNombre),[['Cerrar','big',()=>closeModal()]]);
 }
 function rankingHTML(equipos,mio,curso){
-  if(!equipos.length) return `<h3>🏆 Ranking de equipos</h3><p>Tu profesor todavía no armó equipos${curso?' en '+esc(curso):''}.</p>`;
+  if(!equipos.length) return `<h3>🏆 Ranking de equipos</h3><p>Todavía no hay equipos${curso?' en '+esc(curso):''}.</p>`;
   const medalla=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
   return `<h3>🏆 Ranking de equipos${curso?' · '+esc(curso):''}</h3>
-  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1 y cada jefe 3. El equipo usa el <b>promedio</b> por integrante.</p>
-  <ol class="rk">${equipos.map((e,i)=>`<li class="${e.equipo===mio?'rk-mio':''}"><span class="rk-pos">${medalla(i)}</span><span class="rk-eq"><b>${esc(e.equipo)}</b>${e.equipo===mio?' <em>(tu equipo)</em>':''}<small>${e.integrantes.map(x=>esc(x.nombre)+' '+x.puntos).join(' · ')||'sin integrantes'}</small></span><span class="rk-pts"><b>${e.promedio}</b><small>prom. · ${e.total} total</small></span></li>`).join('')}</ol>`;
+  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1 y cada jefe 3.</p>
+  <ol class="rk">${equipos.map((e,i)=>`<li class="${e.usuario===mio?'rk-mio':''}"><span class="rk-pos">${medalla(i)}</span><span class="rk-eq"><b>${esc(e.equipo)}</b>${e.usuario===mio?' <em>(tu equipo)</em>':''}<small>${(e.integrantes||[]).map(esc).join(' · ')}</small></span><span class="rk-pts"><b>${Number(e.puntos)||0}</b><small>puntos</small></span></li>`).join('')}</ol>`;
 }
 if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();
-function botonPareja(t){
-  if(!cuenta||!level||level.players<2) return;
-  const b=document.createElement('button'); b.id='cParejaBtn'; b.type='button'; b.className='tab pareja';
-  b.textContent=pareja?`👤 J2: ${pareja.nombre} ✕`:'👤 Entrar como jugador 2';
-  b.title=pareja?'Desconectar al jugador 2':'Si tu compañero entra con su cuenta, la misión cuenta también para él';
-  b.onclick=()=>{if(pareja){pareja=null; renderTabs();} else abrirPareja();};
-  t.appendChild(b);
-}
-function abrirPareja(){
-  modal(`<h3>👤 Jugador 2</h3><p>Tu compañero entra con su cuenta y, si ganan, la misión cuenta para los dos.</p>
-  <form id="cFormPareja" class="cform">
-    <label>Usuario del jugador 2 <input id="cpUsuario" autocapitalize="none" spellcheck="false" maxlength="20"></label>
-    <label>Contraseña <input id="cpPass" type="password" maxlength="64"></label>
-    <button id="cpBtn" class="big" type="submit">Entrar como jugador 2</button>
-  </form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
-  $('cpUsuario').focus();
-  $('cFormPareja').onsubmit=async e=>{
-    e.preventDefault();
-    const u=$('cpUsuario').value.trim().toLowerCase(), pw=$('cpPass').value;
-    if(!u||!pw) return cErr('Escribe el usuario y la contraseña del jugador 2.');
-    if(cuenta&&u===cuenta.usuario) return cErr('Ya entraste como jugador 1. El jugador 2 usa otra cuenta.');
-    const b=$('cpBtn'); b.disabled=true; b.textContent='Conectando…';
-    const r=await llamar('entrar',{usuario:u,pass:pw});
-    b.disabled=false; b.textContent='Entrar como jugador 2';
-    let c=leerCuentas()[u];
-    if(r.ok){
-      if(r.debeCambiar) return cErr('El jugador 2 debe entrar primero con su cuenta para cambiar su contraseña temporal.');
-      const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
-      c=Object.assign({},c||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
-      try{const cs=leerCuentas(); cs[u]=c; localStorage.setItem(CKEY,JSON.stringify(cs));}catch(e){}
-    }else if(r.codigo==='red'){
-      if(!c||!c.verificador) return cErr('Sin internet, el jugador 2 solo puede entrar si ya entró antes en esta computadora.');
-      if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
-    }else return cErr(r.error||'No se pudo entrar.');
-    pareja={usuario:u,nombre:c.nombre||u};
-    closeModal(); renderTabs(); enviarCola();
-  };
-}
 
 /* --- interfaz: botón de cuenta y diálogo de entrar / crear cuenta --- */
 function pintarCuenta(){
   const b=$('cuentaChip'); if(!b) return;
   b.classList.toggle('oculto',!SERVIDOR); if(!SERVIDOR) return;
-  if(!cuenta){b.textContent='👤 Entrar'; b.title='Entra con tu cuenta para guardar tu progreso en la nube'; return;}
+  if(!cuenta){b.textContent='👥 Entrar con mi equipo'; b.title='Entra con la cuenta de tu equipo para guardar el progreso en la nube'; return;}
   const ic=estadoRed==='reauth'?'🔑':estadoRed==='sinred'?'📴':cuenta.pendiente?'⏳':'☁️';
   b.title=estadoRed==='reauth'?'Vuelve a entrar para seguir guardando en la nube':estadoRed==='sinred'?'Sin conexión: tu progreso se guarda en esta computadora y se sube después':cuenta.pendiente?'Hay progreso por subir':'Todo guardado en la nube';
-  b.textContent=`${ic} ${cuenta.nombre} · ${cuenta.cursoNombre||cuenta.curso}${cuenta.equipo?' · '+cuenta.equipo:''}`;
+  b.textContent=`${ic} ${cuenta.equipo||cuenta.usuario} · ${cuenta.cursoNombre||cuenta.curso}`;
 }
 function abrirCuenta(modo){
   const reauth=modo==='reauth';
-  modal(`<h3>${reauth?'🔑 Vuelve a entrar':'👤 Tu cuenta'}</h3>
-  ${reauth?'<p>Tu sesión se venció. Escribe tu contraseña para seguir guardando en la nube. Tu progreso está a salvo en esta computadora.</p>'
-          :'<div class="ctabs"><button type="button" id="cTabEntrar" class="on">Entrar</button><button type="button" id="cTabCrear">Crear cuenta</button></div>'}
+  modal(`<h3>${reauth?'🔑 Vuelve a entrar':'👥 La cuenta de tu equipo'}</h3>
+  ${reauth?'<p>La sesión se venció. Escribe la contraseña del equipo para seguir guardando en la nube. El progreso está a salvo en esta computadora.</p>'
+          :'<div class="ctabs"><button type="button" id="cTabEntrar" class="on">Entrar</button><button type="button" id="cTabCrear">Crear equipo</button></div>'}
   <form id="cFormEntrar" class="cform">
-    <label>Usuario <input id="cUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+    <p class="cnota">Cualquier integrante entra con el usuario y la contraseña del equipo.</p>
+    <label>Usuario del equipo <input id="cUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
     <label>Contraseña <input id="cPass" type="password" autocomplete="current-password" maxlength="64"></label>
     <button id="cBtnEntrar" class="big" type="submit">Entrar</button>
   </form>
   <form id="cFormCrear" class="cform oculto">
+    <p class="cnota">Lo hace <b>una sola persona</b> del equipo. Después, todos entran con el mismo usuario y contraseña.</p>
     <label>Código del curso <input id="cCodigo" placeholder="Te lo da tu profesor" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
-    <label>Tu nombre <input id="cNombre" placeholder="Nombre e inicial del apellido, por ejemplo Ana P." maxlength="40"></label>
-    <label>Usuario <input id="cUsuarioN" placeholder="Letras y números, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+    <label>Nombre del equipo <input id="cEquipo" placeholder="Por ejemplo Los Cohetes" maxlength="40"></label>
+    <fieldset class="cints"><legend>Integrantes <small>(nombre e inicial del apellido)</small></legend>${camposIntegrantes([],3)}</fieldset>
+    <label>Usuario del equipo <input id="cUsuarioN" placeholder="Letras y números, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
     <label>Contraseña <input id="cPassN" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" maxlength="64"></label>
     <label>Repite la contraseña <input id="cPass2N" type="password" autocomplete="new-password" maxlength="64"></label>
-    <button id="cBtnCrear" class="big" type="submit">Crear cuenta</button>
+    <button id="cBtnCrear" class="big" type="submit">Crear equipo</button>
   </form>
   <p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
   const fe=$('cFormEntrar'), fc=$('cFormCrear');
@@ -262,34 +226,49 @@ function abrirCuenta(modo){
     $('cTabEntrar').onclick=()=>tab(false); $('cTabCrear').onclick=()=>tab(true);
     tab(modo==='crear');
   }
+  activarMasIntegrantes();
   fe.onsubmit=e=>{e.preventDefault(); enviarEntrar();};
   fc.onsubmit=e=>{e.preventDefault(); enviarCrear();};
 }
+// casillas de integrantes (hasta 6) con un botón para agregar otra
+const MAX_INT=6;
+function campoInt(v,i){return `<input class="c-int" maxlength="40" aria-label="Integrante ${i+1}" placeholder="Integrante ${i+1}" value="${esc(v||'')}">`;}
+function camposIntegrantes(lista,min){
+  const l=lista.slice(0,MAX_INT); while(l.length<min) l.push('');
+  return `<div class="c-ints">${l.map(campoInt).join('')}</div><button type="button" id="cMasInt" class="pill"${l.length>=MAX_INT?' hidden':''}>＋ Otro integrante</button>`;
+}
+function activarMasIntegrantes(){
+  const b=$('cMasInt'); if(!b) return;
+  b.onclick=()=>{const box=document.querySelector('#modalCard .c-ints'), n=box.querySelectorAll('.c-int').length; if(n>=MAX_INT) return;
+    box.insertAdjacentHTML('beforeend',campoInt('',n)); box.lastElementChild.focus(); if(n+1>=MAX_INT) b.hidden=true;};
+}
+const leerIntegrantes=()=>[...document.querySelectorAll('#modalCard .c-int')].map(i=>i.value.trim()).filter(Boolean);
 const cErr=m=>{const e=$('cErr'); if(e) e.textContent=m;};
-function cOcupado(si){for(const id of ['cBtnEntrar','cBtnCrear']){const b=$(id); if(b){b.disabled=si; b.textContent=si?'Conectando…':(id==='cBtnEntrar'?'Entrar':'Crear cuenta');}}}
+function cOcupado(si){for(const id of ['cBtnEntrar','cBtnCrear']){const b=$(id); if(b){b.disabled=si; b.textContent=si?'Conectando…':(id==='cBtnEntrar'?'Entrar':'Crear equipo');}}}
 async function enviarEntrar(){
   const u=$('cUsuario').value.trim().toLowerCase(), pw=$('cPass').value;
-  if(!u||!pw) return cErr('Escribe tu usuario y tu contraseña.');
+  if(!u||!pw) return cErr('Escribe el usuario y la contraseña del equipo.');
   cOcupado(true); const r=await llamar('entrar',{usuario:u,pass:pw}); cOcupado(false);
   if(r.ok) return entrarCon(u,pw,r);
   if(r.codigo!=='red') return cErr(r.error||'No se pudo entrar.');
   // sin internet: solo una cuenta que ya entró en esta PC, con su contraseña
   const c=leerCuentas()[u];
-  if(!c||!c.verificador) return cErr('Sin internet solo puedes entrar en una computadora donde ya entraste antes. Conéctate a internet para entrar aquí.');
+  if(!c||!c.verificador) return cErr('Sin internet, tu equipo solo puede entrar en una computadora donde ya entró antes. Conéctate a internet para entrar aquí.');
   if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
   closeModal(); estadoRed='sinred'; iniciarSesion(c,null,0); pintarCuenta();
 }
 async function enviarCrear(){
-  const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN');
-  if(!v('cCodigo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
+  const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN'), ints=leerIntegrantes();
+  if(!v('cCodigo').trim()||!v('cEquipo').trim()||!u||!pw) return cErr('Llena todos los campos.');
+  if(!ints.length) return cErr('Escribe el nombre de al menos un integrante.');
   if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
-  cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
+  cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),equipo:v('cEquipo'),integrantes:ints,usuario:u,pass:pw}); cOcupado(false);
   if(r.ok) return entrarCon(u,pw,r);
-  cErr(r.codigo==='red'?'Para crear tu cuenta necesitas internet.':(r.error||'No se pudo crear la cuenta.'));
+  cErr(r.codigo==='red'?'Para crear el equipo necesitas internet.':(r.error||'No se pudo crear el equipo.'));
 }
 // después de que el profesor restablece la contraseña: hay que elegir una nueva antes de seguir
 function pedirNuevaPass(u,r){
-  modal(`<h3>🔒 Elige una contraseña nueva</h3><p>Entraste con la contraseña temporal que te dio tu profesor. Ahora elige una tuya.</p>
+  modal(`<h3>🔒 Elige una contraseña nueva</h3><p>Entraron con la contraseña temporal que les dio el profesor. Ahora elijan una nueva para el equipo y compártanla entre los integrantes.</p>
   <form id="cFormNueva" class="cform">
     <label>Contraseña nueva <input id="cNueva" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" maxlength="64"></label>
     <label>Repítela <input id="cNueva2" type="password" autocomplete="new-password" maxlength="64"></label>
@@ -317,17 +296,36 @@ function entrarCon(u,pw,r){
 }
 function menuCuenta(){
   const c=cuenta;
-  modal(`<h3>👤 ${esc(c.nombre)}</h3><p>Usuario: <b>${esc(c.usuario)}</b><br>Curso: <b>${esc(c.cursoNombre||c.curso)}</b>${c.equipo?`<br>Equipo: <b>${esc(c.equipo)}</b>`:''}</p>
-    <p style="font-size:14px;color:#6e6e73">${esc($('cuentaChip').title)}. Al cerrar esta pestaña se cierra tu sesión.</p>`,
-    [['Salir de mi cuenta','pill',()=>{closeModal(); cerrarSesion();}],['Seguir jugando','big',()=>closeModal()]]);
+  modal(`<h3>👥 ${esc(c.equipo||c.usuario)}</h3><p>Usuario del equipo: <b>${esc(c.usuario)}</b><br>Curso: <b>${esc(c.cursoNombre||c.curso)}</b></p>
+    <p>Integrantes: <b>${(c.integrantes||[]).map(esc).join(', ')||'—'}</b> <button type="button" id="cEditarInt" class="pill">✏️ Cambiar</button></p>
+    <p style="font-size:14px;color:#6e6e73">${esc($('cuentaChip').title)}. Al cerrar esta pestaña se cierra la sesión.</p>`,
+    [['Salir de la cuenta','pill',()=>{closeModal(); cerrarSesion();}],['Seguir jugando','big',()=>closeModal()]]);
+  $('cEditarInt').onclick=()=>editarIntegrantes();
+}
+function editarIntegrantes(){
+  const c=cuenta;
+  modal(`<h3>✏️ Integrantes de ${esc(c.equipo)}</h3><form id="cFormInt" class="cform"><fieldset class="cints"><legend>Integrantes</legend>${camposIntegrantes(c.integrantes||[],Math.max(2,(c.integrantes||[]).length))}</fieldset>
+    <button id="cBtnInt" class="big" type="submit">Guardar</button></form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>menuCuenta()]]);
+  activarMasIntegrantes();
+  $('cFormInt').onsubmit=async e=>{
+    e.preventDefault(); const l=leerIntegrantes();
+    if(!l.length) return cErr('Escribe el nombre de al menos un integrante.');
+    if(!c.token) return cErr('Vuelve a entrar con la contraseña del equipo para cambiar los integrantes.');
+    const b=$('cBtnInt'); b.disabled=true; b.textContent='Guardando…';
+    const r=await llamar('integrantes',{token:c.token,integrantes:l});
+    b.disabled=false; b.textContent='Guardar';
+    if(!r.ok) return cErr(r.codigo==='red'?'Necesitas internet para cambiar los integrantes.':(r.error||'No se pudo guardar.'));
+    if(r.perfil) Object.assign(c,perfilLocal(r.perfil));
+    guardarCuentas(); pintarCuenta(); menuCuenta();
+  };
 }
 if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar'); else if(estadoRed==='reauth') abrirCuenta('reauth'); else menuCuenta();};
 
 restaurarSesion();
 pintarCuenta();
 if(SERVIDOR){
-  setInterval(()=>{sincronizar(); enviarCola();},20000);
-  window.addEventListener('online',()=>{sincronizar(); enviarCola();});
+  setInterval(()=>sincronizar(),20000);
+  window.addEventListener('online',()=>sincronizar());
   setTimeout(()=>{if(cuenta){cuenta.pendiente=true; sincronizar();}},1500);   // al recargar: trae lo de otras PC
   // al cerrar la pestaña: último envío sin esperar respuesta
   window.addEventListener('pagehide',()=>{

@@ -1,6 +1,7 @@
 """
-Pruebas de las cuentas de alumnos en el navegador: entrar, crear cuenta,
-sesión, entrar sin internet, sincronización, pareja, ranking y panel del profesor.
+Pruebas de las cuentas de equipo en el navegador: crear equipo, entrar,
+sesión, entrar sin internet, sincronización, varias PC del mismo equipo,
+ranking y panel del profesor.
 
     python tests/probar_cuentas.py
 
@@ -103,11 +104,15 @@ def curso(page, nombre="8.º A"):
     return c["codigo"], tp
 
 
-def crear_por_ui(page, codigo, usuario="ana", nombre="Ana P.", pw="secreto1"):
+def crear_por_ui(page, codigo, usuario="ana", equipo="Cohetes", pw="secreto1", integrantes=("Ana P.", "Luis M.")):
     page.click("#cuentaChip")
     page.click("#cTabCrear")
     page.fill("#cCodigo", codigo)
-    page.fill("#cNombre", nombre)
+    page.fill("#cEquipo", equipo)
+    for i, n in enumerate(integrantes):
+        if i >= page.locator(".c-int").count():
+            page.click("#cMasInt")
+        page.locator(".c-int").nth(i).fill(n)
     page.fill("#cUsuarioN", usuario)
     page.fill("#cPassN", pw)
     page.fill("#cPass2N", pw)
@@ -139,7 +144,11 @@ def si(c, msg):
 
 def estado_srv(page, usuario):
     tp = srv(page, {"accion": "profe.entrar", "pass": "profe123"})["token"]
-    return srv(page, {"accion": "profe.alumno", "token": tp, "usuario": usuario})
+    return srv(page, {"accion": "profe.equipo", "token": tp, "usuario": usuario})
+
+
+def registrar(page, codigo, usuario, equipo, pw="secreto1", integrantes=("Ana P.", "Luis M.")):
+    return srv(page, {"accion": "registrar", "codigo": codigo, "equipo": equipo, "integrantes": list(integrantes), "usuario": usuario, "pass": pw})
 
 
 PRUEBAS = []
@@ -157,15 +166,19 @@ def sin_servidor_no_hay_cuentas(t):
 
 
 @prueba
-def crear_cuenta_con_codigo(t):
+def crear_equipo_con_integrantes(t):
     p = t.pestana(t.pc())
     si(p.is_visible("#cuentaChip") and "Entrar" in chip(p), "botón Entrar: " + chip(p))
     codigo, _ = curso(p)
-    crear_por_ui(p, codigo)
-    esperar(p, "document.getElementById('cuentaChip').innerText.includes('Ana P.')", "el chip saluda a Ana")
+    crear_por_ui(p, codigo, "cohetes", "Los Cohetes", integrantes=("Ana P.", "Luis M.", "Sofi R.", "Teo V.", "Uma W.", "Val X."))
+    si(not p.is_visible("#cMasInt"), "con 6 integrantes ya no se pueden agregar más")
+    esperar(p, "document.getElementById('cuentaChip').innerText.includes('Los Cohetes')", "el chip muestra el equipo")
     si("8.º A" in chip(p), "curso en el chip: " + chip(p))
-    si(p.evaluate("SKEY_ACTUAL") == "robomisiones_u_ana", "usa el store de la cuenta")
+    si(p.evaluate("SKEY_ACTUAL") == "robomisiones_u_cohetes", "usa el store de la cuenta del equipo")
     si(p.evaluate("$('modal').classList.contains('hidden')"), "el modal se cierra")
+    si(estado_srv(p, "cohetes")["perfil"]["integrantes"] == ["Ana P.", "Luis M.", "Sofi R.", "Teo V.", "Uma W.", "Val X."], "integrantes en el servidor")
+    p.click("#cuentaChip")
+    si("Sofi R." in p.inner_text("#modalCard"), "el menú muestra los integrantes")
 
 
 @prueba
@@ -174,7 +187,13 @@ def crear_cuenta_errores(t):
     codigo, _ = curso(p)
     crear_por_ui(p, "NOEXISTE")
     esperar(p, "/código/i.test(document.getElementById('cErr').innerText)", "mensaje de código inválido")
-    p.fill("#cCodigo", codigo); p.fill("#cPass2N", "otra123")
+    p.fill("#cCodigo", codigo)
+    for i in range(p.locator(".c-int").count()):
+        p.locator(".c-int").nth(i).fill("")
+    p.click("#cBtnCrear")
+    esperar(p, "/integrante/i.test(document.getElementById('cErr').innerText)", "pide al menos un integrante")
+    p.locator(".c-int").first.fill("Ana P.")
+    p.fill("#cPass2N", "otra123")
     p.click("#cBtnCrear")
     esperar(p, "/no coinciden/i.test(document.getElementById('cErr').innerText)", "contraseñas distintas")
     p.evaluate("window.__sinRed = true"); p.fill("#cPass2N", "secreto1"); p.click("#cBtnCrear")
@@ -187,7 +206,7 @@ def recargar_conserva_sesion_otra_pestana_no(t):
     codigo, _ = curso(p); crear_por_ui(p, codigo)
     esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana'", "entró")
     p.reload(); p.wait_for_function("typeof renderCourses === 'function'")
-    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && document.getElementById('cuentaChip').innerText.includes('Ana')", "sigue dentro al recargar")
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && document.getElementById('cuentaChip').innerText.includes('Cohetes')", "sigue dentro al recargar")
     p2 = t.pestana(ctx)
     si(p2.evaluate("SKEY_ACTUAL") == "robomisiones_v1" and "Entrar" in chip(p2), "otra pestaña empieza como invitado")
 
@@ -196,7 +215,7 @@ def recargar_conserva_sesion_otra_pestana_no(t):
 def entrar_y_contrasena_mala(t):
     ctx = t.pc(); p = t.pestana(ctx)
     codigo, _ = curso(p)
-    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto", "usuario": "beto", "pass": "secreto1"})
+    registrar(p, codigo, "beto", "Rayos")
     entrar_por_ui(p, "beto", "malmal")
     esperar(p, "/incorrect/i.test(document.getElementById('cErr').innerText)", "mensaje de contraseña mala")
     p.fill("#cPass", "secreto1"); p.click("#cBtnEntrar")
@@ -207,7 +226,7 @@ def entrar_y_contrasena_mala(t):
 def entrar_sin_internet(t):
     ctx = t.pc(); p = t.pestana(ctx)
     codigo, _ = curso(p)
-    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto", "usuario": "beto", "pass": "secreto1"})
+    registrar(p, codigo, "beto", "Rayos")
     crear_por_ui(p, codigo); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana'", "ana entra con internet")
     p2 = t.pestana(ctx)       # otra pestaña de la misma PC, sin internet
     p2.evaluate("window.__sinRed = true")
@@ -318,14 +337,14 @@ def ganar_sube_enseguida(t):
     al = estado_srv(p, "ana")
     si(al["estado"]["done"].get("m1"), "el servidor tiene m1")
     tp = srv(p, {"accion": "profe.entrar", "pass": "profe123"})["token"]
-    fila = srv(p, {"accion": "profe.alumnos", "token": tp, "curso": codigo})["alumnos"][0]
+    fila = srv(p, {"accion": "profe.equipos", "token": tp, "curso": codigo})["equipos"][0]
     si(fila["resumen"].get("robo") == 1 and fila["puntos"] == 1, "resumen y puntos: %r" % fila)
 
 # ============ tarea 5: cambio de contraseña obligatorio y salir ============
 @prueba
 def contrasena_temporal_obliga_a_cambiar(t):
     p = t.pestana(t.pc()); codigo, tp = curso(p)
-    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto", "usuario": "beto", "pass": "secreto1"})
+    registrar(p, codigo, "beto", "Rayos")
     tmp = srv(p, {"accion": "profe.resetPass", "token": tp, "usuario": "beto"})["temporal"]
     entrar_por_ui(p, "beto", tmp)
     esperar(p, "!!document.getElementById('cNueva')", "pide una contraseña nueva")
@@ -349,107 +368,77 @@ def salir_sube_y_vuelve_a_invitado(t):
     si(not p.evaluate("store.done.m1"), "no pasó el progreso de invitado")
     p.evaluate("window.__sinRed = true; store.done.m6 = true; save()")
     p.evaluate("window.__sinRed = false")
-    p.click("#cuentaChip"); p.click("text=Salir de mi cuenta")
+    p.click("#cuentaChip"); p.click("text=Salir de la cuenta")
     esperar(p, "SKEY_ACTUAL === 'robomisiones_v1' && cuenta === null", "vuelve a invitado")
     si(p.evaluate("store.done.m1 && !store.done.m6"), "el invitado tiene su progreso de siempre")
     si(estado_srv(p, "ana")["estado"]["done"].get("m6"), "subió lo pendiente antes de salir")
     si(p.evaluate("JSON.parse(localStorage.getItem('robomisiones_u_ana')).done.m6"), "el progreso local de la cuenta queda")
     si("Entrar" in chip(p), "el chip dice Entrar")
 
-# ============ tarea 6: jugar en pareja ============
-def abrir_m7(p):
+# ============ varias computadoras del mismo equipo ============
+@prueba
+def dos_integrantes_misma_cuenta(t):
+    pa = t.pestana(t.pc()); codigo, _ = curso(pa); crear_por_ui(pa, codigo)
+    esperar(pa, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente", "el equipo entra en la PC A")
+    pb = t.pestana(t.pc()); entrar_por_ui(pb)
+    esperar(pb, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente && !sincEnCurso", "otro integrante entra en la PC B con la misma cuenta")
+    si("Cohetes" in chip(pb), "la PC B ve el mismo equipo: " + chip(pb))
+    pb.wait_for_timeout(1700)       # pasa la subida automática del arranque
+    esperar(pb, "!cuenta.pendiente && !sincEnCurso", "B quieta")
+    pa.evaluate("GAME='robo'; openLevel(LEVELS[0], 0); closeModal(); startGame(); finishLevel('¡Bien!')")
+    esperar(pa, "!cuenta.pendiente && !sincEnCurso", "A gana y sube")
+    si(not pb.evaluate("store.done.m1"), "B todavía no lo tiene")
+    pb.evaluate("ultimaBajada = 0; GAME='robo'; renderMap(); show('map')")
+    esperar(pb, "store.done.m1 === true", "al abrir el mapa, B trae la misión que ganó A")
+    esperar(pb, "!cuenta.pendiente", "B queda al día")
+
+
+@prueba
+def cambiar_integrantes_desde_el_menu(t):
+    p = t.pestana(t.pc()); codigo, _ = curso(p); crear_por_ui(p, codigo)
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente", "entró")
+    p.click("#cuentaChip"); p.click("#cEditarInt")
+    p.locator(".c-int").nth(1).fill("")
+    p.click("#cMasInt"); p.locator(".c-int").nth(2).fill("Zoe T.")
+    p.click("#cBtnInt")
+    esperar(p, "!!document.getElementById('cEditarInt') && /Zoe T\\./.test(document.getElementById('modalCard').innerText)", "vuelve al menú con los integrantes nuevos")
+    si(estado_srv(p, "ana")["perfil"]["integrantes"] == ["Ana P.", "Zoe T."], "guardado en el servidor")
+    si(p.evaluate("leerCuentas().ana.integrantes.join()") == "Ana P.,Zoe T.", "y en esta PC")
+
+
+@prueba
+def ya_no_hay_jugador_2(t):
+    p = t.pestana(t.pc()); codigo, _ = curso(p); crear_por_ui(p, codigo)
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana'", "entró")
     p.evaluate("GAME='robo'; const i = LEVELS.findIndex(l => l.id === 'm7'); openLevel(LEVELS[i], i); closeModal()")
+    si(not p.query_selector("#cParejaBtn"), "en una misión de 2 jugadores no aparece «Entrar como jugador 2»: es el mismo equipo")
 
 
-def pareja_lista(t):
-    """ana entra en la PC; beto existe en el servidor; abre m7"""
-    p = t.pestana(t.pc()); codigo, _ = curso(p)
-    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto R.", "usuario": "beto", "pass": "secreto2"})
-    crear_por_ui(p, codigo); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente", "ana entró")
-    abrir_m7(p)
-    return p
-
-
-def j2_entra(p, usuario="beto", pw="secreto2"):
-    p.click("#cParejaBtn")
-    p.fill("#cpUsuario", usuario); p.fill("#cpPass", pw); p.click("#cpBtn")
-
-
-@prueba
-def boton_j2_solo_con_cuenta_y_en_misiones_de_2(t):
-    p = t.pestana(t.pc())
-    abrir_m7(p)
-    si(not p.is_visible("#cParejaBtn"), "invitado: no hay botón de jugador 2")
-    p2 = pareja_lista(t)
-    si(p2.is_visible("#cParejaBtn") and "jugador 2" in p2.inner_text("#cParejaBtn"), "con cuenta: botón J2")
-    p2.evaluate("openLevel(LEVELS[0], 0); closeModal()")
-    si(not p2.is_visible("#cParejaBtn"), "misión de 1 jugador: no hay botón")
-
-
-@prueba
-def ganar_en_pareja_cuenta_para_los_dos(t):
-    p = pareja_lista(t)
-    j2_entra(p, "ana", "secreto1")
-    esperar(p, "/jugador 1/.test(document.getElementById('cErr').innerText)", "J2 no puede ser el mismo J1")
-    p.fill("#cpUsuario", "beto"); p.fill("#cpPass", "malmal"); p.click("#cpBtn")
-    esperar(p, "/incorrect/i.test(document.getElementById('cErr').innerText)", "contraseña mala del J2")
-    p.fill("#cpPass", "secreto2"); p.click("#cpBtn")
-    esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto R.')", "J2 conectado")
-    si(p.evaluate("SKEY_ACTUAL") == "robomisiones_u_ana", "el J1 sigue siendo ana")
-    p.evaluate("startGame(); finishLevel('¡Bien!')")
-    esperar(p, "!cuenta.pendiente && JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 0", "se envió todo")
-    eb, ea = estado_srv(p, "beto")["estado"], estado_srv(p, "ana")["estado"]
-    si(eb and eb["done"].get("m7"), "m7 cuenta para beto: %r" % eb)
-    si(ea and ea["done"].get("m7"), "y para ana: %r" % (ea and ea.get("done")))
-
-
-@prueba
-def pareja_sin_internet_queda_en_cola(t):
-    p = pareja_lista(t)
-    j2_entra(p); esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto')", "J2 conectado")
-    p.evaluate("window.__sinRed = true; startGame(); finishLevel('¡Bien!')")
-    esperar(p, "JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 1", "queda en la cola")
-    si(not (estado_srv(p, "beto")["estado"] or {}).get("done", {}).get("m7"), "todavía no llega")
-    p.evaluate("window.__sinRed = false; enviarCola()")
-    esperar(p, "JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 0", "se vacía la cola")
-    si(estado_srv(p, "beto")["estado"]["done"].get("m7"), "llega a beto")
-
-
-@prueba
-def salir_del_nivel_desconecta_j2(t):
-    p = pareja_lista(t)
-    j2_entra(p); esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto')", "J2 conectado")
-    p.evaluate("renderMap(); show('map')")
-    abrir_m7(p)
-    si("jugador 2" in p.inner_text("#cParejaBtn") and p.evaluate("pareja === null"), "J2 desconectado al volver al mapa")
-
-# ============ tarea 7: ranking para alumnos ============
+# ============ ranking para los equipos ============
 @prueba
 def ranking_de_equipos(t):
     p = t.pestana(t.pc()); codigo, tp = curso(p)
     p.evaluate("GAME='robo'; renderMap(); show('map')")
     si(not p.is_visible("#btnRanking"), "invitado: sin ranking")
     p.evaluate("show('home')")
-    for eq in ["Cohetes", "Rayos"]:
-        srv(p, {"accion": "profe.equipo", "token": tp, "curso": codigo, "accion2": "crear", "equipo": eq})
-    for u, eq, pts in [("cata", "Cohetes", 6), ("dani", "Rayos", 4), ("eli", "Rayos", 4), ("fer", "Rayos", 4)]:
-        tk = srv(p, {"accion": "registrar", "codigo": codigo, "nombre": u.capitalize(), "usuario": u, "pass": "secreto1"})["token"]
-        srv(p, {"accion": "profe.asignar", "token": tp, "usuario": u, "equipo": eq})
+    for u, eq, pts in [("cata", "Cohetes", 6), ("dani", "Rayos", 4), ("eli", "Abejas", 9)]:
+        tk = registrar(p, codigo, u, eq, integrantes=(u.capitalize() + " A.", u.capitalize() + " B."))["token"]
         srv(p, {"accion": "subir", "token": tk, "estado": {"done": {}}, "resumen": {"puntos": pts}, "base": 0})
     entrar_por_ui(p, "dani"); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_dani' && !cuenta.pendiente && !sincEnCurso", "dani entró y terminó de subir")
     p.wait_for_timeout(100)
     # un nombre con HTML metido a mano en la hoja no debe ejecutarse
     d = json.loads(SERVIDOR["datos"])
-    for a in d["T"]["Alumnos"]:
-        if a["usuario"] == "fer":
-            a["nombre"] = "<img src=x onerror=window.__xss=1>"
+    for a in d["T"]["Equipos"]:
+        if a["usuario"] == "cata":
+            a["integrantes"] = "<img src=x onerror=window.__xss=1>, Cata B."
     SERVIDOR["datos"] = json.dumps(d)
     p.evaluate("GAME='robo'; renderMap(); show('map')")
     si(p.is_visible("#btnRanking"), "con sesión: botón ranking")
     p.click("#btnRanking")
     esperar(p, "/Cohetes/.test(document.getElementById('modalCard').innerText)", "muestra el ranking")
     txt = p.inner_text("#modalCard")
-    si(txt.index("Cohetes") < txt.index("Rayos"), "ordenado por promedio (Cohetes 6 > Rayos 4 aunque Rayos suma 12)")
+    si(txt.index("Abejas") < txt.index("Cohetes") < txt.index("Rayos"), "ordenado por puntos: " + txt)
+    si("Dani A." in txt, "muestra los integrantes")
     si(p.evaluate("!!document.querySelector('#modalCard .rk-mio')") and "Rayos" in p.inner_text("#modalCard .rk-mio"), "marca mi equipo")
     si("<img" in txt and p.evaluate("!document.querySelector('#modalCard img') && !window.__xss"), "los nombres van escapados")
     p.evaluate("closeModal(); window.__sinRed = true")
@@ -462,11 +451,11 @@ def panel(p, pw="profe123"):
     p.fill("#ppPass", pw); p.click("#ppBtn")
 
 
-def con_alumnos(t):
-    """PC con un curso 8.º A y dos alumnos (ana con progreso); devuelve la página, el código y un token de profe"""
+def con_equipos(t):
+    """PC con un curso 8.º A y dos equipos (ana = Cohetes, con progreso; beto = Rayos); devuelve la página, el código y un token de profe"""
     p = t.pestana(t.pc()); codigo, tp = curso(p)
-    for u, n in [("ana", "Ana P."), ("beto", "Beto R.")]:
-        srv(p, {"accion": "registrar", "codigo": codigo, "nombre": n, "usuario": u, "pass": "secreto1"})
+    registrar(p, codigo, "ana", "Cohetes", integrantes=("Ana P.", "Luis M."))
+    registrar(p, codigo, "beto", "Rayos", integrantes=("Beto R.",))
     tk = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})["token"]
     estado = p.evaluate("({done: {m1: true, m2: true, m3: true}, code: {c1: [[{id: 's1', x: 0, y: 0, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 7})].map(buildSpec)}], []]}, v: 3})")
     srv(p, {"accion": "subir", "token": tk, "estado": estado, "resumen": {"robo": 3, "puntos": 5}, "base": 0})
@@ -489,7 +478,7 @@ def panel_entrar_y_cursos(t):
     si(codigo in p.inner_text("#pCursos"), "se ve el código " + codigo)
     p.click(".p-curso .p-activo")
     esperar(p, "/cerrado/i.test(document.querySelector('.p-curso').innerText)", "se cierra")
-    r = srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Zoe", "usuario": "zoe", "pass": "secreto1"})
+    r = registrar(p, codigo, "zoe", "Zetas")
     si(not r["ok"] and "cerrado" in r["error"], "curso cerrado no registra: %r" % r)
     p.reload(); p.wait_for_function("typeof renderCourses === 'function'")
     p.click("#btnPanel")
@@ -497,44 +486,44 @@ def panel_entrar_y_cursos(t):
 
 
 @prueba
-def panel_tabla_de_alumnos(t):
-    p, codigo, _ = con_alumnos(t)
+def panel_tabla_de_equipos(t):
+    p, codigo, _ = con_equipos(t)
     panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
+    si("2 equipos" in p.inner_text(f".p-curso[data-codigo='{codigo}']"), "el curso cuenta equipos")
     p.click(f".p-curso[data-codigo='{codigo}']")
-    esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla de alumnos")
+    esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla de equipos")
     fila = p.inner_text("tr[data-u=ana]")
     total = p.evaluate("GAMES.robo.levels.length")
-    si("Ana P." in fila and f"3/{total}" in fila and "\t5\t" in fila, "misiones por juego y puntos: %r" % fila)
-    si(p.is_visible("tr[data-u=beto]"), "beto también")
+    si("Cohetes" in fila and "Ana P." in fila and "Luis M." in fila, "equipo e integrantes: %r" % fila)
+    si(f"3/{total}" in fila and "\t5\t" in fila, "misiones por juego y puntos: %r" % fila)
+    si(p.is_visible("tr[data-u=beto]"), "Rayos también")
+    p.click("#pTabRanking")
+    esperar(p, "/Cohetes/.test(document.getElementById('pContenido').innerText) && /Ana P\\./.test(document.getElementById('pContenido').innerText)", "el ranking muestra los equipos con integrantes")
+    txt = p.inner_text("#pContenido")
+    si(txt.index("Cohetes") < txt.index("Rayos"), "Cohetes (5) va antes que Rayos (0)")
 
 
 @prueba
-def panel_equipos_y_ranking(t):
-    p, codigo, _ = con_alumnos(t)
+def panel_editar_equipo(t):
+    p, codigo, _ = con_equipos(t)
     panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
-    p.click(f".p-curso[data-codigo='{codigo}']"); p.click("#pTabEquipos")
-    p.fill("#pNuevoEquipo", "Cohetes"); p.click("#pCrearEquipo")
-    esperar(p, "!!document.querySelector('.p-eq[data-eq=Cohetes]')", "equipo creado")
-    p.click("#pTabAlumnos"); esperar(p, "!!document.querySelector('tr[data-u=ana] .p-equipo')", "tabla")
-    p.select_option("tr[data-u=ana] .p-equipo", "Cohetes")
-    esperar(p, "!!document.querySelector('tr[data-u=ana]') && document.querySelector('tr[data-u=ana] .p-equipo').value === 'Cohetes' && !document.querySelector('.p-cargando')", "asignado")
-    p.click("#pTabRanking")
-    esperar(p, "/Cohetes/.test(document.getElementById('pContenido').innerText) && /Ana P\\./.test(document.getElementById('pContenido').innerText)", "el ranking muestra el equipo con ana")
-    p.click("#pTabEquipos"); esperar(p, "!!document.querySelector('.p-eq[data-eq=Cohetes] .p-eq-ren')", "lista de equipos")
-    p.click(".p-eq[data-eq=Cohetes] .p-eq-ren"); p.fill("#pNombreNuevo", "Cometas"); p.click("#pConfirmar")
-    esperar(p, "!!document.querySelector('.p-eq[data-eq=Cometas]')", "renombrado")
-    p.click(".p-eq[data-eq=Cometas] .p-eq-borrar"); p.click("#pConfirmar")
-    esperar(p, "!document.querySelector('.p-eq')", "borrado")
+    p.click(f".p-curso[data-codigo='{codigo}']"); esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla")
+    p.click("tr[data-u=ana] .p-editar")
+    si(p.input_value("#pEqInts") == "Ana P.\nLuis M.", "trae los integrantes, uno por línea")
+    p.fill("#pEqNombre", "Rayos"); p.click("#pConfirmar")
+    esperar(p, "/nombre/i.test(document.getElementById('cErr').innerText)", "no deja repetir el nombre de otro equipo")
+    p.fill("#pEqNombre", "Cometas"); p.fill("#pEqInts", "Ana P.\nLuis M.\nNuevo Q."); p.click("#pConfirmar")
+    esperar(p, "!!document.querySelector('tr[data-u=ana]') && /Cometas/.test(document.querySelector('tr[data-u=ana]').innerText) && /Nuevo Q\\./.test(document.querySelector('tr[data-u=ana]').innerText)", "editado")
 
 
 @prueba
 def panel_reset_ver_mover_borrar(t):
-    p, codigo, tp = con_alumnos(t)
+    p, codigo, tp = con_equipos(t)
     otro = srv(p, {"accion": "profe.crearCurso", "token": tp, "nombre": "8.º B"})["codigo"]
     panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
     p.click(f".p-curso[data-codigo='{codigo}']"); esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla")
     p.click("tr[data-u=ana] .p-ver")
-    esperar(p, "!!document.querySelector('#pVerProg .stack')", "muestra los bloques de ana")
+    esperar(p, "!!document.querySelector('#pVerProg .stack')", "muestra los bloques del equipo")
     si("7" in p.evaluate("[...document.querySelectorAll('#pVerProg input')].map(i => i.value).join(',')"), "mover 7")
     si(p.evaluate("[...document.querySelectorAll('#pVerProg input, #pVerProg select')].every(i => i.disabled)"), "solo lectura")
     p.evaluate("closeModal()")
@@ -545,12 +534,12 @@ def panel_reset_ver_mover_borrar(t):
     si(e["ok"] and e["debeCambiar"], "la temporal sirve y obliga a cambiar: %r" % e)
     p.evaluate("closeModal()")
     p.select_option("tr[data-u=beto] .p-mover", otro); p.click("#pConfirmar")
-    esperar(p, "!document.querySelector('tr[data-u=beto]')", "beto se fue a otro curso")
-    si(len(srv(p, {"accion": "profe.alumnos", "token": tp, "curso": otro})["alumnos"]) == 1, "está en 8.º B")
+    esperar(p, "!document.querySelector('tr[data-u=beto]')", "Rayos se fue a otro curso")
+    si(len(srv(p, {"accion": "profe.equipos", "token": tp, "curso": otro})["equipos"]) == 1, "está en 8.º B")
     p.click("tr[data-u=ana] .p-borrar")
-    esperar(p, "/Ana P\\./.test(document.getElementById('modalCard').innerText)", "pide confirmar con el nombre")
+    esperar(p, "/Cohetes/.test(document.getElementById('modalCard').innerText)", "pide confirmar con el nombre del equipo")
     p.click("#pConfirmar")
-    esperar(p, "!document.querySelector('tr[data-u=ana]')", "ana borrada")
+    esperar(p, "!document.querySelector('tr[data-u=ana]')", "equipo borrado")
     si(not srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})["ok"], "ya no puede entrar")
 
 

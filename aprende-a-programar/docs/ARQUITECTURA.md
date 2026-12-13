@@ -25,8 +25,8 @@
 | `13-brawl.js` · BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
 | `14-futbol.js` · FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
 | `15-ciudad.js` · CIUDAD TYCOON | sus bloques (`Object.assign(DEFS,…)` + `ORDER.push`), `CTDEVS`, `CLEVELS`, `CT`, `ctLoad`, `ctAct`, `ctCond`, `ctRep`, `ctUpdate`, `ctDraw` y el traductor a Arduino: `ctCode` (bloques → C++), `ctHighlight`, `ctCodeUI` (botón «🧾 Código Arduino» y panel `#codePanel`) |
-| `16-cuentas.js` · CUENTAS | `sha256`, `hashPass`, `esc`; cuentas de la PC (`leerCuentas`), sesión (`iniciarSesion`, `restaurarSesion`, `cerrarSesion`), `llamar(accion,datos)` al servidor, `mezclar(local,otro)`, `sincronizar()`, `alGuardar`/`alGanar` (ganchos de `save` y `finishLevel`), pareja (`botonPareja`, `encolar`, `enviarCola`), ranking (`verRanking`, `rankingHTML`) |
-| `17-panel.js` · PANEL DEL PROFESOR | pantalla `#panel`: `abrirPanel`, cursos, alumnos, equipos, ranking y `verPrograma` (bloques en solo lectura). Usa las acciones `profe.*` |
+| `16-cuentas.js` · CUENTAS | `sha256`, `hashPass`, `esc`; cuentas de la PC (`leerCuentas`), sesión (`iniciarSesion`, `restaurarSesion`, `cerrarSesion`), `llamar(accion,datos)` al servidor, `mezclar(local,otro)`, `sincronizar()`, `alGuardar`/`alGanar` (ganchos de `save` y `finishLevel`), `traerDelEquipo` (al abrir el mapa trae lo que el equipo jugó en otra PC), formulario de equipo con integrantes (`camposIntegrantes`, `editarIntegrantes`), ranking (`verRanking`, `rankingHTML`) |
+| `17-panel.js` · PANEL DEL PROFESOR | pantalla `#panel`: `abrirPanel`, cursos, tabla de equipos (integrantes, editar, contraseña, mover, borrar), ranking y `verPrograma` (bloques en solo lectura). Usa las acciones `profe.*` |
 | `99-app.js` | `GAMES` (registro de juegos), `SOON`, `GAME_ORDER`, `renderCourses()`, portada y `loop()` con `requestAnimationFrame` |
 
 ## Modelo de datos de los programas
@@ -109,11 +109,11 @@ block = {
 App ──POST text/plain {accion,…}──► Apps Script (servidor/Codigo.gs) ──► hoja de cálculo del profesor
 ```
 
-- **Servidor:** `crearAPI(env).atender(pedido)` es lógica pura. `env` trae `db` (tablas como listas de objetos), `hash`, `azar`, `ahora`, `lock`, `prop` y `fijarProp`. En Google, `envGoogle()` usa `SpreadsheetApp`, `LockService` y `PropertiesService`; en las pruebas, una base en memoria. Pestañas: Cursos, Alumnos, Progreso (el `store` en trozos de 45 000 caracteres), Equipos, Sesiones y Registro.
-- **Acciones:** `registrar`, `entrar`, `cambiarPass`, `bajar`, `subir` (con `base`: si el servidor tiene algo más nuevo responde `codigo:'conflicto'` con su estado), `hecha` (pareja), `ranking` y `profe.*`. Los errores traen `codigo`: `datos`, `sesion`, `permiso`, `conflicto`, `error`; el cliente usa `red` si no hubo respuesta.
+- **Servidor:** `crearAPI(env).atender(pedido)` es lógica pura. `env` trae `db` (tablas como listas de objetos), `hash`, `azar`, `ahora`, `lock`, `prop` y `fijarProp`. En Google, `envGoogle()` usa `SpreadsheetApp`, `LockService` y `PropertiesService`; en las pruebas, una base en memoria. Pestañas: Cursos, Equipos (una fila por **cuenta de equipo**: usuario, nombre del equipo, curso, integrantes separados por comas, contraseña con sal), Progreso (el `store` del equipo en trozos de 45 000 caracteres), Sesiones y Registro. Todos los integrantes entran con el mismo usuario; cada PC tiene su sesión.
+- **Acciones:** `registrar`, `entrar`, `cambiarPass`, `bajar`, `subir` (con `base`: si el servidor tiene algo más nuevo responde `codigo:'conflicto'` con su estado), `integrantes` (el equipo cambia su lista), `ranking` (equipos del curso por puntos) y `profe.*` (`cursos`, `crearCurso`, `activarCurso`, `equipos`, `equipo`, `editar`, `resetPass`, `mover`, `borrar`, `ranking`). Los errores traen `codigo`: `datos`, `sesion`, `permiso`, `conflicto`, `error`; el cliente usa `red` si no hubo respuesta.
 - **Stores:** `usarStore(clave)` cambia el progreso en uso. El invitado usa `robomisiones_v1`; cada cuenta `robomisiones_u_<usuario>`. En una cuenta, `save()` pone `store._t` (hora del cambio) y llama `alGuardar()`, que marca la cuenta como pendiente.
 - **Mezcla:** `mezclar(local, otro)` suma `done`, toma `code` por misión y el resto de la versión con `_t` más nuevo, y deja `teacher` local.
-- **Sincronizar:** cada 20 s, al ganar, al volver la conexión y con `sendBeacon` al cerrar. Nunca bloquea el juego.
+- **Sincronizar:** cada 20 s, al ganar, al volver la conexión y con `sendBeacon` al cerrar. Al abrir el mapa (como mucho cada 15 s) baja el progreso del equipo y lo mezcla, para ver lo que los compañeros ganaron en otra PC. Nunca bloquea el juego.
 
 ## Cuidado con
 

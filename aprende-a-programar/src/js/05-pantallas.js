@@ -11,7 +11,7 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
 function renderMap(){
-  if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: desconecta al jugador 2 y muestra el botón de ranking
+  if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;
@@ -85,6 +85,5 @@ function renderTabs(){
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }
-  if(typeof botonPareja==='function') botonPareja(t);   // 16-cuentas.js: «Entrar como jugador 2»
 }
 

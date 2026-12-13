@@ -59,20 +59,35 @@ function montar() {
   si(profe.ok, 'profe.entrar: ' + profe.error);
   const curso = pedir({accion: 'profe.crearCurso', token: profe.token, nombre: '8.º A'});
   si(curso.ok, 'crearCurso: ' + curso.error);
-  const alta = (usuario, pass = 'secreto1', nombre = 'Ana P.') => pedir({accion: 'registrar', codigo: curso.codigo, nombre, usuario, pass});
+  // cuenta de equipo: por defecto el equipo se llama como el usuario en mayúsculas
+  const alta = (usuario, pass = 'secreto1', equipo, integrantes = ['Ana P.', 'Luis M.']) =>
+    pedir({accion: 'registrar', codigo: curso.codigo, equipo: equipo === undefined ? usuario.toUpperCase() : equipo, integrantes, usuario, pass});
   return {ctx, env, api, pedir, tp: profe.token, codigo: curso.codigo, alta};
 }
 
-prueba('registrar con código válido da token y perfil', () => {
+prueba('registrar un equipo con código válido da token y perfil con integrantes', () => {
   const {alta, codigo} = montar();
-  const r = alta('ana');
+  const r = alta('cohetes', 'secreto1', 'Los Cohetes', ['Ana P.', 'Luis M.', 'Sofi R.']);
   si(r.ok, r.error); si(r.token, 'sin token');
-  igual(r.perfil.usuario, 'ana'); igual(r.perfil.curso, codigo); igual(r.perfil.nombre, 'Ana P.');
+  igual(r.perfil.usuario, 'cohetes'); igual(r.perfil.curso, codigo); igual(r.perfil.equipo, 'Los Cohetes');
+  igual(r.perfil.integrantes, ['Ana P.', 'Luis M.', 'Sofi R.']);
+  igual(r.perfil.cursoNombre, '8.º A');
+});
+
+prueba('integrantes: texto con comas o saltos, sin vacíos ni repetidos, de 1 a 6', () => {
+  const {alta, env} = montar();
+  const r = alta('aaa', 'secreto1', 'A', 'Ana P.,\n  luis m. , Luis M.,,');
+  si(r.ok, r.error); igual(r.perfil.integrantes, ['Ana P.', 'luis m.']);
+  igual(env.db._T.Equipos[0].integrantes, 'Ana P., luis m.', 'en la hoja van separados por comas');
+  si(!alta('bbb', 'secreto1', 'B', []).ok, 'sin integrantes');
+  si(!alta('ccc', 'secreto1', 'C', ['   ']).ok, 'integrante en blanco');
+  si(!alta('ddd', 'secreto1', 'D', ['a', 'b', 'c', 'd', 'e', 'f', 'g']).ok, '7 integrantes');
+  si(!alta('eee', 'secreto1', 'E', ['<b>x</b>']).ok, 'nombre con HTML');
 });
 
 prueba('código de curso inválido o cerrado: no registra', () => {
   const {pedir, tp, codigo, alta} = montar();
-  const r1 = pedir({accion: 'registrar', codigo: 'NOEXISTE', nombre: 'X', usuario: 'xx1', pass: 'secreto1'});
+  const r1 = pedir({accion: 'registrar', codigo: 'NOEXISTE', equipo: 'X', integrantes: ['X'], usuario: 'xx1', pass: 'secreto1'});
   si(!r1.ok && /código/i.test(r1.error), 'código inválido: ' + JSON.stringify(r1));
   pedir({accion: 'profe.activarCurso', token: tp, codigo, activo: false});
   const r2 = alta('beto');
@@ -81,18 +96,22 @@ prueba('código de curso inválido o cerrado: no registra', () => {
 
 prueba('el código de curso no distingue mayúsculas ni espacios', () => {
   const {pedir, codigo} = montar();
-  const r = pedir({accion: 'registrar', codigo: '  ' + codigo.toLowerCase() + ' ', nombre: 'Ana', usuario: 'ana', pass: 'secreto1'});
+  const r = pedir({accion: 'registrar', codigo: '  ' + codigo.toLowerCase() + ' ', equipo: 'Rayos', integrantes: ['Ana'], usuario: 'ana', pass: 'secreto1'});
   si(r.ok, r.error);
 });
 
-prueba('usuario repetido (sin importar mayúsculas) no se registra', () => {
-  const {alta} = montar();
-  si(alta('ana').ok, 'primero');
-  const r = alta('ANA');
+prueba('usuario repetido o nombre de equipo repetido en el curso no se registra', () => {
+  const {alta, pedir, tp} = montar();
+  si(alta('ana', 'secreto1', 'Cohetes').ok, 'primero');
+  const r = alta('ANA', 'secreto1', 'Otro');
   si(!r.ok && /ya existe/i.test(r.error), JSON.stringify(r));
+  const n = alta('beto', 'secreto1', 'cohetes');
+  si(!n.ok && /nombre/i.test(n.error), 'nombre repetido: ' + JSON.stringify(n));
+  const c2 = pedir({accion: 'profe.crearCurso', token: tp, nombre: '8.º B'}).codigo;
+  si(pedir({accion: 'registrar', codigo: c2, equipo: 'Cohetes', integrantes: ['Zoe'], usuario: 'zoe', pass: 'secreto1'}).ok, 'en otro curso sí se puede');
 });
 
-prueba('formato de usuario, contraseña y nombre', () => {
+prueba('formato de usuario, contraseña y nombre del equipo', () => {
   const {alta} = montar();
   si(!alta('a b').ok, 'usuario con espacio');
   si(!alta('ab').ok, 'usuario corto');
@@ -115,6 +134,21 @@ prueba('entrar: contraseña correcta, mala y usuario inexistente', () => {
   si(!m.ok && /incorrect/i.test(m.error), JSON.stringify(m));
   const n = pedir({accion: 'entrar', usuario: 'nadie', pass: 'secreto1'});
   si(!n.ok && /incorrect/i.test(n.error), 'mismo mensaje para no revelar usuarios: ' + JSON.stringify(n));
+});
+
+prueba('varios integrantes entran a la vez a la misma cuenta y comparten el progreso', () => {
+  const {alta, pedir, env} = montar();
+  alta('cohetes');
+  const a = pedir({accion: 'entrar', usuario: 'cohetes', pass: 'secreto1'});
+  const b = pedir({accion: 'entrar', usuario: 'cohetes', pass: 'secreto1'});
+  si(a.ok && b.ok && a.token !== b.token, 'dos sesiones');
+  const s = pedir({accion: 'subir', token: a.token, estado: {done: {m1: true}}, resumen: {puntos: 1}, base: 0});
+  si(s.ok, s.error);
+  igual(pedir({accion: 'bajar', token: b.token}).estado.done, {m1: true}, 'la otra PC ve lo mismo');
+  env.t += 1000;
+  const c = pedir({accion: 'subir', token: b.token, estado: {done: {m2: true}}, resumen: {}, base: 0});
+  si(!c.ok && c.codigo === 'conflicto', 'la otra PC debe mezclar primero');
+  si(pedir({accion: 'bajar', token: a.token}).ok, 'la primera sesión sigue viva');
 });
 
 prueba('10 contraseñas malas bloquean 5 minutos; luego se puede', () => {
@@ -169,52 +203,48 @@ prueba('entrar devuelve el estado guardado', () => {
   igual(r.estado.done, {m5: true}); si(r.actualizado > 0, 'actualizado');
 });
 
-prueba('hecha (pareja) suma la misión y sus puntos una sola vez', () => {
-  const {alta, pedir, tp} = montar();
-  const {token} = alta('beto');
-  const m = [{id: 'm7', juego: 'robo', valor: 1}];
-  si(pedir({accion: 'hecha', token, misiones: m}).ok, 'hecha');
-  pedir({accion: 'hecha', token, misiones: m});
-  const a = pedir({accion: 'profe.alumnos', token: tp, curso: alta('zzz').perfil.curso}).alumnos.find(x => x.usuario === 'beto');
-  igual(a.puntos, 1, 'puntos'); igual(a.resumen.robo, 1, 'resumen');
-  igual(pedir({accion: 'bajar', token}).estado.done, {m7: true});
-});
-
 prueba('subir guarda los puntos que calcula la app', () => {
   const {alta, pedir, tp, codigo} = montar();
   const {token} = alta('ana');
   pedir({accion: 'subir', token, estado: {done: {m1: true, b1: true}}, resumen: {robo: 2, puntos: 4}, base: 0});
-  const a = pedir({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos.find(x => x.usuario === 'ana');
+  const a = pedir({accion: 'profe.equipos', token: tp, curso: codigo}).equipos.find(x => x.usuario === 'ana');
   igual(a.puntos, 4); igual(a.resumen.robo, 2);
 });
 
-prueba('ranking por promedio de puntos del equipo', () => {
-  const {alta, pedir, tp, codigo} = montar();
+prueba('ranking de equipos del curso por puntos', () => {
+  const {alta, pedir, tp} = montar();
   const tok = {};
-  for (const u of ['aa1', 'aa2', 'bb1', 'bb2', 'bb3', 'bb4', 'bb5']) tok[u] = alta(u, 'secreto1', u.toUpperCase()).token;
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'crear', equipo: 'Cohetes'});
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'crear', equipo: 'Rayos'});
-  for (const u of ['aa1', 'aa2']) pedir({accion: 'profe.asignar', token: tp, usuario: u, equipo: 'Cohetes'});
-  for (const u of ['bb1', 'bb2', 'bb3', 'bb4', 'bb5']) pedir({accion: 'profe.asignar', token: tp, usuario: u, equipo: 'Rayos'});
-  // Cohetes: 6 y 6 → promedio 6. Rayos: 4 cada uno → 20 en total pero promedio 4
-  for (const u of ['aa1', 'aa2']) pedir({accion: 'subir', token: tok[u], estado: {done: {}}, resumen: {puntos: 6}, base: 0});
-  for (const u of ['bb1', 'bb2', 'bb3', 'bb4', 'bb5']) pedir({accion: 'subir', token: tok[u], estado: {done: {}}, resumen: {puntos: 4}, base: 0});
-  const r = pedir({accion: 'ranking', token: tok.bb1});
+  for (const [u, eq] of [['aa1', 'Cohetes'], ['bb1', 'Rayos'], ['cc1', 'Abejas']]) tok[u] = alta(u, 'secreto1', eq).token;
+  const otro = pedir({accion: 'profe.crearCurso', token: tp, nombre: '8.º B'}).codigo;
+  pedir({accion: 'registrar', codigo: otro, equipo: 'Lejanos', integrantes: ['X'], usuario: 'zz1', pass: 'secreto1'});
+  pedir({accion: 'subir', token: tok.aa1, estado: {done: {}}, resumen: {puntos: 4}, base: 0});
+  pedir({accion: 'subir', token: tok.bb1, estado: {done: {}}, resumen: {puntos: 9}, base: 0});
+  const r = pedir({accion: 'ranking', token: tok.aa1});
   si(r.ok, r.error);
-  igual(r.equipos.map(e => e.equipo), ['Cohetes', 'Rayos']);
-  igual(r.equipos[0].promedio, 6); igual(r.equipos[1].total, 20); igual(r.equipos[1].integrantes.length, 5);
-  igual(r.miEquipo, 'Rayos');
+  igual(r.equipos.map(e => e.equipo), ['Rayos', 'Cohetes', 'Abejas'], 'por puntos; empate por nombre; solo su curso');
+  igual(r.equipos[0].puntos, 9); igual(r.equipos[0].integrantes, ['Ana P.', 'Luis M.']);
+  igual(r.miEquipo, 'aa1'); igual(r.curso, '8.º A');
+  si(!('sal' in r.equipos[0]) && !('hash' in r.equipos[0]), 'el ranking no trae datos de la contraseña');
 });
 
-prueba('un alumno no puede usar acciones de profesor', () => {
+prueba('el equipo puede actualizar sus integrantes', () => {
+  const {alta, pedir} = montar();
+  const {token} = alta('ana');
+  const r = pedir({accion: 'integrantes', token, integrantes: ['Ana P.', 'Nuevo Q.']});
+  si(r.ok, r.error); igual(r.perfil.integrantes, ['Ana P.', 'Nuevo Q.']);
+  igual(pedir({accion: 'entrar', usuario: 'ana', pass: 'secreto1'}).perfil.integrantes, ['Ana P.', 'Nuevo Q.']);
+  si(!pedir({accion: 'integrantes', token, integrantes: []}).ok, 'no puede quedar vacío');
+});
+
+prueba('un equipo no puede usar acciones de profesor', () => {
   const {alta, pedir, codigo} = montar();
   const {token} = alta('ana');
-  for (const accion of ['profe.cursos', 'profe.alumnos', 'profe.resetPass', 'profe.borrar']) {
+  for (const accion of ['profe.cursos', 'profe.equipos', 'profe.resetPass', 'profe.borrar', 'profe.editar']) {
     const r = pedir({accion, token, curso: codigo, usuario: 'ana'});
     si(!r.ok && r.codigo === 'permiso', accion + ': ' + JSON.stringify(r));
   }
   const p = pedir({accion: 'profe.entrar', pass: 'secreto1'});
-  si(!p.ok, 'profe.entrar con contraseña de alumno');
+  si(!p.ok, 'profe.entrar con contraseña de equipo');
 });
 
 prueba('acción desconocida o pedido raro: error sin romper', () => {
@@ -222,6 +252,7 @@ prueba('acción desconocida o pedido raro: error sin romper', () => {
   si(!pedir({accion: 'borrarTodo'}).ok, 'acción desconocida');
   si(!pedir({}).ok, 'vacío');
   si(!pedir({accion: 'entrar'}).ok, 'sin datos');
+  si(!pedir({accion: 'hecha'}).ok, 'la acción vieja de pareja ya no existe');
 });
 
 prueba('resetPass da temporal; al entrar debeCambiar; cambiarPass', () => {
@@ -238,49 +269,34 @@ prueba('resetPass da temporal; al entrar debeCambiar; cambiarPass', () => {
   si(e2.ok && !e2.debeCambiar, 'después de cambiar');
 });
 
-prueba('profe: cursos, alumnos con resumen, mover, borrar y ver estado', () => {
+prueba('profe: cursos, equipos con resumen, editar, mover, borrar y ver estado', () => {
   const {alta, pedir, tp, codigo} = montar();
   const c2 = pedir({accion: 'profe.crearCurso', token: tp, nombre: '8.º B'});
   si(c2.codigo !== codigo, 'códigos distintos');
   const cursos = pedir({accion: 'profe.cursos', token: tp}).cursos;
   igual(cursos.map(c => c.nombre), ['8.º A', '8.º B']);
-  igual(cursos[0].alumnos, 0);
-  const {token} = alta('ana');
+  igual(cursos[0].equipos, 0);
+  const {token} = alta('ana', 'secreto1', 'Cohetes');
+  alta('beto', 'secreto1', 'Rayos');
   pedir({accion: 'subir', token, estado: {done: {m1: true}, code: {c1: [[1]]}}, resumen: {robo: 1, puntos: 1}, base: 0});
-  const al = pedir({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos;
-  igual(al.length, 1); igual(al[0].nombre, 'Ana P.'); si(al[0].ultimoAcceso > 0, 'ultimoAcceso');
-  igual(pedir({accion: 'profe.alumno', token: tp, usuario: 'ana'}).estado.code, {c1: [[1]]});
+  const eq = pedir({accion: 'profe.equipos', token: tp, curso: codigo}).equipos;
+  igual(eq.length, 2); igual(eq[0].equipo, 'Cohetes'); igual(eq[0].integrantes, ['Ana P.', 'Luis M.']); si(eq[0].ultimoAcceso > 0, 'ultimoAcceso');
+  igual(pedir({accion: 'profe.equipo', token: tp, usuario: 'ana'}).estado.code, {c1: [[1]]});
+  si(!pedir({accion: 'profe.editar', token: tp, usuario: 'ana', equipo: 'rayos'}).ok, 'no puede tomar el nombre de otro equipo');
+  si(pedir({accion: 'profe.editar', token: tp, usuario: 'ana', equipo: 'Cometas', integrantes: 'Ana P., Sofi R.'}).ok, 'editar');
+  const e2 = pedir({accion: 'profe.equipos', token: tp, curso: codigo}).equipos[0];
+  igual([e2.equipo, e2.integrantes], ['Cometas', ['Ana P.', 'Sofi R.']]);
+  si(pedir({accion: 'profe.editar', token: tp, usuario: 'ana', integrantes: ['Ana P.']}).ok, 'solo integrantes');
+  igual(pedir({accion: 'profe.equipos', token: tp, curso: codigo}).equipos[0].equipo, 'Cometas', 'el nombre se queda');
+  pedir({accion: 'registrar', codigo: c2.codigo, equipo: 'Rayos', integrantes: ['Z'], usuario: 'zoe', pass: 'secreto1'});
+  si(!pedir({accion: 'profe.mover', token: tp, usuario: 'beto', curso: c2.codigo}).ok, 'en 8.º B ya hay unos Rayos');
   si(pedir({accion: 'profe.mover', token: tp, usuario: 'ana', curso: c2.codigo}).ok, 'mover');
-  igual(pedir({accion: 'profe.alumnos', token: tp, curso: c2.codigo}).alumnos.length, 1);
+  igual(pedir({accion: 'profe.equipos', token: tp, curso: c2.codigo}).equipos.length, 2);
   si(!pedir({accion: 'profe.mover', token: tp, usuario: 'ana', curso: 'NOEXISTE'}).ok, 'mover a curso inexistente');
   si(pedir({accion: 'profe.borrar', token: tp, usuario: 'ana'}).ok, 'borrar');
-  igual(pedir({accion: 'profe.alumnos', token: tp, curso: c2.codigo}).alumnos.length, 0);
+  igual(pedir({accion: 'profe.equipos', token: tp, curso: c2.codigo}).equipos.length, 1);
   si(!pedir({accion: 'entrar', usuario: 'ana', pass: 'secreto1'}).ok, 'borrado no entra');
   si(!pedir({accion: 'bajar', token}).ok, 'su token deja de servir');
-});
-
-prueba('profe: equipos crear, renombrar (mueve integrantes) y borrar (los deja sin equipo)', () => {
-  const {alta, pedir, tp, codigo} = montar();
-  alta('ana');
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'crear', equipo: 'Cohetes'});
-  si(!pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'crear', equipo: 'cohetes'}).ok, 'repetido');
-  pedir({accion: 'profe.asignar', token: tp, usuario: 'ana', equipo: 'Cohetes'});
-  si(!pedir({accion: 'profe.asignar', token: tp, usuario: 'ana', equipo: 'Nada'}).ok, 'equipo inexistente');
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'renombrar', equipo: 'Cohetes', nuevo: 'Cometas'});
-  igual(pedir({accion: 'profe.equipos', token: tp, curso: codigo}).equipos.map(e => e.equipo), ['Cometas']);
-  igual(pedir({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos[0].equipo, 'Cometas');
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'borrar', equipo: 'Cometas'});
-  igual(pedir({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos[0].equipo, '');
-  si(pedir({accion: 'profe.asignar', token: tp, usuario: 'ana', equipo: ''}).ok, 'quitar de equipo');
-});
-
-prueba('perfil al entrar trae el equipo y el nombre del curso', () => {
-  const {alta, pedir, tp, codigo} = montar();
-  alta('ana');
-  pedir({accion: 'profe.equipo', token: tp, curso: codigo, accion2: 'crear', equipo: 'Cohetes'});
-  pedir({accion: 'profe.asignar', token: tp, usuario: 'ana', equipo: 'Cohetes'});
-  const r = pedir({accion: 'entrar', usuario: 'ana', pass: 'secreto1'});
-  igual(r.perfil.equipo, 'Cohetes'); igual(r.perfil.cursoNombre, '8.º A');
 });
 
 prueba('el registro guarda las acciones', () => {
@@ -342,26 +358,28 @@ prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', 
   const ctx = vm.createContext(Object.assign({console}, g.globales));
   vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
   ctx.instalar(true);
-  for (const t of ['Cursos', 'Alumnos', 'Progreso', 'Equipos', 'Sesiones', 'Registro']) {
+  for (const t of ['Cursos', 'Equipos', 'Progreso', 'Sesiones', 'Registro']) {
     si(g.hojas[t], 'falta la pestaña ' + t);
     si(g.hojas[t]._formato() === '@', t + ' debe tener formato de texto');
   }
-  igual(g.hojas.Alumnos.filas[0].slice(0, 3), ['usuario', 'nombre', 'curso'], 'encabezados');
+  igual(g.hojas.Equipos.filas[0].slice(0, 4), ['usuario', 'equipo', 'curso', 'integrantes'], 'encabezados');
+  si(!g.hojas.Alumnos, 'ya no hay pestaña Alumnos');
   ctx.fijarPassProfe(ctx.envGoogle(), 'profe123');
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
   const tp = post({accion: 'profe.entrar', pass: 'profe123'}).token;
   si(tp, 'profe.entrar');
   const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
-  for (const u of ['ana', 'beto', 'caro']) si(post({accion: 'registrar', codigo, nombre: u, usuario: u, pass: 'secreto1'}).ok, 'registrar ' + u);
+  for (const u of ['ana', 'beto', 'caro']) si(post({accion: 'registrar', codigo, equipo: u, integrantes: ['A ' + u, 'B ' + u], usuario: u, pass: 'secreto1'}).ok, 'registrar ' + u);
   const tk = post({accion: 'entrar', usuario: 'beto', pass: 'secreto1'}).token;
   const grande = {done: {m1: true}, code: {x: '=SUMA(A1)+' + 'ñ'.repeat(100000)}};
   si(post({accion: 'subir', token: tk, estado: grande, resumen: {robo: 1, puntos: 1}, base: 0}).ok, 'subir');
   igual(post({accion: 'bajar', token: tk}).estado, grande, 'el estado grande vuelve igual');
   si(post({accion: 'profe.borrar', token: tp, usuario: 'ana'}).ok, 'borrar la primera fila');
   si(post({accion: 'entrar', usuario: 'caro', pass: 'secreto1'}).ok, 'caro sigue en su fila después de borrar');
-  const al = post({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos;
+  const al = post({accion: 'profe.equipos', token: tp, curso: codigo}).equipos;
   igual(al.map(a => a.usuario), ['beto', 'caro']);
-  igual(al[0].puntos, 1);
+  igual(al[0].puntos, 1); igual(al[0].integrantes, ['A beto', 'B beto']);
+  igual(post({accion: 'ranking', token: tk}).equipos.map(e => e.usuario), ['beto', 'caro']);
   si(JSON.parse(ctx.doPost({postData: {contents: 'no es json'}}).t).ok === false, 'pedido roto: error sin romper');
   si(/funcionando/i.test(ctx.doGet().t), 'doGet');
 });
@@ -377,16 +395,19 @@ prueba('adaptador de Google: subir no lee el progreso completo de toda la clase'
   const tk = {};
   for (let i = 0; i < 20; i++) {
     const u = 'alumno' + i;
-    tk[u] = post({accion: 'registrar', codigo, nombre: 'A ' + i, usuario: u, pass: 'secreto1'}).token;
+    tk[u] = post({accion: 'registrar', codigo, equipo: 'Equipo ' + i, integrantes: ['A ' + i], usuario: u, pass: 'secreto1'}).token;
     si(post({accion: 'subir', token: tk[u], estado: {done: {m1: true}, code: {x: 'z'.repeat(60000)}}, resumen: {puntos: 1}, base: 0}).ok, 'subir ' + u);
   }
   const b = post({accion: 'bajar', token: tk.alumno5});
   g.leido.n = 0;
   si(post({accion: 'subir', token: tk.alumno5, estado: {done: {m1: true, m2: true}, code: {x: 'y'.repeat(60000)}}, resumen: {puntos: 2}, base: b.actualizado}).ok, 'subir');
-  si(g.leido.n < 200000, `un subir leyó ${g.leido.n} caracteres (20 alumnos × 60 000): debería leer solo el suyo`);
+  si(g.leido.n < 200000, `un subir leyó ${g.leido.n} caracteres (20 equipos × 60 000): debería leer solo el suyo`);
   g.leido.n = 0;
-  igual(post({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos.length, 20);
+  igual(post({accion: 'profe.equipos', token: tp, curso: codigo}).equipos.length, 20);
   si(g.leido.n < 100000, `la tabla del profe leyó ${g.leido.n} caracteres: no necesita los programas`);
+  g.leido.n = 0;
+  igual(post({accion: 'ranking', token: tk.alumno5}).equipos.length, 20);
+  si(g.leido.n < 100000, `el ranking leyó ${g.leido.n} caracteres: no necesita los programas`);
   igual(post({accion: 'bajar', token: tk.alumno5}).estado.code.x, 'y'.repeat(60000), 'el estado sigue bien');
   igual(post({accion: 'bajar', token: tk.alumno6}).estado.code.x, 'z'.repeat(60000), 'y el de los demás también');
 });
