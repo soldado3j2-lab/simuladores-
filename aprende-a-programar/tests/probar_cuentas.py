@@ -436,7 +436,8 @@ def ranking_de_equipos(t):
         tk = srv(p, {"accion": "registrar", "codigo": codigo, "nombre": u.capitalize(), "usuario": u, "pass": "secreto1"})["token"]
         srv(p, {"accion": "profe.asignar", "token": tp, "usuario": u, "equipo": eq})
         srv(p, {"accion": "subir", "token": tk, "estado": {"done": {}}, "resumen": {"puntos": pts}, "base": 0})
-    entrar_por_ui(p, "dani"); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_dani'", "dani entró")
+    entrar_por_ui(p, "dani"); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_dani' && !cuenta.pendiente && !sincEnCurso", "dani entró y terminó de subir")
+    p.wait_for_timeout(100)
     # un nombre con HTML metido a mano en la hoja no debe ejecutarse
     d = json.loads(SERVIDOR["datos"])
     for a in d["T"]["Alumnos"]:
