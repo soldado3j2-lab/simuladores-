@@ -7,6 +7,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 ## Reglas que no se rompen
 
 1. **Funciona sin internet.** Las computadoras del laboratorio a veces no tienen conexión. No se usan CDN, fuentes externas, `fetch` a otros sitios ni módulos ES que fallen con `file://`. Lo que se entrega es **un solo archivo HTML** que se abre con doble clic y que también se publica en **GitHub Pages**.
+   - **Única excepción: las cuentas de alumnos** (`16-cuentas.js`, `17-panel.js`) usan internet **cuando hay**, solo con la URL de Apps Script de `config/servidor.txt`. Sin conexión o sin URL, todo el juego funciona igual (invitado, o cuenta que ya entró en esa PC). Nunca una falla de red puede trabar el juego.
 2. **Una sola app con menú por curso.** Cada curso tiene su juego, y todos comparten el mismo editor de bloques y el mismo motor de programas.
 3. **Patrón de cada curso: dos juegos.**
    - **Juego 1 = solo teclado.** Cada habilidad nueva del personaje se programa con un evento de tecla, y la misión exige esa habilidad (`cheat` en la prueba).
@@ -18,7 +19,8 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 5. **Nada de violencia gráfica.** Los robots usan orbes de energía, se "congelan" o se "apagan" y reaparecen.
 6. **Pedagogía del profesor:** el monitor serie y los monitores de variables son clave. El alumno primero ve el número que da un sensor y después lo usa en sus bloques. En los juegos con electrónica, cada sensor debe manejar algo concreto, como un LDR para un poste de luz.
 7. **Si hay dudas sobre lo que pide el profesor, pregúntale antes de empezar.**
-8. `localStorage` siempre va dentro de `try/catch`. La clave es `robomisiones_v1`; no la cambies sin migrar los datos.
+8. `localStorage` siempre va dentro de `try/catch`. La clave del invitado es `robomisiones_v1`; no la cambies sin migrar los datos. Cada cuenta usa `robomisiones_u_<usuario>`; las cuentas de la PC, `robomisiones_cuentas`; la cola de pareja, `robomisiones_cola`. La sesión va en `sessionStorage` (se cierra con la pestaña).
+9. **Datos de alumnos (menores):** solo nombre visible, usuario y curso; nunca correo ni foto. Las contraseñas nunca se guardan (solo hash con sal). Todo texto que viene del servidor pasa por `esc()` o `textContent`.
 
 ## Estado actual (diciembre 2026)
 
@@ -44,6 +46,10 @@ dist/aprende-a-programar.html  ← LO QUE SE ENTREGA: un solo archivo, sin inter
 tests/probar_soluciones.py     ← corre build.py y simula cada misión con su solución (y su grabación de teclas)
 tests/probar_progreso.py       ← progreso guardado, juego 2, mecánicas nuevas y sprites
 tests/test_assets.py           ← conversor de SVG
+tests/probar_servidor.js       ← lógica del servidor de cuentas (Node, con hoja simulada)
+tests/probar_cuentas.py        ← cuentas, sincronización, pareja, ranking y panel (navegador, servidor simulado)
+servidor/Codigo.gs             ← servidor de cuentas: Apps Script que el profesor pega en su hoja (guía: servidor/LEEME.md)
+config/servidor.txt            ← URL de la aplicación web de Apps Script (vacío = sin cuentas)
 src/assets/8egb/*.svg          ← gráficos del profesor (tools/assets_a_js.py → src/js/00-assets.js)
 docs/PLAN.md                   ← plan pedagógico, juegos por curso y pendientes
 docs/ARQUITECTURA.md           ← cómo está hecho el código y cómo extenderlo
@@ -58,7 +64,8 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 - **Después de cada cambio:** `python build.py` para regenerar `dist/aprende-a-programar.html` (las pruebas lo hacen solas).
 - **A mano:** abre `src/index.html` o `dist/aprende-a-programar.html` en Chrome. En el mapa, el **Modo profesor** desbloquea todas las misiones.
 - **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol] [--src]`. Sin `--src` construye y prueba el `dist`; con `--src` prueba los archivos separados. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado se prueban con su grabación `demo` (y `cheat`: sin la habilidad nueva no debe ganar). Los jefes salen como «jefe (jugar a mano)».
-- `python tests/probar_progreso.py` y `python tests/test_assets.py` también deben quedar en 0 fallos.
+- `python tests/probar_progreso.py`, `python tests/test_assets.py`, `node tests/probar_servidor.js` y `python tests/probar_cuentas.py` también deben quedar en 0 fallos. Las pruebas de cuentas no usan internet: cargan `servidor/Codigo.gs` en la página y reemplazan `fetch`.
+- **Cuentas en la vida real:** no se pueden probar contra Google desde el contenedor de Claude (no tiene acceso a `script.google.com`). La instalación se hace con `servidor/LEEME.md`.
 - **Gráficos:** pon los SVG en `src/assets/8egb/` con los nombres del encargo y corre `python build.py`.
 - Para mirar el resultado, toma capturas con Playwright (`page.locator('#game').screenshot(...)`).
 
@@ -67,7 +74,8 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 1. ~~Dividir `src/index.html` y crear `build.py`~~ ✅ hecho (diciembre 2026).
 2. ~~Ciudad Tycoon (3.º BGU)~~ ✅ hecho (diciembre 2026). Falta que el profesor juegue las misiones 1 y 2 (con teclado) y revise los textos.
 3. **Robo Royale (2.º BGU)**: es el siguiente juego. Sigue la skill `nuevo-juego`.
-4. **Torneo en línea** (el profesor lo pidió): ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.
+4. ~~Cuentas de alumnos, progreso en la nube y panel del profe~~ ✅ hecho (diciembre 2026, Google Sheets + Apps Script). Falta la primera instalación real con el profesor (`servidor/LEEME.md`) y probar con 2 o 3 alumnos.
+4b. **Torneo en línea** (el profesor lo pidió); puede reutilizar las cuentas: ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.
 5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (se probaron con un bot) y las misiones nuevas del juego 1. El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
 6. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión, tutorial animado en la misión 1 y editor de niveles.
 7. **Gráficos:** 8.º ya usa los 82 SVG del profesor (`src/assets/8egb/`, diciembre 2026). `door_open`, `gate` y `home_hero` todavía no se usan. Faltan los gráficos de los demás cursos.

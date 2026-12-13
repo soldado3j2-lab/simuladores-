@@ -351,3 +351,96 @@ function crearAPI(env) {
     },
   };
 }
+
+/* =========================================================
+   ADAPTADOR DE GOOGLE (solo corre dentro de Apps Script)
+   Cada tabla es una pestaña de la hoja; la fila 1 tiene los encabezados.
+   Todas las celdas usan formato «texto sin formato» (@) para que Google
+   no convierta códigos o tokens en números ni textos con «=» en fórmulas.
+   ========================================================= */
+function hojaDe(nombre) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName(nombre), cols = COLUMNAS[nombre];
+  if (!h) {
+    h = ss.insertSheet(nombre);
+    h.getRange(1, 1, h.getMaxRows(), cols.length).setNumberFormat('@');
+    h.getRange(1, 1, 1, cols.length).setValues([cols]);
+    h.getRange(1, 1, 1, cols.length).setFontWeight('bold');
+    h.setFrozenRows(1);
+  }
+  return h;
+}
+
+function dbGoogle() {
+  var cache = {};
+  function leer(t) {
+    if (cache[t]) return cache[t];
+    var h = hojaDe(t), n = h.getLastRow(), cols = COLUMNAS[t];
+    var vals = n > 1 ? h.getRange(2, 1, n - 1, cols.length).getValues() : [];
+    cache[t] = vals.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
+    return cache[t];
+  }
+  function fila(t, o) { return COLUMNAS[t].map(function (c) { var v = o[c]; return v === undefined || v === null ? '' : String(v); }); }
+  return {
+    filas: function (t) { return leer(t).map(function (r) { return Object.assign({}, r); }); },
+    agregar: function (t, o) { var L = leer(t); hojaDe(t).getRange(L.length + 2, 1, 1, COLUMNAS[t].length).setValues([fila(t, o)]); L.push(Object.assign({}, o)); },
+    actualizar: function (t, i, o) { var L = leer(t); L[i] = Object.assign({}, L[i], o); hojaDe(t).getRange(i + 2, 1, 1, COLUMNAS[t].length).setValues([fila(t, L[i])]); },
+    borrar: function (t, i) { hojaDe(t).deleteRow(i + 2); leer(t).splice(i, 1); },
+  };
+}
+
+function envGoogle() {
+  var props = PropertiesService.getScriptProperties();
+  return {
+    db: dbGoogle(),
+    hash: function (s) {
+      return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8)
+        .map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+    },
+    azar: function (n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, ''); return s.slice(0, n); },
+    ahora: function () { return Date.now(); },
+    lock: function (fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } },
+    prop: function (k) { return props.getProperty(k); },
+    fijarProp: function (k, v) { props.setProperty(k, v); },
+  };
+}
+
+function responder(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// la app envía POST con un JSON en texto plano
+function doPost(e) {
+  var p;
+  try { p = JSON.parse(e && e.postData && e.postData.contents); } catch (err) { return responder({ok: false, error: 'Pedido inválido.', codigo: 'datos'}); }
+  return responder(crearAPI(envGoogle()).atender(p));
+}
+
+// abrir la URL en el navegador sirve para comprobar que el servidor está funcionando
+function doGet() {
+  return ContentService.createTextOutput('Servidor de «Aprende a programar» funcionando ✔');
+}
+
+/* --- menú de la hoja de cálculo --- */
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Aprende a programar')
+    .addItem('1. Instalar (crear las pestañas)', 'instalar')
+    .addItem('2. Fijar o cambiar la contraseña de profesor', 'menuPassProfe')
+    .addToUi();
+}
+
+function instalar(silencioso) {
+  Object.keys(COLUMNAS).forEach(hojaDe);
+  if (silencioso === true) return;
+  SpreadsheetApp.getUi().alert('Listo: se crearon las pestañas Cursos, Alumnos, Progreso, Equipos, Sesiones y Registro.\n\n' +
+    'Siguiente paso: menú «Aprende a programar» → «2. Fijar o cambiar la contraseña de profesor».');
+}
+
+function menuPassProfe() {
+  var ui = SpreadsheetApp.getUi();
+  var r = ui.prompt('Contraseña de profesor', 'Escribe la contraseña para entrar al Panel del profe (mínimo 8 caracteres). Guárdala bien: no se puede ver después.', ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  var pass = r.getResponseText();
+  if (!pass || pass.length < 8) { ui.alert('La contraseña debe tener al menos 8 caracteres. No se cambió nada.'); return; }
+  fijarPassProfe(envGoogle(), pass);
+  ui.alert('Contraseña de profesor guardada.');
+}

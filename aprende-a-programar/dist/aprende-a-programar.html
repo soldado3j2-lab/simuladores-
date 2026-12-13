@@ -228,16 +228,17 @@ button{font:inherit;cursor:pointer}
 .p-codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;letter-spacing:1px;color:#0062cc}
 .p-codigo.grande{font-size:30px;text-align:center;background:#e8f4ff;border-radius:14px;padding:12px}
 .p-nuevo{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.p-side .p-nuevo{flex-direction:column}.p-nuevo input{box-sizing:border-box;width:100%}.p-side .p-nuevo button{align-self:flex-start}
 .p-nuevo input,.p-sel{font:inherit;font-size:16px;padding:9px 12px;border:1.5px solid #d1d1d6;border-radius:12px;flex:1;min-width:0}
 .p-vacio,.p-cargando{color:#6e6e73}
 .scroll{overflow-x:auto}
 .p-tabla{border-collapse:collapse;width:100%;font-size:14px}
-.p-tabla th,.p-tabla td{padding:8px 8px;border-bottom:1px solid #ececf0;text-align:left;vertical-align:middle;white-space:nowrap}
+.p-tabla th,.p-tabla td{padding:7px 6px;border-bottom:1px solid #ececf0;text-align:left;vertical-align:middle;white-space:nowrap}
 .p-tabla th{font-size:12px;color:#6e6e73;font-weight:700}
 .p-tabla td.p-cero{color:#b0b0b8}.p-tabla td.p-lleno{color:#1a7f37;font-weight:700}
-.p-tabla select{font:inherit;font-size:14px;padding:5px 8px;border-radius:10px;border:1.5px solid #d1d1d6;max-width:150px}
+.p-tabla select{font:inherit;font-size:13px;padding:5px 6px;border-radius:10px;border:1.5px solid #d1d1d6;max-width:120px}
 .p-acc{display:flex;gap:4px;align-items:center}
-.p-acc .pill{padding:6px 10px}
+.p-acc .pill{padding:5px 8px}
 .p-equipos{display:grid;gap:8px}
 .p-eq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 14px;border-radius:14px;background:#f5f6f8}
 .p-eq small{grid-column:1;color:#6e6e73;overflow-wrap:anywhere}
@@ -4089,7 +4090,7 @@ const PKEY='robomisiones_profe';   // token del profesor en sessionStorage (se c
 let pToken=null, pCursos=[], pCurso=null, pTab='alumnos';
 try{pToken=sessionStorage.getItem(PKEY);}catch(e){}
 
-const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'});};
+const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false});};
 const pCont=()=>$('pContenido');
 function pCargando(){pCont().innerHTML='<p class="p-cargando">Cargando…</p>';}
 function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
@@ -4167,9 +4168,8 @@ async function pintarAlumnos(){
     tr.innerHTML=`<td><b>${esc(a.nombre)}</b><br><small>${esc(a.usuario)}</small></td>
       <td><select class="p-equipo" aria-label="Equipo"><option value="">— sin equipo —</option>${equipos.map(e=>`<option value="${esc(e.equipo)}"${e.equipo===a.equipo?' selected':''}>${esc(e.equipo)}</option>`).join('')}</select></td>
       ${celdas}<td><b>${Number(a.puntos)||0}</b></td><td><small>${fecha(a.ultimoAcceso)}</small></td>
-      <td class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-reset" title="Restablecer contraseña">🔑</button>
-      <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select>
-      <button type="button" class="pill p-borrar" title="Borrar cuenta">🗑</button></td>`;
+      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-reset" title="Restablecer contraseña">🔑</button><button type="button" class="pill p-borrar" title="Borrar cuenta">🗑</button>
+      <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-equipo').onchange=async e=>{const x=await pLlamar('profe.asignar',{usuario:a.usuario,equipo:e.target.value}); if(!x.ok) return pError(x.error); pintarAlumnos();};
     tr.querySelector('.p-ver').onclick=()=>verPrograma(a);
     tr.querySelector('.p-reset').onclick=()=>confirmar(`<h3>🔑 Restablecer contraseña</h3><p>¿Dar una contraseña temporal a <b>${esc(a.nombre)}</b>? Su contraseña actual dejará de servir y deberá elegir una nueva al entrar.</p>`,'Restablecer',async()=>{

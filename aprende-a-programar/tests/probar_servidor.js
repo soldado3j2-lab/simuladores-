@@ -291,6 +291,81 @@ prueba('el registro guarda las acciones', () => {
   si(acc.includes('registrar') && acc.includes('subir'), JSON.stringify(acc));
 });
 
+/* --- adaptador de Google: se prueba con una hoja de cálculo falsa --- */
+function googleFalso() {
+  const hojas = {}, props = {};
+  const hoja = nombre => {
+    const filas = [];       // filas[0] = encabezados; todo se guarda como texto (formato «texto sin formato»)
+    let formato = null;
+    const h = {
+      nombre, filas,
+      getName: () => nombre,
+      getLastRow: () => filas.length,
+      getMaxRows: () => Math.max(1000, filas.length),
+      setFrozenRows: () => h,
+      appendRow: v => { filas.push(v.map(x => String(x))); return h; },
+      deleteRow: r => { filas.splice(r - 1, 1); return h; },
+      getRange: (r, c, nr, nc) => ({
+        getValues: () => filas.slice(r - 1, r - 1 + nr).map(f => { const o = []; for (let j = 0; j < nc; j++) o.push(f[c - 1 + j] === undefined ? '' : f[c - 1 + j]); return o; }),
+        setValues: vs => { vs.forEach((v, k) => { while (filas.length < r + k) filas.push([]); v.forEach((x, j) => { filas[r - 1 + k][c - 1 + j] = String(x); }); }); },
+        setNumberFormat: f => { formato = f; },
+        setFontWeight: () => {},
+      }),
+      _formato: () => formato,
+    };
+    return h;
+  };
+  const ss = {getSheetByName: n => hojas[n] || null, insertSheet: n => (hojas[n] = hoja(n))};
+  return {
+    hojas, props,
+    globales: {
+      SpreadsheetApp: {getActiveSpreadsheet: () => ss},
+      LockService: {getScriptLock: () => ({waitLock: () => {}, releaseLock: () => {}})},
+      PropertiesService: {getScriptProperties: () => ({getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); }})},
+      Utilities: {
+        computeDigest: (alg, s) => [...crypto.createHash('sha256').update(s, 'utf8').digest()].map(b => b > 127 ? b - 256 : b),
+        getUuid: () => crypto.randomUUID(),
+        DigestAlgorithm: {SHA_256: 'SHA_256'}, Charset: {UTF_8: 'UTF_8'},
+      },
+      ContentService: {createTextOutput: t => ({t, setMimeType() { return this; }}), MimeType: {JSON: 'json'}},
+    },
+  };
+}
+
+prueba('Codigo.gs carga sin Google y tiene doPost, doGet, onOpen e instalar', () => {
+  const ctx = cargar();
+  for (const f of ['doPost', 'doGet', 'onOpen', 'instalar', 'envGoogle']) si(typeof ctx[f] === 'function', 'falta ' + f);
+});
+
+prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', () => {
+  const g = googleFalso();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
+  ctx.instalar(true);
+  for (const t of ['Cursos', 'Alumnos', 'Progreso', 'Equipos', 'Sesiones', 'Registro']) {
+    si(g.hojas[t], 'falta la pestaña ' + t);
+    si(g.hojas[t]._formato() === '@', t + ' debe tener formato de texto');
+  }
+  igual(g.hojas.Alumnos.filas[0].slice(0, 3), ['usuario', 'nombre', 'curso'], 'encabezados');
+  ctx.fijarPassProfe(ctx.envGoogle(), 'profe123');
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  const tp = post({accion: 'profe.entrar', pass: 'profe123'}).token;
+  si(tp, 'profe.entrar');
+  const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
+  for (const u of ['ana', 'beto', 'caro']) si(post({accion: 'registrar', codigo, nombre: u, usuario: u, pass: 'secreto1'}).ok, 'registrar ' + u);
+  const tk = post({accion: 'entrar', usuario: 'beto', pass: 'secreto1'}).token;
+  const grande = {done: {m1: true}, code: {x: '=SUMA(A1)+' + 'ñ'.repeat(100000)}};
+  si(post({accion: 'subir', token: tk, estado: grande, resumen: {robo: 1, puntos: 1}, base: 0}).ok, 'subir');
+  igual(post({accion: 'bajar', token: tk}).estado, grande, 'el estado grande vuelve igual');
+  si(post({accion: 'profe.borrar', token: tp, usuario: 'ana'}).ok, 'borrar la primera fila');
+  si(post({accion: 'entrar', usuario: 'caro', pass: 'secreto1'}).ok, 'caro sigue en su fila después de borrar');
+  const al = post({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos;
+  igual(al.map(a => a.usuario), ['beto', 'caro']);
+  igual(al[0].puntos, 1);
+  si(JSON.parse(ctx.doPost({postData: {contents: 'no es json'}}).t).ok === false, 'pedido roto: error sin romper');
+  si(/funcionando/i.test(ctx.doGet().t), 'doGet');
+});
+
 let malos = 0;
 for (const [nombre, fn] of PRUEBAS) {
   try { fn(); console.log('  ✓ ' + nombre); }

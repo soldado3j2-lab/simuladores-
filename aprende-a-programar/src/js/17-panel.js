@@ -8,7 +8,7 @@ const PKEY='robomisiones_profe';   // token del profesor en sessionStorage (se c
 let pToken=null, pCursos=[], pCurso=null, pTab='alumnos';
 try{pToken=sessionStorage.getItem(PKEY);}catch(e){}
 
-const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'});};
+const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false});};
 const pCont=()=>$('pContenido');
 function pCargando(){pCont().innerHTML='<p class="p-cargando">Cargando…</p>';}
 function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
@@ -86,9 +86,8 @@ async function pintarAlumnos(){
     tr.innerHTML=`<td><b>${esc(a.nombre)}</b><br><small>${esc(a.usuario)}</small></td>
       <td><select class="p-equipo" aria-label="Equipo"><option value="">— sin equipo —</option>${equipos.map(e=>`<option value="${esc(e.equipo)}"${e.equipo===a.equipo?' selected':''}>${esc(e.equipo)}</option>`).join('')}</select></td>
       ${celdas}<td><b>${Number(a.puntos)||0}</b></td><td><small>${fecha(a.ultimoAcceso)}</small></td>
-      <td class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-reset" title="Restablecer contraseña">🔑</button>
-      <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select>
-      <button type="button" class="pill p-borrar" title="Borrar cuenta">🗑</button></td>`;
+      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-reset" title="Restablecer contraseña">🔑</button><button type="button" class="pill p-borrar" title="Borrar cuenta">🗑</button>
+      <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-equipo').onchange=async e=>{const x=await pLlamar('profe.asignar',{usuario:a.usuario,equipo:e.target.value}); if(!x.ok) return pError(x.error); pintarAlumnos();};
     tr.querySelector('.p-ver').onclick=()=>verPrograma(a);
     tr.querySelector('.p-reset').onclick=()=>confirmar(`<h3>🔑 Restablecer contraseña</h3><p>¿Dar una contraseña temporal a <b>${esc(a.nombre)}</b>? Su contraseña actual dejará de servir y deberá elegir una nueva al entrar.</p>`,'Restablecer',async()=>{
