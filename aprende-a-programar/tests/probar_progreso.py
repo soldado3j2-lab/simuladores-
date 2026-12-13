@@ -134,6 +134,55 @@ prueba("modo libre: tiene las 5 habilidades y ningún bloque de otros juegos")(r
   return [!faltan.length && !ajenos.length && FREE.players === 2, `faltan=${faltan} ajenos=${ajenos.length}`];
 }
 """)
+prueba("topo: sus terrones van a la altura de la cabeza (le pegan de pie, no agachado)")(r"""
+() => {
+  cargar('b2'); introT = 0; const B = boss, p = players[0];
+  B.state = 'up'; B.t = 37; B.rise = 1; shots = []; updateBoss();
+  const c = shots.find(s => s.kind === 'clod');
+  if (!c) return [false, 'el topo no lanzó un terrón recto: ' + JSON.stringify(shots.map(s => s.kind))];
+  const recto = c.g === 0 && Math.abs(c.y - (B.y + B.h - 30)) < 1;
+  // un terrón contra el robot agachado y otro contra el robot de pie
+  const prueba = (agachado) => {
+    p.inv = 0; p.x = 600; p.crouch = agachado; p.h = agachado ? 20 : 34; p.y = 400 - p.h - 0.01;
+    shots = [{x: p.x - 40, y: B.y + B.h - 30, vx: 5, vy: 0, g: 0, r: 9, kind: 'clod'}];
+    for (let f = 0; f < 14; f++) { for (const s of shots) { s.x += s.vx; }
+      const hp = shots.find(s => overlap(p, {x: s.x - s.r + 3, y: s.y - s.r + 3, w: 2 * s.r - 6, h: 2 * s.r - 6}));
+      if (hp) { killPlayer(p, 'disparo'); break; } }
+    return p.inv > 0;
+  };
+  const deCabeza = prueba(false), agachado = prueba(true); playing = false;
+  return [recto && deCabeza && !agachado, `recto=${recto} pega de pie=${deCabeza} pega agachado=${agachado}`];
+}
+""")
+prueba("yeti: solo queda aturdido si el robot lo saltó; si huye por el suelo, frena")(r"""
+() => {
+  const run = (enElAire) => {
+    cargar('b3'); introT = 0; const B = boss, p = players[0];
+    B.state = 'charge'; B.t = 0; B.dir = 1; B.x = 8 * T; B.fooled = false;
+    p.x = B.x - 120; p.y = enElAire ? B.y - p.h - 30 : 400 - p.h - 0.01; p.onGround = !enElAire;
+    if (enElAire) p.x = B.x + 20;
+    for (let f = 0; f < 120 && B.state === 'charge'; f++) { lt++; updateBoss(); if (enElAire && f < 10) { p.x = B.x + 20; p.y = B.y - p.h - 30; p.onGround = false; } }
+    playing = false; return B.state;
+  };
+  const suelo = run(false), aire = run(true);
+  return [suelo !== 'stunned' && aire === 'stunned', `suelo=${suelo} aire=${aire}`];
+}
+""")
+prueba("mecha: el barrido no tiene huecos; con escudo no te apaga, sin escudo sí")(r"""
+() => {
+  const run = (escudo) => {
+    cargar('b4'); introT = 0; const B = boss, p = players[0]; p.inv = 0;
+    p.x = 6 * T; p.y = 400 - p.h - 0.01;
+    B.state = 'laser'; B.t = 0;
+    if (escudo) pressKey('KeyE');
+    let golpe = false;
+    for (let f = 0; f < 260 && B.state === 'laser'; f++) { update(); if (p.inv > 0) golpe = true; }
+    releaseKey('KeyE'); const fin = B.state; playing = false; return [golpe, fin];
+  };
+  const [g1, e1] = run(true), [g2] = run(false);
+  return [!g1 && g2 && e1 === 'open', `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1}`];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

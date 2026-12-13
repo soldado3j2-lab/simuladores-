@@ -296,8 +296,8 @@ function drawBoss(){
     if(B.state==='open'){ const g=ctx.createRadialGradient(cx,cy,2,cx,cy,30); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#64d2ff'); g.addColorStop(1,'rgba(100,210,255,0)'); ctx.fillStyle=g; circ(cx,cy,30); ctx.fill(); ctx.fillStyle='#5a5f6b'; ctx.fillRect(cx-34,cy-26,12,52); ctx.fillRect(cx+22,cy-26,12,52); }
     else { ctx.fillStyle='#3a3d45'; circ(cx,cy,16); ctx.fill(); ctx.strokeStyle='#7d8494'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx-16,cy); ctx.lineTo(cx+16,cy); ctx.stroke(); }
     const by=B.baseY+B.h-26;
-    if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,by+6);ctx.lineTo(x-14,by+6);ctx.stroke();ctx.setLineDash([]);}
-    if(B.laserOn){ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(0,by-4,x-14,20);ctx.fillStyle='#ff453a';ctx.fillRect(0,by,x-14,12);ctx.fillStyle='#fff';ctx.fillRect(0,by+4,x-14,4);}
+    if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-20,0);ctx.lineTo(x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
+    if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
   }
   ctx.restore(); ctx.globalAlpha=1;
 }
@@ -306,6 +306,7 @@ function drawShotsWarns(){
   for(const s of shots){
     if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
+    else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
   }
 }
