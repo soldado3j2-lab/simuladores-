@@ -260,3 +260,23 @@ button{font:inherit;cursor:pointer}
 .ficha .fnota{color:#6e6e73;font-size:13px}
 .p-ficha{margin-top:12px;text-align:left}
 .p-ficha-txt{background:#f5f5f7;border-radius:10px;padding:8px 12px;white-space:pre-wrap}
+/* --- botones táctiles y celular --- */
+.touchpad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 4px 2px;user-select:none;-webkit-user-select:none}
+.tp-btn{min-width:64px;height:58px;padding:0 14px;border:none;border-radius:16px;background:#1d1d1f;color:#fff;font:700 16px system-ui;touch-action:none;-webkit-touch-callout:none;box-shadow:0 4px 0 #000;cursor:pointer}
+.tp-btn.flecha{font-size:26px;background:#0a84ff;box-shadow:0 4px 0 #0058b0}
+.tp-btn.on{transform:translateY(3px);box-shadow:0 1px 0 #000;filter:brightness(1.25)}
+#game{touch-action:none}
+@media (max-width:700px){
+  #level{height:auto}
+  .main{display:flex;flex-direction:column;overflow:visible}
+  .gamecol{order:-1;overflow:visible}
+  .gamecol>.panel,.main>.panel{flex:none}
+  .editor{height:70vh}
+  .main{padding:8px;gap:8px}
+  .palette{width:150px;padding:8px 6px 40px}
+  .topbar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:6px}
+  .tb-title{font-size:14px;flex:1 1 100%;order:5}
+  .editor{min-height:440px}
+  .ed-bar{flex-wrap:wrap}
+  #level.aventura #game{max-width:100%}
+}
