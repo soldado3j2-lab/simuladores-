@@ -16,6 +16,7 @@ const keysDown=new Set();
 const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para el doble salto
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
+let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
 const SOLID='#DWI<>Z';
 
 function loadWorld(lv){
@@ -47,7 +48,7 @@ function loadWorld(lv){
   for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
-  introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
+  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -224,8 +225,8 @@ function* execBlock(p,b){
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
     case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
-    // doble salto: en el aire, una vez por salto y solo con una tecla presionada DESPUÉS de despegar
-    case 'dsalto': if(!p.onGround&&!p.djUsed&&[...keysDown].some(k=>keyPressT[k]>p.jumpT)){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('jump');} break;
+    // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
+    case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('jump');} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -260,7 +261,8 @@ function runPrograms(){
   }
   for(const p of players) if(p.msgs) p.msgs.clear();
   startPending=false;
-  for(const t of threads){ if(t.gen.next().done) t.done=true; }
+  for(const t of threads){ const h=t.st.blocks[0]; curHatKey=h&&h.type==='tecla'?h.args.key:null; if(t.gen.next().done) t.done=true; }
+  curHatKey=null;
   const vis=new Set(threads.filter(t=>t.p.i===curPlayer).map(t=>t.st.id));
   threads=threads.filter(t=>!t.done);
   for(const p of players) p.dx=Math.max(-20,Math.min(20,p.dx));

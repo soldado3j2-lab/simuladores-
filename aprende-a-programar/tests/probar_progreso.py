@@ -183,6 +183,22 @@ prueba("mecha: el barrido no tiene huecos; con escudo no te apaga, sin escudo s�
   return [!g1 && g2 && e1 === 'open', `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1}`];
 }
 """)
+prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; soltar y volver a tocar ↑ sí")(r"""
+() => {
+  const run = (segunda) => {
+    cargar('h4'); const p = players[0]; p.inv = 999;
+    for (let f = 0; f < 30; f++) { frame++; update(); }         // aterriza
+    pressKey('ArrowUp');
+    for (let f = 0; f < 8; f++) { frame++; update(); }          // despega con ↑ mantenida
+    if (segunda === 'otra') pressKey('ArrowRight');             // otra tecla nueva, ↑ sigue mantenida
+    else { releaseKey('ArrowUp'); frame++; update(); pressKey('ArrowUp'); }
+    for (let f = 0; f < 6; f++) { frame++; update(); }
+    const dj = p.djUsed; releaseKey('ArrowUp'); releaseKey('ArrowRight'); playing = false; return dj;
+  };
+  const otra = run('otra'), arriba = run('arriba');
+  return [!otra && arriba, `con → nueva: ${otra} · con ↑ nueva: ${arriba}`];
+}
+""")
 prueba("spr: carga un SVG una vez y lo pinta naranja para el jugador 2")(r"""
 () => {
   if (typeof spr !== 'function') return [false, 'no existe spr'];
