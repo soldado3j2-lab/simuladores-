@@ -35,7 +35,10 @@ window.__pedidos = [];
   });
   const azar = n => { let s = ''; while (s.length < n) s += Math.random().toString(16).slice(2); return s.slice(0, n); };
   // atiende un pedido con los datos compartidos (que viven en Python)
-  window.__srv = async (p) => {
+  // los pedidos se atienden de a uno, como hace LockService en Google
+  let cadena = Promise.resolve();
+  window.__srv = (p) => { const r = cadena.then(() => atender(p)); cadena = r.catch(() => {}); return r; };
+  const atender = async (p) => {
     const D = JSON.parse(await window.__srvLeer() || '{"T":{},"props":{},"dt":0}');
     const env = {db: memDB(D.T), hash: s => window.sha256(s), azar, ahora: () => Date.now() + D.dt, lock: fn => fn(),
                  prop: k => D.props[k] || null, fijarProp: (k, v) => { D.props[k] = v; }};
@@ -352,6 +355,73 @@ def salir_sube_y_vuelve_a_invitado(t):
     si(estado_srv(p, "ana")["estado"]["done"].get("m6"), "subió lo pendiente antes de salir")
     si(p.evaluate("JSON.parse(localStorage.getItem('robomisiones_u_ana')).done.m6"), "el progreso local de la cuenta queda")
     si("Entrar" in chip(p), "el chip dice Entrar")
+
+# ============ tarea 6: jugar en pareja ============
+def abrir_m7(p):
+    p.evaluate("GAME='robo'; const i = LEVELS.findIndex(l => l.id === 'm7'); openLevel(LEVELS[i], i); closeModal()")
+
+
+def pareja_lista(t):
+    """ana entra en la PC; beto existe en el servidor; abre m7"""
+    p = t.pestana(t.pc()); codigo, _ = curso(p)
+    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto R.", "usuario": "beto", "pass": "secreto2"})
+    crear_por_ui(p, codigo); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente", "ana entró")
+    abrir_m7(p)
+    return p
+
+
+def j2_entra(p, usuario="beto", pw="secreto2"):
+    p.click("#cParejaBtn")
+    p.fill("#cpUsuario", usuario); p.fill("#cpPass", pw); p.click("#cpBtn")
+
+
+@prueba
+def boton_j2_solo_con_cuenta_y_en_misiones_de_2(t):
+    p = t.pestana(t.pc())
+    abrir_m7(p)
+    si(not p.is_visible("#cParejaBtn"), "invitado: no hay botón de jugador 2")
+    p2 = pareja_lista(t)
+    si(p2.is_visible("#cParejaBtn") and "jugador 2" in p2.inner_text("#cParejaBtn"), "con cuenta: botón J2")
+    p2.evaluate("openLevel(LEVELS[0], 0); closeModal()")
+    si(not p2.is_visible("#cParejaBtn"), "misión de 1 jugador: no hay botón")
+
+
+@prueba
+def ganar_en_pareja_cuenta_para_los_dos(t):
+    p = pareja_lista(t)
+    j2_entra(p, "ana", "secreto1")
+    esperar(p, "/jugador 1/.test(document.getElementById('cErr').innerText)", "J2 no puede ser el mismo J1")
+    p.fill("#cpUsuario", "beto"); p.fill("#cpPass", "malmal"); p.click("#cpBtn")
+    esperar(p, "/incorrect/i.test(document.getElementById('cErr').innerText)", "contraseña mala del J2")
+    p.fill("#cpPass", "secreto2"); p.click("#cpBtn")
+    esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto R.')", "J2 conectado")
+    si(p.evaluate("SKEY_ACTUAL") == "robomisiones_u_ana", "el J1 sigue siendo ana")
+    p.evaluate("startGame(); finishLevel('¡Bien!')")
+    esperar(p, "!cuenta.pendiente && JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 0", "se envió todo")
+    eb, ea = estado_srv(p, "beto")["estado"], estado_srv(p, "ana")["estado"]
+    si(eb and eb["done"].get("m7"), "m7 cuenta para beto: %r" % eb)
+    si(ea and ea["done"].get("m7"), "y para ana: %r" % (ea and ea.get("done")))
+
+
+@prueba
+def pareja_sin_internet_queda_en_cola(t):
+    p = pareja_lista(t)
+    j2_entra(p); esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto')", "J2 conectado")
+    p.evaluate("window.__sinRed = true; startGame(); finishLevel('¡Bien!')")
+    esperar(p, "JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 1", "queda en la cola")
+    si(not (estado_srv(p, "beto")["estado"] or {}).get("done", {}).get("m7"), "todavía no llega")
+    p.evaluate("window.__sinRed = false; enviarCola()")
+    esperar(p, "JSON.parse(localStorage.getItem('robomisiones_cola') || '[]').length === 0", "se vacía la cola")
+    si(estado_srv(p, "beto")["estado"]["done"].get("m7"), "llega a beto")
+
+
+@prueba
+def salir_del_nivel_desconecta_j2(t):
+    p = pareja_lista(t)
+    j2_entra(p); esperar(p, "document.getElementById('cParejaBtn').innerText.includes('Beto')", "J2 conectado")
+    p.evaluate("renderMap(); show('map')")
+    abrir_m7(p)
+    si("jugador 2" in p.inner_text("#cParejaBtn") and p.evaluate("pareja === null"), "J2 desconectado al volver al mapa")
 
 
 def main():

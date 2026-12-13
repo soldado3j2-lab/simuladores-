@@ -140,7 +140,70 @@ async function sincronizar(){
     }
   }finally{sincEnCurso=false; pintarCuenta();}
 }
-function alGanar(lv){sincronizar();}
+function alGanar(lv){
+  if(pareja&&lv&&lv.players===2){encolar(pareja.usuario,[{id:lv.id,juego:GAME,valor:lv.boss?3:1}]); enviarCola();}
+  sincronizar();
+}
+
+/* --- jugar en pareja: el jugador 2 entra con su cuenta solo para que la misión cuente también para él --- */
+let pareja=null;   // {usuario, nombre} del jugador 2 conectado en este nivel
+const COLAKEY='robomisiones_cola';   // [{usuario, misiones:[{id,juego,valor}]}] por enviar
+function leerCola(){try{const c=JSON.parse(localStorage.getItem(COLAKEY)||'[]'); return Array.isArray(c)?c:[];}catch(e){return [];}}
+function guardarCola(c){try{localStorage.setItem(COLAKEY,JSON.stringify(c));}catch(e){}}
+function encolar(usuario,misiones){const c=leerCola(); c.push({usuario,misiones}); guardarCola(c);}
+let colaEnCurso=false;
+async function enviarCola(){
+  if(colaEnCurso||!SERVIDOR) return; colaEnCurso=true;
+  try{
+    for(const item of leerCola()){
+      const c=leerCuentas()[item.usuario];
+      if(!c||!c.token) continue;                       // se envía cuando esa cuenta vuelva a entrar
+      const r=await llamar('hecha',{token:c.token,misiones:item.misiones});
+      if(r.codigo==='red') break;
+      if(r.ok) guardarCola(leerCola().filter(x=>JSON.stringify(x)!==JSON.stringify(item)));
+      else if(r.codigo==='sesion'){const cs=leerCuentas(); if(cs[item.usuario]){cs[item.usuario].token=null; try{localStorage.setItem(CKEY,JSON.stringify(cs));}catch(e){}}}
+    }
+  }finally{colaEnCurso=false;}
+}
+function soltarPareja(){pareja=null;}
+function botonPareja(t){
+  if(!cuenta||!level||level.players<2) return;
+  const b=document.createElement('button'); b.id='cParejaBtn'; b.type='button'; b.className='tab pareja';
+  b.textContent=pareja?`👤 J2: ${pareja.nombre} ✕`:'👤 Entrar como jugador 2';
+  b.title=pareja?'Desconectar al jugador 2':'Si tu compañero entra con su cuenta, la misión cuenta también para él';
+  b.onclick=()=>{if(pareja){pareja=null; renderTabs();} else abrirPareja();};
+  t.appendChild(b);
+}
+function abrirPareja(){
+  modal(`<h3>👤 Jugador 2</h3><p>Tu compañero entra con su cuenta y, si ganan, la misión cuenta para los dos.</p>
+  <form id="cFormPareja" class="cform">
+    <label>Usuario del jugador 2 <input id="cpUsuario" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+    <label>Contraseña <input id="cpPass" type="password" maxlength="64"></label>
+    <button id="cpBtn" class="big" type="submit">Entrar como jugador 2</button>
+  </form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
+  $('cpUsuario').focus();
+  $('cFormPareja').onsubmit=async e=>{
+    e.preventDefault();
+    const u=$('cpUsuario').value.trim().toLowerCase(), pw=$('cpPass').value;
+    if(!u||!pw) return cErr('Escribe el usuario y la contraseña del jugador 2.');
+    if(cuenta&&u===cuenta.usuario) return cErr('Ya entraste como jugador 1. El jugador 2 usa otra cuenta.');
+    const b=$('cpBtn'); b.disabled=true; b.textContent='Conectando…';
+    const r=await llamar('entrar',{usuario:u,pass:pw});
+    b.disabled=false; b.textContent='Entrar como jugador 2';
+    let c=leerCuentas()[u];
+    if(r.ok){
+      if(r.debeCambiar) return cErr('El jugador 2 debe entrar primero con su cuenta para cambiar su contraseña temporal.');
+      const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
+      c=Object.assign({},c||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
+      try{const cs=leerCuentas(); cs[u]=c; localStorage.setItem(CKEY,JSON.stringify(cs));}catch(e){}
+    }else if(r.codigo==='red'){
+      if(!c||!c.verificador) return cErr('Sin internet, el jugador 2 solo puede entrar si ya entró antes en esta computadora.');
+      if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
+    }else return cErr(r.error||'No se pudo entrar.');
+    pareja={usuario:u,nombre:c.nombre||u};
+    closeModal(); renderTabs(); enviarCola();
+  };
+}
 
 /* --- interfaz: botón de cuenta y diálogo de entrar / crear cuenta --- */
 function pintarCuenta(){
@@ -241,8 +304,8 @@ if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar
 restaurarSesion();
 pintarCuenta();
 if(SERVIDOR){
-  setInterval(sincronizar,20000);
-  window.addEventListener('online',()=>sincronizar());
+  setInterval(()=>{sincronizar(); enviarCola();},20000);
+  window.addEventListener('online',()=>{sincronizar(); enviarCola();});
   setTimeout(()=>{if(cuenta){cuenta.pendiente=true; sincronizar();}},1500);   // al recargar: trae lo de otras PC
   // al cerrar la pestaña: último envío sin esperar respuesta
   window.addEventListener('pagehide',()=>{

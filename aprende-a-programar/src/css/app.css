@@ -195,3 +195,4 @@ button{font:inherit;cursor:pointer}
 .cform input:focus{outline:none;border-color:#0a84ff;box-shadow:0 0 0 3px rgba(10,132,255,.2)}
 .cform button[type=submit]{margin-top:6px;justify-self:start}
 .cerr{color:#d70015!important;font-weight:600;min-height:1.2em;margin-top:10px!important}
+.tab.pareja{margin-left:auto;background:#fff4e5;color:#a05a00}
