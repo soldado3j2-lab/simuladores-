@@ -21,6 +21,11 @@ function normalizar(s){
     for(const id of ['m1','m2','m3','m4','m5','m6','m7','m8']) delete st.code[id];
     st.v=3; st._migrado=true;
   }
+  // diciembre 2026: la Pradera pasó de 8 misiones cortas a niveles largos (p1, p2, pc)
+  const D=st.done;
+  if(['m1','m2','m3','m4','m5','m6','m7','m8'].some(k=>D[k])) D.p1=true;
+  if(D.m7||D.m8||D.b1){D.p2=true; D.pc=true;}
+  if(!st.est||typeof st.est!=='object') st.est={};
   return st;
 }
 function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}

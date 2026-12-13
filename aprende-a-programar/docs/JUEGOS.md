@@ -10,12 +10,24 @@ Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo 
 
 | Mundo | Misiones (bloque nuevo) | Mecánicas |
 |---|---|---|
-| Pradera | m1 (tecla, mover) · m2 · m3 (saltar) · m4 (coger) · m5 (decir) · m6 (pegar) · m7 · m8 (inicio) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible |
+| Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · **pc** cooperativo «Puertas de colores» (puzzle) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
 | Cueva | c1 vagonetas · c2 (agacharse) · c4 (linterna) · c5 ¡Corre! (Shift = correr) · jefe b2 Topo Gigante | techo bajo `n`, oscuridad `lamp`, roca que persigue `chaser` |
 | Hielo | h1 · h2 (repetir = embestida con D) · m10 (por siempre, si, tecla presionada) · h4 (doble salto, en el suelo, si/si no) · h3 (tocando objeto) · jefe b3 Yeti | hielo, agua, carámbanos, muro de 6 casillas |
 | Fábrica volcán | f1 · f2 (escudo) · f4 (planear) · f5 prueba final con todo · jefe b4 Mecha X | láser siempre encendido, lago de lava de 15 casillas |
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
+
+### Niveles largos y estructura por mundo (`25-largos.js`, diciembre 2026)
+
+El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que recorren el mundo, con la cámara siguiendo al robot. Cada mundo tendrá **4 niveles**: Nivel 1 (largo, enseña los bloques nuevos del mundo en **estaciones 🧩**), Nivel 2 (largo, todos los bloques abiertos), **Cooperativo** (puzzle de una pantalla para 2 jugadores) y **Jefe** (una pantalla). Los niveles largos son de 1 jugador.
+
+- `long:true`: la cámara sigue al robot y las estrellas son bonus.
+- `'$'` en el mapa = estación (`stations[k]`, de izquierda a derecha). Con `blocks` pausa el juego, muestra «¡Bloque nuevo!», la paleta crece (`level.blocks`, `newBlocks` y `explain` son getters) y el botón dice «▶ Seguir». Sin `blocks` es solo punto de control. Al perder o al volver a pulsar Jugar se empieza en la última estación tocada (se olvida al abrir el nivel desde el mapa). `store.est[id]` guarda cuántas abrió.
+- `inicio`: bloques con los que empieza el Nivel 1; `newBlocks` debe listar también los de las estaciones (así los cuentan los niveles siguientes).
+- `'Q'` = puerta parlante: se abre cuando un robot cerca usa «decir».
+- Pruebas: `EST.auto=true` hace que las estaciones no pausen. Las grabaciones (`demo`) de los niveles largos se generan con un robot automático que juega con la solución.
+- **Hecho:** Pradera. **Pendiente:** pasar Cueva, Hielo, Fábrica y Taller a esta estructura (hoy conservan sus misiones cortas).
+- Mapa: primero tarjetas grandes de mundo con su fondo SVG; al hacer clic, sus niveles (Nivel 1, Nivel 2, Cooperativo, Jefe). Lo usan todos los juegos.
 
 ### Mundo 5 · Taller de NPC (`19-robo-npc.js`, `NLEVELS` se agrega al final de `LEVELS`)
 

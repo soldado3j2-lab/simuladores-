@@ -335,7 +335,7 @@ def ganar_sube_enseguida(t):
     p.evaluate("GAME='robo'; openLevel(LEVELS[0], 0); closeModal(); startGame(); finishLevel('¡Bien!')")
     esperar(p, "!cuenta.pendiente", "subió al ganar")
     al = estado_srv(p, "ana")
-    si(al["estado"]["done"].get("m1"), "el servidor tiene m1")
+    si(al["estado"]["done"].get("p1"), "el servidor tiene p1")
     tp = srv(p, {"accion": "profe.entrar", "pass": "profe123"})["token"]
     fila = srv(p, {"accion": "profe.equipos", "token": tp, "curso": codigo})["equipos"][0]
     si(fila["resumen"].get("robo") == 1 and fila["puntos"] == 1, "resumen y puntos: %r" % fila)
@@ -387,9 +387,9 @@ def dos_integrantes_misma_cuenta(t):
     esperar(pb, "!cuenta.pendiente && !sincEnCurso", "B quieta")
     pa.evaluate("GAME='robo'; openLevel(LEVELS[0], 0); closeModal(); startGame(); finishLevel('¡Bien!')")
     esperar(pa, "!cuenta.pendiente && !sincEnCurso", "A gana y sube")
-    si(not pb.evaluate("store.done.m1"), "B todavía no lo tiene")
+    si(not pb.evaluate("store.done.p1"), "B todavía no lo tiene")
     pb.evaluate("ultimaBajada = 0; GAME='robo'; renderMap(); show('map')")
-    esperar(pb, "store.done.m1 === true", "al abrir el mapa, B trae la misión que ganó A")
+    esperar(pb, "store.done.p1 === true", "al abrir el mapa, B trae la misión que ganó A")
     esperar(pb, "!cuenta.pendiente", "B queda al día")
 
 
@@ -410,7 +410,7 @@ def cambiar_integrantes_desde_el_menu(t):
 def ya_no_hay_jugador_2(t):
     p = t.pestana(t.pc()); codigo, _ = curso(p); crear_por_ui(p, codigo)
     esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana'", "entró")
-    p.evaluate("GAME='robo'; const i = LEVELS.findIndex(l => l.id === 'm7'); openLevel(LEVELS[i], i); closeModal()")
+    p.evaluate("GAME='robo'; const i = LEVELS.findIndex(l => l.id === 'pc'); openLevel(LEVELS[i], i); closeModal()")
     si(not p.query_selector("#cParejaBtn"), "en una misión de 2 jugadores no aparece «Entrar como jugador 2»: es el mismo equipo")
 
 

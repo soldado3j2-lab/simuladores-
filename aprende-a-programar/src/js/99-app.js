@@ -17,7 +17,7 @@ function renderCourses(){
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
     const done=g.levels.filter(l=>store.done[l.id]).length;
     b.innerHTML=`<span class="cgrade">${g.grade}</span>${g.tag?`<span class="ctag">${g.tag}</span>`:''}<span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
-    b.onclick=()=>{GAME=g.id; renderMap(); show('map');};
+    b.onclick=()=>{GAME=g.id; MAPA.mundo=null; renderMap(); show('map');};
     c.appendChild(b);
   }
   for(const [gr,n,d,col] of SOON){const b=document.createElement('div'); b.className='course soon'; b.style.setProperty('--cc',col); b.innerHTML=`<span class="cgrade">${gr}</span><span class="cname">${n}</span><span class="cdesc">${d}</span><span class="cdesc">Próximamente</span>`; c.appendChild(b);}

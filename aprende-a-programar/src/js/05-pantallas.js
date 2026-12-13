@@ -10,38 +10,82 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
+// mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
+const MAPA={mundo:null};
+const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
+function mundoArte(w){
+  const W=GAMES[GAME].worlds[w]; if(!W||typeof ASSETS==='undefined') return null;
+  const art=W.art||(typeof WNAME!=='undefined'&&WNAME[W.kind]); const svg=art&&ASSETS['bg_'+art+'_far']; if(!svg) return null;
+  const near=ASSETS['bg_'+art+'_near'];
+  const u=x=>`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}")`;
+  return (near?u(near)+',':'')+u(svg);
+}
+function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||out[out.length-1].w!==lv.world) out.push({w:lv.world,lvs:[]}); out[out.length-1].lvs.push({lv,i}); }); return out;}
+// «Nivel 2», «Cooperativo», «Jefe»… según el tipo y su orden dentro del mundo
+function etiquetaNivel(lv){
+  if(!lv||lv.free) return '';
+  if(lv.boss) return '👑 Jefe'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.editor&&l.players!==2);
+  return 'Nivel '+(mis.indexOf(lv)+1);
+}
+function abrirMundo(w){MAPA.mundo=w; renderMap();}
 function renderMap(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;
   const g=$('levelGrid'); g.innerHTML='';
-  const LV=GL(), WD=GAMES[GAME].worlds;
-  LV.forEach((lv,i)=>{
-    const wd=WD[lv.world];
-    if(i===0||lv.world!==LV[i-1].world){const h=document.createElement('div');h.className='worldhead';h.style.setProperty('--wc',wd.color);h.innerHTML=`<span class="wbadge">Mundo ${wd.n}</span>${wd.name}<small>${wd.desc}</small>`;g.appendChild(h);}
-    const locked=!isUnlocked(i), done=!!store.done[lv.id];
-    const c=document.createElement('button');
-    c.className='lcard'+(locked?' locked':'')+(done?' done':'')+(lv.players===2?' coop':'')+(lv.boss?' boss':'');
-    c.style.setProperty('--wc',wd.color);
-    c.innerHTML=`<div class="lnum">${done?'✓':lv.boss?'👑':i+1}</div>
-      <div class="ltitle">${lv.title}</div>
-      <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
-      <div class="lstate">${locked?'🔒 Bloqueada':done?'Completada':lv.boss?'Jefe del mundo':lv.players===2?'👥 Cooperativo · 2 jugadores':lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
-    if(!locked) c.onclick=()=>openLevel(lv,i);
-    g.appendChild(c);
-  });
+  const WD=GAMES[GAME].worlds, M=mundosDe();
+  if(MAPA.mundo&&!M.some(m=>m.w===MAPA.mundo)) MAPA.mundo=null;
+  g.className=MAPA.mundo?'grid niveles':'grid mundos';
+  if(!MAPA.mundo){
+    for(const m of M){
+      const wd=WD[m.w]||{name:m.w,color:'#888',n:0,desc:''}, hechos=m.lvs.filter(x=>store.done[x.lv.id]).length;
+      const abierto=m.lvs.some(x=>isUnlocked(x.i)), todo=hechos===m.lvs.length;
+      const c=document.createElement('button'); c.type='button'; c.className='wcard'+(abierto?'':' locked')+(todo?' done':''); c.dataset.w=m.w;
+      c.style.setProperty('--wc',wd.color);
+      const arte=mundoArte(m.w); if(arte) c.style.backgroundImage=arte; else c.classList.add('sin-arte');
+      c.innerHTML=`${arte?'':`<span class="w-icono">${ICONO_JUEGO[GAME]||'🎮'}</span>`}
+        <div class="w-pie"><span class="wbadge">Mundo ${wd.n}</span><b>${wd.name}</b><small>${wd.desc||''}</small>
+        <span class="w-prog">${abierto?`${todo?'⭐':'✓'} ${hechos}/${m.lvs.length}`:'🔒 Bloqueado'}</span></div>`;
+      if(abierto) c.onclick=()=>abrirMundo(m.w);
+      g.appendChild(c);
+    }
+  } else {
+    const m=M.find(x=>x.w===MAPA.mundo), wd=WD[m.w]||{name:m.w,color:'#888',n:0,desc:''};
+    const h=document.createElement('div'); h.className='wbanner'; h.style.setProperty('--wc',wd.color);
+    const arte=mundoArte(m.w); if(arte) h.style.backgroundImage=arte;
+    h.innerHTML=`<button class="ghost w-volver" type="button">← Mundos</button><div><span class="wbadge">Mundo ${wd.n}</span><h3>${wd.name}</h3><small>${wd.desc||''}</small></div>`;
+    h.querySelector('.w-volver').onclick=()=>{MAPA.mundo=null; renderMap();};
+    g.appendChild(h);
+    for(const {lv,i} of m.lvs){
+      const locked=!isUnlocked(i), done=!!store.done[lv.id], et=etiquetaNivel(lv);
+      const c=document.createElement('button'); c.type='button'; c.dataset.id=lv.id;
+      c.className='lcard'+(locked?' locked':'')+(done?' done':'')+(lv.players===2?' coop':'')+(lv.boss?' boss':'')+(lv.long?' largo':'');
+      c.style.setProperty('--wc',wd.color);
+      const ico=done?'✓':lv.boss?'👑':lv.players===2?'👥':lv.editor?'🛠️':(et.replace('Nivel ','')||'•');
+      c.innerHTML=`<div class="lnum">${ico}</div>
+        <div class="letq">${et}</div>
+        <div class="ltitle">${lv.title}</div>
+        <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+        <div class="lstate">${locked?'🔒 Bloqueado':done?'Completado':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'🏃 Nivel largo · aprendes bloques nuevos':'🏃 Nivel largo'):lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
+      if(!locked) c.onclick=()=>openLevel(lv,i);
+      g.appendChild(c);
+    }
+  }
   if(typeof avMapa==='function') avMapa();
 }
 
 function openLevel(lv,i){
+  if(typeof estAbrir==='function') estAbrir(lv);
+  if(lv&&!lv.free&&lv.world) MAPA.mundo=lv.world;
   level=lv; levelIndex=i; curPlayer=0;
   zone=usesRobot(lv)?(lv.zone||'robot'):'nivel';
   if(usesRobot(lv)&&GAME==='robo'&&!lv.free) seedRobot();
   const wd=GAMES[GAME].worlds[lv.world]||{name:'',color:'#888'};
   if(lv.vars) for(const v of lv.vars) if(!store.vars.includes(v)) store.vars.push(v);
   if(lv.npc){const R=robotOf(); while(R.length<3) R.push([]); const C=codeFor(lv); while(C.length<3) C.push([]);}
-  $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${lv.boss?'':'Misión '+(i+1)+' · '}${lv.title} ${lv.players===2?'<small>👥 cooperativo</small>':''}`;
+  $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${etiquetaNivel(lv)?etiquetaNivel(lv)+' · ':''}${lv.title}`;
   $('legendKeys').textContent=lv.noKeys?'⌨️ Teclado apagado: el robot se mueve solo con su programa':'🎮 Las teclas son las que tú programes';
   renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission(); ctCodeUI();
   updateSoundBtn();
@@ -51,7 +95,7 @@ function openLevel(lv,i){
 function usesRobot(lv){const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false);}
 function seedRobot(){
   const R=robotOf(); if(R[0].length||R[1].length) return;
-  for(const id of ['b1','m8','m6','m5','m4','m3','m2','m1']){
+  for(const id of ['b1','pc','p2','p1','m8','m6','m5','m4','m3','m2','m1']){
     const c=store.code[id]; if(!c||!((c[0]||[]).length)) continue;
     for(let p=0;p<2;p++){R[p]=JSON.parse(JSON.stringify((c[p]||[]).filter(st=>st.blocks[0]&&st.blocks[0].type==='tecla'))); R[p].forEach(st=>{st.id=uid();st.blocks.forEach(reid);});}
     save(); setTimeout(()=>toast('🤖 Tu robot trae los controles que programaste en la Pradera. Están en «Mi robot».'),300); return;

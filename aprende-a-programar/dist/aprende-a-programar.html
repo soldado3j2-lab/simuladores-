@@ -298,6 +298,30 @@ button{font:inherit;cursor:pointer}
   .ed-bar{flex-wrap:wrap}
   #level.aventura #game{max-width:100%}
 }
+
+/* mapa por mundos */
+#levelGrid.mundos{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.wcard{position:relative;min-height:210px;border:none;border-radius:24px;overflow:hidden;cursor:pointer;background-color:var(--wc);background-size:cover;background-position:center bottom;box-shadow:0 8px 24px rgba(0,0,0,.14);text-align:left;padding:0;display:flex;align-items:flex-end;transition:transform .18s,box-shadow .18s;font:inherit;color:#fff}
+.wcard:hover{transform:translateY(-4px) scale(1.01);box-shadow:0 14px 30px rgba(0,0,0,.2)}
+.wcard.sin-arte{background-image:linear-gradient(140deg,var(--wc),#1c1c3a)}
+.wcard .w-icono{position:absolute;top:18px;right:22px;font-size:64px;opacity:.85}
+.w-pie{width:100%;padding:16px 18px 14px;background:linear-gradient(0deg,rgba(10,12,30,.82),rgba(10,12,30,.55) 70%,transparent);display:flex;flex-direction:column;gap:3px}
+.w-pie b{font-size:26px;letter-spacing:-.4px;text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.w-pie small{font-size:13px;opacity:.9;line-height:1.3}
+.w-pie .wbadge{align-self:flex-start}
+.w-prog{position:absolute;top:14px;left:14px;background:rgba(255,255,255,.92);color:#1c1c1e;font-weight:800;font-size:13px;padding:5px 11px;border-radius:999px}
+.wcard.done .w-prog{background:#30d158;color:#fff}
+.wcard.locked{filter:grayscale(.85) brightness(.75);cursor:not-allowed}
+.wcard.locked:hover{transform:none}
+.wbanner{grid-column:1/-1;position:relative;min-height:170px;border-radius:24px;overflow:hidden;background-color:var(--wc);background-size:cover;background-position:center bottom;display:flex;align-items:flex-end;padding:18px 20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.wbanner::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,12,30,.75),transparent 75%)}
+.wbanner>*{position:relative}
+.wbanner h3{margin:4px 0 2px;font-size:30px;letter-spacing:-.5px}
+.wbanner small{opacity:.9}
+.w-volver{position:absolute!important;top:14px;left:14px;background:rgba(255,255,255,.92)!important;color:#1c1c1e!important}
+#levelGrid.niveles .lcard{min-height:190px}
+.lcard .letq{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--wc)}
+.lcard.largo{background:linear-gradient(160deg,#fff 60%,#eefbf1)}
 </style>
 </head>
 <body>
@@ -719,64 +743,36 @@ const WORLDS={
   fabrica:{kind:'fabrica',n:4,name:'Fábrica volcán',color:'#ff6b35',desc:'Sensores y decisiones entre bandas, lava y láseres',slime:'#ff6b35',dirt:'#2a2022',dot:'#4a2a22',top:'#4a4a4f',top2:'#ff7a2a',blk:'#4a4f5a',blk2:'#626875',blk3:'#7d8494'},
 };
 const LEVELS=[
- {world:'pradera',id:'m1',title:'Primeros pasos',chips:['eventos','mover'],newBlocks:['tecla','mover'],players:1,
-  goal:'🚩 Lleva a tu robot hasta la bandera.',
-  explain:'Todo programa empieza con un <b>evento</b>: algo que pasa, como presionar una tecla. Debajo del evento enganchas las <b>acciones</b> que hará el robot.',
-  hint:'Arrastra «al presionar tecla →» al área blanca y engánchale debajo «mover 5 pasos». Pulsa <b>▶ Jugar</b> y mantén presionada la flecha →.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5}))]],
-  demo:[['ArrowRight',260]], cheat:[[S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:5}))]],
-  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...............F..',G20,G20]},
- {world:'pradera',id:'m2',title:'Ida y vuelta',chips:['números negativos','varios programas'],newBlocks:[],players:1,
-  goal:'⭐ Recoge la estrella y luego vuelve a la bandera.',
-  explain:'El número del bloque es un <b>parámetro</b>. Si es positivo, el robot va a la derecha; si es <b>negativo</b> (como -5), va a la izquierda. Puedes tener varios programas a la vez: uno por cada tecla.',
-  hint:'Haz dos programas: «al presionar tecla →» con «mover 5 pasos» y «al presionar tecla ←» con «mover -5 pasos».',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5}))]],
-  demo:[['ArrowRight',66],['ArrowLeft',140]],
-  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.F.......1.......*..',G20,G20]},
- {world:'pradera',id:'m3',title:'¡A saltar!',chips:['saltar','probar y corregir'],newBlocks:['saltar'],players:1,
-  goal:'🦘 Salta el pozo, atrapa la estrella y sube el muro alto hasta la bandera.',
-  explain:'«saltar con fuerza» solo funciona cuando el robot pisa el suelo. El muro del final es alto: <b>experimenta</b> cambiando el número de la fuerza. ¡Probar y corregir también es programar!',
-  hint:'Agrega «al presionar tecla ↑» con «saltar con fuerza 10». Si no alcanzas el muro alto, prueba con 13 o 14.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13}))]],
-  demo:[['ArrowRight',14],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight+ArrowUp',3],['ArrowRight',50],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
-  map:[E20,E20,E20,E20,E20,E20,E20,'..........*....#....','...............#....','.1...#.........#..F.','#########...########','#########^^^########']},
- {world:'pradera',id:'m4',title:'La llave',chips:['coger objetos'],newBlocks:['coger'],players:1,
-  goal:'🔑 Coge la llave y llévala hasta la puerta para abrirla.',
-  explain:'«coger / soltar objeto» hace dos cosas: si tienes las manos vacías, <b>coge</b> el objeto que tocas; si ya llevas algo, lo <b>suelta</b>. Usa una tecla nueva para esta acción.',
-  hint:'Crea «al presionar tecla espacio» con «coger / soltar objeto». Sube a la plataforma, coge la llave y camina hasta la puerta.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger'))]],
-  demo:[['ArrowRight',22],['ArrowRight+ArrowUp',3],['ArrowRight',25],['',10],['Space',3],['ArrowRight',90]],
-  map:['..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','.......K......#.....','......###.....D.....','.1..#.........D..F..',G20,G20]},
- {world:'pradera',id:'m5',title:'Peso justo',chips:['planificar','decir'],newBlocks:['decir'],players:1,
-  goal:'📦 La reja roja solo se abre mientras algo pisa el botón rojo. Usa la caja para mantenerlo presionado y cruza.',
-  explain:'Un buen programador <b>planifica</b> antes de actuar: ¿qué tiene que pasar primero? <br>Bonus: con el bloque nuevo «decir» tu robot puede hablar.',
-  hint:'Coge la caja, suéltala encima del botón y pasa por la reja abierta. Bonus: «al presionar tecla H» + «decir ¡Hola!».',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyH'}),B('decir',{t:'¡Hola!'}))]],
-  demo:[['ArrowRight',14],['Space',3],['ArrowRight',37],['Space',3],['',20],['ArrowRight',100]],
-  map:['.............#......','.............#......','.............#......','.............#......','.............#......','.............#......','.............#......','.............#......','.............A......','.1.O....a....A...F..',G20,G20]},
- {world:'pradera',id:'m6',title:'¡Pégale!',chips:['pegar','varias acciones'],newBlocks:['pegar'],players:1,
-  goal:'👊 Derrota a los slimes y rompe el muro agrietado para llegar a la bandera.',
-  explain:'Un mismo evento puede tener <b>varias acciones</b>, una debajo de otra, y se ejecutan en orden. Prueba poner «pegar» y «decir ¡Toma!» bajo la misma tecla.',
-  hint:'«al presionar tecla X» + «pegar». El robot golpea hacia donde está mirando. Si un slime te toca, vuelves al inicio.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyX'}),B('pegar'),B('decir',{t:'¡Toma!'}))]],
-  demo:[['KeyX',300],['ArrowRight',100],['ArrowRight+KeyX',30],['ArrowRight',70]],
-  map:['..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............#.....','..............W.....','.1.....E...E..W..F..',G20,G20]},
- {world:'pradera',id:'m7',title:'Trabajo en equipo',chips:['cooperativo','2 programas'],newBlocks:[],players:2,
-  goal:'🤝 Los dos robots deben llegar a la bandera. Cada reja se abre solo si alguien pisa un botón de su mismo color.',
-  explain:'Ahora hay <b>dos robots y dos programas</b>. Usa la pestaña «Jugador 2» para programar al robot naranja con otras teclas, por ejemplo W A D. ¡Pónganse de acuerdo!',
-  hint:'Jugador 1: flechas. Jugador 2: D (mover 5), A (mover -5), W (saltar). Uno pisa el botón mientras el otro cruza; luego el otro pisa el botón del otro lado.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11}))],
-       [S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11}))]],
-  demo:[['ArrowRight+KeyD',24],['ArrowRight',48],['KeyD',56],['ArrowRight',48],['KeyD',45],['ArrowRight',16]],
-  map:['........#.....#.....','........#.....#.....','........#.....#.....','........#.....#.....','........#.....#.....','........#.....#.....','........#.....#.....','........#.....#.....','........A.....B.....','.12..a..A.a.b.B.b.F.',G20,G20]},
- {world:'pradera',id:'m8',title:'Misión final',chips:['todo junto','al iniciar'],newBlocks:['inicio'],players:2,
-  goal:'🏆 Usen todo lo aprendido: el slime, la caja, el botón y la llave. ¡Los dos robots a la bandera!',
-  explain:'El bloque nuevo «al hacer clic en ▶» se ejecuta <b>una sola vez</b>, justo cuando empieza el juego. Úsalo para que tus robots saluden al arrancar.',
-  hint:'Uno derrota al slime, ponen la caja en el botón y cruzan la reja. Luego suben a la plataforma por la llave y abren la puerta.',
-  sol:[[S(B('inicio'),B('decir',{t:'¡Vamos!'})),S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'ArrowDown'}),B('coger')),S(B('tecla',{key:'ShiftRight'}),B('pegar'))],
-       [S(B('inicio'),B('decir',{t:'¡Listo!'})),S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyS'}),B('coger')),S(B('tecla',{key:'KeyF'}),B('pegar'))]],
-  demo:[['KeyF',60],['KeyS',3],['KeyD',43],['KeyS',3],['ArrowRight',77],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowDown',3],['ArrowRight+ArrowUp',3],['ArrowRight',40],['KeyD',27],['KeyD+KeyW',3],['KeyD',12],['KeyD+KeyW',3],['KeyD',40]],
-  map:['..........#.....#...','..........#.....#...','..........#.....#...','..........#.....#...','..........#.....#...','..........#.....#...','..........#.....#...','..........#.K...#...','..........A.##..D...','.12O.E..a.A...#.D.F.',G20,G20]},
+ {world:'pradera',long:true,id:'p1',title:'Aprende a moverte',chips:['eventos','mover','saltar','coger','pegar','decir'],inicio:['tecla','mover'],newBlocks:['tecla','mover','saltar','coger','pegar','decir','inicio'],players:1,
+  stations:[
+   {blocks:['saltar'],titulo:'Saltar.',texto:'Viene un escalón y un pozo con pinchos. «saltar con fuerza» solo funciona cuando el robot pisa el suelo; el número es la fuerza.',pista:'«al presionar tecla ↑» + «saltar con fuerza 11». Mantén → y toca ↑ justo antes del pozo.'},
+   {blocks:['coger'],titulo:'Coger y soltar.',texto:'La puerta está cerrada con llave. «coger / soltar objeto» coge lo que tocas si tienes las manos vacías, y lo suelta si ya llevas algo.',pista:'«al presionar tecla espacio» + «coger / soltar objeto». Sube a la plataforma, coge la llave y llévala a la puerta.'},
+   {blocks:['pegar'],titulo:'Pegar.',texto:'Hay slimes y un muro agrietado. «pegar» golpea hacia donde mira tu robot: apaga a los slimes y rompe el muro.',pista:'«al presionar tecla X» + «pegar». Acércate un poco y pega antes de que el slime te toque.'},
+   {blocks:['decir','inicio'],titulo:'Decir.',texto:'Esta puerta parlante se abre cuando tu robot le dice algo. Bonus: «al hacer clic en ▶» corre una sola vez cuando empieza el juego.',pista:'«al presionar tecla H» + «decir ¡Ábrete!». Párate cerca de la puerta y presiona H.'}],
+  goal:'🚩 Recorre la pradera hasta la bandera. En cada 🧩 aprendes un bloque nuevo.',
+  explain:'Todo programa empieza con un <b>evento</b>, como presionar una tecla. Debajo enganchas las <b>acciones</b>. El número es un <b>parámetro</b>: positivo va a la derecha y negativo a la izquierda.',
+  hint:'Arrastra «al presionar tecla →» y engánchale «mover 5 pasos». Haz otro con ← y «mover -5 pasos». Pulsa ▶ Jugar y camina hasta la primera 🧩.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar')),S(B('tecla',{key:'KeyH'}),B('decir',{t:'¡Ábrete!'})),S(B('inicio'),B('decir',{t:'¡Vamos!'}))]],
+  cheat:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar')),S(B('tecla',{key:'KeyH'}),B('decir',{t:'¡Ábrete!'}))]],
+  demo:[['ArrowRight',128],['ArrowRight+ArrowUp',3],['ArrowRight',33],['ArrowRight+ArrowUp',3],['ArrowRight',45],['ArrowRight+ArrowUp',3],['ArrowRight',45],['ArrowRight+ArrowUp',3],['ArrowRight',31],['',2],['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',18],['Space',1],['ArrowRight',51],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',4],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['ArrowRight',12],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',7],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['ArrowRight',14],['KeyX',1],['',9],['KeyX',1],['ArrowRight',1],['ArrowRight+ArrowUp',3],['ArrowRight',2],['',3],['KeyX',1],['',2],['ArrowRight',15],['KeyX',1],['ArrowRight',55],['ArrowRight+KeyH',1],['ArrowRight',51],['ArrowRight+ArrowUp',3],['ArrowRight',45],['ArrowRight+ArrowUp',3],['ArrowRight',64]],
+  map:["................................................#................#.......#......................","................................................#................#.......#......................","................................................#................#.......#......................","................................................#................#.......#......................","................................................#................#.......#......................","................................................#................#.......#......................",".................................*..............#................#.......#.....*................","..........................................K.....#................#.......#......................","............................##...........###....D................W.......Q...........#..........",".1.......*....$...#.........##........$.........D...$....E...E...W...$...Q..........##......F...","######################...#######...###########################################...###############","######################^^^#######^^^###########################################^^^###############"]},
+ {world:'pradera',long:true,id:'p2',title:'El gran recorrido',chips:['todo junto','probar y corregir'],newBlocks:[],players:1,
+  stations:[{},{},{},{}],
+  goal:'🏞️ Cruza toda la pradera: islas, slimes, una caja para la reja, la llave de arriba, un muro muy alto y la puerta parlante.',
+  explain:'Ya tienes todos los bloques de la pradera: tú eliges cuáles usar. El muro del final es más alto: <b>experimenta</b> con la fuerza del salto. Los 📍 son puntos de control.',
+  hint:'Si no alcanzas el muro alto, sube la fuerza del salto a 13. La caja se coge y se suelta encima del botón para abrir la reja.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar')),S(B('tecla',{key:'KeyH'}),B('decir',{t:'¡Ábrete!'}))]],
+  cheat:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar')),S(B('tecla',{key:'KeyH'}),B('decir',{t:'¡Ábrete!'}))]],
+  demo:[['ArrowRight',32],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',164],['KeyX',1],['ArrowRight',1],['ArrowRight+ArrowUp',3],['ArrowRight',1],['',4],['ArrowRight',27],['KeyX',1],['ArrowRight',62],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['Space',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',6],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['ArrowRight',9],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['Space',1],['',1],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['ArrowRight',16],['ArrowRight+ArrowUp',3],['ArrowRight',53],['ArrowRight+ArrowUp',3],['ArrowRight',26],['',6],['ArrowRight',2],['ArrowRight+ArrowUp',3],['ArrowRight',29],['',3],['ArrowRight',8],['ArrowRight+ArrowUp',3],['ArrowRight',30],['Space',1],['ArrowRight',7],['ArrowRight+ArrowUp',3],['ArrowRight',125],['ArrowRight+ArrowUp',3],['ArrowRight',27],['ArrowRight+ArrowUp',3],['ArrowRight',49],['ArrowRight+KeyH',1],['ArrowRight',47],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',2],['KeyX',1],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['ArrowRight',1],['',1],['KeyX',1],['',1],['ArrowRight',1],['',3],['ArrowRight',1],['',3],['ArrowRight',1],['KeyX',1],['',2],['ArrowRight',1],['',2],['ArrowRight',1],['',3],['KeyX',1],['',9],['KeyX',1],['ArrowRight',15],['ArrowRight+ArrowUp',3],['ArrowRight',45],['ArrowRight+ArrowUp',3],['ArrowRight',39]],
+  map:["..........................................#.....................#.........................#..................#......................","..........................................#.....................#.........................#..................#......................","..........................................#.....................#.........................#..................#......................","..........................................#.....................#....................K....#..................#......................","..........................................#.....................#...................###...#..................#......................","...................*.................*....#.....................#...............*.........#..................#......................","....................................E.....#.....................#..............###........#..................#........*.............","..................###.............#####...#.....................#.........................#........##........#......................",".......#......##..........................W.....................A.........###.............D........##........Q......................",".1....##..................$....E..........W..E...E...$..O....a..A.......$.................D....$...##........Q...E.........###..F...","###########............############################################...#################################...###########....###########","###########^^^^^^^^^^^^############################################^^^#################################^^^###########^^^^###########"]},
+ {world:'pradera',id:'pc',title:'Puertas de colores',chips:['cooperativo','planificar'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Cada botón abre la reja de su color solo mientras alguien lo pisa.',
+  explain:'Es un <b>puzzle</b>: piensen el orden antes de moverse. Programen al robot naranja en la pestaña «Jugador 2» con otras teclas (por ejemplo W A D, S para coger). Una caja también puede pisar un botón.',
+  hint:'1) Uno pisa el botón rojo para que pase el otro. 2) Del otro lado hay otro botón rojo. 3) La caja va en el botón azul. 4) El botón verde abre la reja verde; hay otro botón verde al final para que pase el último.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger'))],
+       [S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyS'}),B('coger'))]],
+  demo:[['ArrowRight',24],['KeyD',56],['ArrowRight',32],['Space',2],['',6],['ArrowRight',32],['Space',2],['',6],['KeyD',16],['ArrowRight',32],['Space',2],['',6],['ArrowRight',16],['KeyD',56]],
+  map:[".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......#.....#.#.#..",".......A.....B.C.D..",".12.a..AOa.cbB.CKDcF","####################","####################"]},
 
  {world:'pradera',boss:'slime',id:'b1',title:'Jefe: Rey Slime',chips:['jefe','usa tu código'],newBlocks:[],players:1,
   goal:'👑 Derrota al Rey Slime: pégale 5 veces.',
@@ -982,6 +978,11 @@ function normalizar(s){
     for(const id of ['m1','m2','m3','m4','m5','m6','m7','m8']) delete st.code[id];
     st.v=3; st._migrado=true;
   }
+  // diciembre 2026: la Pradera pasó de 8 misiones cortas a niveles largos (p1, p2, pc)
+  const D=st.done;
+  if(['m1','m2','m3','m4','m5','m6','m7','m8'].some(k=>D[k])) D.p1=true;
+  if(D.m7||D.m8||D.b1){D.p2=true; D.pc=true;}
+  if(!st.est||typeof st.est!=='object') st.est={};
   return st;
 }
 function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}
@@ -1026,38 +1027,82 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
+// mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
+const MAPA={mundo:null};
+const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
+function mundoArte(w){
+  const W=GAMES[GAME].worlds[w]; if(!W||typeof ASSETS==='undefined') return null;
+  const art=W.art||(typeof WNAME!=='undefined'&&WNAME[W.kind]); const svg=art&&ASSETS['bg_'+art+'_far']; if(!svg) return null;
+  const near=ASSETS['bg_'+art+'_near'];
+  const u=x=>`url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(x)}")`;
+  return (near?u(near)+',':'')+u(svg);
+}
+function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||out[out.length-1].w!==lv.world) out.push({w:lv.world,lvs:[]}); out[out.length-1].lvs.push({lv,i}); }); return out;}
+// «Nivel 2», «Cooperativo», «Jefe»… según el tipo y su orden dentro del mundo
+function etiquetaNivel(lv){
+  if(!lv||lv.free) return '';
+  if(lv.boss) return '👑 Jefe'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.editor&&l.players!==2);
+  return 'Nivel '+(mis.indexOf(lv)+1);
+}
+function abrirMundo(w){MAPA.mundo=w; renderMap();}
 function renderMap(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;
   const g=$('levelGrid'); g.innerHTML='';
-  const LV=GL(), WD=GAMES[GAME].worlds;
-  LV.forEach((lv,i)=>{
-    const wd=WD[lv.world];
-    if(i===0||lv.world!==LV[i-1].world){const h=document.createElement('div');h.className='worldhead';h.style.setProperty('--wc',wd.color);h.innerHTML=`<span class="wbadge">Mundo ${wd.n}</span>${wd.name}<small>${wd.desc}</small>`;g.appendChild(h);}
-    const locked=!isUnlocked(i), done=!!store.done[lv.id];
-    const c=document.createElement('button');
-    c.className='lcard'+(locked?' locked':'')+(done?' done':'')+(lv.players===2?' coop':'')+(lv.boss?' boss':'');
-    c.style.setProperty('--wc',wd.color);
-    c.innerHTML=`<div class="lnum">${done?'✓':lv.boss?'👑':i+1}</div>
-      <div class="ltitle">${lv.title}</div>
-      <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
-      <div class="lstate">${locked?'🔒 Bloqueada':done?'Completada':lv.boss?'Jefe del mundo':lv.players===2?'👥 Cooperativo · 2 jugadores':lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
-    if(!locked) c.onclick=()=>openLevel(lv,i);
-    g.appendChild(c);
-  });
+  const WD=GAMES[GAME].worlds, M=mundosDe();
+  if(MAPA.mundo&&!M.some(m=>m.w===MAPA.mundo)) MAPA.mundo=null;
+  g.className=MAPA.mundo?'grid niveles':'grid mundos';
+  if(!MAPA.mundo){
+    for(const m of M){
+      const wd=WD[m.w]||{name:m.w,color:'#888',n:0,desc:''}, hechos=m.lvs.filter(x=>store.done[x.lv.id]).length;
+      const abierto=m.lvs.some(x=>isUnlocked(x.i)), todo=hechos===m.lvs.length;
+      const c=document.createElement('button'); c.type='button'; c.className='wcard'+(abierto?'':' locked')+(todo?' done':''); c.dataset.w=m.w;
+      c.style.setProperty('--wc',wd.color);
+      const arte=mundoArte(m.w); if(arte) c.style.backgroundImage=arte; else c.classList.add('sin-arte');
+      c.innerHTML=`${arte?'':`<span class="w-icono">${ICONO_JUEGO[GAME]||'🎮'}</span>`}
+        <div class="w-pie"><span class="wbadge">Mundo ${wd.n}</span><b>${wd.name}</b><small>${wd.desc||''}</small>
+        <span class="w-prog">${abierto?`${todo?'⭐':'✓'} ${hechos}/${m.lvs.length}`:'🔒 Bloqueado'}</span></div>`;
+      if(abierto) c.onclick=()=>abrirMundo(m.w);
+      g.appendChild(c);
+    }
+  } else {
+    const m=M.find(x=>x.w===MAPA.mundo), wd=WD[m.w]||{name:m.w,color:'#888',n:0,desc:''};
+    const h=document.createElement('div'); h.className='wbanner'; h.style.setProperty('--wc',wd.color);
+    const arte=mundoArte(m.w); if(arte) h.style.backgroundImage=arte;
+    h.innerHTML=`<button class="ghost w-volver" type="button">← Mundos</button><div><span class="wbadge">Mundo ${wd.n}</span><h3>${wd.name}</h3><small>${wd.desc||''}</small></div>`;
+    h.querySelector('.w-volver').onclick=()=>{MAPA.mundo=null; renderMap();};
+    g.appendChild(h);
+    for(const {lv,i} of m.lvs){
+      const locked=!isUnlocked(i), done=!!store.done[lv.id], et=etiquetaNivel(lv);
+      const c=document.createElement('button'); c.type='button'; c.dataset.id=lv.id;
+      c.className='lcard'+(locked?' locked':'')+(done?' done':'')+(lv.players===2?' coop':'')+(lv.boss?' boss':'')+(lv.long?' largo':'');
+      c.style.setProperty('--wc',wd.color);
+      const ico=done?'✓':lv.boss?'👑':lv.players===2?'👥':lv.editor?'🛠️':(et.replace('Nivel ','')||'•');
+      c.innerHTML=`<div class="lnum">${ico}</div>
+        <div class="letq">${et}</div>
+        <div class="ltitle">${lv.title}</div>
+        <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
+        <div class="lstate">${locked?'🔒 Bloqueado':done?'Completado':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'🏃 Nivel largo · aprendes bloques nuevos':'🏃 Nivel largo'):lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
+      if(!locked) c.onclick=()=>openLevel(lv,i);
+      g.appendChild(c);
+    }
+  }
   if(typeof avMapa==='function') avMapa();
 }
 
 function openLevel(lv,i){
+  if(typeof estAbrir==='function') estAbrir(lv);
+  if(lv&&!lv.free&&lv.world) MAPA.mundo=lv.world;
   level=lv; levelIndex=i; curPlayer=0;
   zone=usesRobot(lv)?(lv.zone||'robot'):'nivel';
   if(usesRobot(lv)&&GAME==='robo'&&!lv.free) seedRobot();
   const wd=GAMES[GAME].worlds[lv.world]||{name:'',color:'#888'};
   if(lv.vars) for(const v of lv.vars) if(!store.vars.includes(v)) store.vars.push(v);
   if(lv.npc){const R=robotOf(); while(R.length<3) R.push([]); const C=codeFor(lv); while(C.length<3) C.push([]);}
-  $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${lv.boss?'':'Misión '+(i+1)+' · '}${lv.title} ${lv.players===2?'<small>👥 cooperativo</small>':''}`;
+  $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${etiquetaNivel(lv)?etiquetaNivel(lv)+' · ':''}${lv.title}`;
   $('legendKeys').textContent=lv.noKeys?'⌨️ Teclado apagado: el robot se mueve solo con su programa':'🎮 Las teclas son las que tú programes';
   renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission(); ctCodeUI();
   updateSoundBtn();
@@ -1067,7 +1112,7 @@ function openLevel(lv,i){
 function usesRobot(lv){const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false);}
 function seedRobot(){
   const R=robotOf(); if(R[0].length||R[1].length) return;
-  for(const id of ['b1','m8','m6','m5','m4','m3','m2','m1']){
+  for(const id of ['b1','pc','p2','p1','m8','m6','m5','m4','m3','m2','m1']){
     const c=store.code[id]; if(!c||!((c[0]||[]).length)) continue;
     for(let p=0;p<2;p++){R[p]=JSON.parse(JSON.stringify((c[p]||[]).filter(st=>st.blocks[0]&&st.blocks[0].type==='tecla'))); R[p].forEach(st=>{st.id=uid();st.blocks.forEach(reid);});}
     save(); setTimeout(()=>toast('🤖 Tu robot trae los controles que programaste en la Pradera. Están en «Mi robot».'),300); return;
@@ -1601,13 +1646,13 @@ const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para 
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>Z';
+const SOLID='#DWI<>ZQ';
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[]; if(typeof fxs!=='undefined') fxs=[];
-  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
+  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset(); EST.list=[]; EST.q=[];
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
@@ -1629,11 +1674,14 @@ function loadWorld(lv){
     else if(ch==='H'){holes.push(c*T+T/2); grid[r][c]='.';}
     else if(ch==='!'){crystals.push({x:c*T+T/2,y:r*T+T/2}); grid[r][c]='.';}
     else if(ch==='X'){bossAt={c,r}; grid[r][c]='.';}
+    else if(ch==='$'){EST.list.push({c,r}); grid[r][c]='.';}
+    else if(ch==='Q'){EST.q.push({c,r});}
   }
   for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
+  estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -1927,6 +1975,7 @@ function updateBoss(){
 }
 
 function update(){
+  if(EST.pausa) return;
   lt++;
   for(const b of buttons){
     const zone={x:b.c*T+4,y:b.r*T+T-14,w:T-8,h:16};
@@ -2033,10 +2082,11 @@ function update(){
   shots=shots.filter(s=>!s.dead);
   for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=q.float?0:0.15;q.life--;}
   parts=parts.filter(q=>q.life>0);
+  estUpdate();
   updateCam(false);
 
   if(!won&&!level.boss&&flag){
-    const allStars=stars.every(s=>s.got);
+    const allStars=level.long||stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
     if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
   }
@@ -2044,7 +2094,7 @@ function update(){
 
 function winLevel(){
   if(won) return;
-  won=true; sfx('win'); fxConfeti();
+  won=true; sfx('win'); fxConfeti(); EST.cp[level.id]=null;
   for(let i=0;i<120;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:camX+Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
   setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
 }
@@ -2075,7 +2125,7 @@ function startGame(){
 function stopGame(){
   playing=false; won=false; threads=[]; runVars={}; if(level) loadLevelWorld(level); setGlow(new Set()); updatePlayBtn();
 }
-function updatePlayBtn(){const b=$('btnPlay');b.textContent=playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing);}
+function updatePlayBtn(){const b=$('btnPlay'), pausa=typeof EST!=='undefined'&&EST.pausa&&playing; b.textContent=pausa?'▶ Seguir':playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing&&!pausa);}
 $('btnPlay').onclick=()=>{playing?stopGame():startGame();};
 
 window.addEventListener('keydown',e=>{
@@ -2187,6 +2237,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='L') return drawSpr('lava_'+f2,x,y,T,T);
   if(ch==='>'||ch==='<') return drawSpr('conveyor_right_'+(Math.floor(frame/8)%2+1),x,y,T,T,undefined,ch==='<');
   if(ch==='W') return drawSpr('breakable_wall',x,y,T,T);
+  if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
   if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); return drawSpr('door_closed',x,y,T,2*T); }
@@ -2341,7 +2392,7 @@ function drawButtons(){
 }
 function drawFlag(){
   if(!flag) return;
-  const x=flag.c*T+10, y=flag.r*T+T, ok=stars.every(s=>s.got);
+  const x=flag.c*T+10, y=flag.r*T+T, ok=level.long||stars.every(s=>s.got);
   if(drawSpr('flag_'+(Math.floor(frame/15)%2+1),flag.c*T,y-2*T,T,2*T)){ if(!ok){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('🔒',x+20,y-58);} return; }
   ctx.fillStyle='#d1d1d6'; rr(x-2,y-78,5,78,2); ctx.fill();
   ctx.fillStyle='#ffd60a'; circ(x+0.5,y-80,5); ctx.fill();
@@ -2609,7 +2660,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),0);
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
@@ -2622,7 +2673,7 @@ function drawWorld(){
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark) drawDark();
-  drawHUD(); drawNpcHUD(); avHUD(); edOverlay();
+  drawHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
 }
 
 /* =========================================================
@@ -5265,6 +5316,134 @@ function drawLuciernagas(){
   ctx.globalAlpha=1;
 }
 /* =========================================================
+   ROBO MISIONES · NIVELES LARGOS (tipo plataforma con cámara)
+   - lv.long=true: un solo robot, la cámara lo sigue y las estrellas
+     son bonus (no hacen falta para ganar).
+   - '$' en el mapa = estación. lv.stations[k] (de izquierda a derecha):
+       {blocks:[...], titulo, texto, pista}  → enseña bloques nuevos
+       {}                                    → solo punto de control
+     Al tocarla queda como punto de control. Si trae bloques nuevos, el
+     juego se pausa, los bloques aparecen en la paleta y el alumno los
+     programa; luego pulsa «▶ Seguir».
+   - lv.inicio: bloques con los que empieza el nivel (antes de las estaciones).
+   - store.est[lv.id]: cuántas estaciones ya abrió (se guarda entre clases).
+   - 'Q' en el mapa: puerta parlante; se abre cuando un robot cerca «dice» algo.
+   - EST.auto=true (pruebas): las estaciones no pausan.
+   ========================================================= */
+const EST={auto:false,pausa:false,cp:{},list:[],q:[],run:-1,nuevos:[]};
+function estAbiertas(lv){
+  if(!lv||!lv.stations) return 0;
+  if(store.teacher||store.done[lv.id]) return lv.stations.length;
+  return Math.min(lv.stations.length,(store.est&&store.est[lv.id])||0);
+}
+// los bloques del nivel crecen con las estaciones abiertas
+(function(){
+  for(const lv of LEVELS) if(lv.stations){
+    const todos=[...lv.blocks], ini=[...(lv.inicio||lv.newBlocks)], base=lv.explain;
+    const bloqueadas=()=>lv.stations.slice(estAbiertas(lv)).flatMap(s=>s.blocks||[]);
+    Object.defineProperty(lv,'blocks',{get(){const b=bloqueadas(); return todos.filter(t=>!b.includes(t));},configurable:true});
+    Object.defineProperty(lv,'newBlocks',{get(){
+      let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
+      return k?[...lv.stations[k-1].blocks]:ini;},configurable:true});
+    Object.defineProperty(lv,'explain',{get(){
+      let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
+      const s=k?lv.stations[k-1]:null;
+      return s?`<b>${s.titulo}</b> ${s.texto}<br><small>💡 ${s.pista}</small>`:base;},configurable:true});
+  }
+})();
+
+/* --- carga (la llama loadWorld) --- */
+function estCargar(lv){
+  EST.list.sort((a,b)=>a.c-b.c).forEach((s,k)=>s.k=k);
+  EST.run=-1; EST.pausa=false;
+  const k=EST.cp[lv.id];
+  if(k!=null&&EST.list[k]&&players.length){
+    const s=EST.list[k]; EST.run=k;
+    for(const p of players){p.x=p.sx=s.c*T+7; p.y=p.sy=s.r*T+T-34;}
+    camX=0; updateCam(true);
+  }
+}
+/* --- cada cuadro (la llama update) --- */
+function estUpdate(){
+  if(!level) return;
+  if(EST.q.length) qUpdate();
+  if(!EST.list.length) return;
+  const p=players[0]; if(!p) return;
+  for(const s of EST.list){
+    if(s.k<=EST.run) continue;
+    if(Math.abs((p.x+p.w/2)-(s.c*T+T/2))<T*0.8&&p.y+p.h>s.r*T-T&&p.y<s.r*T+T){ estLlegar(s); break; }
+  }
+}
+function estLlegar(s){
+  EST.run=s.k; EST.cp[level.id]=s.k;
+  for(const p of players){p.sx=s.c*T+7; p.sy=s.r*T+T-34;}
+  const st=level.stations[s.k]||{}, antes=estAbiertas(level);
+  if(!store.est||typeof store.est!=='object') store.est={};
+  if((store.est[level.id]||0)<s.k+1){store.est[level.id]=s.k+1; save();}
+  sfx('power'); fxBrillo(s.c*T+T/2,s.r*T-10); burst(s.c*T+T/2,s.r*T,'#30d158',14,3);
+  const nuevos=antes<=s.k?(st.blocks||[]):[];
+  if(!nuevos.length){ if(!EST.auto) toast('📍 ¡Punto de control! Si pierdes, vuelves aquí.'); return; }
+  EST.nuevos=nuevos; renderPalette(); renderMission();
+  if(!EST.auto) estPausar(st,nuevos);
+}
+function estPausar(st,nuevos){
+  EST.pausa=true; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();
+  const chips=nuevos.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ');
+  modal(`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p><p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. Agrega el bloque a tu programa y pulsa <b>▶ Seguir</b>.</p>`,
+    [['✏️ ¡A programar!','big',()=>closeModal()]]);
+}
+function estSeguir(){ EST.pausa=false; EST.nuevos=[]; updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+
+/* --- puerta parlante 'Q' --- */
+function qUpdate(){
+  const habla=players.filter(p=>p.bubbleT>0&&p.bubble);
+  if(!habla.length) return;
+  for(const q of EST.q){
+    if(grid[q.r][q.c]!=='Q') continue;
+    if(habla.some(p=>Math.abs(p.x+p.w/2-(q.c*T+T/2))<T*3)){
+      for(const o of EST.q) if(o.c===q.c&&grid[o.r][o.c]==='Q'){grid[o.r][o.c]='.'; burst(o.c*T+T/2,o.r*T+T/2,'#bf5af2',10,3);}
+      sfx('door'); fxBrillo(q.c*T+T/2,q.r*T);
+    }
+  }
+}
+function qDraw(x,y,c,r){
+  ctx.fillStyle='#5e3aa8'; rr(x+4,y,T-8,T,6); ctx.fill();
+  ctx.fillStyle='#8f6be8'; for(let k=0;k<3;k++){ctx.fillRect(x+9+k*9,y+3,4,T-6);}
+  if(at(c,r-1)!=='Q'){ // arriba: un globo de diálogo que se mueve
+    const b=Math.sin(frame*0.08)*2;
+    ctx.fillStyle='#fff'; rr(x+4,y-26+b,32,20,8); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x+14,y-7+b); ctx.lineTo(x+20,y-7+b); ctx.lineTo(x+15,y-1+b); ctx.fill();
+    ctx.fillStyle='#5e3aa8'; for(let k=0;k<3;k++){circ(x+12+k*8,y-16+b,2.2); ctx.fill();}
+  }
+  return true;
+}
+
+/* --- dibujo de las estaciones y la pausa --- */
+function estDraw(){
+  for(const s of EST.list){
+    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length;
+    ctx.fillStyle='#55627d'; rr(x-3,y-58,6,58,3); ctx.fill();
+    ctx.fillStyle=ok?'#30d158':(ense?'#ff9f0a':'#8e8e93'); rr(x-15,y-78,30,24,7); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.font='bold 15px system-ui'; ctx.textAlign='center';
+    ctx.fillText(ok?'✓':(ense?'🧩':'📍'),x,y-60);
+    if(!ok&&ense){ctx.globalAlpha=0.5+0.5*Math.sin(frame*0.1); ctx.strokeStyle='#ffd60a'; ctx.lineWidth=3; rr(x-18,y-81,36,30,9); ctx.stroke(); ctx.globalAlpha=1;}
+  }
+}
+function estOverlay(){
+  if(!EST.pausa) return;
+  ctx.fillStyle='rgba(20,20,40,.55)'; ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
+  ctx.fillText('🧩 Agrega el bloque nuevo a tu programa',W/2,H/2-8);
+  ctx.font='16px system-ui'; ctx.fillText('y pulsa «▶ Seguir»',W/2,H/2+18);
+}
+// el botón Jugar sirve para seguir cuando está en pausa
+(function(){
+  const play=$('btnPlay'), orig=play.onclick;
+  play.onclick=e=>{ if(EST.pausa){estSeguir(); return;} orig(e); };
+})();
+// al abrir un nivel desde el mapa se empieza desde el principio
+function estAbrir(lv){ if(lv) EST.cp[lv.id]=null; EST.pausa=false; EST.nuevos=[]; }
+/* =========================================================
    CUENTAS DE EQUIPO
    Cada equipo tiene una cuenta (usuario y contraseña) que comparten
    todos sus integrantes: cualquiera entra y juegan el mismo progreso.
@@ -5769,7 +5948,7 @@ function renderCourses(){
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
     const done=g.levels.filter(l=>store.done[l.id]).length;
     b.innerHTML=`<span class="cgrade">${g.grade}</span>${g.tag?`<span class="ctag">${g.tag}</span>`:''}<span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
-    b.onclick=()=>{GAME=g.id; renderMap(); show('map');};
+    b.onclick=()=>{GAME=g.id; MAPA.mundo=null; renderMap(); show('map');};
     c.appendChild(b);
   }
   for(const [gr,n,d,col] of SOON){const b=document.createElement('div'); b.className='course soon'; b.style.setProperty('--cc',col); b.innerHTML=`<span class="cgrade">${gr}</span><span class="cname">${n}</span><span class="cdesc">${d}</span><span class="cdesc">Próximamente</span>`; c.appendChild(b);}

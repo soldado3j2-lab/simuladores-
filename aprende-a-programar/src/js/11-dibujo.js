@@ -96,6 +96,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='L') return drawSpr('lava_'+f2,x,y,T,T);
   if(ch==='>'||ch==='<') return drawSpr('conveyor_right_'+(Math.floor(frame/8)%2+1),x,y,T,T,undefined,ch==='<');
   if(ch==='W') return drawSpr('breakable_wall',x,y,T,T);
+  if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
   if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); return drawSpr('door_closed',x,y,T,2*T); }
@@ -250,7 +251,7 @@ function drawButtons(){
 }
 function drawFlag(){
   if(!flag) return;
-  const x=flag.c*T+10, y=flag.r*T+T, ok=stars.every(s=>s.got);
+  const x=flag.c*T+10, y=flag.r*T+T, ok=level.long||stars.every(s=>s.got);
   if(drawSpr('flag_'+(Math.floor(frame/15)%2+1),flag.c*T,y-2*T,T,2*T)){ if(!ok){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('🔒',x+20,y-58);} return; }
   ctx.fillStyle='#d1d1d6'; rr(x-2,y-78,5,78,2); ctx.fill();
   ctx.fillStyle='#ffd60a'; circ(x+0.5,y-80,5); ctx.fill();
@@ -518,7 +519,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),0);
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
@@ -531,6 +532,6 @@ function drawWorld(){
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark) drawDark();
-  drawHUD(); drawNpcHUD(); avHUD(); edOverlay();
+  drawHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
 }
 

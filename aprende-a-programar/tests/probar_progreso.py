@@ -41,18 +41,18 @@ def prueba(nombre):
 prueba("progreso viejo: m10 abierta y completada en el juego 1")(r"""
 () => {
   store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
-  GAME = 'robo'; renderMap();
+  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
   const i = GL().findIndex(l => l.id === 'm10');
-  const card = document.querySelectorAll('#levelGrid .lcard')[i];
+  const card = tarjeta('m10');
   return [i >= 0 && !card.classList.contains('locked') && card.classList.contains('done'), card ? card.className : 'sin tarjeta'];
 }
 """)
 prueba("una misión completada siempre está abierta, aunque la anterior no lo esté")(r"""
 () => {
   store.done = {m10:true}; store.teacher = false;
-  GAME = 'robo'; renderMap();
+  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
   const i = GL().findIndex(l => l.id === 'm10');
-  const card = document.querySelectorAll('#levelGrid .lcard')[i];
+  const card = tarjeta('m10');
   return [!card.classList.contains('locked'), card.className];
 }
 """)
@@ -60,10 +60,9 @@ prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
 () => {
   store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
   if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
-  GAME = 'robo2'; renderMap();
-  const cards = [...document.querySelectorAll('#levelGrid .lcard')];
+  GAME = 'robo2'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
   const ids = GL().map(l => l.id);
-  const ok = ['m9','c3'].every(id => cards[ids.indexOf(id)] && cards[ids.indexOf(id)].classList.contains('done'));
+  const ok = ['m9','c3'].every(id => { const c = tarjeta(id); return c && c.classList.contains('done'); });
   const mapa1 = GAMES.robo.levels.some(l => ['m9','c3','m11','f3'].includes(l.id));
   return [ok && !mapa1 && ids.join() === 'm9,c3,m11,f3', 'juego2=' + ids.join() + ' juego1 tiene automáticas=' + mapa1];
 }
@@ -280,16 +279,16 @@ prueba("NPC: el evento «al golpear a un enemigo» corre el sonido y el efecto")
 """)
 prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r"""
 () => {
-  GAME = 'robo'; store.done = {m1: true, m2: true, crea: true}; store.teacher = false;
-  store.code.m1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
+  GAME = 'robo'; store.done = {p1: true, p2: true, crea: true}; store.teacher = false;
+  store.code.p1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
   avStart(); closeModal(); avIniciar(avLista(1), 'dificil', false);
   const lista = AV.list.map(x => x.lv.id).join(','), usa = stacksOf(0).length;
-  pressKey('ArrowRight'); for (let f = 0; f < 400 && !won; f++) { frame++; update(); } releaseKey('ArrowRight');
-  if (won) finishLevel('ok');   // winLevel lo llama con setTimeout
+  pressKey('ArrowRight'); for (let f = 0; f < 60; f++) { frame++; update(); } releaseKey('ArrowRight');
+  const camino = players[0].x > 200; won = true; finishLevel('ok');   // (winLevel llama a finishLevel con setTimeout)
   const gano = !playing && AV.score >= 500; closeModal();
   avPlay(1); players[0].inv = 0; killPlayer(players[0], 'pinchos');
   const vidas = AV.lives; avEnd();
-  return [lista === 'm1,m2' && usa === 1 && gano && vidas === 2, JSON.stringify({lista, usa, gano, score: AV.score, vidas})];
+  return [lista === 'p1,p2' && usa === 1 && camino && gano && vidas === 2, JSON.stringify({lista, usa, gano, score: AV.score, vidas})];
 }
 """)
 prueba("nivel propio: se dibuja, se guarda y la ficha escapa el texto")(r"""
@@ -322,7 +321,7 @@ prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
 """)
 prueba("aventura heavy: 1 vida y si pierdes vuelves a la primera misión")(r"""
 () => {
-  GAME = 'robo'; store.done = {m1: true, m2: true, m3: true}; store.teacher = false;
+  GAME = 'robo'; store.done = {p1: true, p2: true, c1: true}; store.teacher = false;
   avIniciar(avLista(1), 'heavy', false); const vidas0 = AV.lives;
   AV.score = 900; avPlay(2); players[0].inv = 0; killPlayer(players[0], 'pinchos');
   const msg = $('modal').textContent.includes('primera misión');
@@ -333,21 +332,51 @@ prueba("aventura heavy: 1 vida y si pierdes vuelves a la primera misión")(r"""
 """)
 prueba("una misión con vidas: no guarda récord y vuelve a la práctica")(r"""
 () => {
-  GAME = 'robo'; store.avBest = 0; const L = GL(), i = L.findIndex(l => l.id === 'm2'); openLevel(L[i], i);
+  GAME = 'robo'; store.avBest = 0; const L = GL(), i = L.findIndex(l => l.id === 'p2'); openLevel(L[i], i);
   const visible = $('btnAvSolo').style.display !== 'none';
   avSolo(); const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes('Jugar')); b.click();
   const solo = AV.on && AV.solo && AV.list.length === 1 && AV.lives === 3;
   AV.score = 5000; avSalir();
-  return [visible && solo && !AV.on && !store.avBest && level.id === 'm2', JSON.stringify({visible, solo, best: store.avBest, lv: level.id})];
+  return [visible && solo && !AV.on && !store.avBest && level.id === 'p2', JSON.stringify({visible, solo, best: store.avBest, lv: level.id})];
 }
 """)
 prueba("arte: cada misión de un mundo usa otro fondo, hay adornos y el taller tiene su arte")(r"""
 () => {
   GAME = 'robo'; const L = GL(), abrir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); return [bgNombre('far'), decoLista().length]; };
-  const [a] = abrir('m1'), [b] = abrir('m2'), [c, decos] = abrir('m3'), [t] = abrir('n1');
+  const [a] = abrir('p1'), [b] = abrir('p2'), [c, decos] = abrir('pc'), [t] = abrir('n1');
   const fx = (fxSpr('fx_spark', 10, 10), fxs.length);
   return [a === 'bg_meadow_far' && b === 'bg_meadow_far_2' && c === 'bg_meadow_far_3' && decos > 0 && t.startsWith('bg_workshop_far') && artW() === 'workshop' && fx === 1,
     JSON.stringify({a, b, c, decos, t, fx})];
+}
+""")
+prueba("nivel largo: la estación pausa, abre el bloque nuevo y queda como punto de control")(r"""
+() => {
+  GAME = 'robo'; store.done = {}; store.est = {}; store.teacher = false; EST.auto = false;
+  const L = GL(), i = L.findIndex(l => l.id === 'p1'); openLevel(L[i], i);
+  const antes = level.blocks.includes('saltar');
+  store.code.p1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
+  startGame(); pressKey('ArrowRight'); for (let f = 0; f < 200 && !EST.pausa; f++) { frame++; update(); }
+  const pausa = EST.pausa, ahora = level.blocks.includes('saltar'), xa = players[0].x; closeModal();
+  for (let f = 0; f < 30; f++) { frame++; update(); }
+  const quieto = players[0].x === xa; $('btnPlay').click(); releaseKey('ArrowRight');
+  players[0].inv = 0; killPlayer(players[0], 'pinchos'); const cp = Math.abs(players[0].x - xa) < T * 2;
+  stopGame(); const reinicia = Math.abs(players[0].x - xa) < T * 2;
+  return [!antes && pausa && ahora && quieto && !EST.pausa && cp && reinicia && store.est.p1 === 1, JSON.stringify({antes, pausa, ahora, quieto, cp, reinicia, est: store.est})];
+}
+""")
+prueba("puerta parlante: se abre cuando el robot dice algo cerca")(r"""
+() => {
+  GAME = 'robo'; store.teacher = true; const L = GL(), i = L.findIndex(l => l.id === 'p1'); openLevel(L[i], i); startGame();
+  const q = EST.q[0], p = players[0]; p.x = (q.c - 2) * T; p.y = q.r * T + T - 34;
+  frame++; update(); const cerrada = grid[q.r][q.c] === 'Q';
+  p.bubble = '¡Ábrete!'; p.bubbleT = 60; frame++; update(); store.teacher = false;
+  return [cerrada && grid[q.r][q.c] === '.', JSON.stringify({cerrada, ahora: grid[q.r][q.c]})];
+}
+""")
+prueba("progreso viejo de la Pradera (m1…m8) pasa a los niveles nuevos")(r"""
+() => {
+  const a = normalizar({v: 3, done: {m4: true}}), b = normalizar({v: 3, done: {m8: true, b1: true}});
+  return [a.done.p1 && !a.done.p2 && b.done.p1 && b.done.p2 && b.done.pc, JSON.stringify({a: a.done, b: b.done})];
 }
 """)
 

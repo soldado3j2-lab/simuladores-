@@ -17,13 +17,13 @@ const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para 
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>Z';
+const SOLID='#DWI<>ZQ';
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
   grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[]; if(typeof fxs!=='undefined') fxs=[];
-  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
+  plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset(); EST.list=[]; EST.q=[];
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
@@ -45,11 +45,14 @@ function loadWorld(lv){
     else if(ch==='H'){holes.push(c*T+T/2); grid[r][c]='.';}
     else if(ch==='!'){crystals.push({x:c*T+T/2,y:r*T+T/2}); grid[r][c]='.';}
     else if(ch==='X'){bossAt={c,r}; grid[r][c]='.';}
+    else if(ch==='$'){EST.list.push({c,r}); grid[r][c]='.';}
+    else if(ch==='Q'){EST.q.push({c,r});}
   }
   for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
+  estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -343,6 +346,7 @@ function updateBoss(){
 }
 
 function update(){
+  if(EST.pausa) return;
   lt++;
   for(const b of buttons){
     const zone={x:b.c*T+4,y:b.r*T+T-14,w:T-8,h:16};
@@ -449,10 +453,11 @@ function update(){
   shots=shots.filter(s=>!s.dead);
   for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=q.float?0:0.15;q.life--;}
   parts=parts.filter(q=>q.life>0);
+  estUpdate();
   updateCam(false);
 
   if(!won&&!level.boss&&flag){
-    const allStars=stars.every(s=>s.got);
+    const allStars=level.long||stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
     if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
   }
@@ -460,7 +465,7 @@ function update(){
 
 function winLevel(){
   if(won) return;
-  won=true; sfx('win'); fxConfeti();
+  won=true; sfx('win'); fxConfeti(); EST.cp[level.id]=null;
   for(let i=0;i<120;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:camX+Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
   setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
 }
@@ -491,7 +496,7 @@ function startGame(){
 function stopGame(){
   playing=false; won=false; threads=[]; runVars={}; if(level) loadLevelWorld(level); setGlow(new Set()); updatePlayBtn();
 }
-function updatePlayBtn(){const b=$('btnPlay');b.textContent=playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing);}
+function updatePlayBtn(){const b=$('btnPlay'), pausa=typeof EST!=='undefined'&&EST.pausa&&playing; b.textContent=pausa?'▶ Seguir':playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing&&!pausa);}
 $('btnPlay').onclick=()=>{playing?stopGame():startGame();};
 
 window.addEventListener('keydown',e=>{

@@ -41,6 +41,7 @@ JS = r"""
 (args)=>{
   const [game, idx, maxFrames] = args;
   GAME = game;
+  if (typeof EST !== 'undefined') EST.auto = true;   // las estaciones de los niveles largos no pausan
   const L = GAMES[GAME].levels;
   const lv = idx < 0 ? GAMES[GAME].free : L[idx];
   const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : update;
