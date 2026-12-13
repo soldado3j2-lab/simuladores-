@@ -24,7 +24,7 @@ Documento original del plan (en claude.ai): https://claude.ai/artifact/RhkFvrPwb
 
 | Curso | Juego | Inspirado en | Qué programa el alumno | Partes de la ruta | Estado |
 |---|---|---|---|---|---|
-| 8.º EGB | Robo Misiones (juego 1) + Piloto automático (juego 2) | Mario, Geometry Dash, Stumble Guys | Juego 1: los controles de un robot (24 misiones). Juego 2: el robot solo | 1 y 2 | ✅ modelo nuevo |
+| 8.º EGB | Robo Misiones (juego 1) + Piloto automático (juego 2) | Mario, Geometry Dash, Stumble Guys | Juego 1: los controles de un robot (21 misiones + 4 jefes). Juego 2: el robot solo | 1 y 2 | ✅ modelo nuevo |
 | 9.º EGB | Huerto Bot | Grow a Garden, granjas de Minecraft | Un dron granjero automático | 3 y 4 | ✅ |
 | 10.º EGB | Brawl Bots | Brawl Stars | La IA de un robot y de su equipo en una arena | 4 a 6 | ✅ |
 | 1.º BGU | Fútbol Bots | EA FC, Rocket League, RoboCup Junior | Robots futbolistas 2 contra 2 | 6 y 7 | ✅ |

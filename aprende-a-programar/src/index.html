@@ -17,9 +17,35 @@
   <p class="sub">Elige tu curso y programa con bloques</p>
   <canvas id="homeCanvas" width="640" height="240"></canvas>
   <div class="courses" id="courses"></div>
+  <button id="btnPanel" class="panel-link oculto" type="button">🧑‍🏫 Panel del profe</button>
 </section>
 
 <!-- MAP -->
+<section id="panel" class="screen">
+  <div class="map-head">
+    <button class="ghost" id="pVolver" type="button">← Inicio</button>
+    <h2>🧑‍🏫 Panel del profesor</h2>
+    <button class="ghost" id="pSalir" type="button">Salir del panel</button>
+  </div>
+  <div class="p-wrap">
+    <aside class="p-side">
+      <h3>Cursos</h3>
+      <div id="pCursos"></div>
+      <form id="pFormCurso" class="p-nuevo">
+        <input id="pNuevoCurso" placeholder="Nombre del curso, por ejemplo 8.º A" maxlength="40" aria-label="Nombre del curso nuevo">
+        <button id="pCrearCurso" class="pill" type="submit">＋ Crear curso</button>
+      </form>
+    </aside>
+    <div class="p-main">
+      <div class="ctabs" id="pTabs">
+        <button type="button" id="pTabAlumnos" class="on">Alumnos</button>
+        <button type="button" id="pTabEquipos">Equipos</button>
+        <button type="button" id="pTabRanking">Ranking</button>
+      </div>
+      <div id="pContenido"><p class="p-vacio">Elige un curso a la izquierda o crea uno nuevo.</p></div>
+    </div>
+  </div>
+</section>
 <section id="map" class="screen">
   <div class="map-head">
     <button class="ghost" id="mapBack">← Cursos</button>
@@ -89,6 +115,7 @@
 <script src="js/14-futbol.js"></script>
 <script src="js/15-ciudad.js"></script>
 <script src="js/16-cuentas.js"></script>
+<script src="js/17-panel.js"></script>
 <script src="js/99-app.js"></script>
 </body>
 </html>

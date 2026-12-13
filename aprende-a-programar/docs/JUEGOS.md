@@ -6,7 +6,7 @@ Plataformas en vista lateral, gravedad y cámara que sigue al robot cuando el ma
 
 ### Juego 1 · Robo Misiones (`GAMES.robo`, `LEVELS`) — solo teclado
 
-Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. 24 misiones, 4 de ellas jefes.
+Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. 21 misiones y 4 jefes (25 en el mapa).
 
 | Mundo | Misiones (bloque nuevo) | Mecánicas |
 |---|---|---|

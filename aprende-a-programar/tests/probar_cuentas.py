@@ -455,6 +455,103 @@ def ranking_de_equipos(t):
     p.click("#btnRanking")
     esperar(p, "/internet/i.test(document.getElementById('modalCard').innerText)", "sin internet avisa")
 
+# ============ tarea 8: panel del profesor ============
+def panel(p, pw="profe123"):
+    p.click("#btnPanel")
+    p.fill("#ppPass", pw); p.click("#ppBtn")
+
+
+def con_alumnos(t):
+    """PC con un curso 8.º A y dos alumnos (ana con progreso); devuelve la página, el código y un token de profe"""
+    p = t.pestana(t.pc()); codigo, tp = curso(p)
+    for u, n in [("ana", "Ana P."), ("beto", "Beto R.")]:
+        srv(p, {"accion": "registrar", "codigo": codigo, "nombre": n, "usuario": u, "pass": "secreto1"})
+    tk = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})["token"]
+    estado = p.evaluate("({done: {m1: true, m2: true, m3: true}, code: {c1: [[{id: 's1', x: 0, y: 0, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 7})].map(buildSpec)}], []]}, v: 3})")
+    srv(p, {"accion": "subir", "token": tk, "estado": estado, "resumen": {"robo": 3, "puntos": 5}, "base": 0})
+    return p, codigo, tp
+
+
+@prueba
+def panel_entrar_y_cursos(t):
+    p = t.pestana(t.pc())
+    si(p.is_visible("#btnPanel"), "botón del panel en la portada")
+    panel(p, "malmal")
+    esperar(p, "/incorrecta/i.test(document.getElementById('cErr').innerText)", "contraseña de profe mala")
+    p.fill("#ppPass", "profe123"); p.click("#ppBtn")
+    esperar(p, "document.getElementById('panel').classList.contains('active')", "abre el panel")
+    p.fill("#pNuevoCurso", "8.º B"); p.click("#pCrearCurso")
+    esperar(p, "/8\\.º B/.test(document.getElementById('pCursos').innerText)", "aparece el curso nuevo")
+    esperar(p, "!!document.querySelector('#modalCard .p-codigo')", "muestra el código del curso nuevo")
+    p.click("text=Listo")
+    codigo = p.evaluate("document.querySelector('.p-curso').dataset.codigo")
+    si(codigo in p.inner_text("#pCursos"), "se ve el código " + codigo)
+    p.click(".p-curso .p-activo")
+    esperar(p, "/cerrado/i.test(document.querySelector('.p-curso').innerText)", "se cierra")
+    r = srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Zoe", "usuario": "zoe", "pass": "secreto1"})
+    si(not r["ok"] and "cerrado" in r["error"], "curso cerrado no registra: %r" % r)
+    p.reload(); p.wait_for_function("typeof renderCourses === 'function'")
+    p.click("#btnPanel")
+    esperar(p, "document.getElementById('panel').classList.contains('active')", "la sesión de profe sigue al recargar (sin pedir contraseña)")
+
+
+@prueba
+def panel_tabla_de_alumnos(t):
+    p, codigo, _ = con_alumnos(t)
+    panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
+    p.click(f".p-curso[data-codigo='{codigo}']")
+    esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla de alumnos")
+    fila = p.inner_text("tr[data-u=ana]")
+    total = p.evaluate("GAMES.robo.levels.length")
+    si("Ana P." in fila and f"3/{total}" in fila and "\t5\t" in fila, "misiones por juego y puntos: %r" % fila)
+    si(p.is_visible("tr[data-u=beto]"), "beto también")
+
+
+@prueba
+def panel_equipos_y_ranking(t):
+    p, codigo, _ = con_alumnos(t)
+    panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
+    p.click(f".p-curso[data-codigo='{codigo}']"); p.click("#pTabEquipos")
+    p.fill("#pNuevoEquipo", "Cohetes"); p.click("#pCrearEquipo")
+    esperar(p, "!!document.querySelector('.p-eq[data-eq=Cohetes]')", "equipo creado")
+    p.click("#pTabAlumnos"); esperar(p, "!!document.querySelector('tr[data-u=ana] .p-equipo')", "tabla")
+    p.select_option("tr[data-u=ana] .p-equipo", "Cohetes")
+    esperar(p, "!!document.querySelector('tr[data-u=ana]') && document.querySelector('tr[data-u=ana] .p-equipo').value === 'Cohetes' && !document.querySelector('.p-cargando')", "asignado")
+    p.click("#pTabRanking")
+    esperar(p, "/Cohetes/.test(document.getElementById('pContenido').innerText) && /Ana P\\./.test(document.getElementById('pContenido').innerText)", "el ranking muestra el equipo con ana")
+    p.click("#pTabEquipos"); esperar(p, "!!document.querySelector('.p-eq[data-eq=Cohetes] .p-eq-ren')", "lista de equipos")
+    p.click(".p-eq[data-eq=Cohetes] .p-eq-ren"); p.fill("#pNombreNuevo", "Cometas"); p.click("#pConfirmar")
+    esperar(p, "!!document.querySelector('.p-eq[data-eq=Cometas]')", "renombrado")
+    p.click(".p-eq[data-eq=Cometas] .p-eq-borrar"); p.click("#pConfirmar")
+    esperar(p, "!document.querySelector('.p-eq')", "borrado")
+
+
+@prueba
+def panel_reset_ver_mover_borrar(t):
+    p, codigo, tp = con_alumnos(t)
+    otro = srv(p, {"accion": "profe.crearCurso", "token": tp, "nombre": "8.º B"})["codigo"]
+    panel(p); esperar(p, "!!document.querySelector('.p-curso')", "panel abierto")
+    p.click(f".p-curso[data-codigo='{codigo}']"); esperar(p, "!!document.querySelector('tr[data-u=ana]')", "tabla")
+    p.click("tr[data-u=ana] .p-ver")
+    esperar(p, "!!document.querySelector('#pVerProg .stack')", "muestra los bloques de ana")
+    si("7" in p.evaluate("[...document.querySelectorAll('#pVerProg input')].map(i => i.value).join(',')"), "mover 7")
+    si(p.evaluate("[...document.querySelectorAll('#pVerProg input, #pVerProg select')].every(i => i.disabled)"), "solo lectura")
+    p.evaluate("closeModal()")
+    p.click("tr[data-u=beto] .p-reset"); p.click("#pConfirmar")
+    esperar(p, "!!document.getElementById('pTemporal')", "muestra la contraseña temporal")
+    tmp = p.inner_text("#pTemporal").strip()
+    e = srv(p, {"accion": "entrar", "usuario": "beto", "pass": tmp})
+    si(e["ok"] and e["debeCambiar"], "la temporal sirve y obliga a cambiar: %r" % e)
+    p.evaluate("closeModal()")
+    p.select_option("tr[data-u=beto] .p-mover", otro); p.click("#pConfirmar")
+    esperar(p, "!document.querySelector('tr[data-u=beto]')", "beto se fue a otro curso")
+    si(len(srv(p, {"accion": "profe.alumnos", "token": tp, "curso": otro})["alumnos"]) == 1, "está en 8.º B")
+    p.click("tr[data-u=ana] .p-borrar")
+    esperar(p, "/Ana P\\./.test(document.getElementById('modalCard').innerText)", "pide confirmar con el nombre")
+    p.click("#pConfirmar")
+    esperar(p, "!document.querySelector('tr[data-u=ana]')", "ana borrada")
+    si(not srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})["ok"], "ya no puede entrar")
+
 
 def main():
     solo = sys.argv[1:]

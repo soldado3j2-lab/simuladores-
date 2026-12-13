@@ -24,7 +24,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 
 | Curso | Juego | Mundos y misiones | Conceptos |
 |---|---|---|---|
-| 8.º EGB | **Robo Misiones** (plataformas lateral, cooperativo de 2 en una PC) | Juego 1 (teclado): Pradera, Cueva, Hielo y Fábrica volcán · 24 misiones con 4 jefes. Juego 2 «Piloto automático»: 4 misiones | juego 1: eventos, parámetros, una habilidad por misión (agacharse, linterna, correr, embestida, doble salto, escudo, planear); juego 2: bucles, condiciones, sensores |
+| 8.º EGB | **Robo Misiones** (plataformas lateral, cooperativo de 2 en una PC) | Juego 1 (teclado): Pradera, Cueva, Hielo y Fábrica volcán · 21 misiones + 4 jefes. Juego 2 «Piloto automático»: 4 misiones | juego 1: eventos, parámetros, una habilidad por misión (agacharse, linterna, correr, embestida, doble salto, escudo, planear); juego 2: bucles, condiciones, sensores |
 | 9.º EGB | **Huerto Bot** (granja vista desde arriba con un dron) | La granja y El mercado · 8 misiones | bucles anidados, variables y monitor, operadores, «repetir hasta que», coordenadas, azar |
 | 10.º EGB | **Brawl Bots** (arena vista desde arriba, orbes de energía) | Entrenamiento, La arena y La liga · 8 misiones + Modo batalla | distancias, si/si no, energía, mensajes, bloques propios, súper |
 | 1.º BGU | **Fútbol Bots** (cancha vista desde arriba, 2 contra 2) | Entrenamiento, Coordenadas y ángulos, La liga · 7 misiones + Partido | coordenadas, ángulos, máquina de estados, roles, funciones con parámetro |
