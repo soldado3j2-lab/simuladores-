@@ -11,7 +11,7 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
 function renderMap(){
-  if(typeof soltarPareja==='function') soltarPareja();   // al volver al mapa se desconecta el jugador 2
+  if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: desconecta al jugador 2 y muestra el botón de ranking
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;

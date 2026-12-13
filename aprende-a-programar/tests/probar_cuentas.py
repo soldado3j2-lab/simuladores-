@@ -423,6 +423,38 @@ def salir_del_nivel_desconecta_j2(t):
     abrir_m7(p)
     si("jugador 2" in p.inner_text("#cParejaBtn") and p.evaluate("pareja === null"), "J2 desconectado al volver al mapa")
 
+# ============ tarea 7: ranking para alumnos ============
+@prueba
+def ranking_de_equipos(t):
+    p = t.pestana(t.pc()); codigo, tp = curso(p)
+    p.evaluate("GAME='robo'; renderMap(); show('map')")
+    si(not p.is_visible("#btnRanking"), "invitado: sin ranking")
+    p.evaluate("show('home')")
+    for eq in ["Cohetes", "Rayos"]:
+        srv(p, {"accion": "profe.equipo", "token": tp, "curso": codigo, "accion2": "crear", "equipo": eq})
+    for u, eq, pts in [("cata", "Cohetes", 6), ("dani", "Rayos", 4), ("eli", "Rayos", 4), ("fer", "Rayos", 4)]:
+        tk = srv(p, {"accion": "registrar", "codigo": codigo, "nombre": u.capitalize(), "usuario": u, "pass": "secreto1"})["token"]
+        srv(p, {"accion": "profe.asignar", "token": tp, "usuario": u, "equipo": eq})
+        srv(p, {"accion": "subir", "token": tk, "estado": {"done": {}}, "resumen": {"puntos": pts}, "base": 0})
+    entrar_por_ui(p, "dani"); esperar(p, "SKEY_ACTUAL === 'robomisiones_u_dani'", "dani entró")
+    # un nombre con HTML metido a mano en la hoja no debe ejecutarse
+    d = json.loads(SERVIDOR["datos"])
+    for a in d["T"]["Alumnos"]:
+        if a["usuario"] == "fer":
+            a["nombre"] = "<img src=x onerror=window.__xss=1>"
+    SERVIDOR["datos"] = json.dumps(d)
+    p.evaluate("GAME='robo'; renderMap(); show('map')")
+    si(p.is_visible("#btnRanking"), "con sesión: botón ranking")
+    p.click("#btnRanking")
+    esperar(p, "/Cohetes/.test(document.getElementById('modalCard').innerText)", "muestra el ranking")
+    txt = p.inner_text("#modalCard")
+    si(txt.index("Cohetes") < txt.index("Rayos"), "ordenado por promedio (Cohetes 6 > Rayos 4 aunque Rayos suma 12)")
+    si(p.evaluate("!!document.querySelector('#modalCard .rk-mio')") and "Rayos" in p.inner_text("#modalCard .rk-mio"), "marca mi equipo")
+    si("<img" in txt and p.evaluate("!document.querySelector('#modalCard img') && !window.__xss"), "los nombres van escapados")
+    p.evaluate("closeModal(); window.__sinRed = true")
+    p.click("#btnRanking")
+    esperar(p, "/internet/i.test(document.getElementById('modalCard').innerText)", "sin internet avisa")
+
 
 def main():
     solo = sys.argv[1:]

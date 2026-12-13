@@ -166,6 +166,28 @@ async function enviarCola(){
   }finally{colaEnCurso=false;}
 }
 function soltarPareja(){pareja=null;}
+function alAbrirMapa(){soltarPareja(); const b=$('btnRanking'); if(b) b.classList.toggle('oculto',!cuenta);}
+
+/* --- ranking de equipos del curso (puntaje = promedio por integrante) --- */
+async function verRanking(){
+  if(!cuenta) return;
+  modal('<h3>🏆 Ranking de equipos</h3><p>Cargando…</p>',[['Cerrar','big',()=>closeModal()]]);
+  const r=cuenta.token?await llamar('ranking',{token:cuenta.token}):{ok:false,codigo:'sesion'};
+  if(!r.ok){
+    const msg=r.codigo==='red'?'Necesitas internet para ver el ranking.':r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
+    if(r.codigo==='sesion'){cuenta.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
+    return modal(`<h3>🏆 Ranking de equipos</h3><p>${esc(msg)}</p>`,[['Cerrar','big',()=>closeModal()]]);
+  }
+  modal(rankingHTML(r.equipos||[],r.miEquipo,r.curso||cuenta.cursoNombre),[['Cerrar','big',()=>closeModal()]]);
+}
+function rankingHTML(equipos,mio,curso){
+  if(!equipos.length) return `<h3>🏆 Ranking de equipos</h3><p>Tu profesor todavía no armó equipos${curso?' en '+esc(curso):''}.</p>`;
+  const medalla=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
+  return `<h3>🏆 Ranking de equipos${curso?' · '+esc(curso):''}</h3>
+  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1 y cada jefe 3. El equipo usa el <b>promedio</b> por integrante.</p>
+  <ol class="rk">${equipos.map((e,i)=>`<li class="${e.equipo===mio?'rk-mio':''}"><span class="rk-pos">${medalla(i)}</span><span class="rk-eq"><b>${esc(e.equipo)}</b>${e.equipo===mio?' <em>(tu equipo)</em>':''}<small>${e.integrantes.map(x=>esc(x.nombre)+' '+x.puntos).join(' · ')||'sin integrantes'}</small></span><span class="rk-pts"><b>${e.promedio}</b><small>prom. · ${e.total} total</small></span></li>`).join('')}</ol>`;
+}
+if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();
 function botonPareja(t){
   if(!cuenta||!level||level.players<2) return;
   const b=document.createElement('button'); b.id='cParejaBtn'; b.type='button'; b.className='tab pareja';

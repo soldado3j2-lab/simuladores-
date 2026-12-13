@@ -196,3 +196,10 @@ button{font:inherit;cursor:pointer}
 .cform button[type=submit]{margin-top:6px;justify-self:start}
 .cerr{color:#d70015!important;font-weight:600;min-height:1.2em;margin-top:10px!important}
 .tab.pareja{margin-left:auto;background:#fff4e5;color:#a05a00}
+.rk{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.rk li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;background:#f5f6f8}
+.rk li.rk-mio{background:#e8f4ff;box-shadow:inset 0 0 0 2px #0a84ff}
+.rk-pos{font-size:22px;text-align:center}
+.rk-eq{display:grid;gap:2px}.rk-eq em{font-style:normal;color:#0a84ff;font-size:13px}
+.rk small{color:#6e6e73;font-size:13px;overflow-wrap:anywhere}
+.rk-pts{text-align:right;display:grid}.rk-pts b{font-size:22px}
