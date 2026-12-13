@@ -91,6 +91,7 @@ const DEFS={
   h_vender:{cat:'ac',parts:['vender cosecha 🪙']},
   mover :{cat:'mo',parts:['mover',{k:'n',type:'num',def:5},'pasos']},
   saltar:{cat:'mo',parts:['saltar con fuerza',{k:'n',type:'num',def:10}]},
+  agachar:{cat:'mo',parts:['agacharse']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   decir :{cat:'lo',parts:['decir',{k:'t',type:'text',def:'¡Hola!'}]},

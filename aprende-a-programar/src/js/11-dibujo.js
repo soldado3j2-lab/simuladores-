@@ -103,6 +103,11 @@ function drawTiles(){
       ctx.fillStyle='#3a3a3c'; rr(x+2,y,T-4,T-4,6); ctx.fill(); ctx.fillStyle='#1c1c1e'; ctx.fillRect(x+8,y+T-10,T-16,8);
       ctx.fillStyle='#ff453a'; circ(x+T/2,y+T-8,4); ctx.fill();
     }
+    else if(ch==='n'){
+      // techo bajo: losa de roca con estalactitas (sólida solo arriba)
+      ctx.fillStyle=theme.blk; ctx.fillRect(x,y,T,LOWH); ctx.fillStyle=theme.blk2; ctx.fillRect(x,y+LOWH-4,T,4);
+      ctx.fillStyle=theme.blk3; for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(x+k*13+2,y+LOWH);ctx.lineTo(x+k*13+7,y+LOWH+5+(k%2)*3);ctx.lineTo(x+k*13+12,y+LOWH);ctx.closePath();ctx.fill();}
+    }
     else if(ch==='^'){
       ctx.fillStyle='#8e8e93'; ctx.fillRect(x,y+T-6,T,6);
       ctx.fillStyle='#d1d1d6'; ctx.strokeStyle='#8e8e93'; ctx.lineWidth=1.5;
@@ -304,6 +309,7 @@ function drawShotsWarns(){
 function drawRobot(p,label){
   if(p.inv>0&&Math.floor(p.inv/5)%2===0&&playing) ctx.globalAlpha=.45;
   ctx.save(); ctx.translate(p.x+p.w/2,p.y+p.h); if(p.facing<0) ctx.scale(-1,1);
+  if(p.crouch) ctx.scale(1.15,0.58);   // pose agachada (hasta que lleguen los SVG)
   const walking=p.moving&&p.onGround, sw=walking?Math.sin(p.walkT*0.45):0, bob=walking?Math.abs(sw)*-1.5:0;
   ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(0,0,13,3,0,0,Math.PI*2); ctx.fill();
   ctx.fillStyle='#3a3a3c'; rr(-10+sw*3,-9,8,9,3); ctx.fill(); rr(2-sw*3,-9,8,9,3); ctx.fill();

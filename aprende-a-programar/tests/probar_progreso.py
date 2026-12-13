@@ -65,6 +65,19 @@ prueba("juego 2: su propio «Mi robot» y tarjeta «Juego 2» después del juego
   return [r1 !== r2 && r2 === store.robot2 && i1 >= 0 && i2 === i1 + 1, `i1=${i1} i2=${i2}`];
 }
 """)
+prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atraviesa el techo")(r"""
+() => {
+  GAME = 'robo'; const i = GL().findIndex(l => l.id === 'c2'); if (i < 0) return [false, 'no existe c2'];
+  openLevel(GL()[i], i); closeModal(); startGame();
+  const p = players[0], c = grid[9].indexOf('n');
+  p.x = c * T + 8; p.h = 20; p.y = 10 * T - 20 - 0.01; p.crouch = true; p.onGround = true;
+  for (let f = 0; f < 30; f++) update();       // nadie presiona ↓: crouchReq es falso
+  const techo = 9 * T + 16;
+  const ok = p.crouch && p.h === 20 && p.y >= techo && p.onGround;
+  playing = false;
+  return [ok, `crouch=${p.crouch} h=${p.h} y=${p.y.toFixed(1)} techo=${techo}`];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

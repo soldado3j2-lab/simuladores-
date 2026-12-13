@@ -47,7 +47,7 @@ function loadWorld(lv){
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
@@ -68,10 +68,13 @@ function solidAt(c,r){
   if(ch==='A'||ch==='B'||ch==='C') return !gateOpen[ch];
   return false;
 }
+const LOWH=16;   // el techo bajo «n» solo es sólido en sus 16 px de arriba (quedan 24 px libres)
+function cellBox(c,r){ if(solidAt(c,r)) return {x:c*T,y:r*T,w:T,h:T}; if(at(c,r)==='n') return {x:c*T,y:r*T,w:T,h:LOWH}; return null; }
+// devuelve la caja sólida que toca el rectángulo (o null)
 function rectSolid(x,y,w,h){
   const c0=Math.floor(x/T),c1=Math.floor((x+w-0.01)/T),r0=Math.floor(y/T),r1=Math.floor((y+h-0.01)/T);
-  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(solidAt(c,r)) return true;
-  return false;
+  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){const b=cellBox(c,r); if(b&&y<b.y+b.h&&y+h>b.y) return b;}
+  return null;
 }
 function moveX(e,dx){
   if(!dx) return false;
@@ -91,9 +94,10 @@ function moveY(e,dy){
   const n=Math.ceil(Math.abs(dy)/6), s=dy/n;
   for(let i=0;i<n;i++){
     const prevB=e.y+e.h; e.y+=s;
-    if(rectSolid(e.x,e.y,e.w,e.h)){
+    const hitB=rectSolid(e.x,e.y,e.w,e.h);
+    if(hitB){
       if(s>0){e.y=Math.floor((e.y+e.h)/T)*T-e.h-0.01; e.onGround=true;}
-      else e.y=(Math.floor(e.y/T)+1)*T+0.01;
+      else e.y=hitB.y+hitB.h+0.01;
       e.vy=0; return;
     }
     if(s>0) for(const pl of plats){
@@ -142,7 +146,7 @@ function killPlayer(p){
   if(p.inv>0) return;
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
-  p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90;
+  p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
 }
 function openDoor(c,r){
   const q=[[c,r]];
@@ -205,7 +209,8 @@ function* execStack(p,st){for(let i=1;i<st.blocks.length;i++) yield* execBlock(p
 function* execBlock(p,b){
   switch(b.type){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
-    case 'saltar': if(p.onGround){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;if(p.vy<0)sfx('jump');} break;
+    case 'agachar': p.crouchReq=true; break;
+    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;if(p.vy<0)sfx('jump');} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -226,7 +231,7 @@ function* execBlock(p,b){
 const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 function runPrograms(){
   const alive=new Set();
-  for(const p of players){p.dx=0; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  for(const p of players){p.dx=0; p.crouchReq=false; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
   let keyStarted=false;
   for(const p of players){
@@ -327,6 +332,10 @@ function update(){
 
   for(const p of players){
     p.cdG--;p.cdH--;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
+    // agacharse: mide 20 px (los pies no se mueven) y camina lento; se levanta solo si hay espacio
+    if(p.crouchReq&&!p.crouch){p.crouch=true; p.y+=34-20; p.h=20;}
+    else if(!p.crouchReq&&p.crouch&&!rectSolid(p.x,p.y+p.h-34,p.w,34)){p.crouch=false; p.y-=34-20; p.h=34;}
+    if(p.crouch) p.dx=Math.max(-2.5,Math.min(2.5,p.dx));
     if(p.dx) p.facing=p.dx>0?1:-1;
     if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
     if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;

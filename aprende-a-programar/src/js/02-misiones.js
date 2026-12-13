@@ -5,10 +5,12 @@
          O caja  a/b botón  A/B reja  E slime  W muro rompible  ^ pinchos
          M vagoneta  R roca que cae  r roca con ritmo  v carámbano  ! cristal
          I hielo  ~ agua  L lava  > < bandas  Z láser  H hoyo del topo  X jefe
+         n techo bajo (solo los 16 px de arriba son sólidos: hay que agacharse)
    ========================================================= */
 const E20='....................', G20='####################';
 const rp=(ch,n)=>ch.repeat(n);
 const CTRL=[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar'))];
+const CTRL_AG=[...CTRL,S(B('tecla',{key:'ArrowDown'}),B('agachar'))];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -82,6 +84,14 @@ const LEVELS=[
   map:[rp('#',36),'#'+rp('.',16)+'R'+rp('.',13)+'R'+rp('.',3)+'#','#'+rp('.',34)+'#','#..!'+rp('.',15)+'!'+rp('.',15)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#',
        '#'+rp('.',14)+'*'+rp('.',11)+'*'+rp('.',7)+'#','#'+rp('.',34)+'#','#1'+rp('.',5)+'!'+rp('.',21)+'!'+rp('.',3)+'F.#',
        rp('#',8)+'M'+rp('.',5)+rp('#',6)+'M'+rp('.',6)+rp('#',9), rp('#',8)+rp('^',6)+rp('#',6)+rp('^',7)+rp('#',9)]},
+ {world:'cueva',id:'c2',title:'Túnel bajo',chips:['agacharse','habilidad nueva'],newBlocks:['agachar'],players:1,
+  goal:'🕳️ Pasa por los túneles bajos hasta la bandera.',
+  explain:'Los túneles son muy bajos: tu robot de pie no cabe. Necesita una <b>habilidad nueva</b>: «agacharse». Mientras la tecla está presionada, el robot se hace pequeño y camina más lento. Si sueltas la tecla dentro del túnel, se queda agachado hasta que haya espacio para levantarse.',
+  hint:'En «Mi robot» agrega «al presionar tecla ↓» con «agacharse». Luego mantén presionadas → y ↓ a la vez para cruzar el túnel.',
+  sol:[CTRL_AG], cheat:[CTRL],
+  demo:[['ArrowRight',36],['ArrowRight+ArrowDown',40],['ArrowRight',60],['ArrowRight+ArrowDown',70],['ArrowRight',60]],
+  map:[rp('#',24),'#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#',...Array(7).fill('#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#'),
+       '#1'+rp('.',4)+rp('n',4)+rp('.',5)+rp('n',3)+rp('.',3)+'F.#',rp('#',24),rp('#',24)]},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y te lanza una roca. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
