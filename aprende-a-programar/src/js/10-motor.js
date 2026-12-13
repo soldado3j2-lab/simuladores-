@@ -112,7 +112,7 @@ function moveY(e,dy){
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
 function burst(x,y,color,n,spd){for(let i=0;i<(n||12);i++){const a=Math.random()*Math.PI*2,s=(spd||3)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30+Math.random()*20,color,size:3+Math.random()*3});}}
 function groundY(x){const c=Math.floor(x/T); for(let r=1;r<ROWS;r++) if(solidAt(c,r)) return r*T; return H;}
-function laserState(L){if(level&&level.laserAlways) return 'on'; const t=(lt+L.phase)%180; return t<80?'on':(t>=150?'warn':'off');}
+function laserState(L){if(level&&level.laserAlways) return 'on'; const t=(lt+L.phase)%180; if(t===0&&playing&&L===lasers[0]&&!L._s){L._s=1; sfx('laser');} if(t!==0) L._s=0; return t<80?'on':(t>=150?'warn':'off');}
 const beamRect=L=>({x:L.x-5,y:L.y0,w:10,h:L.y1-L.y0});
 function updateCam(force){
   const ww=GW*T; if(ww<=W||!players.length){camX=0;return;}
@@ -142,14 +142,14 @@ function grab(p){
 function hit(p){
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
-  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('pop');npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
+  for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
   for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
   const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');}
   const B=boss;
   if(B&&B.vuln&&B.inv<=0&&B.state!=='dead'&&overlap(hb,B)){
-    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('pop');
-    if(B.hp<=0){B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('boss_hit');
+    if(B.hp<=0){sfx('boss_down');B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
   }
 }
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
@@ -233,7 +233,7 @@ function* execBlock(p,b){
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
     case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
-    case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('jump');} break;
+    case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
@@ -370,13 +370,19 @@ function update(){
     if(p.crouch) p.dx=Math.max(-2.5,Math.min(2.5,p.dx));
     if(p.shield) p.dx=Math.max(-1.5,Math.min(1.5,p.dx));   // con escudo avanza muy despacio
     if(p.dx) p.facing=p.dx>0?1:-1;
+    // sonidos al empezar una habilidad (escudo, planear)
+    if(p.shield&&!p.shWas) sfx('shield'); p.shWas=!!p.shield;
+    const gl=p.glide>0&&!p.onGround; if(gl&&!p.glWas) sfx('glide'); p.glWas=gl;
     if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
     if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;
     const conv=(p.onGround&&!p.onPlat)?(p.ground==='>'?2.5:p.ground==='<'?-2.5:0):0;
     const mvx=p.vx+conv;
+    const dsh=Math.abs(mvx)>=15; if(dsh&&!p.dshWas) sfx('dash'); p.dshWas=dsh;
     if(moveX(p,mvx)&&!(Math.abs(mvx)>=15&&dashStep(p,mvx))) p.vx=0;
     p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
+    const enAire=!p.onGround, vy0=p.vy;
     p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
+    if(enAire&&p.onGround&&vy0>7) sfx('land');
     if(p.onGround) p.djUsed=false;
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
     if(p.y>H+40) killPlayer(p,'caida');

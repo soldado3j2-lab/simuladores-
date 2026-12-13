@@ -119,7 +119,7 @@ bg_meadow_far_2.svg so I can approve the style; then produce the rest and the zi
 
 ## Sonidos
 
-Ahora todos los sonidos se generan con código (pitidos). Se pueden reemplazar por archivos reales.
+**Hecho (diciembre 2026):** los sonidos y la música se generan con síntesis en `09-sonido.js` (no hace falta mandar archivos). Si algún día se quieren sonidos grabados, estos son los nombres y fuentes; se pueden reemplazar uno por uno.
 
 **Formato:** `.ogg` o `.mp3`, mono, cortos (menos de 1 s los efectos), sin silencio al inicio,
 menos de ~30 KB cada uno. Música opcional: bucle corto (20–40 s) por mundo, menos de ~400 KB.

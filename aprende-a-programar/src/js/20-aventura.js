@@ -61,7 +61,7 @@ function avPlay(k){
   openLevel(lv,i);
   $('level').classList.add('aventura');
   $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
-  startGame();
+  startGame(); if(k===0) sfx('start');
   // ¿le falta una habilidad que la misión usa?
   const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
   const falta=Object.keys(SKILLS).filter(t=>usa.has(t)&&!tiene.has(t));
@@ -74,7 +74,7 @@ function avHurt(){
   if(!AV.on||!playing) return;
   AV.lives--;
   if(AV.lives>0) return;
-  playing=false; updatePlayBtn();
+  playing=false; updatePlayBtn(); sfx('lose');
   const D=DIFS[AV.dif];
   if(D.arcade&&!AV.solo&&AV.k>0){
     modal(`<h3>💀 ¡Modo heavy!</h3><p>Perdiste tu única vida en la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.</p><p>En heavy se vuelve a empezar desde la primera misión.</p>`,

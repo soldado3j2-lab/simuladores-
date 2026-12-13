@@ -20,7 +20,7 @@ Object.assign(DEFS,{
   fx_sacudir:{cat:'lo',parts:['sacudir pantalla con fuerza',{k:'n',type:'num',def:6}]},
 });
 ORDER.push('ev_golpe','n_avanzar','n_vuelta','n_mirar','n_orbe','n_borde','n_cerca','n_dist','fx_sonido','fx_efecto','fx_sacudir');
-const SNDS=[['explosion','💥 explosión'],['golpe','👊 golpe'],['moneda','🪙 moneda'],['poder','⚡ poder'],['salto','🦘 salto'],['victoria','🏆 victoria']];
+const SNDS=[['explosion','💥 explosión'],['golpe','👊 golpe'],['moneda','🪙 moneda'],['poder','⚡ poder'],['salto','🦘 salto'],['victoria','🏆 victoria'],['escudo','🛡️ escudo'],['laser','🔺 láser'],['slime','🟣 slime'],['estrella','⭐ estrella'],['derrota','😵 derrota'],['inicio','🚀 inicio']];
 const FXS=[['chispas','✨ chispas'],['estrellas','⭐ estrellas'],['humo','💨 humo'],['confeti','🎉 confeti'],['corazones','💜 corazones']];
 const NPC_COL='#7d3cff';
 
@@ -118,7 +118,7 @@ function npCond(p,c){
   return false;
 }
 function npRep(p,r){ if(r.type==='n_dist') return Math.round(npDist(p)*10)/10; return 0; }
-function fxSound(s){sfx({explosion:'boom',golpe:'hit',moneda:'coin',poder:'power',salto:'jump',victoria:'win'}[s]||'pop');}
+function fxSound(s){sfx({explosion:'boom',golpe:'hit',moneda:'coin',poder:'power',salto:'jump',victoria:'win',escudo:'shield',laser:'laser',slime:'slime',estrella:'star',derrota:'lose',inicio:'start'}[s]||'pop');}
 function fxBurst(e,x,y){
   if(e==='estrellas'){for(let k=0;k<10;k++){const a=Math.random()*Math.PI*2,s=2+Math.random()*3; parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,life:40,color:'#ffd60a',size:4,star:true});}}
   else if(e==='humo'){for(let k=0;k<14;k++) parts.push({x:x+(Math.random()-.5)*20,y,vx:(Math.random()-.5)*1.2,vy:-0.8-Math.random(),life:45,color:'rgba(140,140,150,.7)',size:6+Math.random()*6,float:true});}

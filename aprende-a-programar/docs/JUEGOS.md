@@ -41,6 +41,10 @@ Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas l
 
 Botón **«🎮 Con vidas»** en cada misión del juego 1: juega solo esa misión como en la aventura (con dificultad y vidas). No guarda récord y al salir vuelve a la práctica.
 
+### Sonido y música (`09-sonido.js`)
+
+Efectos para cada acción (salto, doble salto, caída, escudo, embestida, planear, láser, slime, jefe golpeado y derrotado, inicio y fin de la aventura) y una música corta por mundo (en el Taller de NPC, música propia; en heavy va un poco más rápida). El bloque «tocar sonido» de los NPC ofrece 12 sonidos. El botón del sonido cambia entre 🎵 música y efectos, 🔊 solo efectos y 🔇 nada.
+
 ### Dificultad (`23-dificultad.js`)
 
 | | Vidas | Enemigos (slimes, NPC, roca) | Orbes de NPC | NPC apagado | Jefes | Puntos |

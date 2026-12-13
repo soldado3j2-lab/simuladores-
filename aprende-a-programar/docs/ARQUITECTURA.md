@@ -18,7 +18,7 @@
 | `06-bloques.js` · BLOQUES: RENDER | `partsInto()`, `blockEl()`, `stackEl()`, `newBlock()`, `buildSpec()`, `renderPalette()`, `renderWorkspace()`, `setGlow()` |
 | `07-arrastrar.js` · ARRASTRAR Y SOLTAR | eventos de puntero, `locate()`, `findCandidate()`, `endDrag()` |
 | `08-modal.js` · MODAL Y TOAST | `modal()`, `toast()`, pista con solución |
-| `09-sonido.js` · SONIDO | `tone()` y `sfx(nombre)` con WebAudio (sin archivos) |
+| `09-sonido.js` · SONIDO | síntesis WebAudio sin archivos: `osc`, `ruido`, `SFX` (25 efectos: jump, djump, land, star, shield, dash, glide, laser, slime, boss_hit, boss_down, win, lose, start…), `sfx(nombre)`, `tone()` (compatibilidad). Música: `MUSICA` (pradera, cueva, hielo, fabrica, workshop; secuenciador de 16 pasos) que suena sola mientras `playing`; `MUS_JUEGO` elige la pista de los demás juegos. Botón 🎵/🔊/🔇 (`store.sound`, `store.music`) |
 | `10-motor.js` · MOTOR DEL JUEGO | motor de Robo Misiones (física de plataformas, jefes) + **motor de programas común**: `cond`, `evalArg`, `evalRep`, `execBlock`, `runPrograms`, `finishLevel`, `startGame` y `stopGame` |
 | `11-dibujo.js` · DIBUJO | dibujo de Robo Misiones. Registro de sprites: `spr(nombre,tinte)` crea y guarda la `Image` del SVG, `drawSpr()`, `robotPose()` + `POSE_ALT` (pose de reemplazo), `tileSprite()`. Si no hay SVG, dibuja con código |
 | `12-huerto.js` · HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
