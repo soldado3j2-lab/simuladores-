@@ -24,8 +24,10 @@ function normalizar(s){
   return st;
 }
 function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}
+function guardarLocal(){try{localStorage.setItem(SKEY_ACTUAL,JSON.stringify(store));}catch(e){}}
 function save(){
-  try{localStorage.setItem(SKEY_ACTUAL,JSON.stringify(store));}catch(e){}
+  if(SKEY_ACTUAL!==SKEY) store._t=Date.now();   // en una cuenta: hora del último cambio (para mezclar con otra PC)
+  guardarLocal();
   if(typeof alGuardar==='function') alGuardar();   // 16-cuentas.js: marca «pendiente de subir»
 }
 // cambia el progreso en uso (al entrar o salir de una cuenta)

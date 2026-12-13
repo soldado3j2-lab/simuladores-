@@ -29,3 +29,202 @@ function sha256(texto){
 function hashPass(sal,pass){let h=sal+'|'+pass; for(let i=0;i<1000;i++) h=sha256(sal+h); return h;}
 // todo texto que viene del servidor u otros alumnos pasa por aquí antes de ir a innerHTML
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* --- cuentas guardadas en esta PC --- */
+// robomisiones_cuentas = {usuario: {usuario, nombre, curso, cursoNombre, equipo, token, salLocal, verificador, base, pendiente, importado}}
+// verificador = hashPass(salLocal, contraseña): permite entrar sin internet solo en una PC donde ya entraste. La contraseña nunca se guarda.
+const CKEY='robomisiones_cuentas', SESKEY='robomisiones_sesion';
+let cuenta=null;            // la cuenta con la sesión abierta en esta pestaña (null = invitado)
+let estadoRed='ok';         // 'ok' | 'sinred' | 'reauth' (la sesión del servidor se venció)
+let sincEnCurso=false, verGuardado=0;
+function leerCuentas(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'{}'); return c&&typeof c==='object'?c:{};}catch(e){return {};}}
+function guardarCuentas(){if(!cuenta) return; try{const c=leerCuentas(); c[cuenta.usuario]=cuenta; localStorage.setItem(CKEY,JSON.stringify(c));}catch(e){}}
+const perfilLocal=p=>({nombre:String(p.nombre||''),curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||''),equipo:String(p.equipo||'')});
+
+/* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
+async function llamar(accion,datos){
+  if(!SERVIDOR) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
+  const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{if(ctl) ctl.abort();},15000);
+  try{
+    const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
+    const j=await r.json();
+    return j&&typeof j==='object'?j:{ok:false,codigo:'red',error:'El servidor respondió algo raro.'};
+  }catch(e){return {ok:false,codigo:'red',error:'Sin conexión con el servidor.'};}
+  finally{clearTimeout(to);}
+}
+
+/* --- mezcla: dos versiones del progreso de la misma cuenta (otra PC, el invitado, el servidor) ---
+   misiones hechas: se suman · código de cada misión: el de la versión más nueva (si solo una lo tiene, ese)
+   «Mi robot» y lo demás: de la versión más nueva · teacher: siempre el de esta PC */
+function mezclar(local,otro){
+  local=local&&typeof local==='object'?local:{}; otro=otro&&typeof otro==='object'?otro:{};
+  const nuevo=(otro._t||0)>(local._t||0)?otro:local, viejo=nuevo===local?otro:local;
+  const m=normalizar(JSON.parse(JSON.stringify(Object.assign({v:3},viejo,nuevo))));
+  m.done=Object.assign({},viejo.done||{},nuevo.done||{});
+  m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
+  m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
+  m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
+  return m;
+}
+function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
+// misiones por juego y puntos (misión 1, jefe 3) para la tabla del profesor y el ranking
+function calcResumen(){
+  const r={puntos:0};
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.boss?3:1),0);}
+  return r;
+}
+
+/* --- sesión --- */
+function alGuardar(){
+  if(!cuenta) return;
+  verGuardado++;
+  if(!cuenta.pendiente){cuenta.pendiente=true; guardarCuentas(); pintarCuenta();}
+}
+function iniciarSesion(c,remoto,actualizado){
+  cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
+  usarStore('robomisiones_u_'+c.usuario);
+  if(remoto){
+    const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; return JSON.stringify(x);};
+    if(sin(m)!==sin(normalizar(JSON.parse(JSON.stringify(remoto))))) c.pendiente=true;   // esta PC tenía algo que el servidor no
+    store=m; guardarLocal();
+  }
+  if(actualizado) c.base=Math.max(c.base||0,actualizado);
+  guardarCuentas(); pintarCuenta();
+  if(typeof renderCourses==='function') renderCourses();
+  preguntarImportar();
+  if(c.pendiente) sincronizar();
+}
+function restaurarSesion(){
+  let u=null; try{u=sessionStorage.getItem(SESKEY);}catch(e){}
+  const c=u&&leerCuentas()[u];
+  if(c&&SERVIDOR){cuenta=c; usarStore('robomisiones_u_'+u);}
+}
+async function cerrarSesion(){
+  if(!cuenta) return;
+  if(cuenta.pendiente&&cuenta.token) await sincronizar();
+  cuenta=null; estadoRed='ok';
+  try{sessionStorage.removeItem(SESKEY);}catch(e){}
+  usarStore(SKEY);
+  pintarCuenta(); if(typeof renderCourses==='function') renderCourses(); show('home');
+}
+// la primera vez que una cuenta entra en una PC con progreso de invitado, ofrece pasarlo
+function preguntarImportar(){
+  const c=cuenta; if(!c||c.importado) return;
+  const inv=leerStore(SKEY), n=Object.keys((inv&&inv.done)||{}).length;
+  c.importado=true; guardarCuentas();
+  if(!n) return;
+  modal(`<h3>📦 Progreso de esta computadora</h3><p>Aquí hay <b>${n} misiones</b> jugadas sin cuenta. ¿Quieres pasarlas a tu cuenta, <b>${esc(c.nombre)}</b>?</p><p style="font-size:14px;color:#6e6e73">Pásalas solo si las jugaste tú.</p>`,
+    [['No, gracias','pill',()=>closeModal()],
+     ['Sí, pasarlas','big',()=>{store=mezclar(store,normalizar(inv)); save(); closeModal(); if(typeof renderCourses==='function') renderCourses(); sincronizar();}]]);
+  const bs=document.querySelectorAll('#modalCard .modal-btns button'); bs[bs.length-1].id='cImportarSi';
+}
+
+/* --- sincronizar: sube el progreso si hay algo pendiente; si otra PC subió antes, mezcla y vuelve a subir --- */
+async function sincronizar(){
+  if(!cuenta||!cuenta.pendiente||sincEnCurso) return;
+  if(!cuenta.token){estadoRed='reauth'; pintarCuenta(); return;}
+  sincEnCurso=true; const yo=cuenta;
+  try{
+    for(let intento=0;intento<3;intento++){
+      const ver=verGuardado;
+      const r=await llamar('subir',{token:yo.token,estado:paraSubir(),resumen:calcResumen(),base:yo.base||0});
+      if(cuenta!==yo) return;                              // salió mientras se enviaba
+      if(r.ok){
+        yo.base=r.actualizado; if(r.perfil) Object.assign(yo,perfilLocal(r.perfil));
+        if(verGuardado===ver) yo.pendiente=false;          // si guardó algo mientras tanto, sigue pendiente
+        estadoRed='ok'; guardarCuentas(); return;
+      }
+      if(r.codigo==='conflicto'){store=mezclar(store,r.estado); yo.base=r.actualizado; guardarLocal(); verGuardado++; continue;}
+      if(r.codigo==='sesion'){yo.token=null; estadoRed='reauth'; guardarCuentas(); return;}
+      estadoRed='sinred'; return;
+    }
+  }finally{sincEnCurso=false; pintarCuenta();}
+}
+function alGanar(lv){sincronizar();}
+
+/* --- interfaz: botón de cuenta y diálogo de entrar / crear cuenta --- */
+function pintarCuenta(){
+  const b=$('cuentaChip'); if(!b) return;
+  b.classList.toggle('oculto',!SERVIDOR); if(!SERVIDOR) return;
+  if(!cuenta){b.textContent='👤 Entrar'; b.title='Entra con tu cuenta para guardar tu progreso en la nube'; return;}
+  const ic=estadoRed==='reauth'?'🔑':estadoRed==='sinred'?'📴':cuenta.pendiente?'⏳':'☁️';
+  b.title=estadoRed==='reauth'?'Vuelve a entrar para seguir guardando en la nube':estadoRed==='sinred'?'Sin conexión: tu progreso se guarda en esta computadora y se sube después':cuenta.pendiente?'Hay progreso por subir':'Todo guardado en la nube';
+  b.textContent=`${ic} ${cuenta.nombre} · ${cuenta.cursoNombre||cuenta.curso}${cuenta.equipo?' · '+cuenta.equipo:''}`;
+}
+function abrirCuenta(modo){
+  const reauth=modo==='reauth';
+  modal(`<h3>${reauth?'🔑 Vuelve a entrar':'👤 Tu cuenta'}</h3>
+  ${reauth?'<p>Tu sesión se venció. Escribe tu contraseña para seguir guardando en la nube. Tu progreso está a salvo en esta computadora.</p>'
+          :'<div class="ctabs"><button type="button" id="cTabEntrar" class="on">Entrar</button><button type="button" id="cTabCrear">Crear cuenta</button></div>'}
+  <form id="cFormEntrar" class="cform">
+    <label>Usuario <input id="cUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+    <label>Contraseña <input id="cPass" type="password" autocomplete="current-password" maxlength="64"></label>
+    <button id="cBtnEntrar" class="big" type="submit">Entrar</button>
+  </form>
+  <form id="cFormCrear" class="cform oculto">
+    <label>Código del curso <input id="cCodigo" placeholder="Te lo da tu profesor" autocapitalize="characters" spellcheck="false" maxlength="12"></label>
+    <label>Tu nombre <input id="cNombre" placeholder="Nombre e inicial del apellido, por ejemplo Ana P." maxlength="40"></label>
+    <label>Usuario <input id="cUsuarioN" placeholder="Letras y números, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20"></label>
+    <label>Contraseña <input id="cPassN" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" maxlength="64"></label>
+    <label>Repite la contraseña <input id="cPass2N" type="password" autocomplete="new-password" maxlength="64"></label>
+    <button id="cBtnCrear" class="big" type="submit">Crear cuenta</button>
+  </form>
+  <p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
+  const fe=$('cFormEntrar'), fc=$('cFormCrear');
+  if(reauth){$('cUsuario').value=cuenta.usuario; $('cUsuario').readOnly=true; $('cPass').focus();}
+  else{
+    const tab=crear=>{fe.classList.toggle('oculto',crear); fc.classList.toggle('oculto',!crear); $('cTabEntrar').classList.toggle('on',!crear); $('cTabCrear').classList.toggle('on',crear); $('cErr').textContent=''; (crear?$('cCodigo'):$('cUsuario')).focus();};
+    $('cTabEntrar').onclick=()=>tab(false); $('cTabCrear').onclick=()=>tab(true);
+    tab(modo==='crear');
+  }
+  fe.onsubmit=e=>{e.preventDefault(); enviarEntrar();};
+  fc.onsubmit=e=>{e.preventDefault(); enviarCrear();};
+}
+const cErr=m=>{const e=$('cErr'); if(e) e.textContent=m;};
+function cOcupado(si){for(const id of ['cBtnEntrar','cBtnCrear']){const b=$(id); if(b){b.disabled=si; b.textContent=si?'Conectando…':(id==='cBtnEntrar'?'Entrar':'Crear cuenta');}}}
+async function enviarEntrar(){
+  const u=$('cUsuario').value.trim().toLowerCase(), pw=$('cPass').value;
+  if(!u||!pw) return cErr('Escribe tu usuario y tu contraseña.');
+  cOcupado(true); const r=await llamar('entrar',{usuario:u,pass:pw}); cOcupado(false);
+  if(r.ok) return entrarCon(u,pw,r);
+  if(r.codigo!=='red') return cErr(r.error||'No se pudo entrar.');
+  // sin internet: solo una cuenta que ya entró en esta PC, con su contraseña
+  const c=leerCuentas()[u];
+  if(!c||!c.verificador) return cErr('Sin internet solo puedes entrar en una computadora donde ya entraste antes. Conéctate a internet para entrar aquí.');
+  if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
+  closeModal(); estadoRed='sinred'; iniciarSesion(c,null,0); pintarCuenta();
+}
+async function enviarCrear(){
+  const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN');
+  if(!v('cCodigo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
+  if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
+  cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
+  if(r.ok) return entrarCon(u,pw,r);
+  cErr(r.codigo==='red'?'Para crear tu cuenta necesitas internet.':(r.error||'No se pudo crear la cuenta.'));
+}
+function entrarCon(u,pw,r){
+  const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
+  const c=Object.assign({},leerCuentas()[u]||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
+  closeModal(); estadoRed='ok';
+  iniciarSesion(c,r.estado,r.actualizado);
+}
+function menuCuenta(){
+  const c=cuenta;
+  modal(`<h3>👤 ${esc(c.nombre)}</h3><p>Usuario: <b>${esc(c.usuario)}</b><br>Curso: <b>${esc(c.cursoNombre||c.curso)}</b>${c.equipo?`<br>Equipo: <b>${esc(c.equipo)}</b>`:''}</p>
+    <p style="font-size:14px;color:#6e6e73">${esc($('cuentaChip').title)}. Al cerrar esta pestaña se cierra tu sesión.</p>`,
+    [['Salir de mi cuenta','pill',()=>{closeModal(); cerrarSesion();}],['Seguir jugando','big',()=>closeModal()]]);
+}
+if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar'); else if(estadoRed==='reauth') abrirCuenta('reauth'); else menuCuenta();};
+
+restaurarSesion();
+pintarCuenta();
+if(SERVIDOR){
+  setInterval(sincronizar,20000);
+  window.addEventListener('online',()=>sincronizar());
+  setTimeout(()=>{if(cuenta){cuenta.pendiente=true; sincronizar();}},1500);   // al recargar: trae lo de otras PC
+  // al cerrar la pestaña: último envío sin esperar respuesta
+  window.addEventListener('pagehide',()=>{
+    if(cuenta&&cuenta.pendiente&&cuenta.token&&navigator.sendBeacon)
+      try{navigator.sendBeacon(SERVIDOR,JSON.stringify({accion:'subir',token:cuenta.token,estado:paraSubir(),resumen:calcResumen(),base:cuenta.base||0}));}catch(e){}
+  });
+}

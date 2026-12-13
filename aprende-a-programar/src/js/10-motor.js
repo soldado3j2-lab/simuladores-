@@ -452,6 +452,7 @@ function finishLevel(title){
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
   store.done[level.id]=true; save();
+  if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida (y marca al jugador 2 de la pareja)
   const LV=GL(), WD=GAMES[GAME].worlds;
   const last=levelIndex>=LV.length-1;
   const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
