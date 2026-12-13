@@ -25,12 +25,12 @@ Documento original del plan (en claude.ai): https://claude.ai/artifact/RhkFvrPwb
 | 9.º EGB | Huerto Bot | Grow a Garden, granjas de Minecraft | Un dron granjero automático | 3 y 4 | ✅ |
 | 10.º EGB | Brawl Bots | Brawl Stars | La IA de un robot y de su equipo en una arena | 4 a 6 | ✅ |
 | 1.º BGU | Fútbol Bots | EA FC, Rocket League, RoboCup Junior | Robots futbolistas 2 contra 2 | 6 y 7 | ✅ |
-| 2.º BGU | **Robo Royale** | Free Fire, Fortnite | Un robot explorador en una isla que se cierra: energía, inventario, escudos, tormenta. Sin violencia: los robots se "congelan" | 7 | pendiente |
-| 3.º BGU | **Ciudad Tycoon** | Brookhaven RP, Steal a Brainrot, Los Sims | Una ciudad que crece: cada casa o negocio que se automatiza (luces, seguridad, clima, ventas) da dinero | 7 y 8 | **siguiente** |
+| 2.º BGU | **Robo Royale** | Free Fire, Fortnite | Un robot explorador en una isla que se cierra: energía, inventario, escudos, tormenta. Sin violencia: los robots se "congelan" | 7 | **siguiente** |
+| 3.º BGU | **Ciudad Tycoon** | Brookhaven RP, Steal a Brainrot, Los Sims | Una ciudad que crece: cada casa o negocio que se automatiza (luces, seguridad, clima, ventas) da dinero | 7 y 8 | ✅ | |
 
 ### Ideas de misiones para los pendientes
 
-**Ciudad Tycoon (3.º BGU)** es el puente a la domótica, que es el tema de clase de 3.º.
+**Ciudad Tycoon (3.º BGU)** es el puente a la domótica, que es el tema de clase de 3.º. ✅ Construido con estas ideas; el detalle está en `docs/JUEGOS.md`. Decisiones del profesor: vista de la ciudad desde arriba con el alumno programando la central, día acelerado con valores reales de Arduino, código Arduino (C++) junto a los bloques y modo libre «ciudad completa un día entero» con meta de dinero y récord.
 - Luces que se encienden de noche: sensor de luz con umbral y monitor del valor.
 - Tienda que cobra sola.
 - Alarma de la casa: sensor magnético, estados armada y desarmada.

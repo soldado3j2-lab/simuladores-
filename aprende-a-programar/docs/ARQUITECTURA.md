@@ -22,6 +22,7 @@
 | `12-huerto.js` · HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
 | `13-brawl.js` · BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
 | `14-futbol.js` · FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
+| `15-ciudad.js` · CIUDAD TYCOON | sus bloques (`Object.assign(DEFS,…)` + `ORDER.push`), `CTDEVS`, `CLEVELS`, `CT`, `ctLoad`, `ctAct`, `ctCond`, `ctRep`, `ctUpdate`, `ctDraw` y el traductor a Arduino: `ctCode` (bloques → C++), `ctHighlight`, `ctCodeUI` (botón «🧾 Código Arduino» y panel `#codePanel`) |
 | `99-app.js` | `GAMES` (registro de juegos), `SOON`, `GAME_ORDER`, `renderCourses()`, portada y `loop()` con `requestAnimationFrame` |
 
 ## Modelo de datos de los programas
@@ -55,7 +56,7 @@ block = {
 
 | Pieza | Dónde |
 |---|---|
-| Acciones del juego | `execBlock` → `default:` delega según el prefijo (`h_` → `hbAct`, `b_` → `brAct`, `fu_` → `fuAct`) |
+| Acciones del juego | `execBlock` → `default:` delega según el prefijo (`h_` → `hbAct`, `b_` → `brAct`, `fu_` → `fuAct`, `ct_` → `ctAct`) |
 | Sensores booleanos | `cond()` → `case 'xx_…': return xxCond(p,c)` |
 | Reporteros numéricos | `evalRep()` → `if(r.type.startsWith('xx_')) return xxRep(p,r)` |
 | Cargar o reiniciar el nivel | `loadLevelWorld` → `xxLoad(lv)` |
@@ -86,8 +87,8 @@ block = {
 
 ```js
 { v:3, done:{misionId:true}, code:{misionId:[[pilas J1],[pilas J2]]},
-  robot, robotH, robotB, robotF: [[pilas J1],[pilas J2]],   // «Mi robot» por juego
-  vars:[nombres], sound, teacher, rival, frival }
+  robot, robotH, robotB, robotF, robotC: [[pilas J1],[pilas J2]],   // «Mi robot» por juego
+  vars:[nombres], sound, teacher, rival, frival, ctRecord }       // ctRecord: récord de 🪙 en Ciudad completa
 ```
 
 ## Cuidado con

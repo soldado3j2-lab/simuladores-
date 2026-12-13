@@ -177,3 +177,6 @@ button{font:inherit;cursor:pointer}
   .main{grid-template-columns:1fr;overflow:auto}
   .editor{min-height:520px}
 }
+.codepanel{flex:0 0 46%;min-width:250px;margin:0;overflow:auto;background:#1e1f2b;color:#e4e6f0;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:12px 14px;white-space:pre;border-left:1px solid var(--line);border-bottom-right-radius:inherit}
+.codepanel.hidden{display:none}
+.codepanel .k{color:#c792ea}.codepanel .c{color:#7f8aa3;font-style:italic}.codepanel .n{color:#f78c6c}.codepanel .f{color:#82aaff}.codepanel .s{color:#c3e88d}

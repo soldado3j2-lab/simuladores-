@@ -28,7 +28,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 | 10.º EGB | **Brawl Bots** (arena vista desde arriba, orbes de energía) | Entrenamiento, La arena y La liga · 8 misiones + Modo batalla | distancias, si/si no, energía, mensajes, bloques propios, súper |
 | 1.º BGU | **Fútbol Bots** (cancha vista desde arriba, 2 contra 2) | Entrenamiento, Coordenadas y ángulos, La liga · 7 misiones + Partido | coordenadas, ángulos, máquina de estados, roles, funciones con parámetro |
 | 2.º BGU | Robo Royale | pendiente | listas, búsqueda de caminos, estrategia |
-| 3.º BGU | Ciudad Tycoon | **siguiente a construir** | eventos de tiempo, listas, del bloque al código (puente a domótica) |
+| 3.º BGU | **Ciudad Tycoon** (ciudad vista desde arriba; el alumno programa la central) | Entrenamiento, Casa inteligente y La ciudad · 8 misiones + Ciudad completa | actuadores, LDR y monitor serie, umbral, histéresis, sensor magnético, escenas con funciones, **código Arduino junto a los bloques** |
 
 Los extras para después (simuladores Pro): Ciudad de LEDs, Explorador, Fábrica 4.0, Rover Pro y Casa Inteligente. Ver `docs/PLAN.md`.
 
@@ -59,8 +59,8 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 ## Pendientes priorizados
 
 1. ~~Dividir `src/index.html` y crear `build.py`~~ ✅ hecho (diciembre 2026).
-2. **Ciudad Tycoon (3.º BGU)** siguiendo la skill `nuevo-juego` y `docs/PLAN.md`.
-3. **Robo Royale (2.º BGU).**
+2. ~~Ciudad Tycoon (3.º BGU)~~ ✅ hecho (diciembre 2026). Falta que el profesor juegue las misiones 1 y 2 (con teclado) y revise los textos.
+3. **Robo Royale (2.º BGU)**: es el siguiente juego. Sigue la skill `nuevo-juego`.
 4. **Torneo en línea** (el profesor lo pidió): ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.
 5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (solo se probaron simulando golpes). El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
 6. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión, tutorial animado en la misión 1 y editor de niveles.

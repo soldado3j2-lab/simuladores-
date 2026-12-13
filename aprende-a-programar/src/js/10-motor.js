@@ -165,6 +165,7 @@ function evalRep(p,r){
   if(r.type.startsWith('h_')) return hbRep(p,r);
   if(r.type.startsWith('b_')) return brRep(p,r);
   if(r.type.startsWith('fu_')) return fuRep(p,r);
+  if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
   return 0;
 }
@@ -180,6 +181,7 @@ function cond(p,c){
     case 'h_maduro': case 'h_seco': case 'h_vacia': case 'h_lluvia': return hbCond(p,c);
     case 'b_vista': case 'b_superok': case 'b_peligro': return brCond(p,c);
     case 'fu_tengo': case 'fu_lado': return fuCond(p,c);
+    case 'ct_puerta': case 'ct_cliente': return ctCond(p,c);
     case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'sobjeto': return !!p.held;
@@ -215,7 +217,7 @@ function* execBlock(p,b){
     case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b);
   }
 }
 const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
@@ -417,7 +419,7 @@ function finishLevel(title){
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();openLevel(LV[levelIndex+1],levelIndex+1);}]]);
 }
-const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):loadWorld(lv);
+const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
   runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();

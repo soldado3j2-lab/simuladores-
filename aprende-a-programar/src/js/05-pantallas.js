@@ -39,7 +39,7 @@ function openLevel(lv,i){
   if(lv.vars) for(const v of lv.vars) if(!store.vars.includes(v)) store.vars.push(v);
   $('lvTitle').innerHTML=lv.free?`🧪 Modo libre`:`<span class="wchip" style="background:${wd.color}">${wd.name}</span> ${lv.boss?'':'Misión '+(i+1)+' · '}${lv.title} ${lv.players===2?'<small>👥 cooperativo</small>':''}`;
   $('legendKeys').textContent=lv.noKeys?'⌨️ Teclado apagado: el robot se mueve solo con su programa':'🎮 Las teclas son las que tú programes';
-  renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission();
+  renderTabs(); renderZone(); renderPalette(); renderWorkspace(); renderMission(); ctCodeUI();
   updateSoundBtn();
   show('level');
   stopGame();

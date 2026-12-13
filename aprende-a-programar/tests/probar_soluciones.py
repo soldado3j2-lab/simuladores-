@@ -13,7 +13,7 @@ se marcan como «manual» y hay que probarlas jugando.
 Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
-    python tests/probar_soluciones.py futbol     # solo un juego (robo, huerto, brawl, futbol)
+    python tests/probar_soluciones.py futbol     # solo un juego (robo, huerto, brawl, futbol, ciudad)
     python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
 Variables opcionales:
@@ -50,7 +50,7 @@ JS = r"""
   const sol = lv.sol.map(pl => pl.map((s, k) => ({id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)})));
   for (const st of (sol[0] || [])) ((usesRobot(lv) && lv.zone !== 'nivel') ? R[0] : store.code[lv.id][0]).push(st);
   openLevel(lv, idx); closeModal(); startGame();
-  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : update;
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : update;
   for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
   const ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
   playing = false;
