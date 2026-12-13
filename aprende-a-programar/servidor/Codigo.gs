@@ -66,6 +66,11 @@ function crearAPI(env) {
     if (!s) return null;
     try { return JSON.parse(s); } catch (e) { return null; }
   }
+  // pr = resultado de buscar('Progreso', …). Si la base separa las columnas pesadas (Google), se leen solo para esta fila
+  function estadoDe(pr) {
+    if (!pr) return null;
+    return leerEstado(db.pesado ? Object.assign({}, pr.fila, db.pesado('Progreso', pr.i)) : pr.fila);
+  }
   function trozos(estado) {
     var s = JSON.stringify(estado || {}), o = {};
     if (s.length > TROZO * 20) falla('Tu progreso es demasiado grande para guardarlo. Avísale al profesor.');
@@ -157,7 +162,7 @@ function crearAPI(env) {
       limpiarSesiones();
       anotar(usuario, 'entrar');
       var pr = progresoDe(usuario);
-      return {token: nuevaSesion(usuario, 'alumno'), perfil: perfil(a.fila), estado: leerEstado(pr && pr.fila),
+      return {token: nuevaSesion(usuario, 'alumno'), perfil: perfil(a.fila), estado: estadoDe(pr),
               actualizado: pr ? num(pr.fila.actualizado) : 0, debeCambiar: verdad(a.fila.debeCambiar)};
     },
 
@@ -170,15 +175,15 @@ function crearAPI(env) {
 
     bajar: function (p) {
       var a = sesion(p, 'alumno'), pr = progresoDe(a.fila.usuario);
-      return {perfil: perfil(a.fila), estado: leerEstado(pr && pr.fila), actualizado: pr ? num(pr.fila.actualizado) : 0};
+      return {perfil: perfil(a.fila), estado: estadoDe(pr), actualizado: pr ? num(pr.fila.actualizado) : 0};
     },
 
     subir: function (p) {
       var a = sesion(p, 'alumno'), u = a.fila.usuario, pr = progresoDe(u);
       if (pr && num(pr.fila.actualizado) > num(p.base))
-        return {ok: false, codigo: 'conflicto', error: 'Hay progreso más nuevo de otra computadora.', estado: leerEstado(pr.fila), actualizado: num(pr.fila.actualizado)};
+        return {ok: false, codigo: 'conflicto', error: 'Hay progreso más nuevo de otra computadora.', estado: estadoDe(pr), actualizado: num(pr.fila.actualizado)};
       var estado = p.estado && typeof p.estado === 'object' ? p.estado : {}, resumen = p.resumen && typeof p.resumen === 'object' ? p.resumen : {};
-      var antes = (leerEstado(pr && pr.fila) || {}).done || {}, nuevas = Object.keys(estado.done || {}).filter(function (k) { return !antes[k]; });
+      var antes = (estadoDe(pr) || {}).done || {}, nuevas = Object.keys(estado.done || {}).filter(function (k) { return !antes[k]; });
       var marca = marcaNueva(pr);
       guardarProgreso(u, Object.assign({actualizado: marca, puntos: num(resumen.puntos), resumen: JSON.stringify(resumen)}, trozos(estado)));
       db.actualizar('Alumnos', a.i, {ultimoAcceso: env.ahora()});
@@ -188,7 +193,7 @@ function crearAPI(env) {
 
     hecha: function (p) {
       var a = sesion(p, 'alumno'), u = a.fila.usuario, pr = progresoDe(u);
-      var estado = leerEstado(pr && pr.fila) || {}, resumen = leerResumen(pr && pr.fila), puntos = pr ? num(pr.fila.puntos) : 0, nuevas = [];
+      var estado = estadoDe(pr) || {}, resumen = leerResumen(pr && pr.fila), puntos = pr ? num(pr.fila.puntos) : 0, nuevas = [];
       estado.done = estado.done || {};
       (Array.isArray(p.misiones) ? p.misiones : []).forEach(function (m) {
         var id = texto(m && m.id); if (!id || estado.done[id]) return;
@@ -251,7 +256,7 @@ function crearAPI(env) {
       sesion(p, 'profe');
       var a = buscar('Alumnos', function (r) { return r.usuario === normUsuario(p.usuario); }); if (!a) falla('Ese alumno no existe.');
       var pr = progresoDe(a.fila.usuario);
-      return {perfil: perfil(a.fila), estado: leerEstado(pr && pr.fila), actualizado: pr ? num(pr.fila.actualizado) : 0};
+      return {perfil: perfil(a.fila), estado: estadoDe(pr), actualizado: pr ? num(pr.fila.actualizado) : 0};
     },
     'profe.resetPass': function (p) {
       sesion(p, 'profe');
@@ -370,20 +375,45 @@ function hojaDe(nombre) {
   return h;
 }
 
+// columnas pesadas (el progreso completo): no se leen al recorrer la tabla, solo para una fila con db.pesado()
+function ligeras(t) { return COLUMNAS[t].filter(function (c) { return !/^estado/.test(c); }); }
+
 function dbGoogle() {
   var cache = {};
+  function cel(v) { return v === undefined || v === null ? '' : String(v); }
   function leer(t) {
     if (cache[t]) return cache[t];
-    var h = hojaDe(t), n = h.getLastRow(), cols = COLUMNAS[t];
+    var h = hojaDe(t), n = h.getLastRow(), cols = ligeras(t);
     var vals = n > 1 ? h.getRange(2, 1, n - 1, cols.length).getValues() : [];
     cache[t] = vals.map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i]; }); return o; });
     return cache[t];
   }
-  function fila(t, o) { return COLUMNAS[t].map(function (c) { var v = o[c]; return v === undefined || v === null ? '' : String(v); }); }
   return {
     filas: function (t) { return leer(t).map(function (r) { return Object.assign({}, r); }); },
-    agregar: function (t, o) { var L = leer(t); hojaDe(t).getRange(L.length + 2, 1, 1, COLUMNAS[t].length).setValues([fila(t, o)]); L.push(Object.assign({}, o)); },
-    actualizar: function (t, i, o) { var L = leer(t); L[i] = Object.assign({}, L[i], o); hojaDe(t).getRange(i + 2, 1, 1, COLUMNAS[t].length).setValues([fila(t, L[i])]); },
+    pesado: function (t, i) {
+      var cols = COLUMNAS[t], L = ligeras(t).length, o = {};
+      if (cols.length === L) return o;
+      var v = hojaDe(t).getRange(i + 2, L + 1, 1, cols.length - L).getValues()[0];
+      cols.slice(L).forEach(function (c, j) { o[c] = v[j]; });
+      return o;
+    },
+    agregar: function (t, o) {
+      var L = leer(t), lig = {};
+      hojaDe(t).getRange(L.length + 2, 1, 1, COLUMNAS[t].length).setValues([COLUMNAS[t].map(function (c) { return cel(o[c]); })]);
+      ligeras(t).forEach(function (c) { lig[c] = o[c]; }); L.push(lig);
+    },
+    // escribe solo las columnas que cambian, en tramos seguidos
+    actualizar: function (t, i, o) {
+      var L = leer(t), cols = COLUMNAS[t], h = hojaDe(t);
+      ligeras(t).forEach(function (c) { if (c in o) L[i][c] = o[c]; });
+      var idx = Object.keys(o).map(function (k) { return cols.indexOf(k); }).filter(function (j) { return j >= 0; }).sort(function (a, b) { return a - b; });
+      for (var a = 0; a < idx.length;) {
+        var b = a; while (b + 1 < idx.length && idx[b + 1] === idx[b] + 1) b++;
+        var vals = []; for (var j = idx[a]; j <= idx[b]; j++) vals.push(cel(o[cols[j]]));
+        h.getRange(i + 2, idx[a] + 1, 1, vals.length).setValues([vals]);
+        a = b + 1;
+      }
+    },
     borrar: function (t, i) { hojaDe(t).deleteRow(i + 2); leer(t).splice(i, 1); },
   };
 }

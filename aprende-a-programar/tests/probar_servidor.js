@@ -293,7 +293,7 @@ prueba('el registro guarda las acciones', () => {
 
 /* --- adaptador de Google: se prueba con una hoja de cálculo falsa --- */
 function googleFalso() {
-  const hojas = {}, props = {};
+  const hojas = {}, props = {}, leido = {n: 0};
   const hoja = nombre => {
     const filas = [];       // filas[0] = encabezados; todo se guarda como texto (formato «texto sin formato»)
     let formato = null;
@@ -306,7 +306,7 @@ function googleFalso() {
       appendRow: v => { filas.push(v.map(x => String(x))); return h; },
       deleteRow: r => { filas.splice(r - 1, 1); return h; },
       getRange: (r, c, nr, nc) => ({
-        getValues: () => filas.slice(r - 1, r - 1 + nr).map(f => { const o = []; for (let j = 0; j < nc; j++) o.push(f[c - 1 + j] === undefined ? '' : f[c - 1 + j]); return o; }),
+        getValues: () => filas.slice(r - 1, r - 1 + nr).map(f => { const o = []; for (let j = 0; j < nc; j++) { const v = f[c - 1 + j] === undefined ? '' : f[c - 1 + j]; leido.n += String(v).length; o.push(v); } return o; }),
         setValues: vs => { vs.forEach((v, k) => { while (filas.length < r + k) filas.push([]); v.forEach((x, j) => { filas[r - 1 + k][c - 1 + j] = String(x); }); }); },
         setNumberFormat: f => { formato = f; },
         setFontWeight: () => {},
@@ -317,7 +317,7 @@ function googleFalso() {
   };
   const ss = {getSheetByName: n => hojas[n] || null, insertSheet: n => (hojas[n] = hoja(n))};
   return {
-    hojas, props,
+    hojas, props, leido,
     globales: {
       SpreadsheetApp: {getActiveSpreadsheet: () => ss},
       LockService: {getScriptLock: () => ({waitLock: () => {}, releaseLock: () => {}})},
@@ -364,6 +364,31 @@ prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', 
   igual(al[0].puntos, 1);
   si(JSON.parse(ctx.doPost({postData: {contents: 'no es json'}}).t).ok === false, 'pedido roto: error sin romper');
   si(/funcionando/i.test(ctx.doGet().t), 'doGet');
+});
+
+prueba('adaptador de Google: subir no lee el progreso completo de toda la clase', () => {
+  const g = googleFalso();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
+  ctx.instalar(true); ctx.fijarPassProfe(ctx.envGoogle(), 'profe123');
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  const tp = post({accion: 'profe.entrar', pass: 'profe123'}).token;
+  const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
+  const tk = {};
+  for (let i = 0; i < 20; i++) {
+    const u = 'alumno' + i;
+    tk[u] = post({accion: 'registrar', codigo, nombre: 'A ' + i, usuario: u, pass: 'secreto1'}).token;
+    si(post({accion: 'subir', token: tk[u], estado: {done: {m1: true}, code: {x: 'z'.repeat(60000)}}, resumen: {puntos: 1}, base: 0}).ok, 'subir ' + u);
+  }
+  const b = post({accion: 'bajar', token: tk.alumno5});
+  g.leido.n = 0;
+  si(post({accion: 'subir', token: tk.alumno5, estado: {done: {m1: true, m2: true}, code: {x: 'y'.repeat(60000)}}, resumen: {puntos: 2}, base: b.actualizado}).ok, 'subir');
+  si(g.leido.n < 200000, `un subir leyó ${g.leido.n} caracteres (20 alumnos × 60 000): debería leer solo el suyo`);
+  g.leido.n = 0;
+  igual(post({accion: 'profe.alumnos', token: tp, curso: codigo}).alumnos.length, 20);
+  si(g.leido.n < 100000, `la tabla del profe leyó ${g.leido.n} caracteres: no necesita los programas`);
+  igual(post({accion: 'bajar', token: tk.alumno5}).estado.code.x, 'y'.repeat(60000), 'el estado sigue bien');
+  igual(post({accion: 'bajar', token: tk.alumno6}).estado.code.x, 'z'.repeat(60000), 'y el de los demás también');
 });
 
 let malos = 0;
