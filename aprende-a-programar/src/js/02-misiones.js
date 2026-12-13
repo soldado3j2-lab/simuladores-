@@ -17,6 +17,8 @@ const CTRL_DASH=[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('repetir',{n:6},[B('mov
 // ↑ con doble salto: si toca el suelo salta; si no, doble salto (hay que soltar ↑ y volver a presionarla)
 const UP_DJ=S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('saltar',{n:13})],B('ssuelo'),[B('dsalto',{n:13})]));
 const CTRL_DJ=[...CTRL_DASH.filter(st=>!(st[0][0]==='tecla'&&st[0][1].key==='ArrowUp')),UP_DJ];
+const CTRL_ESC=[...CTRL_DJ,S(B('tecla',{key:'KeyE'}),B('escudo'))];
+const CTRL_ALL=[...CTRL_ESC,S(B('tecla',{key:'KeyP'}),B('planear'))];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -176,6 +178,39 @@ const LEVELS=[
   sol:[CTRL],
   map:[rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',17)+'*'+rp('.',16),rp('.',16)+'###'+rp('.',15),'.1'+rp('.',29)+'F..',
        rp('#',5)+rp('>',6)+rp('L',3)+rp('<',6)+rp('#',3)+rp('L',3)+rp('>',4)+rp('#',4), rp('#',11)+rp('L',3)+rp('#',9)+rp('L',3)+rp('#',8)]},
+ {world:'fabrica',laserAlways:true,id:'f2',title:'Escudo',chips:['escudo','habilidad nueva'],newBlocks:['escudo'],players:1,
+  goal:'🛡️ Estos láseres no se apagan nunca. Atraviésalos con tu escudo hasta la bandera.',
+  explain:'Mientras la tecla del <b>escudo</b> está presionada, los láseres, las rocas y los disparos no te apagan, pero el robot avanza muy despacio. ¡Ojo! El escudo <b>no</b> te protege de la lava, los pinchos ni las caídas.',
+  hint:'En «Mi robot» agrega «al presionar tecla E» con «escudo». Antes de cada láser mantén presionadas E y → a la vez, y suelta E cuando ya pasaste.',
+  sol:[CTRL_ESC], cheat:[CTRL_DJ],
+  demo:[['ArrowRight',43],['ArrowRight+KeyE',40],['ArrowRight',28],['ArrowRight+KeyE',40],['ArrowRight',28],['ArrowRight+KeyE',40],['ArrowRight',80]],
+  map:(()=>{const r1=rp('.',26).split(''); r1[0]='#'; r1[25]='#'; for(const c of [7,12,17]) r1[c]='Z';
+    return [rp('#',26),r1.join(''),...Array(7).fill('#'+rp('.',24)+'#'),'#1'+rp('.',21)+'F.#',rp('#',26),rp('#',26)];})()},
+ {world:'fabrica',id:'f4',title:'Planear',chips:['planear','habilidad nueva'],newBlocks:['planear'],players:1,
+  goal:'🪂 El lago de lava es demasiado largo para cualquier salto. ¡Planea para cruzarlo!',
+  explain:'La habilidad «planear» hace que el robot caiga <b>despacio</b> mientras la tecla está presionada, pero solo cuando ya está en el aire. Salta, presiona la tecla de planear y avanza: así llegas muchísimo más lejos.',
+  hint:'En «Mi robot» agrega «al presionar tecla P» con «planear». Corre (Shift + →), salta en el borde y mantén presionada P mientras cruzas la lava.',
+  sol:[CTRL_ALL], cheat:[CTRL_ESC],
+  demo:[['ShiftLeft+ArrowRight',6],['ShiftLeft+ArrowRight+ArrowUp',3],['ShiftLeft+ArrowRight+KeyP',90],['ArrowRight',60]],
+  map:(()=>{const g=rp('#',26).split(''); for(let c=4;c<=18;c++) g[c]='L';
+    return [...Array(9).fill('#'+rp('.',24)+'#'),'#1'+rp('.',21)+'F.#',g.join(''),rp('#',26)];})()},
+ {world:'fabrica',laserAlways:true,id:'f5',title:'Prueba final',chips:['todas las habilidades','planificar'],newBlocks:[],players:1,
+  goal:'🏁 La prueba final: cada tramo pide una habilidad distinta. ¡Usa todo tu robot!',
+  explain:'Aquí no hay bloques nuevos: tu robot ya sabe agacharse, correr, dar un impulso, hacer doble salto, usar el escudo y planear. Mira cada obstáculo y <b>piensa qué habilidad necesitas</b> antes de llegar a él.',
+  hint:'Túnel bajo: agáchate. Hueco con techo: impulso. Muro gigante: doble salto. Láser: escudo. Lava: corre, salta y planea. Si te falta una habilidad, agrégala en «Mi robot».',
+  sol:[CTRL_ALL],
+  demo:[['ArrowRight',36],['ArrowRight+ArrowDown',70],['ArrowRight',46],['KeyD',8],['ArrowRight',25],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowRight+ArrowUp',3],
+        ['ArrowRight',74],['ArrowRight+KeyE',40],['ShiftLeft+ArrowRight',13],['ShiftLeft+ArrowRight+ArrowUp',3],['ShiftLeft+ArrowRight+KeyP',90],['ArrowRight',60]],
+  map:(()=>{const W=62, rows=[...Array(12)].map(()=>rp('.',W).split(''));
+    for(let r=0;r<12;r++){rows[r][0]='#'; rows[r][W-1]='#';}
+    for(let c=0;c<W;c++){rows[10][c]='#'; rows[11][c]='#';}
+    for(let c=5;c<=8;c++){for(let r=0;r<=8;r++) rows[r][c]='#'; rows[9][c]='n';}      // túnel bajo
+    for(let c=12;c<=20;c++) rows[8][c]='#'; for(const c of [15,16,17]){rows[10][c]='.'; rows[11][c]='.';}  // hueco con techo
+    for(let r=4;r<=9;r++){rows[r][27]='#'; rows[r][28]='#';}                         // muro gigante
+    rows[0][34]='Z';                                                                  // láser sin pausa
+    for(let c=40;c<=54;c++) rows[10][c]='L';                                          // lago de lava
+    rows[9][1]='1'; rows[9][59]='F';
+    return rows.map(r=>r.join(''));})()},
  {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
   goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
   explain:'Mecha X dispara láseres bajos (sáltalos) y lanza bombas (mira su sombra). Después de atacar abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
@@ -213,10 +248,10 @@ const LEVELS2=[
   map:[rp('#',26),'#'+rp('.',5)+'Z'+rp('.',6)+'Z'+rp('.',5)+'Z'+rp('.',5)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#'+rp('.',24)+'#','#1'+rp('.',21)+'F.#',rp('#',26),rp('#',26)]},
 ];
 (function(){const learned=new Set(LEVELS.filter(l=>l.world==='pradera').flatMap(l=>l.newBlocks)); for(const lv of LEVELS2){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
-const FREE={world:'pradera',id:'libre',title:'Modo libre',free:true,chips:['crea'],blocks:ORDER.slice(),newBlocks:[],players:2,
+const FREE={world:'pradera',id:'libre',title:'Modo libre',free:true,chips:['crea'],blocks:[...new Set(LEVELS.flatMap(l=>l.newBlocks))],newBlocks:[],players:2,
   goal:'🧪 Zona de pruebas: inventa tus propios controles y experimenta con todos los bloques.',
   explain:'Aquí no hay reglas. Prueba números grandes, varias acciones en una tecla o programas para dos jugadores. ¿Puedes alcanzar las estrellas de arriba?',
   hint:'Idea: un «súper salto» con fuerza 15, o una tecla que haga pegar y decir algo al mismo tiempo.',
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:6})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-6})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:14})),S(B('tecla',{key:'Space'}),B('pegar'),B('decir',{t:'¡Hiya!'}))]],
   map:[E20,E20,E20,E20,'...*.........*......','..###.......###.....',E20,'.........*..........','.......#####........','.12.O.......E...W.F.',G20,G20]};
-const FREE2=Object.assign({},FREE,{id:'libre2'});
+const FREE2=Object.assign({},FREE,{id:'libre2',blocks:[...new Set([...FREE.blocks,...LEVELS2.flatMap(l=>l.newBlocks)])]});

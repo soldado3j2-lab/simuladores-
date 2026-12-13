@@ -105,6 +105,35 @@ prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del rob
   return [p.lamp === true && despues > antes + 40, `antes=${antes} después=${despues} lamp=${p.lamp}`];
 }
 """)
+prueba("escudo: aguanta el láser encendido (f2)")(r"""
+() => {
+  if (!LEVELS.some(l => l.id === 'f2')) return [false, 'no existe f2'];
+  cargar('f2'); const p = players[0]; p.inv = 0;
+  const L = lasers[0]; p.x = L.x - 13; p.y = L.y1 - p.h - 0.01; p.onGround = true;
+  pressKey('KeyE'); for (let f = 0; f < 10; f++) update(); releaseKey('KeyE');
+  const ok = Math.abs(p.x - (L.x - 13)) < 20 && p.x !== p.sx; playing = false;
+  return [ok, `x=${p.x.toFixed(1)} sx=${p.sx} láser=${L.x}`];
+}
+""")
+prueba("escudo: NO protege de la lava (vuelve al inicio)")(r"""
+() => {
+  if (!LEVELS.some(l => l.id === 'f4')) return [false, 'no existe f4'];
+  cargar('f4'); const p = players[0]; p.inv = 0;
+  let c = 0; while (grid[10][c] !== 'L') c++;
+  p.x = c * T + 6; p.y = 9 * T; pressKey('KeyE');
+  for (let f = 0; f < 15 && p.x !== p.sx; f++) update();
+  releaseKey('KeyE'); playing = false;
+  return [p.x === p.sx, `x=${p.x} sx=${p.sx}`];
+}
+""")
+prueba("modo libre: tiene las 5 habilidades y ningún bloque de otros juegos")(r"""
+() => {
+  const nuevas = ['agachar', 'linterna', 'dsalto', 'escudo', 'planear'];
+  const faltan = nuevas.filter(b => !FREE.blocks.includes(b));
+  const ajenos = FREE.blocks.filter(b => /^(h_|b_|fu_|ct_)/.test(b));
+  return [!faltan.length && !ajenos.length && FREE.players === 2, `faltan=${faltan} ajenos=${ajenos.length}`];
+}
+""")
 
 def main():
     exe = os.environ.get("CHROME_PATH")

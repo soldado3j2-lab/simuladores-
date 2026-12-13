@@ -333,6 +333,16 @@ function drawRobot(p,label){
   if(theme.kind==='cueva'){ctx.fillStyle='#ffd60a';rr(-10,-41+bob,20,5,2);ctx.fill();ctx.fillStyle='#fff6c2';circ(8,-39+bob,2.5);ctx.fill();}
   if(theme.kind==='hielo'){ctx.fillStyle='#ff453a';rr(-13,-41+bob,26,5,2);ctx.fill();ctx.fillStyle='#fff';circ(-12,-44+bob,3.5);ctx.fill();}
   ctx.restore(); ctx.globalAlpha=1;
+  if(p.glide>0&&!p.onGround){ // paracaídas (hasta que lleguen los SVG)
+    const cx=p.x+p.w/2, cy=p.y-22; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(cx,cy,22,Math.PI,0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(cx,cy,22,Math.PI,Math.PI*1.33); ctx.lineTo(cx,cy); ctx.fill();
+    ctx.strokeStyle='#3a3a3c'; ctx.lineWidth=1.2; ctx.beginPath(); ctx.moveTo(cx-21,cy); ctx.lineTo(cx-6,p.y+8); ctx.moveTo(cx+21,cy); ctx.lineTo(cx+6,p.y+8); ctx.stroke();
+  }
+  if(p.shield){ // burbuja del escudo
+    const cx=p.x+p.w/2, cy=p.y+p.h/2, r=Math.max(p.w,p.h)/2+9+Math.sin(frame*0.3);
+    ctx.fillStyle='rgba(100,210,255,.22)'; ctx.strokeStyle='rgba(100,210,255,.9)'; ctx.lineWidth=2.5; circ(cx,cy,r); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(cx,cy,r-5,Math.PI*1.1,Math.PI*1.45); ctx.stroke();
+  }
   if(label){
     ctx.font='bold 11px system-ui'; ctx.textAlign='center';
     const tx=p.x+p.w/2, ty=p.y-(p.held?p.held.h+16:18);

@@ -93,9 +93,11 @@ const DEFS={
   saltar:{cat:'mo',parts:['saltar con fuerza',{k:'n',type:'num',def:10}]},
   agachar:{cat:'mo',parts:['agacharse']},
   dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
+  planear:{cat:'mo',parts:['planear 🪂']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
+  escudo:{cat:'ac',parts:['escudo 🛡️']},
   decir :{cat:'lo',parts:['decir',{k:'t',type:'text',def:'¡Hola!'}]},
 };
 const ORDER=Object.keys(DEFS);

@@ -49,7 +49,7 @@ function loadWorld(lv){
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   introT=lv.boss?110:0; lt=0; shakeAmt=0; camX=0; updateCam(true);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
@@ -110,7 +110,7 @@ function moveY(e,dy){
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
 function burst(x,y,color,n,spd){for(let i=0;i<(n||12);i++){const a=Math.random()*Math.PI*2,s=(spd||3)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30+Math.random()*20,color,size:3+Math.random()*3});}}
 function groundY(x){const c=Math.floor(x/T); for(let r=1;r<ROWS;r++) if(solidAt(c,r)) return r*T; return H;}
-function laserState(L){const t=(lt+L.phase)%180; return t<80?'on':(t>=150?'warn':'off');}
+function laserState(L){if(level&&level.laserAlways) return 'on'; const t=(lt+L.phase)%180; return t<80?'on':(t>=150?'warn':'off');}
 const beamRect=L=>({x:L.x-5,y:L.y0,w:10,h:L.y1-L.y0});
 function updateCam(force){
   const ww=GW*T; if(ww<=W||!players.length){camX=0;return;}
@@ -149,8 +149,11 @@ function hit(p){
     if(B.hp<=0){B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
   }
 }
-function killPlayer(p){
+// causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
+const SHIELD_OK=['laser','roca','disparo'];   // el escudo solo protege de estas
+function killPlayer(p,cause){
   if(p.inv>0) return;
+  if(p.shield&&SHIELD_OK.includes(cause)) return;
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt');
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
@@ -217,6 +220,8 @@ function* execBlock(p,b){
   switch(b.type){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
     case 'agachar': p.crouchReq=true; break;
+    case 'escudo': p.shield=true; break;
+    case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
     case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
     case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0)sfx('jump');} break;
     // doble salto: en el aire, una vez por salto y solo con una tecla presionada DESPUÉS de despegar
@@ -241,7 +246,7 @@ function* execBlock(p,b){
 const stacksOf=pi=>[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 function runPrograms(){
   const alive=new Set();
-  for(const p of players){p.dx=0; p.crouchReq=false; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  for(const p of players){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
   let keyStarted=false;
   for(const p of players){
@@ -311,13 +316,13 @@ function updateBoss(){
       B.harm=true;B.vuln=false;
       const pulses=fast?4:3, per=fast?50:60, k=Math.floor(B.t/per), ph=B.t%per;
       B.laserWarn=k<pulses&&ph<26; B.laserOn=k<pulses&&ph>=26&&ph<42;
-      if(B.laserOn){ if(ph===26) sfx('hit'); const beam={x:0,y:B.baseY+B.h-26,w:B.x,h:12}; for(const p of players) if(overlap(p,beam)) killPlayer(p); }
+      if(B.laserOn){ if(ph===26) sfx('hit'); const beam={x:0,y:B.baseY+B.h-26,w:B.x,h:12}; for(const p of players) if(overlap(p,beam)) killPlayer(p,'laser'); }
       if(k>=pulses){B.state='bombs';B.t=0;B.laserOn=B.laserWarn=false;B.bombs=fast?4:3;}
     }
     else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='open';B.t=0;sfx('door');}}
     else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='laser';B.t=0;B.vuln=false;}}
   }
-  if(B.harm) for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:B.x+8,y:B.y+8,w:B.w-16,h:B.h-8})) killPlayer(p);
+  if(B.harm) for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:B.x+8,y:B.y+8,w:B.w-16,h:B.h-8})) killPlayer(p,'jefe');
 }
 
 function update(){
@@ -346,6 +351,7 @@ function update(){
     if(p.crouchReq&&!p.crouch){p.crouch=true; p.y+=34-20; p.h=20;}
     else if(!p.crouchReq&&p.crouch&&!rectSolid(p.x,p.y+p.h-34,p.w,34)){p.crouch=false; p.y-=34-20; p.h=34;}
     if(p.crouch) p.dx=Math.max(-2.5,Math.min(2.5,p.dx));
+    if(p.shield) p.dx=Math.max(-1.5,Math.min(1.5,p.dx));   // con escudo avanza muy despacio
     if(p.dx) p.facing=p.dx>0?1:-1;
     if(p.onGround) p.slide=!p.onPlat&&p.ground==='I';
     if(p.slide) p.vx+=(p.dx-p.vx)*(p.onGround?0.045:0.08); else p.vx=p.dx;
@@ -356,14 +362,14 @@ function update(){
     p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
     if(p.onGround) p.djUsed=false;
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
-    if(p.y>H+40) killPlayer(p);
+    if(p.y>H+40) killPlayer(p,'caida');
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
       const ch=at(c,r);
-      if(ch==='^'&&overlap(p,{x:c*T+4,y:r*T+20,w:T-8,h:20})) killPlayer(p);
-      if((ch==='~'||ch==='L')&&overlap(p,{x:c*T+2,y:r*T+12,w:T-4,h:28})) killPlayer(p);
+      if(ch==='^'&&overlap(p,{x:c*T+4,y:r*T+20,w:T-8,h:20})) killPlayer(p,'pinchos');
+      if((ch==='~'||ch==='L')&&overlap(p,{x:c*T+2,y:r*T+12,w:T-4,h:28})) killPlayer(p,ch==='L'?'lava':'agua');
     }
-    for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p);
+    for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p,'laser');
     for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');}
     if(p.held&&p.held.type==='key'){
       const r={x:p.x-6,y:p.y,w:p.w+12,h:p.h};
@@ -383,7 +389,7 @@ function update(){
     const bump=moveX(e,e.dir*1.3);
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
     if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
-    for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p);
+    for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
     if(e.y>H+40) e.alive=false;
   }
   for(const k of rocks){
@@ -393,13 +399,13 @@ function update(){
     } else if(k.state==='shake'){ if(--k.t<=0){k.state='fall';k.vy=0;} }
     else if(k.state==='fall'){
       k.vy=Math.min(k.vy+0.5,12); k.y+=k.vy;
-      for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p);
+      for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p,'roca');
       if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
     } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
   }
   if(chaser){
     if(chaser.t<chaser.delay) chaser.t++; else {chaser.x+=chaser.speed; shakeAmt=Math.max(shakeAmt,1.5);}
-    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p); chaser.x=0; chaser.t=0;}
+    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p,'rodante'); chaser.x=0; chaser.t=0;}
   }
   if(introT>0) introT--;
   updateBoss();
@@ -408,11 +414,11 @@ function update(){
   for(const s of shots){
     s.vy+=s.g; s.x+=s.vx; s.y+=s.vy;
     const hp=players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
-    if(hp&&s.kind!=='bomb'){killPlayer(hp); s.dead=true;}
+    if(hp&&s.kind!=='bomb'&&!(hp.shield)){killPlayer(hp,'disparo'); s.dead=true;} else if(hp&&s.kind!=='bomb'){s.dead=true; burst(s.x,s.y,'#64d2ff',8,2);}
     if(s.dead) continue;
     if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||s.y>H+30||hp){
       s.dead=true;
-      if(s.kind==='bomb'){burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p);}
+      if(s.kind==='bomb'){burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p,'disparo');}
       else burst(s.x,s.y,s.kind==='snow'?'#ffffff':'#8e8e93',12,3);
     }
   }
