@@ -1,0 +1,97 @@
+# Arquitectura de `src/index.html`
+
+Es un solo archivo con `<style>`, el HTML de 3 pantallas (`#home`, `#map`, `#level`), un modal y un `<script>` clásico con todo el código en variables globales. No usa librerías. El juego se dibuja en `<canvas id="game">` de 800×480 (escalado por `devicePixelRatio`), en una cuadrícula de `T = 40` px, es decir, 20×12 casillas.
+
+## Secciones del script, en orden
+
+| Sección (comentario `/* === … === */`) | Qué contiene |
+|---|---|
+| CONFIGURACIÓN | `KEYS` (teclas), `CATS` (categorías y colores de bloques), `DEFS` (definición de cada bloque), `ORDER`, helpers `B()` y `S()` para escribir soluciones |
+| MISIONES | `WORLDS` y `LEVELS` de Robo Misiones, `FREE` (modo libre) |
+| ALMACENAMIENTO | `store` (en `localStorage`), `save()` y la migración a `v:3` |
+| ESTADO GENERAL | `level`, `levelIndex`, `curPlayer`, `zone` (`'robot'` o `'nivel'`), `GAME`, `robotOf()`, `curStacks()`, `hatOff()` |
+| PANTALLAS | `renderMap()`, `openLevel()`, `usesRobot()`, `seedRobot()`, `renderZone()`, `renderMission()`, `renderTabs()` |
+| BLOQUES: RENDER | `partsInto()`, `blockEl()`, `stackEl()`, `newBlock()`, `buildSpec()`, `renderPalette()`, `renderWorkspace()`, `setGlow()` |
+| ARRASTRAR Y SOLTAR | eventos de puntero, `locate()`, `findCandidate()`, `endDrag()` |
+| MODAL Y TOAST | `modal()`, `toast()`, pista con solución |
+| SONIDO | `tone()` y `sfx(nombre)` con WebAudio (sin archivos) |
+| MOTOR DEL JUEGO | motor de Robo Misiones (física de plataformas, jefes) + **motor de programas común**: `cond`, `evalArg`, `evalRep`, `execBlock`, `runPrograms`, `finishLevel`, `startGame` y `stopGame` |
+| DIBUJO | dibujo de Robo Misiones (fondos por mundo, tiles, robot, jefes) |
+| HUERTO BOT | `HLEVELS`, `HB`, `hbLoad`, `hbAct`, `hbCond`, `hbRep`, `hbUpdate`, `hbDraw` |
+| BRAWL BOTS | `BLEVELS`, `BR`, `brLoad`, `brAct`, `brCond`, `brRep`, `brFoeAI`, `brUpdate`, `brDraw` |
+| FÚTBOL BOTS | `FLEVELS`, `FB`, `fuLoad`, `fuAct`, `fuCond`, `fuRep`, `fuFoeAI`, `fuUpdate`, `fuDraw` |
+| (final) | `GAMES` (registro de juegos), `SOON`, `GAME_ORDER`, `renderCourses()`, portada y `loop()` con `requestAnimationFrame` |
+
+## Modelo de datos de los programas
+
+```js
+// Una pila de bloques en el área de trabajo
+stack = { id, x, y, blocks: [block, ...] }
+// Un bloque
+block = {
+  id, type,                 // type = clave de DEFS
+  args: { k: valor },       // valores de los campos (números, texto, opciones)
+  body?: [block], body2?: [block],   // bloques en C (repetir, si, si/si no…)
+  cond?: block,             // condición hexagonal de si/si no/repetir hasta que
+  argBlocks?: { k: block }  // reportero encajado en un campo (p. ej. decir (maduras))
+}
+```
+
+`DEFS[type]` define el bloque: `cat` (categoría y color), `parts` (texto y campos `{k,type,def}`), `hat` (evento que inicia una pila), `c:1|2` (bloque en C), `cap` (no admite bloques debajo), `bool` (condición hexagonal) y `rep` (reportero redondo). Tipos de campo: `num`, `text`, `key`, `dir`, `crop`, `var`, `target`, `ftarget`, `msg`, `fname`, `fnamep`, `flag`, `cond`, `bool`.
+
+## Motor de programas (común a todos los juegos)
+
+- Cada **pila con evento** corre como un **hilo** (generador de JS). `runPrograms()` se llama una vez por cuadro de animación. Inicia hilos con `tecla` mientras la tecla esté presionada, con `inicio` una sola vez al empezar y con `msg_hat` al recibir un mensaje. Después avanza cada hilo hasta su siguiente `yield`.
+- Igual que en Scratch, **`repetir`, `por siempre` y `repetir hasta que` ceden el control en cada vuelta**, y `esperar` cede durante N cuadros. Por eso «repetir 40: mover 5» avanza poco a poco.
+- `players` es la lista de **agentes programables** del juego actual. `p.i` indica qué programa usa cada uno: 0 para el jugador 1 y 1 para el jugador 2. En Brawl y Fútbol, todos los robots del equipo usan el programa 0.
+- `stacksOf(pi)` = pilas de «Mi robot» (si el mundo las conserva) + pilas de «Este nivel».
+- **Bloques propios:** `f_def` y `f_call`, sin parámetro, y `f_defp`, `f_callp` y `f_param`, con un parámetro llamado «valor».
+- **Variables:** `store.vars` guarda los nombres y `runVars` los valores durante la partida.
+- El bloque que se está ejecutando brilla (`setGlow`).
+
+### Cómo se conecta un juego con el motor
+
+| Pieza | Dónde |
+|---|---|
+| Acciones del juego | `execBlock` → `default:` delega según el prefijo (`h_` → `hbAct`, `b_` → `brAct`, `fu_` → `fuAct`) |
+| Sensores booleanos | `cond()` → `case 'xx_…': return xxCond(p,c)` |
+| Reporteros numéricos | `evalRep()` → `if(r.type.startsWith('xx_')) return xxRep(p,r)` |
+| Cargar o reiniciar el nivel | `loadLevelWorld` → `xxLoad(lv)` |
+| Bucle por cuadro | `loop()` → `xxUpdate()` y `xxDraw()` según `GAME` |
+| Programa guardado | `robotOf()` → `store.robotX` |
+| Registro | `GAMES[id] = {name, grade, color, desc, levels, worlds, free}` y `GAME_ORDER` |
+| Ganar | el juego llama `finishLevel(título)`, que marca la misión como hecha, desbloquea la siguiente y muestra el modal |
+
+## Esquema de un nivel
+
+```js
+{ world, id, title, chips:[…], newBlocks:[…], players:1|2,
+  goal, explain, hint,            // HTML corto en español
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})), …]],   // solución por jugador
+  zone:'robot'|'nivel',           // pestaña que se abre por defecto
+  noKeys:true,                    // apaga el teclado (misiones automáticas)
+  disabled:['tecla'],             // apaga ciertos eventos en esta misión
+  vars:['maduras'],               // variables que se crean solas
+  map:[…20 cadenas…],             // juegos con mapa de casillas
+  /* + campos propios de cada juego (goal2, mode, fmode, foeTier, time, weather, boss…) */ }
+```
+
+`lv.blocks` (la paleta) se calcula solo: es la unión de los `newBlocks` de todas las misiones anteriores de ese juego. Los mundos (`worlds[id]`) llevan `persist:false` cuando el código se borra en cada misión.
+
+`B(type, args, body, cond, body2, argBlocks)` arma un bloque para las soluciones. Ejemplo con un reportero dentro: `B('decir',{t:''},null,null,null,{t:B('v_get',{v:'maduras'})})`.
+
+## Almacenamiento (`localStorage['robomisiones_v1']`)
+
+```js
+{ v:3, done:{misionId:true}, code:{misionId:[[pilas J1],[pilas J2]]},
+  robot, robotH, robotB, robotF: [[pilas J1],[pilas J2]],   // «Mi robot» por juego
+  vars:[nombres], sound, teacher, rival, frival }
+```
+
+## Cuidado con
+
+- **No uses módulos ES** (`type="module"`): Chrome los bloquea al abrir el archivo con `file://`.
+- Las IDs de misión no deben cambiar: con ellas se guarda el progreso de los alumnos.
+- `drawBubble(p)` espera un objeto con `x, y, w, h, bubble, bubbleT, held`.
+- Si agregas un tipo de campo con opciones, agrégalo también a `optsFor()` y a la lista de selects en `partsInto()`.
+- Cada motor guarda su estado en su propio objeto (`HB`, `BR`, `FB`). Reutiliza `parts` (partículas), `players`, `won`, `playing` y `lt` (cuadros desde el inicio).

@@ -1,0 +1,81 @@
+"""
+Prueba automática de las misiones de «Aprende a programar».
+
+Para cada misión que se resuelve sin teclado, carga la solución de ejemplo
+(level.sol) y simula el juego a máxima velocidad (sin dibujar) hasta que
+la misión se gana o se acaba el tiempo. Las misiones que necesitan teclado
+se marcan como «manual» y hay que probarlas jugando.
+
+Uso:
+    pip install playwright && python -m playwright install chromium
+    python tests/probar_soluciones.py            # todas
+    python tests/probar_soluciones.py futbol     # solo un juego (robo, huerto, brawl, futbol)
+
+Variables opcionales:
+    CHROME_PATH=/ruta/a/chrome   usa ese navegador en vez del de Playwright
+"""
+import os, sys, pathlib
+from playwright.sync_api import sync_playwright
+
+HTML = pathlib.Path(__file__).resolve().parent.parent / "src" / "index.html"
+SOLO = sys.argv[1] if len(sys.argv) > 1 else None
+
+JS = r"""
+(args)=>{
+  const [game, idx, maxFrames] = args;
+  GAME = game;
+  const L = GAMES[GAME].levels;
+  const lv = idx < 0 ? GAMES[GAME].free : L[idx];
+  const tops = lv.sol.flat().map(s => s[0] && s[0][0]);
+  const usaTeclado = tops.includes('tecla') || JSON.stringify(lv.sol).includes('"stecla"');
+  if (usaTeclado || lv.boss) return {id: lv.id, res: lv.boss ? 'jefe (jugar a mano)' : 'manual'};
+  if (lv.free && !lv.goal2) return {id: lv.id, res: 'modo libre sin meta'};
+  const R = robotOf(); R[0] = []; R[1] = [];
+  store.code[lv.id] = [[], []];
+  if (lv.vars) for (const v of lv.vars) if (!store.vars.includes(v)) store.vars.push(v);
+  const sol = lv.sol.map(pl => pl.map((s, k) => ({id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)})));
+  for (const st of (sol[0] || [])) ((usesRobot(lv) && lv.zone !== 'nivel') ? R[0] : store.code[lv.id][0]).push(st);
+  openLevel(lv, idx); closeModal(); startGame();
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : update;
+  for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
+  const ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
+  playing = false;
+  return {id: lv.id, res: ok, segundos: Math.round(lt / 60)};
+}
+"""
+
+def main():
+    exe = os.environ.get("CHROME_PATH")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
+        page = browser.new_page(viewport={"width": 1400, "height": 860})
+        errores = []
+        page.on("pageerror", lambda e: errores.append(str(e)))
+        page.goto(HTML.as_uri())
+        page.wait_for_timeout(500)
+        juegos = page.evaluate("GAME_ORDER")
+        malos = 0
+        for g in juegos:
+            if SOLO and g != SOLO:
+                continue
+            n = page.evaluate(f"GAMES['{g}'].levels.length")
+            print(f"\n== {g} ==")
+            for i in list(range(n)) + [-1]:
+                # hay azar (clima, IA rival): se dan hasta 3 intentos
+                for intento in range(3):
+                    r = page.evaluate(JS, [g, i, 60 * 300])
+                    if r["res"] in ("GANA", "manual", "jefe (jugar a mano)", "modo libre sin meta"):
+                        break
+                if intento:
+                    r["res"] += f"  [intento {intento+1}]"
+                print(f"  {r['id']:8} {r['res']}" + (f"  ({r.get('segundos')} s de juego)" if 'segundos' in r else ""))
+                if r["res"].startswith("NO") or r["res"].startswith("termina"):
+                    malos += 1
+        browser.close()
+        if errores:
+            print("\nErrores de JavaScript:", *errores, sep="\n  ")
+        print(f"\nMisiones automáticas que fallan: {malos}")
+        sys.exit(1 if (malos or errores) else 0)
+
+if __name__ == "__main__":
+    main()
