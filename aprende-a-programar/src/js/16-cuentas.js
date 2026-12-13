@@ -202,7 +202,29 @@ async function enviarCrear(){
   if(r.ok) return entrarCon(u,pw,r);
   cErr(r.codigo==='red'?'Para crear tu cuenta necesitas internet.':(r.error||'No se pudo crear la cuenta.'));
 }
+// después de que el profesor restablece la contraseña: hay que elegir una nueva antes de seguir
+function pedirNuevaPass(u,r){
+  modal(`<h3>🔒 Elige una contraseña nueva</h3><p>Entraste con la contraseña temporal que te dio tu profesor. Ahora elige una tuya.</p>
+  <form id="cFormNueva" class="cform">
+    <label>Contraseña nueva <input id="cNueva" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password" maxlength="64"></label>
+    <label>Repítela <input id="cNueva2" type="password" autocomplete="new-password" maxlength="64"></label>
+    <button id="cBtnCambiar" class="big" type="submit">Guardar y entrar</button>
+  </form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
+  $('cNueva').focus();
+  $('cFormNueva').onsubmit=async e=>{
+    e.preventDefault();
+    const n=$('cNueva').value;
+    if(n!==$('cNueva2').value) return cErr('Las contraseñas no coinciden.');
+    if(n.length<6) return cErr('La contraseña debe tener al menos 6 caracteres.');
+    const b=$('cBtnCambiar'); b.disabled=true; b.textContent='Guardando…';
+    const x=await llamar('cambiarPass',{token:r.token,nueva:n});
+    b.disabled=false; b.textContent='Guardar y entrar';
+    if(!x.ok) return cErr(x.codigo==='red'?'Necesitas internet para cambiar la contraseña.':(x.error||'No se pudo cambiar.'));
+    entrarCon(u,n,Object.assign({},r,{debeCambiar:false}));
+  };
+}
 function entrarCon(u,pw,r){
+  if(r.debeCambiar) return pedirNuevaPass(u,r);
   const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
   const c=Object.assign({},leerCuentas()[u]||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
   closeModal(); estadoRed='ok';

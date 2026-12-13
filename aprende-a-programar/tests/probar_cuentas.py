@@ -318,6 +318,41 @@ def ganar_sube_enseguida(t):
     fila = srv(p, {"accion": "profe.alumnos", "token": tp, "curso": codigo})["alumnos"][0]
     si(fila["resumen"].get("robo") == 1 and fila["puntos"] == 1, "resumen y puntos: %r" % fila)
 
+# ============ tarea 5: cambio de contraseña obligatorio y salir ============
+@prueba
+def contrasena_temporal_obliga_a_cambiar(t):
+    p = t.pestana(t.pc()); codigo, tp = curso(p)
+    srv(p, {"accion": "registrar", "codigo": codigo, "nombre": "Beto", "usuario": "beto", "pass": "secreto1"})
+    tmp = srv(p, {"accion": "profe.resetPass", "token": tp, "usuario": "beto"})["temporal"]
+    entrar_por_ui(p, "beto", tmp)
+    esperar(p, "!!document.getElementById('cNueva')", "pide una contraseña nueva")
+    si(p.evaluate("SKEY_ACTUAL") == "robomisiones_v1", "todavía no entra")
+    p.fill("#cNueva", "nueva123"); p.fill("#cNueva2", "nueva12x"); p.click("#cBtnCambiar")
+    esperar(p, "/no coinciden/i.test(document.getElementById('cErr').innerText)", "deben coincidir")
+    p.fill("#cNueva2", "nueva123"); p.click("#cBtnCambiar")
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_beto'", "entra después de cambiarla")
+    si(srv(p, {"accion": "entrar", "usuario": "beto", "pass": "nueva123"})["ok"], "la nueva sirve en el servidor")
+    v = p.evaluate("(() => { const c = leerCuentas().beto; return hashPass(c.salLocal, 'nueva123') === c.verificador; })()")
+    si(v, "el verificador local es de la contraseña nueva")
+
+
+@prueba
+def salir_sube_y_vuelve_a_invitado(t):
+    p = t.pestana(t.pc()); codigo, _ = curso(p)
+    p.evaluate("store.done = {m1: true}; save()")
+    crear_por_ui(p, codigo); esperar(p, "!!document.getElementById('cImportarSi')", "pregunta")
+    p.click("text=No, gracias")
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_u_ana' && !cuenta.pendiente", "entró sin pasar el progreso")
+    si(not p.evaluate("store.done.m1"), "no pasó el progreso de invitado")
+    p.evaluate("window.__sinRed = true; store.done.m6 = true; save()")
+    p.evaluate("window.__sinRed = false")
+    p.click("#cuentaChip"); p.click("text=Salir de mi cuenta")
+    esperar(p, "SKEY_ACTUAL === 'robomisiones_v1' && cuenta === null", "vuelve a invitado")
+    si(p.evaluate("store.done.m1 && !store.done.m6"), "el invitado tiene su progreso de siempre")
+    si(estado_srv(p, "ana")["estado"]["done"].get("m6"), "subió lo pendiente antes de salir")
+    si(p.evaluate("JSON.parse(localStorage.getItem('robomisiones_u_ana')).done.m6"), "el progreso local de la cuenta queda")
+    si("Entrar" in chip(p), "el chip dice Entrar")
+
 
 def main():
     solo = sys.argv[1:]
