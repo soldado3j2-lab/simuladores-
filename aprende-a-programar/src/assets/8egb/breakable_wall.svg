@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <rect x="1" y="1" width="38" height="38" rx="3" fill="#C96B4B" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="2" y="2" width="17" height="11" fill="#D97D5B"/>
+  <rect x="21" y="2" width="17" height="11" fill="#B85C3D"/>
+  <rect x="2" y="15" width="9" height="11" fill="#B85C3D"/>
+  <rect x="13" y="15" width="15" height="11" fill="#D97D5B"/>
+  <rect x="30" y="15" width="8" height="11" fill="#B85C3D"/>
+  <rect x="2" y="28" width="17" height="10" fill="#B85C3D"/>
+  <rect x="21" y="28" width="17" height="10" fill="#9E4B30"/>
+  <line x1="1" y1="14" x2="39" y2="14" stroke="#1C1C1E" stroke-width="2"/>
+  <line x1="1" y1="27" x2="39" y2="27" stroke="#1C1C1E" stroke-width="2"/>
+  <line x1="20" y1="1" x2="20" y2="14" stroke="#1C1C1E" stroke-width="2"/>
+  <line x1="12" y1="14" x2="12" y2="27" stroke="#1C1C1E" stroke-width="2"/>
+  <line x1="29" y1="14" x2="29" y2="27" stroke="#1C1C1E" stroke-width="2"/>
+  <line x1="20" y1="27" x2="20" y2="39" stroke="#1C1C1E" stroke-width="2"/>
+  <polyline points="8,4 14,11 10,19 22,23 18,33 27,36" fill="none" stroke="#1C1C1E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="22,23 31,19 35,24" fill="none" stroke="#1C1C1E" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

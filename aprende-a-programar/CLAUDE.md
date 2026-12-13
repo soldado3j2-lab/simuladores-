@@ -70,5 +70,5 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
 4. **Torneo en línea** (el profesor lo pidió): ranking del curso donde cada alumno sube su programa. Necesita internet y un backend sencillo; el resto de la app sigue funcionando sin conexión. Hay que diseñarlo con el profesor antes de construir.
 5. **Ajustes de dificultad:** jugar a mano los 4 jefes de Robo Misiones (se probaron con un bot) y las misiones nuevas del juego 1. El rival «Profe» de Brawl Bots es demasiado fácil. La misión 7 de Fútbol a veces se pierde por azar.
 6. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión, tutorial animado en la misión 1 y editor de niveles.
-7. **Gráficos:** 8.º ya acepta SVG del profesor (`src/assets/8egb/`); lo que falte se dibuja con código.
+7. **Gráficos:** 8.º ya usa los 82 SVG del profesor (`src/assets/8egb/`, diciembre 2026). `door_open`, `gate` y `home_hero` todavía no se usan. Faltan los gráficos de los demás cursos.
 8. **Modelo de dos juegos en los demás cursos** (9.º a 3.º BGU), como en 8.º.

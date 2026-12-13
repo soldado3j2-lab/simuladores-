@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="mcArm3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFC04D"/>
+      <stop offset="100%" stop-color="#BF5D00"/>
+    </linearGradient>
+    <radialGradient id="mcGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#64D2FF"/>
+      <stop offset="100%" stop-color="#0A84FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="30" cy="24" r="12" fill="#D5DBE6" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="48" cy="14" r="9" fill="#E5EAF2" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="130" cy="26" r="10" fill="#D5DBE6" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="26" y="42" width="12" height="32" rx="4" fill="#6D768A" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="94" y="126" width="22" height="18" rx="5" fill="#525B6E" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 88 144 C 88 137 94 134 102 134 L 122 134 C 130 134 134 142 134 152 L 134 159 L 88 159 Z" fill="#BF5D00" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="44" y="126" width="22" height="18" rx="5" fill="#8E96A8" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 38 144 C 38 137 44 134 52 134 L 72 134 C 80 134 84 142 84 152 L 84 159 L 38 159 Z" fill="url(#mcArm3)" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 34 84 C 34 58 54 48 82 48 C 110 48 130 58 130 84 C 130 112 116 130 82 130 C 48 130 34 112 34 84 Z" fill="url(#mcArm3)" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="54" y="68" width="56" height="48" rx="10" fill="#1C1C1E" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="82" cy="92" r="24" fill="url(#mcGlow)"/>
+  <circle cx="82" cy="92" r="12" fill="#64D2FF" stroke="#FFFFFF" stroke-width="2.5"/>
+  <circle cx="82" cy="92" r="5" fill="#FFD60A"/>
+  <polygon points="54,68 30,58 30,118 54,116" fill="#C76A00" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="110,68 134,58 134,118 110,116" fill="#C76A00" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <polyline points="66,76 74,84 70,92" fill="none" stroke="#FFD60A" stroke-width="2.4" stroke-linecap="round"/>
+  <polyline points="98,78 90,86 96,95" fill="none" stroke="#FFD60A" stroke-width="2.4" stroke-linecap="round"/>
+  <g transform="rotate(-12 82 48)">
+    <path d="M 54 50 C 54 28 68 20 86 20 C 104 20 118 28 118 50 L 114 60 L 58 60 Z" fill="url(#mcArm3)" stroke="#1C1C1E" stroke-width="2"/>
+    <rect x="64" y="30" width="46" height="22" rx="9" fill="#1C1C1E"/>
+    <path d="M 72 36 L 81 45 M 81 36 L 72 45" stroke="#FF3B30" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M 93 36 L 102 45 M 102 36 L 93 45" stroke="#FF3B30" stroke-width="2.6" stroke-linecap="round"/>
+    <circle cx="86" cy="14" r="5.5" fill="#8E96A8" stroke="#1C1C1E" stroke-width="2"/>
+  </g>
+</svg>

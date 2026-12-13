@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <path d="M0,370 L95,330 L195,368 L310,318 L430,362 L560,322 L685,364 L800,370 L800,480 L0,480 Z" fill="#3B2F54"/>
+  <path d="M0,425 L140,395 L290,420 L470,392 L640,422 L800,425 L800,480 L0,480 Z" fill="#2D2342"/>
+  <polygon points="300,342 315,292 330,342" fill="#7CE4FF" opacity="0.7"/>
+  <polygon points="325,350 335,316 346,350" fill="#BF5AF2" opacity="0.65"/>
+  <polygon points="550,345 563,300 577,345" fill="#7CE4FF" opacity="0.65"/>
+</svg>
