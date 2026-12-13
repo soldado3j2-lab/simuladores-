@@ -21,6 +21,7 @@ const LEVELS=[
   explain:'Todo programa empieza con un <b>evento</b>: algo que pasa, como presionar una tecla. Debajo del evento enganchas las <b>acciones</b> que hará el robot.',
   hint:'Arrastra «al presionar tecla →» al área blanca y engánchale debajo «mover 5 pasos». Pulsa <b>▶ Jugar</b> y mantén presionada la flecha →.',
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5}))]],
+  demo:[['ArrowRight',260]], cheat:[[S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:5}))]],
   map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...............F..',G20,G20]},
  {world:'pradera',id:'m2',title:'Ida y vuelta',chips:['números negativos','varios programas'],newBlocks:[],players:1,
   goal:'⭐ Recoge la estrella y luego vuelve a la bandera.',

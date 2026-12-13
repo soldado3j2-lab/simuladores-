@@ -13,6 +13,9 @@ let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[]
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
+const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para el doble salto
+function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
+function releaseKey(code){ keysDown.delete(code); }
 const SOLID='#DWI<>Z';
 
 function loadWorld(lv){
@@ -440,8 +443,8 @@ window.addEventListener('keydown',e=>{
   if(!playing) return;
   if(level&&level.noKeys&&!toastShown){toastShown=true;toast('⌨️ En esta misión el teclado está apagado: ¡tu robot debe moverse solo con su programa!');}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
-  keysDown.add(e.code);
+  pressKey(e.code);
 });
-window.addEventListener('keyup',e=>keysDown.delete(e.code));
+window.addEventListener('keyup',e=>releaseKey(e.code));
 window.addEventListener('blur',()=>keysDown.clear());
 

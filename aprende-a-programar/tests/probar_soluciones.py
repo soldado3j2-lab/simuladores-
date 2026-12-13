@@ -8,7 +8,10 @@ los archivos de src/js/ por separado.
 Para cada misión que se resuelve sin teclado, carga la solución de ejemplo
 (level.sol) y simula el juego a máxima velocidad (sin dibujar) hasta que
 la misión se gana o se acaba el tiempo. Las misiones que necesitan teclado
-se marcan como «manual» y hay que probarlas jugando.
+se marcan como «manual» y hay que probarlas jugando, salvo que traigan una
+grabación de teclas (level.demo): entonces se reproduce la grabación. Si la
+misión trae level.cheat (una solución sin la habilidad nueva), con la misma
+grabación NO debe ganar.
 
 Uso:
     pip install playwright && python -m playwright install chromium
@@ -40,17 +43,46 @@ JS = r"""
   GAME = game;
   const L = GAMES[GAME].levels;
   const lv = idx < 0 ? GAMES[GAME].free : L[idx];
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : update;
+  // carga una solución (lista de pilas por jugador) y arranca la misión
+  const cargar = (sol) => {
+    const R = robotOf(); R[0] = []; R[1] = [];
+    store.code[lv.id] = [[], []];
+    if (lv.vars) for (const v of lv.vars) if (!store.vars.includes(v)) store.vars.push(v);
+    sol.forEach((pl, pi) => pl.forEach((s, k) => {
+      const st = {id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)};
+      ((usesRobot(lv) && lv.zone !== 'nivel') ? R[pi] : store.code[lv.id][pi]).push(st);
+    }));
+    openLevel(lv, idx); closeModal(); startGame();
+  };
+  // reproduce una grabación de teclas: [['ArrowRight+ArrowUp', cuadros], ...]
+  const jugarDemo = (sol, demo) => {
+    cargar(sol);
+    let cur = new Set();
+    for (const [ks, n] of demo) {
+      const want = new Set(ks ? ks.split('+') : []);
+      for (const k of [...cur]) if (!want.has(k)) releaseKey(k);
+      for (const k of want) pressKey(k);
+      cur = want;
+      for (let f = 0; f < n && !won; f++) { frame++; upd(); }
+      if (won) break;
+    }
+    for (const k of cur) releaseKey(k);
+    for (let f = 0; f < 120 && !won; f++) { frame++; upd(); }
+    const w = won; playing = false; return w;
+  };
+  if (lv.demo && !lv.boss) {
+    let res = jugarDemo(lv.sol, lv.demo) ? 'GANA (demo)' : 'NO gana (demo)';
+    const segundos = Math.round(lt / 60);
+    if (lv.cheat) res += jugarDemo(lv.cheat, lv.demo) ? ' · ERROR: gana sin la habilidad' : ' · sin habilidad: no gana ✓';
+    if (lv.demoHold) res += jugarDemo(lv.sol, lv.demoHold) ? ' · ERROR: mantener la tecla también gana' : ' · mantener no sirve ✓';
+    return {id: lv.id, res, segundos};
+  }
   const tops = lv.sol.flat().map(s => s[0] && s[0][0]);
   const usaTeclado = tops.includes('tecla') || JSON.stringify(lv.sol).includes('"stecla"');
   if (usaTeclado || lv.boss) return {id: lv.id, res: lv.boss ? 'jefe (jugar a mano)' : 'manual'};
   if (lv.free && !lv.goal2) return {id: lv.id, res: 'modo libre sin meta'};
-  const R = robotOf(); R[0] = []; R[1] = [];
-  store.code[lv.id] = [[], []];
-  if (lv.vars) for (const v of lv.vars) if (!store.vars.includes(v)) store.vars.push(v);
-  const sol = lv.sol.map(pl => pl.map((s, k) => ({id: uid(), x: 20, y: 20 + k * 120, blocks: s.map(buildSpec)})));
-  for (const st of (sol[0] || [])) ((usesRobot(lv) && lv.zone !== 'nivel') ? R[0] : store.code[lv.id][0]).push(st);
-  openLevel(lv, idx); closeModal(); startGame();
-  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : update;
+  cargar(lv.sol);
   for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
   const ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
   playing = false;
@@ -79,12 +111,12 @@ def main():
                 # hay azar (clima, IA rival): se dan hasta 3 intentos
                 for intento in range(3):
                     r = page.evaluate(JS, [g, i, 60 * 300])
-                    if r["res"] in ("GANA", "manual", "jefe (jugar a mano)", "modo libre sin meta"):
+                    if (r["res"].startswith("GANA") or r["res"] in ("manual", "jefe (jugar a mano)", "modo libre sin meta")) and "ERROR" not in r["res"]:
                         break
                 if intento:
                     r["res"] += f"  [intento {intento+1}]"
                 print(f"  {r['id']:8} {r['res']}" + (f"  ({r.get('segundos')} s de juego)" if 'segundos' in r else ""))
-                if r["res"].startswith("NO") or r["res"].startswith("termina"):
+                if r["res"].startswith("NO") or r["res"].startswith("termina") or "ERROR" in r["res"]:
                     malos += 1
         browser.close()
         if errores:

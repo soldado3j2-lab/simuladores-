@@ -380,6 +380,7 @@ const LEVELS=[
   explain:'Todo programa empieza con un <b>evento</b>: algo que pasa, como presionar una tecla. Debajo del evento enganchas las <b>acciones</b> que hará el robot.',
   hint:'Arrastra «al presionar tecla →» al área blanca y engánchale debajo «mover 5 pasos». Pulsa <b>▶ Jugar</b> y mantén presionada la flecha →.',
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5}))]],
+  demo:[['ArrowRight',260]], cheat:[[S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:5}))]],
   map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...............F..',G20,G20]},
  {world:'pradera',id:'m2',title:'Ida y vuelta',chips:['números negativos','varios programas'],newBlocks:[],players:1,
   goal:'⭐ Recoge la estrella y luego vuelve a la bandera.',
@@ -1017,6 +1018,9 @@ let plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[]
 let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
+const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para el doble salto
+function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
+function releaseKey(code){ keysDown.delete(code); }
 const SOLID='#DWI<>Z';
 
 function loadWorld(lv){
@@ -1444,9 +1448,9 @@ window.addEventListener('keydown',e=>{
   if(!playing) return;
   if(level&&level.noKeys&&!toastShown){toastShown=true;toast('⌨️ En esta misión el teclado está apagado: ¡tu robot debe moverse solo con su programa!');}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
-  keysDown.add(e.code);
+  pressKey(e.code);
 });
-window.addEventListener('keyup',e=>keysDown.delete(e.code));
+window.addEventListener('keyup',e=>releaseKey(e.code));
 window.addEventListener('blur',()=>keysDown.clear());
 
 /* =========================================================
