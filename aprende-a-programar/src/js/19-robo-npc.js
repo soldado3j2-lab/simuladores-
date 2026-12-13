@@ -106,7 +106,7 @@ function* npAct(p,b){
     case 'n_avanzar': p.dx+=num(evalArg(p,b,'n'),-20,20)*p.facing; break;
     case 'n_vuelta': p.facing*=-1; if(p.npc) NPS.turns++; break;
     case 'n_mirar': {const q=p.npc?nearestPlayer(p):null; if(q){const f=Math.sign((q.x+q.w/2)-(p.x+p.w/2))||p.facing; p.facing=f; p.chased=true;} break;}
-    case 'n_orbe': if(p.cdO<=0){p.cdO=30; shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
+    case 'n_orbe': if(p.cdO<=0){const D=p.npc?dif():DIFS.normal; p.cdO=Math.round(30/D.orbe); shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5*D.orbe,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
     case 'fx_sonido': fxSound(b.args.s); NPS.fxS++; break;
     case 'fx_efecto': fxBurst(b.args.e,p.fxX??(p.x+p.w/2),p.fxY??(p.y+p.h/2)); NPS.fxE++; break;
     case 'fx_sacudir': shakeAmt=Math.max(shakeAmt,num(evalArg(p,b,'n'),0,15)); break;
@@ -129,14 +129,14 @@ function fxBurst(e,x,y){
 // un NPC (o un slime) fue apagado por el robot p: dispara su evento «al golpear a un enemigo»
 function npGolpe(p,x,y){p.golpe=true; p.fxX=x; p.fxY=y;}
 function npKnock(n,by){
-  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:180; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
+  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:dif().off; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
 }
 function updateNpcs(){
   for(const n of npcs){
     if(n.cdO>0) n.cdO--; if(n.bubbleT>0) n.bubbleT--;
     if(n.off>0){ if(--n.off===0){n.x=n.sx;n.y=n.sy;n.vy=0;n.inv=40;n.restart=true;} continue; }
     if(n.inv>0) n.inv--;
-    n.dx=Math.max(-4,Math.min(4,n.dx));
+    const V=dif().vel; n.dx=Math.max(-4*V,Math.min(4*V,n.dx*V));
     n.vx=n.dx; const x0=n.x;
     moveX(n,n.vx); n.walk=(n.walk||0)+Math.abs(n.x-x0); NPS.walk+=Math.abs(n.x-x0)/T;
     if(n.chased&&Math.abs(n.x-x0)>0.5) NPS.chase++; n.chased=false;

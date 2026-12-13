@@ -37,7 +37,20 @@ El alumno sigue manejando su robot con el teclado y además programa a los enemi
 
 ### Modo aventura (`20-aventura.js`)
 
-Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas las misiones ganadas del juego 1 (sin el nivel propio), sin editor, con 3 vidas. Usa el programa de «Mi robot» (en la Pradera, el de cada misión). Puntaje: 500 por misión, 100 por estrella y hasta 300 por rapidez; el récord va en `store.avBest`. Si a la misión le falta una habilidad que su solución usa, avisa.
+Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas las misiones ganadas del juego 1 (sin el nivel propio), sin editor y con vidas. Al empezar se elige la **dificultad** y **desde qué mundo**. Usa el programa de «Mi robot» (en la Pradera, el de cada misión). Puntaje: (500 por misión + 100 por estrella + hasta 300 por rapidez) × el multiplicador de la dificultad; el récord va en `store.avBest`. Si a la misión le falta una habilidad que su solución usa, avisa.
+
+Botón **«🎮 Con vidas»** en cada misión del juego 1: juega solo esa misión como en la aventura (con dificultad y vidas). No guarda récord y al salir vuelve a la práctica.
+
+### Dificultad (`23-dificultad.js`)
+
+| | Vidas | Enemigos (slimes, NPC, roca) | Orbes de NPC | NPC apagado | Jefes | Puntos |
+|---|---|---|---|---|---|---|
+| 🟢 Fácil | 5 | 70 % | más lentos | 5 s | −1 vida | ×1 |
+| Normal (práctica) | — | 100 % | normales | 3 s | igual | — |
+| 🟠 Difícil | 3 | 100 % | normales | 3 s | igual | ×2 |
+| 🔴 Heavy | 1 | 150 % | 160 % | 1,5 s | +2 vidas | ×3 |
+
+En heavy, si pierdes la única vida vuelves a la **primera misión** de la aventura con 0 puntos. Al **practicar** una misión, los mundos 1 a 5 (los de aprender) siempre van en normal. Los mundos nuevos que se agreguen con `dificultad:true` en `WORLDS` muestran un selector de dificultad en la misión (`store.difPractica`).
 
 ### Juego 2 · Piloto automático (`GAMES.robo2`, `LEVELS2`, `store.robot2`)
 

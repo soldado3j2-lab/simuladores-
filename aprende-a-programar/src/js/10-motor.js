@@ -25,7 +25,7 @@ function loadWorld(lv){
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
-  chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
+  chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
   for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
@@ -56,7 +56,7 @@ function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,go
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
-  B.max=S.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
+  B.hp=Math.max(2,S.hp+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
   if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
   if(kind==='mecha'){B.state='bombs';B.bombs=3;B.baseY=B.y;}
   return B;
@@ -403,7 +403,7 @@ function update(){
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
     e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
-    const bump=moveX(e,e.dir*1.3);
+    const bump=moveX(e,e.dir*1.3*dif().vel);
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
     if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');

@@ -282,7 +282,7 @@ prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r""
 () => {
   GAME = 'robo'; store.done = {m1: true, m2: true, crea: true}; store.teacher = false;
   store.code.m1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
-  avStart(); closeModal(); avPlay(0);
+  avStart(); closeModal(); avIniciar(avLista(1), 'dificil', false);
   const lista = AV.list.map(x => x.lv.id).join(','), usa = stacksOf(0).length;
   pressKey('ArrowRight'); for (let f = 0; f < 400 && !won; f++) { frame++; update(); } releaseKey('ArrowRight');
   if (won) finishLevel('ok');   // winLevel lo llama con setTimeout
@@ -302,6 +302,43 @@ prueba("nivel propio: se dibuja, se guarda y la ficha escapa el texto")(r"""
   const unSoloInicio = store.miNivel.join('').split('1').length === 2 && edValido();
   store.ficha = {noSePudo: '<b>volar</b>'}; const html = fichaHTML();
   return [guardado && sinInicio && unSoloInicio && html.includes('&lt;b&gt;volar') && !html.includes('<b>volar'), JSON.stringify({guardado, sinInicio, unSoloInicio})];
+}
+""")
+prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
+() => {
+  GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'n2');
+  openLevel(L[i], i); const practica = difClave(), sinSelector = !document.querySelector('#mission .dif-mision');
+  const velSlime = d => { AV.on = true; AV.dif = d; return dif().vel; };
+  const facil = velSlime('facil'), heavy = velSlime('heavy');
+  // NPC: en heavy camina más rápido que en fácil
+  const paso = d => { AV.on = true; AV.dif = d; cargar('n2'); playing = true; const n = npcs[0], x0 = n.x; for (let f = 0; f < 20; f++) { frame++; update(); } return Math.abs(n.x - x0); };
+  const pf = paso('facil'), ph = paso('heavy'); AV.on = false;
+  // un mundo nuevo con dificultad:true muestra el selector
+  const W = GAMES.robo.worlds[L[i].world]; W.dificultad = true; store.difPractica = 'heavy';
+  openLevel(L[i], i); const conSelector = !!document.querySelector('#mission .dif-mision'), clave = difClave(); delete W.dificultad;
+  return [practica === 'normal' && sinSelector && facil < 1 && heavy > 1 && ph > pf && conSelector && clave === 'heavy',
+    JSON.stringify({practica, sinSelector, facil, heavy, pf, ph, conSelector, clave})];
+}
+""")
+prueba("aventura heavy: 1 vida y si pierdes vuelves a la primera misión")(r"""
+() => {
+  GAME = 'robo'; store.done = {m1: true, m2: true, m3: true}; store.teacher = false;
+  avIniciar(avLista(1), 'heavy', false); const vidas0 = AV.lives;
+  AV.score = 900; avPlay(2); players[0].inv = 0; killPlayer(players[0], 'pinchos');
+  const msg = $('modal').textContent.includes('primera misión');
+  const btn = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes('Empezar de nuevo')); btn && btn.click();
+  const ok = vidas0 === 1 && msg && AV.k === 0 && AV.score === 0 && AV.lives === 1; avEnd();
+  return [ok, JSON.stringify({vidas0, msg, k: AV.k, score: AV.score, lives: AV.lives})];
+}
+""")
+prueba("una misión con vidas: no guarda récord y vuelve a la práctica")(r"""
+() => {
+  GAME = 'robo'; store.avBest = 0; const L = GL(), i = L.findIndex(l => l.id === 'm2'); openLevel(L[i], i);
+  const visible = $('btnAvSolo').style.display !== 'none';
+  avSolo(); const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes('Jugar')); b.click();
+  const solo = AV.on && AV.solo && AV.list.length === 1 && AV.lives === 3;
+  AV.score = 5000; avSalir();
+  return [visible && solo && !AV.on && !store.avBest && level.id === 'm2', JSON.stringify({visible, solo, best: store.avBest, lv: level.id})];
 }
 """)
 

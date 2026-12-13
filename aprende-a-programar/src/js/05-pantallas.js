@@ -75,6 +75,8 @@ function renderMission(){
   $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${rv}`;
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();
+  if(typeof difPanel==='function') difPanel();
+  if(typeof avBotonMision==='function') avBotonMision();
 }
 function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
 

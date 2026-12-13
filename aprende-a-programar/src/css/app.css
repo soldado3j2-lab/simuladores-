@@ -245,6 +245,15 @@ button{font:inherit;cursor:pointer}
 #level.aventura #game{max-width:calc((100vh - 150px)*800/480);margin:0 auto}
 .aventura-btn{background:linear-gradient(90deg,#0a84ff,#7d3cff);color:#fff!important;border:none}
 #level.aventura .legend span:last-child{display:none}
+#level.aventura #btnAvSolo{display:none!important}
+#level.aventura .tb-title small{font-size:.75em;opacity:.8;margin-left:6px}
+/* dificultad */
+.dif-sel{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.dif-b{flex:1 1 120px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #d8dbe8;background:#fff;cursor:pointer;font:inherit;color:#223}
+.dif-b small{font-size:11px;opacity:.75;line-height:1.25}
+.dif-b.on{border-color:#7d3cff;background:#f1eaff;box-shadow:0 0 0 2px #7d3cff33}
+.dif-mision{margin-top:8px}
+
 /* nivel final: piezas del editor y ficha */
 .ed-piezas{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .ed-fila{display:flex;flex-wrap:wrap;gap:6px}

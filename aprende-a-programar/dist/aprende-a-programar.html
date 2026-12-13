@@ -254,6 +254,15 @@ button{font:inherit;cursor:pointer}
 #level.aventura #game{max-width:calc((100vh - 150px)*800/480);margin:0 auto}
 .aventura-btn{background:linear-gradient(90deg,#0a84ff,#7d3cff);color:#fff!important;border:none}
 #level.aventura .legend span:last-child{display:none}
+#level.aventura #btnAvSolo{display:none!important}
+#level.aventura .tb-title small{font-size:.75em;opacity:.8;margin-left:6px}
+/* dificultad */
+.dif-sel{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.dif-b{flex:1 1 120px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;padding:8px 10px;border-radius:12px;border:2px solid #d8dbe8;background:#fff;cursor:pointer;font:inherit;color:#223}
+.dif-b small{font-size:11px;opacity:.75;line-height:1.25}
+.dif-b.on{border-color:#7d3cff;background:#f1eaff;box-shadow:0 0 0 2px #7d3cff33}
+.dif-mision{margin-top:8px}
+
 /* nivel final: piezas del editor y ficha */
 .ed-piezas{margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .ed-fila{display:flex;flex-wrap:wrap;gap:6px}
@@ -346,6 +355,7 @@ button{font:inherit;cursor:pointer}
     <button class="pill" id="lvBack">← Misiones</button>
     <div class="tb-title" id="lvTitle"></div>
     <button class="pill" id="btnSound" title="Sonido">🔊</button>
+    <button class="pill" id="btnAvSolo" type="button" title="Juega esta misión sin el editor, con vidas y dificultad">🎮 Con vidas</button>
     <button class="pill" id="btnHint">💡 Pista</button>
     <button class="play" id="btnPlay">▶ Jugar</button>
   </div>
@@ -977,6 +987,8 @@ function renderMission(){
   $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${rv}`;
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();
+  if(typeof difPanel==='function') difPanel();
+  if(typeof avBotonMision==='function') avBotonMision();
 }
 function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
 
@@ -1384,7 +1396,7 @@ function loadWorld(lv){
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset();
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
-  chaser=lv.chaser?{x:0,speed:lv.chaser.speed,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
+  chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
   for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
@@ -1415,7 +1427,7 @@ function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,go
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
-  B.max=S.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
+  B.hp=Math.max(2,S.hp+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
   if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
   if(kind==='mecha'){B.state='bombs';B.bombs=3;B.baseY=B.y;}
   return B;
@@ -1762,7 +1774,7 @@ function update(){
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
     e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
-    const bump=moveX(e,e.dir*1.3);
+    const bump=moveX(e,e.dir*1.3*dif().vel);
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
     if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
@@ -4455,7 +4467,7 @@ function* npAct(p,b){
     case 'n_avanzar': p.dx+=num(evalArg(p,b,'n'),-20,20)*p.facing; break;
     case 'n_vuelta': p.facing*=-1; if(p.npc) NPS.turns++; break;
     case 'n_mirar': {const q=p.npc?nearestPlayer(p):null; if(q){const f=Math.sign((q.x+q.w/2)-(p.x+p.w/2))||p.facing; p.facing=f; p.chased=true;} break;}
-    case 'n_orbe': if(p.cdO<=0){p.cdO=30; shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
+    case 'n_orbe': if(p.cdO<=0){const D=p.npc?dif():DIFS.normal; p.cdO=Math.round(30/D.orbe); shots.push({x:p.x+p.w/2+p.facing*16,y:p.y+p.h/2,vx:p.facing*4.5*D.orbe,vy:0,g:0,r:8,kind:'orb'}); if(p.npc) NPS.orbs++; sfx('pop');} break;
     case 'fx_sonido': fxSound(b.args.s); NPS.fxS++; break;
     case 'fx_efecto': fxBurst(b.args.e,p.fxX??(p.x+p.w/2),p.fxY??(p.y+p.h/2)); NPS.fxE++; break;
     case 'fx_sacudir': shakeAmt=Math.max(shakeAmt,num(evalArg(p,b,'n'),0,15)); break;
@@ -4478,14 +4490,14 @@ function fxBurst(e,x,y){
 // un NPC (o un slime) fue apagado por el robot p: dispara su evento «al golpear a un enemigo»
 function npGolpe(p,x,y){p.golpe=true; p.fxX=x; p.fxY=y;}
 function npKnock(n,by){
-  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:180; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
+  n.off=level&&level.npcGoal&&level.npcGoal.defeat?1e9:dif().off; n.vx=0; burst(n.x+n.w/2,n.y+n.h/2,NPC_COL,16,4); sfx('pop'); if(by) npGolpe(by,n.x+n.w/2,n.y+n.h/2);
 }
 function updateNpcs(){
   for(const n of npcs){
     if(n.cdO>0) n.cdO--; if(n.bubbleT>0) n.bubbleT--;
     if(n.off>0){ if(--n.off===0){n.x=n.sx;n.y=n.sy;n.vy=0;n.inv=40;n.restart=true;} continue; }
     if(n.inv>0) n.inv--;
-    n.dx=Math.max(-4,Math.min(4,n.dx));
+    const V=dif().vel; n.dx=Math.max(-4*V,Math.min(4*V,n.dx*V));
     n.vx=n.dx; const x0=n.x;
     moveX(n,n.vx); n.walk=(n.walk||0)+Math.abs(n.x-x0); NPS.walk+=Math.abs(n.x-x0)/T;
     if(n.chased&&Math.abs(n.x-x0)>0.5) NPS.chase++; n.chased=false;
@@ -4555,13 +4567,15 @@ function drawShotOrb(s){
 /* =========================================================
    ROBO MISIONES · MODO AVENTURA
    Juega seguidas las misiones ya ganadas, sin el editor, con lo que
-   el alumno programó: 3 vidas, estrellas y puntaje.
+   el alumno programó: vidas según la dificultad (23-dificultad.js),
+   estrellas y puntaje. También sirve para jugar UNA misión con vidas
+   (botón «🎮 Con vidas» de la misión: AV.solo).
    - En la Pradera (persist:false) usa el programa de esa misión; si
      está vacío, el de «Mi robot». En los demás mundos usa «Mi robot».
    - Ganchos: stacksOf (10-motor), killPlayer → avHurt, finishLevel →
      avWin, renderMap → avMapa, drawWorld → avHUD.
    ========================================================= */
-const AV={on:false,list:[],k:0,lives:3,score:0,start:0};
+const AV={on:false,list:[],k:0,lives:3,score:0,start:0,dif:'dificil',solo:false};
 const SKILLS={saltar:'saltar',coger:'coger / soltar',pegar:'pegar',agachar:'agacharse',linterna:'linterna',dsalto:'doble salto',escudo:'escudo',planear:'planear'};
 function avStacks(pi){
   const R=robotOf()[pi]||[], own=codeFor(level)[pi]||[];
@@ -4569,9 +4583,9 @@ function avStacks(pi){
   return [...R,...own];
 }
 function tiposDe(stacks){const s=new Set(); const walk=b=>{if(!b) return; s.add(b.type); walk(b.cond); if(b.argBlocks) for(const k in b.argBlocks) walk(b.argBlocks[k]); (b.body||[]).forEach(walk); (b.body2||[]).forEach(walk);}; for(const st of stacks||[]) (st.blocks||[]).forEach(walk); return s;}
-function avLista(){
-  const L=GAMES.robo.levels, R=robotOf();
-  return L.map((lv,i)=>({lv,i})).filter(({lv})=>!lv.editor&&(store.done[lv.id]||store.teacher)&&(lv.players<2||(R[1]||[]).length||(codeFor(lv)[1]||[]).length));
+function avLista(desde){
+  const L=GAMES.robo.levels, R=robotOf(), W=GAMES.robo.worlds;
+  return L.map((lv,i)=>({lv,i})).filter(({lv})=>!lv.editor&&(W[lv.world]||{n:0}).n>=(desde||1)&&(store.done[lv.id]||store.teacher)&&(lv.players<2||(R[1]||[]).length||(codeFor(lv)[1]||[]).length));
 }
 function avMapa(){
   const b=$('btnAventura'); if(!b) return;
@@ -4581,17 +4595,37 @@ function avMapa(){
 function avStart(){
   if(GAME!=='robo') return;
   seedRobot();
-  const list=avLista();
-  if(!list.length){modal('<h3>🎮 Modo aventura</h3><p>Primero gana al menos una misión. En la aventura juegas seguidas todas las misiones que ya ganaste, con el robot que programaste.</p>',[['Entendido','big',()=>closeModal()]]); return;}
-  Object.assign(AV,{on:true,list,k:0,lives:3,score:0,start:0});
-  modal(`<h3>🎮 Modo aventura</h3><p>Vas a jugar <b>${list.length} misiones</b> seguidas con el programa de tu robot, sin el editor.</p><p>Tienes <b>❤️ 3 vidas</b>. Cada misión da 500 puntos, cada estrella 100 y un bonus si eres rápido.</p>`,
-    [['Cancelar','pill',()=>{closeModal(); avEnd();}],['▶ ¡Empezar!','big',()=>{closeModal(); avPlay(0);}]]);
+  if(!avLista(1).length){modal('<h3>🎮 Modo aventura</h3><p>Primero gana al menos una misión. En la aventura juegas seguidas todas las misiones que ya ganaste, con el robot que programaste.</p>',[['Entendido','big',()=>closeModal()]]); return;}
+  const W=GAMES.robo.worlds, mundos=Object.values(W).filter(w=>avLista(w.n).some(x=>W[x.lv.world].n===w.n)).sort((a,b)=>a.n-b.n);
+  let d=DIFS[store.avDif]&&store.avDif!=='normal'?store.avDif:'dificil';
+  modal(`<h3>🎮 Modo aventura</h3><p>Juegas seguidas las misiones que ya ganaste, con el programa de tu robot y sin el editor.</p>
+    <p><b>Dificultad</b></p>${difBotones(d,'avDif')}
+    <p><b>Empezar desde</b> <select id="avDesde" class="p-sel">${mundos.map(w=>`<option value="${w.n}">Mundo ${w.n} · ${w.name}</option>`).join('')}</select></p>
+    <p class="fnota">Cada misión da 500 puntos, cada estrella 100 y un bonus por rapidez.</p>`,
+    [['Cancelar','pill',()=>{closeModal(); avEnd();}],['▶ ¡Empezar!','big',()=>{
+      const desde=+($('avDesde')||{value:1}).value||1; closeModal();
+      store.avDif=d; save();
+      avIniciar(avLista(desde),d,false);
+    }]]);
+  difConectar('avDif',k=>{d=k;});
+}
+function avIniciar(list,d,solo){
+  Object.assign(AV,{on:true,list,k:0,dif:d,lives:DIFS[d].vidas,score:0,start:0,solo});
+  avPlay(0);
+}
+// una sola misión con vidas (botón de la misión)
+function avSolo(){
+  if(GAME!=='robo'||!level||level.free||level.editor) return;
+  const lv=level, i=levelIndex; let d=DIFS[store.avDif]&&store.avDif!=='normal'?store.avDif:'dificil';
+  modal(`<h3>🎮 Jugar esta misión con vidas</h3><p>Sin el editor y con el programa que tienes ahora. Elige la dificultad:</p>${difBotones(d,'avDifSolo')}`,
+    [['Cancelar','pill',()=>closeModal()],['▶ Jugar','big',()=>{closeModal(); store.avDif=d; save(); avIniciar([{lv,i}],d,true);}]]);
+  difConectar('avDifSolo',k=>{d=k;});
 }
 function avPlay(k){
   AV.k=k; AV.start=AV.score; const {lv,i}=AV.list[k];
   openLevel(lv,i);
   $('level').classList.add('aventura');
-  $('lvTitle').innerHTML=`🎮 Aventura · ${k+1}/${AV.list.length} · ${lv.title}`;
+  $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
   startGame();
   // ¿le falta una habilidad que la misión usa?
   const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
@@ -4600,40 +4634,58 @@ function avPlay(k){
   else if(lv.npc&&!avStacks(2).length) setTimeout(()=>toast('👾 Tus enemigos no tienen programa: prográmalos en la misión.'),400);
 }
 function avEnd(){AV.on=false; $('level').classList.remove('aventura');}
+function avSalir(){closeModal(); if(!AV.solo) avGuardar(); const solo=AV.solo, lv=level, i=levelIndex; avEnd(); stopGame(); if(solo){openLevel(lv,i);} else {renderMap(); show('map');}}
 function avHurt(){
   if(!AV.on||!playing) return;
   AV.lives--;
   if(AV.lives>0) return;
   playing=false; updatePlayBtn();
-  modal(`<h3>💥 ¡Sin vidas!</h3><p>Llegaste a la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.</p><p>Revisa tu programa o vuelve a intentarlo.</p>`,
-    [['Salir','pill',()=>{closeModal(); avGuardar(); avEnd(); stopGame(); renderMap(); show('map');}],
-     ['↻ Reintentar esta misión','big',()=>{closeModal(); AV.lives=3; AV.score=AV.start; avPlay(AV.k);}]]);
+  const D=DIFS[AV.dif];
+  if(D.arcade&&!AV.solo&&AV.k>0){
+    modal(`<h3>💀 ¡Modo heavy!</h3><p>Perdiste tu única vida en la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.</p><p>En heavy se vuelve a empezar desde la primera misión.</p>`,
+      [['Salir','pill',avSalir],['↻ Empezar de nuevo','big',()=>{closeModal(); avGuardar(); AV.lives=D.vidas; AV.score=0; avPlay(0);}]]);
+    return;
+  }
+  modal(`<h3>💥 ¡Sin vidas!</h3><p>${AV.solo?'':`Llegaste a la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.`}</p><p>Revisa tu programa o vuelve a intentarlo.</p>`,
+    [['Salir','pill',avSalir],['↻ Reintentar esta misión','big',()=>{closeModal(); AV.lives=D.vidas; AV.score=AV.start; avPlay(AV.k);}]]);
 }
-function avGuardar(){ if(AV.score>(store.avBest||0)){store.avBest=AV.score; save(); return true;} return false; }
+function avGuardar(){ if(AV.solo) return false; if(AV.score>(store.avBest||0)){store.avBest=AV.score; save(); return true;} return false; }
 function avWin(){
   playing=false; updatePlayBtn(); setGlow(new Set());
-  const got=stars.filter(s=>s.got).length, rapido=Math.max(0,300-Math.floor(lt/60)*10), pts=500+got*100+rapido;
+  const D=DIFS[AV.dif], got=stars.filter(s=>s.got).length, rapido=Math.max(0,300-Math.floor(lt/60)*10), base=500+got*100+rapido, pts=base*D.x;
   AV.score+=pts;
+  const detalle=`+500 misión · +${got*100} estrellas · +${rapido} rapidez${D.x>1?` · ×${D.x} ${D.n}`:''} = <b>${pts}</b>`;
+  if(AV.solo){
+    modal(`<h3>✅ ¡Superaste la misión en ${D.n}!</h3><p>${detalle}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)||'—'}</p>`,
+      [['Volver a practicar','pill',avSalir],['↻ Otra vez','big',()=>{closeModal(); AV.lives=D.vidas; AV.score=0; avPlay(0);}]]);
+    return;
+  }
   const ultimo=AV.k>=AV.list.length-1;
   if(ultimo){
     const record=avGuardar();
-    modal(`<h3>🏆 ¡Terminaste la aventura!</h3><p>Puntaje final: <b>${AV.score}</b> ${record?'· ¡nuevo récord! 🎉':`· récord: ${store.avBest}`}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)}</p>`,
-      [['Volver al mapa','big',()=>{closeModal(); avEnd(); stopGame(); renderMap(); show('map');}]]);
+    modal(`<h3>🏆 ¡Terminaste la aventura en ${D.n}!</h3><p>Puntaje final: <b>${AV.score}</b> ${record?'· ¡nuevo récord! 🎉':`· récord: ${store.avBest}`}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)}</p>`,
+      [['Volver al mapa','big',avSalir]]);
     return;
   }
-  modal(`<h3>✅ ¡Misión superada!</h3><p>+500 misión · +${got*100} estrellas · +${rapido} rapidez = <b>${pts}</b></p><p>Total: <b>${AV.score}</b> · ${'❤️'.repeat(AV.lives)}</p>`,
-    [['Salir','pill',()=>{closeModal(); avGuardar(); avEnd(); stopGame(); renderMap(); show('map');}],['Siguiente misión →','big',()=>{closeModal(); avPlay(AV.k+1);}]]);
+  modal(`<h3>✅ ¡Misión superada!</h3><p>${detalle}</p><p>Total: <b>${AV.score}</b> · ${'❤️'.repeat(AV.lives)}</p>`,
+    [['Salir','pill',avSalir],['Siguiente misión →','big',()=>{closeModal(); avPlay(AV.k+1);}]]);
 }
 function avHUD(){
   if(!AV.on) return;
-  const t=`${'❤️'.repeat(Math.max(0,AV.lives))}${'🖤'.repeat(Math.max(0,3-AV.lives))}   ${AV.score} pts`;
+  const max=DIFS[AV.dif].vidas;
+  const t=`${'❤️'.repeat(Math.max(0,AV.lives))}${'🖤'.repeat(Math.max(0,max-AV.lives))}   ${AV.score} pts`;
   ctx.font='bold 15px system-ui'; const w=ctx.measureText(t).width+26;
   ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
 }
+function avBotonMision(){
+  const b=$('btnAvSolo'); if(!b) return;
+  b.style.display=(GAME==='robo'&&level&&!level.free&&!level.editor)?'':'none';
+}
 (function(){
   const b=$('btnAventura'); if(b) b.onclick=avStart;
-  const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){avGuardar(); avEnd();} back(); };
+  const s=$('btnAvSolo'); if(s) s.onclick=avSolo;
+  const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();
 /* =========================================================
    ROBO MISIONES · NIVEL FINAL «TU PROPIO NIVEL» + FICHA
@@ -4823,6 +4875,47 @@ function tpPintar(){
   document.body.classList.add('tactil');
   setInterval(tpPintar,400);
 })();
+/* =========================================================
+   ROBO MISIONES · DIFICULTAD (fácil, difícil, heavy)
+   - Aventura: se elige al empezar (AV.dif).
+   - Práctica de una misión: solo en los mundos con `dificultad:true`
+     (los mundos nuevos, después de los de aprender); se guarda en
+     store.difPractica. Los mundos de aprender se juegan en «normal».
+   Afecta: vidas de la aventura, velocidad de slimes y NPC, orbes,
+   tiempo que un NPC queda apagado, vida de los jefes, roca rodante
+   y multiplicador de puntaje. Heavy: perder todas las vidas te
+   devuelve a la primera misión de la aventura.
+   ========================================================= */
+const DIFS={
+  facil:  {n:'🟢 Fácil',  vidas:5,vel:0.7,orbe:0.7,off:300,jefe:-1,x:1,arcade:false,desc:'5 vidas · enemigos lentos'},
+  normal: {n:'Normal',    vidas:3,vel:1,  orbe:1,  off:180,jefe:0, x:1,arcade:false,desc:''},
+  dificil:{n:'🟠 Difícil',vidas:3,vel:1,  orbe:1,  off:180,jefe:0, x:2,arcade:false,desc:'3 vidas · puntos ×2'},
+  heavy:  {n:'🔴 Heavy',  vidas:1,vel:1.5,orbe:1.6,off:90, jefe:2, x:3,arcade:true, desc:'1 vida · enemigos rápidos · si pierdes, vuelves al inicio · puntos ×3'},
+};
+const DIF_ELEGIBLES=['facil','dificil','heavy'];
+function difClave(){
+  if(typeof AV!=='undefined'&&AV.on) return AV.dif||'dificil';
+  if(GAME==='robo'&&level){const w=GAMES[GAME].worlds[level.world]; if(w&&w.dificultad) return DIFS[store.difPractica]?store.difPractica:'dificil';}
+  return 'normal';
+}
+const dif=()=>DIFS[difClave()];
+// botones para elegir dificultad (los usa la aventura y la práctica)
+function difBotones(actual,id){
+  return `<div class="dif-sel" id="${id}">${DIF_ELEGIBLES.map(k=>`<button type="button" class="dif-b${k===actual?' on':''}" data-d="${k}"><b>${DIFS[k].n}</b><small>${DIFS[k].desc}</small></button>`).join('')}</div>`;
+}
+function difConectar(id,alElegir){
+  const box=$(id); if(!box) return;
+  box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{box.querySelectorAll('.dif-b').forEach(x=>x.classList.toggle('on',x===b)); alElegir(b.dataset.d);});
+}
+// selector en la misión (solo mundos con dificultad)
+function difPanel(){
+  if(GAME!=='robo'||!level||level.free) return;
+  const w=GAMES[GAME].worlds[level.world]; if(!w||!w.dificultad) return;
+  const box=document.createElement('div'); box.className='dif-mision';
+  box.innerHTML='<div class="m-new">🎚️ Dificultad de práctica:</div>'+difBotones(difClave(),'difPractica');
+  $('mission').appendChild(box);
+  difConectar('difPractica',k=>{store.difPractica=k; save(); stopGame();});
+}
 /* =========================================================
    CUENTAS DE EQUIPO
    Cada equipo tiene una cuenta (usuario y contraseña) que comparten
