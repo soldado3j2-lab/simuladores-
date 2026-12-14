@@ -43,9 +43,19 @@ const ACCESORIOS=[
     ['medalla_campeon','Medalla de campeón','🏅','cuello']].map(([id,n,ico,lugar],k)=>({id,n,ico,lugar,gana:2*(k+1)}))
     .map(a=>Object.assign(a,{premio:()=>lookGanadas()>=a.gana,como:`Gana ${a.gana} misiones`})),
 ];
-// los personajes están en 29-muneco.js (PJ_LISTA); se ganan con misiones y solo se eligen si ya tienen dibujo
+// personajes: 3 abiertos y 4 que se ganan con misiones. Cada uno necesita su dibujo completo (pj_<id>_idle y sus poses);
+// mientras no llegue, sale como «dibujo en camino» y no se puede elegir
+const PJ_LISTA=[
+  {id:'robot',n:'Robo',ico:'🤖'},
+  {id:'exploradora',n:'Exploradora',ico:'🧭'},
+  {id:'astronauta',n:'Astronauta',ico:'🚀'},
+  {id:'ninja',n:'Ninja',ico:'🥷',gana:6},
+  {id:'mago',n:'Aprendiz de mago',ico:'🪄',gana:12},
+  {id:'pirata',n:'Pirata',ico:'🏴‍☠️',gana:18},
+  {id:'chagra',n:'Chagra',ico:'🐎',gana:24},
+];
 const personajes=()=>PJ_LISTA.map(p=>Object.assign({},p,p.gana?{premio:()=>lookGanadas()>=p.gana,como:`Gana ${p.gana} misiones`}:{}));
-const pjListo=p=>p.id==='robot'||hayPiezas(p.id);
+const pjListo=p=>p.id==='robot'||(typeof ILUS!=='undefined'&&!!ILUS['pj_'+p.id+'_idle']);
 const LUGARES=['espalda','cuello','cabeza','cara'];   // orden de dibujo (la espalda va primero)
 
 // --- qué tiene ganado el grupo ---
@@ -70,7 +80,7 @@ function look(){
 // color de cada jugador: el 1 usa el del grupo; el 2 va en naranja (o en azul si el 1 eligió naranja)
 // jugador 2: con el robot ilustrado (paquete 2) es el robot verde menta; si el 1 eligió verde o turquesa, naranja
 const COLOR_P2={id:'menta',n:'Menta',c:'#3FAE8C',s:'#2A8068'};
-const hayRobotIlus=()=>typeof ILUS!=='undefined'&&!!ILUS.pj_robot2_idle&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on);
+const hayRobotIlus=()=>typeof ILUS!=='undefined'&&!!ILUS.pj_robot1_idle&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on);
 function colorJugador(i){
   const id=look().color;
   if(i===1&&hayRobotIlus()) return id==='verde'||id==='turquesa'?COLORES_ROBOT.find(c=>c.id==='naranja'):COLOR_P2;

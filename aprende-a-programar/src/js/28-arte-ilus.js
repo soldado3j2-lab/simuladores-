@@ -23,7 +23,7 @@ function dibIlus(n,x,y,w,h,flip){
 /* --- color del robot («🎨 Mi robot») ---
    El robot 1 está pintado en azul y el 2 en verde menta: se cambia el tono solo de esos píxeles
    (la cara, los ojos y los detalles naranjas no se tocan), una vez por color, y se guarda. */
-const ROBOT_ILUS=[{n:'pj_robot1',tono:[165,240],base:'azul'},{n:'pj_robot2',tono:[75,195],base:'menta'}];
+const ROBOT_ILUS=[{n:'pj_robot1',tono:[165,240],base:'azul'}];   // el jugador 2 es el mismo robot pintado de verde menta
 function hexHsl(hex){
   const v=parseInt(hex.slice(1),16), r=(v>>16&255)/255, g=(v>>8&255)/255, b=(v&255)/255;
   const mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn;
@@ -38,7 +38,7 @@ function hslRgb(h,s,l){
 }
 function robotIlusColor(k,pose,colorId){
   const R=ROBOT_ILUS[k], n=R.n+'_'+pose, im=imgIlus(n); if(!im) return null;
-  const c=(colorId&&colorId!==R.base&&typeof COLORES_ROBOT!=='undefined')?COLORES_ROBOT.find(x=>x.id===colorId):null;
+  const c=(colorId&&colorId!==R.base&&typeof COLORES_ROBOT!=='undefined')?(COLORES_ROBOT.find(x=>x.id===colorId)||(colorId==='menta'&&typeof COLOR_P2!=='undefined'?COLOR_P2:null)):null;
   if(!c) return im;
   const key=n+'|'+colorId; if(ARTE_ILUS.cache[key]) return ARTE_ILUS.cache[key];
   const cv=document.createElement('canvas'); cv.width=im.naturalWidth; cv.height=im.naturalHeight;
@@ -66,8 +66,7 @@ const RILUS=56;   // alto del dibujo del robot (el cuerpo mide 34 px; antenas y 
 // dibuja el robot ilustrado (con sus accesorios) y devuelve el nombre de la pose usada, o false
 function robotIlus(p,pose){
   if(!ARTE_ILUS.on) return false;
-  if(typeof munecoJugador==='function'){ const m=munecoJugador(p,pose); if(m) return m; }   // personaje por piezas (29-muneco.js)
-  const k=p.i===1?1:0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null;
+  const k=0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null;
   let im=null, usada=null;
   for(const q of posesIlus(pose,p)){ im=robotIlusColor(k,q,cid); if(im){usada=q; break;} }
   if(!im) return false;
@@ -82,7 +81,6 @@ function robotIlus(p,pose){
 }
 // vista de «🎨 Mi robot» con el robot ilustrado (null si no hay dibujo)
 function lookVistaIlus(){
-  const mv=typeof munecoVista==='function'&&munecoVista(); if(mv) return mv;
   const im=robotIlusColor(0,'idle',colorJugador(0).id); if(!im) return null;
   let url; try{ if(im instanceof HTMLCanvasElement) url=im.toDataURL(); else url=im.src; }catch(e){ return null; }
   const acc=cual=>(typeof accesoriosPuestosIlus==='function'?accesoriosPuestosIlus(cual):[]).map(n=>`<img class="acc" src="${ILUS[n]}" alt="">`).join('');
@@ -192,20 +190,23 @@ function murcielagoIlus(B,bs,bcx){
 
 /* --- accesorios de «🎨 Mi robot» sobre el robot ilustrado ---
    Los accesorios se pintaron sobre el robot quieto (lienzo 256, robot recortado 16..240).
-   En cada pose la cabeza se mueve y cambia de tamaño: ACC_POSE dice dónde queda la cabeza
-   respecto a la del robot quieto [dx, dy, escala] en fracciones del dibujo. */
-const ACC_POSE={
-  robot1:{idle:[0,0,1],caminar:[.023,.014,.96],caminar2:[.062,.073,.88],saltar:[.031,-.027,.92],caer:[.014,.025,.84],doble_salto:[.217,.017,.84],victoria:[-.117,-.008,1],agachado:[.29,.4,.53],escudo:[.022,.064,.84],planear:[.247,.344,.6],embestida:[.272,.1,.76],empujar:[.061,.086,.8],cargar:[.085,-.014,.84],linterna:[.085,.048,.84],mareado:[-.001,.009,.84]},
-  robot2:{idle:[0,0,1],caminar:[0,-.008,1],caminar2:[.046,.059,.92],saltar:[-.008,-.031,1],caer:[-.017,-.005,.88],doble_salto:[.27,.05,.75],victoria:[-.117,-.016,1],agachado:[.25,.4,.53],escudo:[-.009,.058,.88],planear:[.2,.306,.64],embestida:[.202,.081,.88],empujar:[.022,.066,.88],cargar:[.031,-.027,.92],linterna:[.062,.073,.88],mareado:[-.016,.012,.92]}
-};
+   ACC_POSE: dónde queda la cabeza en cada pose [centro x, centro y, escala, giro en grados] en fracciones
+   del dibujo (medido buscando la cabeza del quieto en cada pose). ACC_C0: centro de la cabeza del quieto.
+   Lo de la cabeza y la cara gira con la cabeza; el cuello y la espalda solo se mueven. */
+const ACC_C0=[.488,.355];
+const ACC_POSE={idle:[.492,.352,.99,0],caminar:[.492,.352,.99,2],caminar2:[.492,.383,.87,2],saltar:[.48,.316,.93,-8],caer:[.43,.328,.87,-14],
+  doble_salto:[.621,.316,.81,24],planear:[.543,.555,.59,-4],agachado:[.543,.629,.61,14],escudo:[.418,.363,.81,0],embestida:[.641,.359,.79,12],
+  empujar:[.445,.359,.79,6],cargar:[.496,.281,.83,-6],linterna:[.496,.344,.83,0],mareado:[.41,.328,.83,-14],victoria:[.449,.371,.85,6]};
 // dibuja los accesorios de un lugar ('atras' = espalda; 'delante' = el resto) sobre el robot ya dibujado en x,y,R
 function accesoriosIlus(p,pose,x,y,R,cual){
   if(typeof accesoriosPuestosIlus!=='function') return;
-  const t=ACC_POSE[p.i===1?'robot2':'robot1'], a=t[pose]||t.idle, s=a[2];
-  const tam=s*R*256/224, ax=a[0]*R-s*R*16/224, ay=a[1]*R-s*R*16/224;
+  const [cx,cy,s,ang]=ACC_POSE[pose]||ACC_POSE.idle, gira=n=>{const a=ACCESORIOS.find(q=>'acc_'+q.id===n); return a&&(a.lugar==='cabeza'||a.lugar==='cara');};
   for(const n of accesoriosPuestosIlus(cual)){
     const im=imgIlus(n); if(!im) continue;
-    if(p.facing<0){ctx.save();ctx.translate(x+R,y);ctx.scale(-1,1);ctx.drawImage(im,ax,ay,tam,tam);ctx.restore();}
-    else ctx.drawImage(im,x+ax,y+ay,tam,tam);
+    ctx.save(); ctx.translate(x,y);
+    if(p.facing<0){ ctx.translate(R,0); ctx.scale(-1,1); }
+    ctx.translate(cx*R,cy*R); if(gira(n)) ctx.rotate(ang*Math.PI/180); ctx.scale(s,s);
+    ctx.drawImage(im,(-16/224-ACC_C0[0])*R,(-16/224-ACC_C0[1])*R,R*256/224,R*256/224);
+    ctx.restore();
   }
 }

@@ -50,7 +50,7 @@ def main():
         print(n, (DESTINO / (n + ".webp")).stat().st_size // 1024, "KB")
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and ((pathlib.Path(sys.argv[1]) / "plataformas").exists() or list(pathlib.Path(sys.argv[1]).glob("paquete-*")) or (pathlib.Path(sys.argv[1]) / "caja.png").exists() or list(pathlib.Path(sys.argv[1]).glob("hoja-*.png")))):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and ((pathlib.Path(sys.argv[1]) / "plataformas").exists() or list(pathlib.Path(sys.argv[1]).glob("paquete-*")) or (pathlib.Path(sys.argv[1]) / "caja.png").exists())):
     main()
 
 
@@ -299,77 +299,3 @@ def objetos(raiz):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "caja.png").exists():
     objetos(pathlib.Path(sys.argv[1]))
-
-
-# ---------- personajes por piezas (hoja de Gemini: 3 cabezas arriba; cuerpo, brazo y pierna abajo) ----------
-PIEZAS_HOJA = [["cabeza", "feliz", "mareado"], ["cuerpo", "brazo", "pierna"]]
-
-
-def quitar_verde(im):
-    """fondo verde puro → transparente (si la hoja ya trae transparencia, se usa esa)"""
-    import numpy as np
-    a = np.array(im.convert("RGBA")).astype(np.int32)
-    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
-    if (al < 250).mean() > 0.2:
-        return Image.fromarray(a.astype(np.uint8))
-    verde = g - np.maximum(r, b)                      # cuánto «más verde» que el resto
-    alfa = np.clip(255 - (verde - 40) * 255 // 60, 0, 255)  # >100 de diferencia = fondo; <40 = personaje
-    a[..., 3] = np.minimum(al, alfa)
-    borde = (verde > 0) & (alfa < 255)                 # quita el reflejo verde en los bordes
-    a[..., 1] = np.where(borde, np.maximum(r, b), g)
-    return Image.fromarray(a.astype(np.uint8))
-
-
-def pieza_centrada(im, cual):
-    """recorta la pieza y la centra en su punto de unión: cabeza = barbilla; brazo y pierna = hombro o cadera"""
-    import numpy as np
-    from scipy import ndimage
-    a = np.array(im)
-    m = a[..., 3] > 40
-    lab, n = ndimage.label(m)
-    if n == 0:
-        raise SystemExit(f"pieza vacía: {cual}")
-    sz = ndimage.sum(m, lab, range(1, n + 1))
-    for i in range(n):                                 # quita motas sueltas (menos del 1 % de la pieza)
-        if sz[i] < sz.max() * 0.01:
-            a[lab == i + 1, 3] = 0
-    im = Image.fromarray(a); im = im.crop(im.getchannel("A").getbbox())
-    m = np.array(im)[..., 3] > 40
-    h = m.shape[0]
-    if cual in ("cabeza", "feliz", "mareado"):
-        filas = m[int(h * 0.9):]
-    elif cual in ("brazo", "pierna"):
-        filas = m[: max(1, int(h * 0.12))]
-    else:
-        filas = m
-    cx = np.nonzero(filas)[1].mean()
-    medio = max(cx, im.width - cx)
-    out = Image.new("RGBA", (int(2 * medio) + 2, im.height), (0, 0, 0, 0))
-    out.alpha_composite(im, (int(medio - cx) + 1, 0))
-    return out
-
-
-def personajes(raiz):
-    """hoja-<personaje>.png → pz_<personaje>_<pieza>.webp (a la mitad del tamaño de la hoja de 1024 de alto)"""
-    hechos = []
-    for p in sorted(raiz.glob("hoja-*.png")):
-        pj = p.stem[5:].replace("-", "_")
-        im = Image.open(p)
-        im = im.resize((round(im.width * 1024 / im.height), 1024), Image.LANCZOS)
-        im = quitar_verde(im)
-        W = im.width
-        for fila, nombres in enumerate(PIEZAS_HOJA):
-            for col, pz in enumerate(nombres):
-                celda = im.crop((col * W // 3, fila * 512, (col + 1) * W // 3, (fila + 1) * 512))
-                pieza = pieza_centrada(celda, pz)
-                pieza = pieza.resize((max(1, pieza.width // 2), max(1, pieza.height // 2)), Image.LANCZOS)
-                n = f"pz_{pj}_{pz}"
-                pieza.save(DESTINO / (n + ".webp"), "WEBP", quality=85, method=6)
-                hechos.append((n, (DESTINO / (n + ".webp")).stat().st_size // 1024))
-    for n, kb in hechos:
-        print(n, kb, "KB")
-    print("total", sum(k for _, k in hechos), "KB")
-
-
-if __name__ == "__main__" and len(sys.argv) > 1 and list(pathlib.Path(sys.argv[1]).glob("hoja-*.png")):
-    personajes(pathlib.Path(sys.argv[1]))

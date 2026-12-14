@@ -499,7 +499,7 @@ prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se t
 prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundos")(r"""
 () => {
   const malo = [];
-  const falta = ['pj_robot1_idle','pj_robot1_caminar','pj_robot1_saltar','pj_robot1_victoria','pj_robot2_idle','pj_robot2_caminar','pj_robot2_saltar','pj_robot2_victoria',
+  const falta = ['pj_robot1_idle','pj_robot1_caminar','pj_robot1_saltar','pj_robot1_victoria',
     'ene_slime_idle','ene_slime_saltar','ene_slime_deslizar','jefe_slime_rey','obj_estrella','obj_meta','obj_checkpoint']
     .concat(...['pradera','cueva','hielo','fabrica','taller'].map(m => ['izq','centro','der','relleno'].map(p => `plat_${m}_${p}`)))
     .filter(n => !ILUS[n] || !ILUS[n].startsWith('data:image/webp;base64,'));
@@ -518,14 +518,17 @@ prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 
 () => {
   const malo = [];
   const poses = ['caminar2','caer','agachado','escudo','planear','doble_salto','embestida','empujar','cargar','linterna','mareado'];
-  for (const k of ['pj_robot1','pj_robot2']) for (const q of poses) if (!ILUS[k + '_' + q]) malo.push('falta ' + k + '_' + q);
+  for (const k of ['pj_robot1']) for (const q of poses) if (!ILUS[k + '_' + q]) malo.push('falta ' + k + '_' + q);
   for (const n of ['portada_robo','victoria']) if (!ILUS[n]) malo.push('falta ' + n);
   const svg = Object.keys(SUST_ILUS).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6','box','door_tall','talk_door','gate_red','trapdoor_blue','button_green_down','station_idea','sign_magnet','heart_empty','boulder']);
   for (const n of svg) if (!ILUS[nombreIlus(n)]) malo.push(n + ' → ' + nombreIlus(n) + ' no existe');
   if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('trapdoor_open') !== null) malo.push('nombres mal');
   for (const a of ACCESORIOS) { if (!ILUS['acc_' + a.id]) malo.push('accesorio sin dibujo: ' + a.id); if (!LUGARES.includes(a.lugar)) malo.push('lugar mal: ' + a.id); }
   if (ACCESORIOS.length !== 30) malo.push('debían ser 30 accesorios: ' + ACCESORIOS.length);
-  for (const k of ['robot1','robot2']) for (const q of ['idle'].concat(poses)) if (!ACC_POSE[k][q]) malo.push('sin ancla: ' + k + ' ' + q);
+  for (const q of ['idle'].concat(poses)) if (!ACC_POSE[q] || ACC_POSE[q].length !== 4) malo.push('sin ancla: ' + q);
+  // el jugador 2 es el mismo robot pintado de verde menta
+  if (colorJugador(1).id !== 'menta') malo.push('el jugador 2 debía ir en verde menta');
+  if (imgIlus('pj_robot1_idle') && robotIlusColor(0, 'idle', 'menta') === imgIlus('pj_robot1_idle')) malo.push('el jugador 2 debía ser el robot 1 pintado de menta');
   // uno nuevo cada 2 misiones
   store.teacher = false; store.done = {p1: true, p2: true}; store.look = {color: 'azul', acc: {cabeza: 'sombrero_paja', cara: 'lentes_estrella', espalda: 'capa'}};
   const L = look();
@@ -572,19 +575,14 @@ prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bl
 }
 """)
 
-# Personajes por piezas (29-muneco.js): el maniquí arma las 15 poses; sin dibujo no se puede elegir
-prueba("muñeco por piezas: el maniquí arma todas las poses; personajes sin dibujo no se eligen y se ganan con misiones")(r"""
+# Personajes (27-personaje.js): 3 abiertos, los demás se ganan; sin dibujo no se eligen
+prueba("personajes: 3 abiertos, los demás se ganan con misiones y sin dibujo no se pueden elegir")(r"""
 () => {
   const malo = [];
-  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; const g = cv.getContext('2d');
-  for (const ps of ['idle','walk_1','run_1','jump','fall','doublejump','glide','crouch','shield','dash','punch','carry','hurt','happy'])
-    if (!dibujaMuneco(g, 'maniqui', ps, {facing: -1, walkT: 4, lamp: ps === 'idle'}, 100, 190, 150, null, 7)) malo.push('no dibuja ' + ps);
-  if (dibujaMuneco(g, 'exploradora', 'idle', {facing: 1}, 100, 190, 150, null, 0) !== false && !hayPiezas('exploradora')) malo.push('sin piezas debía fallar');
   store.teacher = false; store.done = {}; store.look = {pj: 'exploradora'};
-  if (look().pj !== 'robot' && !hayPiezas('exploradora')) malo.push('eligió un personaje sin dibujo');
+  if (look().pj !== 'robot' && !ILUS.pj_exploradora_idle) malo.push('eligió un personaje sin dibujo');
   const P = personajes();
   if (P.filter(p => ganado(p)).length !== 3) malo.push('debían ser 3 abiertos: ' + P.filter(p => ganado(p)).map(p => p.id));
-  if (munecoDe(0) !== null || munecoDe(1) !== null) malo.push('sin piezas del robot se usa el dibujo de antes');
   store.look = {};
   return [!malo.length, malo.join(' | ')];
 }
