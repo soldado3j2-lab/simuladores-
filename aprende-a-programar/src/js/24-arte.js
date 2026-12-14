@@ -20,7 +20,7 @@ function artVar(){
   ARTVAR.lv=level; ARTVAR.v=['','_2','_3'][k%3];
   return ARTVAR.v;
 }
-const tieneArte=n=>typeof ASSETS!=='undefined'&&!!ASSETS[n];
+const tieneArte=n=>(typeof ASSETS!=='undefined'&&!!ASSETS[n])||(typeof hayIlus==='function'&&hayIlus(n));
 // fondo de la variante, o el normal si esa variante no existe
 function bgNombre(capa){const w=artW(), v=artVar(); return tieneArte(`bg_${w}_${capa}${v}`)?`bg_${w}_${capa}${v}`:`bg_${w}_${capa}`;}
 
@@ -30,6 +30,7 @@ function decoLista(){
   const w=artW(), key=(level&&level.id)+'|'+w+'|'+(level&&level.editor?grid.map(r=>r.join('')).join(''):GW);
   if(DECO.key===key) return DECO.list;
   let n=0; while(tieneArte(`deco_${w}_${n+1}`)) n++;
+  const ni=typeof adornosIlus==='function'?adornosIlus(w):0; if(ni) n=Math.min(n,ni)||ni;   // en acuarela: solo los que tienen dibujo
   const list=[], seed=[...String(level&&level.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);
   if(n) for(let c=0;c<GW;c++) for(let r=2;r<ROWS;r++){
     if(grid[r][c]!=='#'||grid[r-1][c]!=='.'||grid[r-2][c]!=='.') continue;
@@ -63,8 +64,8 @@ function drawFxs(){
     f.t++; f.x+=f.vx; f.y+=f.vy;
     const k=f.t/f.life, s=f.s0+(f.s1-f.s0)*Math.min(1,k*1.4), im=spr(f.name);
     if(!sprReady(im)) continue;
-    const h=s*fxAspecto(f.name);
-    ctx.globalAlpha=f.fade?Math.max(0,1-k*k):1;
+    const h=im._ilus?s*im.naturalHeight/im.naturalWidth:s*fxAspecto(f.name);
+    ctx.globalAlpha=(f.fade?Math.max(0,1-k*k):1)*(im._ilus==='fxi_polvo'?.6:1);   // el polvo en acuarela es más opaco
     ctx.save(); ctx.translate(f.x,f.y); if(f.rot) ctx.rotate(f.rot*k); ctx.drawImage(im,-s/2,-h/2,s,h); ctx.restore();
   }
   ctx.globalAlpha=1; fxs=fxs.filter(f=>f.t<f.life);

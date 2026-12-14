@@ -467,10 +467,13 @@ button,input,select,textarea{font-family:inherit}
 .gana .sello{width:118px;height:118px;margin:-4px auto 8px;display:block;animation:sello .55s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes sello{from{transform:scale(2.2) rotate(-25deg);opacity:0}}
 .gana h3{font-size:34px}
+.gana-banda{position:relative;width:min(100%,400px);margin:-8px auto 0;animation:sello .55s cubic-bezier(.34,1.56,.64,1) both}
+.gana-banda img{display:block;width:100%;height:auto}
+.gana-banda span{position:absolute;left:30%;right:30%;top:19%;text-align:center;font-weight:800;font-size:clamp(15px,4.4vw,22px);color:var(--tinta,#3B2618);transform:rotate(-1deg)}
 .gana .aprendiste{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 4px}
 .gana .aprendiste .chip{font-size:15px;padding:4px 12px}
 .gana+.modal-btns,.modal-card .gana~.modal-btns{justify-content:center}
-@media (prefers-reduced-motion:reduce){.modal-card,.gana .sello{animation:none}}
+@media (prefers-reduced-motion:reduce){.modal-card,.gana .sello,.gana-banda{animation:none}}
 
 /* --- panel del profe --- */
 .p-side,.p-main{background:var(--papel-2);border:2px solid var(--lapiz);box-shadow:0 3px 0 #c9b083}
@@ -533,6 +536,7 @@ button,input,select,textarea{font-family:inherit}
 .look{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .look-vista{position:relative;width:150px;height:150px;flex:none;background:var(--papel-3);border:3px solid var(--lapiz);border-radius:20px;background-image:radial-gradient(circle at 50% 85%,rgba(62,42,23,.18) 0 22%,transparent 23%)}
 .look-vista img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.look-vista.ilus img.acc{inset:auto;left:calc(6px - 138px*16/224);top:calc(6px - 138px*16/224);width:calc(138px*256/224);height:calc(138px*256/224)}
 .look-vista.sin{display:grid;place-items:center;font-size:70px}
 .look-info{flex:1;min-width:240px}
 .look-aviso{min-height:2.6em;margin:0 0 6px!important;font-size:15px!important}

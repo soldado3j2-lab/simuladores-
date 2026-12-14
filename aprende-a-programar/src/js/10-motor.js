@@ -539,7 +539,8 @@ function finishLevel(title){
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">🪙 <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
-  modal(`<div class="gana">${SELLO_GANA}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
+  const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
+  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[levelIndex+1],levelIndex+1);}]]);
 }

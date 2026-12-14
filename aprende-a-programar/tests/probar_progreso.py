@@ -505,8 +505,33 @@ prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundo
     .filter(n => !ILUS[n] || !ILUS[n].startsWith('data:image/webp;base64,'));
   if (falta.length) malo.push('faltan: ' + falta.join(', '));
   for (const m of Object.values(FONDO_DE)) if (!PLAT.SUP[m]) malo.push('sin altura de piso: ' + m);
-  if (poseIlus('happy', {}) !== 'victoria' || poseIlus('fall', {}) !== 'saltar' || poseIlus('crouch', {}) !== 'idle') malo.push('poses mal');
-  if (poseIlus('walk_1', {walkT: 0}) !== 'caminar' || poseIlus('walk_1', {walkT: 7}) !== 'idle') malo.push('caminar no alterna');
+  const ps = (q, o) => posesIlus(q, Object.assign({walkT: 0}, o));
+  if (ps('happy')[0] !== 'victoria' || ps('fall')[0] !== 'caer' || ps('crouch')[0] !== 'agachado' || ps('glide')[0] !== 'planear') malo.push('poses mal');
+  if (ps('walk_1')[0] !== 'caminar' || ps('walk_1', {walkT: 7})[0] !== 'caminar2' || ps('idle_1', {lamp: true})[0] !== 'linterna') malo.push('caminar o linterna mal');
+  if (ps('fall')[1] !== 'saltar') malo.push('sin pose nueva debía usar la del paquete 2');
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
+# paquete 3 (28-arte-ilus.js): poses, jefes, NPC, peligros, efectos, adornos, accesorios, portada y victoria
+prueba("arte paquete 3: cada SVG con acuarela la usa, y los 30 accesorios tienen dibujo")(r"""
+() => {
+  const malo = [];
+  const poses = ['caminar2','caer','agachado','escudo','planear','doble_salto','embestida','empujar','cargar','linterna','mareado'];
+  for (const k of ['pj_robot1','pj_robot2']) for (const q of poses) if (!ILUS[k + '_' + q]) malo.push('falta ' + k + '_' + q);
+  for (const n of ['portada_robo','victoria']) if (!ILUS[n]) malo.push('falta ' + n);
+  const svg = Object.keys(SUST_ILUS).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6']);
+  for (const n of svg) if (!ILUS[nombreIlus(n)]) malo.push(n + ' → ' + nombreIlus(n) + ' no existe');
+  if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('heart_full') !== null) malo.push('nombres mal');
+  for (const a of ACCESORIOS) { if (!ILUS['acc_' + a.id]) malo.push('accesorio sin dibujo: ' + a.id); if (!LUGARES.includes(a.lugar)) malo.push('lugar mal: ' + a.id); }
+  if (ACCESORIOS.length !== 30) malo.push('debían ser 30 accesorios: ' + ACCESORIOS.length);
+  for (const k of ['robot1','robot2']) for (const q of ['idle'].concat(poses)) if (!ACC_POSE[k][q]) malo.push('sin ancla: ' + k + ' ' + q);
+  // uno nuevo cada 2 misiones
+  store.teacher = false; store.done = {p1: true, p2: true}; store.look = {color: 'azul', acc: {cabeza: 'sombrero_paja', cara: 'lentes_estrella', espalda: 'capa'}};
+  const L = look();
+  if (L.acc.cabeza !== 'sombrero_paja' || L.acc.cara || L.acc.espalda) malo.push('premios por misiones mal: ' + JSON.stringify(L.acc));
+  if (accesoriosPuestosIlus('delante').join() !== 'acc_sombrero_paja' || accesoriosPuestosIlus('atras').length) malo.push('accesorios en acuarela mal');
+  store.done = {}; store.look = {};
   return [!malo.length, malo.join(' | ')];
 }
 """)

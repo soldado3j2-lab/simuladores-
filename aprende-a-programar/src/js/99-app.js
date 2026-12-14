@@ -36,6 +36,9 @@ function pintarPortadas(){
   for(const cv of document.querySelectorAll('#courses canvas.ccover')){
     const g=GAMES[cv.dataset.g]; if(!g) continue;
     try{
+      const pi=g.id==='robo'&&typeof imgIlus==='function'&&imgIlus('portada_robo');   // portada en acuarela (paquete 3)
+      if(pi){ cv.width=Math.round(400*DPR); cv.height=Math.round(240*DPR); const c=cv.getContext('2d'), sw=pi.naturalHeight*400/240;
+        c.drawImage(pi,(pi.naturalWidth-sw)/2,0,sw,pi.naturalHeight,0,0,cv.width,cv.height); continue; }
       const conf=PORTADA[g.id]||{}, L=g.levels, lv=L.find(l=>l.id===conf.id)||L[conf.i||0]||L[0];
       GAME=g.id; level=lv; levelIndex=L.indexOf(lv); loadLevelWorld(lv);
       if(conf.robot!=null) players.forEach((p,k)=>{p.x=(conf.robot+k)*T+7; p.facing=1;});

@@ -10,7 +10,7 @@ Uso:
 Paquete 2 (carpetas plataformas/, personajes/, objetos/): robots, slime, objetos y piezas de piso → WebP
 (se limpian pedacitos sueltos y cada imagen queda con la forma de su caja en el juego).
 """
-import sys, pathlib
+import json, sys, pathlib
 from PIL import Image
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
@@ -50,7 +50,7 @@ def main():
         print(n, (DESTINO / (n + ".webp")).stat().st_size // 1024, "KB")
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "plataformas").exists()):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and ((pathlib.Path(sys.argv[1]) / "plataformas").exists() or list(pathlib.Path(sys.argv[1]).glob("paquete-*")))):
     main()
 
 
@@ -161,6 +161,100 @@ def relleno(im):
     out.paste(cuadro.transpose(Image.FLIP_TOP_BOTTOM), (0, 40)); out.paste(cuadro.transpose(Image.ROTATE_180), (40, 40))
     return out
 
+
+# ---------- paquete 3: poses, jefes, NPC, peligros, accesorios, efectos, adornos, portada y victoria ----------
+POSES_P3 = {"caminar2": "caminar2", "caer": "caer", "agachado": "agachado", "escudo": "escudo", "planear": "planear",
+            "doble-salto": "doble_salto", "embestida": "embestida", "empujar": "empujar", "cargar": "cargar",
+            "linterna": "linterna", "mareado": "mareado"}
+PELIGROS = {"pinchos": "fill", "lava-1": "fill", "lava-2": "fill", "agua-1": "fill", "agua-2": "fill", "hielo-resbaloso": "fill",
+            "cinta-1": "fill", "cinta-2": "fill", "laser-emisor": "fill", "pilar-arriba": "fill", "pilar-medio": "fill",
+            "estalactita": "fill", "techo-bajo": "fill", "cristal": "fill", "vagoneta": "fill"}
+
+
+def anclas(carpetas):
+    """dónde queda la cabeza en cada pose, comparada con el robot quieto (para poner los accesorios):
+    la cabeza es la primera fila con un tramo opaco seguido y ancho (la antena y los brazos son angostos);
+    su centro es el promedio de ese tramo en las 20 filas siguientes"""
+    import numpy as np
+    def cabeza(f):
+        a = np.array(Image.open(f).convert("RGBA").crop((16, 16, 240, 240)))[:, :, 3] > 100
+        for y in range(a.shape[0]):
+            fila = np.concatenate(([0], a[y].astype(np.int8), [0])); d = np.diff(fila)
+            ini, fin = np.where(d == 1)[0], np.where(d == -1)[0]
+            largo = fin - ini
+            if len(largo) and largo.max() >= 60:
+                k = largo.argmax(); cx = []
+                for yy in range(y, min(y + 20, a.shape[0])):
+                    fila = np.concatenate(([0], a[yy].astype(np.int8), [0])); d = np.diff(fila)
+                    i0, f0 = np.where(d == 1)[0], np.where(d == -1)[0]
+                    c = [(a1 + b1) / 2 for a1, b1 in zip(i0, f0) if a1 <= (ini[k] + fin[k]) / 2 <= b1 or b1 - a1 >= 60]
+                    if c: cx.append(c[0])
+                return np.mean(cx), y
+        return 112, 0
+    x0, y0 = cabeza(carpetas["idle"])
+    r = {}
+    for pose, f in carpetas.items():
+        x, y = cabeza(f)
+        r[pose] = [round((x - x0) / 224, 3), round((y - y0) / 224, 3)]   # en fracción del dibujo
+    return r
+
+
+def paquete3(raiz, p2=None, solo_anclas=False):
+    hechos = []
+    def guardar(im, n, q=80):
+        im.save(DESTINO / (n + ".webp"), "WEBP", quality=q, method=6)
+        hechos.append((n, (DESTINO / (n + ".webp")).stat().st_size // 1024))
+    for p in ([] if solo_anclas else sorted(raiz.glob("paquete-1*/robot*.png"))):              # poses de los robots (mismo recorte del paquete 2)
+        quien, pose = p.stem.split("-", 1)
+        im = limpiar(Image.open(p).convert("RGBA"), False).crop((16, 16, 240, 240))
+        guardar(im.resize((128, 128), Image.LANCZOS), f"pj_{quien}_{POSES_P3[pose]}")
+    for p in sorted(raiz.glob("paquete-2*/*.png")):                   # jefes (miran a la izquierda), NPC y orbe
+        s = p.stem; im = limpiar(Image.open(p).convert("RGBA"), False)
+        if s.startswith("preview"):
+            continue
+        if s == "orbe":
+            guardar(encajar(im, 64, 64, False), "tal_orbe")
+        elif s.startswith("npc-"):
+            guardar(im.crop((16, 16, 240, 240)).resize((128, 128), Image.LANCZOS), "tal_npc_" + s[4:])
+        else:
+            jefe, estado = s.rsplit("-", 1)
+            guardar(encajar(im, 192, 192), f"jefe_{jefe.replace('-', '_')}_{estado}")
+    for p in sorted(raiz.glob("paquete-4*/*.png")):                   # peligros: el cuadro entero (son piezas del mapa)
+        if p.stem in PELIGROS:
+            im = Image.open(p).convert("RGBA")
+            guardar(im.resize((96, 48) if im.height < im.width else (96, 96), Image.LANCZOS), "pel_" + p.stem.replace("-", "_"))
+    for p in sorted(raiz.glob("paquete-[57]*/*.png")):                # accesorios (lienzo entero: van encima del robot) y efectos
+        im = limpiar(Image.open(p).convert("RGBA"), False)
+        if p.stem.startswith("acc-"):
+            guardar(im.resize((128, 128), Image.LANCZOS), "acc_" + p.stem[4:].replace("-", "_"), 85)
+        elif p.stem.startswith("fx-"):
+            guardar(encajar(im, 96 if p.stem == "fx-escudo" else 64, 96 if p.stem == "fx-escudo" else 64, False), "fxi_" + p.stem[3:], 85)
+    for p in sorted(raiz.glob("paquete-6*/*.png")):
+        im = Image.open(p).convert("RGBA")
+        if p.stem.startswith("adorno-"):
+            _, mundo, k = p.stem.split("-")
+            guardar(encajar(limpiar(im, False), 96, 96), f"ado_{mundo}_{k}")
+        elif p.stem == "portada":
+            guardar(im.convert("RGB").resize((960, 540), Image.LANCZOS), "portada_robo", 74)
+        elif p.stem == "victoria":
+            guardar(encajar(im, 720, 420, False), "victoria", 80)
+    for n, kb in hechos:
+        print(n, kb, "KB")
+    print("total", sum(k for _, k in hechos), "KB")
+    # anclas de la cabeza (se copian en ACC_ANCLA de 28-arte-ilus.js)
+    if p2:
+        for quien in ("robot1", "robot2"):
+            c = {"idle": p2 / f"{quien}-idle.png"}
+            for pose in ("caminar", "saltar", "victoria"):
+                c[pose] = p2 / f"{quien}-{pose}.png"
+            for p in sorted(raiz.glob(f"paquete-1*/{quien}-*.png")):
+                c[POSES_P3[p.stem.split("-", 1)[1]]] = p
+            c["idle"] = p2 / "robot1-idle.png" if quien == "robot1" else c["idle"]
+            print(quien, json.dumps(anclas(c), separators=(",", ":")))
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and list(pathlib.Path(sys.argv[1]).glob("paquete-*")):
+    paquete3(pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else None)
 
 if __name__ == "__main__" and len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "plataformas").exists():
     paquete2(pathlib.Path(sys.argv[1]))

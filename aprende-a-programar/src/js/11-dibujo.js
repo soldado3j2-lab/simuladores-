@@ -62,6 +62,7 @@ function colorLibro(hex,vivo){
 // los peligros y los premios (lava, pinchos, láser, llaves, estrellas…) solo cambian el borde: su color fuerte avisa
 const estiloLibro=(svg,nombre)=>{if(!ESTILO_LIBRO.on||!svg) return svg; const vivo=!!nombre&&ESTILO_LIBRO.vivos.test(nombre); return svg.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,h=>colorLibro(h,vivo));};
 function spr(name,tint){
+  const il=!tint&&typeof sustIlus==='function'&&sustIlus(name); if(il) return il;   // dibujo en acuarela (28-arte-ilus.js)
   const src=(typeof ASSETS!=='undefined')&&ASSETS[name]; if(!src) return null;
   const key=name+(tint?'|'+tint:'')+(ESTILO_LIBRO.on?'|L':''); if(SPR[key]) return SPR[key];
   let svg=src; const tc=typeof coloresDeTint==='function'&&coloresDeTint(tint);   // color del robot (27-personaje.js; 'p2' = naranja)
@@ -73,7 +74,11 @@ const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
 // dibuja la imagen (volteada si flip) y devuelve true; si no está lista devuelve false
 function drawSpr(name,x,y,w,h,tint,flip){
   const im=spr(name,tint); if(!sprReady(im)) return false;
-  if(flip){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(im,0,0,w,h);ctx.restore();} else ctx.drawImage(im,x,y,w,h);
+  if(im._inv) flip=!flip;
+  let hh=h; if(im._h){ hh=h*im._h; if(typeof rellenoBajo==='function') rellenoBajo(x,y+hh,w,h-hh); }
+  ctx.save(); ctx.translate(flip?x+w:x,y); if(flip) ctx.scale(-1,1);
+  if(im._r) ctx.drawImage(im,im._r[0],im._r[1],im._r[2],im._r[3],0,0,w,hh); else ctx.drawImage(im,0,0,w,hh);
+  ctx.restore();
   return true;
 }
 // pose del robot según lo que está haciendo (nombres de docs/graficos/prompt-svg-8egb.md)
@@ -394,6 +399,7 @@ function drawBoss(){
   const bcx=B.x+B.w/2;
   const bs=bossSprite(B), S=Math.max(B.w,B.h)*1.3;
   if(typeof bossIlus==='function'&&bossIlus(B,S,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y-6,36); ctx.globalAlpha=1; return; }   // Rey Slime en acuarela
+  if(B.kind==='murcielago'&&typeof murcielagoIlus==='function'&&murcielagoIlus(B,bs,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y,36); ctx.globalAlpha=1; return; }
   if(sprReady(spr(bs))){
     if(B.kind==='topo'){ if(B.state!=='hidden'||B.rise>0){ const gy=groundY(bcx), oy=(1-B.rise)*B.h; ctx.beginPath(); ctx.rect(B.x-40,0,B.w+80,gy); ctx.clip(); drawSpr(bs,bcx-S/2,B.y+B.h-S+oy,S,S); } }
     else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
@@ -471,7 +477,7 @@ function drawShotsWarns(){
 function drawRobot(p,label){
   if(p.inv>0&&Math.floor(p.inv/5)%2===0&&playing) ctx.globalAlpha=.45;
   // con SVG: la pose del robot (el jugador 2 en naranja); sin SVG: el dibujo hecho con código
-  const RS=52, pose=robotPose(p), ilus=typeof robotIlus==='function'&&robotIlus(p,pose), usada=ilus?'ilus':robotSprite(p);   // robot en acuarela (28-arte-ilus.js)
+  const RS=52, pose=robotPose(p), ilus=typeof robotIlus==='function'&&robotIlus(p,pose), usada=ilus?(ilus==='planear'?'glide':'ilus'):robotSprite(p);   // robot en acuarela (28-arte-ilus.js)
   if(usada&&!ilus){
     ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,13,3,0,0,Math.PI*2); ctx.fill();
     const hh=(pose==='crouch'&&usada!=='crouch')?RS*0.6:RS;   // sin pose agachada: se aplasta la que haya

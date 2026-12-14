@@ -53,30 +53,38 @@ function robotIlusColor(k,pose,colorId){
   }
   g.putImageData(d,0,0); ARTE_ILUS.cache[key]=cv; return cv;
 }
-// pose del juego → una de las 4 del dibujo (caminar alterna con quieto para que dé pasos)
-function poseIlus(pose,p){
-  if(pose==='happy') return 'victoria';
-  if(/^(jump|fall|doublejump|glide)$/.test(pose)) return 'saltar';
-  if(/^(walk|run|dash)/.test(pose)) return Math.floor((p.walkT||0)/(pose.startsWith('walk')?7:5))%2?'idle':'caminar';
-  return 'idle';
+// pose del juego → dibujo (paquete 3: una imagen por pose; si falta, la del paquete 2 más parecida)
+const POSE_ILUS={hurt:'mareado',happy:'victoria',crouch:'agachado',shield:'escudo',glide:'planear',doublejump:'doble_salto',
+  jump:'saltar',fall:'caer',dash:'embestida',punch:'empujar',carry:'cargar'};
+function posesIlus(pose,p){
+  const paso=Math.floor((p.walkT||0)/(pose.startsWith('walk')?7:5))%2;
+  const viejo=pose==='happy'?'victoria':/^(jump|fall|doublejump|glide)$/.test(pose)?'saltar':/^(walk|run|dash)/.test(pose)?(paso?'idle':'caminar'):'idle';
+  const nuevo=POSE_ILUS[pose]||(/^(walk|run)/.test(pose)?(paso?'caminar2':'caminar'):p.lamp?'linterna':'idle');
+  return [nuevo,viejo,'idle'];
 }
 const RILUS=56;   // alto del dibujo del robot (el cuerpo mide 34 px; antenas y pies sobresalen)
-// devuelve true si dibujó el robot ilustrado
+// dibuja el robot ilustrado (con sus accesorios) y devuelve el nombre de la pose usada, o false
 function robotIlus(p,pose){
   if(!ARTE_ILUS.on) return false;
   const k=p.i===1?1:0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null;
-  const im=robotIlusColor(k,poseIlus(pose,p),cid); if(!im) return false;
-  const agach=pose==='crouch', hh=agach?RILUS*.62:RILUS, ww=RILUS*(agach?1.12:1);
+  let im=null, usada=null;
+  for(const q of posesIlus(pose,p)){ im=robotIlusColor(k,q,cid); if(im){usada=q; break;} }
+  if(!im) return false;
+  // sin dibujo de agachado (solo paquete 2) se aplasta el de pie
+  const agach=pose==='crouch'&&usada!=='agachado', hh=agach?RILUS*.62:RILUS, ww=RILUS*(agach?1.12:1);
   const x=p.x+p.w/2-ww/2, y=p.y+p.h-hh+2;
   ctx.fillStyle='rgba(59,38,24,.18)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,14,3.5,0,0,Math.PI*2); ctx.fill();   // sombra
+  if(!agach) accesoriosIlus(p,usada,x,y,RILUS,'atras');
   if(p.facing<0){ctx.save();ctx.translate(x+ww,y);ctx.scale(-1,1);ctx.drawImage(im,0,0,ww,hh);ctx.restore();} else ctx.drawImage(im,x,y,ww,hh);
-  return true;
+  if(!agach) accesoriosIlus(p,usada,x,y,RILUS,'delante');
+  return usada;
 }
 // vista de «🎨 Mi robot» con el robot ilustrado (null si no hay dibujo)
 function lookVistaIlus(){
   const im=robotIlusColor(0,'idle',colorJugador(0).id); if(!im) return null;
   let url; try{ if(im instanceof HTMLCanvasElement) url=im.toDataURL(); else url=im.src; }catch(e){ return null; }
-  return `<div class="look-vista ilus"><img src="${url}" alt=""></div>`;
+  const acc=cual=>(typeof accesoriosPuestosIlus==='function'?accesoriosPuestosIlus(cual):[]).map(n=>`<img class="acc" src="${ILUS[n]}" alt="">`).join('');
+  return `<div class="look-vista ilus">${acc('atras')}<img src="${url}" alt="">${acc('delante')}</div>`;
 }
 
 /* --- enemigos y objetos --- */
@@ -122,4 +130,70 @@ function pisoIlus(x,y,c,r){
   else if(der) trozo(D,2,40,40,x);
   else trozo(C,1,(c&1)*40,40,x);
   return true;
+}
+
+/* =========================================================
+   PAQUETE 3: poses del robot, jefes, NPC del Taller, peligros, efectos y adornos.
+   spr(nombre) (11-dibujo.js) pregunta aquí primero: si el SVG tiene dibujo en acuarela
+   y ya cargó, devuelve ese. Cada imagen puede traer:
+     _r   recorte [x,y,ancho,alto] de la imagen que se usa
+     _h   parte de alto de la caja que ocupa (arriba); el resto lo cubre el relleno del mundo
+     _inv true si el dibujo mira al otro lado que el SVG (los jefes miran a la izquierda)
+   ========================================================= */
+const SUST_ILUS={
+  spikes:'pel_pinchos', lava_1:'pel_lava_1', lava_2:'pel_lava_2', water_1:'pel_agua_1', water_2:'pel_agua_2',
+  ice_floor:'pel_hielo_resbaloso', conveyor_right_1:'pel_cinta_1', conveyor_right_2:'pel_cinta_2',
+  laser_emitter:'pel_laser_emisor', low_ceiling:'pel_techo_bajo', pillar_top:'pel_pilar_arriba', pillar_mid:'pel_pilar_medio',
+  icicle:'pel_estalactita', crystal:'pel_cristal', minecart:'pel_vagoneta',
+  fx_dust:'fxi_polvo', fx_spark:'fxi_chispa', fx_sparkle:'fxi_brillo', fx_confetti:'fxi_confeti', fx_splash:'fxi_salpicadura',
+  fx_shield_bubble:'fxi_escudo', fx_note:'fxi_nota',
+  npc_idle:'tal_npc_idle', npc_walk_1:'tal_npc_caminar', npc_walk_2:'tal_npc_caminar2', npc_jump:'tal_npc_saltar',
+  npc_shoot:'tal_npc_disparar', npc_off:'tal_npc_apagado', orb_npc_1:'tal_orbe', orb_npc_2:'tal_orbe'
+};
+const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66}, pel_cinta_2:{_r:[6,0,82,54],_h:.66}, pel_vagoneta:{_r:[0,20,96,76]}};
+const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado'};
+function nombreIlus(name){
+  if(SUST_ILUS[name]) return SUST_ILUS[name];
+  let m=/^deco_([a-z]+)_(\d+)$/.exec(name); if(m&&FONDO_DE[m[1]]) return `ado_${FONDO_DE[m[1]]}_${m[2]}`;
+  m=/^boss_([a-z]+)_(idle|attack|dizzy)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
+  return null;
+}
+const hayIlus=name=>{const n=nombreIlus(name); return ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!n&&!!ILUS[n];};
+function sustIlus(name){
+  const n=nombreIlus(name); if(!n) return null;
+  const im=imgIlus(n); if(!im) return null;
+  if(!im._ilus){ im._ilus=n; Object.assign(im,SUST_EXTRA[n]||{}); if(n.startsWith('jefe_')) im._inv=true; }
+  return im;
+}
+// cuántos adornos en acuarela tiene el mundo (0 si no hay)
+function adornosIlus(w){ const m=FONDO_DE[w]; if(!m||!ARTE_ILUS.on||typeof ILUS==='undefined') return 0; let n=0; while(ILUS[`ado_${m}_${n+1}`]) n++; return n; }
+// la parte de la cinta que no cubre el dibujo: relleno de la fábrica
+function rellenoBajo(x,y,w,h){ const m=platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`); if(rel) ctx.drawImage(rel,0,0,40,40*h/w,x,y,w,h); }
+// Murciélago Gigante: el dibujo es ancho (alas abiertas), centrado en el cuerpo
+function murcielagoIlus(B,bs,bcx){
+  const im=spr(bs); if(!im||!im._ilus) return false;
+  const S=150, cy=B.y+B.h/2;
+  const flip=!(players[0]&&players[0].x<bcx);   // mira hacia el robot (el dibujo mira a la izquierda)
+  if(flip){ctx.save();ctx.translate(bcx+S/2,cy-S*.66);ctx.scale(-1,1);ctx.drawImage(im,0,0,S,S);ctx.restore();} else ctx.drawImage(im,bcx-S/2,cy-S*.66,S,S);
+  return true;
+}
+
+/* --- accesorios de «🎨 Mi robot» sobre el robot ilustrado ---
+   Los accesorios se pintaron sobre el robot quieto (lienzo 256, robot recortado 16..240).
+   En cada pose la cabeza se mueve y cambia de tamaño: ACC_POSE dice dónde queda la cabeza
+   respecto a la del robot quieto [dx, dy, escala] en fracciones del dibujo. */
+const ACC_POSE={
+  robot1:{idle:[0,0,1],caminar:[.023,.014,.96],caminar2:[.062,.073,.88],saltar:[.031,-.027,.92],caer:[.014,.025,.84],doble_salto:[.217,.017,.84],victoria:[-.117,-.008,1],agachado:[.29,.4,.53],escudo:[.022,.064,.84],planear:[.247,.344,.6],embestida:[.272,.1,.76],empujar:[.061,.086,.8],cargar:[.085,-.014,.84],linterna:[.085,.048,.84],mareado:[-.001,.009,.84]},
+  robot2:{idle:[0,0,1],caminar:[0,-.008,1],caminar2:[.046,.059,.92],saltar:[-.008,-.031,1],caer:[-.017,-.005,.88],doble_salto:[.27,.05,.75],victoria:[-.117,-.016,1],agachado:[.25,.4,.53],escudo:[-.009,.058,.88],planear:[.2,.306,.64],embestida:[.202,.081,.88],empujar:[.022,.066,.88],cargar:[.031,-.027,.92],linterna:[.062,.073,.88],mareado:[-.016,.012,.92]}
+};
+// dibuja los accesorios de un lugar ('atras' = espalda; 'delante' = el resto) sobre el robot ya dibujado en x,y,R
+function accesoriosIlus(p,pose,x,y,R,cual){
+  if(typeof accesoriosPuestosIlus!=='function') return;
+  const t=ACC_POSE[p.i===1?'robot2':'robot1'], a=t[pose]||t.idle, s=a[2];
+  const tam=s*R*256/224, ax=a[0]*R-s*R*16/224, ay=a[1]*R-s*R*16/224;
+  for(const n of accesoriosPuestosIlus(cual)){
+    const im=imgIlus(n); if(!im) continue;
+    if(p.facing<0){ctx.save();ctx.translate(x+R,y);ctx.scale(-1,1);ctx.drawImage(im,ax,ay,tam,tam);ctx.restore();}
+    else ctx.drawImage(im,x+ax,y+ay,tam,tam);
+  }
 }
