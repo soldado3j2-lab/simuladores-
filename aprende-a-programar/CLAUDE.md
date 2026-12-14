@@ -63,7 +63,7 @@ src/assets/fuentes/            ← letra Baloo 2 (OFL); build.py la incrusta en 
 src/assets/ilustraciones/      ← acuarelas del profesor (mapas de islas, fondos 2D, íconos) en WebP; tools/ilustraciones.py las prepara desde el zip y build.py las incrusta en src/js/00-ilustraciones.js (ILUS); los paquetes 2 y 3 (personajes, jefes, peligros, accesorios y pisos) se dibujan en src/js/28-arte-ilus.js
 ```
 
-Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor.
+Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor. La lista de lo que falta para la próxima sesión está en `docs/PENDIENTES.md`.
 
 ## Cómo probar
 

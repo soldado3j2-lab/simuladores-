@@ -1,0 +1,44 @@
+# Pendientes para la siguiente sesión
+
+Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al terminar algo, táchalo aquí y en `CLAUDE.md`.
+
+## A. Lo que tiene que hacer el profesor (probar a mano)
+
+1. **Los 10 niveles Solo** (Robo Misiones, 8.º): `ps1 ps2 cs1 cs2 hs1 hs2 fs1 fs2 ds1 ds2`. Revisar si son muy difíciles y si el arte nuevo se ve bien.
+2. **Pantalla temática:** ver si el fondo de cada mundo está bien así, o si lo quiere más fuerte o más suave.
+3. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
+4. **Los 8 cooperativos con mecánicas** y el Murciélago Gigante (jefe de la Cueva).
+5. **Mundo 5 · Taller de NPC** y las fichas de «Tu propio nivel» de los alumnos.
+6. **Los 4 jefes** de Robo Misiones (solo se probaron con un bot).
+7. **Mina Bot (9.º):** los 3 jefes.
+8. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
+9. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
+
+## B. Lo que sigue en Robo Misiones (8.º)
+
+1. **Desafíos de los mundos viejos con las mecánicas nuevas:** que en el Desafío de Pradera, Cueva, Hielo y Fábrica se programe el resorte, la cuerda, el viento o el ascensor (`mecProg` y sus sensores, como en el Desierto).
+2. **Isla Cielo** (portal propio): su arte ya está en `src/assets/ilustraciones-pendientes/cielo/`. Falta diseñar la mecánica, los niveles (con su camino Solo) y el jefe.
+3. **Isla Neón** (correr con energía): su arte ya está en `src/assets/ilustraciones-pendientes/neon/`.
+4. **Objetos especiales** en los niveles (estrella de inmunidad, etc.).
+5. **Personajes nuevos** (Ninja, Aprendiz de mago, Pirata, Chagra): pedir su arte con las 15 poses completas, como el robot. Nunca armar un muñeco por piezas.
+6. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
+
+## C. Otros juegos
+
+1. **Robo Royale (2.º BGU):** es el siguiente juego. Usar la skill `nuevo-juego` y preguntar primero al profesor.
+2. **Modelo de dos juegos** en 10.º, 1.º BGU y 3.º BGU, como en 8.º y 9.º.
+3. **Mapa de islas** en los demás juegos (hoy solo lo tiene 8.º).
+4. **Desafíos y monedas** en los demás juegos.
+5. **Gráficos** de los demás cursos (Mina Bot incluido).
+6. **Ajustes:** el rival «Profe» de Brawl Bots es muy fácil; la misión 7 de Fútbol a veces se pierde por azar.
+
+## D. Ideas que el profesor pidió (hay que diseñarlas con él antes)
+
+1. **Torneo en línea:** ranking del curso donde cada grupo sube su programa (reutiliza las cuentas).
+2. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión y un tutorial animado en la misión 1.
+
+## Recordatorio para empezar
+
+- Leer `CLAUDE.md`, `docs/ARQUITECTURA.md` y `docs/JUEGOS.md`.
+- Después de cada cambio: `python tests/probar_soluciones.py` y las demás pruebas, todas en 0 fallos.
+- El arte se pide con prompts en inglés y nombres de archivo en español (ejemplo: `docs/graficos/prompt-paquete-4.md`).
