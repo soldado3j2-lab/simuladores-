@@ -53,3 +53,31 @@ Pega el bloque de estilo y luego esto:
 > 11. `deco_meadow_1.svg` — viewBox 0 0 40 40. A small flower bush decoration.
 
 Cuando lleguen, mándamelos en un zip: los reviso (sin scripts ni enlaces externos), los pongo en el juego y te muestro capturas antes de pedir el resto.
+
+---
+
+## Versión 2 · «Cuaderno de bocetos» más estilizado (pedido del profesor: menos infantil, para chicos de colegio)
+
+Se pide en dos pasos: primero una **hoja de estilo** (para elegir el look) y después los archivos del juego, usando esa hoja como referencia. El texto está en el mensaje del chat del 14-12-2026 y se repite aquí.
+
+### Paso 1 · Hoja de estilo
+
+> I'm designing the art for a coding game for school students aged 12–17. The game UI already looks like an "adventure sketchbook": cream paper, dark-brown ink, rounded bold font. I want the game art to be STYLISH and cool, not babyish — like the sketchbook of a talented teenage illustrator.
+>
+> Art direction "Sketchbook Marker":
+> - Confident hand-inked outlines with real weight variation (thick on the outer silhouette, thin inside), dark brown-black ink #2b2118, slightly imperfect but never messy.
+> - Flat marker colours, limited palette, with the colour fill slightly offset from the outline (1–2 px, like risograph misregistration).
+> - Shading: ONE darker tone per colour, applied as clean diagonal hatching or a hard-edged shadow shape. No gradients, no glow, no 3D render look.
+> - Shapes: chunky, geometric and a bit exaggerated (big feet, small details grouped), strong readable silhouettes.
+> - Doodle accents in empty space: tiny stars, arrows, sparkles, motion lines, like margin doodles in a notebook.
+> - Palette (6 colours + paper + ink): paper #f3e7cd, ink #2b2118, tomato #e4572e, teal #2f8a74, mustard #f2b33d, sky #6aa9d8, plum #7b5ea7, sand #d8b48a.
+> - Mood: adventurous, smart, a bit techy. Friendly, no violence.
+> - Original designs only; do not imitate any existing game, brand or character.
+>
+> Make ONE style sheet image (1600×1000) showing: the hero robot from the side (idle, run, jump) — a sleek robot with a rounded visor face showing two eye lights, a short antenna, a backpack-like battery and chunky boots; a ground tile with grass; a floating platform; a collectible star; a wooden crate; a button and a gate; a small background strip of hills and trees; and the 8 palette swatches. Give me 3 versions with different line weights (light / medium / bold) so I can choose.
+
+### Paso 2 · Archivos del juego (cuando elijas la versión)
+
+> Using version [LIGHT / MEDIUM / BOLD] of the style sheet as the exact reference, create these SVG files for a side-view 2D platformer. Tiles are 40×40 px and must tile seamlessly.
+> Technical: valid SVG with exactly the viewBox given, transparent background (except backgrounds), no text, no embedded bitmaps, no <script>, no external links or fonts, no filters or blur (draw hatching and doodles as paths), under 60 KB per file.
+> (lista de 11 archivos: la misma del encargo 6 de arriba, con el robot descrito como en el paso 1)
