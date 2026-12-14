@@ -223,10 +223,12 @@ prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; so
 prueba("spr: carga un SVG una vez y lo pinta naranja para el jugador 2")(r"""
 () => {
   if (typeof spr !== 'function') return [false, 'no existe spr'];
+  const libro = ESTILO_LIBRO.on; ESTILO_LIBRO.on = false;   // colores originales; el estilo libro se prueba aparte
   ASSETS['prueba_robot'] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#0A84FF" stroke="#0062CC"/></svg>';
   const a = spr('prueba_robot'), b = spr('prueba_robot'), c = spr('prueba_robot', 'p2');
   const svgC = decodeURIComponent(c.src.split(',')[1]);
   const ok = a && a === b && a !== c && svgC.includes('#FF9F0A') && svgC.includes('#C77700') && !svgC.includes('#0A84FF') && spr('no_existe') === null;
+  ESTILO_LIBRO.on = libro;
   return [ok, svgC.slice(0, 120)];
 }
 """)
@@ -520,6 +522,20 @@ prueba("mapa ilustrado: 5 islas sobre la imagen y un nodo por misión en cada is
     if (n !== m.lvs.length) malo.push(m.w + ': ' + n + ' nodos de ' + m.lvs.length);
   }
   MAPA.mundo = null; store.teacher = false;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
+prueba("estilo libro: bordes negros a tinta café; la lava y los pinchos conservan su color")(r"""
+() => {
+  ESTILO_LIBRO.on = true; const malo = [];
+  const svg = '<svg><rect fill="#30D158" stroke="#1C1C1E"/></svg>';
+  const tinta = t => { const m = /stroke="#(..)(..)(..)"/i.exec(t); if (!m) return false; const [r, g, b] = [m[1], m[2], m[3]].map(x => parseInt(x, 16)); return r > g && g > b && r < 90; };   // café oscuro
+  const o = estiloLibro(svg, 'tile_meadow_top');
+  if (!tinta(o)) malo.push('el borde no pasó a tinta: ' + o);
+  if (/#30D158/i.test(o)) malo.push('el verde no se suavizó');
+  const v = estiloLibro(svg, 'lava_1');
+  if (!/#30D158/i.test(v) || !tinta(v)) malo.push('la lava debía conservar su color y cambiar solo el borde: ' + v);
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
