@@ -47,11 +47,26 @@ const BG={}; for(const k of ['pradera','cueva','hielo','fabrica']) BG[k]=makeBg(
 /* --- imágenes SVG del profesor (src/assets → 00-assets.js → ASSETS) ---
    Si una imagen no existe o todavía no carga, cada función usa su dibujo hecho con código. */
 const SPR={}, WNAME={pradera:'meadow',cueva:'cave',hielo:'ice',fabrica:'factory'};
+/* «Libro de aventuras» (paso 1 del arte): los SVG del juego pasan a la familia de la acuarela sin
+   dibujos nuevos: el negro de los bordes se vuelve tinta café #3B2618 y los colores se apagan un poco
+   y se calientan hacia el papel crema. ESTILO_LIBRO.on=false vuelve a los colores originales. */
+const ESTILO_LIBRO={on:true, sat:.8, papel:.07, vivos:/^(lava|spikes|laser|fx_|key|coin|star|heart|button|gate)/, tinta:[59,38,24], crema:[246,239,226]};
+function colorLibro(hex,vivo){
+  let h=hex.slice(1); if(h.length===3) h=h.replace(/./g,'$&$&');
+  let r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+  const L=.299*r+.587*g+.114*b, E=ESTILO_LIBRO;
+  if(L<60&&Math.max(r,g,b)-Math.min(r,g,b)<40){const t=L/60, o=[r,g,b]; [r,g,b]=E.tinta.map((v,k)=>v+(o[k]-v)*t*.5);}   // negros y grises muy oscuros → tinta
+  else if(!vivo){ [r,g,b]=[r,g,b].map(v=>L+(v-L)*E.sat); [r,g,b]=[r,g,b].map((v,k)=>v*(1-E.papel)+E.crema[k]*E.papel); }
+  return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+// los peligros y los premios (lava, pinchos, láser, llaves, estrellas…) solo cambian el borde: su color fuerte avisa
+const estiloLibro=(svg,nombre)=>{if(!ESTILO_LIBRO.on||!svg) return svg; const vivo=!!nombre&&ESTILO_LIBRO.vivos.test(nombre); return svg.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,h=>colorLibro(h,vivo));};
 function spr(name,tint){
   const src=(typeof ASSETS!=='undefined')&&ASSETS[name]; if(!src) return null;
-  const key=name+(tint?'|'+tint:''); if(SPR[key]) return SPR[key];
+  const key=name+(tint?'|'+tint:'')+(ESTILO_LIBRO.on?'|L':''); if(SPR[key]) return SPR[key];
   let svg=src; const tc=typeof coloresDeTint==='function'&&coloresDeTint(tint);   // color del robot (27-personaje.js; 'p2' = naranja)
   if(tc) svg=svg.replace(/#0A84FF/gi,tc.c).replace(/#0062CC/gi,tc.s);
+  svg=estiloLibro(svg,name);
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
 }
 const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
@@ -550,25 +565,33 @@ function drawDark(){
   if(flag) hole(flag.c*T+20-camX,flag.r*T,60);
   ctx.drawImage(darkC,0,0,W,H);
 }
+// cajita de papel crema con borde de tinta (HUD «libro de aventuras»)
+const LETRA_HUD="'Baloo 2',system-ui,sans-serif";
+function cajaPapel(x,y,w,h,r,alfa){
+  ctx.save(); ctx.globalAlpha*=alfa==null?1:alfa;
+  ctx.fillStyle='rgba(59,38,24,.9)'; rr(x,y+3,w,h,r); ctx.fill();
+  ctx.fillStyle='#fbf3dd'; rr(x,y,w,h,r); ctx.fill();
+  ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(x,y,w,h,r); ctx.stroke(); ctx.restore();
+}
 function drawHUD(){
   if(stars.length){
     const got=stars.filter(s=>s.got).length;
-    ctx.fillStyle='rgba(255,255,255,.9)'; rr(10,10,92,30,15); ctx.fill();
-    ctx.fillStyle='#ffd60a'; ctx.strokeStyle='#e0a800'; ctx.lineWidth=1.5; starPath(28,25,9,4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle='#1d1d1f'; ctx.font='bold 15px system-ui'; ctx.textAlign='left'; ctx.fillText(`${got} / ${stars.length}`,44,30);
+    cajaPapel(10,10,96,32,14);
+    ctx.fillStyle='#ffd60a'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=1.8; starPath(29,26,9,4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle='#3B2618'; ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText(`${got} / ${stars.length}`,45,32);
   }
   if(boss){
     const bw=300, bx=W/2-bw/2;
-    ctx.fillStyle='rgba(20,20,28,.75)'; rr(bx-10,10,bw+20,40,14); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='bold 13px system-ui'; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,W/2,26);
-    ctx.fillStyle='rgba(255,255,255,.2)'; rr(bx,33,bw,9,5); ctx.fill();
+    cajaPapel(bx-10,8,bw+20,44,14);
+    ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,W/2,27);
+    ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34,bw,10,5); ctx.fill();
     ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
     if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
   if(!playing&&!won&&!(level&&level.editor)){
-    ctx.fillStyle='rgba(20,24,40,.55)'; rr(W/2-210,H/2-34,420,68,20); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
-    ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+7);
+    cajaPapel(W/2-215,H/2-32,430,62,18,.94);
+    ctx.fillStyle='#3B2618'; ctx.font='800 21px '+LETRA_HUD; ctx.textAlign='center';
+    ctx.fillText('▶ Pulsa «Jugar» para probar tu programa',W/2,H/2+8);
   }
 }
 // roca gigante que persigue al robot (misión c5)

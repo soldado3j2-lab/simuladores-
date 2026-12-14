@@ -70,7 +70,7 @@ function renderMap(){
       c.style.setProperty('--wc',wd.color);
       const ico=done?'✓':lv.boss?'👑':lv.players===2?'👥':lv.editor?'🛠️':(et.replace('Nivel ','')||'•');
       const icn=lv.boss?'icon_boss':lv.players===2?'icon_coop':lv.editor?'icon_own':lv.long?'icon_level':null;
-      const icono=icn&&typeof ASSETS!=='undefined'&&ASSETS[icn]?`<img class="licon" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ASSETS[icn])}">`:'';
+      const icono=icn&&typeof ASSETS!=='undefined'&&ASSETS[icn]?`<img class="licon" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(typeof estiloLibro==='function'?estiloLibro(ASSETS[icn]):ASSETS[icn])}">`:'';
       c.innerHTML=`${icono}<div class="lnum">${ico}</div>
         <div class="letq">${et}</div>
         <div class="ltitle">${lv.title}</div>

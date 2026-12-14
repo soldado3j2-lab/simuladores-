@@ -89,8 +89,9 @@ const svgURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function lookVista(){
   const base=(typeof ASSETS!=='undefined')&&ASSETS.robot_idle_1; if(!base) return '<div class="look-vista sin">🤖</div>';
   const c=colorJugador(0);
-  let h=`<img src="${svgURI(base.replace(/#0A84FF/gi,c.c).replace(/#0062CC/gi,c.s))}" alt="">`;
-  for(const n of accesoriosPuestos()) h+=`<img src="${svgURI(ASSETS[n])}" alt="">`;
+  const L=typeof estiloLibro==='function'?estiloLibro:x=>x;
+  let h=`<img src="${svgURI(L(base.replace(/#0A84FF/gi,c.c).replace(/#0062CC/gi,c.s)))}" alt="">`;
+  for(const n of accesoriosPuestos()) h+=`<img src="${svgURI(L(ASSETS[n]))}" alt="">`;
   return `<div class="look-vista">${h}</div>`;
 }
 function abrirMiRobot(){
