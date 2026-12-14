@@ -450,11 +450,11 @@ prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de es
 }
 """)
 
-prueba("Nivel 1 de un mundo: al abrirlo desde el mapa el robot empieza vacío; el Nivel 2 lo conserva")(r"""
+prueba("Nivel 1 y Nivel 2 de un mundo: al abrirlos desde el mapa el robot empieza vacío")(r"""
 () => {
   GAME = 'robo'; store.teacher = false; store.done = {}; store.est = {}; const R = robotOf();
   R[0] = [{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}];
-  const L = GL(); let i = L.findIndex(l => l.id === 'cb'); abrirNivel(L[i], i); const conserva = robotOf()[0].length === 1;
+  const L = GL(); let i = L.findIndex(l => l.id === 'cb'); abrirNivel(L[i], i); const conserva = robotOf()[0].length === 0;   // el Nivel 2 también borra
   i = L.findIndex(l => l.id === 'ca'); abrirNivel(L[i], i); const vacio = robotOf()[0].length === 0;
   const pal = level.blocks; const repaso = !pal.includes('saltar') && pal.includes('mover') && level.stations[0].blocks.includes('saltar');
   return [conserva && vacio && repaso, JSON.stringify({conserva, vacio, repaso})];

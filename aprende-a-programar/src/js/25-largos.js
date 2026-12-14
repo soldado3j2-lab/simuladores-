@@ -180,11 +180,12 @@ function estOverlay(){
   const play=$('btnPlay'), orig=play.onclick;
   play.onclick=e=>{ if(EST.pausa){estSeguir(); return;} orig(e); };
 })();
-// lv.reset (Nivel 1 de cada mundo): el robot empieza vacío y se vuelve a programar todo.
+// lv.reset (Nivel 1 y Nivel 2 de cada mundo): el robot empieza vacío y se vuelve a programar todo,
+// para que de tanto repetirlo se lo aprendan (pedido del profesor).
 // Solo al abrirlo desde el mapa o con «Siguiente» (las pruebas cargan la solución antes de openLevel).
 function robotVacio(lv){ const R=robotOf(); R[0]=[]; if(store.code) store.code[lv.id]=[[],[],[]]; save(); }
 function abrirNivel(lv,i){
-  if(lv&&lv.reset&&!(typeof PROFE!=='undefined'&&PROFE)){ robotVacio(lv); openLevel(lv,i); toast('🧹 Nivel 1: tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
+  if(lv&&lv.reset&&!(typeof PROFE!=='undefined'&&PROFE)){ robotVacio(lv); openLevel(lv,i); toast('🧹 '+etiquetaNivel(lv)+': tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
   openLevel(lv,i);
 }
 // al abrir un nivel desde el mapa se empieza desde el principio
