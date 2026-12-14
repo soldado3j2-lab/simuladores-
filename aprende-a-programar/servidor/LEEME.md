@@ -23,6 +23,17 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
    - Dice «no seguro» porque el script es tuyo y Google no lo revisó; es normal.
 3. **Aprende a programar → 2. Fijar o cambiar la contraseña de profesor**. Elige una de al menos 8 caracteres. Es la que usas para entrar al **Panel del profe**. No se puede ver después: si la olvidas, vuelve a fijar otra con este menú.
 
+### Si no aparece el menú «Aprende a programar» (plan B)
+
+Puedes hacer el paso 3 desde el editor de Apps Script:
+
+1. Al inicio del código está la línea `var CLAVE_PROFE_NUEVA = '';`. Escribe tu contraseña de profesor entre las comillas, por ejemplo `var CLAVE_PROFE_NUEVA = 'MiClave2026';`, y guarda (Ctrl+S).
+2. Arriba, al lado de **Depurar**, elige **instalarDesdeEditor** y toca **▶ Ejecutar**. Acepta los permisos igual que arriba.
+3. Abajo, en el registro de ejecución, debe decir **«✔ Listo: contraseña de profesor guardada»**.
+4. **Borra la contraseña** (deja `''`) y guarda otra vez. La contraseña ya quedó guardada cifrada.
+
+Causas comunes de que no salga el menú: el código no se guardó; el proyecto se creó en script.google.com en vez de **Extensiones → Apps Script** desde la hoja; o hay **varias cuentas de Google abiertas** en el navegador (prueba en una ventana de incógnito con una sola cuenta).
+
 ## 4. Publicar como aplicación web
 
 1. En el editor de Apps Script: **Implementar → Nueva implementación**.
