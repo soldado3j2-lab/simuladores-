@@ -94,6 +94,17 @@ def escribir_servidor(colegio="", url=""):
     (SRC / "js" / "00-servidor.js").write_text(js, encoding="utf-8")
 
 
+def escribir_letra():
+    """src/assets/fuentes/baloo2.woff2 → src/css/letra.css (la letra va dentro del HTML: funciona sin internet)"""
+    import base64
+    woff = RAIZ / "src" / "assets" / "fuentes" / "baloo2.woff2"
+    b64 = base64.b64encode(woff.read_bytes()).decode()
+    css = ("/* GENERADO por build.py: letra Baloo 2 (SIL Open Font License 1.1, ver src/assets/fuentes/OFL-Baloo2.txt) */\n"
+           "@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;"
+           f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}\n")
+    (SRC / "css" / "letra.css").write_text(css, encoding="utf-8")
+
+
 def con_profe(html):
     profe = leer("profe/profe.js")
     if "</script" in profe.lower():
@@ -114,6 +125,7 @@ def main():
     r = subprocess.run([sys.executable, str(RAIZ / "tools" / "assets_a_js.py")], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr or r.stdout)
+    escribir_letra()
     colegios = leer_colegios()
     # un servidor por colegio: cada colegio tiene su propio archivo (con su URL) y su versión profe
     if len(colegios) > 1:

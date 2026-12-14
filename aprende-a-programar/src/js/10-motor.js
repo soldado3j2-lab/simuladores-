@@ -504,6 +504,11 @@ function winLevel(){
   setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
 }
 
+/* sello de «misión cumplida» (estilo cuaderno) */
+const SELLO_GANA=`<svg class="sello" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="selloArco" d="M27 62a33 33 0 0 1 66 0"/></defs>
+<circle cx="60" cy="60" r="54" fill="#fbf3dd" stroke="#2f7d6d" stroke-width="5" stroke-dasharray="7 4"/><circle cx="60" cy="60" r="44" fill="none" stroke="#2f7d6d" stroke-width="2.5"/>
+<text font-family="'Baloo 2',sans-serif" font-weight="800" font-size="11" letter-spacing="1.5" fill="#2f7d6d"><textPath href="#selloArco" startOffset="50%" text-anchor="middle">¡LOGRADO!</textPath></text>
+<path d="M60 56l5.5 11 12.1 1.8-8.8 8.6 2.1 12L60 83.7l-10.9 5.7 2.1-12-8.8-8.6 12.1-1.8z" fill="#e0a23b" stroke="#a8731f" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 function finishLevel(title){
   if(AV.on) return avWin();
   playing=false; updatePlayBtn(); setGlow(new Set());
@@ -515,7 +520,9 @@ function finishLevel(title){
   const last=levelIndex>=LV.length-1;
   const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
   const extra=last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[levelIndex+1].world].name}</b>.</p>`:'';
-  modal(`<h3>${title}</h3><p>Aprendiste: <b>${level.chips.join(', ')}</b>.</p>${extra}`,
+  const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
+  const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
+  modal(`<div class="gana">${SELLO_GANA}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[levelIndex+1],levelIndex+1);}]]);
 }

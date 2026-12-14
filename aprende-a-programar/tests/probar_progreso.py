@@ -41,7 +41,7 @@ def prueba(nombre):
 prueba("progreso viejo: m10 pasa al Nivel 1 del Hielo (ha) abierta y completada")(r"""
 () => {
   store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false; normalizar(store);
-  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
+  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid [data-id="${id}"]`); };
   const i = GL().findIndex(l => l.id === 'ha');
   const card = tarjeta('ha');
   return [i >= 0 && !card.classList.contains('locked') && card.classList.contains('done') && store.done.ca && store.done.cb && store.done.cc, card ? card.className : 'sin tarjeta'];
@@ -50,7 +50,7 @@ prueba("progreso viejo: m10 pasa al Nivel 1 del Hielo (ha) abierta y completada"
 prueba("una misión completada siempre está abierta, aunque la anterior no lo esté")(r"""
 () => {
   store.done = {hb:true}; store.teacher = false;
-  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
+  GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid [data-id="${id}"]`); };
   const card = tarjeta('hb');
   return [!card.classList.contains('locked'), card.className];
 }
@@ -59,7 +59,7 @@ prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
 () => {
   store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
   if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
-  GAME = 'robo2'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
+  GAME = 'robo2'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid [data-id="${id}"]`); };
   const ids = GL().map(l => l.id);
   const ok = ['m9','c3'].every(id => { const c = tarjeta(id); return c && c.classList.contains('done'); });
   const mapa1 = GAMES.robo.levels.some(l => ['m9','c3','m11','f3'].includes(l.id));

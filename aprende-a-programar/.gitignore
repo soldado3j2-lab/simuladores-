@@ -5,3 +5,8 @@ node_modules/
 # versión profe con todas las soluciones: solo para el profesor
 dist/aprende-a-programar-profe*.html
 entregas/
+
+# skills de diseño instaladas con npx skills (ver .claude/skills/FUENTES.md)
+.claude/skills/ui-ux-pro-max/
+.claude/skills/game-ui-design/
+.claude/skills/web-design-guidelines/

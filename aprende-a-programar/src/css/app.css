@@ -335,122 +335,189 @@ button{font:inherit;cursor:pointer}
 .lcard.largo{background:linear-gradient(160deg,#fff 60%,#eefbf1)}
 
 /* =========================================================
-   PANTALLA DE JUEGO · «taller de robots» (diciembre 2026)
-   El editor es un plano azul con cuadrícula (los bloques de colores resaltan
-   como en Scratch) y el juego va dentro de un monitor con marco.
+   ESTILO «CUADERNO DE AVENTURA» (diciembre 2026)
+   Elegido por el profesor entre 3 muestras (skills ui-ux-pro-max y
+   game-ui-design): papel, tinta café, borde de lápiz, camino de puntitos.
+   Letra Baloo 2 (va dentro del HTML: css/letra.css).
    Botones «físicos» con borde inferior y foco visible con teclado.
    ========================================================= */
-#level{
-  --t-fondo:#0f1a33; --t-panel:#14213d; --t-barra:#172748; --t-linea:#21345a; --t-boton:#22375f;
-  --t-texto:#eaf1ff; --t-suave:#a9bbdc; --t-señal:#ffc93c; --t-go:#2bb673; --t-go-d:#1b8a54; --t-alto:#ef4444; --t-alto-d:#b42323;
-  background:var(--t-fondo); color:var(--t-texto);
+:root{
+  --papel:#f6ead0; --papel-2:#fbf3dd; --papel-3:#efe0b9; --papel-osc:#e4cf9f;
+  --tinta:#3e2a17; --tinta-suave:#76583a; --lapiz:#8a5a2b; --lapiz-osc:#5b3a1e;
+  --mar:#9cc9c4; --mar-osc:#6fa7a1;
+  --verde:#2f7d6d; --verde-osc:#1f574b; --dorado:#e0a23b; --dorado-osc:#a8731f; --rojo:#d9534f; --rojo-osc:#a33a37;
+  --bg:var(--papel); --card:var(--papel-2); --text:var(--tinta); --muted:var(--tinta-suave); --line:#dcc79a;
+  --blue:var(--verde); --green:var(--verde); --red:var(--rojo);
+  --sombra-tarjeta:0 3px 0 #c9b083,0 12px 26px rgba(70,45,15,.16);
 }
-#level :focus-visible{outline:3px solid var(--t-señal);outline-offset:2px}
-#level .topbar{background:var(--t-panel);border-bottom:1px solid var(--t-linea);backdrop-filter:none}
-#level .tb-title{color:var(--t-texto)}
-#level .tb-title small{color:var(--t-suave)}
-#level .pill{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224;transition:transform .08s,box-shadow .08s,background .15s}
-#level .pill:hover{background:#2c4677}
-#level .pill:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1224}
-#level .play{background:var(--t-go);box-shadow:0 4px 0 var(--t-go-d);font-size:17px;letter-spacing:.2px;transition:transform .08s,box-shadow .08s}
-#level .play:hover{filter:brightness(1.07)}
-#level .play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--t-go-d)}
-#level .play.stop{background:var(--t-alto);box-shadow:0 4px 0 var(--t-alto-d)}
-#level .panel{box-shadow:none}
-/* editor: plano azul */
-#level .editor{background:var(--t-panel);border:1px solid var(--t-linea);border-radius:16px}
-#level .ed-bar{background:var(--t-barra);border-bottom:1px solid var(--t-linea);font-size:13.5px;color:var(--t-suave)}
-#level .tab{background:var(--t-boton);color:#cfdcf5}
-#level .tab.on{background:var(--t-señal);color:#14213d}
-#level .tab.npc.on{background:#a77bff;color:#fff}
-#level .mini{color:#8fb4ff}
-#level .mini:hover{background:#22375f}
-#level .mini.warn{color:#ff9b8f}
-#level .ztip{color:var(--t-suave)}
-#level .seg{background:var(--t-fondo)}
-#level .segb{color:#cfdcf5}
-#level .segb.on{background:#2c4677;color:#fff;box-shadow:none}
-#level .palette{background:#101b35;border-right:1px solid var(--t-linea)}
-#level .palette.trash{background:#3b1624}
-#level .palette.trash::before{color:#ff9b8f}
-#level .cat{color:var(--t-suave)}
-#level .varform input{background:#0f1a33;color:var(--t-texto);border-color:var(--t-linea)}
-#level .palette p,#level .palette .ptip{color:var(--t-suave)}
-#level .workspace{background-color:#18294d;
-  background-image:linear-gradient(rgba(143,180,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.2) 1px,transparent 1px),
-                   linear-gradient(rgba(143,180,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.08) 1px,transparent 1px);
-  background-size:110px 110px,110px 110px,22px 22px,22px 22px}
-#level .ws-empty{color:#9fb6de;font-size:16px}
-#level .snap{background:rgba(255,255,255,.28)}
-/* ficha de la misión: papel claro con el borde amarillo de los eventos */
-#level .mission{background:#f6f9ff;color:#14213d;border-radius:16px;border-left:6px solid var(--t-señal)}
-#level .m-goal{font-size:18px;color:#0f1a33}
-#level .m-exp{font-size:15.5px;color:#2b3550}
-/* el juego dentro de un monitor */
-#level .stage{background:#0a1326;border:1px solid var(--t-linea);border-radius:18px;padding:12px 12px 8px;position:relative}
-#level .stage::before{content:"";position:absolute;top:5px;right:16px;width:7px;height:7px;border-radius:50%;background:#3a4a6b}
-#level.jugando .stage::before{background:var(--t-go);box-shadow:0 0 8px var(--t-go)}
-#level #game{border-radius:10px;box-shadow:0 0 0 2px #000,0 0 22px rgba(80,140,255,.18)}
-#level .legend{color:var(--t-suave);font-size:13.5px}
-#level .touchpad .tp-btn{background:var(--t-boton)}
+body{font-family:'Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--papel);color:var(--tinta);font-size:16px}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid var(--dorado);outline-offset:2px}
+::selection{background:#f3cf7e}
+/* fondo de papel con manchitas suaves (sin imágenes) */
+#home,#map,#panel{background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.55),transparent 38%),radial-gradient(circle at 85% 90%,rgba(170,120,50,.12),transparent 40%),radial-gradient(circle at 50% 40%,#f8eed6,#ead6a8);color:var(--tinta)}
+#level{background:#eddcb4;color:var(--tinta)}
 
-/* =========================================================
-   PORTADA Y MAPAS · mismo «taller de robots» que la pantalla de juego
-   ========================================================= */
-#home,#map{
-  --t-fondo:#0f1a33; --t-panel:#14213d; --t-barra:#172748; --t-linea:#21345a; --t-boton:#22375f;
-  --t-texto:#eaf1ff; --t-suave:#a9bbdc; --t-señal:#ffc93c;
-  --muted:#a9bbdc;
-  color:var(--t-texto);
-  background-color:var(--t-fondo);
-  background-image:linear-gradient(rgba(143,180,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.09) 1px,transparent 1px),
-                   linear-gradient(rgba(143,180,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.035) 1px,transparent 1px);
-  background-size:110px 110px,110px 110px,22px 22px,22px 22px;
-}
-#home :focus-visible,#map :focus-visible{outline:3px solid var(--t-señal);outline-offset:3px}
-/* título: placa del taller, una sola idea (letra blanca gruesa sobre una barra amarilla) */
-#home .logo{font-size:58px;letter-spacing:-1.5px;line-height:1}
-#home .logo span{background:none;color:var(--t-texto);-webkit-background-clip:initial;background-clip:initial;
-  padding:0 .12em;box-shadow:inset 0 -.2em 0 var(--t-señal);text-shadow:0 3px 0 #0a1224}
-#home .sub{color:var(--t-suave);margin-top:-8px}
-/* la escena del robot dentro del mismo monitor del juego */
-#homeCanvas{border-radius:12px;border:12px solid #0a1326;outline:1px solid var(--t-linea);box-shadow:0 0 0 2px #000 inset,0 18px 40px rgba(0,0,0,.45),0 0 40px rgba(80,140,255,.15);box-sizing:content-box}
-/* tarjetas de juego y de nivel: paneles del taller que se hunden al pulsar */
-#home .course,#map .lcard{background:var(--t-panel);border:1px solid var(--t-linea);box-shadow:0 5px 0 #0a1224;color:var(--t-texto);transition:transform .1s,box-shadow .1s,border-color .15s}
-#home .course:hover,#map .lcard:hover{transform:translateY(-3px);box-shadow:0 8px 0 #0a1224;border-color:#3a5a92}
-#home .course:active,#map .lcard:active{transform:translateY(3px);box-shadow:0 2px 0 #0a1224}
-#home .course .cname{color:var(--t-texto)}
-#home .course .cdesc{color:var(--t-suave)}
-#home .course .cprog{background:#0f1a33}
-#home .course .cprog i{background:var(--t-señal)}
-#home .course .ccover{border-bottom:1px solid var(--t-linea)}
-#home .course.soon{opacity:.6}
-#home .course.soon:hover{transform:none;box-shadow:0 5px 0 #0a1224}
-#home .cuenta-chip{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224}
-#home .panel-link{color:var(--t-suave)}
-#home .panel-link:hover{background:var(--t-boton);color:var(--t-texto)}
-/* barra del mapa */
-#map .map-head h2{color:var(--t-texto)}
-#map .ghost{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224;transition:transform .08s,box-shadow .08s}
-#map .ghost:hover{background:#2c4677}
-#map .ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1224}
-#map .aventura-btn{background:var(--t-señal);color:#14213d!important;box-shadow:0 3px 0 #b88a10}
-#map .aventura-btn:hover{background:#ffd666}
-#map .teacher{color:var(--t-suave)}
-/* tarjetas de mundo y banner: marco del taller */
-#map .wcard,#map .wbanner{border:1px solid var(--t-linea);box-shadow:0 5px 0 #0a1224}
-#map .wcard:hover{box-shadow:0 9px 0 #0a1224}
-#map .w-volver{background:var(--t-boton)!important;color:var(--t-texto)!important}
-#map .w-prog{background:#0f1a33e6;color:var(--t-texto)}
-#map .wcard.done .w-prog{background:#2bb673;color:#fff}
-/* tarjetas de nivel */
-#map .lcard.largo,#map .lcard.boss{background:var(--t-panel)}
-#map .lcard.boss{border-color:#5a2a3a}
-#map .lcard.locked{opacity:.62;filter:grayscale(.45)}
-#map .lcard.locked:hover,#map .lcard.locked:active{transform:none;box-shadow:0 5px 0 #0a1224;border-color:var(--t-linea)}
-#map .ltitle{color:var(--t-texto)}
-#map .lstate{color:var(--t-suave)}
-#map .chip{background:var(--t-barra);color:#cfdcf5;border:1px solid var(--t-linea)}
-#map .lcard.done{border-color:#2bb673}
-#map .worldhead,#map .parthead{color:var(--t-texto)}
-#map .worldhead small,#map .parthead small{color:var(--t-suave)}
+/* --- botones --- */
+.big{border-radius:16px;font-weight:800;background:var(--verde);box-shadow:0 4px 0 var(--verde-osc);transition:transform .08s,box-shadow .08s,filter .15s}
+.big:hover{transform:none;filter:brightness(1.07)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 var(--verde-osc)}
+.big.alt{background:var(--dorado);color:var(--tinta);box-shadow:0 4px 0 var(--dorado-osc)}
+.pill,.ghost{border-radius:14px;font-weight:700;background:var(--papel-2);color:var(--tinta);border:2px solid var(--lapiz);box-shadow:0 3px 0 var(--lapiz);transition:transform .08s,box-shadow .08s,background .15s}
+.pill:hover,.ghost:hover{background:#fff8e6}
+.pill:active,.ghost:active{transform:translateY(2px);box-shadow:0 1px 0 var(--lapiz)}
+.play{border-radius:16px;background:var(--verde);box-shadow:0 4px 0 var(--verde-osc);font-size:18px;transition:transform .08s,box-shadow .08s}
+.play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--verde-osc)}
+.play.stop{background:var(--rojo);box-shadow:0 4px 0 var(--rojo-osc)}
+.mini{color:var(--verde)}.mini:hover{background:var(--papel-3)}.mini.warn{color:var(--rojo)}
+.chip{background:var(--papel-3);color:var(--tinta);border:1.5px solid #c9a96b;font-weight:700}
+
+/* --- portada --- */
+#home .logo{font-size:60px;letter-spacing:-.5px;line-height:1;font-weight:800}
+#home .logo span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--lapiz-osc);text-shadow:3px 3px 0 #f3cf7e}
+#home .sub{color:var(--tinta-suave);font-size:20px}
+#homeCanvas{border-radius:18px;border:3px solid var(--lapiz);box-shadow:var(--sombra-tarjeta);background:#fff}
+.course{background:var(--papel-2);border:2px solid var(--lapiz);border-radius:20px;box-shadow:0 4px 0 var(--lapiz);transition:transform .1s,box-shadow .1s}
+.course:hover{transform:translateY(-3px);box-shadow:0 7px 0 var(--lapiz)}
+.course:active{transform:translateY(2px);box-shadow:0 2px 0 var(--lapiz)}
+.course .ccover{border-radius:18px 18px 0 0;border-bottom:2px solid var(--lapiz)}
+.course .cname{color:var(--lapiz-osc);font-size:23px}
+.course .cdesc{color:var(--tinta-suave);font-size:15px;line-height:1.35}
+.course .cprog{background:var(--papel-3);border:1.5px solid #c9a96b;height:10px}
+.course .cprog i{background:var(--verde)}
+.course.soon{opacity:.6}
+.cuenta-chip{background:var(--papel-2);color:var(--tinta);border:2px solid var(--lapiz);box-shadow:0 3px 0 var(--lapiz);font-weight:700}
+.panel-link{color:var(--tinta-suave);font-weight:700}
+.panel-link:hover{background:var(--papel-2);color:var(--tinta)}
+
+/* --- mapas de los juegos que siguen con tarjetas --- */
+.map-head h2{color:var(--lapiz-osc);font-size:36px}
+.aventura-btn{background:var(--dorado)!important;color:var(--tinta)!important;border-color:var(--dorado-osc)!important;box-shadow:0 3px 0 var(--dorado-osc)!important}
+.teacher{color:var(--tinta-suave);font-weight:600}
+.wcard,.wbanner{border:2px solid var(--lapiz);box-shadow:0 4px 0 var(--lapiz);border-radius:20px}
+.wcard:hover{box-shadow:0 8px 0 var(--lapiz)}
+.w-prog{background:var(--papel-2);color:var(--tinta);border:1.5px solid var(--lapiz)}
+.wcard.done .w-prog{background:var(--verde);color:#fff}
+.w-volver{background:var(--papel-2)!important;color:var(--tinta)!important}
+.lcard{background:var(--papel-2);border:2px solid var(--lapiz);border-radius:18px;box-shadow:0 4px 0 var(--lapiz);color:var(--tinta)}
+.lcard:hover{border-color:var(--lapiz);transform:translateY(-3px);box-shadow:0 7px 0 var(--lapiz)}
+.lcard.largo,.lcard.boss{background:var(--papel-2)}
+.lcard.boss{border-color:var(--rojo-osc)}
+.lcard.done{background:#eef3df}
+.lcard.locked:hover{transform:none;box-shadow:0 4px 0 var(--lapiz)}
+.lnum{border-radius:50%;border:2px solid var(--lapiz-osc)}
+.lcard.done .lnum{background:var(--verde)}
+.ltitle{font-size:21px;color:var(--lapiz-osc)}
+.lstate{color:var(--tinta-suave)}
+.worldhead,.parthead{color:var(--lapiz-osc)}
+
+/* --- pantalla de juego --- */
+#level .topbar{background:var(--papel-2);border-bottom:2px solid var(--lapiz);backdrop-filter:none}
+#level .tb-title{color:var(--lapiz-osc);font-size:20px}
+.wchip{border:1.5px solid rgba(0,0,0,.25)}
+.panel{background:var(--papel-2);border:2px solid var(--lapiz);border-radius:18px;box-shadow:0 3px 0 #c9b083}
+.ed-bar{background:var(--papel-3);border-bottom:2px solid #c9a96b}
+.tab{background:var(--papel-2);color:var(--tinta);border:2px solid #c9a96b}
+.tab.on{background:var(--lapiz-osc);color:#fff;border-color:var(--lapiz-osc)}
+.tab.npc.on{background:#7d3cff;border-color:#5a26c9}
+.seg{background:var(--papel-2);border:2px solid #c9a96b}
+.segb{color:var(--tinta)}
+.segb.on{background:var(--verde);color:#fff;box-shadow:0 2px 0 var(--verde-osc)}
+.ztip{color:var(--tinta-suave)}
+/* paleta: tapa del cuaderno; área de programa: hoja cuadriculada */
+.palette{background:#f3e3bd;border-right:2px solid #c9a96b}
+.palette.trash{background:#f7d4c8}
+.cat{color:var(--lapiz);font-size:13px;letter-spacing:.8px}
+.workspace{background-color:#fffdf6;background-image:linear-gradient(90deg,transparent 34px,rgba(217,83,79,.45) 34px,rgba(217,83,79,.45) 36px,transparent 36px),linear-gradient(rgba(120,160,200,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(120,160,200,.22) 1px,transparent 1px);background-size:100% 100%,24px 24px,24px 24px;background-repeat:no-repeat,repeat,repeat;background-attachment:local}
+.ws-empty{color:#a08a68;font-size:17px}
+.snap{background:rgba(62,42,23,.22)}
+.varform input{background:#fffdf6;border-color:#c9a96b}
+/* misión: nota pegada con cinta */
+.mission{position:relative;background:#fff8dc;border-color:#d8b66a}
+.mission::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:20px;transform:translateX(-50%) rotate(-2deg);background:rgba(255,236,170,.85);border:1px solid rgba(180,140,60,.35);border-radius:3px}
+.m-goal{font-size:19px;color:var(--lapiz-osc);font-weight:800}
+.m-exp{font-size:16px;color:var(--tinta);line-height:1.45}
+.m-new{color:var(--rojo)}
+/* juego: foto con marco */
+.stage{background:var(--papel-2)}
+#game{border-radius:10px;border:3px solid var(--lapiz-osc)}
+.legend{color:var(--tinta-suave);font-size:14px}
+.toast{background:rgba(62,42,23,.94);border-radius:12px;font-size:15px}
+.tp-btn{background:var(--lapiz-osc);box-shadow:0 4px 0 #2e1d0d}
+.tp-btn.flecha{background:var(--verde);box-shadow:0 4px 0 var(--verde-osc)}
+
+/* --- ventanas --- */
+.modal{background:rgba(62,42,23,.38);backdrop-filter:blur(4px)}
+.modal-card{background:var(--papel-2);border:3px solid var(--lapiz);border-radius:22px;box-shadow:0 5px 0 var(--lapiz),0 30px 60px rgba(40,25,10,.35);animation:pop .28s cubic-bezier(.34,1.56,.64,1)}
+.modal-card h3{color:var(--lapiz-osc);font-size:30px;letter-spacing:0}
+.modal-card p{color:var(--tinta);font-size:17px}
+.sol{background:#fffdf6;border:2px dashed #c9a96b}
+.ctabs{background:var(--papel-3)}.ctabs button{color:var(--tinta-suave);font-weight:700}.ctabs button.on{background:var(--papel-2);color:var(--tinta)}
+.cform label{color:var(--tinta)}
+.cform input,.cints input,.cform textarea,.p-nuevo input,.p-sel{background:#fffdf6;border:2px solid #c9a96b;color:var(--tinta)}
+.cform input:focus{border-color:var(--verde);box-shadow:0 0 0 3px rgba(47,125,109,.2)}
+.cform .cnota,.cform label small{color:var(--tinta-suave)}
+.c-miembros li,.rk li{background:var(--papel-3)}
+.rk li.rk-mio{background:#e3efe0;box-shadow:inset 0 0 0 2px var(--verde)}
+.c-datos{background:#fff3c4;border-color:var(--dorado)}
+.dif-b{background:var(--papel-2);border-color:#c9a96b;color:var(--tinta)}
+.dif-b.on{border-color:var(--verde);background:#e3efe0;box-shadow:0 0 0 2px rgba(47,125,109,.25)}
+/* ganar: sello y lo que aprendiste */
+.gana{text-align:center}
+.gana .sello{width:118px;height:118px;margin:-4px auto 8px;display:block;animation:sello .55s cubic-bezier(.34,1.56,.64,1) both}
+@keyframes sello{from{transform:scale(2.2) rotate(-25deg);opacity:0}}
+.gana h3{font-size:34px}
+.gana .aprendiste{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 4px}
+.gana .aprendiste .chip{font-size:15px;padding:4px 12px}
+.gana+.modal-btns,.modal-card .gana~.modal-btns{justify-content:center}
+@media (prefers-reduced-motion:reduce){.modal-card,.gana .sello{animation:none}}
+
+/* --- panel del profe --- */
+.p-side,.p-main{background:var(--papel-2);border:2px solid var(--lapiz);box-shadow:0 3px 0 #c9b083}
+.p-curso{background:var(--papel-3)}
+.p-curso.on{border-color:var(--verde);background:#e3efe0}
+.p-codigo{color:var(--verde-osc)}
+.p-codigo.grande{background:#e3efe0}
+.p-tabla th,.p-tabla td{border-bottom-color:#dcc79a}
+.p-tabla td.p-lleno{color:var(--verde)}
+
+/* --- mapa de mundos (26-mapa-mundos.js) --- */
+.ow-wrap{width:min(1280px,100%);display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+@media (max-width:980px){.ow-wrap{grid-template-columns:minmax(0,1fr)}}
+.ow-mapa{background:var(--papel-2);border:3px solid var(--lapiz);border-radius:22px;box-shadow:var(--sombra-tarjeta);overflow:hidden;position:relative}
+.ow-mapa svg{display:block;width:100%;height:auto;font-family:'Baloo 2',sans-serif}
+.ow-ayuda{margin:0;padding:6px 14px 8px;font-size:14px;color:var(--tinta-suave);text-align:center;border-top:2px dashed #d8c08e}
+.ow-cabeza{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:2px dashed #d8c08e;font-size:22px;color:var(--lapiz-osc)}
+.ow-cabeza>div{flex:1}
+.ow-cont{font-weight:800;font-size:16px;background:var(--papel-3);border:1.5px solid #c9a96b;border-radius:999px;padding:2px 12px}
+.ow-etq{display:inline-block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--dorado-osc)}
+.ow-isla,.ow-nodo{cursor:pointer;outline:none}
+.ow-isla .ow-isla-dib,.ow-nodo>circle:not(.ow-anillo){transition:transform .15s,filter .15s;transform-box:fill-box;transform-origin:center}
+.ow-isla:hover .ow-isla-dib,.ow-isla:focus-visible .ow-isla-dib{transform:translateY(-4px)}
+.ow-isla.locked{cursor:not-allowed}
+.ow-isla.locked .ow-isla-dib{filter:grayscale(.85) sepia(.3) brightness(.92);opacity:.75}
+.ow-isla.sel .ow-isla-dib{filter:drop-shadow(0 0 0 #e0a23b) drop-shadow(0 6px 0 rgba(224,162,59,.55))}
+.ow-nodo .ow-anillo{opacity:0;transition:opacity .15s}
+.ow-nodo.sel .ow-anillo{opacity:1;animation:owLatido 1.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.ow-nodo:hover .ow-anillo,.ow-nodo:focus-visible .ow-anillo{opacity:.7}
+.ow-nodo.locked{cursor:not-allowed}
+@keyframes owLatido{50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.ow-nodo.sel .ow-anillo{animation:none}}
+.ow-ficha{background:var(--papel-2);border:3px solid var(--lapiz);border-radius:22px;box-shadow:var(--sombra-tarjeta);padding:20px 20px 22px;display:flex;flex-direction:column;gap:8px;position:sticky;top:16px}
+.ow-ficha h3{margin:0;font-size:30px;line-height:1.05;color:var(--lapiz-osc)}
+.ow-ficha .ow-desc{margin:0;font-size:16.5px;line-height:1.4;color:var(--tinta)}
+.ow-ficha .ow-tipo{margin:0;font-size:14.5px;font-weight:700;color:var(--verde-osc)}
+.ow-ficha .ow-sub{margin:4px 0 0;font-weight:800;font-size:14px;color:var(--tinta-suave)}
+.ow-hecho{align-self:flex-start;font-size:13px;font-weight:800;color:#fff;background:var(--verde);border-radius:999px;padding:1px 10px}
+.ow-blqs{display:flex;flex-wrap:wrap;gap:5px}
+.chip.blq{color:#fff;border:1.5px solid rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.15)}
+.ow-barra{height:12px;border-radius:999px;background:var(--papel-3);border:1.5px solid #c9a96b;overflow:hidden}
+.ow-barra i{display:block;height:100%;background:var(--verde)}
+.ow-cuenta{margin:0;font-size:15px;color:var(--tinta)}
+.ow-jugar,.ow-entrar{margin-top:8px;font-size:22px;padding:14px 20px}
+.ow-jugar:disabled,.ow-entrar:disabled{background:#b8a98a;box-shadow:0 4px 0 #8f8166;cursor:not-allowed}
+#map .map-head{width:min(1280px,100%)}
+.ow-volver{font-size:15px;padding:6px 14px}
+.gana .gana-sub{margin:4px 0 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--tinta-suave)}
+.gana .gana-cuenta{margin:10px 0 0;font-size:15px;color:var(--tinta-suave)}
+.workspace .ws-empty{left:52px}

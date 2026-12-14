@@ -10,3 +10,15 @@
 
 Las de Godot/Unity traen ejemplos en GDScript: aquí se aplican las ideas al motor JS (`10-motor.js`).
 Encontradas con `npx skills find` (diciembre 2026).
+
+## Skills de diseño (diciembre 2026, no se suben a git)
+
+Instaladas con `npx skills add <origen> -y -a claude-code`; `skills-lock.json` guarda la versión exacta. Para reinstalarlas en otra PC: `npx skills add nextlevelbuilder/ui-ux-pro-max-skill`, `npx skills add omer-metin/skills-for-antigravity --skill game-ui-design`, `npx skills add vercel-labs/agent-skills --skill web-design-guidelines`.
+
+| Skill | Para qué la usamos |
+|---|---|
+| `ui-ux-pro-max` | buscar estilos, paletas y letras para niños (de ahí salió Baloo 2) |
+| `game-ui-design` | menús de juego y mapa de mundos |
+| `web-design-guidelines` | revisar accesibilidad y contraste |
+
+Letra **Baloo 2** (Ek Type, licencia SIL Open Font License, `src/assets/fuentes/OFL-Baloo2.txt`): va incrustada en el HTML, no se descarga.
