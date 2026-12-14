@@ -193,6 +193,10 @@ def prueba(fn):
 @prueba
 def sin_servidor_no_hay_cuentas(t):
     p = t.pestana(t.pc(con_servidor=False))
+    if "script.google.com" in (RAIZ / "src" / "js" / "00-servidor.js").read_text(encoding="utf-8"):
+        # config/servidor.txt ya trae la URL real de un colegio
+        si(p.evaluate("SERVIDOR").startswith("https://script.google.com/"), "SERVIDOR con la URL del colegio")
+        return
     si(p.evaluate("SERVIDOR") == "", "SERVIDOR debería estar vacío")
     si(not p.is_visible("#cuentaChip"), "no debería verse el botón de cuenta")
 
