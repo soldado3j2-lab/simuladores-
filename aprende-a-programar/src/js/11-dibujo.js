@@ -106,7 +106,7 @@ function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady
 /* fondo de acuarela del mundo (ILUS.fondo_<mundo>): se prepara una sola vez, con un velo crema
    y un poco borroso, para que no compita con lo que sí se pisa; se mueve lento (paralaje) y en espejo */
 const FONDO_ILUS={velo:.34, blur:1.6, cache:{}};
-const FONDO_DE={meadow:'pradera',cave:'cueva',ice:'hielo',factory:'fabrica',workshop:'taller'};
+const FONDO_DE={meadow:'pradera',cave:'cueva',ice:'hielo',factory:'fabrica',workshop:'taller',desert:'desierto'};
 function fondoIlus(){
   const n=FONDO_DE[artW()], src=n&&typeof ILUS!=='undefined'&&ILUS['fondo_'+n]; if(!src) return null;
   const c=FONDO_ILUS.cache, k=n+'|'+FONDO_ILUS.velo+'|'+FONDO_ILUS.blur;
@@ -138,7 +138,7 @@ function drawBackground(){
   if(sprReady(near)) layer(near,0.5);
 }
 // pilar: columna de '#' de una casilla de ancho que cuelga del techo (o del borde de arriba) entre pisos
-const SOLIDO_LADO='#I<>WZDQ';
+const SOLIDO_LADO='#I<>WZDQT';
 function pilar(c,r){
   if(c<=0||c>=GW-1) return null;   // las paredes del borde no son pilares
   const lado=rr=>!SOLIDO_LADO.includes(at(c-1,rr))&&!SOLIDO_LADO.includes(at(c+1,rr));
@@ -155,6 +155,7 @@ const esTrampilla=(ch,c,r)=>at(c,r-1)!==ch&&at(c,r+1)!==ch&&(SOLIDO_LADO.include
 function tileSprite(ch,x,y,c,r){
   const w=artW(), f2=Math.floor(frame/20)%2+1;
   if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); if(typeof pisoIlus==='function'&&pisoIlus(x,y,c,r)) return true; const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
+  if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;   // pared trepable y arena movediza (29-islas.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -398,6 +399,7 @@ function drawBoss(){
   ctx.save();
   if((B.inv>0&&B.inv%6<3)||(B.state==='dead'&&frame%6<3)) ctx.globalAlpha=0.45;
   const bcx=B.x+B.w/2;
+  if(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[B.kind]){ JEFES_EXTRA[B.kind].draw(B,bcx); ctx.restore(); ctx.globalAlpha=1; return; }
   const bs=bossSprite(B), S=Math.max(B.w,B.h)*1.3;
   if(typeof bossIlus==='function'&&bossIlus(B,S,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y-6,36); ctx.globalAlpha=1; return; }   // Rey Slime en acuarela
   if(B.kind==='murcielago'&&typeof murcielagoIlus==='function'&&murcielagoIlus(B,bs,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y,36); ctx.globalAlpha=1; return; }
@@ -469,6 +471,7 @@ function drawShotsWarns(){
   for(const w of warns){const gy=groundY(w.x), k=1-w.t/48; ctx.fillStyle=w.kind==='bomb'?`rgba(255,59,48,${0.25+0.35*k})`:`rgba(0,0,0,${0.15+0.3*k})`; ctx.beginPath(); ctx.ellipse(w.x,gy-2,10+16*k,4+3*k,0,0,Math.PI*2); ctx.fill();}
   for(const s of shots){
     if(s.kind==='orb'){drawShotOrb(s);}
+    else if(s.kind==='arena'){ctx.fillStyle='#d9a55a';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#f0cf8c';circ(s.x-3,s.y-3,s.r*0.5);ctx.fill();ctx.fillStyle='rgba(217,165,90,.35)';circ(s.x-s.vx*2,s.y-s.vy*2,s.r*0.7);ctx.fill();}
     else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
@@ -601,6 +604,7 @@ function drawCoop(){
   }
 }
 function drawHUD(){
+  if(typeof hudIslas==='function') hudIslas();
   if(level&&level.bloques){   // «poner bloque»: cuántos quedan
     cajaPapel(W-118,10,108,32,14);
     ctx.fillStyle='#3B2618'; ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🧱 '+(level.bloques-COOP.puestos)+' / '+level.bloques,W-106,32);

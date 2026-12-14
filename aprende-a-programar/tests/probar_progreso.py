@@ -170,7 +170,7 @@ prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cue
   const ok1 = isUnlocked(i) && isUnlocked(sig);
   const r1 = calcResumen(); store.done.dpr = true; const r2 = calcResumen();
   const ok2 = !r1.desafios.includes('dpr') && r2.desafios.includes('dpr') && r2.puntos === r1.puntos + 5;
-  const ok3 = etiquetaNivel(L[i]) === '🪙 Desafío' && L.filter(l => l.desafio).length === 4;
+  const ok3 = etiquetaNivel(L[i]) === '🪙 Desafío' && L.filter(l => l.desafio).length === 5;   // Pradera, Cueva, Hielo, Fábrica y Desierto
   store.done = JSON.parse(antes);
   return [ok1 && ok2 && ok3, JSON.stringify({ok1, ok2, ok3})];
 }
@@ -480,7 +480,7 @@ prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se t
     for (const b of fuera) if (lv.blocks.includes(b)) malo.push(id + ' no debía tener ' + b);
     if (!lv.blocks.includes('subir') || !lv.blocks.includes('bajar')) malo.push(id + ' sin subir/bajar');
   }
-  if (L.filter(l => !l.desafio).some(l => l.blocks.includes('subir'))) malo.push('subir se coló en otro nivel');
+  if (L.filter(l => !l.desafio && !l.trepar).some(l => l.blocks.includes('subir'))) malo.push('subir se coló en otro nivel');   // en el Desierto se trepa con «subir»
   // Mi robot sigue igual al abrir un Desafío
   const i = L.findIndex(l => l.id === 'dpr'); store.robot[0] = [{id: uid(), x: 20, y: 20, blocks: [buildSpec(['tecla', {key:'ArrowUp'}]), buildSpec(['saltar', {n:12}])]}];
   openLevel(L[i], i); closeModal();
@@ -570,6 +570,28 @@ prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bl
   if (!a.held || a.held.type !== 'key') malo.push('no cogió la llave');
   else { const k = a.held; pressKey('KeyM'); update(); update(); releaseKey('KeyM'); for (let f = 0; f < 15; f++) update();
     if (k.heldBy || k.x < a.x + 3 * T) malo.push('la llave no voló: x=' + (k.x / T).toFixed(1)); }
+  playing = false;
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
+# Desierto (29-islas.js): sensor «¿toco pared?», trepar sin límite y arena movediza
+prueba("desierto: el sensor ¿toco pared?, trepar una pared alta, «subir» lejos de la pared no hace nada y la arena movediza hunde")(r"""
+() => {
+  const malo = [];
+  const enCol = (q, c) => { q.x = c * T + T / 2 - q.w / 2; q.vx = 0; q.vy = 0; };
+  cargar('dc1'); let [a] = players;
+  a.x = T + 1; for (let f = 0; f < 5; f++) update();            // pegado a la torre trepable de la columna 0
+  if (!cond(a, {type:'spared'})) malo.push('pegado a la pared el sensor dice no');
+  const y0 = a.y; pressKey('ArrowUp'); pressKey('ArrowLeft'); for (let f = 0; f < 90; f++) update(); releaseKey('ArrowUp'); releaseKey('ArrowLeft');
+  if (y0 - a.y < 200) malo.push('no trepa más alto que un salto: subió ' + Math.round(y0 - a.y));
+  cargar('dc1'); [a] = players; enCol(a, 5); for (let f = 0; f < 5; f++) update();
+  if (cond(a, {type:'spared'})) malo.push('lejos de la pared el sensor dice sí');
+  a.dy = 0; subirRobot(a, 4); if (a.dy) malo.push('«subir» funciona lejos de la pared');
+  cargar('dc2'); [a] = players; const sx = a.sx; enCol(a, 10); a.y = 9 * T + 6; a.inv = 0;
+  let murio = false; const kp = killPlayer; killPlayer = (p, c) => { if (c === 'arena') murio = true; kp(p, c); };
+  for (let f = 0; f < 150; f++) update(); killPlayer = kp;
+  if (!murio) malo.push('la arena movediza no hunde al robot');
   playing = false;
   return [!malo.length, malo.join(' | ')];
 }

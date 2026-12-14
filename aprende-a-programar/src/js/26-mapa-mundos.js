@@ -20,8 +20,10 @@ const OW_TEMAS={
   hielo:{tierra:'#dcefef',tierra2:'#bfe0e6',orilla:'#f2ead2',deco:'pino'},
   fabrica:{tierra:'#b99a84',tierra2:'#9e7d68',orilla:'#ead1a6',deco:'volcan'},
   taller:{tierra:'#c9b8d8',tierra2:'#ae9bc2',orilla:'#ecdcb8',deco:'engranaje'},
+  desierto:{tierra:'#ecc98a',tierra2:'#dcb06a',orilla:'#f3e2b5',deco:'cactus'},
 };
-const owTema=w=>{const W=GAMES[GAME].worlds[w]||{}; return W.art==='workshop'?'taller':(OW_TEMAS[W.kind]?W.kind:'pradera');};
+const OW_ARTE_TEMA={workshop:'taller',desert:'desierto'};
+const owTema=w=>{const W=GAMES[GAME].worlds[w]||{}; return OW_ARTE_TEMA[W.art]||(OW_TEMAS[W.kind]?W.kind:'pradera');};
 
 /* --- dibujo --- */
 function owAzar(seed){let s=seed%2147483647||7; return ()=>(s=s*16807%2147483647)/2147483647;}
@@ -40,6 +42,7 @@ function owDeco(tipo,x,y,s=1){
   if(tipo==='pino') return g(`<rect x="-3" y="6" width="6" height="8" fill="#8a5a2b"/><path d="M0 -22 L14 8 L-14 8Z" fill="#6f9a8a" stroke="${TINTA}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -22 L6 -9 L-6 -9Z" fill="#fff"/>`);
   if(tipo==='roca') return g(`<path d="M-16 10 L-10 -8 L2 -14 L14 -4 L16 10Z" fill="#8d7e6a" stroke="${TINTA}" stroke-width="2" stroke-linejoin="round"/><path d="M-4 -6 L2 -12 L6 -2" fill="none" stroke="#b5a58c" stroke-width="2"/>`);
   if(tipo==='volcan') return g(`<path d="M-24 14 L-8 -16 L8 -16 L24 14Z" fill="#8a6a55" stroke="${TINTA}" stroke-width="2" stroke-linejoin="round"/><path d="M-8 -16 Q0 -10 8 -16 L5 -6 Q0 -2 -5 -6Z" fill="#e8653a"/><circle cx="4" cy="-26" r="5" fill="#cbb8a6" opacity=".8"/><circle cx="10" cy="-36" r="7" fill="#cbb8a6" opacity=".6"/>`);
+  if(tipo==='cactus') return g(`<path d="M-5 14 V-14 Q0 -22 5 -14 V14Z M-5 0 H-12 V-8 Q-9 -12 -6 -8 V-4 M5 4 H12 V-6 Q9 -10 6 -6 V0" fill="#7f9a4a" stroke="${TINTA}" stroke-width="2" stroke-linejoin="round"/>`);
   if(tipo==='engranaje'){let d=''; for(let k=0;k<8;k++){const a=k*Math.PI/4; d+=`<rect x="-3.5" y="-16" width="7" height="8" fill="#8f7fb0" stroke="${TINTA}" stroke-width="1.5" transform="rotate(${k*45})"/>`;} return g(d+`<circle r="11" fill="#a796c6" stroke="${TINTA}" stroke-width="2"/><circle r="4" fill="${'#f6ead0'}" stroke="${TINTA}" stroke-width="1.5"/>`);}
   return '';
 }
@@ -49,6 +52,7 @@ function owHito(tema,x,y){
   if(tema==='hielo') return `<path d="M${x-50} ${y+16} L${x-16} ${y-44} L${x+4} ${y-14} L${x+22} ${y-38} L${x+52} ${y+16}Z" fill="#a9cfd8" stroke="${TINTA}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x-16} ${y-44} L${x-6} ${y-26} L${x-26} ${y-26}Z M${x+22} ${y-38} L${x+31} ${y-22} L${x+13} ${y-22}Z" fill="#fff"/>`;
   if(tema==='fabrica') return owDeco('volcan',x,y-4,1.9)+`<rect x="${x+30}" y="${y-30}" width="12" height="34" fill="#7a6a62" stroke="${TINTA}" stroke-width="2"/>`;
   if(tema==='taller') return owDeco('engranaje',x-14,y-18,1.5)+owDeco('engranaje',x+20,y-4,1)+`<path d="M${x-40} ${y+18} L${x-40} ${y-4} L${x-24} ${y-16} L${x-8} ${y-4} L${x-8} ${y+18}Z" fill="#e8d6b0" stroke="${TINTA}" stroke-width="2"/>`;
+  if(tema==='desierto') return `<path d="M${x-50} ${y+16} L${x-12} ${y-42} L${x+24} ${y+16}Z" fill="#e0b46c" stroke="${TINTA}" stroke-width="2.5" stroke-linejoin="round"/><path d="M${x-12} ${y-42} L${x+24} ${y+16} L${x+4} ${y+16}Z" fill="#c9955a"/>`+owDeco('cactus',x+36,y+2,1.4);
   return owDeco('arbol',x-26,y-4,1.3)+owDeco('arbol',x+4,y-16,1.5)+owDeco('arbol',x+30,y,1.2);
 }
 const OW_ROBOT=`<g class="ow-robot-dib"><ellipse cx="0" cy="2" rx="16" ry="5" fill="rgba(62,42,23,.25)"/><rect x="-6" y="-12" width="5" height="12" rx="2" fill="#2f5bd6"/><rect x="2" y="-12" width="5" height="12" rx="2" fill="#2f5bd6"/><rect x="-15" y="-42" width="30" height="31" rx="8" fill="#5b8cff" stroke="${TINTA}" stroke-width="2.5"/><rect x="-10" y="-36" width="20" height="12" rx="4" fill="#dff3ff"/><circle cx="-4" cy="-30" r="2.6" fill="#1e1b3a"/><circle cx="5" cy="-30" r="2.6" fill="#1e1b3a"/><line x1="0" y1="-42" x2="0" y2="-51" stroke="${TINTA}" stroke-width="2.5"/><circle cx="0" cy="-54" r="4.5" fill="#e0a23b" stroke="${TINTA}" stroke-width="2"/></g>`;
@@ -78,10 +82,16 @@ function owIslaInicial(MS){
    (posiciones en % de coordenadas-nodos.json del paquete). Sin la imagen se usa el dibujo en código. */
 const ilus=n=>(typeof ILUS!=='undefined'&&ILUS[n])||null;
 const OW_IW=1280, OW_IH=720;
-const OW_ILUS_ISLAS={pradera:[15,48,165,112],cueva:[36,31,165,118],hielo:[49,62,168,115],fabrica:[69,37,168,120],taller:[85,66,152,118]};   // x%, y%, radios en px
+// mapa general de 8 islas (encargo de diciembre 2026): Neón y Cielo ya están dibujadas y se usan cuando existan sus mundos.
+// Una isla con 'svg' al final no está en la acuarela: se dibuja en código.
+const OW_ILUS_ISLAS={pradera:[14.5,50,135,100],cueva:[30,33,125,95],hielo:[33,72,140,80],fabrica:[48,48,125,72],taller:[66,41,120,90],
+  desierto:[65,77,150,85],neon:[85,60,125,90],cielo:[85,22,130,90]};   // x%, y%, radios en px
 const OW_ILUS_NODOS=[[24.5,63.5],[33.5,50.5],[45,65],[60.5,54],[74.5,47.5],[66.5,33]];   // los 6 claros del sendero
 const OW_ILUS_MUELLE=[14.6,71.5], OW_ILUS_CIMA=[73.2,19.5], OW_ILUS_BANCO=[73.5,64.5];   // 7.º en la cima (castillo/fábrica/taller), 8.º en el muelle, 9.º abajo a la derecha
-function owPuntosIlus(n){
+// claros del sendero propios de una isla (las 5 primeras comparten el mismo dibujo de camino)
+const OW_ILUS_NODOS_ISLA={desierto:[[12,50.5],[26.5,57.5],[37.5,36],[47,58],[62,60],[75,38.5],[87.5,58.5]]};
+function owPuntosIlus(n,tema){
+  const propios=OW_ILUS_NODOS_ISLA[tema]; if(propios) return n<=propios.length?propios.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]):null;
   if(n>9) return null;
   const L=OW_ILUS_NODOS.slice(); if(n>=7) L.push(OW_ILUS_CIMA); if(n>=8) L.unshift(OW_ILUS_MUELLE); if(n>=9) L.push(OW_ILUS_BANCO);
   return L.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]);
@@ -140,8 +150,9 @@ function owIslasIlus(g){
     if(!m.abierto) defs+=`<mask id="owMask${k}"><ellipse cx="${x}" cy="${y}" rx="${rx+22}" ry="${ry+22}" fill="url(#owSuave)"/></mask>`;
     const cls='ow-isla ilus'+(m.abierto?'':' locked')+(m.todo?' done':'')+(m.w===sel?' sel':'');
     const ly=Math.min(y+ry-4,OW_IH-34);
+    const t=OW_TEMAS[owTema(m.w)], dib=a[4]==='svg'?`<g${m.abierto?'':' filter="url(#owGris)"'}><path d="${owMancha(x,y+8,rx*.95,ry*.95,977*(m.wd.n||k+1))}" fill="${t.orilla}" stroke="#3B2618" stroke-width="2.5"/><path d="${owMancha(x,y,rx*.8,ry*.75,977*(m.wd.n||k+1)+3)}" fill="${t.tierra}"/>${owHito(owTema(m.w),x,y-6)}</g>`:'';
     return `<g class="${cls}" data-w="${m.w}" tabindex="${m.abierto?0:-1}" role="button" aria-label="Mundo ${m.wd.n}: ${esc(m.wd.name)}${m.abierto?'':' (bloqueado)'}">
-      ${m.abierto?'':`<image href="${img}" width="${OW_IW}" height="${OW_IH}" mask="url(#owMask${k})" filter="url(#owGris)"/>`}
+      ${dib}${m.abierto||dib?'':`<image href="${img}" width="${OW_IW}" height="${OW_IH}" mask="url(#owMask${k})" filter="url(#owGris)"/>`}
       <ellipse class="ow-zona" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>
       <ellipse class="ow-anillo-isla" cx="${x}" cy="${y+10}" rx="${rx+6}" ry="${ry*.82}"/>
       <g transform="translate(${x},${ly})"><path d="M-100 -18 H100 L89 0 L100 18 H-100 L-89 0Z" fill="#fbf3dd" stroke="#3B2618" stroke-width="2.5"/>
@@ -197,7 +208,7 @@ function owNodoInfo(lv){
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
 }
 function owIsla(g,m){
-  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.length)) return owIslaIlus(g,m);
+  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.length,owTema(m.w))) return owIslaIlus(g,m);
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w), t=OW_TEMAS[tema];
   const P=owPuntos(m.lvs.length), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const seed=(wd.n||1)*131;
@@ -242,7 +253,7 @@ function owIsla(g,m){
 }
 function owIslaIlus(g,m){
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w);
-  const P=owPuntosIlus(m.lvs.length), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
+  const P=owPuntosIlus(m.lvs.length,owTema(m.w)), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r-2;
     const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':'#fbf3dd';

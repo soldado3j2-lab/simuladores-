@@ -299,3 +299,48 @@ def objetos(raiz):
 
 if __name__ == "__main__" and len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "caja.png").exists():
     objetos(pathlib.Path(sys.argv[1]))
+
+
+# ---------- islas nuevas (encargo «mundos-desierto-neon-mapa», todo suelto en una carpeta) ----------
+# python tools/ilustraciones.py /ruta/carpeta --islas desierto   → solo las islas que ya existen en el juego;
+# las demás quedan en src/assets/ilustraciones-pendientes/<isla>/ (no entran al HTML hasta que se usen)
+def islas(org, activas):
+    hechos = []
+    def guardar(im, n, isla, q=80):
+        d = DESTINO if isla in activas or isla is None else RAIZ / "src" / "assets" / "ilustraciones-pendientes" / isla
+        d.mkdir(parents=True, exist_ok=True)
+        im.save(d / (n + ".webp"), "WEBP", quality=q, method=6)
+        hechos.append((n, (d / (n + ".webp")).stat().st_size // 1024, d.name))
+    for p in sorted(org.glob("*.png")):
+        s, im = p.stem, Image.open(p)
+        if s == "mapa-general":
+            guardar(im.convert("RGB"), "mapa_general", None, 72); continue
+        partes = s.split("-") + [""]
+        isla = partes[1] if partes[0] in ("isla", "fondo", "adorno") else partes[0]
+        isla = {"pared": "desierto", "arena": "desierto", "cactus": "desierto", "estacion": "neon", "orbe": "neon", "jefe": {"escarabajo": "desierto", "arcade": "neon"}.get(partes[1])}.get(isla, isla)
+        if s.startswith(("isla-", "fondo-")):
+            guardar(im.convert("RGB"), s.replace("-", "_"), isla, 72)
+        elif s.endswith(("-izq", "-centro", "-der")):
+            mundo, parte = s.split("-")
+            pz = limpiar(im.convert("RGBA"), True).crop((8, 8, 312, 184))
+            guardar(pz, f"plat_{mundo}_{parte}", isla)
+            if parte == "centro":
+                guardar(relleno(pz), f"plat_{mundo}_relleno", isla)
+        elif s.startswith("jefe-"):
+            _, jefe, estado = s.split("-")
+            guardar(encajar(limpiar(im.convert("RGBA"), False), 192, 192), f"jefe_{jefe}_{ {'quieto': 'idle'}.get(estado, estado)}", isla)
+        elif s.startswith("adorno-"):
+            _, mundo, k = s.split("-")
+            guardar(encajar(limpiar(im.convert("RGBA"), False), 96, 96), f"ado_{mundo}_{k}", isla)
+        elif s == "pared-trepable":
+            guardar(im.convert("RGBA").resize((80, 80), Image.LANCZOS), "isl_pared_trepable", isla)
+        elif s == "arena-movediza":
+            guardar(im.convert("RGBA").resize((160, 80), Image.LANCZOS), "isl_arena_movediza", isla)
+        else:
+            guardar(encajar(limpiar(im.convert("RGBA"), False), 96, 96 if im.height == im.width else 192), "isl_" + s.replace("-", "_"), isla)
+    for n, kb, d in hechos:
+        print(f"{n:28} {kb:4} KB  → {d}")
+
+
+if __name__ == "__main__" and "--islas" in sys.argv:
+    islas(pathlib.Path(sys.argv[1]), set(sys.argv[sys.argv.index("--islas") + 1].split(",")))

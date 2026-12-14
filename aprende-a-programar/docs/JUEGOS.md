@@ -14,6 +14,7 @@ Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo 
 | Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · cooperativos **cc1** «Dos pisos» (fácil: cada piso abre las rejas del otro) → **cc** «Una sola linterna» (🆕 solo el jugador 1 tiene luz; el 2 lo sigue) → **cc3** «Control remoto» (🆕 el jugador 2 no tiene teclas: se mueve con los mensajes que manda el 1) · jefe b2 **Murciélago Gigante** | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
 | Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · cooperativos **hc1** «Pista resbalosa» (fácil: agua y caja en un botón sobre hielo) → **hc** «Botones con reloj» (🆕 la reja queda abierta unos segundos después de soltar el botón) → **hc3** «Pase largo» (🆕 bloque «lanzar»: la llave vuela por encima del muro) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
 | Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · cooperativos **fc1** «Cinta en contra» (fácil: cinta que empuja atrás, láser que se apaga, lava) → **fc** «Constructores» (🆕 bloque «poner bloque»: 3 bloques para el equipo, puente sobre la lava y escalón) → **fc3** «Robot ayudante» (🆕 el jugador 2 es automático: su programa pisa los botones solo; gana el 1 al llegar) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
+| Desierto (mundo 6, `29-islas.js`, `dificultad:true`) | **da** «Paredes de arena» (estaciones: repaso de saltar, coger y pegar, Cueva y Hielo; 🆕 sensor «¿toco pared?» (primero solo se mira en el monitor); 🆕 trepar: «subir» solo sirve pegado a una pared trepable y ahí no tiene límite) · **db** «La gran duna» · cooperativos **dc1** «Escaladores» (fácil: cada torre trepable tiene un botón que abre la reja) → **dc2** «Puente de cajas» (🆕 las cajas quedan como piedras en la arena movediza) → **dc3** «Trepador automático» (🆕 el jugador 2 cruza solo con «por siempre: si ¿toco pared? subir, si no mover») · jefe **b6** Escarabajo Gigante (bolas de arena y rueda: hay que trepar un pilar) · Desafío **dde** «El explorador solo» (sin teclas: el robot decide solo con el sensor) | `T` pared trepable (con agarraderas; pegado a ella el robot resbala despacio), `U` arena movediza (camina lento y se hunde; si se hunde entero se apaga; pegado a una pared puede salir trepando), en el Desierto los pinchos son cactus |
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
 
@@ -273,7 +274,9 @@ El profesor pidió subir el nivel de los cooperativos con mecánicas que se prog
 | Hielo | botón con reloj (`tiempo:{B:180}`) | lanzar la llave (bloque `lanzar`) |
 | Fábrica | poner bloques (`bloques:3`, bloque `poner`) | robot ayudante automático (`ayudante:1`, `sinTeclasJ:[1]`) |
 
-Pendiente para las islas nuevas: trepar, correr con energía y portal propio.
+| Desierto | cajas como piedras en la arena movediza | trepador automático con el sensor (`ayudante:1`, `sinTeclasJ:[1]`) |
+
+Pendiente para las islas nuevas: correr con energía (Neón) y portal propio (Cielo).
 
 ### Cómo se diseñan los cooperativos
 

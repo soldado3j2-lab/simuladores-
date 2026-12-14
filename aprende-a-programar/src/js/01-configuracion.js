@@ -20,6 +20,7 @@ const DEFS={
   sisino:{cat:'co',c:2,mid:'si no',parts:['si',{type:'cond'},'entonces']},
   stecla:{cat:'se',bool:true,parts:['¿tecla',{k:'key',type:'key',def:'ArrowRight'},'presionada?']},
   ssuelo:{cat:'se',bool:true,parts:['¿tocando el suelo?']},
+  spared:{cat:'se',bool:true,parts:['¿toco pared?']},
   smuro :{cat:'se',bool:true,parts:['¿muro delante?']},
   sslime:{cat:'se',bool:true,parts:['¿slime cerca?']},
   sobjeto:{cat:'se',bool:true,parts:['¿llevo un objeto?']},
