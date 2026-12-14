@@ -156,10 +156,10 @@ function updateNpcs(){
     if(n.jumpT===lt){ if(lt-(n.lastJ??-999)>=55) NPS.jumps++; n.lastJ=lt; }   // solo cuentan los saltos con pausa (≈1 s)
     if(n.onGround) n.djUsed=false;
     // peligros: se cae, lava, pinchos o agua → se apaga y vuelve a su lugar
-    let fell=n.y>H+40||n.y>n.sy+T*1.5;
+    let fell=n.y>WH+40||n.y>n.sy+T*1.5;
     const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
     for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
-    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,H-20),NPC_COL,12,3); sfx('drop'); continue;}
+    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,WH-20),NPC_COL,12,3); sfx('drop'); continue;}
     for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
   }
 }

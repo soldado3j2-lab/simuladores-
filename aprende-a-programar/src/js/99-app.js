@@ -32,7 +32,7 @@ function renderCourses(){
 }
 // dibuja una escena de cada juego en su tarjeta (sin tocar lo que el alumno estaba jugando)
 function pintarPortadas(){
-  const antes={GAME,level,levelIndex,camX,playing,won,ctx,theme};
+  const antes={GAME,level,levelIndex,camX,camY,playing,won,ctx,theme};
   for(const cv of document.querySelectorAll('#courses canvas.ccover')){
     const g=GAMES[cv.dataset.g]; if(!g) continue;
     try{
@@ -48,7 +48,7 @@ function pintarPortadas(){
       (DIBUJO[g.id]||drawWorld)();
     }catch(e){ console.warn('portada',g.id,e); }
   }
-  ({GAME,level,levelIndex,camX,playing,won,ctx,theme}=antes);
+  ({GAME,level,levelIndex,camX,camY,playing,won,ctx,theme}=antes);
 }
 setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },700);
 setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },2000);

@@ -138,9 +138,10 @@ function drawBackground(){
   if(sprReady(near)) layer(near,0.5);
 }
 // pilar: columna de '#' de una casilla de ancho que cuelga del techo (o del borde de arriba) entre pisos
-const SOLIDO_LADO='#I<>WZDQT';
+const SOLIDO_LADO='#I<>WZDQT=S';
 function pilar(c,r){
   if(c<=0||c>=GW-1) return null;   // las paredes del borde no son pilares
+  if(theme&&(theme.kind==='pradera'||theme.kind==='hielo')) return null;   // columna de piedra: solo donde encaja (cueva, fábrica, taller)
   const lado=rr=>!SOLIDO_LADO.includes(at(c-1,rr))&&!SOLIDO_LADO.includes(at(c+1,rr));
   if(!lado(r)) return null;
   let k=r; while(k>0&&at(c,k-1)==='#'&&lado(k-1)) k--;
@@ -155,7 +156,9 @@ const esTrampilla=(ch,c,r)=>at(c,r-1)!==ch&&at(c,r+1)!==ch&&(SOLIDO_LADO.include
 function tileSprite(ch,x,y,c,r){
   const w=artW(), f2=Math.floor(frame/20)%2+1;
   if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); if(typeof pisoIlus==='function'&&pisoIlus(x,y,c,r)) return true; const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
-  if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;   // pared trepable y arena movediza (29-islas.js)
+  if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;
+  if((ch==='/'||ch==='\\')&&typeof drawRampa==='function') return drawRampa(ch,x,y,c,r);
+  if('=|%S'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -178,7 +181,7 @@ function drawBgAnim(){
   else if(theme.kind==='fabrica'){for(let i=0;i<30;i++){const x=((i*131-camX*0.3)%W+W)%W+Math.sin(frame*0.03+i)*8, y=H-((i*71+frame*(0.6+(i%4)*0.3))%H); ctx.fillStyle=`rgba(255,${120+(i%5)*20},40,${0.5+0.4*Math.sin(frame*0.1+i)})`; circ(x,y,1.5+(i%3)*0.6); ctx.fill();}}
 }
 
-function isGroundRow(r){return r>=ROWS-2;}
+function isGroundRow(r){return r>=GH-2;}
 function drawGround(x,y,c,r){
   const th=theme;
   ctx.fillStyle=th.dirt; ctx.fillRect(x,y,T,T);
@@ -204,7 +207,8 @@ function drawBlock(x,y,c,r){
 const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<150);
 function drawTiles(){
   const cA=Math.max(0,Math.floor(camX/T)-1), cB=Math.min(GW-1,Math.floor((camX+W)/T)+1);
-  for(let r=0;r<ROWS;r++)for(let c=cA;c<=cB;c++){
+  const rA=Math.max(0,Math.floor(camY/T)-1), rB=Math.min(GH-1,Math.floor((camY+H)/T)+1);
+  for(let r=rA;r<=rB;r++)for(let c=cA;c<=cB;c++){
     const ch=grid[r][c], x=c*T, y=r*T;
     if(ch==='^'&&level&&level.lamp&&!litAt(x+T/2,y+T/2)) continue;   // a oscuras no se ven los pinchos
     if(tileSprite(ch,x,y,c,r)) continue;
@@ -287,6 +291,7 @@ function drawCrystals(){
 }
 function drawPlats(){
   for(const pl of plats){
+    if(pl.vert&&typeof drawAscensor==='function'){ drawAscensor(pl); continue; }
     if(drawSpr('minecart',pl.x,pl.y-6,80,48)) continue;
     ctx.fillStyle='#5e3c1b'; rr(pl.x,pl.y,pl.w,pl.h+6,5); ctx.fill();
     ctx.fillStyle='#a8723c'; rr(pl.x+3,pl.y,pl.w-6,6,3); ctx.fill();
@@ -560,7 +565,7 @@ function drawBat(B){
 }
 function drawBatEyes(){
   const B=boss; if(!B||B.kind!=='murcielago'||(B.state==='dead'&&B.t>60)) return;
-  const cx=B.x+B.w/2-camX, cy=B.y+B.h/2, rojo=B.state==='warn'||B.state==='dive', mareado=B.state==='dizzy'||B.state==='fall';
+  const cx=B.x+B.w/2-camX, cy=B.y+B.h/2-camY, rojo=B.state==='warn'||B.state==='dive', mareado=B.state==='dizzy'||B.state==='fall';
   const dy=mareado?4:-4;
   ctx.save(); ctx.shadowColor=rojo?'#ff453a':'#ffd60a'; ctx.shadowBlur=12; ctx.fillStyle=rojo?(frame%8<4?'#ff453a':'#ff9f0a'):'#ffd60a';
   if(mareado){ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('x  x',cx,cy+dy+4);} else {circ(cx-7,cy+dy,4);ctx.fill();circ(cx+7,cy+dy,4);ctx.fill();}
@@ -572,10 +577,10 @@ function drawDark(){
   dctx.fillStyle='rgba(6,4,12,0.93)'; dctx.fillRect(0,0,W,H); dctx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dctx.createRadialGradient(x,y,r*0.25,x,y,r); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)'); dctx.fillStyle=g; dctx.beginPath(); dctx.arc(x,y,r,0,Math.PI*2); dctx.fill();};
   // con linterna (level.lamp): radio 30 apagada y 150 encendida; sin linterna, 125 como siempre
-  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2,level&&level.lamp?(p.lamp?150:30):125+Math.sin(frame*0.15)*4);
-  for(const cr of crystals) hole(cr.x-camX,cr.y,80);
-  for(const s of stars) if(!s.got) hole(s.x-camX,s.y,34);
-  if(flag) hole(flag.c*T+20-camX,flag.r*T,60);
+  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2-camY,level&&level.lamp?(p.lamp?150:30):125+Math.sin(frame*0.15)*4);
+  for(const cr of crystals) hole(cr.x-camX,cr.y-camY,80);
+  for(const s of stars) if(!s.got) hole(s.x-camX,s.y-camY,34);
+  if(flag) hole(flag.c*T+20-camX,flag.r*T-camY,60);
   ctx.drawImage(darkC,0,0,W,H);
 }
 // cajita de papel crema con borde de tinta (HUD «libro de aventuras»)
@@ -649,7 +654,7 @@ function drawWorld(){
   drawBgAnim();
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
-  ctx.translate(-Math.round(camX),0);
+  ctx.translate(-Math.round(camX),-Math.round(camY));
   drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);

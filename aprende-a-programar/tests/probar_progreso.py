@@ -151,15 +151,60 @@ prueba("murciélago: la picada pega de pie y no agachado; solo se le pega con la
   return [dePie && !agachado && !aOscuras && conLuz, `de pie=${dePie} agachado=${agachado} vuln a oscuras=${aOscuras} con luz=${conLuz}`];
 }
 """)
-prueba("cada mundo de aprender tiene 3 cooperativos, en orden: Nivel 1, Nivel 2, 3 coop, jefe y desafío")(r"""
+prueba("cada mundo de aprender: Nivel 1, Nivel 2, 3 coop, 2 Solo, jefe y desafío")(r"""
 () => {
   const L = GAMES.robo.levels, mal = [];
   for (const w of ['pradera', 'cueva', 'hielo', 'fabrica']) {
-    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.players === 2 ? 'coop' : '?';
+    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.solo ? 'solo' : l.players === 2 ? 'coop' : '?';
     const t = ls.map(tipo).join(',');
-    if (t !== 'largo,largo,coop,coop,coop,jefe,desafío') mal.push(w + ': ' + t);
+    if (t !== 'largo,largo,coop,coop,coop,solo,solo,jefe,desafío') mal.push(w + ': ' + t);
   }
   return [!mal.length, mal.join(' | ')];
+}
+""")
+prueba("bifurcación: después del Nivel 2 se elige Solo o Con compañero, y cualquiera abre el jefe")(r"""
+() => {
+  const L = GAMES.robo.levels, ix = id => L.findIndex(l => l.id === id);
+  const antes = JSON.stringify(store.done), prof = store.teacher; store.teacher = false;
+  const hasta = id => { store.done = {}; for (const l of L.slice(0, ix(id))) store.done[l.id] = true; };
+  const res = [];
+  // solo terminó el Nivel 2: abren el 1.er coop y el Solo 1, no el jefe
+  store.done = {}; for (const l of L.slice(0, ix('p2') + 1)) store.done[l.id] = true;
+  res.push(isUnlocked(ix('pc1')), isUnlocked(ix('ps1')), !isUnlocked(ix('ps2')), !isUnlocked(ix('b1')));
+  // camino Solo completo, sin cooperativos: abre el jefe
+  store.done['ps1'] = true; store.done['ps2'] = true;
+  res.push(isUnlocked(ix('ps2')), isUnlocked(ix('b1')));
+  // camino con compañero completo, sin Solo: abre el jefe
+  store.done = {}; for (const l of L.slice(0, ix('pc3') + 1)) store.done[l.id] = true;
+  res.push(isUnlocked(ix('b1')));
+  // «Siguiente» después del último coop salta el camino Solo
+  const sig = L[sigNivel(ix('pc3'))].id;
+  store.done = JSON.parse(antes); store.teacher = prof;
+  return [res.every(x => x) && sig === 'b1', `res=${res} siguiente de pc3=${sig}`];
+}
+""")
+prueba("niveles Solo: verticales (cámara que sube y baja) y con su mecánica nueva")(r"""
+() => {
+  const L = GAMES.robo.levels, ss = L.filter(l => l.solo), mal = [];
+  for (const lv of ss) {
+    const i = L.indexOf(lv); openLevel(lv, i); closeModal(); startGame();
+    if (!(GH > 12)) mal.push(lv.id + ': no es vertical');
+    playing = false;
+  }
+  const L2 = L.find(l => l.id === 'ps1'); openLevel(L2, L.indexOf(L2)); closeModal(); startGame();
+  const p = players[0]; p.y = (GH - 3) * T; updateCam(true); const cy = camY; playing = false;
+  return [ss.length === 10 && !mal.length && cy > 0, `solos=${ss.length} ${mal.join(', ')} camY=${cy}`];
+}
+""")
+prueba("pantalla temática: el mundo pinta la pantalla del nivel y de la isla; la portada sigue de papel")(r"""
+() => {
+  const L = GAMES.robo.levels, i = L.findIndex(l => l.id === 'ca');
+  openLevel(L[i], i); closeModal(); const enNivel = document.body.dataset.mundo;
+  const fondo = !!document.body.style.getPropertyValue('--fondo-mundo');
+  stopGame(); show('map'); MAPA.mundo = 'hielo'; renderMap(); const enIsla = document.body.dataset.mundo;
+  MAPA.mundo = null; renderMap(); const enIslas = document.body.dataset.mundo;
+  show('home'); const enPortada = document.body.dataset.mundo;
+  return [enNivel === 'cueva' && fondo && enIsla === 'hielo' && !enIslas && !enPortada, `nivel=${enNivel} fondo=${fondo} isla=${enIsla} islas=${enIslas} portada=${enPortada}`];
 }
 """)
 prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cuentan como moneda en el resumen")(r"""

@@ -2,7 +2,25 @@
 /* =========================================================
    PANTALLAS
    ========================================================= */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); temaMundo(id);}
+/* pantalla temática (8.º): al entrar a una isla o a uno de sus niveles, toda la pantalla toma los colores
+   del mundo (fondo de acuarela con velo de papel, bordes, botones y barra); las hojas siguen de papel */
+const TEMA_FONDO={pradera:'pradera',cueva:'cueva',hielo:'hielo',fabrica:'fabrica',npc:'taller',desierto:'desierto'};
+function temaMundo(id){
+  const act=id||(document.querySelector('.screen.active')||{}).id;
+  let w='';
+  try{
+    if(GAME==='robo'){
+      if(act==='level'&&level&&!level.free) w=level.world||'';
+      else if(act==='map') w=MAPA.mundo||'';
+    }
+  }catch(e){}
+  if(!TEMA_FONDO[w]) w='';
+  const b=document.body; if(b.dataset.mundo===w) return;
+  b.dataset.mundo=w;
+  const src=w&&typeof ILUS!=='undefined'&&ILUS['fondo_'+TEMA_FONDO[w]];
+  if(src) b.style.setProperty('--fondo-mundo',`url("${src}")`); else b.style.removeProperty('--fondo-mundo');
+}
 $('mapBack').onclick=()=>show('home');
 $('lvBack').onclick=()=>{stopGame();renderMap();show('map');};
 $('btnFreeMap').onclick=()=>openLevel(GAMES[GAME].free,-1);
@@ -13,8 +31,14 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 function isUnlocked(i){
   const L=GL(); if(store.teacher||i===0||store.done[L[i].id]) return true;
   let j=i-1; if(!L[i].desafio) while(j>0&&L[j].desafio) j--;
+  // bifurcación (30-solo.js): el camino «Solo» sale del nivel de antes de los cooperativos,
+  // y lo que viene después (el jefe) se abre ganando el último cooperativo O el último nivel Solo
+  if(L[i].solo&&!L[j].solo) while(j>0&&L[j].players===2&&L[j].world===L[i].world) j--;
+  if(!L[i].solo&&L[j].solo){ let k=j; while(k>0&&L[k].solo) k--; if(L[k].players===2&&store.done[L[k].id]) return true; }
   return !!store.done[L[j].id];
 }
+// el que sigue al ganar: del último cooperativo se salta el camino Solo (va al jefe)
+function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; return k; }
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
 const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
@@ -30,7 +54,8 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
-  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2);
+  if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
 }
 function abrirMundo(w){MAPA.mundo=w; renderMap();}
@@ -81,6 +106,7 @@ function renderMap(){
     }
   }
   if(typeof avMapa==='function') avMapa();
+  temaMundo();
 }
 
 function openLevel(lv,i){

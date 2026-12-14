@@ -1,0 +1,239 @@
+"use strict";
+/* =========================================================
+   ROBO MISIONES · CAMINO «SOLO» (bifurcación de cada mundo)
+   Después del Nivel 2 el mapa se divide: «Con compañero» (3 cooperativos) o
+   «Solo» (2 niveles VERTICALES para un jugador). Cualquiera de los dos abre el
+   jefe (isUnlocked en 05-pantallas.js). Cada mundo trae una mecánica:
+     Pradera  '='  resorte: rebota muy alto
+     Cueva    '|'  cuerda: se baja deslizándose y se sube saltando
+     Hielo    '%'  corriente de aire: eleva al robot
+     Fábrica  'Y'  ascensor: plataforma que sube y baja (plats con vert:true)
+     Desierto 'S'  arena suelta: se desmorona enseguida (vuelve a salir al rato)
+   '+' = tope del ascensor (no se ve y los robots lo atraviesan).
+   En los mundos 1 a 4 funcionan SOLAS. Con level.mecProg funcionan «a mano»
+   (Desafíos y Desierto): el resorte no rebota (pero «saltar» sobre él llega a 22),
+   la cuerda y el viento no frenan ni elevan (pero «subir» sirve sin límite),
+   y el ascensor solo se mueve con «subir»/«bajar» del robot que va encima.
+   Cada una tiene su sensor (bloques sresorte, scuerda, sviento, sascensor, ssuelta).
+   ========================================================= */
+const SOLO={grid:null,cae:{},vuelve:[]};
+const mecProg=()=>!!(level&&level.mecProg);
+function soloCol(p){return Math.floor((p.x+p.w/2)/T);}
+function enCuerda(p){
+  const c=soloCol(p), cx=c*T+T/2; if(Math.abs(p.x+p.w/2-cx)>15) return false;
+  for(let r=Math.floor(p.y/T);r<=Math.floor((p.y+p.h-1)/T);r++) if(at(c,r)==='|') return true;
+  return false;
+}
+function enViento(p){
+  const c0=Math.floor((p.x+4)/T), c1=Math.floor((p.x+p.w-4)/T);
+  for(let r=Math.floor(p.y/T);r<=Math.floor((p.y+p.h-1)/T);r++) for(let c=c0;c<=c1;c++) if(at(c,r)==='%') return true;
+  return false;
+}
+function pies(p){ const r=Math.floor((p.y+p.h+2)/T); return [[Math.floor((p.x+3)/T),r],[Math.floor((p.x+p.w-3)/T),r]]; }
+const pisa=(p,ch)=>p.onGround&&pies(p).some(([c,r])=>at(c,r)===ch);
+function soloSensor(p,t){
+  if(t==='sresorte') return pisa(p,'=');
+  if(t==='scuerda') return enCuerda(p);
+  if(t==='sviento') return enViento(p);
+  if(t==='sascensor') return !!(p.onPlat&&p.onPlat.vert);
+  if(t==='ssuelta') return pisa(p,'S');
+  return false;
+}
+// ¿la cuerda o el viento le dejan «saltar» o «subir» aunque no pise el suelo?
+function soloAgarra(p,acc){
+  if(acc==='saltar') return !mecProg()&&enCuerda(p)&&p.vy>-2;
+  return enCuerda(p)||enViento(p);
+}
+// se llama justo después de mover al robot en vertical (10-motor.js)
+function soloFisica(p,vy0){
+  const prog=mecProg();
+  if(!prog&&pisa(p,'=')){ p.vy=-15.5; p.onGround=false; p.resorteT=lt; sfx('jump'); fxPolvo(p);
+    for(const [c,r] of pies(p)) if(at(c,r)==='=') SOLO.cae['r'+c+','+r]=lt; return; }
+  if(!prog&&!p.dy&&!p.onGround&&enCuerda(p)&&p.vy>1.6) p.vy=1.6;          // en la cuerda baja despacio
+  if(!prog&&!p.dy&&enViento(p)){ p.vy=Math.max(p.vy-1.5,-5); p.onGround=false; }   // la corriente de aire lo eleva
+  // ascensor: si el robot quedó un poco por debajo de su borde (entró caminando o el ascensor sube hacia él), se para encima
+  if(p.vy>=0&&!p.dy) for(const pl of plats) if(pl.vert&&p.x+p.w>pl.x+2&&p.x<pl.x+pl.w-2&&p.y+p.h>pl.y&&p.y+p.h<=pl.y+pl.h+2&&!rectSolid(p.x,pl.y-p.h-0.01,p.w,p.h)){
+    p.y=pl.y-p.h-0.01; p.onGround=true; p.onPlat=pl; p.vy=0; }
+  if(p.onGround) for(const [c,r] of pies(p)) if(at(c,r)==='S'){ const k=c+','+r; if(SOLO.cae[k]==null) SOLO.cae[k]=lt+5; }
+}
+// una vez por cuadro: la arena suelta se cae y vuelve a salir
+function soloTick(){
+  if(SOLO.grid!==grid){ SOLO.grid=grid; SOLO.cae={}; SOLO.vuelve=[]; }
+  for(const k in SOLO.cae){
+    if(k[0]==='r') continue;
+    if(SOLO.cae[k]>lt) continue;
+    const [c,r]=k.split(',').map(Number); delete SOLO.cae[k];
+    if(grid[r][c]!=='S') continue;
+    grid[r][c]='.'; SOLO.vuelve.push({c,r,t:lt+200}); burst(c*T+T/2,r*T+T/2,'#d9a55a',14,3); sfx('drop');
+  }
+  SOLO.vuelve=SOLO.vuelve.filter(v=>{
+    if(v.t>lt) return true;
+    const cel={x:v.c*T,y:v.r*T,w:T,h:T};
+    if(players.some(p=>overlap(p,cel))||items.some(i=>!i.heldBy&&overlap(i,cel))) return true;
+    grid[v.r][v.c]='S'; return false;
+  });
+}
+// ascensor: solo, sube y baja entre el techo y el piso de su hueco (se detiene un momento en cada punta);
+// con level.mecProg se queda quieto hasta que el robot de encima use «subir» o «bajar»
+function ascensorMando(p,n){
+  if(!mecProg()||!p.onPlat||!p.onPlat.vert) return false;
+  p.onPlat.mando=Math.max(-6,Math.min(6,p.onPlat.mando+n)); return true;
+}
+function ascensorMover(pl){
+  let dy;
+  if(mecProg()){ dy=pl.mando; pl.mando=0; }
+  else if(pl.pausa>0){ pl.pausa--; dy=0; }
+  else dy=pl.vy;
+  pl.dx=0; pl.dy=0; if(!dy) return;
+  const jin=[...players,...items].filter(e=>e.onPlat===pl&&!e.heldBy);
+  const c0=Math.floor(pl.x/T), c1=Math.floor((pl.x+pl.w-1)/T);
+  const choca=y=>{ for(let c=c0;c<=c1;c++){ const r=Math.floor(y/T); if(solidAt(c,r)||at(c,r)==='+') return true; } return false; };   // '+' = tope invisible del ascensor
+  let bloq=dy<0?choca(pl.y+dy):choca(pl.y+pl.h+dy);
+  if(!bloq&&dy<0) bloq=jin.some(e=>rectSolid(e.x,e.y+dy,e.w,e.h));
+  if(!bloq&&dy>0) bloq=players.some(o=>!jin.includes(o)&&overlap({x:pl.x,y:pl.y+dy,w:pl.w,h:pl.h},o));
+  if(!bloq&&(pl.y+dy<0||pl.y+pl.h+dy>WH)) bloq=true;
+  if(bloq){ if(!mecProg()){ pl.vy*=-1; pl.pausa=45; } return; }
+  pl.y+=dy; pl.dy=dy;
+  for(const e of jin){ e.y=pl.y-e.h-0.01; e.vy=0; }
+}
+
+/* --- dibujo (código; el arte en acuarela llega en el próximo encargo: isl_resorte, isl_cuerda…) --- */
+function tileSolo(ch,x,y,c,r){
+  if(ch==='='){
+    const t=SOLO.cae['r'+c+','+r], k=t!=null&&lt-t<10?1-(lt-t)/10:0;   // se aplasta al rebotar
+    ctx.fillStyle='#6b6f78'; rr(x+2,y+T-12,T-4,12,4); ctx.fill();
+    ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+2,y+T-12,T-4,12,4); ctx.stroke();
+    const top=y+6+k*10;
+    ctx.strokeStyle='#9aa0a8'; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=4;i++){ const yy=top+8+(y+T-12-top-8)*i/4; ctx.lineTo(x+(i%2?28:12),yy); } ctx.stroke();
+    ctx.fillStyle='#e0533f'; rr(x+3,top,T-6,9,4); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+3,top,T-6,9,4); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillRect(x+8,top+2,T-16,2);
+    return true;
+  }
+  if(ch==='|'){
+    const arriba=at(c,r-1)!=='|', cx=x+T/2;
+    if(arriba){ ctx.fillStyle='#6b4a2b'; rr(cx-9,y,18,7,3); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=1.5; rr(cx-9,y,18,7,3); ctx.stroke(); }
+    ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(cx,y+(arriba?5:0)); ctx.lineTo(cx,y+T); ctx.stroke();
+    ctx.strokeStyle='#c99a5b'; ctx.lineWidth=1.5;
+    for(let k=0;k<4;k++){ const yy=y+5+k*10; ctx.beginPath(); ctx.moveTo(cx-2.5,yy); ctx.lineTo(cx+2.5,yy+5); ctx.stroke(); }
+    if(at(c,r+1)!=='|'){ ctx.fillStyle='#8a5a2b'; circ(cx,y+T-3,4.5); ctx.fill(); }
+    return true;
+  }
+  if(ch==='%'){
+    const hielo=theme&&theme.kind==='hielo';
+    const g=ctx.createLinearGradient(x,0,x+T,0); const k=hielo?'190,230,255':'255,236,200';
+    g.addColorStop(0,`rgba(${k},0)`); g.addColorStop(.5,`rgba(${k},.45)`); g.addColorStop(1,`rgba(${k},0)`); ctx.fillStyle=g; ctx.fillRect(x,y,T,T);
+    ctx.strokeStyle=hielo?'rgba(70,140,190,.7)':'rgba(170,120,60,.7)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    for(let k=0;k<3;k++){ const o=((frame*2.2+k*17+c*11)%T), xx=x+8+k*12+Math.sin((y-o)*0.08+k)*3;
+      ctx.beginPath(); ctx.moveTo(xx,y+T-o); ctx.lineTo(xx,y+T-o-9); ctx.stroke(); }
+    ctx.lineCap='butt';
+    if(at(c,r+1)!=='%'&&!solidAt(c,r+1)){}   // sin base visible: el viento sale del suelo
+    return true;
+  }
+  if(ch==='S'){
+    const t=SOLO.cae[c+','+r], tiembla=t!=null?(Math.random()-.5)*3:0;
+    x+=tiembla;
+    ctx.fillStyle='#d9b06a'; rr(x+1,y+1,T-2,T-2,6); ctx.fill();
+    ctx.fillStyle='#e8c98c'; rr(x+3,y+2,T-6,8,4); ctx.fill();
+    ctx.fillStyle='#b98a48'; for(const [a,b] of [[9,18],[25,24],[15,31],[31,14]]){ circ(x+a,y+b,2); ctx.fill(); }
+    ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x+12,y+10); ctx.lineTo(x+18,y+20); ctx.lineTo(x+14,y+30); ctx.moveTo(x+26,y+12); ctx.lineTo(x+22,y+22); ctx.stroke();
+    ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.setLineDash([4,3]); rr(x+1,y+1,T-2,T-2,6); ctx.stroke(); ctx.setLineDash([]);
+    return true;
+  }
+  return false;
+}
+function drawAscensor(pl){
+  // cable hasta el techo del hueco
+  const c=Math.floor((pl.x+pl.w/2)/T); let r=Math.floor(pl.y/T)-1; while(r>0&&!solidAt(c,r)) r--;
+  ctx.strokeStyle='rgba(59,38,24,.45)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(pl.x+12,pl.y); ctx.lineTo(pl.x+12,(r+1)*T); ctx.moveTo(pl.x+pl.w-12,pl.y); ctx.lineTo(pl.x+pl.w-12,(r+1)*T); ctx.stroke();
+  ctx.fillStyle='#55585f'; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.fill();
+  ctx.save(); ctx.beginPath(); rr(pl.x,pl.y,pl.w,pl.h,4); ctx.clip();
+  ctx.fillStyle='#f2c230'; for(let k=-1;k<9;k++){ ctx.beginPath(); ctx.moveTo(pl.x+k*12,pl.y+pl.h); ctx.lineTo(pl.x+k*12+6,pl.y+pl.h); ctx.lineTo(pl.x+k*12+14,pl.y); ctx.lineTo(pl.x+k*12+8,pl.y); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.stroke();
+  if(mecProg()){ ctx.fillStyle='#3B2618'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('⬆⬇',pl.x+pl.w/2,pl.y+pl.h+16); }
+}
+
+/* --- niveles del camino Solo (los mapas se generan con un script y se pegan en SMAP) --- */
+const SMAP=/*MAPAS*/{
+ ps1:['....................','..................F.','.............#######','....................','....................','....................','.....######=........','....................','....................','......*.............','...=#####...........','....................','....................','.............*......','..........=#####....','....................','....................','....................','................###=','....................','....................','...........*........','..........####=.....','....................','....................','.1./#\\.....^^^^^^^^.','########=###########','####################'],
+ cs1:['....................','....................','.1..................','#####...............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|....*........','......|..#####.|....','...............|....','.....^^^^......|....','.....####......|....','...............|....','...............|....','...............|....','...............|....','........*......|....','...|.########..|....','...|................','...|.........^^^^^^.','...|.........######.','...|................','...|................','...|................','*F.^^^^^^^..........','####################','####################'],
+ hs1:['....................','..F.*......%%.......','..IIIIIIII.%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%%%..*..','...........%%%%IIIII','...........%%%%.....','...........%%%%.....','...........%%%%.....','.............%%.....','.............%%.....','.....%...*...%%.....','.....%.IIIII........','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','1/\\..%..^^^^^.......','####################','####################'],
+ fs1:['............##......','....................','................*F..','..............######','....................','....................','....................','....................','....................','....##..............','........*...........','......######Y.......','............##......','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.1..Y..LLLLL........','####################','####################'],
+ ps2:['....................','....................','....................','....................','.................*F.','................####','.........D..........','.........D..........','...##########=......','....................','....................','..*.................','=####...............','....................','....................','..........*.........','.......=#######.....','....................','....................','................K...','.............#####=.','....................','....................','..........E.........','.......####=........','....................','....................','.1......^^^^^^......','#####=##############','####################'],
+ cs2:['....................','....................','.F.nnnn..*..........','.##########.........','............|.......','............|.......','............|.......','............|.......','............|.......','............|....*..','............|..#####','............|.......','............|.......','....|...*...|.......','....|.#####.|.......','....|.......|.......','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','.1..|..^^^^^^^^^^^^^','####################','####################'],
+ hs2:['....................','....................','....................','.1..................','IIIIIII..%%.........','.........%%.....*...','.........%%..IIIIII.','.........%%.........','.......^^^^^^.......','.......######.......','......%%............','......%%........*...','......%%..IIIIIIIIII','......%%............','.III..%%............','......%%............','......%%............','...^^^^^^^..........','...#######..........','....*......%%.......','IIIIIIIII..%%.......','...........%%.....F.','...........%%..IIIII','...........%%.......','...........%%.......','...........%%.......','...........%%.......','.........^^^^^^.....','####################','####################'],
+ fs2:['....................','....................','.1....++............','######Y.............','....................','....................','....................','....................','...........Z........','....................','....................','....................','....................','..........*...++....','......++######Y.....','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.................*.F','..............++####','LLLLLLLLLLLLLLLL....','####################','####################'],
+ ds1:['....................','....................','....................','.F.*................','######T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T###SSSSSSS.T#','..................T.','..................T.','..................T.','..................T.','..................T.','..................T.','.......*........*.T.','.....T###SSSSSS###T.','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.1...T^^^^^^^^^^^^^^','####################','####################'],
+ ds2:['....................','....................','....................','.1..............*...','########SSSS########','....................','....................','....................','....................','........*...........','SSS###########......','....................','....................','....................','....................','...........*........','###SSSSSSS###.......','....................','....................','....................','....................','..................F.','######TSSSSSS#######','......T.............','......T.............','......T.............','......T.............','UUUUUUUUUUUUUUUUUUUU','####################','####################']}/*FIN*/;
+const SOLO_EXPLICA='Camino <b>Solo</b>: para jugar sin compañero (en casa, por ejemplo). Ganar este camino o el de los cooperativos abre el jefe. El nivel es <b>vertical</b>: la cámara te sigue hacia arriba o hacia abajo.';
+const SLEVELS=[
+ {world:'pradera',solo:true,id:'ps1',title:'Resortes del jardín',chips:['solo','vertical','resorte'],newBlocks:[],players:1,
+  goal:'⭐ Sube rebotando en los resortes hasta la bandera de arriba y recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Los <b>resortes</b> rojos te lanzan muy alto ellos solos. Mientras vuelas, muévete hacia la plataforma de arriba.',
+  hint:'Usa tu programa de siempre. Pisa el resorte y, mientras subes, mantén la flecha hacia la plataforma. Si te quedas rebotando, muévete a un lado.',
+  sol:[CTRL],
+  demo:[["ArrowRight",48],["",3],["ArrowRight",32],["",8],["ArrowRight",16],["",3],["ArrowRight",32],["",8],["ArrowRight",16],["",3],["ArrowLeft",27],["",2],["ArrowLeft",37],["",3],["ArrowLeft",39],["",2],["ArrowLeft",26],["",3],["ArrowRight",27],["",2],["ArrowRight",29],["",3],["ArrowRight",39],["",2],["ArrowRight",17],["",3]], map:SMAP.ps1},
+ {world:'cueva',solo:true,id:'cs1',title:'El pozo profundo',chips:['solo','vertical','cuerda'],newBlocks:[],players:1,
+  goal:'⭐ Baja por las cuerdas hasta el fondo del pozo sin caer en los pinchos. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Las <b>cuerdas</b> te sostienen: si te quedas quieto en una, bajas despacio. Desde la cuerda puedes <b>saltar</b> hacia los lados (y también saltar para subir).',
+  hint:'Camina hasta la cuerda y suelta las flechas para quedarte colgado. Antes de que se acabe la cuerda, salta hacia la plataforma.',
+  sol:[CTRL_RUN],
+  demo:[["ArrowRight",40],["",109],["ArrowRight+ArrowUp",3],["ArrowRight",37],["",5],["ArrowRight",32],["",136],["ArrowLeft+ArrowUp",3],["ArrowLeft",39],["",2],["ArrowLeft",54],["",96],["ArrowLeft+ArrowUp",3],["ArrowLeft",21],["",24]], map:SMAP.cs1},
+ {world:'hielo',solo:true,id:'hs1',title:'Corrientes de aire',chips:['solo','vertical','viento'],newBlocks:[],players:1,
+  goal:'⭐ Deja que el viento te suba hasta la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Las <b>corrientes de aire</b> te elevan solas. Arriba de la corriente te quedas flotando: muévete al costado para bajarte en la plataforma. Ojo: el hielo resbala.',
+  hint:'Entra en la corriente y no hagas nada: sube sola. Cuando estés arriba, camina hacia la plataforma.',
+  sol:[CTRL_DJ],
+  demo:[["ArrowRight",40],["",117],["ArrowRight",19],["",2],["ArrowRight",44],["",71],["ArrowRight",24],["",2],["ArrowLeft",44],["",3],["ArrowLeft",28],["",50],["ArrowLeft",25],["",2],["ArrowLeft",46],["",3]], map:SMAP.hs1},
+ {world:'fabrica',solo:true,id:'fs1',title:'Ascensores',chips:['solo','vertical','ascensor'],newBlocks:[],players:1,
+  goal:'⭐ Sube en los ascensores hasta la bandera de arriba. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Los <b>ascensores</b> suben y bajan solos y se detienen un momento en cada punta. Súbete, espera y bájate en la plataforma.',
+  hint:'Espera a que el ascensor llegue abajo, súbete y quédate quieto. Arriba, salta hacia la plataforma.',
+  sol:[CTRL_ALL],
+  demo:[["",750],["ArrowRight",24],["",355],["ArrowRight",32],["",337],["ArrowRight",32],["",207],["ArrowRight",32],["",3]], map:SMAP.fs1},
+ {world:'pradera',solo:true,id:'ps2',title:'La torre del roble',chips:['solo','vertical','resorte','llave'],newBlocks:[],players:1,
+  goal:'⭐ Sube por los resortes, apaga al slime, lleva la llave a la puerta y llega a la bandera. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Esta vez hay un <b>slime</b> en el camino y una <b>puerta</b> arriba: lleva la llave contigo mientras rebotas.',
+  hint:'Golpea al slime antes de pasar. Coge la llave con espacio y no la sueltes: la puerta se abre cuando llegas con ella.',
+  sol:[CTRL],
+  demo:[["ArrowRight",24],["",3],["ArrowRight",24],["",16],["KeyX",1],["ArrowRight",24],["",3],["ArrowRight",38],["",2],["ArrowRight",10],["",3],["Space",2],["",6],["ArrowRight",16],["",3],["ArrowLeft",27],["",2],["ArrowLeft",53],["",3],["ArrowLeft",39],["",2],["ArrowLeft",25],["",3],["ArrowRight",28],["",2],["ArrowRight",76],["",15],["ArrowRight",20],["",2],["ArrowRight",12],["",3]], map:SMAP.ps2},
+ {world:'cueva',solo:true,id:'cs2',title:'Cuerdas hacia la salida',chips:['solo','vertical','cuerda','agacharse'],newBlocks:[],players:1,
+  goal:'⭐ Sube por las cuerdas saltando, pasa agachado por el túnel y llega a la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' En una <b>cuerda</b> puedes saltar una y otra vez para <b>subir</b>. Si te quedas quieto, bajas despacio. Arriba hay un túnel bajo.',
+  hint:'Cuélgate de la cuerda y toca ↑ varias veces: cada salto te sube un poco. Desde arriba, salta hacia la plataforma.',
+  sol:[CTRL_RUN],
+  demo:[["ArrowRight",24],["",3],["ArrowUp",80],["ArrowRight+ArrowUp",3],["ArrowRight",9],["",2],["ArrowRight",52],["",3],["ArrowUp",31],["",5],["ArrowRight+ArrowUp",3],["ArrowRight",37],["",4],["ArrowLeft",32],["",3],["ArrowLeft",8],["",3],["ArrowUp",44],["",9],["ArrowLeft+ArrowUp",3],["ArrowLeft",21],["",12],["ArrowDown+ArrowLeft",111],["",3]], map:SMAP.cs2},
+ {world:'hielo',solo:true,id:'hs2',title:'La grieta',chips:['solo','vertical','viento','hielo'],newBlocks:[],players:1,
+  goal:'⭐ Baja por la grieta usando el viento para cruzar los pinchos. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. Las corrientes de aire salen de los pozos de pinchos: si caes en una, te eleva y puedes pasar al otro lado.',
+  hint:'Déjate caer en el viento y, cuando estés arriba, camina hacia la plataforma de enfrente. En el hielo frena antes del borde.',
+  sol:[CTRL_DJ],
+  demo:[["ArrowRight",63],["",19],["ArrowRight",32],["",2],["ArrowRight",49],["",3],["ArrowLeft",24],["",2],["ArrowLeft",83],["",26],["ArrowLeft",38],["",8],["ArrowLeft",32],["",3],["ArrowRight",24],["",2],["ArrowRight",73],["",19],["ArrowRight",41],["",8]], map:SMAP.hs2},
+ {world:'fabrica',solo:true,id:'fs2',title:'Bajada al volcán',chips:['solo','vertical','ascensor','láser'],newBlocks:[],players:1,
+  goal:'⭐ Baja en los ascensores hasta el fondo del volcán sin tocar la lava. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. Espera el ascensor arriba, súbete y bájate en la plataforma de abajo. Cuidado con el láser.',
+  hint:'Sube al ascensor cuando esté a tu altura. Abajo, espera a que el láser se apague para pasar.',
+  sol:[CTRL_ALL],
+  demo:[["",13],["ArrowRight",48],["",209],["ArrowRight",24],["",3],["ArrowRight",24],["",246],["ArrowRight",16],["",261],["ArrowRight",16],["",3],["ArrowRight",8],["",3]], map:SMAP.fs2},
+ {world:'desierto',solo:true,trepar:true,mecProg:true,monitor:['spared','ssuelta'],id:'ds1',title:'La torre que se desmorona',chips:['solo','vertical','sensor','¿piso arena suelta?'],newBlocks:['ssuelta'],extra:['inicio','siempre','si'],players:1,
+  goal:'⭐ Trepa la torre y cruza los puentes de <b>arena suelta</b> sin caer. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' La <b>arena suelta</b> se desmorona apenas la pisas: si caminas, te caes. Sensor nuevo: <b>«¿piso arena suelta?»</b>. Programa un reflejo que funcione solo: «al hacer clic en ▶» + «por siempre» + «si ¿piso arena suelta? → saltar». Mira el monitor de abajo.',
+  hint:'Agrega este programa aparte de tus teclas: al hacer clic en ▶ → por siempre → si ¿piso arena suelta? entonces saltar con fuerza 7. Después solo mantén → sobre el puente: el robot da saltitos solo.',
+  sol:[[...CTRL_TREPA,S(B('inicio'),B('siempre',{},[B('si',{},[B('saltar',{n:7})],B('ssuelta'))]))]], cheat:[CTRL_TREPA],
+  demo:[["ArrowRight",24],["",3],["ArrowRight+ArrowUp",89],["ArrowRight",5],["",2],["ArrowRight",89],["",3],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",79],["ArrowRight",5],["",2],["ArrowRight",9],["",3],["ArrowLeft+ArrowUp",4],["ArrowLeft",36],["",5],["ArrowLeft",56],["",3],["ArrowLeft+ArrowUp",67],["ArrowLeft",5],["",2],["ArrowLeft",25],["",3],["ArrowLeft",7],["",3]], map:SMAP.ds1},
+ {world:'desierto',solo:true,trepar:true,mecProg:true,monitor:['spared','ssuelta'],id:'ds2',title:'El pozo de arena',chips:['solo','vertical','sensor','y'],newBlocks:['op_and','stecla'],extra:['inicio','siempre','si'],players:1,
+  goal:'⭐ Baja por el pozo: la arena suelta se cae y te deja pasar. Abajo hay arena movediza. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí la arena suelta también sirve para <b>bajar</b>: si tu reflejo de saltitos está activo, ¿cómo haces para caer cuando quieres? Piensa cuándo conviene el reflejo.',
+  hint:'Idea: que el reflejo funcione solo mientras mantienes una tecla. Bloques nuevos: «… y …» y «¿tecla → presionada?»: si ¿piso arena suelta? y ¿tecla → presionada? → saltar. Así, quieto, la arena se cae y bajas; con → la cruzas saltando.',
+  sol:[[...CTRL_TREPA,S(B('inicio'),B('siempre',{},[B('si',{},[B('saltar',{n:7})],B('op_and',{},null,null,null,{a:B('ssuelta'),b:B('stecla',{key:'ArrowRight'})}))]))]], cheat:[CTRL_TREPA],
+  demo:[["ArrowRight",120],["",3],["ArrowLeft",62],["",6],["ArrowLeft",8],["",3],["ArrowLeft",69],["",6],["ArrowRight",80],["",3],["ArrowRight",24],["",3],["ArrowRight",16],["",2],["ArrowRight",8],["",3]], map:SMAP.ds2},
+];
+(function(){
+  for(const lv of SLEVELS){
+    const i=LEVELS.findIndex(l=>l.world===lv.world&&l.boss); if(i<0) continue;
+    const jefe=LEVELS[i]; lv.blocks=[...jefe.blocks,...lv.newBlocks.filter(b=>!jefe.blocks.includes(b))];
+    if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];
+    LEVELS.splice(i,0,lv);
+  }
+})();

@@ -32,7 +32,7 @@ function decoLista(){
   let n=0; while(tieneArte(`deco_${w}_${n+1}`)) n++;
   const ni=typeof adornosIlus==='function'?adornosIlus(w):0; if(ni) n=Math.min(n,ni)||ni;   // en acuarela: solo los que tienen dibujo
   const list=[], seed=[...String(level&&level.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);
-  if(n) for(let c=0;c<GW;c++) for(let r=2;r<ROWS;r++){
+  if(n) for(let c=0;c<GW;c++) for(let r=2;r<GH;r++){
     if(grid[r][c]!=='#'||grid[r-1][c]!=='.'||grid[r-2][c]!=='.') continue;
     const h=Math.abs(hash(c+seed,r*13+seed));
     if(h%100>=24) continue;
@@ -76,7 +76,7 @@ const fxChispa=(x,y)=>fxSpr('fx_spark',x,y,{s0:16,s1:50,life:14,rot:0.8});
 const fxHumo=(x,y)=>fxSpr('fx_puff',x,y,{s0:20,s1:58,life:28,vy:-0.6});
 const fxOnda=(x,y,g)=>fxSpr('fx_ring',x,y,{s0:20,s1:g||120,life:22});
 const fxBrillo=(x,y)=>fxSpr('fx_sparkle',x,y,{s0:14,s1:52,life:22,rot:2});
-function fxConfeti(){for(let i=0;i<7;i++) fxSpr('fx_confetti',camX+60+Math.random()*(W-120),60+Math.random()*220,{s0:30,s1:90,life:50+Math.random()*20,vy:0.6});}
+function fxConfeti(){for(let i=0;i<7;i++) fxSpr('fx_confetti',camX+60+Math.random()*(W-120),camY+60+Math.random()*220,{s0:30,s1:90,life:50+Math.random()*20,vy:0.6});}
 function fxFlotan(name,x,y,n){for(let i=0;i<(n||4);i++) fxSpr(name,x+(Math.random()-.5)*30,y,{s0:12,s1:22,life:40+i*6,vy:-1-Math.random(),vx:(Math.random()-.5)*1.2});}
 
 /* --- NPC con imagen --- */

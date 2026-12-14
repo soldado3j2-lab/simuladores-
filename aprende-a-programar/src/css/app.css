@@ -578,3 +578,24 @@ button,input,select,textarea{font-family:inherit}
 #level{background-image:var(--grano)}
 .pill,.ghost{border-color:#3B2618;box-shadow:0 4px 0 #3B2618}
 .pill:active,.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 #3B2618}
+
+/* =========================================================
+   Pantalla temática por mundo (8.º): body[data-mundo] la pone temaMundo() (05-pantallas.js).
+   El fondo, los bordes, los botones y la barra de arriba toman el color del mundo,
+   con un adorno pequeño; las hojas del cuaderno (paneles, misión, editor) siguen de papel.
+   ========================================================= */
+body[data-mundo=pradera]{--m-lapiz:#5f7a33;--m-lapiz-osc:#3d5320;--m-boton:#3f8f3a;--m-boton-osc:#2a6326;--m-barra:#eef3d8;--m-adorno:"🌼"}
+body[data-mundo=cueva]{--m-lapiz:#6e5a86;--m-lapiz-osc:#46385c;--m-boton:#7a5aa8;--m-boton-osc:#533b78;--m-barra:#ece4f0;--m-adorno:"💎"}
+body[data-mundo=hielo]{--m-lapiz:#4f7f9c;--m-lapiz-osc:#2f5670;--m-boton:#2f88b8;--m-boton-osc:#1f5f82;--m-barra:#e6f2f8;--m-adorno:"❄️"}
+body[data-mundo=fabrica]{--m-lapiz:#8a4a2e;--m-lapiz-osc:#5c2e1b;--m-boton:#d0552a;--m-boton-osc:#933a1b;--m-barra:#f7e4d8;--m-adorno:"⚙️"}
+body[data-mundo=npc]{--m-lapiz:#6a5a8a;--m-lapiz-osc:#45385f;--m-boton:#7d4fc9;--m-boton-osc:#55338f;--m-barra:#ece6f4;--m-adorno:"🔧"}
+body[data-mundo=desierto]{--m-lapiz:#a0632a;--m-lapiz-osc:#6b3f15;--m-boton:#d9822b;--m-boton-osc:#9a5a1a;--m-barra:#f8ead2;--m-adorno:"🌵"}
+body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{
+  --lapiz:var(--m-lapiz);--lapiz-osc:var(--m-lapiz-osc);--verde:var(--m-boton);--verde-osc:var(--m-boton-osc);--blue:var(--m-boton);--green:var(--m-boton)}
+body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{
+  background:linear-gradient(rgba(246,234,208,.68),rgba(246,234,208,.78)),var(--fondo-mundo,none) center/cover fixed,#eddcb4}
+body[data-mundo]:not([data-mundo=""]) #level .topbar{background:var(--m-barra);border-bottom:3px solid var(--m-lapiz);box-shadow:0 3px 0 rgba(59,38,24,.12)}
+body[data-mundo]:not([data-mundo=""]) #level .tb-title::before,
+body[data-mundo]:not([data-mundo=""]) #map .map-head h2::before{content:var(--m-adorno);margin-right:8px;font-size:.9em}
+body[data-mundo]:not([data-mundo=""]) #level .panel{border-color:var(--m-lapiz);box-shadow:0 3px 0 var(--m-lapiz-osc)}
+body[data-mundo]:not([data-mundo=""]) .ow-mapa{border-color:var(--m-lapiz)}

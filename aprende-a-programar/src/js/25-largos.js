@@ -76,7 +76,7 @@ function estCargar(lv){
   if(k!=null&&EST.list[k]&&players.length){
     const s=EST.list[k]; EST.run=k;
     for(const p of players){p.x=p.sx=s.c*T+7; p.y=p.sy=s.r*T+T-34;}
-    camX=0; updateCam(true);
+    camX=0; camY=0; updateCam(true);
   }
   zonaUpdate();
 }
@@ -165,7 +165,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':z.sinTeclas?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; let r=0; while(r<ROWS-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; let r=0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }

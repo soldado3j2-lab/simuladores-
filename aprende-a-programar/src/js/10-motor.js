@@ -10,24 +10,24 @@ let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
 let npcs=[],plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
-let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
+let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,camY=0,GH=12,WH=480,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
 const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para el doble salto
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>ZQPT';   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
+const SOLID='#DWI<>ZQPT=S';   // '=' resorte y 'S' arena suelta (30-solo.js)   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
-  grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
+  grid=lv.map.map(r=>r.split('')); GW=grid[0].length; GH=grid.length; WH=GH*T;   // GH/WH: alto del mundo (niveles verticales tienen más de 12 filas)
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[]; if(typeof fxs!=='undefined') fxs=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset(); EST.list=[]; EST.q=[];
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
+  for(let r=0;r<GH;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
     if(ch==='1'||ch==='2'){const i=+ch-1; players[i]=mkPlayer(i,c,r); grid[r][c]='.';}
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
@@ -39,20 +39,21 @@ function loadWorld(lv){
     else if('abc'.includes(ch)){buttons.push({ch,c,r,down:false}); grid[r][c]='.';}
     else if('ABC'.includes(ch)){(gates[ch]=gates[ch]||[]).push({c,r}); gateOpen[ch]=false;}
     else if(ch==='M'){plats.push({x:c*T,y:r*T,w:80,h:16,vx:1.5,dx:0}); grid[r][c]='.';}
+    else if(ch==='Y'){plats.push({x:c*T,y:r*T+T-16,w:80,h:16,vx:0,dx:0,vert:true,vy:-2,dy:0,mando:0,pausa:0,sy:r*T+T-16}); grid[r][c]='.';}   // ascensor (30-solo.js)
     else if(ch==='R'||ch==='v'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:false,ice:ch==='v'}); grid[r][c]='.';}
     else if(ch==='r'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:true,phase:(prc++)*75,ice:false}); grid[r][c]='.';}
-    else if(ch==='Z'){lasers.push({c,r,x:c*T+T/2,y0:r*T+T,y1:H,phase:lasers.length*60});}
+    else if(ch==='Z'){lasers.push({c,r,x:c*T+T/2,y0:r*T+T,y1:WH,phase:lasers.length*60});}
     else if(ch==='H'){holes.push(c*T+T/2); grid[r][c]='.';}
     else if(ch==='!'){crystals.push({x:c*T+T/2,y:r*T+T/2}); grid[r][c]='.';}
     else if(ch==='X'){bossAt={c,r}; grid[r][c]='.';}
     else if(ch==='$'){EST.list.push({c,r}); grid[r][c]='.';}
     else if(ch==='Q'){EST.q.push({c,r});}
   }
-  for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
+  for(const L of lasers){let k=L.r+1; while(k<GH&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   COOP.puestos=0; COOP.gateT={};
-  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
+  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
@@ -68,10 +69,10 @@ function mkBoss(kind,a){
 }
 
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-const at=(c,r)=>(r<0||r>=ROWS||c<0||c>=GW)?'.':grid[r][c];
+const at=(c,r)=>(r<0||r>=GH||c<0||c>=GW)?'.':grid[r][c];
 function solidAt(c,r){
   if(c<0||c>=GW) return true;
-  if(r<0||r>=ROWS) return false;
+  if(r<0||r>=GH) return false;
   const ch=grid[r][c];
   if(SOLID.includes(ch)) return true;
   if(ch==='A'||ch==='B'||ch==='C') return !gateOpen[ch];
@@ -100,13 +101,15 @@ function moveX(e,dx){
   for(let i=0;i<n;i++){
     e.x+=s;
     if(rectSolid(e.x,e.y,e.w,e.h)){
+      if(typeof rampaPaso==='function'&&rampaPaso(e)) continue;   // arriba de una rampa (31-terreno.js)
       if(s>0) e.x=Math.floor((e.x+e.w)/T)*T-e.w-0.01; else e.x=(Math.floor(e.x/T)+1)*T+0.01;
       return true;
     }
   }
   return false;
 }
-function moveY(e,dy){
+function moveY(e,dy){ const antes=e.onGround; moveY0(e,dy); if(typeof rampaY==='function') rampaY(e,antes); }   // rampas: 31-terreno.js
+function moveY0(e,dy){
   e.onGround=false; e.onPlat=null;
   if(!dy) return;
   const n=Math.ceil(Math.abs(dy)/6), s=dy/n;
@@ -133,14 +136,20 @@ function moveY(e,dy){
 }
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
 function burst(x,y,color,n,spd){for(let i=0;i<(n||12);i++){const a=Math.random()*Math.PI*2,s=(spd||3)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30+Math.random()*20,color,size:3+Math.random()*3});}}
-function groundY(x){const c=Math.floor(x/T); for(let r=1;r<ROWS;r++) if(solidAt(c,r)) return r*T; return H;}
+function groundY(x){const c=Math.floor(x/T); for(let r=1;r<GH;r++) if(solidAt(c,r)) return r*T; return WH;}
 function laserState(L){if(level&&level.laserAlways) return 'on'; const t=(lt+L.phase)%180; if(t===0&&playing&&L===lasers[0]&&!L._s){L._s=1; sfx('laser');} if(t!==0) L._s=0; return t<80?'on':(t>=150?'warn':'off');}
 const beamRect=L=>({x:L.x-5,y:L.y0,w:10,h:L.y1-L.y0});
 function updateCam(force){
-  const ww=GW*T; if(ww<=W||!players.length){camX=0;return;}
-  const cx=players.reduce((a,p)=>a+p.x+p.w/2,0)/players.length;
-  const tgt=Math.max(0,Math.min(ww-W,cx-W/2));
-  camX=force?tgt:camX+(tgt-camX)*0.12;
+  if(!players.length){camX=0;camY=0;return;}
+  const ww=GW*T;
+  if(ww<=W) camX=0; else {
+    const cx=players.reduce((a,p)=>a+p.x+p.w/2,0)/players.length;
+    const tgt=Math.max(0,Math.min(ww-W,cx-W/2));
+    camX=force?tgt:camX+(tgt-camX)*0.12; }
+  if(WH<=H) camY=0; else {   // nivel vertical: la cámara sigue al robot hacia arriba o abajo
+    const cy=players.reduce((a,p)=>a+p.y+p.h/2,0)/players.length;
+    const tgt=Math.max(0,Math.min(WH-H,cy-H*0.55));
+    camY=force?tgt:camY+(tgt-camY)*0.12; }
 }
 
 // impulso (|vx|≥15): si choca con un borde de hasta 14 px, lo sube (así cruza huecos que no se pueden saltar)
@@ -248,6 +257,7 @@ function cond(p,c){
     case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'spared': return tocaPared(p);
+    case 'sresorte': case 'scuerda': case 'sviento': case 'sascensor': case 'ssuelta': return soloSensor(p,c.type);
     case 'sobjeto': return !!p.held;
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
@@ -265,7 +275,8 @@ const SUBE={max:160};
 function subirRobot(p,n){
   if(!n||p.crouch) return;
   // pegado a una pared trepable sube sin límite; al salir por arriba ya no le queda subida en el aire
-  if(tocaPared(p)){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
+  if(ascensorMando(p,-n)) return;   // en un ascensor programable (30-solo.js) mueve el ascensor
+  if(tocaPared(p)||soloAgarra(p,'subir')){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
   if(level.trepar) return;   // en el Desierto «subir» solo sirve pegado a una pared
   if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
   const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
@@ -279,13 +290,13 @@ function* execBlock(p,b){
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
     // como mucho a SUBE.max px y en el aire solo caben level.vuelos subidas (1 si no dice nada): así no vuela
     case 'subir': subirRobot(p,num(evalArg(p,b,'n'),0,20)); break;
-    case 'bajar': p.dy+=num(evalArg(p,b,'n'),0,20); break;
+    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)) p.dy+=n; } break;
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
     case 'linterna': if(p.cdL<=0&&level.lampSolo!=null&&p.i!==level.lampSolo){p.cdL=40; p.bubble='No tengo linterna 🔦'; p.bubbleT=60; break;}
       if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
-    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
+    case 'saltar': if((p.onGround||soloAgarra(p,'saltar'))&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,p.ground==='='&&p.onGround?22:16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
     case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');fxPolvo(p);} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
@@ -448,7 +459,9 @@ function update(){
 
   runPrograms();
 
+  if(typeof soloTick==='function') soloTick();
   for(const pl of plats){
+    if(pl.vert){ ascensorMover(pl); continue; }
     const nx=pl.x+pl.vx, lead=pl.vx>0?nx+pl.w-0.01:nx;
     if(solidAt(Math.floor(lead/T),Math.floor((pl.y+1)/T))){pl.vx*=-1;pl.dx=0;} else {pl.x=nx;pl.dx=pl.vx;}
     for(const e of [...players,...items]) if(e.onPlat===pl&&!e.heldBy) moveX(e,pl.dx);
@@ -476,10 +489,11 @@ function update(){
     const enAire=!p.onGround, vy0=p.vy;
     if(p.dy){ moveY(p,p.dy); p.vy=p.dy<0?-0.5:0; }   // subir / bajar: recto y sin gravedad en este cuadro
     else { p.vy=Math.min(p.vy+0.6,enArena?0.5:p.vy>0&&!p.onGround&&tocaPared(p)?2:14); moveY(p,p.vy); }   // pegado a una pared trepable resbala despacio
+    soloFisica(p,vy0);   // resorte, cuerda, viento y arena suelta (30-solo.js)
     if(enAire&&p.onGround&&vy0>7){sfx('land');fxPolvo(p);}
     if(p.onGround){ p.djUsed=false; p.subeN=0; }
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
-    if(p.y>H+40) killPlayer(p,'caida');
+    if(p.y>WH+40) killPlayer(p,'caida');
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
       const ch=at(c,r);
@@ -501,7 +515,7 @@ function update(){
     if(it.vx){ if(moveX(it,it.vx)) it.vx=0; }
     it.vy=Math.min(it.vy+0.6,14); moveY(it,it.vy);
     if(it.vx&&it.onGround){ it.vx*=0.75; if(Math.abs(it.vx)<0.3) it.vx=0; }
-    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
+    if(it.y>WH+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
   }
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
@@ -510,7 +524,7 @@ function update(){
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
     if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
-    if(e.y>H+40) e.alive=false;
+    if(e.y>WH+40) e.alive=false;
   }
   updateNpcs();
   for(const k of rocks){
@@ -521,7 +535,7 @@ function update(){
     else if(k.state==='fall'){
       k.vy=Math.min(k.vy+0.5,12); k.y+=k.vy;
       for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p,'roca');
-      if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
+      if(rectSolid(k.x,k.y,k.w,k.h)||k.y>WH){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
     } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
   }
   if(chaser){
@@ -538,7 +552,7 @@ function update(){
     const hp=players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
     if(hp&&s.kind!=='bomb'&&!(hp.shield)){killPlayer(hp,'disparo'); s.dead=true;} else if(hp&&s.kind!=='bomb'){s.dead=true; burst(s.x,s.y,'#64d2ff',8,2);}
     if(s.dead) continue;
-    if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>H+30||hp){
+    if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>WH+30||hp){
       s.dead=true;
       if(s.kind==='bomb'){fxOnda(s.x,s.y,110);burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p,'disparo');}
       else burst(s.x,s.y,s.kind==='snow'?'#ffffff':'#8e8e93',12,3);
@@ -578,10 +592,10 @@ function finishLevel(title){
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
   if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
-  const last=levelIndex>=LV.length-1;
-  let sig=levelIndex+1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
+  const last=sigNivel(levelIndex)>=LV.length;
+  const sig1=sigNivel(levelIndex); let sig=sig1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
   const nextWorld=!level.desafio&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
-  const abreDesafio=!last&&LV[levelIndex+1].desafio&&!store.done[LV[levelIndex+1].id];
+  const abreDesafio=!last&&LV[sig1].desafio&&!store.done[LV[sig1].id];
   const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
     +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
@@ -590,7 +604,7 @@ function finishLevel(title){
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
   modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
-     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[levelIndex+1],levelIndex+1);}]]);
+     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */

@@ -61,14 +61,16 @@ function arenaMovediza(p,c,r){
 }
 // monitor del sensor «¿toco pared?» (el alumno primero ve el valor y luego lo usa)
 function hudIslas(){
-  if(!level||!level.blocks||!level.blocks.includes('spared')||!players.length) return;
-  const ps=players.filter(p=>!p.npc), h=16+ps.length*22, y0=H-12-h;
-  cajaPapel(10,y0,206,h,12);
+  if(!level||!players.length) return;
+  const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
+  const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
+  const h=16+filas.length*22, y0=H-12-h, w=246;
+  cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
-  ps.forEach((p,k)=>{const si=tocaPared(p), y=y0+26+k*22;
-    ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+'¿toco pared?',22,y);
-    ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(158,y-14,48,19,9); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',182,y); ctx.textAlign='left';});
+  filas.forEach(([p,t],k)=>{const si=cond(p,{type:t}), y=y0+26+k*22;
+    ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+DEFS[t].parts[0],22,y);
+    ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(w-48,y-14,48,19,9); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',w-24,y); ctx.textAlign='left';});
 }
 
 /* --- jefe del Desierto: Escarabajo gigante ---

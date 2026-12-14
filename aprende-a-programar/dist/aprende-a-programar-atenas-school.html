@@ -591,6 +591,27 @@ button,input,select,textarea{font-family:inherit}
 #level{background-image:var(--grano)}
 .pill,.ghost{border-color:#3B2618;box-shadow:0 4px 0 #3B2618}
 .pill:active,.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 #3B2618}
+
+/* =========================================================
+   Pantalla temática por mundo (8.º): body[data-mundo] la pone temaMundo() (05-pantallas.js).
+   El fondo, los bordes, los botones y la barra de arriba toman el color del mundo,
+   con un adorno pequeño; las hojas del cuaderno (paneles, misión, editor) siguen de papel.
+   ========================================================= */
+body[data-mundo=pradera]{--m-lapiz:#5f7a33;--m-lapiz-osc:#3d5320;--m-boton:#3f8f3a;--m-boton-osc:#2a6326;--m-barra:#eef3d8;--m-adorno:"🌼"}
+body[data-mundo=cueva]{--m-lapiz:#6e5a86;--m-lapiz-osc:#46385c;--m-boton:#7a5aa8;--m-boton-osc:#533b78;--m-barra:#ece4f0;--m-adorno:"💎"}
+body[data-mundo=hielo]{--m-lapiz:#4f7f9c;--m-lapiz-osc:#2f5670;--m-boton:#2f88b8;--m-boton-osc:#1f5f82;--m-barra:#e6f2f8;--m-adorno:"❄️"}
+body[data-mundo=fabrica]{--m-lapiz:#8a4a2e;--m-lapiz-osc:#5c2e1b;--m-boton:#d0552a;--m-boton-osc:#933a1b;--m-barra:#f7e4d8;--m-adorno:"⚙️"}
+body[data-mundo=npc]{--m-lapiz:#6a5a8a;--m-lapiz-osc:#45385f;--m-boton:#7d4fc9;--m-boton-osc:#55338f;--m-barra:#ece6f4;--m-adorno:"🔧"}
+body[data-mundo=desierto]{--m-lapiz:#a0632a;--m-lapiz-osc:#6b3f15;--m-boton:#d9822b;--m-boton-osc:#9a5a1a;--m-barra:#f8ead2;--m-adorno:"🌵"}
+body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{
+  --lapiz:var(--m-lapiz);--lapiz-osc:var(--m-lapiz-osc);--verde:var(--m-boton);--verde-osc:var(--m-boton-osc);--blue:var(--m-boton);--green:var(--m-boton)}
+body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{
+  background:linear-gradient(rgba(246,234,208,.68),rgba(246,234,208,.78)),var(--fondo-mundo,none) center/cover fixed,#eddcb4}
+body[data-mundo]:not([data-mundo=""]) #level .topbar{background:var(--m-barra);border-bottom:3px solid var(--m-lapiz);box-shadow:0 3px 0 rgba(59,38,24,.12)}
+body[data-mundo]:not([data-mundo=""]) #level .tb-title::before,
+body[data-mundo]:not([data-mundo=""]) #map .map-head h2::before{content:var(--m-adorno);margin-right:8px;font-size:.9em}
+body[data-mundo]:not([data-mundo=""]) #level .panel{border-color:var(--m-lapiz);box-shadow:0 3px 0 var(--m-lapiz-osc)}
+body[data-mundo]:not([data-mundo=""]) .ow-mapa{border-color:var(--m-lapiz)}
 </style>
 </head>
 <body>
@@ -1158,6 +1179,11 @@ const DEFS={
   stecla:{cat:'se',bool:true,parts:['¿tecla',{k:'key',type:'key',def:'ArrowRight'},'presionada?']},
   ssuelo:{cat:'se',bool:true,parts:['¿tocando el suelo?']},
   spared:{cat:'se',bool:true,parts:['¿toco pared?']},
+  sresorte:{cat:'se',bool:true,parts:['¿piso un resorte?']},
+  scuerda:{cat:'se',bool:true,parts:['¿toco una cuerda?']},
+  sviento:{cat:'se',bool:true,parts:['¿hay viento?']},
+  sascensor:{cat:'se',bool:true,parts:['¿estoy en un ascensor?']},
+  ssuelta:{cat:'se',bool:true,parts:['¿piso arena suelta?']},
   smuro :{cat:'se',bool:true,parts:['¿muro delante?']},
   sslime:{cat:'se',bool:true,parts:['¿slime cerca?']},
   sobjeto:{cat:'se',bool:true,parts:['¿llevo un objeto?']},
@@ -1630,7 +1656,25 @@ const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla
 /* =========================================================
    PANTALLAS
    ========================================================= */
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); temaMundo(id);}
+/* pantalla temática (8.º): al entrar a una isla o a uno de sus niveles, toda la pantalla toma los colores
+   del mundo (fondo de acuarela con velo de papel, bordes, botones y barra); las hojas siguen de papel */
+const TEMA_FONDO={pradera:'pradera',cueva:'cueva',hielo:'hielo',fabrica:'fabrica',npc:'taller',desierto:'desierto'};
+function temaMundo(id){
+  const act=id||(document.querySelector('.screen.active')||{}).id;
+  let w='';
+  try{
+    if(GAME==='robo'){
+      if(act==='level'&&level&&!level.free) w=level.world||'';
+      else if(act==='map') w=MAPA.mundo||'';
+    }
+  }catch(e){}
+  if(!TEMA_FONDO[w]) w='';
+  const b=document.body; if(b.dataset.mundo===w) return;
+  b.dataset.mundo=w;
+  const src=w&&typeof ILUS!=='undefined'&&ILUS['fondo_'+TEMA_FONDO[w]];
+  if(src) b.style.setProperty('--fondo-mundo',`url("${src}")`); else b.style.removeProperty('--fondo-mundo');
+}
 $('mapBack').onclick=()=>show('home');
 $('lvBack').onclick=()=>{stopGame();renderMap();show('map');};
 $('btnFreeMap').onclick=()=>openLevel(GAMES[GAME].free,-1);
@@ -1641,8 +1685,14 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 function isUnlocked(i){
   const L=GL(); if(store.teacher||i===0||store.done[L[i].id]) return true;
   let j=i-1; if(!L[i].desafio) while(j>0&&L[j].desafio) j--;
+  // bifurcación (30-solo.js): el camino «Solo» sale del nivel de antes de los cooperativos,
+  // y lo que viene después (el jefe) se abre ganando el último cooperativo O el último nivel Solo
+  if(L[i].solo&&!L[j].solo) while(j>0&&L[j].players===2&&L[j].world===L[i].world) j--;
+  if(!L[i].solo&&L[j].solo){ let k=j; while(k>0&&L[k].solo) k--; if(L[k].players===2&&store.done[L[k].id]) return true; }
   return !!store.done[L[j].id];
 }
+// el que sigue al ganar: del último cooperativo se salta el camino Solo (va al jefe)
+function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; return k; }
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
 const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
@@ -1658,7 +1708,8 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
-  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2);
+  if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
 }
 function abrirMundo(w){MAPA.mundo=w; renderMap();}
@@ -1709,6 +1760,7 @@ function renderMap(){
     }
   }
   if(typeof avMapa==='function') avMapa();
+  temaMundo();
 }
 
 function openLevel(lv,i){
@@ -2257,24 +2309,24 @@ let ctx=gctx;
 
 let grid=[],GW=COLS,players=[],items=[],enemies=[],stars=[],flag=null,buttons=[],gates={},gateOpen={},parts=[];
 let npcs=[],plats=[],rocks=[],lasers=[],holes=[],crystals=[],boss=null,shots=[],warns=[],chaser=null;
-let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,shakeAmt=0,introT=0;
+let playing=false,won=false,frame=0,lt=0,startPending=false,noEffect=0,toastShown=false,camX=0,camY=0,GH=12,WH=480,shakeAmt=0,introT=0;
 let theme=WORLDS.pradera;
 const keysDown=new Set();
 const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para el doble salto
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>ZQPT';   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
+const SOLID='#DWI<>ZQPT=S';   // '=' resorte y 'S' arena suelta (30-solo.js)   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
-  grid=lv.map.map(r=>r.split('')); GW=grid[0].length;
+  grid=lv.map.map(r=>r.split('')); GW=grid[0].length; GH=grid.length; WH=GH*T;   // GH/WH: alto del mundo (niveles verticales tienen más de 12 filas)
   players=[];items=[];enemies=[];stars=[];flag=null;buttons=[];gates={};gateOpen={};parts=[]; if(typeof fxs!=='undefined') fxs=[];
   plats=[];rocks=[];lasers=[];holes=[];crystals=[];boss=null;shots=[];warns=[];npcs=[]; npReset(); EST.list=[]; EST.q=[];
   // roca gigante que rueda desde la izquierda (lv.chaser): x es su borde delantero
   chaser=lv.chaser?{x:0,speed:lv.chaser.speed*dif().vel,delay:lv.chaser.startDelay||60,t:0,R:58}:null;
   let bossAt=null, prc=0;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<GW;c++){
+  for(let r=0;r<GH;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c];
     if(ch==='1'||ch==='2'){const i=+ch-1; players[i]=mkPlayer(i,c,r); grid[r][c]='.';}
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
@@ -2286,20 +2338,21 @@ function loadWorld(lv){
     else if('abc'.includes(ch)){buttons.push({ch,c,r,down:false}); grid[r][c]='.';}
     else if('ABC'.includes(ch)){(gates[ch]=gates[ch]||[]).push({c,r}); gateOpen[ch]=false;}
     else if(ch==='M'){plats.push({x:c*T,y:r*T,w:80,h:16,vx:1.5,dx:0}); grid[r][c]='.';}
+    else if(ch==='Y'){plats.push({x:c*T,y:r*T+T-16,w:80,h:16,vx:0,dx:0,vert:true,vy:-2,dy:0,mando:0,pausa:0,sy:r*T+T-16}); grid[r][c]='.';}   // ascensor (30-solo.js)
     else if(ch==='R'||ch==='v'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:false,ice:ch==='v'}); grid[r][c]='.';}
     else if(ch==='r'){rocks.push({x:c*T+6,y:r*T+2,w:28,h:28,sx:c*T+6,sy:r*T+2,state:'wait',t:0,vy:0,periodic:true,phase:(prc++)*75,ice:false}); grid[r][c]='.';}
-    else if(ch==='Z'){lasers.push({c,r,x:c*T+T/2,y0:r*T+T,y1:H,phase:lasers.length*60});}
+    else if(ch==='Z'){lasers.push({c,r,x:c*T+T/2,y0:r*T+T,y1:WH,phase:lasers.length*60});}
     else if(ch==='H'){holes.push(c*T+T/2); grid[r][c]='.';}
     else if(ch==='!'){crystals.push({x:c*T+T/2,y:r*T+T/2}); grid[r][c]='.';}
     else if(ch==='X'){bossAt={c,r}; grid[r][c]='.';}
     else if(ch==='$'){EST.list.push({c,r}); grid[r][c]='.';}
     else if(ch==='Q'){EST.q.push({c,r});}
   }
-  for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
+  for(const L of lasers){let k=L.r+1; while(k<GH&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   COOP.puestos=0; COOP.gateT={};
-  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
+  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
@@ -2315,10 +2368,10 @@ function mkBoss(kind,a){
 }
 
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-const at=(c,r)=>(r<0||r>=ROWS||c<0||c>=GW)?'.':grid[r][c];
+const at=(c,r)=>(r<0||r>=GH||c<0||c>=GW)?'.':grid[r][c];
 function solidAt(c,r){
   if(c<0||c>=GW) return true;
-  if(r<0||r>=ROWS) return false;
+  if(r<0||r>=GH) return false;
   const ch=grid[r][c];
   if(SOLID.includes(ch)) return true;
   if(ch==='A'||ch==='B'||ch==='C') return !gateOpen[ch];
@@ -2347,13 +2400,15 @@ function moveX(e,dx){
   for(let i=0;i<n;i++){
     e.x+=s;
     if(rectSolid(e.x,e.y,e.w,e.h)){
+      if(typeof rampaPaso==='function'&&rampaPaso(e)) continue;   // arriba de una rampa (31-terreno.js)
       if(s>0) e.x=Math.floor((e.x+e.w)/T)*T-e.w-0.01; else e.x=(Math.floor(e.x/T)+1)*T+0.01;
       return true;
     }
   }
   return false;
 }
-function moveY(e,dy){
+function moveY(e,dy){ const antes=e.onGround; moveY0(e,dy); if(typeof rampaY==='function') rampaY(e,antes); }   // rampas: 31-terreno.js
+function moveY0(e,dy){
   e.onGround=false; e.onPlat=null;
   if(!dy) return;
   const n=Math.ceil(Math.abs(dy)/6), s=dy/n;
@@ -2380,14 +2435,20 @@ function moveY(e,dy){
 }
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
 function burst(x,y,color,n,spd){for(let i=0;i<(n||12);i++){const a=Math.random()*Math.PI*2,s=(spd||3)*(0.4+Math.random());parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1,life:30+Math.random()*20,color,size:3+Math.random()*3});}}
-function groundY(x){const c=Math.floor(x/T); for(let r=1;r<ROWS;r++) if(solidAt(c,r)) return r*T; return H;}
+function groundY(x){const c=Math.floor(x/T); for(let r=1;r<GH;r++) if(solidAt(c,r)) return r*T; return WH;}
 function laserState(L){if(level&&level.laserAlways) return 'on'; const t=(lt+L.phase)%180; if(t===0&&playing&&L===lasers[0]&&!L._s){L._s=1; sfx('laser');} if(t!==0) L._s=0; return t<80?'on':(t>=150?'warn':'off');}
 const beamRect=L=>({x:L.x-5,y:L.y0,w:10,h:L.y1-L.y0});
 function updateCam(force){
-  const ww=GW*T; if(ww<=W||!players.length){camX=0;return;}
-  const cx=players.reduce((a,p)=>a+p.x+p.w/2,0)/players.length;
-  const tgt=Math.max(0,Math.min(ww-W,cx-W/2));
-  camX=force?tgt:camX+(tgt-camX)*0.12;
+  if(!players.length){camX=0;camY=0;return;}
+  const ww=GW*T;
+  if(ww<=W) camX=0; else {
+    const cx=players.reduce((a,p)=>a+p.x+p.w/2,0)/players.length;
+    const tgt=Math.max(0,Math.min(ww-W,cx-W/2));
+    camX=force?tgt:camX+(tgt-camX)*0.12; }
+  if(WH<=H) camY=0; else {   // nivel vertical: la cámara sigue al robot hacia arriba o abajo
+    const cy=players.reduce((a,p)=>a+p.y+p.h/2,0)/players.length;
+    const tgt=Math.max(0,Math.min(WH-H,cy-H*0.55));
+    camY=force?tgt:camY+(tgt-camY)*0.12; }
 }
 
 // impulso (|vx|≥15): si choca con un borde de hasta 14 px, lo sube (así cruza huecos que no se pueden saltar)
@@ -2495,6 +2556,7 @@ function cond(p,c){
     case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'spared': return tocaPared(p);
+    case 'sresorte': case 'scuerda': case 'sviento': case 'sascensor': case 'ssuelta': return soloSensor(p,c.type);
     case 'sobjeto': return !!p.held;
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
@@ -2512,7 +2574,8 @@ const SUBE={max:160};
 function subirRobot(p,n){
   if(!n||p.crouch) return;
   // pegado a una pared trepable sube sin límite; al salir por arriba ya no le queda subida en el aire
-  if(tocaPared(p)){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
+  if(ascensorMando(p,-n)) return;   // en un ascensor programable (30-solo.js) mueve el ascensor
+  if(tocaPared(p)||soloAgarra(p,'subir')){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
   if(level.trepar) return;   // en el Desierto «subir» solo sirve pegado a una pared
   if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
   const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
@@ -2526,13 +2589,13 @@ function* execBlock(p,b){
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
     // como mucho a SUBE.max px y en el aire solo caben level.vuelos subidas (1 si no dice nada): así no vuela
     case 'subir': subirRobot(p,num(evalArg(p,b,'n'),0,20)); break;
-    case 'bajar': p.dy+=num(evalArg(p,b,'n'),0,20); break;
+    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)) p.dy+=n; } break;
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
     case 'linterna': if(p.cdL<=0&&level.lampSolo!=null&&p.i!==level.lampSolo){p.cdL=40; p.bubble='No tengo linterna 🔦'; p.bubbleT=60; break;}
       if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
-    case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
+    case 'saltar': if((p.onGround||soloAgarra(p,'saltar'))&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,p.ground==='='&&p.onGround?22:16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
     case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');fxPolvo(p);} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
@@ -2695,7 +2758,9 @@ function update(){
 
   runPrograms();
 
+  if(typeof soloTick==='function') soloTick();
   for(const pl of plats){
+    if(pl.vert){ ascensorMover(pl); continue; }
     const nx=pl.x+pl.vx, lead=pl.vx>0?nx+pl.w-0.01:nx;
     if(solidAt(Math.floor(lead/T),Math.floor((pl.y+1)/T))){pl.vx*=-1;pl.dx=0;} else {pl.x=nx;pl.dx=pl.vx;}
     for(const e of [...players,...items]) if(e.onPlat===pl&&!e.heldBy) moveX(e,pl.dx);
@@ -2723,10 +2788,11 @@ function update(){
     const enAire=!p.onGround, vy0=p.vy;
     if(p.dy){ moveY(p,p.dy); p.vy=p.dy<0?-0.5:0; }   // subir / bajar: recto y sin gravedad en este cuadro
     else { p.vy=Math.min(p.vy+0.6,enArena?0.5:p.vy>0&&!p.onGround&&tocaPared(p)?2:14); moveY(p,p.vy); }   // pegado a una pared trepable resbala despacio
+    soloFisica(p,vy0);   // resorte, cuerda, viento y arena suelta (30-solo.js)
     if(enAire&&p.onGround&&vy0>7){sfx('land');fxPolvo(p);}
     if(p.onGround){ p.djUsed=false; p.subeN=0; }
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
-    if(p.y>H+40) killPlayer(p,'caida');
+    if(p.y>WH+40) killPlayer(p,'caida');
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
       const ch=at(c,r);
@@ -2748,7 +2814,7 @@ function update(){
     if(it.vx){ if(moveX(it,it.vx)) it.vx=0; }
     it.vy=Math.min(it.vy+0.6,14); moveY(it,it.vy);
     if(it.vx&&it.onGround){ it.vx*=0.75; if(Math.abs(it.vx)<0.3) it.vx=0; }
-    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
+    if(it.y>WH+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
   }
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
@@ -2757,7 +2823,7 @@ function update(){
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);
     if(bump||(e.onGround&&!solidAt(ac,ar))) e.dir*=-1;
     for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+4,w:e.w-6,h:e.h-4})) killPlayer(p,'slime');
-    if(e.y>H+40) e.alive=false;
+    if(e.y>WH+40) e.alive=false;
   }
   updateNpcs();
   for(const k of rocks){
@@ -2768,7 +2834,7 @@ function update(){
     else if(k.state==='fall'){
       k.vy=Math.min(k.vy+0.5,12); k.y+=k.vy;
       for(const p of players) if(overlap({x:k.x+4,y:k.y+4,w:k.w-8,h:k.h-6},p)) killPlayer(p,'roca');
-      if(rectSolid(k.x,k.y,k.w,k.h)||k.y>H){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
+      if(rectSolid(k.x,k.y,k.w,k.h)||k.y>WH){burst(k.x+k.w/2,k.y+k.h/2,k.ice?'#d6f0fc':'#8e8e93',12,3);sfx('drop');k.state='gone';k.t=40;}
     } else if(k.state==='gone'){ if(--k.t<=0){k.x=k.sx;k.y=k.sy;k.state='wait';} }
   }
   if(chaser){
@@ -2785,7 +2851,7 @@ function update(){
     const hp=players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
     if(hp&&s.kind!=='bomb'&&!(hp.shield)){killPlayer(hp,'disparo'); s.dead=true;} else if(hp&&s.kind!=='bomb'){s.dead=true; burst(s.x,s.y,'#64d2ff',8,2);}
     if(s.dead) continue;
-    if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>H+30||hp){
+    if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>WH+30||hp){
       s.dead=true;
       if(s.kind==='bomb'){fxOnda(s.x,s.y,110);burst(s.x,s.y,'#ff9f0a',26,5);burst(s.x,s.y,'#ffd60a',14,3);shakeAmt=7;sfx('hit');for(const p of players) if(Math.hypot(p.x+p.w/2-s.x,p.y+p.h/2-s.y)<48) killPlayer(p,'disparo');}
       else burst(s.x,s.y,s.kind==='snow'?'#ffffff':'#8e8e93',12,3);
@@ -2825,10 +2891,10 @@ function finishLevel(title){
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
   if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
-  const last=levelIndex>=LV.length-1;
-  let sig=levelIndex+1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
+  const last=sigNivel(levelIndex)>=LV.length;
+  const sig1=sigNivel(levelIndex); let sig=sig1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
   const nextWorld=!level.desafio&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
-  const abreDesafio=!last&&LV[levelIndex+1].desafio&&!store.done[LV[levelIndex+1].id];
+  const abreDesafio=!last&&LV[sig1].desafio&&!store.done[LV[sig1].id];
   const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
     +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
@@ -2837,7 +2903,7 @@ function finishLevel(title){
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
   modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
-     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[levelIndex+1],levelIndex+1);}]]);
+     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
@@ -3004,9 +3070,10 @@ function drawBackground(){
   if(sprReady(near)) layer(near,0.5);
 }
 // pilar: columna de '#' de una casilla de ancho que cuelga del techo (o del borde de arriba) entre pisos
-const SOLIDO_LADO='#I<>WZDQT';
+const SOLIDO_LADO='#I<>WZDQT=S';
 function pilar(c,r){
   if(c<=0||c>=GW-1) return null;   // las paredes del borde no son pilares
+  if(theme&&(theme.kind==='pradera'||theme.kind==='hielo')) return null;   // columna de piedra: solo donde encaja (cueva, fábrica, taller)
   const lado=rr=>!SOLIDO_LADO.includes(at(c-1,rr))&&!SOLIDO_LADO.includes(at(c+1,rr));
   if(!lado(r)) return null;
   let k=r; while(k>0&&at(c,k-1)==='#'&&lado(k-1)) k--;
@@ -3021,7 +3088,9 @@ const esTrampilla=(ch,c,r)=>at(c,r-1)!==ch&&at(c,r+1)!==ch&&(SOLIDO_LADO.include
 function tileSprite(ch,x,y,c,r){
   const w=artW(), f2=Math.floor(frame/20)%2+1;
   if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); if(typeof pisoIlus==='function'&&pisoIlus(x,y,c,r)) return true; const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
-  if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;   // pared trepable y arena movediza (29-islas.js)
+  if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;
+  if((ch==='/'||ch==='\\')&&typeof drawRampa==='function') return drawRampa(ch,x,y,c,r);
+  if('=|%S'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -3044,7 +3113,7 @@ function drawBgAnim(){
   else if(theme.kind==='fabrica'){for(let i=0;i<30;i++){const x=((i*131-camX*0.3)%W+W)%W+Math.sin(frame*0.03+i)*8, y=H-((i*71+frame*(0.6+(i%4)*0.3))%H); ctx.fillStyle=`rgba(255,${120+(i%5)*20},40,${0.5+0.4*Math.sin(frame*0.1+i)})`; circ(x,y,1.5+(i%3)*0.6); ctx.fill();}}
 }
 
-function isGroundRow(r){return r>=ROWS-2;}
+function isGroundRow(r){return r>=GH-2;}
 function drawGround(x,y,c,r){
   const th=theme;
   ctx.fillStyle=th.dirt; ctx.fillRect(x,y,T,T);
@@ -3070,7 +3139,8 @@ function drawBlock(x,y,c,r){
 const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<150);
 function drawTiles(){
   const cA=Math.max(0,Math.floor(camX/T)-1), cB=Math.min(GW-1,Math.floor((camX+W)/T)+1);
-  for(let r=0;r<ROWS;r++)for(let c=cA;c<=cB;c++){
+  const rA=Math.max(0,Math.floor(camY/T)-1), rB=Math.min(GH-1,Math.floor((camY+H)/T)+1);
+  for(let r=rA;r<=rB;r++)for(let c=cA;c<=cB;c++){
     const ch=grid[r][c], x=c*T, y=r*T;
     if(ch==='^'&&level&&level.lamp&&!litAt(x+T/2,y+T/2)) continue;   // a oscuras no se ven los pinchos
     if(tileSprite(ch,x,y,c,r)) continue;
@@ -3153,6 +3223,7 @@ function drawCrystals(){
 }
 function drawPlats(){
   for(const pl of plats){
+    if(pl.vert&&typeof drawAscensor==='function'){ drawAscensor(pl); continue; }
     if(drawSpr('minecart',pl.x,pl.y-6,80,48)) continue;
     ctx.fillStyle='#5e3c1b'; rr(pl.x,pl.y,pl.w,pl.h+6,5); ctx.fill();
     ctx.fillStyle='#a8723c'; rr(pl.x+3,pl.y,pl.w-6,6,3); ctx.fill();
@@ -3426,7 +3497,7 @@ function drawBat(B){
 }
 function drawBatEyes(){
   const B=boss; if(!B||B.kind!=='murcielago'||(B.state==='dead'&&B.t>60)) return;
-  const cx=B.x+B.w/2-camX, cy=B.y+B.h/2, rojo=B.state==='warn'||B.state==='dive', mareado=B.state==='dizzy'||B.state==='fall';
+  const cx=B.x+B.w/2-camX, cy=B.y+B.h/2-camY, rojo=B.state==='warn'||B.state==='dive', mareado=B.state==='dizzy'||B.state==='fall';
   const dy=mareado?4:-4;
   ctx.save(); ctx.shadowColor=rojo?'#ff453a':'#ffd60a'; ctx.shadowBlur=12; ctx.fillStyle=rojo?(frame%8<4?'#ff453a':'#ff9f0a'):'#ffd60a';
   if(mareado){ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('x  x',cx,cy+dy+4);} else {circ(cx-7,cy+dy,4);ctx.fill();circ(cx+7,cy+dy,4);ctx.fill();}
@@ -3438,10 +3509,10 @@ function drawDark(){
   dctx.fillStyle='rgba(6,4,12,0.93)'; dctx.fillRect(0,0,W,H); dctx.globalCompositeOperation='destination-out';
   const hole=(x,y,r)=>{const g=dctx.createRadialGradient(x,y,r*0.25,x,y,r); g.addColorStop(0,'rgba(0,0,0,1)'); g.addColorStop(1,'rgba(0,0,0,0)'); dctx.fillStyle=g; dctx.beginPath(); dctx.arc(x,y,r,0,Math.PI*2); dctx.fill();};
   // con linterna (level.lamp): radio 30 apagada y 150 encendida; sin linterna, 125 como siempre
-  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2,level&&level.lamp?(p.lamp?150:30):125+Math.sin(frame*0.15)*4);
-  for(const cr of crystals) hole(cr.x-camX,cr.y,80);
-  for(const s of stars) if(!s.got) hole(s.x-camX,s.y,34);
-  if(flag) hole(flag.c*T+20-camX,flag.r*T,60);
+  for(const p of players) hole(p.x+p.w/2-camX,p.y+p.h/2-camY,level&&level.lamp?(p.lamp?150:30):125+Math.sin(frame*0.15)*4);
+  for(const cr of crystals) hole(cr.x-camX,cr.y-camY,80);
+  for(const s of stars) if(!s.got) hole(s.x-camX,s.y-camY,34);
+  if(flag) hole(flag.c*T+20-camX,flag.r*T-camY,60);
   ctx.drawImage(darkC,0,0,W,H);
 }
 // cajita de papel crema con borde de tinta (HUD «libro de aventuras»)
@@ -3515,7 +3586,7 @@ function drawWorld(){
   drawBgAnim();
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
-  ctx.translate(-Math.round(camX),0);
+  ctx.translate(-Math.round(camX),-Math.round(camY));
   drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
@@ -5646,10 +5717,10 @@ function updateNpcs(){
     if(n.jumpT===lt){ if(lt-(n.lastJ??-999)>=55) NPS.jumps++; n.lastJ=lt; }   // solo cuentan los saltos con pausa (≈1 s)
     if(n.onGround) n.djUsed=false;
     // peligros: se cae, lava, pinchos o agua → se apaga y vuelve a su lugar
-    let fell=n.y>H+40||n.y>n.sy+T*1.5;
+    let fell=n.y>WH+40||n.y>n.sy+T*1.5;
     const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
     for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
-    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,H-20),NPC_COL,12,3); sfx('drop'); continue;}
+    if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,WH-20),NPC_COL,12,3); sfx('drop'); continue;}
     for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
   }
 }
@@ -5768,14 +5839,16 @@ function arenaMovediza(p,c,r){
 }
 // monitor del sensor «¿toco pared?» (el alumno primero ve el valor y luego lo usa)
 function hudIslas(){
-  if(!level||!level.blocks||!level.blocks.includes('spared')||!players.length) return;
-  const ps=players.filter(p=>!p.npc), h=16+ps.length*22, y0=H-12-h;
-  cajaPapel(10,y0,206,h,12);
+  if(!level||!players.length) return;
+  const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
+  const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
+  const h=16+filas.length*22, y0=H-12-h, w=246;
+  cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
-  ps.forEach((p,k)=>{const si=tocaPared(p), y=y0+26+k*22;
-    ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+'¿toco pared?',22,y);
-    ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(158,y-14,48,19,9); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',182,y); ctx.textAlign='left';});
+  filas.forEach(([p,t],k)=>{const si=cond(p,{type:t}), y=y0+26+k*22;
+    ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+DEFS[t].parts[0],22,y);
+    ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(w-48,y-14,48,19,9); ctx.fill();
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',w-24,y); ctx.textAlign='left';});
 }
 
 /* --- jefe del Desierto: Escarabajo gigante ---
@@ -5892,6 +5965,303 @@ const DLEVELS=[
 (function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of DLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];
   if(lv.quitar) lv.blocks=lv.blocks.filter(b=>!lv.quitar.includes(b)); if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];}
   LEVELS.push(...DLEVELS);})();
+/* =========================================================
+   ROBO MISIONES · CAMINO «SOLO» (bifurcación de cada mundo)
+   Después del Nivel 2 el mapa se divide: «Con compañero» (3 cooperativos) o
+   «Solo» (2 niveles VERTICALES para un jugador). Cualquiera de los dos abre el
+   jefe (isUnlocked en 05-pantallas.js). Cada mundo trae una mecánica:
+     Pradera  '='  resorte: rebota muy alto
+     Cueva    '|'  cuerda: se baja deslizándose y se sube saltando
+     Hielo    '%'  corriente de aire: eleva al robot
+     Fábrica  'Y'  ascensor: plataforma que sube y baja (plats con vert:true)
+     Desierto 'S'  arena suelta: se desmorona enseguida (vuelve a salir al rato)
+   '+' = tope del ascensor (no se ve y los robots lo atraviesan).
+   En los mundos 1 a 4 funcionan SOLAS. Con level.mecProg funcionan «a mano»
+   (Desafíos y Desierto): el resorte no rebota (pero «saltar» sobre él llega a 22),
+   la cuerda y el viento no frenan ni elevan (pero «subir» sirve sin límite),
+   y el ascensor solo se mueve con «subir»/«bajar» del robot que va encima.
+   Cada una tiene su sensor (bloques sresorte, scuerda, sviento, sascensor, ssuelta).
+   ========================================================= */
+const SOLO={grid:null,cae:{},vuelve:[]};
+const mecProg=()=>!!(level&&level.mecProg);
+function soloCol(p){return Math.floor((p.x+p.w/2)/T);}
+function enCuerda(p){
+  const c=soloCol(p), cx=c*T+T/2; if(Math.abs(p.x+p.w/2-cx)>15) return false;
+  for(let r=Math.floor(p.y/T);r<=Math.floor((p.y+p.h-1)/T);r++) if(at(c,r)==='|') return true;
+  return false;
+}
+function enViento(p){
+  const c0=Math.floor((p.x+4)/T), c1=Math.floor((p.x+p.w-4)/T);
+  for(let r=Math.floor(p.y/T);r<=Math.floor((p.y+p.h-1)/T);r++) for(let c=c0;c<=c1;c++) if(at(c,r)==='%') return true;
+  return false;
+}
+function pies(p){ const r=Math.floor((p.y+p.h+2)/T); return [[Math.floor((p.x+3)/T),r],[Math.floor((p.x+p.w-3)/T),r]]; }
+const pisa=(p,ch)=>p.onGround&&pies(p).some(([c,r])=>at(c,r)===ch);
+function soloSensor(p,t){
+  if(t==='sresorte') return pisa(p,'=');
+  if(t==='scuerda') return enCuerda(p);
+  if(t==='sviento') return enViento(p);
+  if(t==='sascensor') return !!(p.onPlat&&p.onPlat.vert);
+  if(t==='ssuelta') return pisa(p,'S');
+  return false;
+}
+// ¿la cuerda o el viento le dejan «saltar» o «subir» aunque no pise el suelo?
+function soloAgarra(p,acc){
+  if(acc==='saltar') return !mecProg()&&enCuerda(p)&&p.vy>-2;
+  return enCuerda(p)||enViento(p);
+}
+// se llama justo después de mover al robot en vertical (10-motor.js)
+function soloFisica(p,vy0){
+  const prog=mecProg();
+  if(!prog&&pisa(p,'=')){ p.vy=-15.5; p.onGround=false; p.resorteT=lt; sfx('jump'); fxPolvo(p);
+    for(const [c,r] of pies(p)) if(at(c,r)==='=') SOLO.cae['r'+c+','+r]=lt; return; }
+  if(!prog&&!p.dy&&!p.onGround&&enCuerda(p)&&p.vy>1.6) p.vy=1.6;          // en la cuerda baja despacio
+  if(!prog&&!p.dy&&enViento(p)){ p.vy=Math.max(p.vy-1.5,-5); p.onGround=false; }   // la corriente de aire lo eleva
+  // ascensor: si el robot quedó un poco por debajo de su borde (entró caminando o el ascensor sube hacia él), se para encima
+  if(p.vy>=0&&!p.dy) for(const pl of plats) if(pl.vert&&p.x+p.w>pl.x+2&&p.x<pl.x+pl.w-2&&p.y+p.h>pl.y&&p.y+p.h<=pl.y+pl.h+2&&!rectSolid(p.x,pl.y-p.h-0.01,p.w,p.h)){
+    p.y=pl.y-p.h-0.01; p.onGround=true; p.onPlat=pl; p.vy=0; }
+  if(p.onGround) for(const [c,r] of pies(p)) if(at(c,r)==='S'){ const k=c+','+r; if(SOLO.cae[k]==null) SOLO.cae[k]=lt+5; }
+}
+// una vez por cuadro: la arena suelta se cae y vuelve a salir
+function soloTick(){
+  if(SOLO.grid!==grid){ SOLO.grid=grid; SOLO.cae={}; SOLO.vuelve=[]; }
+  for(const k in SOLO.cae){
+    if(k[0]==='r') continue;
+    if(SOLO.cae[k]>lt) continue;
+    const [c,r]=k.split(',').map(Number); delete SOLO.cae[k];
+    if(grid[r][c]!=='S') continue;
+    grid[r][c]='.'; SOLO.vuelve.push({c,r,t:lt+200}); burst(c*T+T/2,r*T+T/2,'#d9a55a',14,3); sfx('drop');
+  }
+  SOLO.vuelve=SOLO.vuelve.filter(v=>{
+    if(v.t>lt) return true;
+    const cel={x:v.c*T,y:v.r*T,w:T,h:T};
+    if(players.some(p=>overlap(p,cel))||items.some(i=>!i.heldBy&&overlap(i,cel))) return true;
+    grid[v.r][v.c]='S'; return false;
+  });
+}
+// ascensor: solo, sube y baja entre el techo y el piso de su hueco (se detiene un momento en cada punta);
+// con level.mecProg se queda quieto hasta que el robot de encima use «subir» o «bajar»
+function ascensorMando(p,n){
+  if(!mecProg()||!p.onPlat||!p.onPlat.vert) return false;
+  p.onPlat.mando=Math.max(-6,Math.min(6,p.onPlat.mando+n)); return true;
+}
+function ascensorMover(pl){
+  let dy;
+  if(mecProg()){ dy=pl.mando; pl.mando=0; }
+  else if(pl.pausa>0){ pl.pausa--; dy=0; }
+  else dy=pl.vy;
+  pl.dx=0; pl.dy=0; if(!dy) return;
+  const jin=[...players,...items].filter(e=>e.onPlat===pl&&!e.heldBy);
+  const c0=Math.floor(pl.x/T), c1=Math.floor((pl.x+pl.w-1)/T);
+  const choca=y=>{ for(let c=c0;c<=c1;c++){ const r=Math.floor(y/T); if(solidAt(c,r)||at(c,r)==='+') return true; } return false; };   // '+' = tope invisible del ascensor
+  let bloq=dy<0?choca(pl.y+dy):choca(pl.y+pl.h+dy);
+  if(!bloq&&dy<0) bloq=jin.some(e=>rectSolid(e.x,e.y+dy,e.w,e.h));
+  if(!bloq&&dy>0) bloq=players.some(o=>!jin.includes(o)&&overlap({x:pl.x,y:pl.y+dy,w:pl.w,h:pl.h},o));
+  if(!bloq&&(pl.y+dy<0||pl.y+pl.h+dy>WH)) bloq=true;
+  if(bloq){ if(!mecProg()){ pl.vy*=-1; pl.pausa=45; } return; }
+  pl.y+=dy; pl.dy=dy;
+  for(const e of jin){ e.y=pl.y-e.h-0.01; e.vy=0; }
+}
+
+/* --- dibujo (código; el arte en acuarela llega en el próximo encargo: isl_resorte, isl_cuerda…) --- */
+function tileSolo(ch,x,y,c,r){
+  if(ch==='='){
+    const t=SOLO.cae['r'+c+','+r], k=t!=null&&lt-t<10?1-(lt-t)/10:0;   // se aplasta al rebotar
+    ctx.fillStyle='#6b6f78'; rr(x+2,y+T-12,T-4,12,4); ctx.fill();
+    ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+2,y+T-12,T-4,12,4); ctx.stroke();
+    const top=y+6+k*10;
+    ctx.strokeStyle='#9aa0a8'; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=4;i++){ const yy=top+8+(y+T-12-top-8)*i/4; ctx.lineTo(x+(i%2?28:12),yy); } ctx.stroke();
+    ctx.fillStyle='#e0533f'; rr(x+3,top,T-6,9,4); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+3,top,T-6,9,4); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fillRect(x+8,top+2,T-16,2);
+    return true;
+  }
+  if(ch==='|'){
+    const arriba=at(c,r-1)!=='|', cx=x+T/2;
+    if(arriba){ ctx.fillStyle='#6b4a2b'; rr(cx-9,y,18,7,3); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=1.5; rr(cx-9,y,18,7,3); ctx.stroke(); }
+    ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(cx,y+(arriba?5:0)); ctx.lineTo(cx,y+T); ctx.stroke();
+    ctx.strokeStyle='#c99a5b'; ctx.lineWidth=1.5;
+    for(let k=0;k<4;k++){ const yy=y+5+k*10; ctx.beginPath(); ctx.moveTo(cx-2.5,yy); ctx.lineTo(cx+2.5,yy+5); ctx.stroke(); }
+    if(at(c,r+1)!=='|'){ ctx.fillStyle='#8a5a2b'; circ(cx,y+T-3,4.5); ctx.fill(); }
+    return true;
+  }
+  if(ch==='%'){
+    const hielo=theme&&theme.kind==='hielo';
+    const g=ctx.createLinearGradient(x,0,x+T,0); const k=hielo?'190,230,255':'255,236,200';
+    g.addColorStop(0,`rgba(${k},0)`); g.addColorStop(.5,`rgba(${k},.45)`); g.addColorStop(1,`rgba(${k},0)`); ctx.fillStyle=g; ctx.fillRect(x,y,T,T);
+    ctx.strokeStyle=hielo?'rgba(70,140,190,.7)':'rgba(170,120,60,.7)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    for(let k=0;k<3;k++){ const o=((frame*2.2+k*17+c*11)%T), xx=x+8+k*12+Math.sin((y-o)*0.08+k)*3;
+      ctx.beginPath(); ctx.moveTo(xx,y+T-o); ctx.lineTo(xx,y+T-o-9); ctx.stroke(); }
+    ctx.lineCap='butt';
+    if(at(c,r+1)!=='%'&&!solidAt(c,r+1)){}   // sin base visible: el viento sale del suelo
+    return true;
+  }
+  if(ch==='S'){
+    const t=SOLO.cae[c+','+r], tiembla=t!=null?(Math.random()-.5)*3:0;
+    x+=tiembla;
+    ctx.fillStyle='#d9b06a'; rr(x+1,y+1,T-2,T-2,6); ctx.fill();
+    ctx.fillStyle='#e8c98c'; rr(x+3,y+2,T-6,8,4); ctx.fill();
+    ctx.fillStyle='#b98a48'; for(const [a,b] of [[9,18],[25,24],[15,31],[31,14]]){ circ(x+a,y+b,2); ctx.fill(); }
+    ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(x+12,y+10); ctx.lineTo(x+18,y+20); ctx.lineTo(x+14,y+30); ctx.moveTo(x+26,y+12); ctx.lineTo(x+22,y+22); ctx.stroke();
+    ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.setLineDash([4,3]); rr(x+1,y+1,T-2,T-2,6); ctx.stroke(); ctx.setLineDash([]);
+    return true;
+  }
+  return false;
+}
+function drawAscensor(pl){
+  // cable hasta el techo del hueco
+  const c=Math.floor((pl.x+pl.w/2)/T); let r=Math.floor(pl.y/T)-1; while(r>0&&!solidAt(c,r)) r--;
+  ctx.strokeStyle='rgba(59,38,24,.45)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(pl.x+12,pl.y); ctx.lineTo(pl.x+12,(r+1)*T); ctx.moveTo(pl.x+pl.w-12,pl.y); ctx.lineTo(pl.x+pl.w-12,(r+1)*T); ctx.stroke();
+  ctx.fillStyle='#55585f'; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.fill();
+  ctx.save(); ctx.beginPath(); rr(pl.x,pl.y,pl.w,pl.h,4); ctx.clip();
+  ctx.fillStyle='#f2c230'; for(let k=-1;k<9;k++){ ctx.beginPath(); ctx.moveTo(pl.x+k*12,pl.y+pl.h); ctx.lineTo(pl.x+k*12+6,pl.y+pl.h); ctx.lineTo(pl.x+k*12+14,pl.y); ctx.lineTo(pl.x+k*12+8,pl.y); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.stroke();
+  if(mecProg()){ ctx.fillStyle='#3B2618'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('⬆⬇',pl.x+pl.w/2,pl.y+pl.h+16); }
+}
+
+/* --- niveles del camino Solo (los mapas se generan con un script y se pegan en SMAP) --- */
+const SMAP=/*MAPAS*/{
+ ps1:['....................','..................F.','.............#######','....................','....................','....................','.....######=........','....................','....................','......*.............','...=#####...........','....................','....................','.............*......','..........=#####....','....................','....................','....................','................###=','....................','....................','...........*........','..........####=.....','....................','....................','.1./#\\.....^^^^^^^^.','########=###########','####################'],
+ cs1:['....................','....................','.1..................','#####...............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|....*........','......|..#####.|....','...............|....','.....^^^^......|....','.....####......|....','...............|....','...............|....','...............|....','...............|....','........*......|....','...|.########..|....','...|................','...|.........^^^^^^.','...|.........######.','...|................','...|................','...|................','*F.^^^^^^^..........','####################','####################'],
+ hs1:['....................','..F.*......%%.......','..IIIIIIII.%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%%%..*..','...........%%%%IIIII','...........%%%%.....','...........%%%%.....','...........%%%%.....','.............%%.....','.............%%.....','.....%...*...%%.....','.....%.IIIII........','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','1/\\..%..^^^^^.......','####################','####################'],
+ fs1:['............##......','....................','................*F..','..............######','....................','....................','....................','....................','....................','....##..............','........*...........','......######Y.......','............##......','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.1..Y..LLLLL........','####################','####################'],
+ ps2:['....................','....................','....................','....................','.................*F.','................####','.........D..........','.........D..........','...##########=......','....................','....................','..*.................','=####...............','....................','....................','..........*.........','.......=#######.....','....................','....................','................K...','.............#####=.','....................','....................','..........E.........','.......####=........','....................','....................','.1......^^^^^^......','#####=##############','####################'],
+ cs2:['....................','....................','.F.nnnn..*..........','.##########.........','............|.......','............|.......','............|.......','............|.......','............|.......','............|....*..','............|..#####','............|.......','............|.......','....|...*...|.......','....|.#####.|.......','....|.......|.......','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','.1..|..^^^^^^^^^^^^^','####################','####################'],
+ hs2:['....................','....................','....................','.1..................','IIIIIII..%%.........','.........%%.....*...','.........%%..IIIIII.','.........%%.........','.......^^^^^^.......','.......######.......','......%%............','......%%........*...','......%%..IIIIIIIIII','......%%............','.III..%%............','......%%............','......%%............','...^^^^^^^..........','...#######..........','....*......%%.......','IIIIIIIII..%%.......','...........%%.....F.','...........%%..IIIII','...........%%.......','...........%%.......','...........%%.......','...........%%.......','.........^^^^^^.....','####################','####################'],
+ fs2:['....................','....................','.1....++............','######Y.............','....................','....................','....................','....................','...........Z........','....................','....................','....................','....................','..........*...++....','......++######Y.....','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.................*.F','..............++####','LLLLLLLLLLLLLLLL....','####################','####################'],
+ ds1:['....................','....................','....................','.F.*................','######T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T###SSSSSSS.T#','..................T.','..................T.','..................T.','..................T.','..................T.','..................T.','.......*........*.T.','.....T###SSSSSS###T.','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.1...T^^^^^^^^^^^^^^','####################','####################'],
+ ds2:['....................','....................','....................','.1..............*...','########SSSS########','....................','....................','....................','....................','........*...........','SSS###########......','....................','....................','....................','....................','...........*........','###SSSSSSS###.......','....................','....................','....................','....................','..................F.','######TSSSSSS#######','......T.............','......T.............','......T.............','......T.............','UUUUUUUUUUUUUUUUUUUU','####################','####################']}/*FIN*/;
+const SOLO_EXPLICA='Camino <b>Solo</b>: para jugar sin compañero (en casa, por ejemplo). Ganar este camino o el de los cooperativos abre el jefe. El nivel es <b>vertical</b>: la cámara te sigue hacia arriba o hacia abajo.';
+const SLEVELS=[
+ {world:'pradera',solo:true,id:'ps1',title:'Resortes del jardín',chips:['solo','vertical','resorte'],newBlocks:[],players:1,
+  goal:'⭐ Sube rebotando en los resortes hasta la bandera de arriba y recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Los <b>resortes</b> rojos te lanzan muy alto ellos solos. Mientras vuelas, muévete hacia la plataforma de arriba.',
+  hint:'Usa tu programa de siempre. Pisa el resorte y, mientras subes, mantén la flecha hacia la plataforma. Si te quedas rebotando, muévete a un lado.',
+  sol:[CTRL],
+  demo:[["ArrowRight",48],["",3],["ArrowRight",32],["",8],["ArrowRight",16],["",3],["ArrowRight",32],["",8],["ArrowRight",16],["",3],["ArrowLeft",27],["",2],["ArrowLeft",37],["",3],["ArrowLeft",39],["",2],["ArrowLeft",26],["",3],["ArrowRight",27],["",2],["ArrowRight",29],["",3],["ArrowRight",39],["",2],["ArrowRight",17],["",3]], map:SMAP.ps1},
+ {world:'cueva',solo:true,id:'cs1',title:'El pozo profundo',chips:['solo','vertical','cuerda'],newBlocks:[],players:1,
+  goal:'⭐ Baja por las cuerdas hasta el fondo del pozo sin caer en los pinchos. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Las <b>cuerdas</b> te sostienen: si te quedas quieto en una, bajas despacio. Desde la cuerda puedes <b>saltar</b> hacia los lados (y también saltar para subir).',
+  hint:'Camina hasta la cuerda y suelta las flechas para quedarte colgado. Antes de que se acabe la cuerda, salta hacia la plataforma.',
+  sol:[CTRL_RUN],
+  demo:[["ArrowRight",40],["",109],["ArrowRight+ArrowUp",3],["ArrowRight",37],["",5],["ArrowRight",32],["",136],["ArrowLeft+ArrowUp",3],["ArrowLeft",39],["",2],["ArrowLeft",54],["",96],["ArrowLeft+ArrowUp",3],["ArrowLeft",21],["",24]], map:SMAP.cs1},
+ {world:'hielo',solo:true,id:'hs1',title:'Corrientes de aire',chips:['solo','vertical','viento'],newBlocks:[],players:1,
+  goal:'⭐ Deja que el viento te suba hasta la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Las <b>corrientes de aire</b> te elevan solas. Arriba de la corriente te quedas flotando: muévete al costado para bajarte en la plataforma. Ojo: el hielo resbala.',
+  hint:'Entra en la corriente y no hagas nada: sube sola. Cuando estés arriba, camina hacia la plataforma.',
+  sol:[CTRL_DJ],
+  demo:[["ArrowRight",40],["",117],["ArrowRight",19],["",2],["ArrowRight",44],["",71],["ArrowRight",24],["",2],["ArrowLeft",44],["",3],["ArrowLeft",28],["",50],["ArrowLeft",25],["",2],["ArrowLeft",46],["",3]], map:SMAP.hs1},
+ {world:'fabrica',solo:true,id:'fs1',title:'Ascensores',chips:['solo','vertical','ascensor'],newBlocks:[],players:1,
+  goal:'⭐ Sube en los ascensores hasta la bandera de arriba. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Los <b>ascensores</b> suben y bajan solos y se detienen un momento en cada punta. Súbete, espera y bájate en la plataforma.',
+  hint:'Espera a que el ascensor llegue abajo, súbete y quédate quieto. Arriba, salta hacia la plataforma.',
+  sol:[CTRL_ALL],
+  demo:[["",750],["ArrowRight",24],["",355],["ArrowRight",32],["",337],["ArrowRight",32],["",207],["ArrowRight",32],["",3]], map:SMAP.fs1},
+ {world:'pradera',solo:true,id:'ps2',title:'La torre del roble',chips:['solo','vertical','resorte','llave'],newBlocks:[],players:1,
+  goal:'⭐ Sube por los resortes, apaga al slime, lleva la llave a la puerta y llega a la bandera. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Esta vez hay un <b>slime</b> en el camino y una <b>puerta</b> arriba: lleva la llave contigo mientras rebotas.',
+  hint:'Golpea al slime antes de pasar. Coge la llave con espacio y no la sueltes: la puerta se abre cuando llegas con ella.',
+  sol:[CTRL],
+  demo:[["ArrowRight",24],["",3],["ArrowRight",24],["",16],["KeyX",1],["ArrowRight",24],["",3],["ArrowRight",38],["",2],["ArrowRight",10],["",3],["Space",2],["",6],["ArrowRight",16],["",3],["ArrowLeft",27],["",2],["ArrowLeft",53],["",3],["ArrowLeft",39],["",2],["ArrowLeft",25],["",3],["ArrowRight",28],["",2],["ArrowRight",76],["",15],["ArrowRight",20],["",2],["ArrowRight",12],["",3]], map:SMAP.ps2},
+ {world:'cueva',solo:true,id:'cs2',title:'Cuerdas hacia la salida',chips:['solo','vertical','cuerda','agacharse'],newBlocks:[],players:1,
+  goal:'⭐ Sube por las cuerdas saltando, pasa agachado por el túnel y llega a la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' En una <b>cuerda</b> puedes saltar una y otra vez para <b>subir</b>. Si te quedas quieto, bajas despacio. Arriba hay un túnel bajo.',
+  hint:'Cuélgate de la cuerda y toca ↑ varias veces: cada salto te sube un poco. Desde arriba, salta hacia la plataforma.',
+  sol:[CTRL_RUN],
+  demo:[["ArrowRight",24],["",3],["ArrowUp",80],["ArrowRight+ArrowUp",3],["ArrowRight",9],["",2],["ArrowRight",52],["",3],["ArrowUp",31],["",5],["ArrowRight+ArrowUp",3],["ArrowRight",37],["",4],["ArrowLeft",32],["",3],["ArrowLeft",8],["",3],["ArrowUp",44],["",9],["ArrowLeft+ArrowUp",3],["ArrowLeft",21],["",12],["ArrowDown+ArrowLeft",111],["",3]], map:SMAP.cs2},
+ {world:'hielo',solo:true,id:'hs2',title:'La grieta',chips:['solo','vertical','viento','hielo'],newBlocks:[],players:1,
+  goal:'⭐ Baja por la grieta usando el viento para cruzar los pinchos. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. Las corrientes de aire salen de los pozos de pinchos: si caes en una, te eleva y puedes pasar al otro lado.',
+  hint:'Déjate caer en el viento y, cuando estés arriba, camina hacia la plataforma de enfrente. En el hielo frena antes del borde.',
+  sol:[CTRL_DJ],
+  demo:[["ArrowRight",63],["",19],["ArrowRight",32],["",2],["ArrowRight",49],["",3],["ArrowLeft",24],["",2],["ArrowLeft",83],["",26],["ArrowLeft",38],["",8],["ArrowLeft",32],["",3],["ArrowRight",24],["",2],["ArrowRight",73],["",19],["ArrowRight",41],["",8]], map:SMAP.hs2},
+ {world:'fabrica',solo:true,id:'fs2',title:'Bajada al volcán',chips:['solo','vertical','ascensor','láser'],newBlocks:[],players:1,
+  goal:'⭐ Baja en los ascensores hasta el fondo del volcán sin tocar la lava. Recoge las 2 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. Espera el ascensor arriba, súbete y bájate en la plataforma de abajo. Cuidado con el láser.',
+  hint:'Sube al ascensor cuando esté a tu altura. Abajo, espera a que el láser se apague para pasar.',
+  sol:[CTRL_ALL],
+  demo:[["",13],["ArrowRight",48],["",209],["ArrowRight",24],["",3],["ArrowRight",24],["",246],["ArrowRight",16],["",261],["ArrowRight",16],["",3],["ArrowRight",8],["",3]], map:SMAP.fs2},
+ {world:'desierto',solo:true,trepar:true,mecProg:true,monitor:['spared','ssuelta'],id:'ds1',title:'La torre que se desmorona',chips:['solo','vertical','sensor','¿piso arena suelta?'],newBlocks:['ssuelta'],extra:['inicio','siempre','si'],players:1,
+  goal:'⭐ Trepa la torre y cruza los puentes de <b>arena suelta</b> sin caer. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' La <b>arena suelta</b> se desmorona apenas la pisas: si caminas, te caes. Sensor nuevo: <b>«¿piso arena suelta?»</b>. Programa un reflejo que funcione solo: «al hacer clic en ▶» + «por siempre» + «si ¿piso arena suelta? → saltar». Mira el monitor de abajo.',
+  hint:'Agrega este programa aparte de tus teclas: al hacer clic en ▶ → por siempre → si ¿piso arena suelta? entonces saltar con fuerza 7. Después solo mantén → sobre el puente: el robot da saltitos solo.',
+  sol:[[...CTRL_TREPA,S(B('inicio'),B('siempre',{},[B('si',{},[B('saltar',{n:7})],B('ssuelta'))]))]], cheat:[CTRL_TREPA],
+  demo:[["ArrowRight",24],["",3],["ArrowRight+ArrowUp",89],["ArrowRight",5],["",2],["ArrowRight",89],["",3],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",79],["ArrowRight",5],["",2],["ArrowRight",9],["",3],["ArrowLeft+ArrowUp",4],["ArrowLeft",36],["",5],["ArrowLeft",56],["",3],["ArrowLeft+ArrowUp",67],["ArrowLeft",5],["",2],["ArrowLeft",25],["",3],["ArrowLeft",7],["",3]], map:SMAP.ds1},
+ {world:'desierto',solo:true,trepar:true,mecProg:true,monitor:['spared','ssuelta'],id:'ds2',title:'El pozo de arena',chips:['solo','vertical','sensor','y'],newBlocks:['op_and','stecla'],extra:['inicio','siempre','si'],players:1,
+  goal:'⭐ Baja por el pozo: la arena suelta se cae y te deja pasar. Abajo hay arena movediza. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Aquí la arena suelta también sirve para <b>bajar</b>: si tu reflejo de saltitos está activo, ¿cómo haces para caer cuando quieres? Piensa cuándo conviene el reflejo.',
+  hint:'Idea: que el reflejo funcione solo mientras mantienes una tecla. Bloques nuevos: «… y …» y «¿tecla → presionada?»: si ¿piso arena suelta? y ¿tecla → presionada? → saltar. Así, quieto, la arena se cae y bajas; con → la cruzas saltando.',
+  sol:[[...CTRL_TREPA,S(B('inicio'),B('siempre',{},[B('si',{},[B('saltar',{n:7})],B('op_and',{},null,null,null,{a:B('ssuelta'),b:B('stecla',{key:'ArrowRight'})}))]))]], cheat:[CTRL_TREPA],
+  demo:[["ArrowRight",120],["",3],["ArrowLeft",62],["",6],["ArrowLeft",8],["",3],["ArrowLeft",69],["",6],["ArrowRight",80],["",3],["ArrowRight",24],["",3],["ArrowRight",16],["",2],["ArrowRight",8],["",3]], map:SMAP.ds2},
+];
+(function(){
+  for(const lv of SLEVELS){
+    const i=LEVELS.findIndex(l=>l.world===lv.world&&l.boss); if(i<0) continue;
+    const jefe=LEVELS[i]; lv.blocks=[...jefe.blocks,...lv.newBlocks.filter(b=>!jefe.blocks.includes(b))];
+    if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];
+    LEVELS.splice(i,0,lv);
+  }
+})();
+/* =========================================================
+   ROBO MISIONES · TERRENO: rampas y mejoras del dibujo de los pisos
+   '/' = rampa que sube hacia la derecha · '\' = rampa que baja hacia la derecha.
+   La casilla de la rampa no es sólida: el robot (y los slimes, cajas…) se paran
+   sobre la línea inclinada (rampaY, llamado al final de moveY). La casilla de
+   abajo de una rampa tiene que ser sólida. Al llegar arriba, moveX lo sube un
+   escalón de hasta 16 px (rampaPaso) para que no se trabe en la esquina.
+   ========================================================= */
+const TERR={grid:null,hay:false};
+function hayRampas(){ if(TERR.grid!==grid){ TERR.grid=grid; TERR.hay=grid.some(r=>r.includes('/')||r.includes('\\')); } return TERR.hay; }
+const esRampa=ch=>ch==='/'||ch==='\\';
+function superficieRampa(c,r,x){ const ch=at(c,r), xl=Math.max(0,Math.min(T,x-c*T)); return ch==='/'?r*T+T-xl:ch==='\\'?r*T+xl:null; }
+function rampaY(e,antes){
+  if(!hayRampas()||e.vy<0) return;
+  const cx=e.x+e.w/2, c=Math.floor(cx/T), fy=e.y+e.h;
+  for(let r=Math.floor((fy-T/2)/T);r<=Math.floor((fy+(antes?16:1))/T);r++){
+    const sy=superficieRampa(c,r,cx); if(sy==null) continue;
+    if(fy>=sy-(antes?16:0.5)&&fy<=sy+22){ e.y=sy-e.h-0.01; e.onGround=true; e.vy=0; return; }
+  }
+}
+function rampaPaso(e){
+  if(!hayRampas()||!e.onGround) return false;
+  const c=Math.floor((e.x+e.w/2)/T), r=Math.floor((e.y+e.h-1)/T);
+  if(!esRampa(at(c,r))&&!esRampa(at(c,r+1))&&!esRampa(at(c-1,r))&&!esRampa(at(c+1,r))) return false;
+  for(let up=1;up<=16;up++) if(!rectSolid(e.x,e.y-up,e.w,e.h)){ e.y-=up; return true; }
+  return false;
+}
+// dibujo de la rampa: el relleno del mundo recortado en triángulo y la orilla de arriba en diagonal
+function drawRampa(ch,x,y,c,r){
+  const sube=ch==='/', m=typeof platMundo==='function'&&platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`);
+  const ax=x, ay=sube?y+T:y, bx=x+T, by=sube?y:y+T;
+  ctx.save(); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(sube?x+T:x,y+T); ctx.closePath(); ctx.clip();
+  if(rel) ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T); else { ctx.fillStyle=theme.dirt; ctx.fillRect(x,y,T,T); }
+  ctx.restore();
+  // orilla: pasto, nieve, roca… (el color de arriba del mundo) y la línea de tinta
+  ctx.save(); ctx.lineCap='round';
+  ctx.save(); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(sube?x+T:x,y+T); ctx.closePath(); ctx.clip();
+  ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T); ctx.restore();
+  const orilla={pradera:'rgba(122,168,74,.9)',hielo:'rgba(236,248,255,.95)',desierto:'rgba(240,214,150,.95)',cueva:'rgba(150,120,95,.9)',fabrica:'rgba(110,100,100,.9)',taller:'rgba(150,110,70,.9)'}[m]||theme.top;
+  ctx.strokeStyle=orilla; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(ax,ay+3); ctx.lineTo(bx,by+3); ctx.stroke();
+  ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(ax,ay-1.5); ctx.lineTo(bx,by-1.5); ctx.stroke();
+  ctx.restore();
+  return true;
+}
+// borde de tinta y sombra en los costados y la parte de abajo que quedan al aire (así un muro se ve como bloque, no como papel tapiz)
+function bordesBloque(x,y,c,r,solido){
+  const L=!solido(c-1,r), R=!solido(c+1,r), D=!solido(c,r+1);
+  if(!L&&!R&&!D) return;
+  ctx.save();
+  const sombra=(x0,y0,x1,y1)=>{const g=ctx.createLinearGradient(x0,y0,x1,y1); g.addColorStop(0,'rgba(59,38,24,.28)'); g.addColorStop(1,'rgba(59,38,24,0)'); ctx.fillStyle=g;};
+  if(L){ sombra(x,0,x+8,0); ctx.fillRect(x,y,8,T); }
+  if(R){ sombra(x+T,0,x+T-8,0); ctx.fillRect(x+T-8,y,8,T); }
+  if(D){ sombra(0,y+T,0,y+T-8); ctx.fillRect(x,y+T-8,T,8); }
+  ctx.strokeStyle='rgba(59,38,24,.85)'; ctx.lineWidth=2.5; ctx.lineCap='round'; ctx.beginPath();
+  if(L){ ctx.moveTo(x+1,y); ctx.lineTo(x+1,y+T); }
+  if(R){ ctx.moveTo(x+T-1,y); ctx.lineTo(x+T-1,y+T); }
+  if(D){ ctx.moveTo(x,y+T-1); ctx.lineTo(x+T,y+T-1); }
+  ctx.stroke(); ctx.restore();
+}
 /* =========================================================
    ROBO MISIONES · MODO AVENTURA
    Juega seguidas las misiones ya ganadas, sin el editor, con lo que
@@ -6289,7 +6659,7 @@ function decoLista(){
   let n=0; while(tieneArte(`deco_${w}_${n+1}`)) n++;
   const ni=typeof adornosIlus==='function'?adornosIlus(w):0; if(ni) n=Math.min(n,ni)||ni;   // en acuarela: solo los que tienen dibujo
   const list=[], seed=[...String(level&&level.id||'x')].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7);
-  if(n) for(let c=0;c<GW;c++) for(let r=2;r<ROWS;r++){
+  if(n) for(let c=0;c<GW;c++) for(let r=2;r<GH;r++){
     if(grid[r][c]!=='#'||grid[r-1][c]!=='.'||grid[r-2][c]!=='.') continue;
     const h=Math.abs(hash(c+seed,r*13+seed));
     if(h%100>=24) continue;
@@ -6333,7 +6703,7 @@ const fxChispa=(x,y)=>fxSpr('fx_spark',x,y,{s0:16,s1:50,life:14,rot:0.8});
 const fxHumo=(x,y)=>fxSpr('fx_puff',x,y,{s0:20,s1:58,life:28,vy:-0.6});
 const fxOnda=(x,y,g)=>fxSpr('fx_ring',x,y,{s0:20,s1:g||120,life:22});
 const fxBrillo=(x,y)=>fxSpr('fx_sparkle',x,y,{s0:14,s1:52,life:22,rot:2});
-function fxConfeti(){for(let i=0;i<7;i++) fxSpr('fx_confetti',camX+60+Math.random()*(W-120),60+Math.random()*220,{s0:30,s1:90,life:50+Math.random()*20,vy:0.6});}
+function fxConfeti(){for(let i=0;i<7;i++) fxSpr('fx_confetti',camX+60+Math.random()*(W-120),camY+60+Math.random()*220,{s0:30,s1:90,life:50+Math.random()*20,vy:0.6});}
 function fxFlotan(name,x,y,n){for(let i=0;i<(n||4);i++) fxSpr(name,x+(Math.random()-.5)*30,y,{s0:12,s1:22,life:40+i*6,vy:-1-Math.random(),vx:(Math.random()-.5)*1.2});}
 
 /* --- NPC con imagen --- */
@@ -6442,7 +6812,7 @@ function estCargar(lv){
   if(k!=null&&EST.list[k]&&players.length){
     const s=EST.list[k]; EST.run=k;
     for(const p of players){p.x=p.sx=s.c*T+7; p.y=p.sy=s.r*T+T-34;}
-    camX=0; updateCam(true);
+    camX=0; camY=0; updateCam(true);
   }
   zonaUpdate();
 }
@@ -6531,7 +6901,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':z.sinTeclas?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; let r=0; while(r<ROWS-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; let r=0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }
@@ -6648,6 +7018,8 @@ const OW_ILUS_NODOS=[[24.5,63.5],[33.5,50.5],[45,65],[60.5,54],[74.5,47.5],[66.5
 const OW_ILUS_MUELLE=[14.6,71.5], OW_ILUS_CIMA=[73.2,19.5], OW_ILUS_BANCO=[73.5,64.5];   // 7.º en la cima (castillo/fábrica/taller), 8.º en el muelle, 9.º abajo a la derecha
 // claros del sendero propios de una isla (las 5 primeras comparten el mismo dibujo de camino)
 const OW_ILUS_NODOS_ISLA={desierto:[[12,50.5],[26.5,57.5],[37.5,36],[47,58],[62,60],[75,38.5],[87.5,58.5]]};
+// lugar fijo del ramal Solo en una isla (en %), cuando el cálculo automático cae encima de otro nodo
+const OW_ILUS_RAMAL={desierto:[[36,80],[58,82]]};
 function owPuntosIlus(n,tema){
   const propios=OW_ILUS_NODOS_ISLA[tema]; if(propios) return n<=propios.length?propios.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]):null;
   if(n>9) return null;
@@ -6753,6 +7125,34 @@ function owIrIsla(w){
 }
 
 /* --- mapa de una isla: niveles en un camino --- */
+// camino «Solo» (30-solo.js): los nodos del mundo van por el sendero de siempre; los niveles Solo
+// forman un ramal aparte, entre el nivel de antes de los cooperativos y el jefe
+function owConRamal(m,puntos,W,H){
+  const prin=m.lvs.filter(x=>!x.lv.solo), sol=m.lvs.filter(x=>x.lv.solo);
+  const P0=puntos(prin.length); if(!P0) return null;
+  const P=[]; let k=0; for(const x of m.lvs) if(!x.lv.solo) P[m.lvs.indexOf(x)]=P0[k++];
+  if(!sol.length) return P;
+  const i0=m.lvs.indexOf(sol[0]), iA=m.lvs.findIndex(x=>x.lv.players===2)-1, iB=i0+sol.length;
+  const A=P[Math.max(0,iA)], B=P[iB]||P[i0-1];
+  const co=m.lvs.map((x,i)=>x.lv.players===2?P[i]:null).filter(Boolean);
+  const cx=co.reduce((a,q)=>a+q[0],0)/(co.length||1), cy=co.reduce((a,q)=>a+q[1],0)/(co.length||1);
+  const dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1; let nx=-dy/L, ny=dx/L;
+  const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2; if((cx-mx)*nx+(cy-my)*ny>0){nx=-nx; ny=-ny;}
+  const d=H*0.2, fijo=puntos.ramal;
+  if(fijo){ sol.forEach((x,j)=>{const q=fijo[j]; if(q) P[m.lvs.indexOf(x)]=[q[0]*W/100,q[1]*H/100];}); return P; }
+  sol.forEach((x,j)=>{const t=(j+1)/(sol.length+1); P[m.lvs.indexOf(x)]=[Math.max(70,Math.min(W-70,A[0]+dx*t+nx*d)),Math.max(70,Math.min(H-70,A[1]+dy*t+ny*d))];});
+  return P;
+}
+// ramal Solo dibujado (línea punteada) y etiquetas «Con compañero» / «Solo» en la bifurcación
+function owRamalSVG(m,P,esc_){
+  const sol=m.lvs.filter(x=>x.lv.solo); if(!sol.length) return '';
+  const i0=m.lvs.indexOf(sol[0]), iA=m.lvs.findIndex(x=>x.lv.players===2)-1, iB=i0+sol.length, iC=iA+1;
+  const pts=[P[iA],...sol.map(x=>P[m.lvs.indexOf(x)]),P[iB]].filter(Boolean);
+  const abierto=isUnlocked(sol[0].i), col=abierto?'#8a5a2b':'#b8a888', k=esc_||1;
+  const linea=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fbf3dd" stroke-width="${12*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${6*k}" stroke-dasharray="${2*k} ${15*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const etq=(q,t,ico,abajo)=>q?`<g class="ow-ramal-etq" transform="translate(${q[0]},${q[1]+(abajo?52:-48)*k})"><rect x="${-66*k}" y="${-15*k}" width="${132*k}" height="${28*k}" rx="${14*k}" fill="#fbf3dd" stroke="#3B2618" stroke-width="2"/><text y="${5*k}" text-anchor="middle" font-size="${14*k}" font-weight="800" fill="#3B2618">${ico} ${t}</text></g>`:'';
+  return linea+etq(P[i0],'Solo','🧗')+etq(P[iC],'Con compañero','👥',true);
+}
 function owPuntos(n){
   const P=[]; if(n<=1) return [[500,340]];
   for(let k=0;k<n;k++){const t=k/(n-1); P.push([125+t*750, 345+Math.sin(t*Math.PI*2.1+.3)*120]);}
@@ -6763,24 +7163,26 @@ function owNodoInfo(lv){
   if(lv.desafio) return {ico:'🪙',cls:'desafio',r:34};
   if(lv.editor) return {ico:'🛠',cls:'editor',r:30};
   if(lv.players===2) return {ico:'👥',cls:'coop',r:30};
+  if(lv.solo) return {ico:'🧗',cls:'solo',r:30};
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
 }
 function owIsla(g,m){
-  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.length,owTema(m.w))) return owIslaIlus(g,m);
+  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.filter(x=>!x.lv.solo).length,owTema(m.w))) return owIslaIlus(g,m);
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w), t=OW_TEMAS[tema];
-  const P=owPuntos(m.lvs.length), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
+  const P=owConRamal(m,owPuntos,1000,620), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const seed=(wd.n||1)*131;
   // deco: lugares fijos, sin tapar el camino
   const R=owAzar(seed+5), deco=[];
   for(let k=0;k<26;k++){const x=90+R()*820, y=130+R()*400; if(P.some(p=>Math.hypot(p[0]-x,p[1]-y)<70)) continue; if(Math.hypot((x-500)/430,(y-340)/245)>1) continue; deco.push(owDeco(t.deco,x,y,.8+R()*.5));}
   let camino='';
-  for(let k=0;k+1<P.length;k++){
-    const a=P[k],b=P[k+1], abierto=isUnlocked(m.lvs[k+1].i);
+  const prin=m.lvs.map((x,i)=>i).filter(i=>!m.lvs[i].lv.solo);
+  for(let q=0;q+1<prin.length;q++){
+    const k=prin[q], a=P[k],b=P[prin[q+1]], abierto=isUnlocked(m.lvs[prin[q+1]].i);
     camino+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${abierto?'#8a5a2b':'#c2b392'}" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round"/>`;
   }
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r;
-    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':'#fbf3dd';
+    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     const color=locked?'#7a6a52':(done||lv.boss)?'#fff':TINTA;
     return `<g class="ow-nodo ${inf.cls}${locked?' locked':''}${done?' done':''}${lv.id===sel?' sel':''}" data-id="${lv.id}" tabindex="${locked?-1:0}" role="button" aria-label="${esc(etiquetaNivel(lv))}: ${esc(lv.title)}${locked?' (bloqueado)':done?' (completado)':''}" transform="translate(${x},${y})">
       <ellipse cy="${r*.55}" rx="${r}" ry="${r*.42}" fill="rgba(62,42,23,.22)"/>
@@ -6796,7 +7198,7 @@ function owIsla(g,m){
   g.className='ow-wrap isla';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
       <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
-    <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}">${OW_MAR}${isla}${deco.join('')}${camino}${nodos}
+    <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}">${OW_MAR}${isla}${deco.join('')}${camino}${owRamalSVG(m,P)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-24})">${owRobotSVG()}</g></svg>
     <p class="ow-ayuda">⬅ ➡ para caminar · Enter para jugar · Esc para volver a las islas</p></div>
     <aside class="ow-ficha" id="owFicha"></aside>`;
@@ -6811,15 +7213,16 @@ function owIsla(g,m){
 }
 function owIslaIlus(g,m){
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w);
-  const P=owPuntosIlus(m.lvs.length,owTema(m.w)), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
+  const P=owConRamal(m,Object.assign(n=>owPuntosIlus(n,tema),{ramal:OW_ILUS_RAMAL[tema]}),OW_IW,OW_IH), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r-2;
-    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':'#fbf3dd';
+    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     let ico;
     if(locked) ico=owIco('candado','🔒',r*1.35);
     else if(done&&!lv.boss) ico=`<text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">✓</text>`;
     else if(lv.boss) ico=owIco('corona','👑',r*1.5,-2);
     else if(lv.players===2) ico=owIco('coop','👥',r*1.55);
+    else if(lv.solo) ico=owIco('solo','🧗',r*1.4);
     else if(lv.editor) ico=owIco('taller','🛠',r*1.4);
     else if(lv.desafio) ico=`<text y="9" text-anchor="middle" font-size="25" font-weight="800">🪙</text>`;
     else ico=`<text y="9" text-anchor="middle" font-size="25" font-weight="800" fill="#3B2618">${esc(inf.ico)}</text>`;
@@ -6833,7 +7236,7 @@ function owIslaIlus(g,m){
   g.className='ow-wrap isla ilus';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
       <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
-    <svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}"><image href="${ilus('isla_'+tema)}" width="${OW_IW}" height="${OW_IH}"/>${nodos}
+    <svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}"><image href="${ilus('isla_'+tema)}" width="${OW_IW}" height="${OW_IH}"/>${owRamalSVG(m,P,1.25)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-26})"><g transform="scale(1.15)">${owRobotSVG()}</g></g></svg>
     <p class="ow-ayuda">← → para caminar · Enter para jugar · Esc para volver a las islas</p></div>
     <aside class="ow-ficha" id="owFicha"></aside>`;
@@ -6848,7 +7251,7 @@ function owIslaIlus(g,m){
 }
 // «👑 Jefe», «👥 Cooperativo»… con el ícono ilustrado
 function etqConIco(lv){
-  const t=esc(etiquetaNivel(lv)), m={'👑':['corona'],'👥':['coop'],'🛠️':['taller']};
+  const t=esc(etiquetaNivel(lv)), m={'👑':['corona'],'👥':['coop'],'🛠️':['taller'],'🧗':['solo']};
   for(const e in m) if(t.startsWith(e)) return icoHTML(m[e][0],e)+t.slice(e.length);
   return t;
 }
@@ -6856,7 +7259,7 @@ function owFichaNivel(x){
   const f=$('owFicha'); if(!f||!x) return;
   const {lv,i}=x, locked=!isUnlocked(i), done=!!store.done[lv.id];
   const nuevos=(lv.newBlocks||[]).filter(t=>DEFS[t]).map(t=>`<span class="chip blq" style="background:${CATS[DEFS[t].cat].color}">${esc(blockText(t))}</span>`).join(' ');
-  const tipo=lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
+  const tipo=lv.solo?'Camino Solo · para un jugador · nivel vertical (abre el jefe igual que los cooperativos)':lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
   f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
@@ -6874,7 +7277,9 @@ function owIrNivel(id){
   const dy=owIsla.dy||24; owCaminar(a<0?[[P[b][0],P[b][1]-dy]]:owTramo(P,a,b).map(p=>[p[0],p[1]-dy]));
 }
 // puntos por los que pasa el robot de a hasta b (sigue el camino)
-function owTramo(P,a,b){const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d) r.push(P[k]); return r;}
+function owTramo(P,a,b){
+  const m=owIsla.m, ram=k=>{const l=m&&m.lvs[k]&&m.lvs[k].lv; return !l?'':l.solo?'s':l.players===2?'c':'';};
+  const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d){ const x=ram(k); if(x&&x!==ram(a)&&x!==ram(b)) continue; r.push(P[k]); } return r;}
 function owCaminar(pts){
   const rob=$('owRobot'); if(!rob||!pts.length) return;
   cancelAnimationFrame(OW.anim);
@@ -6922,6 +7327,7 @@ renderMap=function(){
   if(MAPA.mundo){ OW.isla[GAME]=MAPA.mundo; owIsla(g,owMundos().find(m=>m.w===MAPA.mundo)); }
   else owIslas(g);
   if(typeof avMapa==='function') avMapa();
+  temaMundo();
 };
 
 /* --- íconos ilustrados en los botones fijos --- */
@@ -7758,12 +8164,19 @@ function bossIlus(B,S,bcx){
    Debajo de la superficie va el relleno del mundo (tierra, roca, hielo, ladrillo o madera). */
 const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10]}};
 const platMundo=()=>(typeof FONDO_DE!=='undefined')&&FONDO_DE[artW()];
-const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>'.includes(at(c,r));
+const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>/\\'.includes(at(c,r));
 function pisoIlus(x,y,c,r){
   const m=platMundo(); if(!m) return false;
-  const arriba=at(c,r-1), sup=!'#I<>'.includes(arriba);
+  const arriba=at(c,r-1), sup=!'#I<>/\\'.includes(arriba);
   const rel=imgIlus(`plat_${m}_relleno`); if(!rel) return false;
-  if(!sup||solidoPiso(c,r+1)) ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
+  if(!sup||solidoPiso(c,r+1)){
+    // el cuadrito del relleno se elige al azar (no en tablero de ajedrez) y se oscurece mientras más hondo: menos «papel tapiz»
+    ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
+    ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T);   // velo de papel: el dibujo del relleno se nota menos (menos «papel tapiz»)
+    let d=0; while(d<5&&solidoPiso(c,r-d-1)&&at(c,r-d-1)!=='/'&&at(c,r-d-1)!=='\\') d++;
+    if(d>1){ ctx.fillStyle=`rgba(59,38,24,${Math.min(.3,(d-1)*.075)})`; ctx.fillRect(x,y,T,T); }   // más hondo, más oscuro
+    if(!sup&&typeof bordesBloque==='function') bordesBloque(x,y,c,r,(a,b)=>solidoPiso(a,b)||esRampa(at(a,b)));
+  }
   if(!sup) return true;
   const izq=!solidoPiso(c-1,r), der=!solidoPiso(c+1,r);
   const pz=n=>imgIlus(`plat_${m}_${n}`), E=PLAT.ESC, S=PLAT.SUP[m];
@@ -7888,7 +8301,7 @@ function renderCourses(){
 }
 // dibuja una escena de cada juego en su tarjeta (sin tocar lo que el alumno estaba jugando)
 function pintarPortadas(){
-  const antes={GAME,level,levelIndex,camX,playing,won,ctx,theme};
+  const antes={GAME,level,levelIndex,camX,camY,playing,won,ctx,theme};
   for(const cv of document.querySelectorAll('#courses canvas.ccover')){
     const g=GAMES[cv.dataset.g]; if(!g) continue;
     try{
@@ -7904,7 +8317,7 @@ function pintarPortadas(){
       (DIBUJO[g.id]||drawWorld)();
     }catch(e){ console.warn('portada',g.id,e); }
   }
-  ({GAME,level,levelIndex,camX,playing,won,ctx,theme}=antes);
+  ({GAME,level,levelIndex,camX,camY,playing,won,ctx,theme}=antes);
 }
 setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },700);
 setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },2000);

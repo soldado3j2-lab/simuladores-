@@ -36,6 +36,29 @@ El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que re
 - **Arte del encargo 3:** estaciones (bloque, idea, punto de control apagado/encendido), carteles antes de cada zona (roca, imán, láser, oscuro), compuertas y botones rojo/azul/verde, la roca que rueda, la puerta que habla e íconos de nivel en el mapa.
 - Mapa: primero tarjetas grandes de mundo con su fondo SVG; al hacer clic, sus niveles (Nivel 1, Nivel 2, Cooperativo, Jefe). Lo usan todos los juegos.
 
+### Camino Solo, niveles verticales y rampas (`30-solo.js`, `31-terreno.js`, diciembre 2026)
+
+Pedido del profesor: en casa, un alumno solo no podía llegar al jefe porque los cooperativos son de 2. Ahora, **después del Nivel 2 el camino se bifurca**: «👥 Con compañero» (los 3 cooperativos) o «🧗 Solo» (2 niveles). **Cualquiera de los dos abre el jefe.** Los niveles Solo son **verticales** (se sube o se baja; la cámara sigue al robot en Y) y cada mundo trae una mecánica nueva:
+
+| Mundo | Niveles | Mecánica (letra en el mapa) | Sensor |
+|---|---|---|---|
+| Pradera | `ps1` Resortes del jardín, `ps2` La torre del roble (sube) | resorte `=`: rebota solo | «¿piso un resorte?» |
+| Cueva | `cs1` El pozo profundo (baja), `cs2` Cuerdas hacia la salida (sube) | cuerda `\|`: se resbala despacio, se salta desde ella | «¿toco una cuerda?» |
+| Hielo | `hs1` Corrientes de aire (sube), `hs2` La grieta (baja) | viento `%`: empuja hacia arriba | «¿hay viento?» |
+| Fábrica | `fs1` Ascensores (sube), `fs2` Bajada al volcán (baja) | ascensor `Y` (topes invisibles `+`) | «¿estoy en un ascensor?» |
+| Desierto | `ds1` La torre que se desmorona, `ds2` El pozo de arena | arena suelta `S`: se cae 5 cuadros después de pisarla y vuelve | «¿piso arena suelta?» |
+
+- `solo:true` en el nivel. `isUnlocked` (05-pantallas.js): el Solo 1 se abre con el Nivel 2; el jefe se abre con el último coop **o** el último Solo. `sigNivel(i)` decide el «Siguiente →» (después del último coop salta los Solo).
+- En los mundos viejos la mecánica es **automática**. **Desde el Desierto todo se programa**: con `mecProg:true` el resorte no rebota (pero «saltar» sobre él llega a 22), en cuerda y viento «subir» no tiene límite, y el ascensor se mueve solo con «subir»/«bajar» de quien va encima. En el Desierto, `ds1` pide un reflejo «si ¿piso arena suelta? → saltar» y `ds2` lo combina con «y» + «¿tecla presionada?» (sin el reflejo no se gana: `cheat`).
+- `level.monitor`: lista de sensores que se ven en el monitor de abajo (`hudIslas`, 29-islas.js).
+- Mapa de la isla: los nodos Solo salen en un ramal punteado aparte (`owConRamal`/`owRamalSVG` en 26-mapa-mundos.js; `OW_ILUS_RAMAL` fija posiciones donde el automático choca).
+- **Rampas** (`31-terreno.js`): `'/'` sube a la derecha y `'\'` baja. No son sólidas: `rampaY` pone al robot sobre la pendiente al final de `moveY` y `rampaPaso` lo deja subir escalones de hasta 16 px en `moveX`. `bordesBloque` dibuja contorno de tinta y sombra en los lados expuestos de los pisos; el relleno lleva un velo de papel y se oscurece con la profundidad.
+- **Pendiente:** el profesor juega a mano los 10 Solo; arte propio de resorte, cuerda, viento, ascensor, arena suelta y rampas (encargo); versión programable de cada mecánica en los Desafíos de los mundos viejos.
+
+### Pantalla temática por mundo (diciembre 2026)
+
+Al entrar a una isla o a uno de sus niveles, `temaMundo()` (05-pantallas.js; la llaman `show` y `renderMap`) pone `body[data-mundo]` y `--fondo-mundo` (la acuarela `fondo_<mundo>` con velo de papel). En `app.css` cada mundo cambia `--lapiz`, `--verde`, la barra de arriba y los bordes de los paneles, y suma un adorno (🌼 💎 ❄️ ⚙️ 🔧 🌵). Las hojas del cuaderno siguen de papel. La portada y el mapa de islas quedan sin tema.
+
 ### «🎨 Mi robot»: personalizar el robot (diciembre 2026)
 
 Botón **🎨 Mi robot** en el mapa de Robo Misiones (`27-personaje.js`). El robot es **del grupo**: se guarda en `store.look` y viaja con el progreso.

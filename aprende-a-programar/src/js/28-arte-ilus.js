@@ -113,12 +113,19 @@ function bossIlus(B,S,bcx){
    Debajo de la superficie va el relleno del mundo (tierra, roca, hielo, ladrillo o madera). */
 const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10]}};
 const platMundo=()=>(typeof FONDO_DE!=='undefined')&&FONDO_DE[artW()];
-const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>'.includes(at(c,r));
+const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>/\\'.includes(at(c,r));
 function pisoIlus(x,y,c,r){
   const m=platMundo(); if(!m) return false;
-  const arriba=at(c,r-1), sup=!'#I<>'.includes(arriba);
+  const arriba=at(c,r-1), sup=!'#I<>/\\'.includes(arriba);
   const rel=imgIlus(`plat_${m}_relleno`); if(!rel) return false;
-  if(!sup||solidoPiso(c,r+1)) ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
+  if(!sup||solidoPiso(c,r+1)){
+    // el cuadrito del relleno se elige al azar (no en tablero de ajedrez) y se oscurece mientras más hondo: menos «papel tapiz»
+    ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
+    ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T);   // velo de papel: el dibujo del relleno se nota menos (menos «papel tapiz»)
+    let d=0; while(d<5&&solidoPiso(c,r-d-1)&&at(c,r-d-1)!=='/'&&at(c,r-d-1)!=='\\') d++;
+    if(d>1){ ctx.fillStyle=`rgba(59,38,24,${Math.min(.3,(d-1)*.075)})`; ctx.fillRect(x,y,T,T); }   // más hondo, más oscuro
+    if(!sup&&typeof bordesBloque==='function') bordesBloque(x,y,c,r,(a,b)=>solidoPiso(a,b)||esRampa(at(a,b)));
+  }
   if(!sup) return true;
   const izq=!solidoPiso(c-1,r), der=!solidoPiso(c+1,r);
   const pz=n=>imgIlus(`plat_${m}_${n}`), E=PLAT.ESC, S=PLAT.SUP[m];
