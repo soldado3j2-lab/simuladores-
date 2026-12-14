@@ -14,7 +14,7 @@
 var COLUMNAS = {
   Cursos: ['codigo', 'nombre', 'activo', 'creado'],
   // un GRUPO de un curso: lo crea un alumno con el código del curso; todos sus integrantes comparten el progreso
-  Grupos: ['grupo', 'nombre', 'curso', 'creador', 'creado', 'ultimoAcceso'],
+  Grupos: ['grupo', 'nombre', 'curso', 'creador', 'creado', 'ultimoAcceso', 'monedas'],   // monedas: lista JSON de desafíos cuya moneda ya entregó el profe
   // cada ALUMNO tiene su usuario y su contraseña, y pertenece a un grupo
   Alumnos: ['usuario', 'nombre', 'grupo', 'sal', 'hash', 'creado', 'ultimoAcceso', 'debeCambiar', 'fallos', 'bloqueoHasta'],
   Progreso: ['grupo', 'actualizado', 'puntos', 'resumen', 'estado'].concat(
@@ -83,6 +83,7 @@ function crearAPI(env) {
     for (var n = 2; n <= 20; n++) o['estado' + n] = s.substr((n - 1) * TROZO, TROZO);
     return o;
   }
+  function listaMonedas(g) { try { var l = JSON.parse(texto(g && g.monedas) || '[]'); return Array.isArray(l) ? l.map(texto).filter(Boolean) : []; } catch (e) { return []; } }
   function leerResumen(fila) { try { return JSON.parse(texto(fila && fila.resumen) || '{}') || {}; } catch (e) { return {}; } }
 
   /* --- búsquedas --- */
@@ -116,7 +117,8 @@ function crearAPI(env) {
       var pr = prog[g.grupo], l = als[g.grupo] || [];
       return {grupo: g.grupo, nombre: texto(g.nombre), creador: texto(g.creador), creado: num(g.creado), ultimoAcceso: num(g.ultimoAcceso),
               integrantes: l.map(function (a) { return {usuario: a.usuario, nombre: texto(a.nombre), ultimoAcceso: num(a.ultimoAcceso), debeCambiar: verdad(a.debeCambiar), creador: a.usuario === g.creador}; }),
-              puntos: pr ? num(pr.puntos) : 0, resumen: leerResumen(pr), actualizado: pr ? num(pr.actualizado) : 0};
+              puntos: pr ? num(pr.puntos) : 0, resumen: leerResumen(pr), actualizado: pr ? num(pr.actualizado) : 0,
+              entregadas: listaMonedas(g)};
     });
   }
   function ranking(curso) {
@@ -381,6 +383,17 @@ function crearAPI(env) {
       anotar('', 'profe.borrarGrupo', gr.fila.grupo);
       return {};
     },
+    // moneda de un desafío: el profe marca que ya la entregó (o lo deshace)
+    'profe.moneda': function (p) {
+      sesion(p, 'profe');
+      var gr = grupoDe(p.grupo); if (!gr) falla('Ese grupo no existe.');
+      var id = texto(p.desafio).slice(0, 20); if (!/^[a-z0-9_]+$/i.test(id)) falla('Desafío inválido.');
+      var l = listaMonedas(gr.fila).filter(function (x) { return x !== id; });
+      if (p.entregada) l.push(id);
+      db.actualizar('Grupos', gr.i, {monedas: JSON.stringify(l)});
+      anotar('', 'profe.moneda', gr.fila.grupo + ' ' + id + (p.entregada ? ' entregada' : ' pendiente'));
+      return {entregadas: l};
+    },
     'profe.ranking': function (p) {
       sesion(p, 'profe');
       return {grupos: ranking(normCodigo(p.curso))};
@@ -412,6 +425,7 @@ function crearAPI(env) {
    Todas las celdas usan formato «texto sin formato» (@) para que Google
    no convierta códigos o tokens en números ni textos con «=» en fórmulas.
    ========================================================= */
+var HOJA_REVISADA = {};
 function hojaDe(nombre) {
   var ss = SpreadsheetApp.getActiveSpreadsheet(), h = ss.getSheetByName(nombre), cols = COLUMNAS[nombre];
   if (!h) {
@@ -420,7 +434,16 @@ function hojaDe(nombre) {
     h.getRange(1, 1, 1, cols.length).setValues([cols]);
     h.getRange(1, 1, 1, cols.length).setFontWeight('bold');
     h.setFrozenRows(1);
+  } else if (!HOJA_REVISADA[nombre]) {
+    // una hoja de una versión anterior: agrega al final los encabezados de las columnas nuevas
+    var n = h.getLastColumn();
+    if (n < cols.length) {
+      h.getRange(1, n + 1, h.getMaxRows(), cols.length - n).setNumberFormat('@');
+      h.getRange(1, n + 1, 1, cols.length - n).setValues([cols.slice(n)]);
+      h.getRange(1, n + 1, 1, cols.length - n).setFontWeight('bold');
+    }
   }
+  HOJA_REVISADA[nombre] = true;
   return h;
 }
 

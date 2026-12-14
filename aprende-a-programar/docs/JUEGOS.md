@@ -35,6 +35,21 @@ El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que re
 - **Arte del encargo 3:** estaciones (bloque, idea, punto de control apagado/encendido), carteles antes de cada zona (roca, imán, láser, oscuro), compuertas y botones rojo/azul/verde, la roca que rueda, la puerta que habla e íconos de nivel en el mapa.
 - Mapa: primero tarjetas grandes de mundo con su fondo SVG; al hacer clic, sus niveles (Nivel 1, Nivel 2, Cooperativo, Jefe). Lo usan todos los juegos.
 
+### Desafíos y monedas (diciembre 2026)
+
+Pedido del profesor: cada mundo termina con un **Desafío** opcional y difícil que usa todo lo aprendido. Si un grupo lo gana, gana **una moneda** (el profe da monedas reales que se juntan para una impresión 3D).
+
+- Campo `desafio:true` en la misión. Va **después del jefe** de su mundo. Es opcional: `isUnlocked` (`05-pantallas.js`) salta los desafíos, así que el mundo siguiente se abre al ganar el jefe.
+- Etiqueta «🪙 Desafío», nodo dorado en el mapa de la isla y mensaje de moneda en la ventana de victoria (`finishLevel`).
+- `calcResumen` (`16-cuentas.js`) sube `desafios:[ids]` y cada desafío vale 5 puntos. El servidor guarda en la columna `monedas` de **Grupos** las que el profe ya entregó (acción `profe.moneda`). En una hoja antigua la columna se agrega sola (`hojaDe`).
+- Panel del profe → pestaña **🪙 Monedas**: por grupo, las ganadas y las por entregar; al tocar una moneda se marca entregada (y se puede deshacer).
+- Los 4 desafíos de 8.º (una pantalla, 1 jugador, demos grabadas con el robot de prueba):
+  - `dpr` **La torre del jardín** (Pradera): tres pisos; hay que subir la caja al segundo piso para el botón, coger la llave, romper el muro y abrir la puerta.
+  - `dcu` **El lago escondido** (Cueva, oscuro con linterna): el lago solo se cruza **corriendo**; roca con ritmo, pinchos que solo se ven con linterna, túnel agachado y llave.
+  - `dhi` **El glaciar** (Hielo): llave por el hielo, agua que se cruza con salto + impulso, pared que solo se sube con **doble salto**, carámbanos.
+  - `dfa` **El río de lava** (Fábrica, láser siempre encendido): caja en el botón para abrir la reja, lava tan ancha que solo se cruza **planeando** y láser que se pasa con **escudo**.
+- Se comprobó con el robot de prueba que sin correr no se cruza el lago y sin planear no se cruza la lava.
+
 ### Mundo 5 · Taller de NPC (`19-robo-npc.js`, `NLEVELS` se agrega al final de `LEVELS`)
 
 El alumno sigue manejando su robot con el teclado y además programa a los enemigos en la pestaña **«👾 Enemigos»** (`robotOf()[2]`, o `code[id][2]` en «Este nivel»). Cada `N` del mapa es un robot malvado que corre ese programa (como los clones de Scratch). Si un NPC se cae o pisa lava/pinchos se apaga y vuelve; si el robot le pega, se apaga 3 s (en `defeat` queda apagado).

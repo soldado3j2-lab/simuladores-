@@ -9,7 +9,12 @@ $('btnFreeMap').onclick=()=>openLevel(GAMES[GAME].free,-1);
 $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();};
 
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
-function isUnlocked(i){return store.teacher||i===0||!!store.done[GL()[i].id]||!!store.done[GL()[i-1].id];}
+// los Desafíos son opcionales: no hace falta ganarlos para seguir (el nivel que viene después mira el anterior al desafío)
+function isUnlocked(i){
+  const L=GL(); if(store.teacher||i===0||store.done[L[i].id]) return true;
+  let j=i-1; if(!L[i].desafio) while(j>0&&L[j].desafio) j--;
+  return !!store.done[L[j].id];
+}
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
 const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
@@ -24,8 +29,8 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 // «Nivel 2», «Cooperativo», «Jefe»… según el tipo y su orden dentro del mundo
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
-  if(lv.boss) return '👑 Jefe'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
-  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.editor&&l.players!==2);
+  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2);
   return 'Nivel '+(mis.indexOf(lv)+1);
 }
 function abrirMundo(w){MAPA.mundo=w; renderMap();}

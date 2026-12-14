@@ -77,6 +77,13 @@ const LEVELS=[
   hint:'Aléjate cuando salte y acércate cuando caiga. Si te falta algún control, agrégalo en «Mi robot» (por ejemplo «al presionar tecla X» + «pegar»).',
   sol:[CTRL],
   map:[E20,E20,E20,E20,E20,E20,E20,'...###........###...',E20,'.1............X.....',G20,G20]},
+ {world:'pradera',desafio:true,id:'dpr',title:'La torre del jardín',chips:['desafío','todo junto','pensar antes'],newBlocks:[],players:1,
+  goal:'🪙 Sube los tres pisos de la torre y llega a la bandera. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío</b>: no hay bloques nuevos, usas todo lo de la Pradera. Mira el nivel completo y <b>piensa el orden</b> antes de moverte: algunas cosas de abajo se necesitan arriba.',
+  hint:'1) Lleva la caja contigo: arriba hay un botón que abre una reja. 2) Para subir al segundo piso necesitas un salto fuerte: si no alcanzas, sube la fuerza. 3) La llave abre la puerta del último piso y el muro café se rompe a golpes.',
+  sol:[CTRL.map(st=>st[0][1].key==='ArrowUp'?S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})):st)],
+  demo:[['ArrowLeft',32],['',3],['ArrowLeft+KeyX',23],['ArrowLeft',41],['',3],['Space',2],['',6],['ArrowLeft',32],['',3],['ArrowUp',3],['',7],['ArrowRight',19],['',2],['ArrowLeft',7],['',3],['ArrowRight',1],['Space',2],['',6],['ArrowRight',87],['',3],['Space',2],['',6],['ArrowRight',24],['',3],['ArrowUp',3],['',1],['ArrowRight',10],['',23],['ArrowUp',3],['',5],['ArrowLeft',25],['',4],['ArrowLeft',25],['',3],['KeyX',2],['',20],['KeyX',2],['',20],['ArrowLeft',72],['',13],['ArrowLeft',15],['',3]],
+  map:['#################...','...D........W.......','.F.D.....*..W.......','#################...','.........A..........','.........A........##','....a....A....K.....','...#################','....................','......O.....E.....1.','####################','####################']},
  {world:'cueva',long:true,id:'ca',title:'Bajo tierra',chips:['agacharse','linterna','correr'],reset:true,inicio:['tecla','mover'],newBlocks:['agachar','linterna'],players:1,
   stations:[
    {blocks:['saltar'],titulo:'Repaso: saltar.',texto:'En el Nivel 1 de cada mundo tu robot empieza <b>vacío</b>: vuelve a programar lo que ya sabes y después aprendes lo nuevo. Primero, saltar.',pista:'«al presionar tecla ↑» + «saltar con fuerza 12». Mantén → y toca ↑ antes del escalón y del pozo.'},
@@ -127,6 +134,13 @@ const LEVELS=[
   hint:'Deja la linterna prendida todo el tiempo. Cuando los ojos se pongan rojos, mantén tu tecla de agacharte. Después corre hacia donde cayó y pégale con X.',
   sol:[CTRL_RUN],
   map:[G20,'#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1........X........#',G20,G20]},
+ {world:'cueva',desafio:true,dark:true,lamp:true,id:'dcu',title:'El lago escondido',chips:['desafío','correr','linterna','agacharse'],newBlocks:[],players:1,
+  goal:'🪙 Cruza el lago subterráneo, baja por la mina a oscuras y abre la puerta del fondo. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío</b> con todo lo de la Cueva. El lago es muy ancho: caminando no llegas. En el piso del medio no se ven los pinchos si no enciendes la <b>linterna</b>, y el túnel es bajito.',
+  hint:'1) Para cruzar el agua salta <b>mientras corres</b> (Shift + flecha). 2) Abajo cae una roca cada cierto tiempo: espera tu momento. 3) Enciende la linterna (L) para ver los pinchos y sáltalos. 4) Pasa el túnel agachado. 5) Coge la llave antes de bajar.',
+  sol:[CTRL_RUN],
+  demo:[['KeyL',2],['ArrowRight+ShiftLeft',17],['',3],['ArrowRight+ArrowUp+ShiftLeft',3],['ArrowRight+ShiftLeft',48],['',2],['ArrowLeft+ShiftLeft',600],['',6],['ArrowLeft',9],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',24],['',2],['ArrowDown+ArrowLeft',75],['',3],['ArrowLeft',24],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',24],['',2],['ArrowRight',3],['',3],['Space',2],['',6],['ArrowLeft',24],['',12],['ArrowRight',127],['',3]],
+  map:['....................','..........*.........','.1..................','########~~~~~~#####.','........######.r....','..........#####.....','....K.^....nnn..^...','...#################','...............D....','..........*....D..F.','####################','####################']},
  {world:'hielo',long:true,id:'ha',title:'Ruta helada',chips:['repetir','doble salto','si… si no','por siempre'],reset:true,inicio:['tecla','mover'],newBlocks:['repetir','dsalto','ssuelo','sisino','sobjeto','siempre','si','stecla'],players:1,
   stations:[
    {blocks:['saltar'],titulo:'Repaso: saltar.',texto:'En el Nivel 1 de cada mundo tu robot empieza <b>vacío</b>: vuelve a programar lo que ya sabes y después aprendes lo nuevo. Primero, saltar.',pista:'«al presionar tecla ↑» + «saltar con fuerza 12». Mantén → y toca ↑ antes del escalón y del pozo.'},
@@ -178,6 +192,13 @@ const LEVELS=[
   hint:'Espéralo cerca de una pared. Cuando ruja y embista, salta por encima de él con doble salto y bájate a pegarle mientras está aturdido.',
   sol:[CTRL_DJ],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...###......###...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',13)+'X...#',G20,G20]},
+ {world:'hielo',desafio:true,id:'dhi',title:'El glaciar',chips:['desafío','impulso','doble salto','hielo'],newBlocks:[],players:1,
+  goal:'🪙 Lleva la llave por el hielo, cruza el agua helada y sube al glaciar hasta la puerta. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío</b> con todo lo del Hielo. El suelo resbala, el agua es ancha y la pared del final es muy alta: un salto normal no alcanza. Arriba caen carámbanos.',
+  hint:'1) Coge la llave. 2) Cruza el agua con un salto y un <b>impulso</b> en el aire. 3) Sube la pared con el <b>doble salto</b>. 4) Arriba no te detengas debajo de los carámbanos.',
+  sol:[CTRL_DJ],
+  demo:[['ArrowRight',32],['',3],['Space',2],['',6],['ArrowRight',30],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',8],['ArrowRight+KeyD',2],['ArrowRight',23],['',2],['ArrowRight',12],['',3],['ArrowUp',3],['',14],['ArrowUp',3],['',10],['ArrowLeft',23],['',2],['ArrowLeft',80],['',13],['ArrowLeft',16],['',3]],
+  map:['####################','...D.....v..v.......','...D................','...D................','.F.D....*...........','################....','............*.......','....................','....................','.1...K..............','###IIIIIII~~~~~#####','####################']},
  {world:'fabrica',long:true,id:'fa',title:'La línea de montaje',chips:['escudo','planear'],reset:true,inicio:['tecla','mover'],newBlocks:['escudo','planear'],players:1,
   stations:[
    {blocks:['saltar'],titulo:'Repaso: saltar.',texto:'En el Nivel 1 de cada mundo tu robot empieza <b>vacío</b>: vuelve a programar lo que ya sabes y después aprendes lo nuevo. Primero, saltar.',pista:'«al presionar tecla ↑» + «saltar con fuerza 12». Mantén → y toca ↑ antes del escalón y del pozo.'},
@@ -230,6 +251,13 @@ const LEVELS=[
   hint:'Aléjate de las sombras de las bombas, mantén el escudo cuando llegue el barrido y ataca solo cuando el núcleo brille.',
   sol:[CTRL_ALL],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
+ {world:'fabrica',desafio:true,laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','planear','escudo','caja y botón'],newBlocks:[],players:1,
+  goal:'🪙 Abre la reja, cruza todo el río de lava y pasa el láser hasta la bandera. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío</b> con todo lo de la Fábrica. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
+  hint:'1) Pon la caja sobre el botón para abrir la reja. 2) Salta y <b>planea</b> (mantén P) para cruzar la lava. 3) Aterriza antes del láser y crúzalo con el <b>escudo</b> (E).',
+  sol:[CTRL_ALL],
+  demo:[['ArrowRight',8],['',3],['Space',2],['',6],['ArrowRight',1],['Space',2],['',6],['ArrowRight',23],['',3],['ArrowRight+ArrowUp',3],['ArrowRight+KeyP',140],['KeyP',18],['',2],['ArrowRight+KeyE',54],['',3]],
+  map:['########################Z#','....A.....................','1.OaA.....................','#####.....................','..........................','..............*...........','..........................','..........................','..........................','.........................F','#####LLLLLLLLLLLLLLLLL####','##########################']}
 ];
 (function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
 

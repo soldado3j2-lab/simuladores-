@@ -57,6 +57,10 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
 5. Cada compañero entra en su computadora con **su usuario y la temporal**; la app le pide elegir **su propia contraseña**. Todos juegan el mismo progreso del grupo y se junta solo.
 6. Cuando todos los grupos estén registrados, puedes **cerrar el registro** del curso (🔓 Cerrar registro): nadie crea grupos nuevos ni agrega compañeros con ese código.
 
+## Monedas de los Desafíos
+
+En **Panel del profe → 🪙 Monedas** ves qué grupos ganaron cada Desafío y cuáles monedas ya entregaste (toca la moneda para marcarla). Necesita el `Codigo.gs` de diciembre 2026 o más nuevo: si al tocar una moneda sale «Tu servidor tiene el código anterior», pega el código nuevo y publica una **Nueva versión** (abajo). La columna `monedas` de la pestaña Grupos se agrega sola.
+
 ## Si cambias el código del servidor
 
 Cuando el repositorio traiga un `Codigo.gs` nuevo, pégalo otra vez y luego:

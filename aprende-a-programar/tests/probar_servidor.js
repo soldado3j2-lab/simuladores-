@@ -364,6 +364,7 @@ function googleFalso() {
       nombre, filas,
       getName: () => nombre,
       getLastRow: () => filas.length,
+      getLastColumn: () => (filas[0] || []).length,
       getMaxRows: () => Math.max(1000, filas.length),
       setFrozenRows: () => h,
       appendRow: v => { filas.push(v.map(x => String(x))); return h; },
@@ -447,6 +448,29 @@ prueba('sin instalar nada: pestañas solas y la primera contraseña del panel qu
   const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
   si(post({accion: 'registrar', codigo, grupo: 'G', nombre: 'Ana P', usuario: 'ana', pass: 'secreto1'}).ok, 'registrar sin instalar');
   for (const t of ['Cursos', 'Grupos', 'Alumnos']) si(g.hojas[t], 'se creó sola la pestaña ' + t);
+});
+
+prueba('monedas: el profe marca entregada la moneda de un desafío; una hoja vieja gana la columna sola', () => {
+  const g = googleFalso();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
+  // hoja de una versión anterior: Grupos sin la columna «monedas»
+  const vieja = g.globales.SpreadsheetApp.getActiveSpreadsheet().insertSheet('Grupos');
+  vieja.filas.push(['grupo', 'nombre', 'curso', 'creador', 'creado', 'ultimoAcceso']);
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  const tp = post({accion: 'profe.entrar', pass: 'profe12345'}).token;
+  const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
+  const r = post({accion: 'registrar', codigo, grupo: 'Cohetes', nombre: 'Ana P', usuario: 'ana', pass: 'secreto1'});
+  igual(g.hojas.Grupos.filas[0][6], 'monedas', 'la columna nueva se agrega al final');
+  si(post({accion: 'subir', token: r.token, estado: {done: {dp: true}}, resumen: {puntos: 5, desafios: ['dp']}, base: 0}).ok, 'subir');
+  let gs = post({accion: 'profe.grupos', token: tp, curso: codigo}).grupos;
+  igual(gs[0].resumen.desafios, ['dp'], 'el panel ve el desafío ganado');
+  igual(gs[0].entregadas, [], 'todavía sin entregar');
+  igual(post({accion: 'profe.moneda', token: tp, grupo: gs[0].grupo, desafio: 'dp', entregada: true}).entregadas, ['dp']);
+  igual(post({accion: 'profe.grupos', token: tp, curso: codigo}).grupos[0].entregadas, ['dp'], 'queda guardada');
+  igual(post({accion: 'profe.moneda', token: tp, grupo: gs[0].grupo, desafio: 'dp', entregada: false}).entregadas, [], 'se puede deshacer');
+  si(!post({accion: 'profe.moneda', token: tp, grupo: gs[0].grupo, desafio: '<b>', entregada: true}).ok, 'id raro no');
+  si(!post({accion: 'profe.moneda', token: r.token, grupo: gs[0].grupo, desafio: 'dp', entregada: true}).ok, 'un alumno no puede');
 });
 
 prueba('adaptador de Google: subir no lee el progreso completo de toda la clase', () => {

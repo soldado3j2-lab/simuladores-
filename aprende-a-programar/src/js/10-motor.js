@@ -513,13 +513,18 @@ function finishLevel(title){
   if(AV.on) return avWin();
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
+  const yaGanado=!!store.done[level.id];
   store.done[level.id]=true; save();
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
   if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
   const last=levelIndex>=LV.length-1;
-  const nextWorld=!last&&LV[levelIndex+1].world!==level.world;
-  const extra=last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[levelIndex+1].world].name}</b>.</p>`:'';
+  let sig=levelIndex+1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
+  const nextWorld=!level.desafio&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
+  const abreDesafio=!last&&LV[levelIndex+1].desafio&&!store.done[LV[levelIndex+1].id];
+  const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
+    +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
+    +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">🪙 <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
   modal(`<div class="gana">${SELLO_GANA}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,

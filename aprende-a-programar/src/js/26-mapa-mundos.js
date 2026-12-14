@@ -136,6 +136,7 @@ function owPuntos(n){
 }
 function owNodoInfo(lv){
   if(lv.boss) return {ico:'👑',cls:'jefe',r:36};
+  if(lv.desafio) return {ico:'🪙',cls:'desafio',r:34};
   if(lv.editor) return {ico:'🛠',cls:'editor',r:30};
   if(lv.players===2) return {ico:'👥',cls:'coop',r:30};
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
@@ -154,7 +155,7 @@ function owIsla(g,m){
   }
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r;
-    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.players===2?'#e0a23b':'#fbf3dd';
+    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':'#fbf3dd';
     const color=locked?'#7a6a52':(done||lv.boss)?'#fff':TINTA;
     return `<g class="ow-nodo ${inf.cls}${locked?' locked':''}${done?' done':''}${lv.id===sel?' sel':''}" data-id="${lv.id}" tabindex="${locked?-1:0}" role="button" aria-label="${esc(etiquetaNivel(lv))}: ${esc(lv.title)}${locked?' (bloqueado)':done?' (completado)':''}" transform="translate(${x},${y})">
       <ellipse cy="${r*.55}" rx="${r}" ry="${r*.42}" fill="rgba(62,42,23,.22)"/>
@@ -187,7 +188,7 @@ function owFichaNivel(x){
   const f=$('owFicha'); if(!f||!x) return;
   const {lv,i}=x, locked=!isUnlocked(i), done=!!store.done[lv.id];
   const nuevos=(lv.newBlocks||[]).filter(t=>DEFS[t]).map(t=>`<span class="chip blq" style="background:${CATS[DEFS[t].cat].color}">${esc(blockText(t))}</span>`).join(' ');
-  const tipo=lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
+  const tipo=lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
   f.innerHTML=`<span class="ow-etq">${esc(etiquetaNivel(lv))}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>

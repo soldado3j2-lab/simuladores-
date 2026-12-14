@@ -64,9 +64,36 @@ $('pFormCurso').onsubmit=async e=>{
 };
 
 /* --- pestañas --- */
-function elegirTab(t){pTab=t; for(const [id,k] of [['pTabEquipos','equipos'],['pTabRanking','ranking']]) $(id).classList.toggle('on',k===t); pintarTab();}
-$('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabRanking').onclick=()=>elegirTab('ranking');
-function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,ranking:pintarRankingProfe})[pTab]();}
+function elegirTab(t){pTab=t; for(const [id,k] of [['pTabEquipos','equipos'],['pTabRanking','ranking'],['pTabMonedas','monedas']]) $(id).classList.toggle('on',k===t); pintarTab();}
+$('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabRanking').onclick=()=>elegirTab('ranking'); $('pTabMonedas').onclick=()=>elegirTab('monedas');
+function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,ranking:pintarRankingProfe,monedas:pintarMonedas})[pTab]();}
+
+/* --- monedas: cada Desafío ganado da una moneda al grupo; el profe marca cuándo la entregó --- */
+function desafioPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id&&x.desafio); if(l) return {g:GAMES[g],l};} return null;}
+async function pintarMonedas(){
+  pCargando();
+  const r=await pLlamar('profe.grupos',{curso:pCurso}); if(!r.ok) return pError(r.error);
+  const gs=r.grupos||[];
+  if(!gs.length){pCont().innerHTML='<p class="p-vacio">Ningún grupo se registró todavía.</p>'; return;}
+  let pendTotal=0;
+  const filas=gs.map(g=>{
+    const ganadas=((g.resumen&&g.resumen.desafios)||[]).filter(id=>desafioPorId(id)), ent=g.entregadas||[];
+    const pend=ganadas.filter(id=>!ent.includes(id)).length; pendTotal+=pend;
+    const chips=ganadas.map(id=>{const d=desafioPorId(id), ok=ent.includes(id);
+      return `<button type="button" class="p-mon${ok?' ok':''}" data-g="${esc(g.grupo)}" data-d="${esc(id)}" data-ok="${ok?1:0}" title="${ok?'Entregada · toca para deshacer':'Toca cuando le entregues la moneda'}">${ok?'✓':'🪙'} ${esc(d.g.grade)} · ${esc(d.l.title)}</button>`;}).join('');
+    return `<tr><td><b>${esc(g.nombre)}</b><br><small>${(g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>
+      <td>${ganadas.length}</td><td>${pend?`<span class="p-mon-pend">${pend}</span>`:'0'}</td>
+      <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío.</small>'}</div></td></tr>`;
+  }).join('');
+  pCont().innerHTML=`<p class="p-vacio">Cada <b>Desafío</b> ganado da <b>una moneda</b> al grupo. Cuando se la entregues, toca la moneda para marcarla como entregada. ${pendTotal?`Te faltan por entregar: <b>${pendTotal}</b>.`:'No tienes monedas pendientes.'}</p>
+    <div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Ganadas</th><th>Por entregar</th><th>Desafíos</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  for(const b of pCont().querySelectorAll('.p-mon')) b.onclick=async()=>{
+    const ok=b.dataset.ok==='1'; b.disabled=true;
+    const x=await pLlamar('profe.moneda',{grupo:b.dataset.g,desafio:b.dataset.d,entregada:!ok});
+    if(!x.ok) return pError(/desconocida/i.test(x.error||'')?'Tu servidor tiene el código anterior: pega el Codigo.gs nuevo y publica una «Nueva versión» (servidor/LEEME.md).':x.error);
+    pintarMonedas();
+  };
+}
 const nombreCurso=c=>{const x=pCursos.find(k=>k.codigo===c); return x?x.nombre:c;};
 
 /* --- grupos: cada fila es un grupo con sus integrantes (cada uno con su usuario) --- */

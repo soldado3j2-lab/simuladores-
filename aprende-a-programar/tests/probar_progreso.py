@@ -151,15 +151,28 @@ prueba("murciélago: la picada pega de pie y no agachado; solo se le pega con la
   return [dePie && !agachado && !aOscuras && conLuz, `de pie=${dePie} agachado=${agachado} vuln a oscuras=${aOscuras} con luz=${conLuz}`];
 }
 """)
-prueba("cada mundo de aprender tiene 3 cooperativos, en orden: Nivel 1, Nivel 2, 3 coop y jefe")(r"""
+prueba("cada mundo de aprender tiene 3 cooperativos, en orden: Nivel 1, Nivel 2, 3 coop, jefe y desafío")(r"""
 () => {
   const L = GAMES.robo.levels, mal = [];
   for (const w of ['pradera', 'cueva', 'hielo', 'fabrica']) {
-    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.players === 2 ? 'coop' : '?';
+    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.players === 2 ? 'coop' : '?';
     const t = ls.map(tipo).join(',');
-    if (t !== 'largo,largo,coop,coop,coop,jefe') mal.push(w + ': ' + t);
+    if (t !== 'largo,largo,coop,coop,coop,jefe,desafío') mal.push(w + ': ' + t);
   }
   return [!mal.length, mal.join(' | ')];
+}
+""")
+prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cuentan como moneda en el resumen")(r"""
+() => {
+  const L = GAMES.robo.levels, i = L.findIndex(l => l.id === 'dpr'), sig = L.findIndex(l => l.id === 'ca');
+  const antes = JSON.stringify(store.done); store.teacher = false; store.done = {};
+  for (const l of L.slice(0, i)) store.done[l.id] = true;            // todo menos el desafío
+  const ok1 = isUnlocked(i) && isUnlocked(sig);
+  const r1 = calcResumen(); store.done.dpr = true; const r2 = calcResumen();
+  const ok2 = !r1.desafios.includes('dpr') && r2.desafios.includes('dpr') && r2.puntos === r1.puntos + 5;
+  const ok3 = etiquetaNivel(L[i]) === '🪙 Desafío' && L.filter(l => l.desafio).length === 4;
+  store.done = JSON.parse(antes);
+  return [ok1 && ok2 && ok3, JSON.stringify({ok1, ok2, ok3})];
 }
 """)
 prueba("yeti: solo queda aturdido si el robot lo saltó; si huye por el suelo, frena")(r"""

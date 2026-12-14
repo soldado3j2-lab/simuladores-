@@ -581,6 +581,23 @@ def panel_tabla_de_grupos(t):
 
 
 @prueba
+def panel_monedas(t):
+    p, codigo, tp, ga, gb = con_grupos(t)
+    r = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})
+    base = srv(p, {"accion": "bajar", "token": r["token"]}).get("actualizado", 0)
+    x = srv(p, {"accion": "subir", "token": r["token"], "estado": {"done": {"dpr": True, "dcu": True}, "v": 3}, "resumen": {"robo": 2, "puntos": 10, "desafios": ["dpr", "dcu"]}, "base": base})
+    si(x.get("ok"), "subir: %r" % x)
+    abrir_curso(p, codigo, ga)
+    p.click("#pTabMonedas")
+    esperar(p, "document.querySelectorAll('.p-mon').length === 2", "dos monedas ganadas")
+    si("Te faltan por entregar: 2" in p.inner_text("#pContenido"), "cuenta las pendientes")
+    p.click(".p-mon[data-d=dpr]")
+    esperar(p, "!!document.querySelector('.p-mon.ok[data-d=dpr]')", "queda entregada")
+    si("Te faltan por entregar: 1" in p.inner_text("#pContenido"), "una pendiente")
+    p.screenshot(path="/tmp/claude-0/s/620334738545/scratchpad/desafios/panel_monedas.png")
+
+
+@prueba
 def panel_editar_grupo_y_alumno(t):
     p, codigo, _, ga, gb = con_grupos(t)
     abrir_curso(p, codigo, ga)

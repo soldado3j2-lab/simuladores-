@@ -77,8 +77,9 @@ function mezclar(local,otro){
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
 // misiones por juego y puntos (misión 1, jefe 3) para la tabla del profesor y el ranking
 function calcResumen(){
-  const r={puntos:0};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.boss?3:1),0);}
+  const r={puntos:0,desafios:[]};
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0);
+    for(const l of L) if(l.desafio) r.desafios.push(l.id);}
   return r;
 }
 
