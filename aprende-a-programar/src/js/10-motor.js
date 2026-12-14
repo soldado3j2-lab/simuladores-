@@ -57,7 +57,7 @@ function loadWorld(lv){
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
-  const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'}}[kind];
+  const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
   B.hp=Math.max(2,S.hp+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
   if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
@@ -346,6 +346,17 @@ function updateBoss(){
     else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
     else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='bombs';B.t=0;B.vuln=false;B.bombs=fast?4:3;}}
   }
+  else if(B.kind==='bigbot'){
+    // repite lo del Taller: patrulla, dispara orbes (altos: agáchate; bajos: salta; o escudo) y da un gran salto; al aterrizar queda mareado
+    const fast=B.hp<=2, suelo=B.y+B.h;
+    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
+    if(B.state==='idle'){B.state='walk';B.t=0;}
+    if(B.state==='walk'){B.harm=true;B.vuln=false; if(moveX(B,B.dir*(fast?2.4:1.7))) B.dir*=-1; if(B.t>(fast?60:85)){B.state='shoot';B.t=0;B.shots=fast?4:3;B.dir=Math.sign(pcx-bcx)||1;}}
+    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
+      if(B.t>(fast?115:100)){B.state='jump';B.t=0;B.vy=-13;B.vx=Math.max(-5,Math.min(5,(pcx-bcx)/38));} }
+    else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,suelo,'#bf5af2',20,4);} }
+    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?75:100)){B.state='walk';B.t=0;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1;}}
+  }
   if(B.harm) for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:B.x+8,y:B.y+8,w:B.w-16,h:B.h-8})) killPlayer(p,'jefe');
 }
 
@@ -488,7 +499,7 @@ function finishLevel(title){
   const extra=last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[levelIndex+1].world].name}</b>.</p>`:'';
   modal(`<h3>${title}</h3><p>Aprendiste: <b>${level.chips.join(', ')}</b>.</p>${extra}`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
-     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();openLevel(LV[levelIndex+1],levelIndex+1);}]]);
+     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[levelIndex+1],levelIndex+1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */

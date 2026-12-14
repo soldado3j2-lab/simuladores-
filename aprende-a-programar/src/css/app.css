@@ -29,6 +29,8 @@ button{font:inherit;cursor:pointer}
 .grid{width:min(1100px,100%);display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .lcard{background:#fff;border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 4px 18px rgba(0,0,0,.06);border:2px solid transparent;cursor:pointer;transition:transform .15s,border-color .15s;text-align:left}
 .lcard:hover{transform:translateY(-3px);border-color:#cfe3ff}
+.lcard{position:relative}
+.lcard .licon{position:absolute;top:14px;right:14px;width:52px;height:52px}
 .lcard.locked{opacity:.5;cursor:not-allowed;filter:grayscale(.6)}
 .lcard.locked:hover{transform:none;border-color:transparent}
 .lnum{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;background:linear-gradient(135deg,#0a84ff,#5e5ce6)}
@@ -122,6 +124,12 @@ button{font:inherit;cursor:pointer}
 .courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;width:min(1000px,94vw)}
 .course{border:none;text-align:left;background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(0,40,120,.08);display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:transform .15s}
 .course:hover{transform:translateY(-3px)}
+.course .ccover{width:calc(100% + 36px);margin:-18px -18px 4px;aspect-ratio:5/3;border-radius:22px 22px 0 0;display:block;background:linear-gradient(160deg,var(--cc),#1c1c1e)}
+.course .ccover.pronto{display:flex;align-items:center;justify-content:center;font-size:64px;filter:grayscale(.3)}
+.course .cprog{height:7px;border-radius:9px;background:#e9edf5;overflow:hidden}
+.course .cprog i{display:block;height:100%;background:var(--cc);border-radius:9px}
+.course{overflow:hidden}
+.course:hover .ccover{filter:brightness(1.06)}
 .course .cgrade{font-size:12px;font-weight:800;color:#fff;background:var(--cc);border-radius:999px;padding:4px 10px;align-self:flex-start}
 .course .ctag{font-size:11px;font-weight:800;color:var(--cc);border:2px solid var(--cc);border-radius:999px;padding:2px 8px;align-self:flex-start;margin-top:-4px}
 .course .cname{font-size:21px;font-weight:800;letter-spacing:-.3px}

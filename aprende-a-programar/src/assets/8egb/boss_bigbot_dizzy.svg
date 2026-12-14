@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bbS3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B8C2D4"/><stop offset="100%" stop-color="#6B758A"/></linearGradient>
+    <linearGradient id="bbP3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9A6BFF"/><stop offset="100%" stop-color="#5A2BC4"/></linearGradient>
+  </defs>
+  <!-- Orbiting stars -->
+  <path d="M 38 22 L 41 15 L 44 22 L 51 24 L 44 27 L 41 34 L 38 27 L 31 24 Z" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M 122 26 L 125 19 L 128 26 L 135 28 L 128 31 L 125 38 L 122 31 L 115 28 Z" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Legs -->
+  <rect x="94" y="128" width="20" height="18" rx="4" fill="#5D6678" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 88 144 C 88 139 94 136 102 136 L 120 136 C 127 136 130 142 130 150 L 130 159 L 88 159 Z" fill="url(#bbP3)" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="44" y="128" width="20" height="18" rx="4" fill="url(#bbS3)" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 36 144 C 36 139 42 136 50 136 L 68 136 C 75 136 78 142 78 150 L 78 159 L 36 159 Z" fill="url(#bbS3)" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Leaning torso & spiral-eye screen head -->
+  <g transform="rotate(-10 80 100)">
+    <rect x="38" y="72" width="84" height="60" rx="14" fill="url(#bbS3)" stroke="#1C1C1E" stroke-width="2"/>
+    <rect x="48" y="82" width="64" height="30" rx="8" fill="url(#bbP3)" stroke="#1C1C1E" stroke-width="2"/>
+    <rect x="44" y="28" width="76" height="46" rx="14" fill="url(#bbP3)" stroke="#1C1C1E" stroke-width="2"/>
+    <rect x="54" y="36" width="58" height="30" rx="8" fill="#1C1C1E"/>
+    <path d="M 70 51 m -7 0 a 7 7 0 1 1 14 0 a 5 5 0 1 1 -10 0 a 3 3 0 1 1 6 0" fill="none" stroke="#64D2FF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 96 51 m -7 0 a 7 7 0 1 1 14 0 a 5 5 0 1 1 -10 0 a 3 3 0 1 1 6 0" fill="none" stroke="#64D2FF" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M 75 61 Q 83 56 91 61" fill="none" stroke="#FFD60A" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+</svg>

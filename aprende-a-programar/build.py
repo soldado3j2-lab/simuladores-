@@ -16,6 +16,8 @@ import pathlib, re, sys
 RAIZ = pathlib.Path(__file__).resolve().parent
 SRC = RAIZ / "src"
 SALIDA = RAIZ / "dist" / "aprende-a-programar.html"
+# versión profe: todo abierto y con las soluciones cargadas (NO se sube a git: ver .gitignore)
+SALIDA_PROFE = RAIZ / "dist" / "aprende-a-programar-profe.html"
 STRICT = '"use strict";\n'
 
 
@@ -72,6 +74,13 @@ def main():
     SALIDA.parent.mkdir(exist_ok=True)
     SALIDA.write_text(html, encoding="utf-8")
     print(f"Listo: {SALIDA.relative_to(RAIZ)} ({len(html.encode('utf-8')) // 1024} KB)")
+    profe = leer("profe/profe.js")
+    if "</script" in profe.lower():
+        sys.exit("profe/profe.js contiene '</script'")
+    i = html.rindex("</body>")
+    html_profe = html[:i] + "<script>\n" + profe + "</script>\n" + html[i:]
+    SALIDA_PROFE.write_text(html_profe, encoding="utf-8")
+    print(f"Listo: {SALIDA_PROFE.relative_to(RAIZ)} (versión profe, no se sube a git)")
 
 
 if __name__ == "__main__":

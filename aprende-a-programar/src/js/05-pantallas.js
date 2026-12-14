@@ -64,12 +64,14 @@ function renderMap(){
       c.className='lcard'+(locked?' locked':'')+(done?' done':'')+(lv.players===2?' coop':'')+(lv.boss?' boss':'')+(lv.long?' largo':'');
       c.style.setProperty('--wc',wd.color);
       const ico=done?'✓':lv.boss?'👑':lv.players===2?'👥':lv.editor?'🛠️':(et.replace('Nivel ','')||'•');
-      c.innerHTML=`<div class="lnum">${ico}</div>
+      const icn=lv.boss?'icon_boss':lv.players===2?'icon_coop':lv.editor?'icon_own':lv.long?'icon_level':null;
+      const icono=icn&&typeof ASSETS!=='undefined'&&ASSETS[icn]?`<img class="licon" alt="" src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(ASSETS[icn])}">`:'';
+      c.innerHTML=`${icono}<div class="lnum">${ico}</div>
         <div class="letq">${et}</div>
         <div class="ltitle">${lv.title}</div>
         <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
         <div class="lstate">${locked?'🔒 Bloqueado':done?'Completado':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'🏃 Nivel largo · aprendes bloques nuevos':'🏃 Nivel largo'):lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
-      if(!locked) c.onclick=()=>openLevel(lv,i);
+      if(!locked) c.onclick=()=>abrirNivel(lv,i);
       g.appendChild(c);
     }
   }

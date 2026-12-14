@@ -11,19 +11,44 @@ const GAMES={
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
 const GAME_ORDER=['robo','robo2','mina','huerto','brawl','futbol','ciudad'];
+// portada: una tarjeta por juego con su imagen (una escena del propio juego) y su nombre
+const SOON_DESPUES='futbol';   // Robo Royale va después de Fútbol Bots
+const PORTADA={robo:{id:'p2',cam:0,robot:4},robo2:{i:0},mina:{i:3},huerto:{i:4},brawl:{i:3},futbol:{i:4},ciudad:{i:6}};
+const DIBUJO={huerto:()=>hbDraw(),brawl:()=>brDraw(),futbol:()=>fuDraw(),ciudad:()=>ctDraw(),mina:()=>mnDraw()};
 function renderCourses(){
   const c=$('courses'); c.innerHTML='';
-  for(const g of GAME_ORDER.map(k=>GAMES[k])){
+  const tarjeta=g=>{
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
-    const done=g.levels.filter(l=>store.done[l.id]).length;
-    b.innerHTML=`<span class="cgrade">${g.grade}</span>${g.tag?`<span class="ctag">${g.tag}</span>`:''}<span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones completadas</span>`;
+    const done=g.levels.filter(l=>store.done[l.id]).length, pct=Math.round(100*done/Math.max(1,g.levels.length));
+    b.innerHTML=`<canvas class="ccover" data-g="${g.id}" aria-hidden="true"></canvas><span class="cname">${g.name}</span><span class="cdesc">${g.desc}</span><span class="cprog"><i style="width:${pct}%"></i></span><span class="cdesc"><b>${done}/${g.levels.length}</b> misiones</span>`;
     b.onclick=()=>{GAME=g.id; MAPA.mundo=null; renderMap(); show('map');};
     c.appendChild(b);
+  };
+  for(const k of GAME_ORDER){
+    tarjeta(GAMES[k]);
+    if(k===SOON_DESPUES) for(const [,n,d,col] of SOON){const b=document.createElement('div'); b.className='course soon'; b.style.setProperty('--cc',col); b.innerHTML=`<span class="ccover pronto">🏝️</span><span class="cname">${n}</span><span class="cdesc">${d}</span><span class="cdesc">Próximamente</span>`; c.appendChild(b);}
   }
-  for(const [gr,n,d,col] of SOON){const b=document.createElement('div'); b.className='course soon'; b.style.setProperty('--cc',col); b.innerHTML=`<span class="cgrade">${gr}</span><span class="cname">${n}</span><span class="cdesc">${d}</span><span class="cdesc">Próximamente</span>`; c.appendChild(b);}
-  const RANK=['8.º EGB','9.º EGB','10.º EGB','1.º BGU','2.º BGU','3.º BGU'], rk=e=>RANK.indexOf(e.querySelector('.cgrade').textContent);
-  [...c.children].sort((a,b)=>rk(a)-rk(b)).forEach(e=>c.appendChild(e));
+  pintarPortadas();
 }
+// dibuja una escena de cada juego en su tarjeta (sin tocar lo que el alumno estaba jugando)
+function pintarPortadas(){
+  const antes={GAME,level,levelIndex,camX,playing,won,ctx,theme};
+  for(const cv of document.querySelectorAll('#courses canvas.ccover')){
+    const g=GAMES[cv.dataset.g]; if(!g) continue;
+    try{
+      const conf=PORTADA[g.id]||{}, L=g.levels, lv=L.find(l=>l.id===conf.id)||L[conf.i||0]||L[0];
+      GAME=g.id; level=lv; levelIndex=L.indexOf(lv); loadLevelWorld(lv);
+      if(conf.robot!=null) players.forEach((p,k)=>{p.x=(conf.robot+k)*T+7; p.facing=1;});
+      if(conf.cam!=null) camX=Math.min(conf.cam*T,Math.max(0,GW*T-W));
+      cv.width=Math.round(400*DPR); cv.height=Math.round(240*DPR);
+      ctx=cv.getContext('2d'); ctx.setTransform(DPR/2,0,0,DPR/2,0,0); playing=true; won=false;
+      (DIBUJO[g.id]||drawWorld)();
+    }catch(e){ console.warn('portada',g.id,e); }
+  }
+  ({GAME,level,levelIndex,camX,playing,won,ctx,theme}=antes);
+}
+setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },700);
+setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },2000);
 renderCourses();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
@@ -32,9 +57,16 @@ const homeBots=[{i:0,x:200,y:166,w:26,h:34,facing:1,onGround:true,moving:true,wa
 const homeSlime={x:470,y:174,w:32,h:26,dir:-1,alive:true};
 function drawHome(){
   ctx=hctx; ctx.setTransform(DPR,0,0,DPR,0,0);
-  theme=WORLDS.pradera; ctx.drawImage(BG.pradera,0,0,W,H,0,-120,640,384);
-  cloud((frame*0.2)%760-80,50,.9); cloud((frame*0.14+400)%760-80,80,.7);
-  for(let c=0;c<16;c++){ctx.fillStyle='#b0773f';ctx.fillRect(c*40,200,40,40);ctx.fillStyle='#5ac83a';ctx.fillRect(c*40,200,40,11);ctx.fillStyle='#7ee05c';ctx.fillRect(c*40,200,40,4);}
+  theme=WORLDS.pradera;
+  const far=spr('bg_meadow_far_2'), near=spr('bg_meadow_near_2');
+  if(sprReady(far)&&sprReady(near)){
+    ctx.drawImage(far,0,-110,640,384);
+    const dx=(frame*0.4)%640; ctx.drawImage(near,-dx,-110,640,384); ctx.drawImage(near,640-dx,-110,640,384);
+  } else { ctx.drawImage(BG.pradera,0,0,W,H,0,-120,640,384); cloud((frame*0.2)%760-80,50,.9); cloud((frame*0.14+400)%760-80,80,.7); }
+  const top=spr('tile_meadow_top'), fill=spr('tile_meadow_fill'), off=(frame*1.2)%40;
+  for(let c=-1;c<17;c++){ const x=c*40-off;
+    if(sprReady(top)&&sprReady(fill)){ctx.drawImage(top,x,200,40,40);}
+    else {ctx.fillStyle='#b0773f';ctx.fillRect(x,200,40,40);ctx.fillStyle='#5ac83a';ctx.fillRect(x,200,40,11);} }
   const s={x:360,y:120,got:false}; const b=Math.sin(frame*0.08)*4;
   ctx.fillStyle='rgba(255,214,10,.25)';circ(s.x,s.y+b,20);ctx.fill();ctx.fillStyle='#ffd60a';ctx.strokeStyle='#e0a800';ctx.lineWidth=2;starPath(s.x,s.y+b,14,6);ctx.fill();ctx.stroke();
   const ph=(frame%200)/200;

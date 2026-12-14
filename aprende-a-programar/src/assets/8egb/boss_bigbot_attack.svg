@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="bbS2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B8C2D4"/><stop offset="100%" stop-color="#6B758A"/></linearGradient>
+    <linearGradient id="bbP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9A6BFF"/><stop offset="100%" stop-color="#5A2BC4"/></linearGradient>
+    <radialGradient id="bbOrb" cx="45%" cy="40%" r="55%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="45%" stop-color="#64D2FF"/><stop offset="100%" stop-color="#7D3CFF"/></radialGradient>
+  </defs>
+  <!-- Glowing energy orb crackling between raised hands -->
+  <circle cx="84" cy="24" r="22" fill="#7D3CFF" fill-opacity="0.32"/>
+  <circle cx="84" cy="24" r="14" fill="url(#bbOrb)" stroke="#1C1C1E" stroke-width="2"/>
+  <polyline points="62,24 68,20 71,26" fill="none" stroke="#FFD60A" stroke-width="2.2" stroke-linecap="round"/>
+  <polyline points="106,24 100,20 97,26" fill="none" stroke="#FFD60A" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Raised arms -->
+  <path d="M 114 78 L 132 42 L 116 28" fill="none" stroke="#5D6678" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="114" cy="26" r="11" fill="url(#bbP2)" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 44 78 L 28 42 L 48 26" fill="none" stroke="#8E96A8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="26" r="12" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Legs -->
+  <rect x="94" y="124" width="20" height="22" rx="4" fill="#5D6678" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 88 144 C 88 139 94 136 102 136 L 120 136 C 127 136 130 142 130 150 L 130 159 L 88 159 Z" fill="url(#bbP2)" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="44" y="124" width="20" height="22" rx="4" fill="url(#bbS2)" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 36 144 C 36 139 42 136 50 136 L 68 136 C 75 136 78 142 78 150 L 78 159 L 36 159 Z" fill="url(#bbS2)" stroke="#1C1C1E" stroke-width="2"/>
+  <!-- Torso & Screen Head -->
+  <rect x="38" y="72" width="84" height="58" rx="14" fill="url(#bbS2)" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="48" y="82" width="64" height="30" rx="8" fill="url(#bbP2)" stroke="#1C1C1E" stroke-width="2"/>
+  <circle cx="80" cy="97" r="9" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="44" y="38" width="76" height="44" rx="14" fill="url(#bbP2)" stroke="#1C1C1E" stroke-width="2"/>
+  <rect x="54" y="45" width="58" height="30" rx="8" fill="#1C1C1E"/>
+  <polygon points="62,51 77,55 76,62 62,62" fill="#FF9F0A"/>
+  <polygon points="104,51 89,55 90,62 104,62" fill="#FF9F0A"/>
+  <path d="M 74 69 L 79 65 L 84 69 L 89 65 L 94 69" fill="none" stroke="#FF453A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

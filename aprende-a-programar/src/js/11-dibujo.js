@@ -190,7 +190,7 @@ function drawTiles(){
     } else if(ch==='A'||ch==='B'||ch==='C'){
       const col=GATECOL[ch];
       if(gateOpen[ch]){ctx.globalAlpha=.25;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.strokeRect(x+4,y+2,T-8,T-4);ctx.setLineDash([]);ctx.globalAlpha=1;}
-      else{ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(x+4,y,T-8,T);ctx.fillStyle=col;for(let k=0;k<4;k++){rr(x+6+k*8,y,5,T,2);ctx.fill();}ctx.fillStyle='#1d1d1f';ctx.fillRect(x+3,y+T/2-3,T-6,6);}
+      else if(!drawSpr('gate_'+GATENOM[ch],x,y,T,T)){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(x+4,y,T-8,T);ctx.fillStyle=col;for(let k=0;k<4;k++){rr(x+6+k*8,y,5,T,2);ctx.fill();}ctx.fillStyle='#1d1d1f';ctx.fillRect(x+3,y+T/2-3,T-6,6);}
     }
   }
 }
@@ -243,6 +243,7 @@ function drawHoles(){
 function drawButtons(){
   for(const b of buttons){
     const x=b.c*T,y=b.r*T+T, col=GATECOL[b.ch.toUpperCase()];
+    const nom=GATENOM[b.ch.toUpperCase()]; if(nom&&drawSpr(`button_${nom}_${b.down?'down':'up'}`,x,y-T,T,T)) continue;
     if(drawSpr(b.down?'button_down':'button_up',x,y-T,T,T)) continue;
     ctx.fillStyle='#636366'; rr(x+4,y-8,T-8,8,3); ctx.fill();
     ctx.fillStyle=col; rr(x+8,y-(b.down?10:15),T-16,8,4); ctx.fill();
@@ -314,7 +315,8 @@ function drawMechaBeam(B){
   if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x-20,0);ctx.lineTo(B.x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
   if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
 }
-const bossSprite=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha'}[B.kind])+'_'+(
+const bossSprite=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot'}[B.kind])+'_'+(
+  B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
   B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
   B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='charge'||B.state==='prep')?'attack':'idle'):
@@ -329,9 +331,9 @@ function drawBoss(){
   const bs=bossSprite(B), S=Math.max(B.w,B.h)*1.3;
   if(sprReady(spr(bs))){
     if(B.kind==='topo'){ if(B.state!=='hidden'||B.rise>0){ const gy=groundY(bcx), oy=(1-B.rise)*B.h; ctx.beginPath(); ctx.rect(B.x-40,0,B.w+80,gy); ctx.clip(); drawSpr(bs,bcx-S/2,B.y+B.h-S+oy,S,S); } }
-    else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
+    else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
     ctx.restore(); ctx.save();
-    if((B.kind==='slime'&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
+    if(((B.kind==='slime'||B.kind==='bigbot')&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
     if(B.kind==='mecha') drawMechaBeam(B);
     ctx.restore(); ctx.globalAlpha=1; return;
   }
@@ -508,6 +510,7 @@ function drawChaser(){
     ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui'; ctx.textAlign='left'; ctx.fillText('🪨 '+d,camX+30,cy+4); return;
   }
   ctx.fillStyle='rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(cx,10*T,R,7,0,0,Math.PI*2); ctx.fill();
+  const bim=spr('boulder'); if(sprReady(bim)){ctx.save(); ctx.translate(cx,cy); ctx.rotate(a); ctx.drawImage(bim,-R,-R,2*R,2*R); ctx.restore(); return;}
   ctx.fillStyle='#7c6a5c'; circ(cx,cy,R); ctx.fill(); ctx.fillStyle='#9a8572'; circ(cx-R*0.25,cy-R*0.3,R*0.55); ctx.fill();
   ctx.strokeStyle='#4f4238'; ctx.lineWidth=4; ctx.lineCap='round';
   for(let k=0;k<3;k++){const b=a+k*2.1; ctx.beginPath(); ctx.moveTo(cx+Math.cos(b)*R*0.2,cy+Math.sin(b)*R*0.2); ctx.lineTo(cx+Math.cos(b+0.4)*R*0.8,cy+Math.sin(b+0.4)*R*0.8); ctx.stroke();}

@@ -66,14 +66,14 @@ prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
   return [ok && !mapa1 && ids.join() === 'm9,c3,m11,f3', 'juego2=' + ids.join() + ' juego1 tiene automáticas=' + mapa1];
 }
 """)
-prueba("juego 2: su propio «Mi robot» y tarjeta «Juego 2» después del juego 1")(r"""
+prueba("juego 2: su propio «Mi robot» y tarjeta «Piloto automático» después del juego 1")(r"""
 () => {
   if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
   GAME = 'robo2'; const r2 = robotOf(); GAME = 'robo'; const r1 = robotOf();
   renderCourses();
   const cards = [...document.querySelectorAll('#courses .course')].map(c => c.textContent);
-  const i1 = cards.findIndex(t => t.includes('Robo Misiones') && !t.includes('Juego 2'));
-  const i2 = cards.findIndex(t => t.includes('Juego 2'));
+  const i1 = cards.findIndex(t => t.includes('Robo Misiones') && !t.includes('Piloto'));
+  const i2 = cards.findIndex(t => t.includes('Piloto automático'));
   return [r1 !== r2 && r2 === store.robot2 && i1 >= 0 && i2 === i1 + 1, `i1=${i1} i2=${i2}`];
 }
 """)
@@ -93,7 +93,7 @@ prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atravies
 prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del robot más claro)")(r"""
 () => {
   if (!LEVELS.some(l => l.id === 'ca')) return [false, 'no existe ca'];
-  cargar('ca'); const p = players[0]; p.x = p.sx = 50 * T; p.y = p.sy = 9 * T + 5; update(); updateCam(true);
+  cargar('ca'); const p = players[0]; p.x = p.sx = 79 * T; p.y = p.sy = 9 * T + 5; update(); updateCam(true);
   if (!level.lamp) return [false, 'la zona sin luz no se activó'];
   const luz = () => { ctx = gctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawWorld();
     const d = gctx.getImageData(Math.round((p.x + p.w / 2 + 100 - camX) * DPR), Math.round((p.y + p.h / 2) * DPR), 1, 1).data;
@@ -389,19 +389,19 @@ prueba("progreso viejo de Cueva, Hielo y Fábrica pasa a los niveles nuevos")(r"
 prueba("zonas: la roca rueda en su tramo y se rompe al final; la oscuridad y el láser fijo cambian por tramo")(r"""
 () => {
   cargar('ca'); const p = players[0]; p.inv = 999;
-  const oscuroIni = level.dark === true && !level.lamp;
-  p.x = p.sx = 80 * T; p.y = p.sy = 9 * T + 5; for (let f = 0; f < 3; f++) { frame++; update(); }
+  p.x = 40 * T; zonaUpdate(); const oscuroIni = level.dark === true && !level.lamp;
+  p.x = p.sx = 109 * T; p.y = p.sy = 9 * T + 5; for (let f = 0; f < 3; f++) { frame++; update(); }
   const rueda = !!chaser && chaser.zona && !level.dark;
-  p.x = 108 * T; for (let f = 0; f < 3; f++) { frame++; update(); }
+  p.x = 137 * T; for (let f = 0; f < 3; f++) { frame++; update(); }
   const rota = !chaser;
-  cargar('fa'); const q = players[0]; q.x = 40 * T; zonaUpdate(); const laser = level.laserAlways; q.x = 80 * T; zonaUpdate();
+  cargar('fa'); const q = players[0]; q.x = 99 * T; zonaUpdate(); const laser = level.laserAlways; q.x = 139 * T; zonaUpdate();
   const ok = oscuroIni && rueda && rota && laser && !level.laserAlways; playing = false;
   return [ok, JSON.stringify({oscuroIni, rueda, rota, laser, despues: level.laserAlways})];
 }
 """)
 prueba("zona sin teclas: los «al presionar tecla» se apagan y el bucle del juego sí mueve")(r"""
 () => {
-  cargar('ha'); const p = players[0]; p.inv = 999; p.x = p.sx = 85 * T; p.y = p.sy = 9 * T + 5;
+  cargar('ha'); const p = players[0]; p.inv = 999; p.x = p.sx = 124 * T; p.y = p.sy = 9 * T + 5;
   for (let f = 0; f < 5; f++) { frame++; update(); }
   const apagado = hatOff(B('tecla', {key: 'ArrowRight'}).map ? buildSpec(B('tecla', {key: 'ArrowRight'})) : null);
   let x0 = p.x; pressKey('ArrowRight'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('ArrowRight');
@@ -413,16 +413,35 @@ prueba("zona sin teclas: los «al presionar tecla» se apagan y el bucle del jue
 """)
 prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de escalón")(r"""
 () => {
-  GAME = 'robo'; store.done = {}; store.est = {ca: 2}; store.teacher = false; EST.auto = false;
+  GAME = 'robo'; store.done = {}; store.est = {ca: 4}; store.teacher = false; EST.auto = false;
   const L = GL(), i = L.findIndex(l => l.id === 'ca'); openLevel(L[i], i);
   store.code.ca = [[], []]; const R = robotOf(); R[0] = [{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}];
-  startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 73 * T; p.y = p.sy = 9 * T + 5;
+  startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 102 * T; p.y = p.sy = 9 * T + 5;
   pressKey('ArrowRight'); for (let f = 0; f < 80 && !EST.pausa; f++) { frame++; update(); } releaseKey('ArrowRight');
   const pausa = EST.pausa && EST.nuevos.length === 0 && $('modal').textContent.includes('Idea nueva'); closeModal(); estSeguir(); stopGame();
   cargar('cc'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
   q.x = caja.x + 3; q.y = caja.y - q.h - 30; q.vy = 0; for (let f = 0; f < 30; f++) { frame++; update(); }
   const escalon = q.onGround && Math.abs(q.y + q.h - caja.y) < 2; playing = false;
   return [pausa && escalon, JSON.stringify({pausa, escalon, y: q.y + q.h, caja: caja.y})];
+}
+""")
+
+prueba("Nivel 1 de un mundo: al abrirlo desde el mapa el robot empieza vacío; el Nivel 2 lo conserva")(r"""
+() => {
+  GAME = 'robo'; store.teacher = false; store.done = {}; store.est = {}; const R = robotOf();
+  R[0] = [{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}];
+  const L = GL(); let i = L.findIndex(l => l.id === 'cb'); abrirNivel(L[i], i); const conserva = robotOf()[0].length === 1;
+  i = L.findIndex(l => l.id === 'ca'); abrirNivel(L[i], i); const vacio = robotOf()[0].length === 0;
+  const pal = level.blocks; const repaso = !pal.includes('saltar') && pal.includes('mover') && level.stations[0].blocks.includes('saltar');
+  return [conserva && vacio && repaso, JSON.stringify({conserva, vacio, repaso})];
+}
+""")
+prueba("arte del encargo 3: estaciones, rejas de color, roca y jefe del Taller")(r"""
+() => {
+  const faltan = ['station_block','station_idea','checkpoint_on','talk_door','boulder','gate_red','gate_blue','gate_green','button_blue_up','sign_magnet','icon_coop','boss_bigbot_idle'].filter(n => !ASSETS[n]);
+  const b5 = LEVELS.find(l => l.id === 'b5');
+  cargar('b5'); const jefe = boss && boss.kind === 'bigbot' && bossSprite(boss).startsWith('boss_bigbot_'); playing = false;
+  return [!faltan.length && b5 && jefe && GATENOM.B === 'blue', JSON.stringify({faltan, jefe})];
 }
 """)
 

@@ -128,6 +128,7 @@ function qUpdate(){
   }
 }
 function qDraw(x,y,c,r){
+  if(sprReady(spr('talk_door'))){ if(at(c,r-1)!=='Q'){ const n=at(c,r+1)==='Q'?2:1; drawSpr('talk_door',x,y+n*T-2*T,T,2*T);} return true; }
   ctx.fillStyle='#5e3aa8'; rr(x+4,y,T-8,T,6); ctx.fill();
   ctx.fillStyle='#8f6be8'; for(let k=0;k<3;k++){ctx.fillRect(x+9+k*9,y+3,4,T-6);}
   if(at(c,r-1)!=='Q'){ // arriba: un globo de diálogo que se mueve
@@ -141,13 +142,30 @@ function qDraw(x,y,c,r){
 
 /* --- dibujo de las estaciones y la pausa --- */
 function estDraw(){
+  zonaCarteles();
   for(const s of EST.list){
     const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
+    const nom=ense?((st.blocks||[]).length?'station_block':'station_idea'):(ok?'checkpoint_on':'checkpoint_off');
+    if(drawSpr(nom,x-T/2,y-2*T,T,2*T)){
+      if(ok&&ense){ctx.fillStyle='#30d158'; circ(x+12,y-2*T+6,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('✓',x+12,y-2*T+10);}
+      else if(ense){ctx.globalAlpha=0.35+0.35*Math.sin(frame*0.1); ctx.fillStyle='#ffd60a'; circ(x,y-2*T+12,18); ctx.fill(); ctx.globalAlpha=1;}
+      continue;
+    }
     ctx.fillStyle='#55627d'; rr(x-3,y-58,6,58,3); ctx.fill();
     ctx.fillStyle=ok?'#30d158':(ense?'#ff9f0a':'#8e8e93'); rr(x-15,y-78,30,24,7); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 15px system-ui'; ctx.textAlign='center';
     ctx.fillText(ok?'✓':(ense?((st.blocks||[]).length?'🧩':'💡'):'📍'),x,y-60);
     if(!ok&&ense){ctx.globalAlpha=0.5+0.5*Math.sin(frame*0.1); ctx.strokeStyle='#ffd60a'; ctx.lineWidth=3; rr(x-18,y-81,36,30,9); ctx.stroke(); ctx.globalAlpha=1;}
+  }
+}
+// carteles antes de cada zona (oscuridad, láser fijo, campo magnético y roca)
+function zonaCarteles(){
+  if(!level||!level.zonas) return;
+  for(const z of level.zonas){
+    const nom=z.roca?'sign_boulder':z.sinTeclas?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
+    if(!nom||z.de<2) continue;
+    const c=z.de-1; let r=0; while(r<ROWS-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }
 function estOverlay(){
@@ -162,5 +180,12 @@ function estOverlay(){
   const play=$('btnPlay'), orig=play.onclick;
   play.onclick=e=>{ if(EST.pausa){estSeguir(); return;} orig(e); };
 })();
+// lv.reset (Nivel 1 de cada mundo): el robot empieza vacío y se vuelve a programar todo.
+// Solo al abrirlo desde el mapa o con «Siguiente» (las pruebas cargan la solución antes de openLevel).
+function robotVacio(lv){ const R=robotOf(); R[0]=[]; if(store.code) store.code[lv.id]=[[],[],[]]; save(); }
+function abrirNivel(lv,i){
+  if(lv&&lv.reset&&!(typeof PROFE!=='undefined'&&PROFE)){ robotVacio(lv); openLevel(lv,i); toast('🧹 Nivel 1: tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
+  openLevel(lv,i);
+}
 // al abrir un nivel desde el mapa se empieza desde el principio
 function estAbrir(lv){ if(lv) EST.cp[lv.id]=null; EST.pausa=false; EST.nuevos=[]; }

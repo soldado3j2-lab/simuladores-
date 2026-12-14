@@ -102,7 +102,8 @@ const DEFS={
 };
 const ORDER=Object.keys(DEFS);
 const PCOLORS=['#0A84FF','#FF9F0A'];
-const GATECOL={A:'#ff453a',B:'#30d158',C:'#bf5af2'};
+const GATECOL={A:'#ff453a',B:'#0a84ff',C:'#30d158'};
+const GATENOM={A:'red',B:'blue',C:'green'};   // rojo, azul y verde (sprites gate_* y button_*)
 
 /* B(tipo,args) ayuda a escribir soluciones */
 const B=(type,args,body,cond,body2,ab)=>[type,args||{},body,cond,body2,ab];

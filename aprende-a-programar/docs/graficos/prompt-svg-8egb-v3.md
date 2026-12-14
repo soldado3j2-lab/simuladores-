@@ -1,3 +1,5 @@
+> ✅ **Recibido y conectado** (diciembre 2026): 26 SVG en `src/assets/8egb/`.
+
 # Encargo 3 · 8.º EGB (Robo Misiones): niveles largos, estaciones y mapa por mundos
 
 **Pendiente (diciembre 2026).** Pega el prompt de abajo en tu herramienta creadora y envía

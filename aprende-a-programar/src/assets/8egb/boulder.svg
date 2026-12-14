@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <radialGradient id="bRock" cx="38%" cy="34%" r="68%">
+      <stop offset="0%" stop-color="#A8988A"/>
+      <stop offset="60%" stop-color="#7D6F65"/>
+      <stop offset="100%" stop-color="#544A44"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#bRock)" stroke="#1C1C1E" stroke-width="2"/>
+  <path d="M 24 44 L 44 36 L 58 46 L 48 64 L 28 60 Z" fill="#948477" opacity="0.7"/>
+  <path d="M 68 72 L 90 66 L 98 82 L 78 96 L 64 86 Z" fill="#61564F" opacity="0.75"/>
+  <path d="M 52 16 L 78 22 L 86 38 L 64 42 L 48 28 Z" fill="#9C8D80" opacity="0.65"/>
+  <polyline points="20,56 38,52 49,64 66,58 76,72 96,68" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="56,14 60,34 49,48" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="46,84 58,92 54,108" fill="none" stroke="#1C1C1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="34,28 42,18 48,30 40,36" fill="#5CECE4" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="84,42 96,36 98,50 86,52" fill="#BF5AF2" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="32,82 44,78 46,92 34,94" fill="#5CECE4" stroke="#1C1C1E" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="72" cy="86" r="5" fill="#544A44"/>
+  <circle cx="30" cy="66" r="4" fill="#544A44"/>
+</svg>
