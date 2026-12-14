@@ -133,24 +133,33 @@ prueba("modo libre: tiene las 5 habilidades y ningún bloque de otros juegos")(r
   return [!faltan.length && !ajenos.length && FREE.players === 2, `faltan=${faltan} ajenos=${ajenos.length}`];
 }
 """)
-prueba("topo: sus terrones van a la altura de la cabeza (le pegan de pie, no agachado)")(r"""
+prueba("murciélago: la picada pega de pie y no agachado; solo se le pega con la linterna")(r"""
 () => {
-  cargar('b2'); introT = 0; const B = boss, p = players[0];
-  B.state = 'up'; B.t = 37; B.rise = 1; shots = []; updateBoss();
-  const c = shots.find(s => s.kind === 'clod');
-  if (!c) return [false, 'el topo no lanzó un terrón recto: ' + JSON.stringify(shots.map(s => s.kind))];
-  const recto = c.g === 0 && Math.abs(c.y - (B.y + B.h - 30)) < 1;
-  // un terrón contra el robot agachado y otro contra el robot de pie
-  const prueba = (agachado) => {
-    p.inv = 0; p.x = 600; p.crouch = agachado; p.h = agachado ? 20 : 34; p.y = 400 - p.h - 0.01;
-    shots = [{x: p.x - 40, y: B.y + B.h - 30, vx: 5, vy: 0, g: 0, r: 9, kind: 'clod'}];
-    for (let f = 0; f < 14; f++) { for (const s of shots) { s.x += s.vx; }
-      const hp = shots.find(s => overlap(p, {x: s.x - s.r + 3, y: s.y - s.r + 3, w: 2 * s.r - 6, h: 2 * s.r - 6}));
-      if (hp) { killPlayer(p, 'disparo'); break; } }
+  const pasa = (agachado) => {
+    cargar('b2'); introT = 0; const B = boss, p = players[0];
+    p.x = 400; p.inv = 0; if (agachado) { p.crouch = true; p.h = 20; p.y = B.suelo - 20 - 0.01; }
+    B.state = 'warn'; B.t = 999; B.side = 1; B.x = 17 * T - B.w; B.y = B.suelo - 23 - B.h;
+    for (let f = 0; f < 120 && B.state !== 'fall'; f++) { if (agachado) { p.crouch = true; p.crouchReq = true; } updateBoss(); if (p.inv > 0) break; }
     return p.inv > 0;
   };
-  const deCabeza = prueba(false), agachado = prueba(true); playing = false;
-  return [recto && deCabeza && !agachado, `recto=${recto} pega de pie=${deCabeza} pega agachado=${agachado}`];
+  const dePie = pasa(false), agachado = pasa(true);
+  cargar('b2'); introT = 0; const B = boss, p = players[0];
+  B.state = 'dizzy'; B.t = 0; B.x = p.x + 30; B.y = B.suelo - B.h; p.facing = 1;
+  p.lamp = false; updateBoss(); const aOscuras = B.vuln;
+  p.lamp = true; updateBoss(); const conLuz = B.vuln;
+  playing = false;
+  return [dePie && !agachado && !aOscuras && conLuz, `de pie=${dePie} agachado=${agachado} vuln a oscuras=${aOscuras} con luz=${conLuz}`];
+}
+""")
+prueba("cada mundo de aprender tiene 3 cooperativos, en orden: Nivel 1, Nivel 2, 3 coop y jefe")(r"""
+() => {
+  const L = GAMES.robo.levels, mal = [];
+  for (const w of ['pradera', 'cueva', 'hielo', 'fabrica']) {
+    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.players === 2 ? 'coop' : '?';
+    const t = ls.map(tipo).join(',');
+    if (t !== 'largo,largo,coop,coop,coop,jefe') mal.push(w + ': ' + t);
+  }
+  return [!mal.length, mal.join(' | ')];
 }
 """)
 prueba("yeti: solo queda aturdido si el robot lo saltó; si huye por el suelo, frena")(r"""
@@ -343,7 +352,7 @@ prueba("una misión con vidas: no guarda récord y vuelve a la práctica")(r"""
 prueba("arte: cada misión de un mundo usa otro fondo, hay adornos y el taller tiene su arte")(r"""
 () => {
   GAME = 'robo'; const L = GL(), abrir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); return [bgNombre('far'), decoLista().length]; };
-  const [a] = abrir('p1'), [b] = abrir('p2'), [c, decos] = abrir('pc'), [t] = abrir('n1');
+  const [a] = abrir('p1'), [b] = abrir('p2'), [c, decos] = abrir('pc1'), [t] = abrir('n1');
   const fx = (fxSpr('fx_spark', 10, 10), fxs.length);
   return [a === 'bg_meadow_far' && b === 'bg_meadow_far_2' && c === 'bg_meadow_far_3' && decos > 0 && t.startsWith('bg_workshop_far') && artW() === 'workshop' && fx === 1,
     JSON.stringify({a, b, c, decos, t, fx})];

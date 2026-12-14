@@ -57,10 +57,11 @@ function loadWorld(lv){
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
-  const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'}}[kind];
+  const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
   B.hp=Math.max(2,S.hp+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
   if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
+  if(kind==='murcielago'){B.state='fly';B.suelo=a.r*T+T;B.alto=2*T+10;B.y=B.alto;B.lastHp=B.hp;}
   if(kind==='mecha'){B.state='bombs';B.bombs=3;B.baseY=B.y;}
   return B;
 }
@@ -299,7 +300,7 @@ function updateBoss(){
     if(B.t===95) winLevel();
     return;
   }
-  if(introT>0){ if(B.kind!=='topo'){B.vy=Math.min(B.vy+0.6,14); if(B.kind!=='mecha') moveY(B,B.vy);} return; }
+  if(introT>0){ if(B.kind!=='topo'&&B.kind!=='murcielago'){B.vy=Math.min(B.vy+0.6,14); if(B.kind!=='mecha') moveY(B,B.vy);} return; }
   const P=players[0], pcx=P.x+P.w/2, bcx=B.x+B.w/2; B.t++;
   if(B.kind==='slime'){
     const fast=B.hp<=2;
@@ -345,6 +346,23 @@ function updateBoss(){
     }
     else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
     else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='bombs';B.t=0;B.vuln=false;B.bombs=fast?4:3;}}
+  }
+  else if(B.kind==='murcielago'){
+    // vuela a oscuras; chilla (ojos rojos) y baja en picada a la altura de la cabeza: agáchate.
+    // al chocar con la pared cae mareado, y solo se le puede pegar si está alumbrado por la linterna
+    const fast=B.hp<=2, salaW=GW*T, diveY=B.suelo-23-B.h;
+    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='fly';B.t=0;B.vuln=false;}}
+    if(B.state==='fly'){B.harm=B.t>40;B.vuln=false; /* al despegar no hace daño */ const tx=Math.max(T,Math.min(salaW-T-B.w,pcx-B.w/2+Math.sin(lt*0.03)*90));
+      B.x+=Math.max(-3,Math.min(3,tx-B.x)); B.y+=(B.alto+Math.sin(lt*0.08)*14-B.y)*0.08;
+      if(B.t>(fast?70:100)){B.state='aim';B.t=0;B.side=pcx<salaW/2?1:-1;}}
+    else if(B.state==='aim'){B.harm=true; const tx=B.side>0?salaW-T-6-B.w:T+6;
+      B.x+=Math.max(-6,Math.min(6,tx-B.x)); B.y+=Math.max(-3,Math.min(3,diveY-B.y));
+      if(Math.abs(B.x-tx)<1&&Math.abs(B.y-diveY)<1&&B.t>20){B.state='warn';B.t=0;sfx('hurt');}}
+    else if(B.state==='warn'){ if(B.t>(fast?24:34)){B.state='dive';B.t=0;B.vx=-B.side*(fast?8:6.5);sfx('dash');}}
+    else if(B.state==='dive'){ if(moveX(B,B.vx)){B.state='fall';B.t=0;B.vy=0;B.harm=false;shakeAmt=8;sfx('hit');burst(B.vx>0?B.x+B.w:B.x,B.y+B.h/2,'#bf5af2',18,4);} }
+    else if(B.state==='fall'){B.harm=false; B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy); if(B.onGround){B.state='dizzy';B.t=0;}}
+    else if(B.state==='dizzy'){B.harm=false; B.vuln=litAt(bcx,B.y+B.h/2); if(B.t>(fast?90:115)){B.state='fly';B.t=0;B.vuln=false;}}
+    if(fast&&lt%95===0) warns.push({x:Math.max(60,Math.min(salaW-60,pcx+(Math.random()*160-80))),t:48,kind:'rock'});
   }
   else if(B.kind==='bigbot'){
     // repite lo del Taller: patrulla, dispara orbes (altos: agáchate; bajos: salta; o escudo) y da un gran salto; al aterrizar queda mareado
@@ -512,7 +530,7 @@ function startGame(){
 function stopGame(){
   playing=false; won=false; threads=[]; runVars={}; if(level) loadLevelWorld(level); setGlow(new Set()); updatePlayBtn();
 }
-function updatePlayBtn(){const b=$('btnPlay'), pausa=typeof EST!=='undefined'&&EST.pausa&&playing; b.textContent=pausa?'▶ Seguir':playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing&&!pausa);}
+function updatePlayBtn(){const b=$('btnPlay'), pausa=typeof EST!=='undefined'&&EST.pausa&&playing; b.textContent=pausa?'▶ Seguir':playing?'■ Detener':'▶ Jugar';b.classList.toggle('stop',playing&&!pausa); const sc=$('level'); if(sc) sc.classList.toggle('jugando',!!playing);}
 $('btnPlay').onclick=()=>{playing?stopGame():startGame();};
 
 window.addEventListener('keydown',e=>{

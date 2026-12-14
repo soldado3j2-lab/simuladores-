@@ -6,14 +6,14 @@ Plataformas en vista lateral, gravedad y cámara que sigue al robot cuando el ma
 
 ### Juego 1 · Robo Misiones (`GAMES.robo`, `LEVELS`) — solo teclado
 
-Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. Pradera, Cueva, Hielo y Fábrica tienen 4 niveles cada uno (Nivel 1 y 2 largos, cooperativo y jefe), más el Taller de NPC.
+Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. Pradera, Cueva, Hielo y Fábrica tienen 6 niveles cada uno (Nivel 1 y 2 largos, **3 cooperativos de fácil a difícil** y jefe), más el Taller de NPC.
 
 | Mundo | Misiones (bloque nuevo) | Mecánicas |
 |---|---|---|
-| Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · **pc** cooperativo «Puertas de colores» (puzzle) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
-| Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · **cc** «Mina compartida» (puzzle oscuro: túnel, caja de escalón, llave en lo alto) · jefe b2 Topo Gigante | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
-| Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · **hc** «Puertas congeladas» (puzzle con la caja en 3 botones) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
-| Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · **fc** «Turnos en la fábrica» (puzzle con láser fijo: escudo llevando la caja) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
+| Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · cooperativos **pc1** «Turnos» (fácil: turnos en botones) → **pc** «Puertas de colores» → **pc3** «La llave escondida» (difícil: slime, muro, la caja cruza la reja y es escalón) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
+| Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · cooperativos **cc1** «Dos pisos» (fácil: cada piso abre las rejas del otro) → **cc** «Mina compartida» → **cc3** «Rocas al ritmo» (difícil: túnel, rocas periódicas, caja escalón, llave) · jefe b2 **Murciélago Gigante** | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
+| Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · cooperativos **hc1** «Pista resbalosa» (fácil: agua y caja en un botón sobre hielo) → **hc** «Puertas congeladas» → **hc3** «Carámbanos» (difícil: la caja cruza carámbanos y agua hasta un botón sobre hielo) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
+| Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · cooperativos **fc1** «Cinta en contra» (fácil: cinta que empuja atrás, láser que se apaga, lava) → **fc** «Turnos en la fábrica» → **fc3** «La gran máquina» (difícil: caja que deja una reja abierta, cinta que acelera hacia el láser, turnos lejos) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
 
@@ -93,11 +93,11 @@ Aparece justo después del juego 1. El robot actúa solo con bucles, «si» y se
 | `cheat` | solución sin la habilidad nueva: la prueba exige que **no** gane |
 | `demoHold` | igual, pero manteniendo la tecla: debe fallar (la habilidad pide pulsar de nuevo) |
 
-Leyenda del mapa: `#` bloque, `n` techo bajo (deja pasar agachado), `1`/`2` robots, `F` bandera, `*` estrella, `K` llave, `D` puerta, `O` caja, `a`/`b` botón, `A`/`B` reja, `E` slime, `W` muro rompible, `^` pinchos, `H` hoyo del topo, `X` jefe.
+Leyenda del mapa: `#` bloque, `n` techo bajo (deja pasar agachado), `1`/`2` robots, `F` bandera, `*` estrella, `K` llave, `D` puerta, `O` caja, `a`/`b` botón, `A`/`B` reja, `E` slime, `W` muro rompible, `^` pinchos, `X` jefe.
 
 Causas de muerte (`killPlayer(p,causa)`): caida, pinchos, lava/agua, laser, slime, roca, rodante, jefe, disparo. El escudo salva de `laser`, `roca` y `disparo`.
 
-- Jefes: el Rey Slime queda mareado al caer; el Topo lanza terrones rectos (agáchate); el Yeti queda aturdido si lo saltas con doble salto mientras embiste; Mecha X barre con un rayo (escudo) y después abre el núcleo.
+- Jefes: el Rey Slime queda mareado al caer; el Murciélago Gigante vuela a oscuras (solo se ven sus ojos), con ojos rojos baja en picada a la altura de la cabeza (agáchate), al chocar con la pared cae mareado y solo se le pega si está alumbrado por la linterna; en la segunda fase caen rocas del techo (con sombra); el Yeti queda aturdido si lo saltas con doble salto mientras embiste; Mecha X barre con un rayo (escudo) y después abre el núcleo.
 - **Los jefes se probaron con un bot automático; hay que jugarlos a mano para ajustar la dificultad.**
 
 ### Gráficos SVG
@@ -226,3 +226,11 @@ Ciudad vista desde arriba. El alumno no maneja un personaje: programa la **centr
   - En ct4, los postes siempre encendidos llegan solo al 50 %.
 - **Eventos de la puerta:** la familia abre 4 veces de día (7:00 a 20:30) y los intrusos llegan 3 veces de noche (22:30 a 4:00). Se reparten en tramos iguales para que nunca se junten.
 - **Jugar a mano:** ct1 y ct2 (teclado). Se probaron simulando teclas y se pueden ganar.
+
+### Pantalla de juego (diciembre 2026)
+
+Estilo «taller de robots» (`app.css`, bloque al final, solo dentro de `#level`, así que vale para todos los juegos): el editor es un plano azul con cuadrícula, la ficha de la misión es clara con borde amarillo y el juego va dentro de un monitor con una luz que se pone verde mientras el programa corre (`#level.jugando`). Botones con borde inferior que se hunden al pulsar y foco visible con teclado (amarillo). Se aplicaron las skills `frontend-design` y `game-ui-ux` (`.claude/skills/FUENTES.md`).
+
+### Cómo se diseñan los cooperativos
+
+Con la skill `level-design`: cada mundo tiene 3 cooperativos que suben de dificultad (fácil: una sola idea; medio: el que ya existía; difícil: varias mecánicas del mundo juntas). Medidas del robot: salto de fuerza 11 = 2,5 casillas de alto, 12 = 3, 13 = 3,5; caminando alcanza unas 5 casillas. Una repisa que «necesita la caja» se pone justo fuera del alcance del salto desde el suelo. Ningún enemigo puede llegar a un robot antes de que el alumno lea la misión (el slime de `pc3` empieza caminando hacia el otro lado: `enemyDir:1`). Las grabaciones se hacen con un robot que sigue un plan de pasos (ir, coger, saltar, esperar a que el láser se apague…).

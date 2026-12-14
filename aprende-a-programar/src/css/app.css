@@ -321,3 +321,63 @@ button{font:inherit;cursor:pointer}
 #levelGrid.niveles .lcard{min-height:190px}
 .lcard .letq{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--wc)}
 .lcard.largo{background:linear-gradient(160deg,#fff 60%,#eefbf1)}
+
+/* =========================================================
+   PANTALLA DE JUEGO · «taller de robots» (diciembre 2026)
+   El editor es un plano azul con cuadrícula (los bloques de colores resaltan
+   como en Scratch) y el juego va dentro de un monitor con marco.
+   Botones «físicos» con borde inferior y foco visible con teclado.
+   ========================================================= */
+#level{
+  --t-fondo:#0f1a33; --t-panel:#14213d; --t-barra:#172748; --t-linea:#21345a; --t-boton:#22375f;
+  --t-texto:#eaf1ff; --t-suave:#a9bbdc; --t-señal:#ffc93c; --t-go:#2bb673; --t-go-d:#1b8a54; --t-alto:#ef4444; --t-alto-d:#b42323;
+  background:var(--t-fondo); color:var(--t-texto);
+}
+#level :focus-visible{outline:3px solid var(--t-señal);outline-offset:2px}
+#level .topbar{background:var(--t-panel);border-bottom:1px solid var(--t-linea);backdrop-filter:none}
+#level .tb-title{color:var(--t-texto)}
+#level .tb-title small{color:var(--t-suave)}
+#level .pill{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224;transition:transform .08s,box-shadow .08s,background .15s}
+#level .pill:hover{background:#2c4677}
+#level .pill:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1224}
+#level .play{background:var(--t-go);box-shadow:0 4px 0 var(--t-go-d);font-size:17px;letter-spacing:.2px;transition:transform .08s,box-shadow .08s}
+#level .play:hover{filter:brightness(1.07)}
+#level .play:active{transform:translateY(3px);box-shadow:0 1px 0 var(--t-go-d)}
+#level .play.stop{background:var(--t-alto);box-shadow:0 4px 0 var(--t-alto-d)}
+#level .panel{box-shadow:none}
+/* editor: plano azul */
+#level .editor{background:var(--t-panel);border:1px solid var(--t-linea);border-radius:16px}
+#level .ed-bar{background:var(--t-barra);border-bottom:1px solid var(--t-linea);font-size:13.5px;color:var(--t-suave)}
+#level .tab{background:var(--t-boton);color:#cfdcf5}
+#level .tab.on{background:var(--t-señal);color:#14213d}
+#level .tab.npc.on{background:#a77bff;color:#fff}
+#level .mini{color:#8fb4ff}
+#level .mini:hover{background:#22375f}
+#level .mini.warn{color:#ff9b8f}
+#level .ztip{color:var(--t-suave)}
+#level .seg{background:var(--t-fondo)}
+#level .segb{color:#cfdcf5}
+#level .segb.on{background:#2c4677;color:#fff;box-shadow:none}
+#level .palette{background:#101b35;border-right:1px solid var(--t-linea)}
+#level .palette.trash{background:#3b1624}
+#level .palette.trash::before{color:#ff9b8f}
+#level .cat{color:var(--t-suave)}
+#level .varform input{background:#0f1a33;color:var(--t-texto);border-color:var(--t-linea)}
+#level .palette p,#level .palette .ptip{color:var(--t-suave)}
+#level .workspace{background-color:#18294d;
+  background-image:linear-gradient(rgba(143,180,255,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.2) 1px,transparent 1px),
+                   linear-gradient(rgba(143,180,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.08) 1px,transparent 1px);
+  background-size:110px 110px,110px 110px,22px 22px,22px 22px}
+#level .ws-empty{color:#9fb6de;font-size:16px}
+#level .snap{background:rgba(255,255,255,.28)}
+/* ficha de la misión: papel claro con el borde amarillo de los eventos */
+#level .mission{background:#f6f9ff;color:#14213d;border-radius:16px;border-left:6px solid var(--t-señal)}
+#level .m-goal{font-size:18px;color:#0f1a33}
+#level .m-exp{font-size:15.5px;color:#2b3550}
+/* el juego dentro de un monitor */
+#level .stage{background:#0a1326;border:1px solid var(--t-linea);border-radius:18px;padding:12px 12px 8px;position:relative}
+#level .stage::before{content:"";position:absolute;top:5px;right:16px;width:7px;height:7px;border-radius:50%;background:#3a4a6b}
+#level.jugando .stage::before{background:var(--t-go);box-shadow:0 0 8px var(--t-go)}
+#level #game{border-radius:10px;box-shadow:0 0 0 2px #000,0 0 22px rgba(80,140,255,.18)}
+#level .legend{color:var(--t-suave);font-size:13.5px}
+#level .touchpad .tp-btn{background:var(--t-boton)}

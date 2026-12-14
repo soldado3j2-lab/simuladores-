@@ -315,7 +315,8 @@ function drawMechaBeam(B){
   if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x-20,0);ctx.lineTo(B.x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
   if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
 }
-const bossSprite=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot'}[B.kind])+'_'+(
+const bossSprite=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
+  B.kind==='murcielago'?(B.state==='dizzy'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
   B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
@@ -333,7 +334,7 @@ function drawBoss(){
     if(B.kind==='topo'){ if(B.state!=='hidden'||B.rise>0){ const gy=groundY(bcx), oy=(1-B.rise)*B.h; ctx.beginPath(); ctx.rect(B.x-40,0,B.w+80,gy); ctx.clip(); drawSpr(bs,bcx-S/2,B.y+B.h-S+oy,S,S); } }
     else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
     ctx.restore(); ctx.save();
-    if(((B.kind==='slime'||B.kind==='bigbot')&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
+    if(((B.kind==='slime'||B.kind==='bigbot'||B.kind==='murcielago')&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
     if(B.kind==='mecha') drawMechaBeam(B);
     ctx.restore(); ctx.globalAlpha=1; return;
   }
@@ -347,6 +348,7 @@ function drawBoss(){
     if(B.state==='dizzy'){ctx.strokeStyle='#1d1d1f';ctx.lineWidth=2.5;for(const ex of [-16,16]){ctx.beginPath();ctx.arc(ex,-44,8,0,Math.PI*1.6);ctx.stroke();} ctx.restore(); ctx.save(); dizzyStars(bcx,B.y+4,40);}
     else{const d=Math.sign(players[0]?(players[0].x-bcx):-1)||-1; ctx.fillStyle='#fff'; circ(-16+d*4,-44,11); ctx.fill(); circ(16+d*4,-44,11); ctx.fill(); ctx.fillStyle='#1d1d1f'; circ(-16+d*8,-44,5); ctx.fill(); circ(16+d*8,-44,5); ctx.fill(); ctx.lineWidth=4; ctx.strokeStyle='#1d1d1f'; ctx.beginPath(); ctx.moveTo(-30,-62); ctx.lineTo(-6,-54); ctx.moveTo(30,-62); ctx.lineTo(6,-54); ctx.stroke(); ctx.beginPath(); ctx.arc(0,-24,10,Math.PI,0,true); ctx.stroke();}
   }
+  else if(B.kind==='murcielago') drawBat(B);
   else if(B.kind==='topo'){
     if(B.state!=='hidden'||B.rise>0){
       const gy=groundY(bcx), oy=(1-B.rise)*B.h;
@@ -468,6 +470,27 @@ function drawBubble(p){
   ctx.fillStyle='#1d1d1f'; ctx.fillText(p.bubble,cx,by-8);
   ctx.globalAlpha=1;
 }
+// Murciélago Gigante (dibujado con código; si llega el SVG boss_bat_* se usa ese)
+function drawBat(B){
+  const cx=B.x+B.w/2, cy=B.y+B.h/2, mareado=B.state==='dizzy'||B.state==='fall';
+  const ala=mareado?0.15:Math.sin(frame*(B.state==='dive'?0.6:0.3));
+  ctx.save(); ctx.translate(cx,cy); if(mareado) ctx.rotate(Math.PI);
+  ctx.fillStyle='#3a2350';
+  for(const s of [-1,1]){ ctx.beginPath(); ctx.moveTo(s*12,-4); ctx.quadraticCurveTo(s*40,-26-ala*16,s*62,-6-ala*20);
+    ctx.lineTo(s*50,4-ala*8); ctx.lineTo(s*40,-2-ala*6); ctx.lineTo(s*28,8-ala*4); ctx.lineTo(s*14,8); ctx.closePath(); ctx.fill(); }
+  ctx.fillStyle='#55337a'; ctx.beginPath(); ctx.ellipse(0,2,17,20,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-12,-14); ctx.lineTo(-9,-30); ctx.lineTo(-3,-16); ctx.moveTo(12,-14); ctx.lineTo(9,-30); ctx.lineTo(3,-16); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.beginPath(); ctx.moveTo(-5,10); ctx.lineTo(-3,16); ctx.lineTo(-1,10); ctx.moveTo(1,10); ctx.lineTo(3,16); ctx.lineTo(5,10); ctx.fill();
+  ctx.restore();
+}
+function drawBatEyes(){
+  const B=boss; if(!B||B.kind!=='murcielago'||(B.state==='dead'&&B.t>60)) return;
+  const cx=B.x+B.w/2-camX, cy=B.y+B.h/2, rojo=B.state==='warn'||B.state==='dive', mareado=B.state==='dizzy'||B.state==='fall';
+  const dy=mareado?4:-4;
+  ctx.save(); ctx.shadowColor=rojo?'#ff453a':'#ffd60a'; ctx.shadowBlur=12; ctx.fillStyle=rojo?(frame%8<4?'#ff453a':'#ff9f0a'):'#ffd60a';
+  if(mareado){ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillText('x  x',cx,cy+dy+4);} else {circ(cx-7,cy+dy,4);ctx.fill();circ(cx+7,cy+dy,4);ctx.fill();}
+  ctx.restore();
+}
 const darkC=document.createElement('canvas'); darkC.width=W*DPR; darkC.height=H*DPR; const dctx=darkC.getContext('2d');
 function drawDark(){
   dctx.setTransform(DPR,0,0,DPR,0,0); dctx.globalCompositeOperation='source-over'; dctx.clearRect(0,0,W,H);
@@ -534,7 +557,7 @@ function drawWorld(){
   drawFxs();
   for(const p of players) drawBubble(p);
   ctx.restore();
-  if(level&&level.dark) drawDark();
+  if(level&&level.dark){ drawDark(); drawBatEyes(); }
   drawHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
 }
 
