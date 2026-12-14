@@ -1232,6 +1232,8 @@ const DEFS={
   dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
   planear:{cat:'mo',parts:['planear 🪂']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
+  lanzar:{cat:'ac',parts:['lanzar objeto con fuerza',{k:'n',type:'num',def:8}]},
+  poner :{cat:'ac',parts:['poner bloque 🧱']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
   escudo:{cat:'ac',parts:['escudo 🛡️']},
@@ -1273,6 +1275,11 @@ const esTecla=k=>st=>st[0][0]==='tecla'&&st[0][1].key===k;
 const UP_MANO=S(B('tecla',{key:'ArrowUp'}),B('subir',{n:8}));
 const aMano=ctrl=>[...ctrl.filter(st=>!esTecla('ArrowUp')(st)),UP_MANO];
 const sinTecla=(ctrl,k)=>ctrl.filter(st=>!esTecla(k)(st));
+// cooperativos: controles del robot 1 (flechas, espacio coge) y del robot 2 (W A D, Q coge); TK = tecla → un bloque
+const TK=(key,tipo,args)=>S(B('tecla',{key}),B(tipo,args||{}));
+const J1=(salto,mas)=>[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:salto}),TK('Space','coger'),...(mas||[])];
+const J2=(salto,mas)=>[TK('KeyD','mover',{n:5}),TK('KeyA','mover',{n:-5}),TK('KeyW','saltar',{n:salto}),TK('KeyQ','coger'),...(mas||[])];
+const MSGS_ROBO=[['derecha','derecha'],['izquierda','izquierda'],['salta','salta'],['abrir','abrir'],['vamos','vamos']];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -1309,22 +1316,20 @@ const LEVELS=[
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
   demo:[['ArrowRight',24],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',2],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',5],['KeyD',16],['',3],['KeyD+KeyW',3],['KeyD',23],['',2],['KeyD+KeyW',3],['KeyD',23],['',2],['KeyD',32],['',3],['ArrowRight',40],['',3],['KeyD',16],['',23],['KeyD',40],['',3],['KeyD+KeyW',3],['KeyD',23],['',2],['KeyA+KeyW',3],['KeyA',23],['',5],['ArrowRight',8],['',23],['ArrowRight',40],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',2],['ArrowLeft+ArrowUp',3],['ArrowLeft',23],['',5],['ArrowLeft+ArrowUp',3],['ArrowLeft',23],['',2],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',2],['ArrowRight',8],['',3],['KeyA+KeyW',3],['KeyA',23],['',2],['KeyD+KeyW',3],['KeyD',23],['',2]],
   map:['..............#.....','..............#....F','.........A....#..###','.........A....#.....','.........A....##....','.......a.A.ab.##b...','.....*#######.####..','......#######...B...','.....########...B..#','.12..########...B..#','####################','####################']},
- {world:'pradera',id:'pc',title:'Puertas de colores',chips:['cooperativo','planificar'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. Hay una trampilla, una caja, rejas de colores y una puerta con llave.',
-  explain:'Es un <b>puzzle de tres pisos</b>: piensen el orden antes de moverse. Programen al robot naranja en «Jugador 2» (W A D y Q para coger). El botón rojo abre una <b>trampilla</b> en el piso. Una caja también puede pisar un botón.',
-  hint:'1) Uno pisa el botón rojo: se abre la trampilla y el otro cae al túnel. 2) En el túnel, pongan la caja en el botón azul: se abre la reja azul de arriba. 3) Arriba, pisen el botón verde para que el de abajo pase la reja verde. 4) Suban a la repisa más alta por la llave y bajen por el hueco de la derecha. 5) Con la llave se abre la puerta.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger'))],
-       [S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
-  demo:[['ArrowRight',16],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',2],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',5],['KeyD',8],['',3],['KeyD+KeyW',3],['KeyD',23],['',2],['KeyD+KeyW',3],['KeyD',23],['',2],['KeyD',16],['',26],['KeyQ',2],['',6],['KeyD',8],['',3],['KeyQ',2],['',6],['ArrowRight',56],['',3],['KeyD',56],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',14],['',11],['ArrowRight+ArrowUp',3],['ArrowRight',14],['',11],['ArrowRight',9],['',3],['Space',2],['',6],['ArrowRight',16],['',35],['ArrowLeft',16],['',8],['KeyD',24],['',3],['ArrowRight',7],['',3]],
-  map:['....................','.................K..','...........B....###.','...........B........','...........B..#.....','......a....B.c#.....','.....###A#########..','.....#........C..D..','....##........C..D..','.12.##.O..b...C..D.F','####################','####################']},
-
- {world:'pradera',enemyDir:1,id:'pc3',title:'La llave escondida',chips:['cooperativo','pegar','escalón'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. La puerta necesita la llave que está en una repisa alta.',
-  explain:'Puzzle para dos con todo lo de la Pradera, en dos pisos: el slime se apaga con un golpe (X o E), el ladrillo café se rompe a golpes y la caja sirve de <b>escalón</b> para llegar a la repisa.',
-  hint:'1) Golpeen al slime y rompan el ladrillo café. 2) Lleven la caja junto a la repisa, súbanse y salten por la llave. 3) Bajen al suelo: uno pisa el botón azul y el otro pasa la reja; del otro lado hay otro botón azul. 4) La llave abre la puerta. ⭐ Hay una estrella debajo del piso de arriba.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:11})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'KeyX'}),B('pegar'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:11})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyE'}),B('pegar'))]],
-  demo:[['ArrowRight',8],['',146],['KeyX',2],['',24],['ArrowRight',32],['',3],['KeyX',2],['',24],['ArrowRight',24],['',3],['Space',2],['',6],['ArrowRight',8],['',3],['Space',2],['',6],['ArrowRight+ArrowUp',3],['ArrowRight',5],['',27],['ArrowUp',3],['',9],['ArrowRight',8],['',5],['Space',2],['',6],['ArrowRight',16],['',32],['ArrowRight',8],['',3],['KeyD',96],['',23],['KeyA',96],['',3],['KeyD',104],['',3],['ArrowRight',16],['',3],['KeyD',16],['',3],['ArrowRight',8],['',8],['ArrowRight',8],['',3],['KeyD',8],['',3]],
-  map:['.......#............','.......#............','.......#....K.......','.......#....##......','.......#............','.12.E..W.O..........','##############......','...............#####','................B.D.','..*............bBbDF','####################','####################']},
+ {world:'pradera',apilar:true,id:'pc',title:'Torre de robots',chips:['cooperativo','apilarse','caja'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera de arriba. La llave está en una repisa demasiado alta para un solo salto.',
+  explain:'Nuevo: <b>un robot puede pararse sobre la cabeza del otro</b>. Así llegan más alto que con un salto. Programen al robot 2 en «Jugador 2» (W A D para moverse y Q para coger).',
+  hint:'1) Uno se queda quieto junto a la repisa; el otro se sube a su cabeza y salta a la repisa. 2) Arriba, lleven la caja al borde y suéltenla para que caiga. 3) Cojan la llave y abran la puerta. 4) La caja es el escalón para subir al muro de la bandera.',
+  sol:[J1(11),J2(11)],
+  demo:[['ArrowRight',40],['',3],['KeyD',24],['',3],['KeyD+KeyW',8],['KeyW',9],['',18],['KeyW',12],['KeyD+KeyW',5],['KeyD',7],['',2],['KeyA',4],['',3],['KeyD',24],['',3],['KeyQ',2],['',6],['KeyD',1],['',15],['KeyQ',2],['',26],['KeyA',17],['',3],['KeyQ',2],['',6],['KeyD',32],['',3],['KeyD',8],['ArrowRight',40],['',3],['Space',2],['',6],['ArrowRight',24],['',3],['Space',2],['',6],['ArrowLeft',8],['',3],['ArrowRight+ArrowUp',16],['ArrowUp',1],['',18],['ArrowRight+ArrowUp',17],['ArrowRight',6],['',2],['ArrowRight',13],['',6],['KeyD+KeyW',16],['KeyW',1],['',18],['KeyD+KeyW',17],['KeyD',6],['',2],['KeyD',4],['',3]],
+  map:['.............#......','.............#......','.............#......','.............#......','.............#......','.............#......','.......*K.O..#....F.','.......####..D..####','.............D..####','.12..........D..####','####################','####################']},
+ {world:'pradera',apilar:true,ambos:'A',id:'pc3',title:'Dos botones a la vez',chips:['cooperativo','coordinarse','apilarse'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. La llave está encerrada: la trampilla roja solo se abre si los DOS botones rojos están pisados al mismo tiempo.',
+  explain:'Nuevo: sobre la trampilla ven <b>cuántos botones están pisados</b> (1 / 2). Tienen que ponerse de acuerdo: cada uno va a un botón y los pisan juntos. La estrella está muy alta: súbanse uno sobre el otro.',
+  hint:'1) Cada robot va a un botón rojo, uno a cada lado. 2) Cuando los dos estén encima, la llave cae. 3) Uno coge la llave y abre la puerta de la derecha. ⭐ Para la estrella, uno se para debajo y el otro salta desde su cabeza.',
+  sol:[J1(11),J2(11)],
+  demo:[['ArrowRight',32],['',3],['KeyD',16],['',3],['KeyD+KeyW',8],['KeyW',9],['',18],['KeyW',3],['',35],['KeyD',88],['',3],['ArrowLeft',16],['',43],['ArrowRight',56],['',3],['Space',2],['',6],['ArrowRight',56],['',3],['ArrowRight',16],['',3],['KeyD',16],['',3]],
+  map:['..................#.','........#####.....#.','........#...#.....#.','........#...#.....#.','........#.K.#.....#.','........#AAA#.....#.','.....*............#.','..................D.','..................D.','.12a............a.DF','####################','####################']},
  {world:'pradera',boss:'slime',id:'b1',title:'Jefe: Rey Slime',chips:['jefe','usa tu código'],newBlocks:[],players:1,
   goal:'👑 Derrota al Rey Slime: pégale 5 veces.',
   explain:'El Rey Slime salta hacia ti. Cuando cae al suelo queda <b>mareado</b> unos segundos: ese es tu momento para pegarle. Programa tus controles (moverte, saltar y pegar) y véncelo.',
@@ -1368,20 +1373,21 @@ const LEVELS=[
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('agachar'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('agachar'))]],
   demo:[['ArrowRight',24],['',3],['KeyD',56],['',3],['ArrowRight',32],['',3],['ArrowDown+ArrowRight',63],['',3],['ArrowRight',8],['',3],['KeyD',80],['',3],['ArrowRight',40],['',27]],
   map:['####################', '.......B.###.......#', '.......B.###...!...#', '.......B.###.......#', '.1..a..B.nnn.c.....#', '##################.#', '.....A......C......#', '...!.A......C......#', '.....A......C......#', '.2...A..b...C.....F#', '####################', '####################']},
- {world:'cueva',dark:true,id:'cc',title:'Mina compartida',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. La mina tiene tres pisos y la llave está en el más hondo.',
-  explain:'Puzzle para dos en la oscuridad. Programen al naranja en «Jugador 2» (W A D, Q coger y S agacharse). El botón rojo abre una <b>trampilla</b>; la caja sirve para dejar abierta una reja y por el túnel bajito se pasa <b>agachado</b>.',
-  hint:'1) Uno pisa el botón rojo y el otro cae por la trampilla. 2) Abajo, caja sobre el botón azul: la reja de arriba queda abierta. 3) Bajen por el hueco, pasen agachados el túnel y cojan la llave. 4) Suban por los escalones de la derecha hasta el piso de arriba. 5) La llave abre la puerta.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('agachar'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('agachar'))]],
-  demo:[['ArrowRight',32],['',20],['KeyQ',2],['',6],['KeyD',24],['',3],['KeyQ',2],['',6],['KeyD',80],['',16],['KeyA',16],['',3],['KeyA+KeyS',63],['',3],['KeyA',32],['',3],['KeyQ',2],['',6],['KeyD',31],['',3],['KeyD+KeyS',64],['',3],['KeyD',8],['',3],['KeyD+KeyW',3],['KeyD',5],['',2],['KeyD',3],['',3],['KeyW',3],['',9],['KeyD',7],['',11],['KeyD',9],['',3],['KeyD+KeyW',3],['KeyD',5],['',2],['KeyD',3],['',3],['KeyW',3],['',9],['KeyA',8],['',17],['KeyA',40],['',8],['ArrowRight',88],['',3],['KeyD',23],['',3]],
-  map:['####################','#.......B...D......#','#.......B...D......#','#12..a..B...D...F..#','##A###############.#','#..................#','#..O..b..........!##','###############.####','#..!......###......#','#....K....nnn..#...#','####################','####################']},
- {world:'cueva',dark:true,id:'cc3',title:'Rocas al ritmo',chips:['cooperativo','esperar el momento','escalón'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. Las rocas caen cada cierto tiempo y la llave está muy alta.',
-  explain:'Puzzle para dos: turnos en los botones, túnel agachados, escaleras y dos <b>rocas que caen al ritmo</b>. Mírenlas temblar y pasen justo después de que caigan. La llave está alta: la caja es su escalón (salto con fuerza 13).',
-  hint:'1) Turnos en los botones rojos. 2) Pasen el túnel agachados. 3) Esperen a que caiga la roca y crucen. 4) Suban por los escalones de la derecha. 5) Súbanse a la caja y salten por la llave. 6) Salten el hueco y pasen la otra roca hasta la puerta.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('agachar'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('agachar'))]],
-  demo:[['ArrowRight',16],['',3],['KeyD',40],['',3],['ArrowRight',40],['',3],['ArrowDown+ArrowRight',47],['',3],['KeyD+KeyS',63],['',77],['ArrowRight',40],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',7],['',13],['ArrowRight+ArrowUp',3],['ArrowRight',5],['',2],['ArrowRight',3],['',3],['ArrowUp',3],['',9],['ArrowLeft',8],['',48],['KeyD',40],['',3],['KeyD+KeyW',3],['KeyD',7],['',13],['KeyD+KeyW',3],['KeyD',5],['',2],['KeyD',3],['',3],['KeyW',3],['',9],['KeyA',8],['',17],['ArrowLeft+ArrowUp',3],['ArrowLeft',13],['',8],['ArrowUp',3],['',11],['ArrowRight',9],['',4],['Space',2],['',6],['ArrowLeft',15],['',107],['ArrowLeft+ArrowUp',3],['ArrowLeft',13],['',45],['ArrowLeft',48],['',8],['ArrowLeft',24],['',3],['KeyA',24],['',3],['KeyA+KeyW',3],['KeyA',13],['',29],['KeyA',64],['',3]],
-  map:['####################','#.....#...r..r..K..#','#.....#.........##.#','#.....D............#','#.....D............#','#..F..D.!......O...#','#############.####.#','#....A.............#','#....A...##.......##','#12a.A.a.nn......###','####################','####################']},
+ {world:'cueva',dark:true,lamp:true,lampSolo:0,id:'cc',title:'Una sola linterna',chips:['cooperativo','linterna','caminar juntos'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Está muy oscuro y solo el robot 1 tiene linterna.',
+  explain:'Nuevo: <b>solo el robot 1 tiene linterna</b> (el 2 dice «No tengo linterna»). El robot 2 tiene que caminar cerca de su compañero para ver los pinchos. Robot 2: W A D, Q para coger y S para agacharse.',
+  hint:'1) Prendan la linterna del robot 1 y caminen juntos. 2) Salten los pinchos. 3) Súbanse a la repisa por la llave (salto con fuerza 13). 4) La llave abre la puerta. 5) Turnos en los botones rojos para pasar la reja.',
+  sol:[J1(13,[TK('ArrowDown','agachar'),TK('KeyL','linterna')]),J2(13,[TK('KeyS','agachar')])],
+  demo:[['KeyL',2],['',5],['ArrowRight',24],['',3],['ArrowRight+ArrowUp',16],['ArrowUp',1],['',28],['ArrowUp',8],['ArrowRight+ArrowUp',9],['ArrowRight',4],['',10],['ArrowRight',9],['',3],['Space',2],['',6],['ArrowRight+ArrowUp',17],['ArrowRight',6],['',31],['ArrowRight',17],['',3],['KeyD',16],['',3],['KeyD+KeyW',16],['KeyW',1],['',28],['KeyD',24],['',3],['KeyD+KeyW',16],['KeyW',1],['',28],['KeyD',16],['',3],['ArrowRight',8],['',3],['KeyD',32],['',3],['ArrowRight',23],['',3]],
+  map:['####################','#...........#...#..#','#...........#...#..#','#...........#...#..#','#...........#...#..#','#...........#...#..#','#......*K...#...#..#','#......##...D...A..#','#...........D...A..#','#12..^....^.D.a.AaF#','####################','####################']},
+ {world:'cueva',dark:true,sinTeclasJ:[1],extra:['msg_send','msg_hat'],id:'cc3',title:'Control remoto',chips:['cooperativo','mensajes','al recibir'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. El robot 2 no recibe teclas: solo obedece mensajes.',
+  explain:'Nuevo: <b>enviar mensaje</b> y <b>al recibir</b>. El robot 2 tiene las teclas apagadas. En «Jugador 1» programen teclas que <b>envíen mensajes</b> (por ejemplo D → enviar «derecha») y en «Jugador 2» programen <b>al recibir «derecha» → mover 5</b>. Así un solo jugador maneja a los dos robots.',
+  hint:'Robot 1: D envía «derecha», A envía «izquierda» y W envía «salta». Robot 2: al recibir «derecha» mover 5; al recibir «izquierda» mover -5; al recibir «salta» saltar con fuerza 13. Después, turnos en los botones como siempre.',
+  sol:[[...J1(13),TK('KeyD','msg_send',{m:'derecha'}),TK('KeyA','msg_send',{m:'izquierda'}),TK('KeyW','msg_send',{m:'salta'})],
+       [S(B('msg_hat',{m:'derecha'}),B('mover',{n:5})),S(B('msg_hat',{m:'izquierda'}),B('mover',{n:-5})),S(B('msg_hat',{m:'salta'}),B('saltar',{n:13}))]],
+  demo:[['KeyD',17],['',3],['ArrowRight',56],['',3],['ArrowRight+ArrowUp',10],['ArrowUp',7],['',24],['ArrowUp',3],['',42],['ArrowRight',9],['',3],['KeyD',32],['',3],['KeyD+KeyW',11],['KeyW',6],['',25],['KeyD',25],['',3],['ArrowRight',48],['',3],['KeyD',40],['',3],['ArrowRight',7],['',3]],
+  map:['####################','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......A.*....B....#','#......A......B....#','#12.a..A.#a.b.B.b.F#','####################','####################']},
  {world:'cueva',boss:'murcielago',id:'b2',dark:true,lamp:true,title:'Jefe: Murciélago Gigante',chips:['jefe','linterna','agacharse'],newBlocks:[],players:1,
   goal:'👑 Derrota al Murciélago Gigante: pégale 5 veces cuando caiga mareado.',
   explain:'La cueva está a oscuras: <b>prende la linterna</b> para verlo (a oscuras solo verás sus ojos). Cuando sus ojos se ponen <b>rojos</b>, baja en picada a la altura de tu cabeza: <b>agáchate</b> para que pase por encima. Al chocar contra la pared cae mareado: acércate y pégale, pero solo le atinas si lo <b>alumbras con la linterna</b>.',
@@ -1426,20 +1432,20 @@ const LEVELS=[
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:12})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
   demo:[['ArrowRight',16],['',3],['KeyD',40],['',3],['ArrowRight',32],['',3],['Space',2],['',6],['ArrowRight+ArrowUp',3],['ArrowRight',13],['',17],['ArrowRight+ArrowUp',3],['ArrowRight',12],['',18],['ArrowRight',33],['',3],['Space',2],['',6],['ArrowLeft',29],['',3],['ArrowUp',3],['',39],['ArrowRight',59],['',23],['KeyD',8],['',3],['KeyD+KeyW',3],['KeyD',12],['',18],['KeyD+KeyW',3],['KeyD',12],['',18],['KeyD',69],['',23],['ArrowRight',24],['',3],['KeyD',15],['',3]],
   map:['....................','....................','.................B..','............*....B..','.................B..','.............b...B..','.....A....IIIIII.B..','.....A...........B..','.....A...#.......B..','.12a.A.aO#.......B.F','##########~~~~~~####','####################']},
- {world:'hielo',id:'hc',title:'Puertas congeladas',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera del piso más alto del castillo de hielo.',
-  explain:'Puzzle de tres pisos: turnos en los botones, una caja para el botón que está sobre el hielo y un <b>carámbano</b> que cae cuando pasan debajo: no se detengan bajo él.',
-  hint:'1) Turnos en los botones rojos. 2) Uno lleva la caja por los escalones de la izquierda y la deja en el botón verde del hielo. 3) El otro pisa el botón azul de abajo para que pase el primero. 4) Arriba hay otro botón azul para el compañero. 5) Pasen la reja verde hasta la bandera.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:12})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
-  demo:[['ArrowLeft',24],['',3],['KeyA',64],['',3],['ArrowLeft',72],['',3],['Space',2],['',6],['ArrowLeft',24],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',7],['',28],['ArrowLeft+ArrowUp',3],['ArrowLeft',7],['',28],['ArrowRight+ArrowUp',3],['ArrowRight',12],['',18],['ArrowRight',25],['',3],['Space',2],['',6],['KeyA',40],['',3],['ArrowRight',40],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',12],['',18],['ArrowRight+ArrowUp',3],['ArrowRight',7],['',14],['ArrowRight',9],['',3],['KeyA',8],['',3],['KeyA+KeyW',3],['KeyA',7],['',28],['KeyA+KeyW',3],['KeyA',7],['',28],['KeyD+KeyW',3],['KeyD',12],['',18],['KeyD',65],['',3],['KeyD+KeyW',3],['KeyD',12],['',18],['KeyD+KeyW',3],['KeyD',7],['',14],['ArrowRight',32],['',3],['KeyD',32],['',3]],
-  map:['####################','..........B.....C...','..........B...b.C.F.','..........B..######.','..........B.#.......','.......c..B.#.......','...####IIII#........','.......v...A........','.#.........A........','.##.bO...a.A...a.21.','####################','####################']},
- {world:'hielo',id:'hc3',title:'Carámbanos',chips:['cooperativo','hielo','planificar'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera de abajo. La caja tiene que bajar con ustedes hasta el último botón.',
-  explain:'Puzzle para dos de arriba hacia abajo: la caja viaja con ustedes. Los <b>carámbanos tiemblan y caen</b> cuando pasan debajo: pasen rápido. Al final hay agua que saltar con la caja y un botón sobre el hielo.',
-  hint:'1) Uno coge la caja y bajan los dos. 2) El otro pisa el botón azul; el de la caja pasa rápido bajo los carámbanos y baja. 3) Abajo hay otro botón azul para el compañero. 4) Salten el agua con la caja y déjenla en el botón rojo del hielo. ⭐ La estrella está sobre el agua.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:12})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
-  demo:[['ArrowRight',16],['',3],['Space',2],['',6],['ArrowRight',16],['',20],['KeyD',24],['',20],['KeyD',8],['',3],['ArrowRight',56],['',56],['KeyD',48],['',23],['ArrowRight+ArrowUp',3],['ArrowRight',21],['',18],['Space',2],['',6],['KeyD+KeyW',3],['KeyD',21],['',18],['ArrowRight',32],['',3],['KeyD',24],['',3]],
-  map:['....................','....................','.12O..####B.........','#####..v.vB.........','#####.....B.........','#####.b...B.........','############..*...A.','############......A.','############......A.','############b...a.AF','#############~~#II##','####################']},
+ {world:'hielo',tiempo:{B:180,C:120},id:'hc',title:'Botones con reloj',chips:['cooperativo','tiempo','hielo'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Estos botones abren su reja solo unos segundos.',
+  explain:'Nuevo: <b>botón con reloj</b>. Al pisarlo, su reja se abre y el reloj de arriba empieza a bajar; quedarse encima no lo vuelve a cargar. Uno pisa el botón y el otro, que ya espera junto a la reja, pasa rápido.',
+  hint:'1) El robot 2 espera junto a la reja azul y el 1 salta al botón azul. 2) Del otro lado, el 2 pisa el otro botón azul para el 1. 3) El reloj verde dura menos: el que va a pasar espera en la orilla del agua, salta y cruza. 4) Al otro lado hay otro botón verde para el compañero.',
+  sol:[J1(12),J2(12)],
+  demo:[['ArrowRight',16],['',3],['KeyD',72],['',3],['ArrowRight',80],['',3],['KeyD',11],['',3],['KeyD+KeyW',17],['KeyD',23],['',2],['KeyD',19],['',3],['ArrowRight+ArrowUp',17],['ArrowRight',23],['',2],['ArrowRight',29],['',3],['KeyD',8],['',3]],
+  map:['........#........#....','........#........#....','........#........#....','........#........#....','........#........#....','........#........#....','........#........#....','........B........C....','........B......*.C....','.12b....B..b.c...C.c.F','#########IIIIII~~#####','######################']},
+ {world:'hielo',extra:['lanzar'],id:'hc3',title:'Pase largo',chips:['cooperativo','lanzar','fuerza'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. La llave está del lado del robot 1, pero la puerta está del lado del robot 2.',
+  explain:'Nuevo: <b>lanzar objeto con fuerza</b>. Lanza lo que llevas hacia donde miras: con más fuerza va más alto y más lejos. Con poca fuerza la llave choca con el muro y regresa. ¡Prueben números!',
+  hint:'1) El robot 1 coge la llave y la lanza por encima del muro (prueben con fuerza 14 o más). 2) El robot 2 la coge y abre la puerta. 3) El 2 pisa el botón rojo para que pase el 1.',
+  sol:[[...J1(12),TK('KeyM','lanzar',{n:15})],J2(12,[TK('KeyE','lanzar',{n:15})])],
+  demo:[['ArrowRight',16],['',3],['Space',2],['',6],['ArrowRight',16],['',3],['ArrowUp',3],['',39],['KeyM',2],['',110],['KeyD',32],['',3],['KeyQ',2],['',6],['KeyD',32],['',3],['ArrowRight',96],['',3]],
+  map:['...............#....','...............#....','...............#....','...............#....','...............#....','...............#....','.....*....#....#....','..........A....D....','..........A....D....','.1.K......A.2..D.aF.','###########IIII#####','####################']},
  {world:'hielo',boss:'yeti',id:'b3',title:'Jefe: Yeti',chips:['jefe','patrones'],newBlocks:[],players:1,
   goal:'👑 Derrota al Yeti: haz que choque contra la pared y pégale mientras está aturdido.',
   explain:'El Yeti lanza bolas de nieve y luego <b>embiste</b>. Si solo huyes por el suelo, frena antes de la pared. Pero si lo <b>saltas</b> mientras embiste (el doble salto ayuda), choca contra la pared y queda aturdido: ese es el momento de pegarle.',
@@ -1485,20 +1491,20 @@ const LEVELS=[
   sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('escudo'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('escudo'))]],
   demo:[['ArrowRight',16],['',3],['KeyD',32],['',3],['ArrowRight',24],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',11],['',23],['ArrowRight+ArrowUp',3],['ArrowRight',11],['',23],['ArrowRight',35],['',70],['ArrowRight',103],['',3],['ArrowUp',3],['',42],['ArrowRight',21],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',22],['',31],['ArrowRight',9],['',3],['KeyD+KeyW',3],['KeyD',11],['',23],['KeyD+KeyW',3],['KeyD',11],['',23],['KeyD',35],['',8],['KeyD',88],['',3],['KeyD+KeyW',3],['KeyD',22],['',31]],
   map:['###########Z########','....................','....................','..............*.....','....................','....................','.....A..<<<<<<<<....','.....A..########....','.....A.#########....','.12a.Aa#########...F','################LL##','####################']},
- {world:'fabrica',laserAlways:true,id:'fc',title:'Turnos en la fábrica',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. El láser de la línea de producción no se apaga y la llave está en la oficina de arriba.',
-  explain:'Puzzle de dos pisos. Programen al robot naranja en «Jugador 2» (W A D, Q para coger y S para el escudo). Con escudo se cruza el láser, despacio, ¡y hasta llevando la caja!',
-  hint:'1) Uno pisa el botón azul y el otro pasa la reja con la caja. 2) Crucen la cinta y el láser con escudo; del otro lado hay otro botón azul. 3) Suban por el escalón de la derecha. 4) Caja junto a la repisa, súbanse (fuerza 13) y cojan la llave. 5) La llave abre la puerta de la bandera.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('escudo'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('escudo'))]],
-  demo:[['ArrowRight',24],['',3],['KeyD',8],['',3],['KeyQ',2],['',6],['KeyD',40],['',3],['KeyD+KeyS',109],['',3],['KeyD',8],['',3],['ArrowRight',32],['',3],['ArrowDown+ArrowRight',109],['',3],['ArrowRight',32],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',10],['',2],['ArrowRight',2],['',3],['ArrowUp',3],['',9],['ArrowLeft',8],['',17],['KeyD',24],['',3],['KeyD+KeyW',3],['KeyD',10],['',2],['KeyD',2],['',3],['KeyW',3],['',9],['KeyA',8],['',17],['KeyA',32],['',3],['KeyQ',2],['',6],['KeyA+KeyW',3],['KeyA',5],['',34],['KeyW',3],['',11],['KeyA',9],['',4],['KeyA',9],['',3],['KeyQ',2],['',6],['KeyA',16],['',23],['KeyA',8],['',8],['KeyA',8],['',3],['ArrowLeft',80],['',3]],
-  map:['####################','........D..K........','........D.###.......','........D...........','........D...........','.......FD...........','.......#####Z######.','.......B............','.......B...........#','.12Ob..B.......b...#','#########>>>########','####################']},
- {world:'fabrica',id:'fc3',title:'La gran máquina',chips:['cooperativo','planificar','láser'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. Bajen los tres pisos de la máquina: cinta, láser, rejas y lava.',
-  explain:'El cooperativo más difícil: una caja para dejar abierta la primera reja, una cinta que los lleva hacia el láser, turnos en los botones azules y una <b>plataforma que se mueve</b> sobre la lava.',
-  hint:'1) Caja sobre el botón rojo: la reja queda abierta. 2) Bajen a la cinta cuando el láser esté apagado (o con escudo) y caigan por el hueco del final. 3) Uno pisa el botón azul y el otro pasa; adentro hay otro botón azul. 4) Súbanse a la orilla y esperen la plataforma. 5) Crucen la lava encima de ella.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('escudo'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('escudo'))]],
-  demo:[['ArrowRight',16],['',3],['Space',2],['',6],['ArrowRight',16],['',3],['Space',2],['',6],['ArrowRight',40],['',3],['KeyD',64],['',99],['ArrowRight',8],['',20],['ArrowRight',32],['',24],['ArrowLeft',15],['',81],['KeyD',8],['',20],['KeyD',32],['',24],['KeyA',55],['',3],['ArrowLeft',40],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',10],['',2],['KeyA+KeyW',3],['KeyA',10],['',2],['ArrowLeft',10],['',3],['KeyA',10],['',69],['ArrowLeft+KeyA',8],['ArrowRight+KeyD',1],['',97],['ArrowLeft+KeyA',30],['',3]],
-  map:['#################Z##','...#.......A........','...#12.O.a.A........','...###########......','....................','....................','............#>>>>##.','.F............B.....','####M.....##..B.....','####......##b.B..b..','####LLLLLL##########','####################']},
+ {world:'fabrica',bloques:3,extra:['poner'],id:'fc',title:'Constructores',chips:['cooperativo','poner bloque','planificar'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Entre los dos tienen solo 3 bloques para cruzar la lava y subir el muro.',
+  explain:'Nuevo: <b>poner bloque 🧱</b>. Pone un bloque delante: si delante hay un hueco, lo pone abajo (puente); si no, a la altura de los pies (escalón). Comparten 3 bloques (arriba a la derecha ven cuántos quedan). ¡Piensen antes de ponerlos!',
+  hint:'1) En la orilla de la lava pongan 2 bloques de puente y salten el resto (fuerza 13). 2) Junto al muro, dejen un paso de distancia y pongan 1 bloque de escalón. 3) Súbanse al escalón y salten al muro.',
+  sol:[[...J1(13),TK('KeyM','poner')],J2(13,[TK('KeyE','poner')])],
+  demo:[['ArrowRight',32],['',3],['KeyM',2],['',5],['ArrowRight',8],['',3],['KeyM',2],['',5],['ArrowRight',8],['',3],['ArrowRight+ArrowUp',17],['ArrowRight',23],['',5],['ArrowRight',16],['',3],['KeyM',2],['',5],['ArrowRight+ArrowUp',10],['ArrowUp',7],['',24],['ArrowRight+ArrowUp',17],['ArrowRight',12],['',2],['ArrowRight',17],['',3],['KeyD',40],['',3],['KeyD+KeyW',17],['KeyD',23],['',5],['KeyD',16],['',3],['KeyD+KeyW',10],['KeyW',7],['',24],['KeyD+KeyW',17],['KeyD',12],['',2],['KeyD',8],['',3]],
+  map:['......................','......................','......................','......................','......................','...................F..','................######','................######','................######','.12.............######','######......##########','######LLLLLL##########']},
+ {world:'fabrica',ayudante:1,sinTeclasJ:[1],extra:['inicio','siempre','repetir','esperar'],id:'fc3',title:'Robot ayudante',chips:['cooperativo','programa automático','por siempre'],newBlocks:[],players:2,
+  goal:'🤝 Lleva al robot 1 a la bandera. El robot 2 se queda arriba y trabaja solo: no recibe teclas.',
+  explain:'Nuevo: <b>robot ayudante</b>. El robot 2 no recibe teclas: su programa empieza con <b>al hacer clic en 🏁</b> y se repite <b>por siempre</b>. Debe ir y volver entre el botón rojo y el azul, esperando en cada uno. Tú llevas al robot 1 con el teclado y pasas cada reja cuando se abre. ¡Ojo con el láser!',
+  hint:'Robot 2: al hacer clic en 🏁 → por siempre [repetir 40 veces (mover 5) · esperar 2 segundos · repetir 40 veces (mover -5) · esperar 2 segundos]. Robot 1: espera junto a la reja roja y pasa cuando se abra; después, igual con la azul.',
+  sol:[J1(13),[S(B('inicio'),B('siempre',{},[B('repetir',{n:40},[B('mover',{n:5})]),B('esperar',{n:2}),B('repetir',{n:40},[B('mover',{n:-5})]),B('esperar',{n:2})]))]],
+  demo:[['ArrowRight',64],['',3],['ArrowRight',16],['',3],['ArrowRight',16],['',95],['ArrowRight',24],['',3]],
+  map:['...........#.Z.#....','...........#...#....','...........#...#....','...........#...#....','.#b2...a#..#...#....','.########..#...#....','...........#...#....','...........A...B....','...........A...B....','..1........A...B..F.','####################','####################']},
  {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
   goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
   explain:'Mecha X lanza bombas (mira su sombra) y luego dispara un <b>barrido de láser</b> que cruza toda la sala sin huecos: solo lo aguantas con el <b>escudo</b>. Después del barrido abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
@@ -1615,7 +1621,7 @@ function codeFor(lv){
 let GAME='robo';
 const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:GAME==='mina'?store.robotM:store.robot;
 const curStacks=()=>zone==='robot'?robotOf()[curPlayer]:codeFor(level)[curPlayer];
-const hatOff=top=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type));
+const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type)||(top.type==='tecla'&&(level.sinTeclasJ||[]).includes(pi)));
 
 /* =========================================================
    PANTALLAS
@@ -1773,7 +1779,7 @@ function optsFor(type){
   if(type==='dir') return DIRS;
   if(type==='crop') return CROPOPTS;
   if(type==='target') return BTARGETS;
-  if(type==='msg') return MSGS;
+  if(type==='msg') return GAME==='robo'&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;
@@ -1911,7 +1917,7 @@ function renderWorkspace(){
   for(const st of stacks){
     const el=stackEl(st,'ws');
     el.style.left=st.x+'px'; el.style.top=st.y+'px';
-    if(hatOff(st.blocks[0])){el.classList.add('off');el.title='Apagado en esta misión';}
+    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':'Apagado en esta misión';}
     wsInner.appendChild(el);
   }
 }
@@ -2254,7 +2260,7 @@ const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para 
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>ZQ';
+const SOLID='#DWI<>ZQP';   // P = bloque que puso un robot («poner bloque»)
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
@@ -2288,11 +2294,12 @@ function loadWorld(lv){
   for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
+  COOP.puestos=0; COOP.gateT={};
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
   estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
-function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
+function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
@@ -2347,6 +2354,10 @@ function moveY(e,dy){
     }
     if(s>0) for(const pl of plats){
       if(prevB<=pl.y+0.6&&e.y+e.h>=pl.y&&e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2){e.y=pl.y-e.h-0.01;e.onGround=true;e.onPlat=pl;e.vy=0;return;}
+    }
+    // apilar (B2): con level.apilar un robot se para sobre la cabeza del otro
+    if(s>0&&level&&level.apilar&&players.includes(e)) for(const o of players){
+      if(o!==e&&prevB<=o.y+0.6&&e.y+e.h>=o.y&&e.x+e.w>o.x+4&&e.x<o.x+o.w-4){e.y=o.y-e.h-0.01;e.onGround=true;e.vy=0;e.sobre=o;return;}
     }
     // la caja (en el suelo) sirve de escalón para los robots
     if(s>0&&players.includes(e)) for(const it of items){
@@ -2406,6 +2417,22 @@ function killPlayer(p,cause){
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
   if(AV.on) avHurt();
+}
+/* --- mecánicas cooperativas (B3 poner bloque, B6 lanzar) --- */
+const COOP={puestos:0,gateT:{}};
+// lanzar el objeto que lleva: sale hacia donde mira, con fuerza n (hacia adelante y un poco hacia arriba)
+function lanzar(p,n){
+  const it=p.held; it.heldBy=null; p.held=null;
+  it.x=p.x+p.w/2-it.w/2; it.y=p.y-it.h-2; if(rectSolid(it.x,it.y,it.w,it.h)) it.y=p.y;
+  it.vx=p.facing*n*0.6; it.vy=-n; sfx('jump');
+}
+// poner bloque: delante y abajo si hay hueco (puente); si no, delante a la altura de los pies (escalón). Hay level.bloques
+function ponerBloque(p){
+  const max=level.bloques||0; if(COOP.puestos>=max){ p.bubble=max?'¡Ya no tengo bloques!':'Aquí no hay bloques'; p.bubbleT=60; return; }
+  const c=Math.floor((p.facing>0?p.x+p.w+T/2:p.x-T/2)/T), pie=Math.floor((p.y+p.h-2)/T);
+  const libre=(cc,rr)=>at(cc,rr)==='.'&&!rectSolid(cc*T,rr*T,T,T)&&![...players,...items.filter(i=>!i.heldBy&&!i.gone)].some(o=>overlap(o,{x:cc*T,y:rr*T,w:T,h:T}));
+  const r=libre(c,pie+1)?pie+1:libre(c,pie)?pie:-1; if(r<0||c<0||c>=GW) return;
+  grid[r][c]='P'; COOP.puestos++; burst(c*T+T/2,r*T+T/2,'#b08968',10,2); sfx('drop');
 }
 function openDoor(c,r){
   const q=[[c,r]];
@@ -2486,11 +2513,14 @@ function* execBlock(p,b){
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
-    case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
+    case 'linterna': if(p.cdL<=0&&level.lampSolo!=null&&p.i!==level.lampSolo){p.cdL=40; p.bubble='No tengo linterna 🔦'; p.bubbleT=60; break;}
+      if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
     case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
     case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');fxPolvo(p);} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
+    case 'lanzar': if(p.held&&p.cdG<=0){lanzar(p,num(evalArg(p,b,'n'),0,16)); p.cdG=18;} break;
+    case 'poner': if(p.cdP<=0){ponerBloque(p); p.cdP=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
     case 'esperar': {let f=Math.round(num(evalArg(p,b,'n'),0,30)*60); while(f-->0) yield;} break;
@@ -2511,12 +2541,12 @@ const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):
 function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
   for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
-  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
+  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0],t.p.i));
   let keyStarted=false;
   threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
   for(const p of agents){
     for(const st of stacksOf(p.i)){
-      const top=st.blocks[0]; if(!top||hatOff(top)) continue;
+      const top=st.blocks[0]; if(!top||hatOff(top,p.i)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='tecla'&&!p.npc&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
@@ -2634,10 +2664,16 @@ function update(){
     b.down=players.some(p=>overlap(zone,p))||items.some(i=>i.type==='box'&&!i.heldBy&&!i.gone&&overlap(zone,i));
   }
   for(const L of Object.keys(gates)){
-    const pressed=buttons.some(b=>b.down&&b.ch===L.toLowerCase());
+    const mios=buttons.filter(b=>b.ch===L.toLowerCase());
+    // B5: con level.ambos la reja pide TODOS sus botones pisados a la vez; B4: con level.tiempo queda abierta unos segundos
+    let pressed=(level.ambos||'').includes(L)?mios.length>0&&mios.every(b=>b.down):mios.some(b=>b.down);
+    const tmax=level.tiempo&&level.tiempo[L];
+    // con tiempo, el botón es un pulsador: al PISARLO arranca la cuenta; quedarse encima no la alarga
+    if(tmax){ if(mios.some(b=>b.down&&!b.antes)) COOP.gateT[L]=tmax; pressed=COOP.gateT[L]>0; if(pressed) COOP.gateT[L]--; }
     const occupied=gates[L].some(g=>{const r={x:g.c*T,y:g.r*T,w:T,h:T};return players.some(p=>overlap(r,p))||items.some(i=>!i.heldBy&&overlap(r,i));});
     gateOpen[L]=pressed||(gateOpen[L]&&occupied);
   }
+  for(const b of buttons) b.antes=b.down;
 
   runPrograms();
 
@@ -2648,7 +2684,7 @@ function update(){
   }
 
   for(const p of players){
-    p.cdG--;p.cdH--;p.cdL--;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
+    p.cdG--;p.cdH--;p.cdL--;p.cdP=(p.cdP||0)-1;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
     // agacharse: mide 20 px (los pies no se mueven) y camina lento; se levanta solo si hay espacio
     if(p.crouchReq&&!p.crouch){p.crouch=true; p.y+=34-20; p.h=20;}
     else if(!p.crouchReq&&p.crouch&&!rectSolid(p.x,p.y+p.h-34,p.w,34)){p.crouch=false; p.y-=34-20; p.h=34;}
@@ -2689,8 +2725,10 @@ function update(){
   }
   for(const it of items){
     if(it.heldBy||it.gone) continue;
+    if(it.vx){ if(moveX(it,it.vx)) it.vx=0; }
     it.vy=Math.min(it.vy+0.6,14); moveY(it,it.vy);
-    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;}
+    if(it.vx&&it.onGround){ it.vx*=0.75; if(Math.abs(it.vx)<0.3) it.vx=0; }
+    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
   }
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
@@ -2742,7 +2780,7 @@ function update(){
   if(!won&&!level.boss&&flag){
     const allStars=level.long||stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:(flag.r-3)*T,w:T+24,h:4*T};   // solo cerca de la bandera: un piso de arriba no cuenta
-    if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
+    if(allStars&&players.every(p=>p.i===level.ayudante||overlap(p,zone))&&npGoalOk()) winLevel();   // ayudante (B8): ese robot no necesita llegar
   }
 }
 
@@ -2786,7 +2824,7 @@ const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GA
 function startGame(){
   runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0])))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
+  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
 }
 function stopGame(){
@@ -2969,6 +3007,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='L') return drawSpr('lava_'+f2,x,y,T,T);
   if(ch==='>'||ch==='<') return drawSpr('conveyor_right_'+(Math.floor(frame/8)%2+1),x,y,T,T,undefined,ch==='<');
   if(ch==='W') return drawSpr('breakable_wall',x,y,T,T);
+  if(ch==='P') return drawSpr('box',x,y,T,T);   // bloque que puso un robot
   if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
@@ -3390,7 +3429,28 @@ function cajaPapel(x,y,w,h,r,alfa){
   ctx.fillStyle='#fbf3dd'; rr(x,y,w,h,r); ctx.fill();
   ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(x,y,w,h,r); ctx.stroke(); ctx.restore();
 }
+// rejas con tiempo (cuenta atrás) y rejas de «dos botones a la vez» (mecánicas cooperativas, 10-motor.js)
+function drawCoop(){
+  if(!level) return;
+  for(const L of Object.keys(gates)){
+    const g=gates[L].reduce((a,b)=>b.r<a.r?b:a), x=g.c*T+T/2, y=g.r*T-14, col=GATECOL[L]||'#888';
+    const t=level.tiempo&&level.tiempo[L], ambos=(level.ambos||'').includes(L);
+    if(!t&&!ambos) continue;
+    ctx.save(); ctx.font='800 13px '+LETRA_HUD; ctx.textAlign='center';
+    if(t){ const k=(COOP.gateT[L]||0)/t;
+      ctx.fillStyle='#fbf3dd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; circ(x,y,12); ctx.fill(); ctx.stroke();
+      if(k>0){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,10,-Math.PI/2,-Math.PI/2+k*Math.PI*2); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillStyle='#3B2618'; ctx.fillText('⏱',x,y+5); } }
+    else { const n=buttons.filter(b=>b.ch===L.toLowerCase()), on=n.filter(b=>b.down).length;
+      cajaPapel(x-22,y-11,44,22,10); ctx.fillStyle=col; ctx.fillText(on+' / '+n.length,x,y+5); }
+    ctx.restore();
+  }
+}
 function drawHUD(){
+  if(level&&level.bloques){   // «poner bloque»: cuántos quedan
+    cajaPapel(W-118,10,108,32,14);
+    ctx.fillStyle='#3B2618'; ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🧱 '+(level.bloques-COOP.puestos)+' / '+level.bloques,W-106,32);
+  }
   if(stars.length){
     const got=stars.filter(s=>s.got).length;
     cajaPapel(10,10,96,32,14);
@@ -3432,7 +3492,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),0);
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); estDraw(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);

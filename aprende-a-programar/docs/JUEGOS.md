@@ -10,10 +10,10 @@ Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo 
 
 | Mundo | Misiones (bloque nuevo) | Mecánicas |
 |---|---|---|
-| Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · cooperativos **pc1** «Turnos» (fácil: turnos en botones) → **pc** «Puertas de colores» → **pc3** «La llave escondida» (difícil: slime, muro, la caja cruza la reja y es escalón) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
-| Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · cooperativos **cc1** «Dos pisos» (fácil: cada piso abre las rejas del otro) → **cc** «Mina compartida» → **cc3** «Rocas al ritmo» (difícil: túnel, rocas periódicas, caja escalón, llave) · jefe b2 **Murciélago Gigante** | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
-| Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · cooperativos **hc1** «Pista resbalosa» (fácil: agua y caja en un botón sobre hielo) → **hc** «Puertas congeladas» → **hc3** «Carámbanos» (difícil: la caja cruza carámbanos y agua hasta un botón sobre hielo) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
-| Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · cooperativos **fc1** «Cinta en contra» (fácil: cinta que empuja atrás, láser que se apaga, lava) → **fc** «Turnos en la fábrica» → **fc3** «La gran máquina» (difícil: caja que deja una reja abierta, cinta que acelera hacia el láser, turnos lejos) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
+| Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · cooperativos **pc1** «Turnos» (fácil: turnos en botones) → **pc** «Torre de robots» (🆕 apilarse: un robot se sube a la cabeza del otro) → **pc3** «Dos botones a la vez» (🆕 la reja necesita los dos botones pisados) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
+| Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · cooperativos **cc1** «Dos pisos» (fácil: cada piso abre las rejas del otro) → **cc** «Una sola linterna» (🆕 solo el jugador 1 tiene luz; el 2 lo sigue) → **cc3** «Control remoto» (🆕 el jugador 2 no tiene teclas: se mueve con los mensajes que manda el 1) · jefe b2 **Murciélago Gigante** | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
+| Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · cooperativos **hc1** «Pista resbalosa» (fácil: agua y caja en un botón sobre hielo) → **hc** «Botones con reloj» (🆕 la reja queda abierta unos segundos después de soltar el botón) → **hc3** «Pase largo» (🆕 bloque «lanzar»: la llave vuela por encima del muro) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
+| Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · cooperativos **fc1** «Cinta en contra» (fácil: cinta que empuja atrás, láser que se apaga, lava) → **fc** «Constructores» (🆕 bloque «poner bloque»: 3 bloques para el equipo, puente sobre la lava y escalón) → **fc3** «Robot ayudante» (🆕 el jugador 2 es automático: su programa pisa los botones solo; gana el 1 al llegar) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
 
@@ -261,6 +261,19 @@ Ciudad vista desde arriba. El alumno no maneja un personaje: programa la **centr
 Estilo **«cuaderno de aventura»** (lo eligió el profesor; `app.css`, bloque «ESTILO CUADERNO DE AVENTURA» al final, vale para todos los juegos): papel crema, tinta café, letra **Baloo 2** incrustada (`src/css/letra.css`, la genera `build.py` desde `src/assets/fuentes/baloo2.woff2`, sin internet). El editor de bloques es una hoja de cuaderno con cuadrícula y margen rojo; la paleta es papel más oscuro; la misión es una nota pegada con cinta; los botones tienen borde inferior y se hunden al pulsar. Al ganar sale un **sello «¡LOGRADO!»** con lo que aprendiste en fichas y cuántas misiones del mundo llevas (`SELLO_GANA` y `finishLevel` en `10-motor.js`).
 
 **Mapa de mundos de 8.º (`26-mapa-mundos.js`, solo para `robo`; los demás juegos siguen con tarjetas):** primero un mar con las 5 islas unidas por un camino punteado (bloqueadas en gris, con su progreso y una bandera al completarlas); al entrar a una isla, sus niveles son círculos sobre un camino (número, 👥 cooperativo, 👑 jefe, 🛠 editor) y el robot camina entre ellos. Se maneja con flechas, Enter (jugar/entrar) y Esc (volver a las islas), o con clic (un clic elige, otro abre). A la derecha, una ficha con el título, la misión, los bloques nuevos con su color y «▶ Jugar». Si llegan los SVG `map_isla_<pradera|cueva|hielo|fabrica|taller>` y `map_robot` (encargo en `docs/graficos/prompt-svg-8egb-v5.md`), se usan en lugar de los dibujos por código. Para llevarlo a otro juego, agrega su nombre a `OW_JUEGOS`.
+
+### Mecánicas cooperativas (diciembre 2026)
+
+El profesor pidió subir el nivel de los cooperativos con mecánicas que se programan. El cooperativo fácil de cada mundo (`pc1`, `cc1`, `hc1`, `fc1`) se queda igual; el medio y el difícil usan una mecánica nueva cada uno (se activan con un campo en la misión, ver `docs/ARQUITECTURA.md`):
+
+| Mundo | Medio | Difícil |
+|---|---|---|
+| Pradera | apilarse (`apilar:true`) | dos botones a la vez (`ambos:'A'`) |
+| Cueva | una sola linterna (`lampSolo:0`) | control remoto con mensajes (`sinTeclasJ:[1]`) |
+| Hielo | botón con reloj (`tiempo:{B:180}`) | lanzar la llave (bloque `lanzar`) |
+| Fábrica | poner bloques (`bloques:3`, bloque `poner`) | robot ayudante automático (`ayudante:1`, `sinTeclasJ:[1]`) |
+
+Pendiente para las islas nuevas: trepar, correr con energía y portal propio.
 
 ### Cómo se diseñan los cooperativos
 

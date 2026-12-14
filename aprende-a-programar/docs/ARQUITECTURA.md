@@ -94,6 +94,8 @@ block = {
   /* + campos propios de cada juego (goal2, mode, fmode, foeTier, time, weather, boss…) */ }
 ```
 
+**Campos de los cooperativos de Robo Misiones (diciembre 2026, `10-motor.js`):** `apilar:true` (un robot se para en la cabeza del otro, en `moveY`), `ambos:'A'` (la reja A necesita todos sus botones pisados; `drawCoop` muestra «n / total»), `tiempo:{B:180}` (la reja queda abierta 180 cuadros después de pisar el botón; `COOP.gateT` y un reloj sobre la reja), `lampSolo:0` (solo ese jugador tiene linterna), `sinTeclasJ:[1]` (los eventos de tecla de ese jugador no funcionan, `hatOff(top,pi)`), `ayudante:1` (ese jugador no necesita llegar a la bandera) y `bloques:3` (bloques que el equipo puede poner; contador 🧱 en el HUD). Bloques nuevos: `lanzar` (n de 0 a 16; el objeto sale con `vx` y se frena en el suelo) y `poner` (casilla `P`, sólida: delante y abajo si hay hueco, si no a la altura de los pies). `COOP` se reinicia en `loadWorld`. Los mensajes (`msg_send`/`msg_hat`) ya pasan de un robot al otro; `MSGS_ROBO` da sus nombres.
+
 `lv.blocks` (la paleta) se calcula solo: es la unión de los `newBlocks` de todas las misiones anteriores de ese juego. Los mundos (`worlds[id]`) llevan `persist:false` cuando el código se borra en cada misión.
 
 `B(type, args, body, cond, body2, argBlocks)` arma un bloque para las soluciones. Ejemplo con un reportero dentro: `B('decir',{t:''},null,null,null,{t:B('v_get',{v:'maduras'})})`.

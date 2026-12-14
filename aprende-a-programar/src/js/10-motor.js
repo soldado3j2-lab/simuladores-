@@ -17,7 +17,7 @@ const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para 
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>ZQ';
+const SOLID='#DWI<>ZQP';   // P = bloque que puso un robot («poner bloque»)
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
@@ -51,11 +51,12 @@ function loadWorld(lv){
   for(const L of lasers){let k=L.r+1; while(k<ROWS&&!solidAt(L.c,k)) k++; L.y1=k*T;}
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
+  COOP.puestos=0; COOP.gateT={};
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
   estCargar(lv);
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
-function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
+function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
@@ -110,6 +111,10 @@ function moveY(e,dy){
     }
     if(s>0) for(const pl of plats){
       if(prevB<=pl.y+0.6&&e.y+e.h>=pl.y&&e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2){e.y=pl.y-e.h-0.01;e.onGround=true;e.onPlat=pl;e.vy=0;return;}
+    }
+    // apilar (B2): con level.apilar un robot se para sobre la cabeza del otro
+    if(s>0&&level&&level.apilar&&players.includes(e)) for(const o of players){
+      if(o!==e&&prevB<=o.y+0.6&&e.y+e.h>=o.y&&e.x+e.w>o.x+4&&e.x<o.x+o.w-4){e.y=o.y-e.h-0.01;e.onGround=true;e.vy=0;e.sobre=o;return;}
     }
     // la caja (en el suelo) sirve de escalón para los robots
     if(s>0&&players.includes(e)) for(const it of items){
@@ -169,6 +174,22 @@ function killPlayer(p,cause){
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
   if(AV.on) avHurt();
+}
+/* --- mecánicas cooperativas (B3 poner bloque, B6 lanzar) --- */
+const COOP={puestos:0,gateT:{}};
+// lanzar el objeto que lleva: sale hacia donde mira, con fuerza n (hacia adelante y un poco hacia arriba)
+function lanzar(p,n){
+  const it=p.held; it.heldBy=null; p.held=null;
+  it.x=p.x+p.w/2-it.w/2; it.y=p.y-it.h-2; if(rectSolid(it.x,it.y,it.w,it.h)) it.y=p.y;
+  it.vx=p.facing*n*0.6; it.vy=-n; sfx('jump');
+}
+// poner bloque: delante y abajo si hay hueco (puente); si no, delante a la altura de los pies (escalón). Hay level.bloques
+function ponerBloque(p){
+  const max=level.bloques||0; if(COOP.puestos>=max){ p.bubble=max?'¡Ya no tengo bloques!':'Aquí no hay bloques'; p.bubbleT=60; return; }
+  const c=Math.floor((p.facing>0?p.x+p.w+T/2:p.x-T/2)/T), pie=Math.floor((p.y+p.h-2)/T);
+  const libre=(cc,rr)=>at(cc,rr)==='.'&&!rectSolid(cc*T,rr*T,T,T)&&![...players,...items.filter(i=>!i.heldBy&&!i.gone)].some(o=>overlap(o,{x:cc*T,y:rr*T,w:T,h:T}));
+  const r=libre(c,pie+1)?pie+1:libre(c,pie)?pie:-1; if(r<0||c<0||c>=GW) return;
+  grid[r][c]='P'; COOP.puestos++; burst(c*T+T/2,r*T+T/2,'#b08968',10,2); sfx('drop');
 }
 function openDoor(c,r){
   const q=[[c,r]];
@@ -249,11 +270,14 @@ function* execBlock(p,b){
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
-    case 'linterna': if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
+    case 'linterna': if(p.cdL<=0&&level.lampSolo!=null&&p.i!==level.lampSolo){p.cdL=40; p.bubble='No tengo linterna 🔦'; p.bubbleT=60; break;}
+      if(p.cdL<=0){p.lamp=!p.lamp; p.cdL=20; sfx('pick');} break;
     case 'saltar': if(p.onGround&&!p.crouch){p.vy=-num(evalArg(p,b,'n'),0,16);p.onGround=false;p.onPlat=null;p.jumpT=lt;if(p.vy<0){sfx('jump');fxPolvo(p);}} break;
     // doble salto: en el aire, una vez por salto y solo si la tecla de su evento se presionó DESPUÉS de despegar
     case 'dsalto': if(!p.onGround&&!p.djUsed&&(curHatKey?keysDown.has(curHatKey)&&keyPressT[curHatKey]>p.jumpT:[...keysDown].some(k=>keyPressT[k]>p.jumpT))){p.vy=-num(evalArg(p,b,'n'),0,16);p.djUsed=true;burst(p.x+p.w/2,p.y+p.h,'#ffffff',10,2);sfx('djump');fxPolvo(p);} break;
     case 'coger': if(p.cdG<=0){grab(p);p.cdG=18;} break;
+    case 'lanzar': if(p.held&&p.cdG<=0){lanzar(p,num(evalArg(p,b,'n'),0,16)); p.cdG=18;} break;
+    case 'poner': if(p.cdP<=0){ponerBloque(p); p.cdP=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
     case 'esperar': {let f=Math.round(num(evalArg(p,b,'n'),0,30)*60); while(f-->0) yield;} break;
@@ -274,12 +298,12 @@ const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):
 function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
   for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
-  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
+  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0],t.p.i));
   let keyStarted=false;
   threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
   for(const p of agents){
     for(const st of stacksOf(p.i)){
-      const top=st.blocks[0]; if(!top||hatOff(top)) continue;
+      const top=st.blocks[0]; if(!top||hatOff(top,p.i)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='tecla'&&!p.npc&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
@@ -397,10 +421,16 @@ function update(){
     b.down=players.some(p=>overlap(zone,p))||items.some(i=>i.type==='box'&&!i.heldBy&&!i.gone&&overlap(zone,i));
   }
   for(const L of Object.keys(gates)){
-    const pressed=buttons.some(b=>b.down&&b.ch===L.toLowerCase());
+    const mios=buttons.filter(b=>b.ch===L.toLowerCase());
+    // B5: con level.ambos la reja pide TODOS sus botones pisados a la vez; B4: con level.tiempo queda abierta unos segundos
+    let pressed=(level.ambos||'').includes(L)?mios.length>0&&mios.every(b=>b.down):mios.some(b=>b.down);
+    const tmax=level.tiempo&&level.tiempo[L];
+    // con tiempo, el botón es un pulsador: al PISARLO arranca la cuenta; quedarse encima no la alarga
+    if(tmax){ if(mios.some(b=>b.down&&!b.antes)) COOP.gateT[L]=tmax; pressed=COOP.gateT[L]>0; if(pressed) COOP.gateT[L]--; }
     const occupied=gates[L].some(g=>{const r={x:g.c*T,y:g.r*T,w:T,h:T};return players.some(p=>overlap(r,p))||items.some(i=>!i.heldBy&&overlap(r,i));});
     gateOpen[L]=pressed||(gateOpen[L]&&occupied);
   }
+  for(const b of buttons) b.antes=b.down;
 
   runPrograms();
 
@@ -411,7 +441,7 @@ function update(){
   }
 
   for(const p of players){
-    p.cdG--;p.cdH--;p.cdL--;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
+    p.cdG--;p.cdH--;p.cdL--;p.cdP=(p.cdP||0)-1;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
     // agacharse: mide 20 px (los pies no se mueven) y camina lento; se levanta solo si hay espacio
     if(p.crouchReq&&!p.crouch){p.crouch=true; p.y+=34-20; p.h=20;}
     else if(!p.crouchReq&&p.crouch&&!rectSolid(p.x,p.y+p.h-34,p.w,34)){p.crouch=false; p.y-=34-20; p.h=34;}
@@ -452,8 +482,10 @@ function update(){
   }
   for(const it of items){
     if(it.heldBy||it.gone) continue;
+    if(it.vx){ if(moveX(it,it.vx)) it.vx=0; }
     it.vy=Math.min(it.vy+0.6,14); moveY(it,it.vy);
-    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;}
+    if(it.vx&&it.onGround){ it.vx*=0.75; if(Math.abs(it.vx)<0.3) it.vx=0; }
+    if(it.y>H+40){it.x=it.sx;it.y=it.sy;it.vy=0;it.vx=0;}
   }
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
@@ -505,7 +537,7 @@ function update(){
   if(!won&&!level.boss&&flag){
     const allStars=level.long||stars.every(s=>s.got);
     const zone={x:flag.c*T-12,y:(flag.r-3)*T,w:T+24,h:4*T};   // solo cerca de la bandera: un piso de arriba no cuenta
-    if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
+    if(allStars&&players.every(p=>p.i===level.ayudante||overlap(p,zone))&&npGoalOk()) winLevel();   // ayudante (B8): ese robot no necesita llegar
   }
 }
 
@@ -549,7 +581,7 @@ const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GA
 function startGame(){
   runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0])))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
+  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
 }
 function stopGame(){

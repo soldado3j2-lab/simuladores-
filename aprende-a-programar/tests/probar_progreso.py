@@ -443,7 +443,7 @@ prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de es
   startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 102 * T; p.y = p.sy = 9 * T + 5;
   pressKey('ArrowRight'); for (let f = 0; f < 80 && !EST.pausa; f++) { frame++; update(); } releaseKey('ArrowRight');
   const pausa = EST.pausa && EST.nuevos.length === 0 && $('modal').textContent.includes('Idea nueva'); closeModal(); estSeguir(); stopGame();
-  cargar('pc3'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
+  cargar('pc'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
   q.x = caja.x + 3; q.y = caja.y - q.h - 30; q.vy = 0; for (let f = 0; f < 30; f++) { frame++; update(); }
   const escalon = q.onGround && Math.abs(q.y + q.h - caja.y) < 2; playing = false;
   return [pausa && escalon, JSON.stringify({pausa, escalon, y: q.y + q.h, caja: caja.y})];
@@ -532,6 +532,42 @@ prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 
   if (L.acc.cabeza !== 'sombrero_paja' || L.acc.cara || L.acc.espalda) malo.push('premios por misiones mal: ' + JSON.stringify(L.acc));
   if (accesoriosPuestosIlus('delante').join() !== 'acc_sombrero_paja' || accesoriosPuestosIlus('atras').length) malo.push('accesorios en acuarela mal');
   store.done = {}; store.look = {};
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
+# Cooperativos con mecánicas nuevas (diciembre 2026): apilarse, dos botones, botón con reloj, poner bloque y lanzar
+prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bloques (máximo) y lanzar la llave")(r"""
+() => {
+  const malo = []; const pie = q => q.y + q.h;
+  const enCol = (q, c) => { q.x = c * T + T / 2 - q.w / 2; q.vx = 0; q.vy = 0; };
+  // apilar (pc): el 2 cae sobre la cabeza del 1
+  cargar('pc'); let [a, b] = players; enCol(a, 4); enCol(b, 4); b.y = a.y - 90;
+  for (let f = 0; f < 40; f++) update();
+  if (Math.abs(pie(b) - a.y) > 2) malo.push('no se apila: ' + pie(b) + ' vs ' + a.y);
+  // ambos (pc3): un botón no basta, los dos sí
+  cargar('pc3'); [a, b] = players; enCol(a, 3); enCol(b, 6); for (let f = 0; f < 5; f++) update();
+  if (gateOpen.A) malo.push('con un botón ya abre');
+  enCol(b, 16); for (let f = 0; f < 5; f++) update();
+  if (!gateOpen.A) malo.push('con los dos botones no abre');
+  // tiempo (hc): se queda abierta un rato después de soltar el botón
+  cargar('hc'); [a, b] = players; enCol(a, 3); for (let f = 0; f < 5; f++) update();
+  enCol(a, 1); for (let f = 0; f < 60; f++) update();
+  if (!gateOpen.B) malo.push('el reloj no la deja abierta');
+  for (let f = 0; f < 200; f++) update();
+  if (gateOpen.B) malo.push('no se cierra al acabar el tiempo');
+  // poner (fc): solo 3 bloques
+  cargar('fc'); [a] = players; enCol(a, 5); a.facing = 1;
+  for (let k = 0; k < 5; k++) { pressKey('KeyM'); for (let f = 0; f < 3; f++) update(); releaseKey('KeyM'); for (let f = 0; f < 20; f++) update(); enCol(a, 5 + Math.min(k + 1, 2)); }
+  const P = grid.flat().filter(c => c === 'P').length;
+  if (P !== 3 || COOP.puestos !== 3) malo.push('bloques puestos: ' + P);
+  // lanzar (hc3): la llave sale volando hacia delante
+  cargar('hc3'); [a] = players; enCol(a, 3); a.facing = 1; for (let f = 0; f < 3; f++) update();
+  pressKey('Space'); update(); update(); releaseKey('Space'); for (let f = 0; f < 20; f++) update();
+  if (!a.held || a.held.type !== 'key') malo.push('no cogió la llave');
+  else { const k = a.held; pressKey('KeyM'); update(); update(); releaseKey('KeyM'); for (let f = 0; f < 15; f++) update();
+    if (k.heldBy || k.x < a.x + 3 * T) malo.push('la llave no voló: x=' + (k.x / T).toFixed(1)); }
+  playing = false;
   return [!malo.length, malo.join(' | ')];
 }
 """)

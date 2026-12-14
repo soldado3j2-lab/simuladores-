@@ -10,7 +10,7 @@ function optsFor(type){
   if(type==='dir') return DIRS;
   if(type==='crop') return CROPOPTS;
   if(type==='target') return BTARGETS;
-  if(type==='msg') return MSGS;
+  if(type==='msg') return GAME==='robo'&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;
@@ -148,7 +148,7 @@ function renderWorkspace(){
   for(const st of stacks){
     const el=stackEl(st,'ws');
     el.style.left=st.x+'px'; el.style.top=st.y+'px';
-    if(hatOff(st.blocks[0])){el.classList.add('off');el.title='Apagado en esta misión';}
+    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':'Apagado en esta misión';}
     wsInner.appendChild(el);
   }
 }

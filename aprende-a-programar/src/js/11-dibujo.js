@@ -161,6 +161,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='L') return drawSpr('lava_'+f2,x,y,T,T);
   if(ch==='>'||ch==='<') return drawSpr('conveyor_right_'+(Math.floor(frame/8)%2+1),x,y,T,T,undefined,ch==='<');
   if(ch==='W') return drawSpr('breakable_wall',x,y,T,T);
+  if(ch==='P') return drawSpr('box',x,y,T,T);   // bloque que puso un robot
   if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
@@ -582,7 +583,28 @@ function cajaPapel(x,y,w,h,r,alfa){
   ctx.fillStyle='#fbf3dd'; rr(x,y,w,h,r); ctx.fill();
   ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(x,y,w,h,r); ctx.stroke(); ctx.restore();
 }
+// rejas con tiempo (cuenta atrás) y rejas de «dos botones a la vez» (mecánicas cooperativas, 10-motor.js)
+function drawCoop(){
+  if(!level) return;
+  for(const L of Object.keys(gates)){
+    const g=gates[L].reduce((a,b)=>b.r<a.r?b:a), x=g.c*T+T/2, y=g.r*T-14, col=GATECOL[L]||'#888';
+    const t=level.tiempo&&level.tiempo[L], ambos=(level.ambos||'').includes(L);
+    if(!t&&!ambos) continue;
+    ctx.save(); ctx.font='800 13px '+LETRA_HUD; ctx.textAlign='center';
+    if(t){ const k=(COOP.gateT[L]||0)/t;
+      ctx.fillStyle='#fbf3dd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; circ(x,y,12); ctx.fill(); ctx.stroke();
+      if(k>0){ ctx.fillStyle=col; ctx.beginPath(); ctx.moveTo(x,y); ctx.arc(x,y,10,-Math.PI/2,-Math.PI/2+k*Math.PI*2); ctx.closePath(); ctx.fill(); }
+      else { ctx.fillStyle='#3B2618'; ctx.fillText('⏱',x,y+5); } }
+    else { const n=buttons.filter(b=>b.ch===L.toLowerCase()), on=n.filter(b=>b.down).length;
+      cajaPapel(x-22,y-11,44,22,10); ctx.fillStyle=col; ctx.fillText(on+' / '+n.length,x,y+5); }
+    ctx.restore();
+  }
+}
 function drawHUD(){
+  if(level&&level.bloques){   // «poner bloque»: cuántos quedan
+    cajaPapel(W-118,10,108,32,14);
+    ctx.fillStyle='#3B2618'; ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🧱 '+(level.bloques-COOP.puestos)+' / '+level.bloques,W-106,32);
+  }
   if(stars.length){
     const got=stars.filter(s=>s.got).length;
     cajaPapel(10,10,96,32,14);
@@ -624,7 +646,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),0);
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawFlag(); estDraw(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);

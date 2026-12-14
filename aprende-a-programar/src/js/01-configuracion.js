@@ -98,6 +98,8 @@ const DEFS={
   dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
   planear:{cat:'mo',parts:['planear 🪂']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},
+  lanzar:{cat:'ac',parts:['lanzar objeto con fuerza',{k:'n',type:'num',def:8}]},
+  poner :{cat:'ac',parts:['poner bloque 🧱']},
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
   escudo:{cat:'ac',parts:['escudo 🛡️']},
