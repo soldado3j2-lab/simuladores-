@@ -536,7 +536,7 @@ function finishLevel(title){
   const abreDesafio=!last&&LV[levelIndex+1].desafio&&!store.done[LV[levelIndex+1].id];
   const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
     +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
-    +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">🪙 <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
+    +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)

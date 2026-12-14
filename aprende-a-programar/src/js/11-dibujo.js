@@ -75,7 +75,7 @@ const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
 function drawSpr(name,x,y,w,h,tint,flip){
   const im=spr(name,tint); if(!sprReady(im)) return false;
   if(im._inv) flip=!flip;
-  let hh=h; if(im._h){ hh=h*im._h; if(typeof rellenoBajo==='function') rellenoBajo(x,y+hh,w,h-hh); }
+  let hh=h; if(im._h){ hh=h*im._h; if(im._rel&&typeof rellenoBajo==='function') rellenoBajo(x,y+hh,w,h-hh); }
   ctx.save(); ctx.translate(flip?x+w:x,y); if(flip) ctx.scale(-1,1);
   if(im._r) ctx.drawImage(im,im._r[0],im._r[1],im._r[2],im._r[3],0,0,w,hh); else ctx.drawImage(im,0,0,w,hh);
   ctx.restore();

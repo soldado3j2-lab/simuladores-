@@ -514,15 +514,15 @@ prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundo
 """)
 
 # paquete 3 (28-arte-ilus.js): poses, jefes, NPC, peligros, efectos, adornos, accesorios, portada y victoria
-prueba("arte paquete 3: cada SVG con acuarela la usa, y los 30 accesorios tienen dibujo")(r"""
+prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 30 accesorios tienen dibujo")(r"""
 () => {
   const malo = [];
   const poses = ['caminar2','caer','agachado','escudo','planear','doble_salto','embestida','empujar','cargar','linterna','mareado'];
   for (const k of ['pj_robot1','pj_robot2']) for (const q of poses) if (!ILUS[k + '_' + q]) malo.push('falta ' + k + '_' + q);
   for (const n of ['portada_robo','victoria']) if (!ILUS[n]) malo.push('falta ' + n);
-  const svg = Object.keys(SUST_ILUS).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6']);
+  const svg = Object.keys(SUST_ILUS).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6','box','door_tall','talk_door','gate_red','trapdoor_blue','button_green_down','station_idea','sign_magnet','heart_empty','boulder']);
   for (const n of svg) if (!ILUS[nombreIlus(n)]) malo.push(n + ' → ' + nombreIlus(n) + ' no existe');
-  if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('heart_full') !== null) malo.push('nombres mal');
+  if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('trapdoor_open') !== null) malo.push('nombres mal');
   for (const a of ACCESORIOS) { if (!ILUS['acc_' + a.id]) malo.push('accesorio sin dibujo: ' + a.id); if (!LUGARES.includes(a.lugar)) malo.push('lugar mal: ' + a.id); }
   if (ACCESORIOS.length !== 30) malo.push('debían ser 30 accesorios: ' + ACCESORIOS.length);
   for (const k of ['robot1','robot2']) for (const q of ['idle'].concat(poses)) if (!ACC_POSE[k][q]) malo.push('sin ancla: ' + k + ' ' + q);

@@ -50,7 +50,7 @@ def main():
         print(n, (DESTINO / (n + ".webp")).stat().st_size // 1024, "KB")
 
 
-if __name__ == "__main__" and not (len(sys.argv) > 1 and ((pathlib.Path(sys.argv[1]) / "plataformas").exists() or list(pathlib.Path(sys.argv[1]).glob("paquete-*")))):
+if __name__ == "__main__" and not (len(sys.argv) > 1 and ((pathlib.Path(sys.argv[1]) / "plataformas").exists() or list(pathlib.Path(sys.argv[1]).glob("paquete-*")) or (pathlib.Path(sys.argv[1]) / "caja.png").exists())):
     main()
 
 
@@ -258,3 +258,44 @@ if __name__ == "__main__" and len(sys.argv) > 1 and list(pathlib.Path(sys.argv[1
 
 if __name__ == "__main__" and len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "plataformas").exists():
     paquete2(pathlib.Path(sys.argv[1]))
+
+
+# ---------- paquete 3, parte C: objetos (cajas, llaves, botones, puertas, rejas, carteles…) ----------
+def sin_bordes(im):
+    """quita las tiras sueltas pegadas al borde izquierdo o derecho (restos del recorte de la hoja)"""
+    import numpy as np
+    from scipy import ndimage
+    a = np.array(im)
+    a[a[:, :, 3] <= 20, 3] = 0
+    m = a[:, :, 3] > 0
+    lab, n = ndimage.label(m)
+    if n < 2:
+        return Image.fromarray(a)
+    sz = ndimage.sum(m, lab, range(1, n + 1))
+    objs = ndimage.find_objects(lab)
+    g = objs[int(sz.argmax())]
+    for i, sl in enumerate(objs):
+        fuera = sl[1].stop < g[1].start - 4 or sl[1].start > g[1].stop + 4 or sl[0].stop < g[0].start - 4 or sl[0].start > g[0].stop + 4
+        borde = sl[1].start <= 12 or sl[1].stop >= a.shape[1] - 12
+        if fuera and (sz[i] < sz.max() * 0.15 or (borde and sz[i] < sz.max() * 0.6)):   # pedazo separado: chico, o pegado al borde (resto de la hoja)
+            a[lab == i + 1, 3] = 0
+    return Image.fromarray(a)
+
+
+def objetos(raiz):
+    hechos = []
+    for p in sorted(raiz.glob("*.png")):
+        if p.stem in ("preview-objetos", "trampilla-abierta"):   # la trampilla abierta trae el centro blanco: se queda el SVG
+            continue
+        im = sin_bordes(Image.open(p).convert("RGBA"))
+        im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
+        n = "obj_" + p.stem.replace("-", "_")
+        im.save(DESTINO / (n + ".webp"), "WEBP", quality=80, method=6)
+        hechos.append((n, (DESTINO / (n + ".webp")).stat().st_size // 1024))
+    for n, kb in hechos:
+        print(n, kb, "KB")
+    print("total", sum(k for _, k in hechos), "KB")
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and (pathlib.Path(sys.argv[1]) / "caja.png").exists():
+    objetos(pathlib.Path(sys.argv[1]))

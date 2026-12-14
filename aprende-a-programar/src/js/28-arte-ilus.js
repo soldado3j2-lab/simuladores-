@@ -137,7 +137,7 @@ function pisoIlus(x,y,c,r){
    spr(nombre) (11-dibujo.js) pregunta aquí primero: si el SVG tiene dibujo en acuarela
    y ya cargó, devuelve ese. Cada imagen puede traer:
      _r   recorte [x,y,ancho,alto] de la imagen que se usa
-     _h   parte de alto de la caja que ocupa (arriba); el resto lo cubre el relleno del mundo
+     _h   parte de alto de la caja que ocupa (arriba); con _rel, el resto lo cubre el relleno del mundo
      _inv true si el dibujo mira al otro lado que el SVG (los jefes miran a la izquierda)
    ========================================================= */
 const SUST_ILUS={
@@ -148,9 +148,19 @@ const SUST_ILUS={
   fx_dust:'fxi_polvo', fx_spark:'fxi_chispa', fx_sparkle:'fxi_brillo', fx_confetti:'fxi_confeti', fx_splash:'fxi_salpicadura',
   fx_shield_bubble:'fxi_escudo', fx_note:'fxi_nota',
   npc_idle:'tal_npc_idle', npc_walk_1:'tal_npc_caminar', npc_walk_2:'tal_npc_caminar2', npc_jump:'tal_npc_saltar',
-  npc_shoot:'tal_npc_disparar', npc_off:'tal_npc_apagado', orb_npc_1:'tal_orbe', orb_npc_2:'tal_orbe'
+  npc_shoot:'tal_npc_disparar', npc_off:'tal_npc_apagado', orb_npc_1:'tal_orbe', orb_npc_2:'tal_orbe',
+  // parte C: objetos
+  box:'obj_caja', breakable_wall:'obj_pared_rompible', door_closed:'obj_puerta_cerrada', door_open:'obj_puerta_abierta', talk_door:'obj_puerta_parlante',
+  door_tall:'obj_puerta_cerrada', key:'obj_llave', boulder:'obj_roca', rock:'obj_roca', heart_full:'obj_corazon_lleno', heart_empty:'obj_corazon_vacio',
+  sign_boulder:'obj_cartel_roca', sign_dark:'obj_cartel_oscuro', sign_laser:'obj_cartel_laser', sign_magnet:'obj_cartel_iman',
+  station_block:'obj_estacion_bloque', station_idea:'obj_estacion_idea',
+  gate_red:'obj_reja_roja', gate_blue:'obj_reja_azul', gate_green:'obj_reja_verde',
+  trapdoor_red:'obj_trampilla_roja', trapdoor_blue:'obj_trampilla_azul', trapdoor_green:'obj_trampilla_verde',
+  button_red_up:'obj_boton_rojo_arriba', button_red_down:'obj_boton_rojo_abajo', button_blue_up:'obj_boton_azul_arriba', button_blue_down:'obj_boton_azul_abajo',
+  button_green_up:'obj_boton_verde_arriba', button_green_down:'obj_boton_verde_abajo', button_up:'obj_boton_rojo_arriba', button_down:'obj_boton_rojo_abajo'
 };
-const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66}, pel_cinta_2:{_r:[6,0,82,54],_h:.66}, pel_vagoneta:{_r:[0,20,96,76]}};
+const TRAMP={_r:[33,0,62,42],_h:.5};
+const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66,_rel:true}, pel_cinta_2:{_r:[6,0,82,54],_h:.66,_rel:true}, obj_trampilla_roja:TRAMP, obj_trampilla_azul:TRAMP, obj_trampilla_verde:TRAMP, pel_vagoneta:{_r:[0,20,96,76]}};
 const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado'};
 function nombreIlus(name){
   if(SUST_ILUS[name]) return SUST_ILUS[name];

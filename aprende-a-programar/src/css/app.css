@@ -523,6 +523,7 @@ button,input,select,textarea{font-family:inherit}
 .ow-volver{font-size:15px;padding:6px 14px}
 .gana .gana-sub{margin:4px 0 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--tinta-suave)}
 .gana .gana-cuenta{margin:10px 0 0;font-size:15px;color:var(--tinta-suave)}
+.gana .moneda-ilus{height:2.2em;vertical-align:middle;margin:-6px 2px -6px 0}
 .gana .gana-moneda{margin:10px 0 0;font-size:15px;background:#fdf0c8;border:2px dashed #c8901d;border-radius:12px;padding:8px 12px}
 .gana .gana-moneda.grande{font-size:18px;background:#f9dc7a}
 /* panel: monedas */
