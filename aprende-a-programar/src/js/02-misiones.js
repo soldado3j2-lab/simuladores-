@@ -19,6 +19,11 @@ const UP_DJ=S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('saltar',{n:13})],B('s
 const CTRL_DJ=[...CTRL_DASH.filter(st=>!(st[0][0]==='tecla'&&st[0][1].key==='ArrowUp')),UP_DJ];
 const CTRL_ESC=[...CTRL_DJ,S(B('tecla',{key:'KeyE'}),B('escudo'))];
 const CTRL_ALL=[...CTRL_ESC,S(B('tecla',{key:'KeyP'}),B('planear'))];
+// Desafíos «desde cero»: el salto se arma con «subir» (mientras ↑ está presionada sube recto; al soltarla, cae)
+const esTecla=k=>st=>st[0][0]==='tecla'&&st[0][1].key===k;
+const UP_MANO=S(B('tecla',{key:'ArrowUp'}),B('subir',{n:8}));
+const aMano=ctrl=>[...ctrl.filter(st=>!esTecla('ArrowUp')(st)),UP_MANO];
+const sinTecla=(ctrl,k)=>ctrl.filter(st=>!esTecla(k)(st));
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
   cueva:{kind:'cueva',n:2,name:'Cueva',color:'#a2845e',desc:'Bucles y tiempos entre vagonetas, rocas y oscuridad',slime:'#98989d',dirt:'#4a3b33',dot:'#3a2e28',top:'#7a6656',top2:'#9a8470',blk:'#3d3330',blk2:'#55473f',blk3:'#6b5a4f'},
@@ -77,12 +82,12 @@ const LEVELS=[
   hint:'Aléjate cuando salte y acércate cuando caiga. Si te falta algún control, agrégalo en «Mi robot» (por ejemplo «al presionar tecla X» + «pegar»).',
   sol:[CTRL],
   map:[E20,E20,E20,E20,E20,E20,E20,'...###........###...',E20,'.1............X.....',G20,G20]},
- {world:'pradera',desafio:true,id:'dpr',title:'La torre del jardín',chips:['desafío','todo junto','pensar antes'],newBlocks:[],players:1,
+ {world:'pradera',desafio:true,propio:true,quitar:['saltar'],extra:['subir','bajar'],id:'dpr',title:'La torre del jardín',chips:['desafío','salto a mano','pensar antes'],newBlocks:[],players:1,
   goal:'🪙 Sube los tres pisos de la torre y llega a la bandera. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío</b>: no hay bloques nuevos, usas todo lo de la Pradera. Mira el nivel completo y <b>piensa el orden</b> antes de moverte: algunas cosas de abajo se necesitan arriba.',
-  hint:'1) Lleva la caja contigo: arriba hay un botón que abre una reja. 2) Para subir al segundo piso necesitas un salto fuerte: si no alcanzas, sube la fuerza. 3) La llave abre la puerta del último piso y el muro café se rompe a golpes.',
-  sol:[CTRL.map(st=>st[0][1].key==='ArrowUp'?S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})):st)],
-  demo:[['ArrowLeft',32],['',3],['ArrowLeft+KeyX',23],['ArrowLeft',41],['',3],['Space',2],['',6],['ArrowLeft',32],['',3],['ArrowUp',3],['',7],['ArrowRight',19],['',2],['ArrowLeft',7],['',3],['ArrowRight',1],['Space',2],['',6],['ArrowRight',87],['',3],['Space',2],['',6],['ArrowRight',24],['',3],['ArrowUp',3],['',1],['ArrowRight',10],['',23],['ArrowUp',3],['',5],['ArrowLeft',25],['',4],['ArrowLeft',25],['',3],['KeyX',2],['',20],['KeyX',2],['',20],['ArrowLeft',72],['',13],['ArrowLeft',15],['',3]],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y aquí <b>no existe «saltar»</b>. Tienes que armar el salto tú: «subir» mueve al robot <b>recto hacia arriba</b> y, cuando deja de subir, cae solo. El número es la <b>potencia</b>: cuántos pasos sube en cada momento. Puede subir hasta 4 bloques seguidos antes de volver a tocar el suelo. «Mi robot» no se toca: lo que armes aquí queda solo en este nivel.',
+  hint:'1) Programa otra vez moverte, coger y pegar. 2) El salto: «al presionar tecla ↑» + «subir 8 pasos». Mientras mantienes ↑ el robot sube; suéltala para caer. Prueba otros números: ¿qué pasa con 2? ¿y con 20? 3) Lleva la caja: arriba hay un botón que abre una reja. 4) La llave abre la puerta del último piso y el muro café se rompe a golpes.',
+  sol:[aMano(CTRL)], cheat:[sinTecla(CTRL,'ArrowUp')],
+  demo:[['ArrowLeft',32],['',3],['ArrowLeft+KeyX',23],['ArrowLeft',41],['',3],['Space',2],['',6],['ArrowLeft',32],['',3],['ArrowUp',10],['ArrowRight+ArrowUp',7],['ArrowRight',8],['',2],['ArrowLeft',3],['',3],['ArrowRight',1],['Space',2],['',6],['ArrowRight',87],['',3],['Space',2],['',6],['ArrowRight',24],['',3],['ArrowUp',4],['ArrowRight+ArrowUp',12],['ArrowUp',1],['',17],['ArrowUp',8],['ArrowLeft+ArrowUp',9],['ArrowLeft',13],['',4],['ArrowLeft',25],['',3],['KeyX',2],['',20],['KeyX',2],['',20],['ArrowLeft',72],['',13],['ArrowLeft',15],['',3]],
   map:['#################...','...D........W.......','.F.D.....*..W.......','#################...','.........A..........','.........A........##','....a....A....K.....','...#################','....................','......O.....E.....1.','####################','####################']},
  {world:'cueva',long:true,id:'ca',title:'Bajo tierra',chips:['agacharse','linterna','correr'],reset:true,inicio:['tecla','mover'],newBlocks:['agachar','linterna'],players:1,
   stations:[
@@ -134,12 +139,12 @@ const LEVELS=[
   hint:'Deja la linterna prendida todo el tiempo. Cuando los ojos se pongan rojos, mantén tu tecla de agacharte. Después corre hacia donde cayó y pégale con X.',
   sol:[CTRL_RUN],
   map:[G20,'#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1........X........#',G20,G20]},
- {world:'cueva',desafio:true,dark:true,lamp:true,id:'dcu',title:'El lago escondido',chips:['desafío','correr','linterna','agacharse'],newBlocks:[],players:1,
+ {world:'cueva',desafio:true,propio:true,quitar:['saltar'],extra:['subir','bajar'],dark:true,lamp:true,id:'dcu',title:'El lago escondido',chips:['desafío','salto a mano','correr','linterna'],newBlocks:[],players:1,
   goal:'🪙 Cruza el lago subterráneo, baja por la mina a oscuras y abre la puerta del fondo. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío</b> con todo lo de la Cueva. El lago es muy ancho: caminando no llegas. En el piso del medio no se ven los pinchos si no enciendes la <b>linterna</b>, y el túnel es bajito.',
-  hint:'1) Para cruzar el agua salta <b>mientras corres</b> (Shift + flecha). 2) Abajo cae una roca cada cierto tiempo: espera tu momento. 3) Enciende la linterna (L) para ver los pinchos y sáltalos. 4) Pasa el túnel agachado. 5) Coge la llave antes de bajar.',
-  sol:[CTRL_RUN],
-  demo:[['KeyL',2],['ArrowRight+ShiftLeft',17],['',3],['ArrowRight+ArrowUp+ShiftLeft',3],['ArrowRight+ShiftLeft',48],['',2],['ArrowLeft+ShiftLeft',600],['',6],['ArrowLeft',9],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',24],['',2],['ArrowDown+ArrowLeft',75],['',3],['ArrowLeft',24],['',3],['ArrowLeft+ArrowUp',3],['ArrowLeft',24],['',2],['ArrowRight',3],['',3],['Space',2],['',6],['ArrowLeft',24],['',12],['ArrowRight',127],['',3]],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existe «saltar»</b>: el salto lo armas con «subir» (sube recto mientras mantienes la tecla; al soltarla, cae). El lago es muy ancho: caminando no llegas. En el piso del medio no se ven los pinchos si no enciendes la <b>linterna</b>, y el túnel es bajito.',
+  hint:'1) Programa moverte, correr (Shift + «mover 9»), coger, linterna y agacharte. 2) El salto: «al presionar tecla ↑» + «subir 8 pasos». 3) Para cruzar el agua salta <b>mientras corres</b>: suelta ↑ pronto para no quedarte en el aire. 4) Abajo cae una roca cada cierto tiempo: espera tu momento. 5) Enciende la linterna (L), salta los pinchos y pasa el túnel agachado. 6) Coge la llave antes de bajar.',
+  sol:[aMano(CTRL_RUN)], cheat:[sinTecla(CTRL_RUN,'ArrowUp')],
+  demo:[['KeyL',2],['ArrowRight+ShiftLeft',17],['',3],['ArrowRight+ArrowUp+ShiftLeft',10],['ArrowRight+ShiftLeft',17],['',2],['ArrowRight+ShiftLeft',8],['ArrowLeft+ShiftLeft',592],['',6],['ArrowLeft',9],['',3],['ArrowLeft+ArrowUp',10],['ArrowLeft',17],['',2],['ArrowDown+ArrowLeft',77],['',3],['ArrowLeft',24],['',3],['ArrowLeft+ArrowUp',10],['ArrowLeft',17],['',2],['ArrowRight',3],['',3],['Space',2],['',6],['ArrowLeft',24],['',12],['ArrowRight',127],['',3]],
   map:['....................','..........*.........','.1..................','########~~~~~~#####.','........######.r....','..........#####.....','....K.^....nnn..^...','...#################','...............D....','..........*....D..F.','####################','####################']},
  {world:'hielo',long:true,id:'ha',title:'Ruta helada',chips:['repetir','doble salto','si… si no','por siempre'],reset:true,inicio:['tecla','mover'],newBlocks:['repetir','dsalto','ssuelo','sisino','sobjeto','siempre','si','stecla'],players:1,
   stations:[
@@ -192,12 +197,12 @@ const LEVELS=[
   hint:'Espéralo cerca de una pared. Cuando ruja y embista, salta por encima de él con doble salto y bájate a pegarle mientras está aturdido.',
   sol:[CTRL_DJ],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...###......###...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',13)+'X...#',G20,G20]},
- {world:'hielo',desafio:true,id:'dhi',title:'El glaciar',chips:['desafío','impulso','doble salto','hielo'],newBlocks:[],players:1,
+ {world:'hielo',desafio:true,propio:true,quitar:['saltar','dsalto'],extra:['subir','bajar'],vuelos:2,id:'dhi',title:'El glaciar',chips:['desafío','doble salto a mano','impulso','hielo'],newBlocks:[],players:1,
   goal:'🪙 Lleva la llave por el hielo, cruza el agua helada y sube al glaciar hasta la puerta. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío</b> con todo lo del Hielo. El suelo resbala, el agua es ancha y la pared del final es muy alta: un salto normal no alcanza. Arriba caen carámbanos.',
-  hint:'1) Coge la llave. 2) Cruza el agua con un salto y un <b>impulso</b> en el aire. 3) Sube la pared con el <b>doble salto</b>. 4) Arriba no te detengas debajo de los carámbanos.',
-  sol:[CTRL_DJ],
-  demo:[['ArrowRight',32],['',3],['Space',2],['',6],['ArrowRight',30],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',8],['ArrowRight+KeyD',2],['ArrowRight',23],['',2],['ArrowRight',12],['',3],['ArrowUp',3],['',14],['ArrowUp',3],['',10],['ArrowLeft',23],['',2],['ArrowLeft',80],['',13],['ArrowLeft',16],['',3]],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existen «saltar» ni «doble salto»</b>. Con «subir» armas los dos: cada vez que presionas ↑ el robot puede subir hasta 4 bloques, y aquí puede subir <b>2 veces</b> antes de tocar el suelo (suelta ↑ y vuelve a presionarla en el aire). El suelo resbala, el agua es ancha y la pared del final es muy alta. Arriba caen carámbanos.',
+  hint:'1) Programa moverte, coger y el impulso (D + «repetir 6: mover 20»). 2) El salto: «al presionar tecla ↑» + «subir 8 pasos». 3) Cruza el agua con un salto y un impulso en el aire. 4) Para la pared: sube, suelta ↑ un momento y vuelve a presionarla. 5) Arriba no te detengas debajo de los carámbanos.',
+  sol:[aMano(CTRL_DASH)], cheat:[sinTecla(CTRL_DASH,'ArrowUp')],
+  demo:[['ArrowRight',32],['',3],['Space',2],['',6],['ArrowLeft',46],['',3],['ArrowRight',73],['ArrowRight+ArrowUp',20],['ArrowRight',8],['ArrowRight+KeyD',2],['ArrowRight',11],['',2],['ArrowRight',17],['',3],['ArrowUp',20],['',4],['ArrowUp',20],['',2],['ArrowLeft',19],['',2],['ArrowLeft',85],['',13],['ArrowLeft',15],['',3]],
   map:['####################','...D.....v..v.......','...D................','...D................','.F.D....*...........','################....','............*.......','....................','....................','.1...K..............','###IIIIIII~~~~~#####','####################']},
  {world:'fabrica',long:true,id:'fa',title:'La línea de montaje',chips:['escudo','planear'],reset:true,inicio:['tecla','mover'],newBlocks:['escudo','planear'],players:1,
   stations:[
@@ -251,15 +256,17 @@ const LEVELS=[
   hint:'Aléjate de las sombras de las bombas, mantén el escudo cuando llegue el barrido y ataca solo cuando el núcleo brille.',
   sol:[CTRL_ALL],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
- {world:'fabrica',desafio:true,laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','planear','escudo','caja y botón'],newBlocks:[],players:1,
+ {world:'fabrica',desafio:true,propio:true,quitar:['planear'],extra:['subir','bajar'],laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','planear a mano','escudo','caja y botón'],newBlocks:[],players:1,
   goal:'🪙 Abre la reja, cruza todo el río de lava y pasa el láser hasta la bandera. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío</b> con todo lo de la Fábrica. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
-  hint:'1) Pon la caja sobre el botón para abrir la reja. 2) Salta y <b>planea</b> (mantén P) para cruzar la lava. 3) Aterriza antes del láser y crúzalo con el <b>escudo</b> (E).',
-  sol:[CTRL_ALL],
-  demo:[['ArrowRight',8],['',3],['Space',2],['',6],['ArrowRight',1],['Space',2],['',6],['ArrowRight',23],['',3],['ArrowRight+ArrowUp',3],['ArrowRight+KeyP',140],['KeyP',18],['',2],['ArrowRight+KeyE',54],['',3]],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existe «planear»</b>. «bajar» mueve al robot <b>recto hacia abajo</b> y, mientras lo usas, la gravedad no lo jala: si bajas <b>poquito</b> en cada momento, caes despacio. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
+  hint:'1) Programa moverte, saltar, coger y el escudo. 2) El planeo: «al presionar tecla P» + «bajar 2 pasos». Prueba otros números: con 10 caes rápido y con 1 casi flotas. 3) Pon la caja sobre el botón para abrir la reja. 4) Salta y, cuando el robot empiece a caer, mantén P y → para cruzar la lava. 5) Aterriza antes del láser y crúzalo con el escudo (E).',
+  sol:[[...sinTecla(CTRL_ESC,'KeyP'),S(B('tecla',{key:'KeyP'}),B('bajar',{n:2}))]], cheat:[sinTecla(CTRL_ESC,'KeyP')],
+  demo:[['ArrowRight',8],['',3],['Space',2],['',6],['ArrowRight',1],['Space',2],['',6],['ArrowRight',23],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',2],['ArrowRight+KeyP',138],['KeyP',25],['',2],['ArrowRight+KeyE',54],['',3]],
   map:['########################Z#','....A.....................','1.OaA.....................','#####.....................','..........................','..............*...........','..........................','..........................','..........................','.........................F','#####LLLLLLLLLLLLLLLLL####','##########################']}
 ];
-(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}})();
+(function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}
+  // Desafíos: «quitar» saca bloques que el alumno debe armar a mano y «extra» agrega los bloques básicos solo para ese nivel
+  for(const lv of LEVELS){ if(lv.quitar) lv.blocks=lv.blocks.filter(b=>!lv.quitar.includes(b)); if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))]; }})();
 
 /* --- JUEGO 2 · Piloto automático: las misiones donde el robot se mueve solo --- */
 const LEVELS2=[

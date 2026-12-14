@@ -54,7 +54,7 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
   estCargar(lv);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];
@@ -230,11 +230,22 @@ function cond(p,c){
   }
   return false;
 }
+const SUBE={max:160};
+function subirRobot(p,n){
+  if(!n||p.crouch) return;
+  if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
+  const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
+  p.subeH+=d; p.dy-=d;
+}
 function* execList(p,list){for(let i=0;i<list.length;i++) yield* execBlock(p,list[i]);}
 function* execStack(p,st){for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
 function* execBlock(p,b){
   switch(b.type){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
+    // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
+    // como mucho a SUBE.max px y en el aire solo caben level.vuelos subidas (1 si no dice nada): así no vuela
+    case 'subir': subirRobot(p,num(evalArg(p,b,'n'),0,20)); break;
+    case 'bajar': p.dy+=num(evalArg(p,b,'n'),0,20); break;
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
@@ -262,7 +273,7 @@ function* execBlock(p,b){
 const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
-  for(const p of agents){p.dx=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
+  for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0]));
   let keyStarted=false;
   threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
@@ -418,9 +429,10 @@ function update(){
     if(moveX(p,mvx)&&!(Math.abs(mvx)>=15&&dashStep(p,mvx))) p.vx=0;
     p.moving=Math.abs(p.vx)>0.2; if(p.moving)p.walkT++;
     const enAire=!p.onGround, vy0=p.vy;
-    p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy);
+    if(p.dy){ moveY(p,p.dy); p.vy=p.dy<0?-0.5:0; }   // subir / bajar: recto y sin gravedad en este cuadro
+    else { p.vy=Math.min(p.vy+0.6,14); moveY(p,p.vy); }
     if(enAire&&p.onGround&&vy0>7){sfx('land');fxPolvo(p);}
-    if(p.onGround) p.djUsed=false;
+    if(p.onGround){ p.djUsed=false; p.subeN=0; }
     p.ground=p.onGround?at(Math.floor((p.x+p.w/2)/T),Math.floor((p.y+p.h+2)/T)):'';
     if(p.y>H+40) killPlayer(p,'caida');
     const c0=Math.floor(p.x/T),c1=Math.floor((p.x+p.w)/T),r0=Math.floor(p.y/T),r1=Math.floor((p.y+p.h)/T);

@@ -469,6 +469,32 @@ prueba("arte del encargo 3: estaciones, rejas de color, roca y jefe del Taller")
 }
 """)
 
+# Desafíos «desde cero» (diciembre 2026): sin saltar/planear, con subir y bajar, programa propio
+prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se toca; subir tiene tope")(r"""
+() => {
+  GAME = 'robo'; const L = GL(), malo = [];
+  const q = {dpr:['saltar'], dcu:['saltar'], dhi:['saltar','dsalto'], dfa:['planear']};
+  for (const [id, fuera] of Object.entries(q)) {
+    const lv = L.find(l => l.id === id);
+    if (!lv.propio || usesRobot(lv)) malo.push(id + ' debía tener programa propio');
+    for (const b of fuera) if (lv.blocks.includes(b)) malo.push(id + ' no debía tener ' + b);
+    if (!lv.blocks.includes('subir') || !lv.blocks.includes('bajar')) malo.push(id + ' sin subir/bajar');
+  }
+  if (L.filter(l => !l.desafio).some(l => l.blocks.includes('subir'))) malo.push('subir se coló en otro nivel');
+  // Mi robot sigue igual al abrir un Desafío
+  const i = L.findIndex(l => l.id === 'dpr'); store.robot[0] = [{id: uid(), x: 20, y: 20, blocks: [buildSpec(['tecla', {key:'ArrowUp'}]), buildSpec(['saltar', {n:12}])]}];
+  openLevel(L[i], i); closeModal();
+  if (store.robot[0].length !== 1 || zone !== 'nivel') malo.push('el Desafío tocó Mi robot o no abrió «Este nivel»');
+  // subir: recto, como mucho SUBE.max por subida y 1 subida en el aire
+  startGame(); const p = players[0]; p.x = 1 * T + 7; for (let f = 0; f < 30; f++) { frame++; update(); }   // columna 1: 5 bloques libres hacia arriba
+  const y0 = p.y; for (let f = 0; f < 40; f++) { lt++; p.dy = 0; subirRobot(p, 8); moveY(p, p.dy); }
+  if (Math.round(y0 - p.y) !== SUBE.max) malo.push('subió ' + Math.round(y0 - p.y) + ' en vez de ' + SUBE.max);
+  lt += 3; const y1 = p.y; p.dy = 0; subirRobot(p, 8); if (p.dy !== 0 || p.y !== y1) malo.push('una segunda subida en el aire no debía funcionar');
+  playing = false; store.robot[0] = [];
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
 # arte ilustrado del paquete 2 (28-arte-ilus.js): imágenes incrustadas y piezas de piso
 prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundos")(r"""
 () => {

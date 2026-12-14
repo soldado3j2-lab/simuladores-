@@ -58,6 +58,11 @@ Pedido del profesor: cada mundo termina con un **Desafío** opcional y difícil 
   - `dhi` **El glaciar** (Hielo): llave por el hielo, agua que se cruza con salto + impulso, pared que solo se sube con **doble salto**, carámbanos.
   - `dfa` **El río de lava** (Fábrica, láser siempre encendido): caja en el botón para abrir la reja, lava tan ancha que solo se cruza **planeando** y láser que se pasa con **escudo**.
 - Se comprobó con el robot de prueba que sin correr no se cruza el lago y sin planear no se cruza la lava.
+- **Desafíos «desde cero» (diciembre 2026, pedido del profesor):** la dificultad viene de programar. Cada Desafío tiene su **programa propio** (`propio:true`: «Mi robot» no se usa ni se toca, el robot empieza vacío y el código queda en «Este nivel») y le **quita** el bloque de la habilidad del mundo (`quitar`), que el alumno arma con dos bloques básicos que **solo existen en los Desafíos** (`extra:['subir','bajar']`):
+  - **«subir (n) pasos»** mueve al robot recto hacia arriba; **«bajar (n) pasos»**, recto hacia abajo. Mientras se usan no hay gravedad; al dejar de usarlos, el robot cae solo. El número es la **potencia** (pasos por cuadro, de 0 a 20).
+  - Tope para que no vuele: cada subida llega como mucho a 4 bloques (`SUBE.max`=160 px) y en el aire caben `level.vuelos` subidas (1 si no dice nada; 2 en el Hielo). Al tocar el suelo se recarga (`subirRobot` en `10-motor.js`).
+  - Pradera y Cueva: sin «saltar» (salto = «al presionar ↑» + «subir 8»: sube mientras se mantiene ↑). Hielo: sin «saltar» ni «doble salto» (2 subidas en el aire: suelta ↑ y vuelve a presionarla). Fábrica: sin «planear» (planeo = «al presionar P» + «bajar 2»: cae despacio).
+  - Comprobado con el robot de prueba: con la solución gana; sin el salto o planeo a mano no gana (`cheat`); con potencia 3 en la Pradera, con 1 sola subida en el Hielo o bajando 8 en la Fábrica tampoco gana.
 
 ### Mundo 5 · Taller de NPC (`19-robo-npc.js`, `NLEVELS` se agrega al final de `LEVELS`)
 

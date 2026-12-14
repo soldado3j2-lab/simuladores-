@@ -92,6 +92,9 @@ const DEFS={
   mover :{cat:'mo',parts:['mover',{k:'n',type:'num',def:5},'pasos']},
   saltar:{cat:'mo',parts:['saltar con fuerza',{k:'n',type:'num',def:10}]},
   agachar:{cat:'mo',parts:['agacharse']},
+  // Desafíos: el alumno arma el salto y el planeo «desde cero» (ver 10-motor.js)
+  subir:{cat:'mo',parts:['subir',{k:'n',type:'num',def:8},'pasos']},
+  bajar:{cat:'mo',parts:['bajar',{k:'n',type:'num',def:8},'pasos']},
   dsalto:{cat:'mo',parts:['doble salto con fuerza',{k:'n',type:'num',def:10}]},
   planear:{cat:'mo',parts:['planear 🪂']},
   coger :{cat:'ac',parts:['coger / soltar objeto']},

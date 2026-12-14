@@ -99,7 +99,7 @@ function openLevel(lv,i){
   show('level');
   stopGame();
 }
-function usesRobot(lv){const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false);}
+function usesRobot(lv){const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false)&&!lv.propio;}   // propio: el nivel tiene su programa (Desafíos), «Mi robot» no se toca
 function seedRobot(){
   const R=robotOf(); if(R[0].length||R[1].length) return;
   for(const id of ['b1','pc','p2','p1','m8','m6','m5','m4','m3','m2','m1']){
