@@ -9,6 +9,31 @@
    tests/probar_servidor.js. El adaptador de Google está al final.
    ========================================================= */
 
+/* ---------------------------------------------------------
+   PLAN B: si en la hoja NO aparece el menú «Aprende a programar»
+   1. Escribe tu contraseña de profesor entre las comillas de abajo
+      (mínimo 8 caracteres) y guarda con Ctrl+S.
+   2. Arriba, junto a «Depurar», elige instalarDesdeEditor y toca ▶ Ejecutar.
+   3. Cuando diga «Listo», BORRA la contraseña (deja las comillas vacías '')
+      y guarda otra vez. Ya quedó guardada de forma segura.
+   --------------------------------------------------------- */
+var CLAVE_PROFE_NUEVA = '';
+
+function instalarDesdeEditor() {
+  if (!SpreadsheetApp.getActiveSpreadsheet()) {
+    throw new Error('Este código no está conectado a una hoja. Ábrelo desde la hoja: Extensiones → Apps Script.');
+  }
+  Object.keys(COLUMNAS).forEach(hojaDe);
+  console.log('✔ Pestañas creadas: ' + Object.keys(COLUMNAS).join(', '));
+  if (!CLAVE_PROFE_NUEVA) {
+    console.log('Falta la contraseña de profesor: escríbela en CLAVE_PROFE_NUEVA, guarda y vuelve a ejecutar.');
+    return;
+  }
+  if (String(CLAVE_PROFE_NUEVA).length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
+  fijarPassProfe(envGoogle(), String(CLAVE_PROFE_NUEVA));
+  console.log('✔ Listo: contraseña de profesor guardada. Ahora BORRA la contraseña de CLAVE_PROFE_NUEVA y guarda.');
+}
+
 var COLUMNAS = {
   Cursos: ['codigo', 'nombre', 'activo', 'creado'],
   // un GRUPO de un curso: lo crea un alumno con el código del curso; todos sus integrantes comparten el progreso
@@ -501,7 +526,9 @@ function onOpen() {
 function instalar(silencioso) {
   Object.keys(COLUMNAS).forEach(hojaDe);
   if (silencioso === true) return;
-  SpreadsheetApp.getUi().alert('Listo: se crearon las pestañas Cursos, Grupos, Alumnos, Progreso, Sesiones y Registro.\n\n' +
+  var ui;
+  try { ui = SpreadsheetApp.getUi(); } catch (e) { console.log('✔ Pestañas creadas.'); return; }
+  ui.alert('Listo: se crearon las pestañas Cursos, Grupos, Alumnos, Progreso, Sesiones y Registro.\n\n' +
     'Siguiente paso: menú «Aprende a programar» → «2. Fijar o cambiar la contraseña de profesor».');
 }
 

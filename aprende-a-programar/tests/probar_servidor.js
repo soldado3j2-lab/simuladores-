@@ -434,6 +434,24 @@ prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', 
   si(/funcionando/i.test(ctx.doGet().t), 'doGet');
 });
 
+prueba('plan B: instalarDesdeEditor crea las pestañas y guarda la contraseña sin el menú', () => {
+  const g = googleFalso();
+  const src = fs.readFileSync(CODIGO, 'utf8');
+  si(/^function instalarDesdeEditor/m.test(src) && src.indexOf('function instalarDesdeEditor') < src.indexOf('function ', src.indexOf('var COLUMNAS')), 'debe ser la primera función (el editor la elige por defecto)');
+  const ctx = vm.createContext(Object.assign({console: {log() {}}}, g.globales));
+  vm.runInContext(src, ctx);
+  ctx.instalarDesdeEditor();
+  for (const t of ['Cursos', 'Grupos', 'Alumnos', 'Progreso', 'Sesiones', 'Registro']) si(g.hojas[t], 'falta la pestaña ' + t);
+  vm.runInContext("CLAVE_PROFE_NUEVA = 'corta'", ctx);
+  let fallo = false; try { ctx.instalarDesdeEditor(); } catch (e) { fallo = true; }
+  si(fallo, 'una contraseña corta debe dar error');
+  vm.runInContext("CLAVE_PROFE_NUEVA = 'profe12345'", ctx);
+  ctx.instalarDesdeEditor();
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  si(post({accion: 'profe.entrar', pass: 'profe12345'}).token, 'entra con la contraseña del plan B');
+  ctx.instalar();   // desde el editor no hay getUi: no debe romper
+});
+
 prueba('adaptador de Google: subir no lee el progreso completo de toda la clase', () => {
   const g = googleFalso();
   const ctx = vm.createContext(Object.assign({console}, g.globales));
