@@ -18,7 +18,7 @@ $('btnHint').onclick=()=>{
       const box=$('solBox'); box.innerHTML='';
       level.sol.forEach((pl,pi)=>{
         const s=document.createElement('div'); s.className='sol';
-        s.innerHTML=level.players===2?`<div class="sol-title"><span class="dot" style="background:${PCOLORS[pi]}"></span>Jugador ${pi+1}</div>`:'';
+        s.innerHTML=level.players===2?`<div class="sol-title"><span class="dot" style="background:${colP(pi)}"></span>Jugador ${pi+1}</div>`:'';
         for(const stack of pl){ s.appendChild(stackEl({id:uid(),blocks:stack.map(buildSpec)},'ro')); }
         box.appendChild(s);
       });

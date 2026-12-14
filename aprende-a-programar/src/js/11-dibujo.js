@@ -149,7 +149,7 @@ const esTrampilla=(ch,c,r)=>at(c,r-1)!==ch&&at(c,r+1)!==ch&&(SOLIDO_LADO.include
 // tiles con imagen; devuelve true si ya quedó dibujado
 function tileSprite(ch,x,y,c,r){
   const w=artW(), f2=Math.floor(frame/20)%2+1;
-  if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
+  if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); if(typeof pisoIlus==='function'&&pisoIlus(x,y,c,r)) return true; const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -314,7 +314,7 @@ function drawButtons(){
 function drawFlag(){
   if(!flag) return;
   const x=flag.c*T+10, y=flag.r*T+T, ok=level.long||stars.every(s=>s.got);
-  if(drawSpr('flag_'+(Math.floor(frame/15)%2+1),flag.c*T,y-2*T,T,2*T)){ if(!ok){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('🔒',x+20,y-58);} return; }
+  if((typeof metaIlus==='function'&&metaIlus(flag.c,y))||drawSpr('flag_'+(Math.floor(frame/15)%2+1),flag.c*T,y-2*T,T,2*T)){ if(!ok){ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('🔒',x+20,y-58);} return; }
   ctx.fillStyle='#d1d1d6'; rr(x-2,y-78,5,78,2); ctx.fill();
   ctx.fillStyle='#ffd60a'; circ(x+0.5,y-80,5); ctx.fill();
   ctx.fillStyle=ok?'#30d158':'#aeaeb2';
@@ -327,6 +327,7 @@ function drawFlag(){
 function drawStars(){
   for(const s of stars){ if(s.got) continue;
     const b=Math.sin(frame*0.08+s.x)*3;
+    if(typeof estrellaIlus==='function'&&estrellaIlus(s.x,s.y+b)) continue;   // acuarela (28-arte-ilus.js)
     if(drawSpr('star',s.x-16,s.y+b-16,32,32)) continue;
     ctx.fillStyle='rgba(255,214,10,.25)'; circ(s.x,s.y+b,18); ctx.fill();
     ctx.fillStyle='#ffd60a'; ctx.strokeStyle='#e0a800'; ctx.lineWidth=2;
@@ -358,6 +359,7 @@ function slimeBody(sc,col,d,angry){
 }
 function drawEnemy(e){
   if(!e.alive&&e.deadT<=0) return;
+  if(typeof slimeIlus==='function'&&slimeIlus(e)) return;   // acuarela (28-arte-ilus.js)
   if(!e.alive){ctx.globalAlpha=e.deadT/24; const ok=drawSpr('slime_flat',e.x+e.w/2-24,e.y+e.h-40,48,40); ctx.globalAlpha=1; if(ok) return;}
   else if(drawSpr('slime_'+(Math.floor((frame+e.x)/15)%2+1),e.x+e.w/2-24,e.y+e.h-40,48,40,undefined,e.dir<0)) return;
   ctx.save(); ctx.translate(e.x+e.w/2,e.y+e.h);
@@ -391,6 +393,7 @@ function drawBoss(){
   if((B.inv>0&&B.inv%6<3)||(B.state==='dead'&&frame%6<3)) ctx.globalAlpha=0.45;
   const bcx=B.x+B.w/2;
   const bs=bossSprite(B), S=Math.max(B.w,B.h)*1.3;
+  if(typeof bossIlus==='function'&&bossIlus(B,S,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y-6,36); ctx.globalAlpha=1; return; }   // Rey Slime en acuarela
   if(sprReady(spr(bs))){
     if(B.kind==='topo'){ if(B.state!=='hidden'||B.rise>0){ const gy=groundY(bcx), oy=(1-B.rise)*B.h; ctx.beginPath(); ctx.rect(B.x-40,0,B.w+80,gy); ctx.clip(); drawSpr(bs,bcx-S/2,B.y+B.h-S+oy,S,S); } }
     else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
@@ -468,8 +471,8 @@ function drawShotsWarns(){
 function drawRobot(p,label){
   if(p.inv>0&&Math.floor(p.inv/5)%2===0&&playing) ctx.globalAlpha=.45;
   // con SVG: la pose del robot (el jugador 2 en naranja); sin SVG: el dibujo hecho con código
-  const RS=52, pose=robotPose(p), usada=robotSprite(p);
-  if(usada){
+  const RS=52, pose=robotPose(p), ilus=typeof robotIlus==='function'&&robotIlus(p,pose), usada=ilus?'ilus':robotSprite(p);   // robot en acuarela (28-arte-ilus.js)
+  if(usada&&!ilus){
     ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,13,3,0,0,Math.PI*2); ctx.fill();
     const hh=(pose==='crouch'&&usada!=='crouch')?RS*0.6:RS;   // sin pose agachada: se aplasta la que haya
     drawSpr('robot_'+usada,p.x+p.w/2-RS/2,p.y+p.h-hh,RS,hh,tintDe(p),p.facing<0);

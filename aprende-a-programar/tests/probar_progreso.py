@@ -469,6 +469,22 @@ prueba("arte del encargo 3: estaciones, rejas de color, roca y jefe del Taller")
 }
 """)
 
+# arte ilustrado del paquete 2 (28-arte-ilus.js): imágenes incrustadas y piezas de piso
+prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundos")(r"""
+() => {
+  const malo = [];
+  const falta = ['pj_robot1_idle','pj_robot1_caminar','pj_robot1_saltar','pj_robot1_victoria','pj_robot2_idle','pj_robot2_caminar','pj_robot2_saltar','pj_robot2_victoria',
+    'ene_slime_idle','ene_slime_saltar','ene_slime_deslizar','jefe_slime_rey','obj_estrella','obj_meta','obj_checkpoint']
+    .concat(...['pradera','cueva','hielo','fabrica','taller'].map(m => ['izq','centro','der','relleno'].map(p => `plat_${m}_${p}`)))
+    .filter(n => !ILUS[n] || !ILUS[n].startsWith('data:image/webp;base64,'));
+  if (falta.length) malo.push('faltan: ' + falta.join(', '));
+  for (const m of Object.values(FONDO_DE)) if (!PLAT.SUP[m]) malo.push('sin altura de piso: ' + m);
+  if (poseIlus('happy', {}) !== 'victoria' || poseIlus('fall', {}) !== 'saltar' || poseIlus('crouch', {}) !== 'idle') malo.push('poses mal');
+  if (poseIlus('walk_1', {walkT: 0}) !== 'caminar' || poseIlus('walk_1', {walkT: 7}) !== 'idle') malo.push('caminar no alterna');
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
 # «🎨 Mi robot»: colores y accesorios ganados (27-personaje.js)
 prueba("mi robot: colores libres, premios bloqueados, el jugador 2 cambia si el 1 es naranja")(r"""
 () => {
@@ -478,10 +494,17 @@ prueba("mi robot: colores libres, premios bloqueados, el jugador 2 cambia si el 
   if (L.acc.cabeza) malo.push('corona sin ganar debía quitarse');
   if (COLORES_ROBOT.filter(c => ganado(c)).length !== 8) malo.push('debía haber 8 colores libres');
   if (ACCESORIOS.filter(a => ganado(a)).map(a => a.id).join() !== 'gorra,audifonos,gafas_sol') malo.push('al inicio: gorra, audífonos y gafas');
+  // con el robot ilustrado (paquete 2) el jugador 2 es el robot verde menta; si el 1 es verde o turquesa, naranja
   store.look.color = 'naranja';
-  if (tintJugador(0) !== 'c:naranja' || tintJugador(1) !== undefined) malo.push('naranja: j1 ' + tintJugador(0) + ' j2 ' + tintJugador(1));
+  if (tintJugador(0) !== 'c:naranja' || tintJugador(1) !== 'c:menta') malo.push('naranja: j1 ' + tintJugador(0) + ' j2 ' + tintJugador(1));
+  store.look.color = 'verde';
+  if (tintJugador(1) !== 'c:naranja') malo.push('verde: el jugador 2 debía ser naranja: ' + tintJugador(1));
   store.look.color = 'rojo';
-  if (tintJugador(1) !== 'c:naranja' || coloresDeTint('p2').c !== '#FF9F0A') malo.push('el jugador 2 debía seguir naranja');
+  if (tintJugador(1) !== 'c:menta' || coloresDeTint('c:menta').c !== COLOR_P2.c || coloresDeTint('p2').c !== '#FF9F0A') malo.push('el jugador 2 debía ser menta');
+  // sin el arte nuevo vuelve la regla de antes (naranja, o azul si el 1 es naranja)
+  ARTE_ILUS.on = false; store.look.color = 'naranja';
+  if (tintJugador(1) !== undefined) malo.push('sin arte nuevo, j2 debía ser azul: ' + tintJugador(1));
+  ARTE_ILUS.on = true; store.look.color = 'rojo';
   if (mapRobotSVG(ASSETS.map_robot).includes('#4f8cc9')) malo.push('el robot del mapa no cambió de color');
   return [!malo.length, malo.join(' | ') || 'ok'];
 }

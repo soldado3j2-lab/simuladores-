@@ -146,6 +146,7 @@ function estDraw(){
   for(const s of EST.list){
     const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
     const nom=ense?((st.blocks||[]).length?'station_block':'station_idea'):(ok?'checkpoint_on':'checkpoint_off');
+    if(!ense&&typeof checkIlus==='function'&&checkIlus(x,y,ok)) continue;   // punto de control en acuarela
     if(drawSpr(nom,x-T/2,y-2*T,T,2*T)){
       if(ok&&ense){ctx.fillStyle='#30d158'; circ(x+12,y-2*T+6,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText('✓',x+12,y-2*T+10);}
       else if(ense){ctx.globalAlpha=0.35+0.35*Math.sin(frame*0.1); ctx.fillStyle='#ffd60a'; circ(x,y-2*T+12,18); ctx.fill(); ctx.globalAlpha=1;}

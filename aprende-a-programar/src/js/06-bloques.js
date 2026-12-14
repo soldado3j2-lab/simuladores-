@@ -141,7 +141,7 @@ function renderWorkspace(){
   const stacks=curStacks();
   if(!stacks.length){
     const e=document.createElement('div'); e.className='ws-empty';
-    const who=level.players===2?`del <b style="color:${PCOLORS[curPlayer]}">Jugador ${curPlayer+1}</b>`:'';
+    const who=level.players===2?`del <b style="color:${colP(curPlayer)}">Jugador ${curPlayer+1}</b>`:'';
     e.innerHTML=!usesRobot(level)?`🔄 <b>Misión nueva, programa nuevo</b> ${who}: arma otra vez los controles de tu robot.<br>Arrastra bloques desde la izquierda 👈`:zone==='robot'?`<b>Mi robot</b> ${who}: lo que programes aquí se guarda y funciona en <b>todas</b> las misiones.<br>Arrastra bloques desde la izquierda 👈`:`<b>Este nivel</b> ${who}: lo que programes aquí solo funciona en esta misión.<br>Arrastra bloques desde la izquierda 👈`;
     wsInner.appendChild(e);
   }

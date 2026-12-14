@@ -102,6 +102,8 @@ const DEFS={
 };
 const ORDER=Object.keys(DEFS);
 const PCOLORS=['#0A84FF','#FF9F0A'];
+// color de cada jugador en la interfaz (con «🎨 Mi robot» y el robot ilustrado, el del jugador)
+const colP=i=>typeof colorJugador==="function"?colorJugador(i).c:PCOLORS[i];
 const GATECOL={A:'#ff453a',B:'#0a84ff',C:'#30d158'};
 const GATENOM={A:'red',B:'blue',C:'green'};   // rojo, azul y verde (sprites gate_* y button_*)
 

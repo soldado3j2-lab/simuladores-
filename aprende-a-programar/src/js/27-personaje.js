@@ -58,8 +58,12 @@ function look(){
   return L;
 }
 // color de cada jugador: el 1 usa el del grupo; el 2 va en naranja (o en azul si el 1 eligió naranja)
+// jugador 2: con el robot ilustrado (paquete 2) es el robot verde menta; si el 1 eligió verde o turquesa, naranja
+const COLOR_P2={id:'menta',n:'Menta',c:'#3FAE8C',s:'#2A8068'};
+const hayRobotIlus=()=>typeof ILUS!=='undefined'&&!!ILUS.pj_robot2_idle&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on);
 function colorJugador(i){
   const id=look().color;
+  if(i===1&&hayRobotIlus()) return id==='verde'||id==='turquesa'?COLORES_ROBOT.find(c=>c.id==='naranja'):COLOR_P2;
   if(i===1) return COLORES_ROBOT.find(c=>c.id===(id==='naranja'?'azul':'naranja'));
   return COLORES_ROBOT.find(c=>c.id===id);
 }
@@ -68,7 +72,7 @@ function tintJugador(i){const c=colorJugador(i); return c.id==='azul'?undefined:
 function coloresDeTint(t){
   if(t==='p2') t='c:naranja';
   if(typeof t!=='string'||t.slice(0,2)!=='c:') return null;
-  return COLORES_ROBOT.find(c=>c.id===t.slice(2))||null;
+  return COLORES_ROBOT.find(c=>c.id===t.slice(2))||(t==='c:menta'?COLOR_P2:null);
 }
 // accesorios puestos que ya tienen dibujo, en orden de dibujo
 function accesoriosPuestos(){
@@ -87,6 +91,7 @@ function mapRobotSVG(svg){
 // --- la pantalla «🎨 Mi robot» ---
 const svgURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
 function lookVista(){
+  const il=typeof lookVistaIlus==='function'&&lookVistaIlus(); if(il) return il;
   const base=(typeof ASSETS!=='undefined')&&ASSETS.robot_idle_1; if(!base) return '<div class="look-vista sin">🤖</div>';
   const c=colorJugador(0);
   const L=typeof estiloLibro==='function'?estiloLibro:x=>x;
