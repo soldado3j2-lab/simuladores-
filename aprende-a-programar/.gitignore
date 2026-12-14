@@ -3,5 +3,5 @@ __pycache__/
 .DS_Store
 node_modules/
 # versión profe con todas las soluciones: solo para el profesor
-dist/aprende-a-programar-profe.html
+dist/aprende-a-programar-profe*.html
 entregas/

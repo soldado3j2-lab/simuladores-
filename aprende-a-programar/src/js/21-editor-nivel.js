@@ -91,7 +91,7 @@ function resumenPilas(pilas){
 function datosFicha(){
   const f=store.ficha||{}, R=robotOf();
   const L=GAMES.robo.levels, hechas=L.filter(l=>store.done[l.id]).length;
-  return {f, quien:(typeof cuenta!=='undefined'&&cuenta)?`${cuenta.equipo} (${cuenta.integrantes||''})`:(f.nombres||''),
+  return {f, quien:(typeof cuenta!=='undefined'&&cuenta)?`${cuenta.grupoNombre} (${nombresGrupo(cuenta)})`:(f.nombres||''),
     robot:resumenPilas(R[0]), robot2:resumenPilas(R[1]), enemigos:resumenPilas(R[2]), hechas, total:L.length, record:store.avBest||0};
 }
 function abrirFicha(){
@@ -108,7 +108,7 @@ function abrirFicha(){
       <ul>${d.enemigos.map(li).join('')||'<li>Todavía no hay programas de enemigos.</li>'}</ul>
       <label>✨ ¿Qué habilidad creaste o mejoraste tú? ¿Cómo funciona?<textarea id="fCreadas" maxlength="800" rows="3">${esc(d.f.creadas||'')}</textarea></label>
       <label>🚧 ¿Qué quisiste programar y no se pudo? (por ejemplo: «quería que mi robot vuele»)<textarea id="fNoSePudo" maxlength="800" rows="3">${esc(d.f.noSePudo||'')}</textarea></label>
-      <p class="fnota">${conCuenta?'Tu ficha se guarda en la cuenta del equipo y el profe la ve en su panel.':'Sin cuenta, descarga tu ficha y entrégala al profe.'}</p>
+      <p class="fnota">${conCuenta?'Tu ficha se guarda en el progreso de tu grupo y el profe la ve en su panel.':'Sin cuenta, descarga tu ficha y entrégala al profe.'}</p>
     </div>`,
     [['Cerrar','pill',()=>{fichaGuardar(); closeModal();}],['⬇️ Descargar','pill',()=>{fichaGuardar(); fichaDescargar();}],['💾 Guardar','big',()=>{fichaGuardar(); closeModal(); toast('📋 Ficha guardada');}]]);
 }

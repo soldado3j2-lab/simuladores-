@@ -8,6 +8,10 @@ y el JS de cada <script src="..."></script>, y escribe
 dist/aprende-a-programar.html: un solo archivo que funciona sin internet
 con doble clic y que se puede subir a GitHub Pages.
 
+Cuentas: config/servidor.txt tiene una línea «Colegio | URL de Apps Script»
+por colegio. Con dos o más colegios sale además un archivo por colegio
+(dist/aprende-a-programar-<colegio>.html), cada uno con su servidor.
+
 Cada archivo de src/js/ empieza con "use strict"; para que funcione igual
 al abrir src/index.html. En el archivo unido, esa línea va una sola vez.
 """
@@ -51,16 +55,57 @@ def construir():
     return html
 
 
-def escribir_servidor():
-    """config/servidor.txt (URL del Apps Script) → src/js/00-servidor.js"""
-    import json
+def leer_colegios():
+    """config/servidor.txt → lista de (colegio, url).
+
+    Una línea por colegio: «Nombre del colegio | https://script.google.com/...».
+    También vale una sola URL sin nombre (un colegio). Las líneas con # son comentarios.
+    Vacío = sin cuentas."""
     cfg = RAIZ / "config" / "servidor.txt"
-    url = cfg.read_text(encoding="utf-8").strip() if cfg.is_file() else ""
-    if url and not url.startswith("https://script.google.com/"):
-        sys.exit("config/servidor.txt debe tener la URL de la aplicación web de Apps Script (https://script.google.com/...)")
+    lista = []
+    for linea in (cfg.read_text(encoding="utf-8").splitlines() if cfg.is_file() else []):
+        linea = linea.strip()
+        if not linea or linea.startswith("#"):
+            continue
+        nombre, _, url = linea.rpartition("|") if "|" in linea else ("", "", linea)
+        nombre, url = nombre.strip(), url.strip()
+        if not url.startswith("https://script.google.com/"):
+            sys.exit(f"config/servidor.txt: «{linea}» debe terminar con la URL de Apps Script (https://script.google.com/...)")
+        if len(lista) and not nombre:
+            sys.exit("config/servidor.txt: con varios colegios, cada línea lleva «Nombre del colegio | URL»")
+        lista.append((nombre, url))
+    if len(lista) > 1 and any(not n for n, _ in lista):
+        sys.exit("config/servidor.txt: con varios colegios, cada línea lleva «Nombre del colegio | URL»")
+    return lista
+
+
+def slug(nombre):
+    import unicodedata
+    s = unicodedata.normalize("NFD", nombre).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "colegio"
+
+
+def escribir_servidor(colegio="", url=""):
+    """URL del Apps Script y nombre del colegio → src/js/00-servidor.js"""
+    import json
     js = (STRICT + "/* GENERADO por build.py desde config/servidor.txt: no lo edites a mano */\n"
-          "const SERVIDOR=(typeof window!=='undefined'&&window.SERVIDOR_PRUEBA)||" + json.dumps(url) + ";\n")
+          "const SERVIDOR=(typeof window!=='undefined'&&window.SERVIDOR_PRUEBA)||" + json.dumps(url) + ";\n"
+          "const COLEGIO=(typeof window!=='undefined'&&window.COLEGIO_PRUEBA)||" + json.dumps(colegio, ensure_ascii=False) + ";\n")
     (SRC / "js" / "00-servidor.js").write_text(js, encoding="utf-8")
+
+
+def con_profe(html):
+    profe = leer("profe/profe.js")
+    if "</script" in profe.lower():
+        sys.exit("profe/profe.js contiene '</script'")
+    i = html.rindex("</body>")
+    return html[:i] + "<script>\n" + profe + "</script>\n" + html[i:]
+
+
+def escribir(ruta, html, nota=""):
+    ruta.parent.mkdir(exist_ok=True)
+    ruta.write_text(html, encoding="utf-8")
+    print(f"Listo: {ruta.relative_to(RAIZ)} ({len(html.encode('utf-8')) // 1024} KB){nota}")
 
 
 def main():
@@ -69,18 +114,21 @@ def main():
     r = subprocess.run([sys.executable, str(RAIZ / "tools" / "assets_a_js.py")], capture_output=True, text=True)
     if r.returncode:
         sys.exit(r.stderr or r.stdout)
-    escribir_servidor()
+    colegios = leer_colegios()
+    # un servidor por colegio: cada colegio tiene su propio archivo (con su URL) y su versión profe
+    if len(colegios) > 1:
+        for nombre, url in colegios:
+            escribir_servidor(nombre, url)
+            html = construir()
+            escribir(SALIDA.with_name(f"aprende-a-programar-{slug(nombre)}.html"), html, f" · {nombre}")
+            escribir(SALIDA.with_name(f"aprende-a-programar-profe-{slug(nombre)}.html"), con_profe(html), " (versión profe, no se sube a git)")
+        principal = ("", "")          # el archivo general queda sin cuentas: cada colegio usa el suyo
+    else:
+        principal = colegios[0] if colegios else ("", "")
+    escribir_servidor(*principal)
     html = construir()
-    SALIDA.parent.mkdir(exist_ok=True)
-    SALIDA.write_text(html, encoding="utf-8")
-    print(f"Listo: {SALIDA.relative_to(RAIZ)} ({len(html.encode('utf-8')) // 1024} KB)")
-    profe = leer("profe/profe.js")
-    if "</script" in profe.lower():
-        sys.exit("profe/profe.js contiene '</script'")
-    i = html.rindex("</body>")
-    html_profe = html[:i] + "<script>\n" + profe + "</script>\n" + html[i:]
-    SALIDA_PROFE.write_text(html_profe, encoding="utf-8")
-    print(f"Listo: {SALIDA_PROFE.relative_to(RAIZ)} (versión profe, no se sube a git)")
+    escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
+    escribir(SALIDA_PROFE, con_profe(html), " (versión profe, no se sube a git)")
 
 
 if __name__ == "__main__":

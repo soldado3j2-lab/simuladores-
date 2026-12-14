@@ -1,0 +1,4 @@
+# Una línea por colegio: Nombre del colegio | URL de la aplicación web de Apps Script
+# Ejemplo:
+# Atenas School | https://script.google.com/macros/s/AAAA/exec
+# Sin líneas (solo comentarios) = el juego no tiene cuentas.

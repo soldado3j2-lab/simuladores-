@@ -207,6 +207,15 @@ button{font:inherit;cursor:pointer}
 .cints legend{font-size:14px;font-weight:600;color:#3a3a3c;padding:0;margin-bottom:4px}
 .cints legend small{font-weight:400;color:#6e6e73}
 .c-ints{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cform label small{font-weight:400;color:#6e6e73}
+.c-colegio{margin:-6px 0 8px!important;font-weight:600}
+.c-subt{margin:12px 0 4px;font-weight:700;font-size:14px}
+.c-miembros{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:4px}
+.c-miembros li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f4f5f8;border-radius:10px;padding:6px 10px}
+.c-miembros small{color:#6e6e73;margin-left:4px}.c-miembros em{font-style:normal;color:#0a84ff;font-size:13px}
+.c-miembros .pill{padding:3px 9px}
+.c-datos{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;background:#fff8dc;border:2px dashed #e0b000;border-radius:12px;padding:12px 16px;margin:8px 0}
+.c-datos span{font-size:14px;color:#6e6e73}.c-datos b{font-size:20px;font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em}
 #cMasInt{justify-self:start;font-size:14px}
 .cform textarea{font:inherit;font-size:15px;padding:10px 12px;border:1.5px solid #d1d1d6;border-radius:12px;resize:vertical}
 .cerr{color:#d70015!important;font-weight:600;min-height:1.2em;margin-top:10px!important}
@@ -243,7 +252,10 @@ button{font:inherit;cursor:pointer}
 .p-tabla td.p-cero{color:#b0b0b8}.p-tabla td.p-lleno{color:#1a7f37;font-weight:700}
 .p-tabla select{font:inherit;font-size:13px;padding:5px 6px;border-radius:10px;border:1.5px solid #d1d1d6;max-width:120px}
 .p-acc{display:flex;gap:4px;align-items:center}
-.p-tabla td.p-ints{font-size:13px;line-height:1.35;color:#3a3a3c}
+.p-ints{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:13px;line-height:1.3;color:#3a3a3c}
+.p-ints li{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.p-ints small{color:#6e6e73}.p-temp{font-style:normal;color:#b25000;font-weight:600}
+.p-acc-al{display:flex;gap:2px}.p-acc-al .pill{padding:3px 6px;font-size:12px}
 .p-acc .pill{padding:5px 8px}
 .p-prog{margin-top:12px;max-height:50vh;overflow:auto}
 .tab.npc.on{background:#7d3cff;color:#fff}
