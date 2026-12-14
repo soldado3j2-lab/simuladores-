@@ -572,6 +572,24 @@ prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bl
 }
 """)
 
+# Personajes por piezas (29-muneco.js): el maniquí arma las 15 poses; sin dibujo no se puede elegir
+prueba("muñeco por piezas: el maniquí arma todas las poses; personajes sin dibujo no se eligen y se ganan con misiones")(r"""
+() => {
+  const malo = [];
+  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 200; const g = cv.getContext('2d');
+  for (const ps of ['idle','walk_1','run_1','jump','fall','doublejump','glide','crouch','shield','dash','punch','carry','hurt','happy'])
+    if (!dibujaMuneco(g, 'maniqui', ps, {facing: -1, walkT: 4, lamp: ps === 'idle'}, 100, 190, 150, null, 7)) malo.push('no dibuja ' + ps);
+  if (dibujaMuneco(g, 'exploradora', 'idle', {facing: 1}, 100, 190, 150, null, 0) !== false && !hayPiezas('exploradora')) malo.push('sin piezas debía fallar');
+  store.teacher = false; store.done = {}; store.look = {pj: 'exploradora'};
+  if (look().pj !== 'robot' && !hayPiezas('exploradora')) malo.push('eligió un personaje sin dibujo');
+  const P = personajes();
+  if (P.filter(p => ganado(p)).length !== 3) malo.push('debían ser 3 abiertos: ' + P.filter(p => ganado(p)).map(p => p.id));
+  if (munecoDe(0) !== null || munecoDe(1) !== null) malo.push('sin piezas del robot se usa el dibujo de antes');
+  store.look = {};
+  return [!malo.length, malo.join(' | ')];
+}
+""")
+
 # «🎨 Mi robot»: colores y accesorios ganados (27-personaje.js)
 prueba("mi robot: colores libres, premios bloqueados, el jugador 2 cambia si el 1 es naranja")(r"""
 () => {

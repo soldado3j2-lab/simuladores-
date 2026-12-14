@@ -43,11 +43,9 @@ const ACCESORIOS=[
     ['medalla_campeon','Medalla de campeón','🏅','cuello']].map(([id,n,ico,lugar],k)=>({id,n,ico,lugar,gana:2*(k+1)}))
     .map(a=>Object.assign(a,{premio:()=>lookGanadas()>=a.gana,como:`Gana ${a.gana} misiones`})),
 ];
-const PERSONAJES=[
-  {id:'robot',n:'Robo',ico:'🤖'},
-  {id:'pj2',n:'¿?',ico:'❔',premio:()=>false,como:'Llega pronto · se gana con 2 Desafíos'},
-  {id:'pj3',n:'¿?',ico:'❔',premio:()=>false,como:'Llega pronto · se gana con 4 Desafíos'},
-];
+// los personajes están en 29-muneco.js (PJ_LISTA); se ganan con misiones y solo se eligen si ya tienen dibujo
+const personajes=()=>PJ_LISTA.map(p=>Object.assign({},p,p.gana?{premio:()=>lookGanadas()>=p.gana,como:`Gana ${p.gana} misiones`}:{}));
+const pjListo=p=>p.id==='robot'||hayPiezas(p.id);
 const LUGARES=['espalda','cuello','cabeza','cara'];   // orden de dibujo (la espalda va primero)
 
 // --- qué tiene ganado el grupo ---
@@ -66,7 +64,7 @@ function look(){
   if(!COLORES_ROBOT.some(c=>c.id===L.color&&ganado(c))) L.color='azul';
   if(!L.acc||typeof L.acc!=='object') L.acc={};
   for(const k of Object.keys(L.acc)){const a=ACCESORIOS.find(x=>x.id===L.acc[k]); if(!a||a.lugar!==k||!ganado(a)) delete L.acc[k];}
-  if(L.pj!=='robot') L.pj='robot';
+  const pj=personajes().find(p=>p.id===L.pj); if(!pj||!ganado(pj)||!pjListo(pj)) L.pj='robot';
   return L;
 }
 // color de cada jugador: el 1 usa el del grupo; el 2 va en naranja (o en azul si el 1 eligió naranja)
@@ -125,8 +123,9 @@ function abrirMiRobot(){
     const acc=ACCESORIOS.map(a=>{const ok=ganado(a), arte=artePara(a), on=L.acc[a.lugar]===a.id;
       const est=!ok?'🔒 '+a.como:!arte?'✏️ dibujo en camino':on?'✔ Puesto':'Ganado';
       return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!arte?' pronto':''}" data-a="${a.id}"><span class="ico">${a.ico}</span><b>${a.n}</b><small>${est}</small></button>`;}).join('');
-    const pj=PERSONAJES.map(p=>{const ok=ganado(p);
-      return `<button type="button" class="look-acc${L.pj===p.id?' on':''}${ok?'':' bloq'}" data-p="${p.id}"><span class="ico">${p.ico}</span><b>${p.n}</b><small>${ok?(L.pj===p.id?'✔ Elegido':'Ganado'):p.como}</small></button>`;}).join('');
+    const pj=personajes().map(p=>{const ok=ganado(p), listo=pjListo(p), on=L.pj===p.id;
+      const est=!ok?'🔒 '+p.como:!listo?'✏️ dibujo en camino':on?'✔ Elegido':'Ganado';
+      return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!listo?' pronto':''}" data-p="${p.id}"><span class="ico">${p.ico}</span><b>${p.n}</b><small>${est}</small></button>`;}).join('');
     const ganados=ACCESORIOS.filter(ganado).length;
     modal(`<h3>🎨 Mi robot</h3><div class="look">${lookVista()}<div class="look-info"><p class="look-aviso" id="lookAviso">${aviso}</p>
       <h4>Color</h4><div class="look-colores">${col}</div></div></div>
@@ -142,8 +141,10 @@ function abrirMiRobot(){
       if(!artePara(a)){aviso=`✏️ ${a.n}: ya lo ganaron; aparece en cuanto llegue su dibujo.`; pinta(); return;}
       if(L.acc[a.lugar]===a.id) delete L.acc[a.lugar]; else L.acc[a.lugar]=a.id;
       aviso=L.acc[a.lugar]===a.id?`${a.ico} ${a.n} puesto.`:`${a.n} quitado.`; save(); pinta();});
-    card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PERSONAJES.find(x=>x.id===b.dataset.p);
-      aviso=ganado(p)?`${p.ico} ${p.n} elegido.`:`${p.como}.`; pinta();});
+    card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=personajes().find(x=>x.id===b.dataset.p);
+      if(!ganado(p)){aviso=`🔒 ${p.n}: ${p.como}.`; pinta(); return;}
+      if(!pjListo(p)){aviso=`✏️ ${p.n}: aparece en cuanto llegue su dibujo.`; pinta(); return;}
+      L.pj=p.id; aviso=`${p.ico} ${p.n} elegido.`; save(); pinta();});
   };
   pinta();
 }

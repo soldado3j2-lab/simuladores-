@@ -66,6 +66,7 @@ const RILUS=56;   // alto del dibujo del robot (el cuerpo mide 34 px; antenas y 
 // dibuja el robot ilustrado (con sus accesorios) y devuelve el nombre de la pose usada, o false
 function robotIlus(p,pose){
   if(!ARTE_ILUS.on) return false;
+  if(typeof munecoJugador==='function'){ const m=munecoJugador(p,pose); if(m) return m; }   // personaje por piezas (29-muneco.js)
   const k=p.i===1?1:0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null;
   let im=null, usada=null;
   for(const q of posesIlus(pose,p)){ im=robotIlusColor(k,q,cid); if(im){usada=q; break;} }
@@ -81,6 +82,7 @@ function robotIlus(p,pose){
 }
 // vista de «🎨 Mi robot» con el robot ilustrado (null si no hay dibujo)
 function lookVistaIlus(){
+  const mv=typeof munecoVista==='function'&&munecoVista(); if(mv) return mv;
   const im=robotIlusColor(0,'idle',colorJugador(0).id); if(!im) return null;
   let url; try{ if(im instanceof HTMLCanvasElement) url=im.toDataURL(); else url=im.src; }catch(e){ return null; }
   const acc=cual=>(typeof accesoriosPuestosIlus==='function'?accesoriosPuestosIlus(cual):[]).map(n=>`<img class="acc" src="${ILUS[n]}" alt="">`).join('');
