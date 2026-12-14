@@ -492,7 +492,7 @@ function update(){
 
   if(!won&&!level.boss&&flag){
     const allStars=level.long||stars.every(s=>s.got);
-    const zone={x:flag.c*T-12,y:-200,w:T+24,h:(flag.r+1)*T+200};
+    const zone={x:flag.c*T-12,y:(flag.r-3)*T,w:T+24,h:4*T};   // solo cerca de la bandera: un piso de arriba no cuenta
     if(allStars&&players.every(p=>overlap(p,zone))&&npGoalOk()) winLevel();
   }
 }

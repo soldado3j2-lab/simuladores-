@@ -99,7 +99,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
-  if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); return drawSpr('door_closed',x,y,T,2*T); }
+  if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); let n=1; while(at(c,r+n)==='D') n++; return drawSpr('door_closed',x,y,T,Math.max(2,n)*T); }
   return false;
 }
 

@@ -428,7 +428,7 @@ prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de es
   startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 102 * T; p.y = p.sy = 9 * T + 5;
   pressKey('ArrowRight'); for (let f = 0; f < 80 && !EST.pausa; f++) { frame++; update(); } releaseKey('ArrowRight');
   const pausa = EST.pausa && EST.nuevos.length === 0 && $('modal').textContent.includes('Idea nueva'); closeModal(); estSeguir(); stopGame();
-  cargar('cc'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
+  cargar('pc3'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
   q.x = caja.x + 3; q.y = caja.y - q.h - 30; q.vy = 0; for (let f = 0; f < 30; f++) { frame++; update(); }
   const escalon = q.onGround && Math.abs(q.y + q.h - caja.y) < 2; playing = false;
   return [pausa && escalon, JSON.stringify({pausa, escalon, y: q.y + q.h, caja: caja.y})];
