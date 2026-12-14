@@ -3,3 +3,4 @@
 # Atenas School | https://script.google.com/macros/s/AAAA/exec
 # Sin líneas (solo comentarios) = el juego no tiene cuentas.
 Atenas School | https://script.google.com/macros/s/AKfycbynsM7ECBfursiPk3Vw-WUn_oAcRJpZH4hmxXEuljiXI4xzmZZoX_xMjbl3S-2jxVEL/exec
+INTIYAN | https://script.google.com/macros/s/AKfycbxQHcWj9UyTsxpsIahzsNxH02N-Isc1set0tG_lv3JzCfbnh6gWaXiUbdFA3F4eu4cD/exec
