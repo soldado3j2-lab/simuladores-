@@ -6534,7 +6534,7 @@ function abrirPanel(){
     e.preventDefault(); const b=$('ppBtn'); b.disabled=true; b.textContent='Conectando…';
     const r=await llamar('profe.entrar',{pass:$('ppPass').value});
     b.disabled=false; b.textContent='Entrar al panel';
-    if(!r.ok) return cErr(r.codigo==='red'?'El panel necesita internet.':(r.error||'No se pudo entrar.'));
+    if(!r.ok) return cErr(r.codigo==='red'?'No se pudo conectar con el servidor del colegio. Revisa que haya internet. Si hay, el servidor no está publicado para «Cualquier persona» (Apps Script → Implementar → Administrar implementaciones).':(r.error||'No se pudo entrar.'));
     pToken=r.token; try{sessionStorage.setItem(PKEY,pToken);}catch(e){}
     closeModal(); show('panel'); pintarCursos();
   };
