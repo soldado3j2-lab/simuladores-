@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 # versión profe con todas las soluciones: solo para el profesor
 dist/aprende-a-programar-profe.html
+entregas/
