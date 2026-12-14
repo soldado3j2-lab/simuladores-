@@ -2,37 +2,14 @@
    Aprende a programar · servidor de cuentas (Google Apps Script)
 
    Se pega en Extensiones → Apps Script de la hoja de cálculo del profesor.
+   No hay que ejecutar nada: las pestañas se crean solas y la primera
+   contraseña que se escribe en el Panel del profe queda como la del profesor.
    Guía de instalación: servidor/LEEME.md
 
    La lógica (crearAPI) no usa nada de Google: recibe un «entorno» con la
    base de datos y utilidades. Así se prueba en Node con
    tests/probar_servidor.js. El adaptador de Google está al final.
    ========================================================= */
-
-/* ---------------------------------------------------------
-   PLAN B: si en la hoja NO aparece el menú «Aprende a programar»
-   1. Escribe tu contraseña de profesor entre las comillas de abajo
-      (mínimo 8 caracteres) y guarda con Ctrl+S.
-   2. Arriba, junto a «Depurar», elige instalarDesdeEditor y toca ▶ Ejecutar.
-   3. Cuando diga «Listo», BORRA la contraseña (deja las comillas vacías '')
-      y guarda otra vez. Ya quedó guardada de forma segura.
-   --------------------------------------------------------- */
-var CLAVE_PROFE_NUEVA = '';
-
-function instalarDesdeEditor() {
-  if (!SpreadsheetApp.getActiveSpreadsheet()) {
-    throw new Error('Este código no está conectado a una hoja. Ábrelo desde la hoja: Extensiones → Apps Script.');
-  }
-  Object.keys(COLUMNAS).forEach(hojaDe);
-  console.log('✔ Pestañas creadas: ' + Object.keys(COLUMNAS).join(', '));
-  if (!CLAVE_PROFE_NUEVA) {
-    console.log('Falta la contraseña de profesor: escríbela en CLAVE_PROFE_NUEVA, guarda y vuelve a ejecutar.');
-    return;
-  }
-  if (String(CLAVE_PROFE_NUEVA).length < 8) throw new Error('La contraseña debe tener al menos 8 caracteres.');
-  fijarPassProfe(envGoogle(), String(CLAVE_PROFE_NUEVA));
-  console.log('✔ Listo: contraseña de profesor guardada. Ahora BORRA la contraseña de CLAVE_PROFE_NUEVA y guarda.');
-}
 
 var COLUMNAS = {
   Cursos: ['codigo', 'nombre', 'activo', 'creado'],
@@ -304,7 +281,14 @@ function crearAPI(env) {
     /* --- profesor --- */
     'profe.entrar': function (p) {
       var sal = env.prop('profe_sal'), hash = env.prop('profe_hash');
-      if (!sal || !hash) falla('Falta fijar la contraseña de profesor (menú «Aprende a programar» de la hoja).');
+      if (!sal || !hash) {
+        // primera vez: la contraseña que escribe el profesor queda como contraseña de profesor
+        var nueva = texto(p.pass);
+        if (nueva.length < 8) falla('Primera vez: elige una contraseña de profesor de al menos 8 caracteres.');
+        fijarPassProfe(env, nueva);
+        sal = env.prop('profe_sal'); hash = env.prop('profe_hash');
+        anotar('', 'profe.primera');
+      }
       if (hashPassCon(env, sal, texto(p.pass)) !== hash) { anotar('', 'profe-fallo'); falla('Contraseña de profesor incorrecta.'); }
       limpiarSesiones();
       anotar('', 'profe.entrar');

@@ -2,7 +2,7 @@
 
 Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guarda el progreso en **una hoja de cálculo de tu Google Drive**. Toma unos 10 minutos por colegio. Necesitas tu cuenta de Google (la del colegio o la personal).
 
-> **Dos colegios = dos instalaciones.** Repite los pasos 1 a 4 para cada colegio, con una hoja distinta (por ejemplo «Aprende a programar · datos · Atenas» y «… · Colegio 2»). Cada hoja tiene su propia URL, sus cursos y su contraseña de profesor. Los datos de un colegio nunca se ven en el otro.
+> **Dos colegios = dos instalaciones.** Repite los pasos 1 a 3 para cada colegio, con una hoja distinta (por ejemplo «Aprende a programar · datos · Atenas» y «… · Colegio 2»). Cada hoja tiene su propia URL, sus cursos y su contraseña de profesor. Los datos de un colegio nunca se ven en el otro.
 
 ## 1. Crear la hoja de cálculo
 
@@ -15,26 +15,7 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
 2. Borra todo lo que hay en `Código.gs` y pega **todo** el contenido de `servidor/Codigo.gs` de este repositorio.
 3. Guarda (💾 o Ctrl+S). Ponle de nombre al proyecto **Aprende a programar · servidor**.
 
-## 3. Crear las pestañas y la contraseña de profesor
-
-1. Vuelve a la pestaña de la hoja de cálculo y **recárgala** (F5). Aparece el menú **Aprende a programar**. Si no aparece, espera unos segundos y recarga de nuevo.
-2. **Aprende a programar → 1. Instalar (crear las pestañas)**.
-   - La primera vez Google pide permisos: **Continuar → elige tu cuenta → Configuración avanzada → Ir a Aprende a programar (no seguro) → Permitir**.
-   - Dice «no seguro» porque el script es tuyo y Google no lo revisó; es normal.
-3. **Aprende a programar → 2. Fijar o cambiar la contraseña de profesor**. Elige una de al menos 8 caracteres. Es la que usas para entrar al **Panel del profe**. No se puede ver después: si la olvidas, vuelve a fijar otra con este menú.
-
-### Si no aparece el menú «Aprende a programar» (plan B)
-
-Puedes hacer el paso 3 desde el editor de Apps Script:
-
-1. Al inicio del código está la línea `var CLAVE_PROFE_NUEVA = '';`. Escribe tu contraseña de profesor entre las comillas, por ejemplo `var CLAVE_PROFE_NUEVA = 'MiClave2026';`, y guarda (Ctrl+S).
-2. Arriba, al lado de **Depurar**, elige **instalarDesdeEditor** y toca **▶ Ejecutar**. Acepta los permisos igual que arriba.
-3. Abajo, en el registro de ejecución, debe decir **«✔ Listo: contraseña de profesor guardada»**.
-4. **Borra la contraseña** (deja `''`) y guarda otra vez. La contraseña ya quedó guardada cifrada.
-
-Causas comunes de que no salga el menú: el código no se guardó; el proyecto se creó en script.google.com en vez de **Extensiones → Apps Script** desde la hoja; o hay **varias cuentas de Google abiertas** en el navegador (prueba en una ventana de incógnito con una sola cuenta).
-
-## 4. Publicar como aplicación web
+## 3. Publicar como aplicación web
 
 1. En el editor de Apps Script: **Implementar → Nueva implementación**.
 2. En el engranaje ⚙️ elige **Aplicación web**.
@@ -42,12 +23,12 @@ Causas comunes de que no salga el menú: el código no se guardó; el proyecto s
    - Descripción: `servidor`
    - **Ejecutar como: Yo** (tu correo)
    - **Quién tiene acceso: Cualquier persona**
-4. **Implementar** → copia la **URL de la aplicación web**. Termina en `/exec`.
+4. **Implementar**. La primera vez Google pide permisos: **Autorizar acceso → tu cuenta → Configuración avanzada → Ir a … (no seguro) → Permitir** (dice «no seguro» porque el script es tuyo y Google no lo revisó). Copia la **URL de la aplicación web**. Termina en `/exec`.
 5. Para comprobar que funciona, abre esa URL en el navegador: debe decir «Servidor de «Aprende a programar» funcionando ✔».
 
 > «Cualquier persona» es necesario para que la app de los alumnos pueda conectarse sin cuenta de Google. Nadie puede leer la hoja: solo pueden usar las acciones de la app, y para crear un grupo hace falta el código de un curso abierto.
 
-## 5. Poner las URL en la app
+## 4. Poner las URL en la app
 
 1. Abre `config/servidor.txt` y escribe **una línea por colegio**: el nombre, una barra `|` y la URL.
 
@@ -65,9 +46,11 @@ Causas comunes de que no salga el menú: el código no se guardó; el proyecto s
 
 > Con un solo colegio basta una línea (con o sin nombre): entonces `dist/aprende-a-programar.html` ya trae las cuentas.
 
-## 6. Primer uso (en cada colegio)
+## 5. Primer uso (en cada colegio)
 
-1. Abre el archivo del colegio → **🧑‍🏫 Panel del profe** → la contraseña de profesor de ese colegio.
+1. Abre el archivo del colegio → **🧑‍🏫 Panel del profe**. **La primera vez, la contraseña que escribas (mínimo 8 caracteres) queda como tu contraseña de profesor** de ese colegio. Hazlo apenas publiques, antes de pasar el enlace a los alumnos.
+   - No hay que crear pestañas ni ejecutar nada: la hoja se llena sola.
+   - Para cambiarla después (o si la olvidas): en la hoja, menú **Aprende a programar → 2. Fijar o cambiar la contraseña de profesor**.
 2. **Crea un curso**, por ejemplo `8.º A`. Te da un código como `8A-K7QM`.
 3. En cada grupo, **una persona** toca **👥 Entrar → Crear grupo** y escribe: el código del curso, el nombre del grupo, su nombre (nombre e inicial del apellido), su usuario y su contraseña.
 4. Esa persona registra a sus compañeros: **👥 → ＋ Agregar compañero** → nombre, usuario y una **contraseña temporal** (la app sugiere una). Les entrega en un papel su usuario y su contraseña temporal. Máximo 6 por grupo.

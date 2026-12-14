@@ -6526,7 +6526,7 @@ function confirmar(html,etiqueta,fn){
 /* --- entrar al panel --- */
 function abrirPanel(){
   if(pToken){show('panel'); pintarCursos(); return;}
-  modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe la contraseña de profesor que fijaste en la hoja de cálculo.</p>
+  modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe tu contraseña de profesor. <b>La primera vez</b> en este colegio, la que escribas aquí queda como tu contraseña (mínimo 8 caracteres).</p>
   <form id="ppForm" class="cform"><label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <button id="ppBtn" class="big" type="submit">Entrar al panel</button></form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
   $('ppPass').focus();

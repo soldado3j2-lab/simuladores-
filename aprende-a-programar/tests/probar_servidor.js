@@ -434,22 +434,19 @@ prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', 
   si(/funcionando/i.test(ctx.doGet().t), 'doGet');
 });
 
-prueba('plan B: instalarDesdeEditor crea las pestañas y guarda la contraseña sin el menú', () => {
+prueba('sin instalar nada: pestañas solas y la primera contraseña del panel queda como la del profe', () => {
   const g = googleFalso();
-  const src = fs.readFileSync(CODIGO, 'utf8');
-  si(/^function instalarDesdeEditor/m.test(src) && src.indexOf('function instalarDesdeEditor') < src.indexOf('function ', src.indexOf('var COLUMNAS')), 'debe ser la primera función (el editor la elige por defecto)');
-  const ctx = vm.createContext(Object.assign({console: {log() {}}}, g.globales));
-  vm.runInContext(src, ctx);
-  ctx.instalarDesdeEditor();
-  for (const t of ['Cursos', 'Grupos', 'Alumnos', 'Progreso', 'Sesiones', 'Registro']) si(g.hojas[t], 'falta la pestaña ' + t);
-  vm.runInContext("CLAVE_PROFE_NUEVA = 'corta'", ctx);
-  let fallo = false; try { ctx.instalarDesdeEditor(); } catch (e) { fallo = true; }
-  si(fallo, 'una contraseña corta debe dar error');
-  vm.runInContext("CLAVE_PROFE_NUEVA = 'profe12345'", ctx);
-  ctx.instalarDesdeEditor();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
-  si(post({accion: 'profe.entrar', pass: 'profe12345'}).token, 'entra con la contraseña del plan B');
-  ctx.instalar();   // desde el editor no hay getUi: no debe romper
+  si(!post({accion: 'profe.entrar', pass: 'corta'}).ok, 'contraseña corta no se acepta');
+  const tp = post({accion: 'profe.entrar', pass: 'profe12345'}).token;
+  si(tp, 'primera entrada fija la contraseña');
+  si(!post({accion: 'profe.entrar', pass: 'otra123456'}).ok, 'después ya no se puede cambiar desde la app');
+  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra otra vez');
+  const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
+  si(post({accion: 'registrar', codigo, grupo: 'G', nombre: 'Ana P', usuario: 'ana', pass: 'secreto1'}).ok, 'registrar sin instalar');
+  for (const t of ['Cursos', 'Grupos', 'Alumnos']) si(g.hojas[t], 'se creó sola la pestaña ' + t);
 });
 
 prueba('adaptador de Google: subir no lee el progreso completo de toda la clase', () => {
