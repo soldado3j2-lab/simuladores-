@@ -381,3 +381,64 @@ button{font:inherit;cursor:pointer}
 #level #game{border-radius:10px;box-shadow:0 0 0 2px #000,0 0 22px rgba(80,140,255,.18)}
 #level .legend{color:var(--t-suave);font-size:13.5px}
 #level .touchpad .tp-btn{background:var(--t-boton)}
+
+/* =========================================================
+   PORTADA Y MAPAS · mismo «taller de robots» que la pantalla de juego
+   ========================================================= */
+#home,#map{
+  --t-fondo:#0f1a33; --t-panel:#14213d; --t-barra:#172748; --t-linea:#21345a; --t-boton:#22375f;
+  --t-texto:#eaf1ff; --t-suave:#a9bbdc; --t-señal:#ffc93c;
+  --muted:#a9bbdc;
+  color:var(--t-texto);
+  background-color:var(--t-fondo);
+  background-image:linear-gradient(rgba(143,180,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.09) 1px,transparent 1px),
+                   linear-gradient(rgba(143,180,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(143,180,255,.035) 1px,transparent 1px);
+  background-size:110px 110px,110px 110px,22px 22px,22px 22px;
+}
+#home :focus-visible,#map :focus-visible{outline:3px solid var(--t-señal);outline-offset:3px}
+/* título: placa del taller, una sola idea (letra blanca gruesa sobre una barra amarilla) */
+#home .logo{font-size:58px;letter-spacing:-1.5px;line-height:1}
+#home .logo span{background:none;color:var(--t-texto);-webkit-background-clip:initial;background-clip:initial;
+  padding:0 .12em;box-shadow:inset 0 -.2em 0 var(--t-señal);text-shadow:0 3px 0 #0a1224}
+#home .sub{color:var(--t-suave);margin-top:-8px}
+/* la escena del robot dentro del mismo monitor del juego */
+#homeCanvas{border-radius:12px;border:12px solid #0a1326;outline:1px solid var(--t-linea);box-shadow:0 0 0 2px #000 inset,0 18px 40px rgba(0,0,0,.45),0 0 40px rgba(80,140,255,.15);box-sizing:content-box}
+/* tarjetas de juego y de nivel: paneles del taller que se hunden al pulsar */
+#home .course,#map .lcard{background:var(--t-panel);border:1px solid var(--t-linea);box-shadow:0 5px 0 #0a1224;color:var(--t-texto);transition:transform .1s,box-shadow .1s,border-color .15s}
+#home .course:hover,#map .lcard:hover{transform:translateY(-3px);box-shadow:0 8px 0 #0a1224;border-color:#3a5a92}
+#home .course:active,#map .lcard:active{transform:translateY(3px);box-shadow:0 2px 0 #0a1224}
+#home .course .cname{color:var(--t-texto)}
+#home .course .cdesc{color:var(--t-suave)}
+#home .course .cprog{background:#0f1a33}
+#home .course .cprog i{background:var(--t-señal)}
+#home .course .ccover{border-bottom:1px solid var(--t-linea)}
+#home .course.soon{opacity:.6}
+#home .course.soon:hover{transform:none;box-shadow:0 5px 0 #0a1224}
+#home .cuenta-chip{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224}
+#home .panel-link{color:var(--t-suave)}
+#home .panel-link:hover{background:var(--t-boton);color:var(--t-texto)}
+/* barra del mapa */
+#map .map-head h2{color:var(--t-texto)}
+#map .ghost{background:var(--t-boton);color:var(--t-texto);box-shadow:0 3px 0 #0a1224;transition:transform .08s,box-shadow .08s}
+#map .ghost:hover{background:#2c4677}
+#map .ghost:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1224}
+#map .aventura-btn{background:var(--t-señal);color:#14213d!important;box-shadow:0 3px 0 #b88a10}
+#map .aventura-btn:hover{background:#ffd666}
+#map .teacher{color:var(--t-suave)}
+/* tarjetas de mundo y banner: marco del taller */
+#map .wcard,#map .wbanner{border:1px solid var(--t-linea);box-shadow:0 5px 0 #0a1224}
+#map .wcard:hover{box-shadow:0 9px 0 #0a1224}
+#map .w-volver{background:var(--t-boton)!important;color:var(--t-texto)!important}
+#map .w-prog{background:#0f1a33e6;color:var(--t-texto)}
+#map .wcard.done .w-prog{background:#2bb673;color:#fff}
+/* tarjetas de nivel */
+#map .lcard.largo,#map .lcard.boss{background:var(--t-panel)}
+#map .lcard.boss{border-color:#5a2a3a}
+#map .lcard.locked{opacity:.62;filter:grayscale(.45)}
+#map .lcard.locked:hover,#map .lcard.locked:active{transform:none;box-shadow:0 5px 0 #0a1224;border-color:var(--t-linea)}
+#map .ltitle{color:var(--t-texto)}
+#map .lstate{color:var(--t-suave)}
+#map .chip{background:var(--t-barra);color:#cfdcf5;border:1px solid var(--t-linea)}
+#map .lcard.done{border-color:#2bb673}
+#map .worldhead,#map .parthead{color:var(--t-texto)}
+#map .worldhead small,#map .parthead small{color:var(--t-suave)}

@@ -227,9 +227,9 @@ Ciudad vista desde arriba. El alumno no maneja un personaje: programa la **centr
 - **Eventos de la puerta:** la familia abre 4 veces de día (7:00 a 20:30) y los intrusos llegan 3 veces de noche (22:30 a 4:00). Se reparten en tramos iguales para que nunca se junten.
 - **Jugar a mano:** ct1 y ct2 (teclado). Se probaron simulando teclas y se pueden ganar.
 
-### Pantalla de juego (diciembre 2026)
+### Pantalla de juego, portada y mapas (diciembre 2026)
 
-Estilo «taller de robots» (`app.css`, bloque al final, solo dentro de `#level`, así que vale para todos los juegos): el editor es un plano azul con cuadrícula, la ficha de la misión es clara con borde amarillo y el juego va dentro de un monitor con una luz que se pone verde mientras el programa corre (`#level.jugando`). Botones con borde inferior que se hunden al pulsar y foco visible con teclado (amarillo). Se aplicaron las skills `frontend-design` y `game-ui-ux` (`.claude/skills/FUENTES.md`).
+Estilo «taller de robots» (`app.css`, bloque al final, solo dentro de `#level`, así que vale para todos los juegos): el editor es un plano azul con cuadrícula, la ficha de la misión es clara con borde amarillo y el juego va dentro de un monitor con una luz que se pone verde mientras el programa corre (`#level.jugando`). Botones con borde inferior que se hunden al pulsar y foco visible con teclado (amarillo). La portada (`#home`) y los mapas (`#map`) usan el mismo estilo: fondo de plano con cuadrícula, título blanco sobre una barra amarilla, la escena de la portada dentro del monitor, y tarjetas de juego, mundo y nivel como paneles oscuros que se hunden al pulsar (barra de progreso amarilla; «Jugar aventura» en amarillo). Las ventanas (modal) siguen claras. Se aplicaron las skills `frontend-design` y `game-ui-ux` (`.claude/skills/FUENTES.md`).
 
 ### Cómo se diseñan los cooperativos
 
