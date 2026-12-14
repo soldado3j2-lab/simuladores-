@@ -25,6 +25,11 @@ function normalizar(s){
   const D=st.done;
   if(['m1','m2','m3','m4','m5','m6','m7','m8'].some(k=>D[k])) D.p1=true;
   if(D.m7||D.m8||D.b1){D.p2=true; D.pc=true;}
+  // y la Cueva, el Hielo y la Fábrica, a Nivel 1, Nivel 2 y cooperativo
+  for(const [viejos,fin,n1,resto] of [[['c1','c2','c4','c5'],'c5','ca',['cb','cc']],[['h1','h2','m10','h4','h3'],'h3','ha',['hb','hc']],[['f1','f2','f4','f5'],'f5','fa',['fb','fc']]]){
+    if(viejos.some(k=>D[k])) D[n1]=true;
+    if(D[fin]||D[{ca:'b2',ha:'b3',fa:'b4'}[n1]]) for(const k of [n1,...resto]) D[k]=true;
+  }
   if(!st.est||typeof st.est!=='object') st.est={};
   return st;
 }

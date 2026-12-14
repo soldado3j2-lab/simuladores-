@@ -780,138 +780,102 @@ const LEVELS=[
   hint:'Aléjate cuando salte y acércate cuando caiga. Si te falta algún control, agrégalo en «Mi robot» (por ejemplo «al presionar tecla X» + «pegar»).',
   sol:[CTRL],
   map:[E20,E20,E20,E20,E20,E20,E20,'...###........###...',E20,'.1............X.....',G20,G20]},
- {world:'cueva',dark:true,id:'c1',title:'Vagonetas',chips:['vagonetas','oscuridad'],newBlocks:[],players:1,
-  goal:'⛏️ Cruza la mina oscura en las vagonetas, atrapa las 2 estrellas y llega a la bandera.',
-  explain:'Tu robot trae su programa de la Pradera: aquí no hace falta programar nada nuevo. La cueva está oscura: solo ves cerca de tu robot y de los cristales. Ojo con las rocas del techo: <b>tiemblan</b> antes de caer.',
-  hint:'Espera a que la vagoneta llegue al borde, súbete y salta al otro lado cuando llegue. Si no alcanzas una estrella, sube la fuerza de «saltar» en «Mi robot».',
-  sol:[CTRL],
-  demo:[['',150],['ArrowRight',57],['',113],['ArrowRight',20],['ArrowRight+ArrowUp',3],['ArrowRight',37],['',140],['ArrowRight',11],['',136],['ArrowRight',18],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
-  map:[rp('#',36),'#'+rp('.',16)+'R'+rp('.',13)+'R'+rp('.',3)+'#','#'+rp('.',34)+'#','#..!'+rp('.',15)+'!'+rp('.',15)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#','#'+rp('.',34)+'#',
-       '#'+rp('.',14)+'*'+rp('.',11)+'*'+rp('.',7)+'#','#'+rp('.',34)+'#','#1'+rp('.',5)+'!'+rp('.',21)+'!'+rp('.',3)+'F.#',
-       rp('#',8)+'M'+rp('.',5)+rp('#',6)+'M'+rp('.',6)+rp('#',9), rp('#',8)+rp('^',6)+rp('#',6)+rp('^',7)+rp('#',9)]},
- {world:'cueva',id:'c2',title:'Túnel bajo',chips:['agacharse','habilidad nueva'],newBlocks:['agachar'],players:1,
-  goal:'🕳️ Pasa por los túneles bajos hasta la bandera.',
-  explain:'Los túneles son muy bajos: tu robot de pie no cabe. Necesita una <b>habilidad nueva</b>: «agacharse». Mientras la tecla está presionada, el robot se hace pequeño y camina más lento. Si sueltas la tecla dentro del túnel, se queda agachado hasta que haya espacio para levantarse.',
-  hint:'En «Mi robot» agrega «al presionar tecla ↓» con «agacharse». Luego mantén presionadas → y ↓ a la vez para cruzar el túnel.',
-  sol:[CTRL_AG], cheat:[CTRL],
-  demo:[['ArrowRight',36],['ArrowRight+ArrowDown',40],['ArrowRight',60],['ArrowRight+ArrowDown',70],['ArrowRight',60]],
-  map:[rp('#',24),'#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#',...Array(7).fill('#'+rp('.',5)+rp('#',4)+rp('.',5)+rp('#',3)+rp('.',5)+'#'),
-       '#1'+rp('.',4)+rp('n',4)+rp('.',5)+rp('n',3)+rp('.',3)+'F.#',rp('#',24),rp('#',24)]},
- {world:'cueva',dark:true,lamp:true,id:'c4',title:'Sin luz',chips:['linterna','encender y apagar'],newBlocks:['linterna'],players:1,
-  goal:'🔦 La cueva está a oscuras. Enciende tu linterna, esquiva los pinchos y salta los huecos hasta la bandera.',
-  explain:'Aquí no hay cristales que alumbren: sin luz casi no ves nada. La habilidad nueva «encender / apagar linterna» cambia de estado <b>cada vez</b> que se ejecuta: si está apagada la enciende y si está encendida la apaga. Por eso basta con tocar la tecla una vez.',
-  hint:'En «Mi robot» agrega «al presionar tecla L» con «encender / apagar linterna». Toca L una sola vez y avanza saltando los pinchos y los huecos.',
-  sol:[CTRL_LUZ],
-  demo:[['KeyL',3],['ArrowRight',36],['ArrowRight+ArrowUp',3],['ArrowRight',41],['ArrowRight+ArrowUp',3],['ArrowRight',35],['ArrowRight+ArrowUp',6],['ArrowRight',38],['ArrowRight+ArrowUp',3],['ArrowRight',80]],
-  map:(()=>{const r9=('#1'+rp('.',29)+'#').split(''); r9[8]='^'; r9[18]='^'; r9[19]='^'; r9[28]='F';
-    const g=rp('#',32).split(''); for(const c of [13,14,23,24,25]) g[c]='.';
-    return [rp('#',32),...Array(8).fill('#'+rp('.',30)+'#'),r9.join(''),g.join(''),g.join('')];})()},
- {world:'cueva',id:'c5',title:'¡Corre!',chips:['correr','mismo bloque, otro número'],newBlocks:[],players:1,
-  chaser:{speed:6.5,startDelay:60},
-  goal:'🪨 ¡Una roca gigante rueda detrás de ti! Corre hasta la bandera sin que te alcance.',
-  explain:'Caminando con «mover 5» la roca te alcanza. No hace falta un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Programa una tecla para <b>correr</b>, por ejemplo «al presionar tecla Shift izq.» con «mover 9 pasos». Un parámetro más grande hace al robot más rápido.',
-  hint:'En «Mi robot» agrega «al presionar tecla Shift izq.» con «mover 9 pasos». Mantén Shift para correr y salta los obstáculos con ↑.',
-  sol:[CTRL_RUN], cheat:[[...CTRL_LUZ,S(B('tecla',{key:'ShiftLeft'}),B('mover',{n:5}))]],
-  demo:[['ShiftLeft',37],['ShiftLeft+ArrowUp',3],['ShiftLeft',44],['ShiftLeft+ArrowUp',3],['ShiftLeft',40],['ShiftLeft+ArrowUp',3],['ShiftLeft',90]],
-  map:(()=>{const r9=('#1'+rp('.',45)+'#').split(''); r9[14]='#'; r9[34]='#'; r9[45]='F';
-    const g=rp('#',48).split(''); for(const c of [24,25]) g[c]='.';
-    return [rp('#',48),...Array(8).fill('#'+rp('.',46)+'#'),r9.join(''),g.join(''),g.join('')];})()},
+ {world:'cueva',long:true,id:'ca',title:'Bajo tierra',chips:['agacharse','linterna','correr'],inicio:[],newBlocks:['agachar','linterna'],players:1,
+  stations:[
+   {blocks:['agachar'],titulo:'Agacharse.',texto:'Vienen túneles muy bajos: de pie no cabes. «agacharse» hace pequeño al robot mientras la tecla está presionada (y camina más lento). Si la sueltas dentro del túnel, se queda agachado hasta que haya espacio.',pista:'«al presionar tecla ↓» + «agacharse». Mantén → y ↓ a la vez dentro del túnel.'},
+   {blocks:['linterna'],titulo:'Linterna.',texto:'Aquí no hay cristales que alumbren y los pinchos no se ven. «encender / apagar linterna» cambia de estado <b>cada vez</b> que se ejecuta: si está apagada la enciende y si está encendida la apaga.',pista:'«al presionar tecla L» + «encender / apagar linterna». Tócala una sola vez y salta los pozos.'},
+   {titulo:'Correr.',texto:'¡Una roca gigante va a rodar detrás de ti! Caminando con «mover 5» te alcanza. No necesitas un bloque nuevo: usa el <b>mismo bloque con otro número</b>. Un parámetro más grande hace al robot más rápido.',pista:'«al presionar tecla Shift izq.» + «mover 9 pasos». Mantén Shift para correr y salta con ↑.'}],
+  zonas:[{de:0,a:47,dark:true},{de:47,a:75,lamp:true,aviso:'🔦 Zona sin luz: enciende tu linterna'},{de:76,a:107,roca:{speed:6.5,delay:40},aviso:'🪨 ¡Corre!'}],
+  goal:'⛏️ Cruza la cueva hasta la bandera. En cada 🧩 o 💡 aprendes algo nuevo.',
+  explain:'Tu robot trae su programa de la Pradera (pestaña «🤖 Mi robot»). La cueva está oscura: solo ves cerca de tu robot y de los cristales. Las vagonetas te llevan sobre los pinchos y las rocas del techo <b>tiemblan</b> antes de caer.',
+  hint:'Espera a que la vagoneta llegue al borde, súbete y bájate al otro lado. Luego camina hasta la primera 🧩.',
+  sol:[CTRL_RUN], cheat:[CTRL],
+  demo:[['ArrowRight',56],['',152],['ArrowRight',7],['',103],['ArrowRight',6],['',208],['ArrowRight',86],['ArrowDown+ArrowRight',111],['ArrowRight',16],['ArrowDown+ArrowRight',96],['ArrowRight',16],['',41],['ArrowUp',3],['',24],['ArrowRight',47],['ArrowRight+KeyL',1],['ArrowRight',31],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',45],['ShiftLeft',36],['ArrowUp+ShiftLeft',3],['ShiftLeft',40],['ArrowUp+ShiftLeft',3],['ShiftLeft',49],['ArrowUp+ShiftLeft',3],['ShiftLeft',22]],
+  map:["################################################################################################################","#.........................#####....####...R.....................................................................","#.........................#####....####.........................................................................","#.........................#####....####.........................................................................","#.........................#####....####.........................................................................","#.........................#####....####.........................................................................","#...........*.............#####....####.......................*................................*................","#.........................#####....####.........................................................................","#.........................#####....####...........................#.............................................","#1..!...........!.....$...nnnnn.!..nnnn.!......$.........#........#........$........#........#..........#....F.#","#########M.....#####################################..#######...######..###########################..###########","#########^^^^^^#####################################^^#######^^^######^^###########################^^###########"]},
+ {world:'cueva',long:true,id:'cb',title:'Las profundidades',chips:['todo junto','elegir habilidad'],newBlocks:[],players:1,
+  stations:[{},{},{}],
+  zonas:[{de:0,a:49,dark:true},{de:49,a:82,lamp:true},{de:83,a:118,roca:{speed:6.5,delay:40},aviso:'🪨 ¡Corre!'}],
+  goal:'🕳️ Baja a lo más profundo: vagonetas, rocas que caen, túneles, un slime, una llave a oscuras y otra roca gigante.',
+  explain:'Ya tienes todas las habilidades de la cueva: <b>tú eliges</b> cuáles usar en cada tramo. Los 📍 son puntos de control: si pierdes, vuelves al último.',
+  hint:'Túnel bajo: agáchate. Oscuridad sin cristales: linterna. Roca gigante: corre. La llave está arriba, en las plataformas.',
+  sol:[CTRL_RUN], cheat:[CTRL_LUZ],
+  demo:[['ArrowRight',32],['',176],['ArrowRight',7],['',103],['ArrowRight',6],['',208],['ArrowRight',28],['',76],['ArrowRight',7],['',103],['ArrowRight',6],['',208],['ArrowRight',46],['',41],['ArrowUp',3],['',24],['ArrowRight',32],['',41],['ArrowUp',3],['',24],['ArrowRight',16],['ArrowDown+ArrowRight',110],['ArrowDown+KeyX',1],['ArrowDown',9],['ArrowDown+KeyX',1],['ArrowDown',9],['ArrowDown+KeyX',1],['ArrowDown',9],['ArrowDown+KeyX',1],['ArrowDown+ArrowRight',2],['ArrowRight',24],['ArrowDown+ArrowRight',96],['ArrowRight',16],['ArrowRight+KeyL',1],['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',23],['',5],['ArrowRight',6],['ArrowRight+ArrowUp',3],['ArrowRight',25],['Space',1],['ArrowRight',33],['ArrowRight+ArrowUp',3],['ArrowRight',72],['ArrowRight+ArrowUp',3],['ArrowRight',69],['ShiftLeft',31],['ArrowUp+ShiftLeft',3],['ShiftLeft',54],['ArrowUp+ShiftLeft',3],['ShiftLeft',54],['ArrowUp+ShiftLeft',3],['ShiftLeft',46]],
+  map:["################################################################################################################################","#.........................R...R..#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####............K..........#.........................................................","#.......*........................#####.....####........*..###.........#......................................*..................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......###.............D...............................#.........................","#1.!.........!.........$....!....nnnnn!.E..nnnn..$....................D...........$.......#...........#.....#...............F..#","######M.....###M.....###########################################..########..####################..###############..#############","######^^^^^^###^^^^^^###########################################^^########^^####################^^###############^^#############"]},
+ {world:'cueva',dark:true,id:'cc',title:'Mina compartida',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. La puerta necesita la llave que está en lo alto.',
+  explain:'Es un <b>puzzle</b> para dos: piensen el orden antes de moverse. Programen al robot naranja en la pestaña «Jugador 2» (por ejemplo W A D para moverse, S para agacharse y Q para coger). La caja sirve de escalón.',
+  hint:'1) Uno pisa el botón para que pase el otro; del otro lado hay otro botón. 2) Por el túnel solo se pasa agachado. 3) Pongan la caja junto a la repisa, súbanse y salten (con fuerza 13) por la llave.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('agachar'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('agachar'))]],
+  demo:[['ArrowRight',24],['KeyD+KeyS',143],['KeyD',8],['ArrowDown+ArrowRight',111],['ArrowRight',16],['Space',2],['',20],['Space',2],['',16],['ArrowUp',3],['ArrowRight',6],['',35],['ArrowUp',3],['',18],['ArrowRight',5],['',6],['ArrowRight',13],['Space',2],['',6],['ArrowLeft',15],['',20],['ArrowRight',31],['KeyD',40]],
+  map:["#.....#..........#.#","#.....#.###......#.#","#.....#.###......#.#","#.....#.###......#.#","#.....#.###......#.#","#.....#.###.....K#.#","#.....#.###....###.#","#.....#.###......#.#","#.....A.###......D.#","#12!a.A.nnn!aO.!.DF#","####################","####################"]},
  {world:'cueva',boss:'topo',id:'b2',title:'Jefe: Topo Gigante',chips:['jefe','reflejos'],newBlocks:[],players:1,
   goal:'👑 Derrota al Topo Gigante: pégale 6 veces cuando salga de un hoyo.',
   explain:'El topo aparece en uno de los tres hoyos y lanza <b>terrones rectos a la altura de tu cabeza</b>: agáchate para que pasen por encima. Además caen rocas del techo: mira la <b>sombra</b> en el suelo para saber dónde van a caer.',
   hint:'Cuando veas venir un terrón, mantén presionada tu tecla de agacharte. Quédate cerca del centro y pégale apenas asome.',
   sol:[CTRL_RUN],
   map:[G20,'#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...##........##...#','#'+rp('.',18)+'#','#1...H....H....H...#',G20,G20]},
- {world:'hielo',id:'h1',title:'Pista de hielo',chips:['suelo resbaloso','ajustar parámetros'],newBlocks:[],players:1,
-  goal:'⛸️ Cruza la pista de hielo sin caer al agua y recoge las 2 estrellas.',
-  explain:'En el hielo el robot <b>resbala</b>: tarda en arrancar y en frenar. Suelta la tecla antes o prueba números más pequeños en «mover». El agua helada te regresa al inicio.',
-  hint:'Suelta la flecha antes del borde y salta el agua con impulso. Puedes cambiar los números de «Mi robot» cuando quieras.',
-  sol:[CTRL],
-  demo:[['ArrowRight',69],['ArrowRight+ArrowUp',3],['',37],['ArrowRight',16],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',80]],
-  map:[rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',32),rp('.',10)+'*'+rp('.',10)+'*'+rp('.',10),'.1'+rp('.',20)+'#'+rp('.',6)+'F..',
-       rp('#',6)+rp('I',8)+rp('~',3)+rp('I',7)+rp('#',3)+rp('I',5), rp('#',6)+rp('I',8)+rp('#',3)+rp('I',7)+rp('#',3)+rp('I',5)]},
- {world:'hielo',id:'h2',title:'Impulso',chips:['repetir','impulso'],newBlocks:['repetir'],players:1,
-  goal:'💨 Cruza los huecos con techo: no se pueden saltar. ¡Necesitas un impulso!',
-  explain:'Un <b>bucle</b> repite acciones. «repetir 6 veces: mover 20 pasos» empuja al robot 20 pasos en cada vuelta (una vuelta por cuadro de animación): ¡120 pasos en un instante! Así se hace un <b>impulso</b>. Corriendo con «mover 9» el robot cae antes de llegar al otro lado.',
-  hint:'En «Mi robot» agrega «al presionar tecla D» con «repetir 6 veces» y adentro «mover 20 pasos». Acércate al borde y presiona D.',
-  sol:[CTRL_DASH], cheat:[[...CTRL_RUN,S(B('tecla',{key:'KeyD'}),B('mover',{n:9}))]],
-  demo:[['ArrowRight',44],['KeyD',8],['ArrowRight',50],['KeyD',8],['ArrowRight',60]],
-  map:(()=>{const r9=('#1'+rp('.',27)+'#').split(''); r9[27]='F';
-    const r8=rp('.',30).split(''); for(let c=6;c<=14;c++) r8[c]='#'; for(let c=17;c<=25;c++) r8[c]='#';
-    const g=rp('#',30).split(''); for(const c of [9,10,11,20,21,22]) g[c]='.';
-    return [...Array(8).fill(rp('.',30)),r8.join(''),r9.join(''),g.join(''),g.join('')];})()},
- {world:'hielo',zone:'nivel',disabled:['tecla'],id:'m10',title:'El bucle del juego',chips:['por siempre','si… entonces'],newBlocks:['siempre','si','stecla'],players:1,
-  goal:'🔁 En esta misión tus programas «al presionar tecla» están apagados. Crea tus controles como en un videojuego de verdad: con un bucle que nunca termina.',
-  explain:'Los videojuegos tienen un <b>bucle por siempre</b> que revisa todo el tiempo qué teclas presionas. Adentro va una <b>condición</b>: «si ¿tecla → presionada? entonces mover 5». Si la respuesta es verdadera, se ejecuta lo de adentro; si es falsa, se salta.',
-  hint:'En «Este nivel»: «al hacer clic en ▶» → «por siempre» → adentro tres «si … entonces» con ¿tecla → presionada? (mover 5), ¿tecla ← presionada? (mover -5) y ¿tecla ↑ presionada? (saltar 11). Arrastra la pregunta celeste al hueco del «si».',
-  sol:[[S(B('inicio'),B('siempre',{},[B('si',{},[B('mover',{n:5})],B('stecla',{key:'ArrowRight'})),B('si',{},[B('mover',{n:-5})],B('stecla',{key:'ArrowLeft'})),B('si',{},[B('saltar',{n:11})],B('stecla',{key:'ArrowUp'}))]))]],
-  demo:[['ArrowRight',24],['ArrowRight+ArrowUp',3],['ArrowRight',50],['ArrowRight+ArrowUp',3],['ArrowRight',14],['ArrowRight+ArrowUp',3],['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
-  map:[E20,E20,E20,E20,E20,E20,E20,'......*.......#.....','.....###......#.....','.1...........##..F..',G20,G20]},
- {world:'hielo',id:'h4',title:'Doble salto',chips:['doble salto','si… si no'],newBlocks:['dsalto','ssuelo','sisino'],players:1,
-  goal:'🦘 Sube el muro gigante: con un solo salto no alcanzas, ni con fuerza 16.',
-  explain:'«doble salto» solo funciona <b>en el aire</b>, una vez por salto, y solo si <b>vuelves a presionar</b> la tecla. Usa la decisión «si … entonces … si no» con el sensor «¿tocando el suelo?»: si estás en el suelo, salta; si no, haz el doble salto.',
-  hint:'Cambia tu programa de ↑ en «Mi robot»: «al presionar tecla ↑» → «si ¿tocando el suelo? entonces saltar con fuerza 13, si no doble salto con fuerza 13». Presiona ↑, suelta y vuelve a presionar en lo más alto.',
+ {world:'hielo',long:true,id:'ha',title:'Ruta helada',chips:['repetir','doble salto','si… si no','por siempre'],inicio:[],newBlocks:['repetir','dsalto','ssuelo','sisino','sobjeto','siempre','si','stecla'],players:1,
+  stations:[
+   {blocks:['repetir'],titulo:'Impulso con un bucle.',texto:'Viene un hueco con techo: no se puede saltar y corriendo caes antes de llegar. Un <b>bucle</b> repite acciones: «repetir 6 veces: mover 20 pasos» empuja al robot 20 pasos en cada vuelta: ¡120 pasos en un instante!',pista:'«al presionar tecla D» + «repetir 6 veces» con «mover 20 pasos» adentro. Acércate al borde y toca D.'},
+   {blocks:['dsalto','ssuelo','sisino'],titulo:'Doble salto.',texto:'El muro es altísimo: ni con fuerza 16 llegas. «doble salto» solo funciona <b>en el aire</b>, una vez por salto, y solo si <b>vuelves a presionar</b> la tecla. Decide con «si … entonces … si no» y el sensor «¿tocando el suelo?».',pista:'Cambia tu ↑: «si ¿tocando el suelo? entonces saltar 13, si no doble salto 13». Presiona ↑, suelta y vuelve a presionar arriba.'},
+   {blocks:['sobjeto'],titulo:'Sensor ¿llevo un objeto? (bonus).',texto:'Más adelante hay una llave y un carámbano que cae cuando pasas debajo. Con «si ¿llevo un objeto?» tu robot puede avisar que ya tiene la llave.',pista:'Por ejemplo: «al presionar tecla C» → «si ¿llevo un objeto? entonces decir ¡La tengo!». Pasa rápido bajo el carámbano: tiembla antes de caer.'},
+   {blocks:['siempre','si','stecla'],titulo:'El bucle del juego.',texto:'Después de esta estación hay un <b>campo magnético</b> ❄️: tus programas «al presionar tecla» se apagan. Los videojuegos tienen un <b>bucle por siempre</b> que revisa todo el tiempo qué teclas presionas, con condiciones «si … entonces».',pista:'En la pestaña «📍 Este nivel»: «al hacer clic en ▶» → «por siempre» → adentro «si ¿tecla → presionada? entonces mover 5» y «si ¿tecla ↑ presionada? entonces saltar 12». Arrastra la pregunta celeste al hueco del «si».'}],
+  zonas:[{de:80,a:104,sinTeclas:true,aviso:'❄️ Campo magnético: tus «al presionar tecla» están apagados'}],
+  goal:'❄️ Cruza la ruta helada hasta la bandera. En cada 🧩 aprendes algo nuevo.',
+  explain:'En el hielo el robot <b>resbala</b>: tarda en arrancar y en frenar, así que suelta la tecla antes. El agua helada te regresa al último punto de control.',
+  hint:'Salta los charcos con impulso y suelta la flecha antes del borde. Camina hasta la primera 🧩.',
+  sol:[[...CTRL_DJ,S(B('tecla',{key:'KeyC'}),B('si',{},[B('decir',{t:'¡La tengo!'})],B('sobjeto'))),S(B('inicio'),B('siempre',{},[B('si',{},[B('mover',{n:5})],B('stecla',{key:'KeyM'})),B('si',{},[B('saltar',{n:12})],B('stecla',{key:'KeyB'}))]))]], cheat:[CTRL_RUN],
+  demo:[['ArrowRight',48],['ArrowRight+ArrowUp',3],['ArrowRight',91],['KeyD',8],['ArrowRight',14],['KeyD',8],['ArrowRight',80],['ArrowRight+ArrowUp',3],['ArrowRight',17],['ArrowRight+ArrowUp',1],['ArrowRight',33],['ArrowRight+ArrowUp',1],['ArrowRight',88],['ArrowRight+ArrowUp',3],['ArrowRight',104],['Space',1],['ArrowRight',22],['',41],['ArrowUp',3],['',24],['ArrowRight',79],['KeyM',64],['KeyB+KeyM',3],['KeyM',45],['KeyB+KeyM',3],['KeyM',59]],
+  map:["..........................................................................#.............................","......................................................................v...#.............................","........................................*.................................#.............................","..........................................................................#.............................","........................................##................................#.............................","........................................##................................#.............................","........*...............................##................................#...................*.........","........................................##................................#.............................","..................#############.........##................................D.............................",".1.............$..................$.....##.....................$...K......D....$..............#.....F...","####IIII~~III########...###...##############IIII~~IIII~~IIIII#####################IIIIII~~IIIIIIIIII####","#####################...###...##########################################################################"]},
+ {world:'hielo',long:true,id:'hb',title:'Cumbre nevada',chips:['todo junto','elegir habilidad'],newBlocks:[],players:1,
+  stations:[{},{},{}],
+  goal:'🏔️ Sube a la cumbre: hielo, agua helada, slimes, carámbanos, una llave, huecos con techo y dos muros gigantes.',
+  explain:'Ya tienes todas las habilidades del hielo: <b>tú eliges</b> cuáles usar. En el hielo el robot resbala. Los 📍 son puntos de control.',
+  hint:'Huecos con techo: impulso. Muros gigantes: doble salto. La llave está en las plataformas del principio.',
   sol:[CTRL_DJ], cheat:[CTRL_DASH],
-  demo:[['ArrowRight',30],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowRight+ArrowUp',3],['ArrowRight',150]],
-  demoHold:[['ArrowRight',30],['ArrowRight+ArrowUp',140]],
-  map:(()=>{const r=k=>{const a=('.'+rp('.',22)+'.').split(''); if(k>=4&&k<=9){a[10]='#';a[11]='#';} if(k===9){a[1]='1';a[20]='F';} return a.join('');};
-    return [...Array(10).fill(0).map((_,k)=>r(k)),rp('#',24),rp('#',24)];})()},
- {world:'hielo',id:'h3',title:'Desafío helado',chips:['desafío','sensores nuevos'],newBlocks:['sobjeto'],players:1,
-  goal:'❄️ Coge la llave, abre la puerta y llega a la bandera sin que te caigan los carámbanos.',
-  explain:'Este desafío junta todo: tus controles, coger objetos, pegar a los slimes de hielo y esquivar los carámbanos que caen cuando pasas debajo. Bonus: con «si ¿llevo un objeto?» tu robot puede avisar que tiene la llave.',
-  hint:'Salta a la plataforma por la llave (cuidado con el agua de abajo) y pasa rápido bajo los carámbanos: tiemblan antes de caer.',
-  sol:[CTRL],
-  demo:[['ArrowRight',37],['ArrowRight+ArrowUp',3],['ArrowRight',40],['Space',3],['',198],['ArrowRight',29],['ArrowRight+KeyX',20],['ArrowRight',100]],
-  map:[rp('#',30),'#'+rp('.',5)+'v'+rp('.',8)+'v'+rp('.',7)+'#.v...#','#'+rp('.',22)+'#'+rp('.',5)+'#','#'+rp('.',22)+'#'+rp('.',5)+'#','#'+rp('.',22)+'#'+rp('.',5)+'#','#'+rp('.',22)+'#'+rp('.',5)+'#','#'+rp('.',22)+'#'+rp('.',5)+'#',
-       '#'+rp('.',10)+'K'+rp('.',11)+'#'+rp('.',5)+'#','#'+rp('.',9)+'###'+rp('.',10)+'D'+rp('.',5)+'#','#1'+rp('.',16)+'E'+rp('.',4)+'D...F.#',
-       rp('#',5)+rp('I',4)+rp('~',3)+rp('I',9)+rp('#',9), rp('#',5)+rp('I',4)+rp('#',3)+rp('I',9)+rp('#',9)]},
+  demo:[['ArrowRight',38],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['',1],['ArrowRight',27],['KeyX',1],['',9],['KeyX',1],['',9],['KeyX',1],['',6],['ArrowRight',61],['ArrowRight+ArrowUp',3],['ArrowRight',31],['',9],['ArrowRight',42],['ArrowRight+ArrowUp',3],['ArrowRight',29],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',30],['Space',1],['ArrowRight',38],['ArrowRight+ArrowUp',3],['ArrowRight',91],['KeyD',8],['ArrowRight',49],['',41],['ArrowUp',3],['',24],['ArrowRight',16],['',41],['ArrowUp',3],['',24],['ArrowRight',71],['ArrowRight+ArrowUp',3],['ArrowRight',17],['ArrowRight+ArrowUp',1],['ArrowRight',33],['ArrowRight+ArrowUp',1],['ArrowRight',80],['ArrowRight+ArrowUp',3],['ArrowRight',53],['ArrowRight+ArrowUp',3],['ArrowRight',83],['KeyD',8],['ArrowRight',49],['',41],['ArrowUp',3],['',24],['ArrowRight',11],['ArrowRight+ArrowUp',1],['ArrowRight',45],['ArrowRight+ArrowUp',3],['ArrowRight',17],['ArrowRight+ArrowUp',1],['ArrowRight',60]],
+  map:[".......................................#....................................................................................",".................v.....................#................v.v.................................................v...............",".......................................#....................................................................................",".......................................#....................................................................................",".......................................#...........................##.......................................................","............................K..........#...........................##...............*............................##.........","...........................###.........#...........................##............................................##.........",".......................*...............#...........................##............................................##.........","......................###..............D....#########..............##...........................#########........##.........",".1.......E.............................D.$....................$....##.......E................$...................##.....F...","####IIIIIIIII~~IIIIII#############~~###########...#####################IIIIIIIII~~IIIII~~II########...######################","###############################################...#################################################...######################"]},
+ {world:'hielo',id:'hc',title:'Puertas congeladas',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Cada botón abre la reja de su color solo mientras algo lo pisa.',
+  explain:'Puzzle para dos: piensen el orden. Programen al robot naranja en la pestaña «Jugador 2» (W A D para moverse y Q para coger). La caja también pisa botones… y la van a necesitar al final.',
+  hint:'1) Uno pisa el primer botón rojo y pasa el otro; del otro lado hay otro botón rojo. 2) Quien lleva la caja se para en el botón azul mientras el otro pasa; adentro hay otro botón azul. 3) La caja va en el botón verde.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})),S(B('tecla',{key:'Space'}),B('coger'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:12})),S(B('tecla',{key:'KeyQ'}),B('coger'))]],
+  demo:[['ArrowRight',24],['KeyD',40],['ArrowRight',40],['Space',2],['',6],['ArrowRight',8],['KeyD',56],['ArrowRight',40],['Space',2],['',6],['KeyD',40],['ArrowRight',24]],
+  map:["#.....#.....#.....#.","#.....#....v#.....#.","#.....#.....#.....#.","#.....#.....#.....#.","#.....#.....#.....#.","#.....#.....#.....#.","#.....#.....#.....#.","#.....#.....#.....#.","#.....A.....B.....C.","#12.a.Aa.Ob.B.b.c.CF","###########III######","####################"]},
  {world:'hielo',boss:'yeti',id:'b3',title:'Jefe: Yeti',chips:['jefe','patrones'],newBlocks:[],players:1,
   goal:'👑 Derrota al Yeti: haz que choque contra la pared y pégale mientras está aturdido.',
   explain:'El Yeti lanza bolas de nieve y luego <b>embiste</b>. Si solo huyes por el suelo, frena antes de la pared. Pero si lo <b>saltas</b> mientras embiste (el doble salto ayuda), choca contra la pared y queda aturdido: ese es el momento de pegarle.',
   hint:'Espéralo cerca de una pared. Cuando ruja y embista, salta por encima de él con doble salto y bájate a pegarle mientras está aturdido.',
   sol:[CTRL_DJ],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...###......###...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',13)+'X...#',G20,G20]},
- {world:'fabrica',id:'f1',title:'Bandas y lava',chips:['bandas transportadoras','lava'],newBlocks:[],players:1,
-  goal:'🏭 Atraviesa las bandas transportadoras sin caer en la lava y atrapa la estrella.',
-  explain:'Las bandas te empujan: unas a favor y otras en contra. Si una banda te empuja hacia atrás, tu robot necesita más pasos para avanzar. La lava te regresa al inicio.',
-  hint:'Salta la lava con impulso. Si la banda en contra te frena mucho, sube el número de «mover» en «Mi robot».',
-  sol:[CTRL],
-  demo:[['ArrowRight',55],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight+ArrowUp',3],['ArrowRight',58],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
-  map:[rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',34),rp('.',17)+'*'+rp('.',16),rp('.',16)+'###'+rp('.',15),'.1'+rp('.',29)+'F..',
-       rp('#',5)+rp('>',6)+rp('L',3)+rp('<',6)+rp('#',3)+rp('L',3)+rp('>',4)+rp('#',4), rp('#',11)+rp('L',3)+rp('#',9)+rp('L',3)+rp('#',8)]},
- {world:'fabrica',laserAlways:true,id:'f2',title:'Escudo',chips:['escudo','habilidad nueva'],newBlocks:['escudo'],players:1,
-  goal:'🛡️ Estos láseres no se apagan nunca. Atraviésalos con tu escudo hasta la bandera.',
-  explain:'Mientras la tecla del <b>escudo</b> está presionada, los láseres, las rocas y los disparos no te apagan, pero el robot avanza muy despacio. ¡Ojo! El escudo <b>no</b> te protege de la lava, los pinchos ni las caídas.',
-  hint:'En «Mi robot» agrega «al presionar tecla E» con «escudo». Antes de cada láser mantén presionadas E y → a la vez, y suelta E cuando ya pasaste.',
-  sol:[CTRL_ESC], cheat:[CTRL_DJ],
-  demo:[['ArrowRight',43],['ArrowRight+KeyE',40],['ArrowRight',28],['ArrowRight+KeyE',40],['ArrowRight',28],['ArrowRight+KeyE',40],['ArrowRight',80]],
-  map:(()=>{const r1=rp('.',26).split(''); r1[0]='#'; r1[25]='#'; for(const c of [7,12,17]) r1[c]='Z';
-    return [rp('#',26),r1.join(''),...Array(7).fill('#'+rp('.',24)+'#'),'#1'+rp('.',21)+'F.#',rp('#',26),rp('#',26)];})()},
- {world:'fabrica',id:'f4',title:'Planear',chips:['planear','habilidad nueva'],newBlocks:['planear'],players:1,
-  goal:'🪂 El lago de lava es demasiado largo para cualquier salto. ¡Planea para cruzarlo!',
-  explain:'La habilidad «planear» hace que el robot caiga <b>despacio</b> mientras la tecla está presionada, pero solo cuando ya está en el aire. Salta, presiona la tecla de planear y avanza: así llegas muchísimo más lejos.',
-  hint:'En «Mi robot» agrega «al presionar tecla P» con «planear». Corre (Shift + →), salta en el borde y mantén presionada P mientras cruzas la lava.',
-  sol:[CTRL_ALL], cheat:[CTRL_ESC],
-  demo:[['ShiftLeft+ArrowRight',6],['ShiftLeft+ArrowRight+ArrowUp',3],['ShiftLeft+ArrowRight+KeyP',90],['ArrowRight',60]],
-  map:(()=>{const g=rp('#',26).split(''); for(let c=4;c<=18;c++) g[c]='L';
-    return [...Array(9).fill('#'+rp('.',24)+'#'),'#1'+rp('.',21)+'F.#',g.join(''),rp('#',26)];})()},
- {world:'fabrica',laserAlways:true,id:'f5',title:'Prueba final',chips:['todas las habilidades','planificar'],newBlocks:[],players:1,
+ {world:'fabrica',long:true,id:'fa',title:'La línea de montaje',chips:['escudo','planear'],inicio:[],newBlocks:['escudo','planear'],players:1,
+  stations:[
+   {blocks:['escudo'],titulo:'Escudo.',texto:'Los láseres de este tramo <b>no se apagan nunca</b>. Mientras la tecla del escudo está presionada, los láseres, las rocas y los disparos no te apagan, pero avanzas muy despacio. ¡Ojo! No te protege de la lava ni de las caídas.',pista:'«al presionar tecla E» + «escudo». Antes de cada láser mantén E y → a la vez, y suelta E cuando ya pasaste.'},
+   {blocks:['planear'],titulo:'Planear.',texto:'El lago de lava es demasiado largo para cualquier salto. «planear» hace que el robot caiga <b>despacio</b> mientras la tecla está presionada, pero solo cuando ya está en el aire.',pista:'«al presionar tecla P» + «planear». Corre (Shift + →), salta en el borde y mantén P mientras cruzas.'},
+   {}],
+  zonas:[{de:26,a:50,laser:true,aviso:'⚡ Estos láseres no se apagan nunca'}],
+  goal:'🏭 Cruza la fábrica: bandas, lava, láseres y un lago de lava. En cada 🧩 aprendes algo nuevo.',
+  explain:'Las bandas te empujan: unas a favor y otras en contra. La lava te regresa al último punto de control. Los láseres normales se apagan un rato: espera tu turno.',
+  hint:'Salta la lava con impulso. Si una banda en contra te frena, mantén la flecha. Camina hasta la primera 🧩.',
+  sol:[CTRL_ALL], cheat:[CTRL_DJ],
+  demo:[['ArrowRight',49],['ArrowRight+ArrowUp',3],['ArrowRight',98],['ArrowRight+ArrowUp',3],['ArrowRight',66],['ArrowRight+KeyE',559],['ArrowRight',40],['ShiftLeft',11],['ArrowUp+ShiftLeft',3],['ShiftLeft',19],['KeyP+ShiftLeft',52],['ArrowRight',162],['',35],['ArrowRight',33],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight+ArrowUp',3],['ArrowRight',35]],
+  map:["########################################################################################################","#..............................Z....Z....Z....Z........................................Z................","#.......................................................................................................","#.......................................................................................................","#.......................................................................................................","#..............................................................*........................................","#..........*................................................................................*...........","#.......................................................................................................","#...............................................................................................#.......","#1.......................$..........................$.....................$.....................#...F..#","####>>>>>>LLL<<<<<<LL###################################LLLLLLLLLLLLLLL#######<<<<<<#######LL###########","########################################################################################################"]},
+ {world:'fabrica',long:true,id:'fb',title:'La prueba final',chips:['todas las habilidades','planificar'],newBlocks:[],players:1,
+  stations:[{},{},{},{}],
+  zonas:[{de:48,a:66,laser:true,aviso:'⚡ Láseres fijos: ¡escudo!'}],
   goal:'🏁 La prueba final: cada tramo pide una habilidad distinta. ¡Usa todo tu robot!',
   explain:'Aquí no hay bloques nuevos: tu robot ya sabe agacharse, correr, dar un impulso, hacer doble salto, usar el escudo y planear. Mira cada obstáculo y <b>piensa qué habilidad necesitas</b> antes de llegar a él.',
-  hint:'Túnel bajo: agáchate. Hueco con techo: impulso. Muro gigante: doble salto. Láser: escudo. Lava: corre, salta y planea. Si te falta una habilidad, agrégala en «Mi robot».',
-  sol:[CTRL_ALL],
-  demo:[['ArrowRight',36],['ArrowRight+ArrowDown',70],['ArrowRight',46],['KeyD',8],['ArrowRight',25],['ArrowRight+ArrowUp',3],['ArrowRight',12],['ArrowRight+ArrowUp',3],
-        ['ArrowRight',74],['ArrowRight+KeyE',40],['ShiftLeft+ArrowRight',13],['ShiftLeft+ArrowRight+ArrowUp',3],['ShiftLeft+ArrowRight+KeyP',90],['ArrowRight',60]],
-  map:(()=>{const W=62, rows=[...Array(12)].map(()=>rp('.',W).split(''));
-    for(let r=0;r<12;r++){rows[r][0]='#'; rows[r][W-1]='#';}
-    for(let c=0;c<W;c++){rows[10][c]='#'; rows[11][c]='#';}
-    for(let c=5;c<=8;c++){for(let r=0;r<=8;r++) rows[r][c]='#'; rows[9][c]='n';}      // túnel bajo
-    for(let c=12;c<=20;c++) rows[8][c]='#'; for(const c of [15,16,17]){rows[10][c]='.'; rows[11][c]='.';}  // hueco con techo
-    for(let r=4;r<=9;r++){rows[r][27]='#'; rows[r][28]='#';}                         // muro gigante
-    rows[0][34]='Z';                                                                  // láser sin pausa
-    for(let c=40;c<=54;c++) rows[10][c]='L';                                          // lago de lava
-    rows[9][1]='1'; rows[9][59]='F';
-    return rows.map(r=>r.join(''));})()},
+  hint:'Túnel bajo: agáchate. Hueco con techo: impulso. Muro gigante: doble salto. Láseres fijos: escudo. Lago de lava: corre, salta y planea. La llave está en las plataformas.',
+  sol:[CTRL_ALL], cheat:[CTRL_ESC],
+  demo:[['ArrowRight',49],['ArrowRight+ArrowUp',3],['ArrowRight',31],['ArrowDown+ArrowRight',111],['ArrowRight',53],['KeyD',8],['ArrowRight',72],['ArrowRight+ArrowUp',3],['ArrowRight',17],['ArrowRight+ArrowUp',1],['ArrowRight',33],['ArrowRight+ArrowUp',1],['ArrowRight',44],['ArrowRight+KeyE',37],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['ArrowRight+KeyE',29],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['KeyE',9],['KeyE+KeyX',1],['ArrowRight+KeyE',333],['ArrowRight',88],['ShiftLeft',11],['ArrowUp+ShiftLeft',3],['ShiftLeft',19],['KeyP+ShiftLeft',52],['ArrowRight',131],['ArrowRight+ArrowUp',3],['ArrowRight',29],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',30],['Space',1],['ArrowRight',69],['',11],['ArrowRight',33],['ArrowRight+ArrowUp',3],['ArrowRight',40],['ArrowRight+ArrowUp',3],['ArrowRight',43]],
+  map:["############################################################################################################################################","#..............#####................................Z....Z....Z.......................................................#...Z.................","#..............#####.....................*............................................................................#.....................","#..............#####..................................................................................................#.....................","#..............#####.....................##...........................................................................#.....................","#..............#####.....................##..........................................*..........................K.....#.....................","#..............#####.....................##....................................................................###....#.....................","#..............#####.....................##...........................................................................#.....................","#..............#####......###########....##...............................................................###.........D............#........","#1.............nnnnn...$.................##....$...................E..E...$.....................$.....................D............#....F..#","####>>>>>>LL#################...##############################################LLLLLLLLLLLLLLL######<<<<<######################LL############","#############################LLL############################################################################################################"]},
+ {world:'fabrica',laserAlways:true,id:'fc',title:'Turnos en la fábrica',chips:['cooperativo','puzzle'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. El láser no se apaga y la llave está en lo alto.',
+  explain:'Puzzle para dos. Programen al robot naranja en la pestaña «Jugador 2» (W A D, Q para coger y S para el escudo). Con escudo se cruza el láser, despacio, ¡y hasta llevando la caja!',
+  hint:'1) Turnos en los botones rojos para pasar la primera reja. 2) Uno pisa el botón azul y el otro pasa; adentro hay otro botón azul. 3) El último en entrar lleva la caja. 4) Caja junto a la repisa, súbanse (fuerza 13) y cojan la llave.',
+  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('escudo'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('escudo'))]],
+  demo:[['ArrowRight',24],['KeyD',40],['ArrowRight',40],['Space',2],['',6],['ArrowDown+ArrowRight',55],['KeyD+KeyS',189],['ArrowRight',16],['Space',2],['',16],['ArrowUp',3],['ArrowRight',6],['',35],['ArrowUp',3],['',18],['ArrowRight',5],['',6],['ArrowRight',5],['Space',2],['',6],['ArrowLeft',15],['',20],['ArrowRight',31],['KeyD',16]],
+  map:["####################","#.....#....Z..#...#.","#.....#.......#...#.","#.....#.......#...#.","#.....#.......#...#.","#.....#.......#..K#.","#.....#.......#..##.","#.....#.......#...#.","#.....A.......B...D.","#12.a.Aa.O...bB.b.DF","##########>>>#######","####################"]},
  {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
   goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
   explain:'Mecha X lanza bombas (mira su sombra) y luego dispara un <b>barrido de láser</b> que cruza toda la sala sin huecos: solo lo aguantas con el <b>escudo</b>. Después del barrido abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
@@ -982,6 +946,11 @@ function normalizar(s){
   const D=st.done;
   if(['m1','m2','m3','m4','m5','m6','m7','m8'].some(k=>D[k])) D.p1=true;
   if(D.m7||D.m8||D.b1){D.p2=true; D.pc=true;}
+  // y la Cueva, el Hielo y la Fábrica, a Nivel 1, Nivel 2 y cooperativo
+  for(const [viejos,fin,n1,resto] of [[['c1','c2','c4','c5'],'c5','ca',['cb','cc']],[['h1','h2','m10','h4','h3'],'h3','ha',['hb','hc']],[['f1','f2','f4','f5'],'f5','fa',['fb','fc']]]){
+    if(viejos.some(k=>D[k])) D[n1]=true;
+    if(D[fin]||D[{ca:'b2',ha:'b3',fa:'b4'}[n1]]) for(const k of [n1,...resto]) D[k]=true;
+  }
   if(!st.est||typeof st.est!=='object') st.est={};
   return st;
 }
@@ -1739,6 +1708,10 @@ function moveY(e,dy){
     if(s>0) for(const pl of plats){
       if(prevB<=pl.y+0.6&&e.y+e.h>=pl.y&&e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2){e.y=pl.y-e.h-0.01;e.onGround=true;e.onPlat=pl;e.vy=0;return;}
     }
+    // la caja (en el suelo) sirve de escalón para los robots
+    if(s>0&&players.includes(e)) for(const it of items){
+      if(it.type==='box'&&!it.heldBy&&!it.gone&&prevB<=it.y+0.6&&e.y+e.h>=it.y&&e.x+e.w>it.x+3&&e.x<it.x+it.w-3){e.y=it.y-e.h-0.01;e.onGround=true;e.vy=0;return;}
+    }
   }
 }
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
@@ -2062,7 +2035,8 @@ function update(){
   }
   if(chaser){
     if(chaser.t<chaser.delay) chaser.t++; else {chaser.x+=chaser.speed; shakeAmt=Math.max(shakeAmt,1.5);}
-    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p,'rodante'); chaser.x=0; chaser.t=0;}
+    for(const p of players) if(chaser&&p.inv<=0&&p.x<chaser.x-6){killPlayer(p,'rodante'); if(chaser.zona) chaser=null; else {chaser.x=0; chaser.t=0;}}
+    if(chaser&&chaser.zona) rocaFin();
   }
   if(introT>0) introT--;
   updateBoss();
@@ -5328,6 +5302,13 @@ function drawLuciernagas(){
    - lv.inicio: bloques con los que empieza el nivel (antes de las estaciones).
    - store.est[lv.id]: cuántas estaciones ya abrió (se guarda entre clases).
    - 'Q' en el mapa: puerta parlante; se abre cuando un robot cerca «dice» algo.
+   - Estación «idea»: {titulo,texto,pista} sin bloques → pausa para que el
+     alumno cambie su programa (por ejemplo, correr = mover 9).
+   - lv.zonas: tramos por columnas [de,a) con reglas propias:
+       dark (oscuro), lamp (oscuro sin cristales: linterna), laser (láseres
+       siempre encendidos), sinTeclas (los «al presionar tecla» se apagan),
+       roca:{speed,delay} (una roca gigante rueda desde 'de' hasta 'a'),
+       aviso: texto que sale al entrar.
    - EST.auto=true (pruebas): las estaciones no pausan.
    ========================================================= */
 const EST={auto:false,pausa:false,cp:{},list:[],q:[],run:-1,nuevos:[]};
@@ -5346,27 +5327,54 @@ function estAbiertas(lv){
       let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
       return k?[...lv.stations[k-1].blocks]:ini;},configurable:true});
     Object.defineProperty(lv,'explain',{get(){
-      let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
+      let k=estAbiertas(lv); while(k>0&&!((lv.stations[k-1].blocks||[]).length||lv.stations[k-1].titulo)) k--;
       const s=k?lv.stations[k-1]:null;
       return s?`<b>${s.titulo}</b> ${s.texto}<br><small>💡 ${s.pista}</small>`:base;},configurable:true});
   }
+  for(const lv of LEVELS) if(lv.zonas) lv._base={dark:!!lv.dark,lamp:!!lv.lamp,laserAlways:!!lv.laserAlways,disabled:lv.disabled||null};
 })();
+
+/* --- zonas de un nivel largo --- */
+const ZONA={actual:null,hechas:new Set()};
+function zonaUpdate(){
+  const lv=level; if(!lv||!lv.zonas||!players[0]) return;
+  const p=players[0], c=(p.x+p.w/2)/T, b=lv._base;
+  const z=lv.zonas.find(z=>c>=z.de&&c<z.a)||null;
+  lv.dark=z&&(z.dark||z.lamp)?true:b.dark;
+  lv.lamp=z&&z.lamp?true:b.lamp;
+  lv.laserAlways=z&&z.laser?true:b.laserAlways;
+  const antes=JSON.stringify(lv.disabled||null);
+  lv.disabled=z&&z.sinTeclas?['tecla']:b.disabled;
+  if(JSON.stringify(lv.disabled||null)!==antes&&typeof renderWorkspace==='function'&&!EST.auto) renderWorkspace();
+  if(z!==ZONA.actual){ ZONA.actual=z; if(z&&z.aviso&&!EST.auto) toast(z.aviso); }
+  // roca que rueda: aparece al entrar a su zona (una vez que la cruzas, ya no vuelve)
+  if(z&&z.roca&&!chaser&&!ZONA.hechas.has(z)&&c>=z.de+0.5)
+    chaser={x:(z.de-1)*T,speed:z.roca.speed*dif().vel,delay:z.roca.delay||40,t:0,R:58,zona:z};
+}
+function rocaFin(){
+  const z=chaser.zona;
+  if(chaser.x>=z.a*T||players.every(p=>p.x>z.a*T)){
+    ZONA.hechas.add(z); burst(chaser.x-30,10*T-30,'#8e8e93',24,5); fxHumo(chaser.x-30,10*T-30); sfx('boom'); shakeAmt=6; chaser=null;
+  }
+}
 
 /* --- carga (la llama loadWorld) --- */
 function estCargar(lv){
   EST.list.sort((a,b)=>a.c-b.c).forEach((s,k)=>s.k=k);
-  EST.run=-1; EST.pausa=false;
+  EST.run=-1; EST.pausa=false; ZONA.actual=null; ZONA.hechas=new Set();
   const k=EST.cp[lv.id];
   if(k!=null&&EST.list[k]&&players.length){
     const s=EST.list[k]; EST.run=k;
     for(const p of players){p.x=p.sx=s.c*T+7; p.y=p.sy=s.r*T+T-34;}
     camX=0; updateCam(true);
   }
+  zonaUpdate();
 }
 /* --- cada cuadro (la llama update) --- */
 function estUpdate(){
   if(!level) return;
   if(EST.q.length) qUpdate();
+  if(level.zonas) zonaUpdate();
   if(!EST.list.length) return;
   const p=players[0]; if(!p) return;
   for(const s of EST.list){
@@ -5382,6 +5390,7 @@ function estLlegar(s){
   if((store.est[level.id]||0)<s.k+1){store.est[level.id]=s.k+1; save();}
   sfx('power'); fxBrillo(s.c*T+T/2,s.r*T-10); burst(s.c*T+T/2,s.r*T,'#30d158',14,3);
   const nuevos=antes<=s.k?(st.blocks||[]):[];
+  if(!nuevos.length&&st.titulo&&antes<=s.k){ if(!EST.auto) estPausar(st,[]); return; }
   if(!nuevos.length){ if(!EST.auto) toast('📍 ¡Punto de control! Si pierdes, vuelves aquí.'); return; }
   EST.nuevos=nuevos; renderPalette(); renderMission();
   if(!EST.auto) estPausar(st,nuevos);
@@ -5389,10 +5398,12 @@ function estLlegar(s){
 function estPausar(st,nuevos){
   EST.pausa=true; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();
   const chips=nuevos.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ');
-  modal(`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p><p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. Agrega el bloque a tu programa y pulsa <b>▶ Seguir</b>.</p>`,
+  const cab=nuevos.length?`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p>`:'<h3>💡 ¡Idea nueva!</h3>';
+  const acc=nuevos.length?'Agrega el bloque a tu programa':'Cambia tu programa';
+  modal(`${cab}<p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. ${acc} y pulsa <b>▶ Seguir</b>.</p>`,
     [['✏️ ¡A programar!','big',()=>closeModal()]]);
 }
-function estSeguir(){ EST.pausa=false; EST.nuevos=[]; updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+function estSeguir(){ EST.pausa=false; EST.nuevos=[]; startPending=true; /* arranca los «al hacer clic en ▶» que se agregaron en la pausa */ updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
 
 /* --- puerta parlante 'Q' --- */
 function qUpdate(){
@@ -5421,11 +5432,11 @@ function qDraw(x,y,c,r){
 /* --- dibujo de las estaciones y la pausa --- */
 function estDraw(){
   for(const s of EST.list){
-    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length;
+    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
     ctx.fillStyle='#55627d'; rr(x-3,y-58,6,58,3); ctx.fill();
     ctx.fillStyle=ok?'#30d158':(ense?'#ff9f0a':'#8e8e93'); rr(x-15,y-78,30,24,7); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 15px system-ui'; ctx.textAlign='center';
-    ctx.fillText(ok?'✓':(ense?'🧩':'📍'),x,y-60);
+    ctx.fillText(ok?'✓':(ense?((st.blocks||[]).length?'🧩':'💡'):'📍'),x,y-60);
     if(!ok&&ense){ctx.globalAlpha=0.5+0.5*Math.sin(frame*0.1); ctx.strokeStyle='#ffd60a'; ctx.lineWidth=3; rr(x-18,y-81,36,30,9); ctx.stroke(); ctx.globalAlpha=1;}
   }
 }
@@ -5433,7 +5444,7 @@ function estOverlay(){
   if(!EST.pausa) return;
   ctx.fillStyle='rgba(20,20,40,.55)'; ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
-  ctx.fillText('🧩 Agrega el bloque nuevo a tu programa',W/2,H/2-8);
+  ctx.fillText(EST.nuevos.length?'🧩 Agrega el bloque nuevo a tu programa':'💡 Cambia tu programa',W/2,H/2-8);
   ctx.font='16px system-ui'; ctx.fillText('y pulsa «▶ Seguir»',W/2,H/2+18);
 }
 // el botón Jugar sirve para seguir cuando está en pausa

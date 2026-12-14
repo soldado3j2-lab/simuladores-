@@ -38,21 +38,20 @@ def prueba(nombre):
     return reg
 
 # Punto 1 de «En qué fijarse»: un alumno con progreso viejo no pierde misiones.
-prueba("progreso viejo: m10 abierta y completada en el juego 1")(r"""
+prueba("progreso viejo: m10 pasa al Nivel 1 del Hielo (ha) abierta y completada")(r"""
 () => {
-  store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false;
+  store.done = {c1:true, m9:true, c3:true, b2:true, h1:true, m10:true}; store.teacher = false; normalizar(store);
   GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
-  const i = GL().findIndex(l => l.id === 'm10');
-  const card = tarjeta('m10');
-  return [i >= 0 && !card.classList.contains('locked') && card.classList.contains('done'), card ? card.className : 'sin tarjeta'];
+  const i = GL().findIndex(l => l.id === 'ha');
+  const card = tarjeta('ha');
+  return [i >= 0 && !card.classList.contains('locked') && card.classList.contains('done') && store.done.ca && store.done.cb && store.done.cc, card ? card.className : 'sin tarjeta'];
 }
 """)
 prueba("una misión completada siempre está abierta, aunque la anterior no lo esté")(r"""
 () => {
-  store.done = {m10:true}; store.teacher = false;
+  store.done = {hb:true}; store.teacher = false;
   GAME = 'robo'; const tarjeta = id => { const lv = GL().find(l => l.id === id); MAPA.mundo = lv.world; renderMap(); return document.querySelector(`#levelGrid .lcard[data-id="${id}"]`); };
-  const i = GL().findIndex(l => l.id === 'm10');
-  const card = tarjeta('m10');
+  const card = tarjeta('hb');
   return [!card.classList.contains('locked'), card.className];
 }
 """)
@@ -80,7 +79,7 @@ prueba("juego 2: su propio «Mi robot» y tarjeta «Juego 2» después del juego
 """)
 prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atraviesa el techo")(r"""
 () => {
-  GAME = 'robo'; const i = GL().findIndex(l => l.id === 'c2'); if (i < 0) return [false, 'no existe c2'];
+  GAME = 'robo'; const i = GL().findIndex(l => l.id === 'ca'); if (i < 0) return [false, 'no existe ca'];
   openLevel(GL()[i], i); closeModal(); startGame();
   const p = players[0], c = grid[9].indexOf('n');
   p.x = c * T + 8; p.h = 20; p.y = 10 * T - 20 - 0.01; p.crouch = true; p.onGround = true;
@@ -93,8 +92,9 @@ prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atravies
 """)
 prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del robot más claro)")(r"""
 () => {
-  if (!GL().concat(LEVELS).some(l => l.id === 'c4')) return [false, 'no existe c4'];
-  cargar('c4'); const p = players[0];
+  if (!LEVELS.some(l => l.id === 'ca')) return [false, 'no existe ca'];
+  cargar('ca'); const p = players[0]; p.x = p.sx = 50 * T; p.y = p.sy = 9 * T + 5; update(); updateCam(true);
+  if (!level.lamp) return [false, 'la zona sin luz no se activó'];
   const luz = () => { ctx = gctx; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); drawWorld();
     const d = gctx.getImageData(Math.round((p.x + p.w / 2 + 100 - camX) * DPR), Math.round((p.y + p.h / 2) * DPR), 1, 1).data;
     return d[0] + d[1] + d[2]; };
@@ -104,11 +104,11 @@ prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del rob
   return [p.lamp === true && despues > antes + 40, `antes=${antes} después=${despues} lamp=${p.lamp}`];
 }
 """)
-prueba("escudo: aguanta el láser encendido (f2)")(r"""
+prueba("escudo: aguanta el láser fijo (zona de fa)")(r"""
 () => {
-  if (!LEVELS.some(l => l.id === 'f2')) return [false, 'no existe f2'];
-  cargar('f2'); const p = players[0]; p.inv = 0;
-  const L = lasers[0]; p.x = L.x - 13; p.y = L.y1 - p.h - 0.01; p.onGround = true;
+  if (!LEVELS.some(l => l.id === 'fa')) return [false, 'no existe fa'];
+  cargar('fa'); const p = players[0]; p.inv = 0;
+  const L = lasers[0]; p.x = L.x - 13; p.y = L.y1 - p.h - 0.01; zonaUpdate(); if (!level.laserAlways) return [false, 'zona sin láser fijo']; p.x = L.x - 13; p.y = L.y1 - p.h - 0.01; p.onGround = true;
   pressKey('KeyE'); for (let f = 0; f < 10; f++) update(); releaseKey('KeyE');
   const ok = Math.abs(p.x - (L.x - 13)) < 20 && p.x !== p.sx; playing = false;
   return [ok, `x=${p.x.toFixed(1)} sx=${p.sx} láser=${L.x}`];
@@ -116,8 +116,8 @@ prueba("escudo: aguanta el láser encendido (f2)")(r"""
 """)
 prueba("escudo: NO protege de la lava (vuelve al inicio)")(r"""
 () => {
-  if (!LEVELS.some(l => l.id === 'f4')) return [false, 'no existe f4'];
-  cargar('f4'); const p = players[0]; p.inv = 0;
+  if (!LEVELS.some(l => l.id === 'fa')) return [false, 'no existe fa'];
+  cargar('fa'); const p = players[0]; p.inv = 0;
   let c = 0; while (grid[10][c] !== 'L') c++;
   p.x = c * T + 6; p.y = 9 * T; pressKey('KeyE');
   for (let f = 0; f < 15 && p.x !== p.sx; f++) update();
@@ -185,7 +185,7 @@ prueba("mecha: el barrido no tiene huecos; con escudo no te apaga, sin escudo s�
 prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; soltar y volver a tocar ↑ sí")(r"""
 () => {
   const run = (segunda) => {
-    cargar('h4'); const p = players[0]; p.inv = 999;
+    cargar('ha'); const p = players[0]; p.inv = 999;
     for (let f = 0; f < 30; f++) { frame++; update(); }         // aterriza
     pressKey('ArrowUp');
     for (let f = 0; f < 8; f++) { frame++; update(); }          // despega con ↑ mantenida
@@ -321,7 +321,7 @@ prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
 """)
 prueba("aventura heavy: 1 vida y si pierdes vuelves a la primera misión")(r"""
 () => {
-  GAME = 'robo'; store.done = {p1: true, p2: true, c1: true}; store.teacher = false;
+  GAME = 'robo'; store.done = {p1: true, p2: true, ca: true}; store.teacher = false;
   avIniciar(avLista(1), 'heavy', false); const vidas0 = AV.lives;
   AV.score = 900; avPlay(2); players[0].inv = 0; killPlayer(players[0], 'pinchos');
   const msg = $('modal').textContent.includes('primera misión');
@@ -377,6 +377,52 @@ prueba("progreso viejo de la Pradera (m1…m8) pasa a los niveles nuevos")(r"""
 () => {
   const a = normalizar({v: 3, done: {m4: true}}), b = normalizar({v: 3, done: {m8: true, b1: true}});
   return [a.done.p1 && !a.done.p2 && b.done.p1 && b.done.p2 && b.done.pc, JSON.stringify({a: a.done, b: b.done})];
+}
+""")
+prueba("progreso viejo de Cueva, Hielo y Fábrica pasa a los niveles nuevos")(r"""
+() => {
+  const a = normalizar({v: 3, done: {c2: true, h1: true}}), b = normalizar({v: 3, done: {c5: true, b3: true, f2: true}});
+  const ok = a.done.ca && !a.done.cb && a.done.ha && !a.done.hb && b.done.ca && b.done.cb && b.done.cc && b.done.ha && b.done.hb && b.done.hc && b.done.fa && !b.done.fb;
+  return [ok, JSON.stringify({a: a.done, b: b.done})];
+}
+""")
+prueba("zonas: la roca rueda en su tramo y se rompe al final; la oscuridad y el láser fijo cambian por tramo")(r"""
+() => {
+  cargar('ca'); const p = players[0]; p.inv = 999;
+  const oscuroIni = level.dark === true && !level.lamp;
+  p.x = p.sx = 80 * T; p.y = p.sy = 9 * T + 5; for (let f = 0; f < 3; f++) { frame++; update(); }
+  const rueda = !!chaser && chaser.zona && !level.dark;
+  p.x = 108 * T; for (let f = 0; f < 3; f++) { frame++; update(); }
+  const rota = !chaser;
+  cargar('fa'); const q = players[0]; q.x = 40 * T; zonaUpdate(); const laser = level.laserAlways; q.x = 80 * T; zonaUpdate();
+  const ok = oscuroIni && rueda && rota && laser && !level.laserAlways; playing = false;
+  return [ok, JSON.stringify({oscuroIni, rueda, rota, laser, despues: level.laserAlways})];
+}
+""")
+prueba("zona sin teclas: los «al presionar tecla» se apagan y el bucle del juego sí mueve")(r"""
+() => {
+  cargar('ha'); const p = players[0]; p.inv = 999; p.x = p.sx = 85 * T; p.y = p.sy = 9 * T + 5;
+  for (let f = 0; f < 5; f++) { frame++; update(); }
+  const apagado = hatOff(B('tecla', {key: 'ArrowRight'}).map ? buildSpec(B('tecla', {key: 'ArrowRight'})) : null);
+  let x0 = p.x; pressKey('ArrowRight'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('ArrowRight');
+  const conFlecha = p.x - x0; x0 = p.x;
+  pressKey('KeyM'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('KeyM');
+  const conBucle = p.x - x0; playing = false;
+  return [apagado && Math.abs(conFlecha) < 15 && conBucle > 25, JSON.stringify({apagado, conFlecha, conBucle})];
+}
+""")
+prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de escalón")(r"""
+() => {
+  GAME = 'robo'; store.done = {}; store.est = {ca: 2}; store.teacher = false; EST.auto = false;
+  const L = GL(), i = L.findIndex(l => l.id === 'ca'); openLevel(L[i], i);
+  store.code.ca = [[], []]; const R = robotOf(); R[0] = [{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}];
+  startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 73 * T; p.y = p.sy = 9 * T + 5;
+  pressKey('ArrowRight'); for (let f = 0; f < 80 && !EST.pausa; f++) { frame++; update(); } releaseKey('ArrowRight');
+  const pausa = EST.pausa && EST.nuevos.length === 0 && $('modal').textContent.includes('Idea nueva'); closeModal(); estSeguir(); stopGame();
+  cargar('cc'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;
+  q.x = caja.x + 3; q.y = caja.y - q.h - 30; q.vy = 0; for (let f = 0; f < 30; f++) { frame++; update(); }
+  const escalon = q.onGround && Math.abs(q.y + q.h - caja.y) < 2; playing = false;
+  return [pausa && escalon, JSON.stringify({pausa, escalon, y: q.y + q.h, caja: caja.y})];
 }
 """)
 

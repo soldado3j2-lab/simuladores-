@@ -6,14 +6,14 @@ Plataformas en vista lateral, gravedad y cámara que sigue al robot cuando el ma
 
 ### Juego 1 · Robo Misiones (`GAMES.robo`, `LEVELS`) — solo teclado
 
-Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. 21 misiones y 4 jefes (25 en el mapa).
+Cada habilidad nueva del robot **se programa** con un evento de tecla. El mundo Pradera borra el código en cada misión (se repite el movimiento hasta que se graba); desde la Cueva, «Mi robot» se llena con los controles anteriores y el alumno le suma la habilidad nueva. Pradera, Cueva, Hielo y Fábrica tienen 4 niveles cada uno (Nivel 1 y 2 largos, cooperativo y jefe), más el Taller de NPC.
 
 | Mundo | Misiones (bloque nuevo) | Mecánicas |
 |---|---|---|
 | Pradera | **p1** Nivel 1 largo con estaciones (tecla, mover → saltar → coger → pegar → decir e inicio) · **p2** Nivel 2 largo con todo · **pc** cooperativo «Puertas de colores» (puzzle) · jefe b1 Rey Slime | llave/puerta, caja/botón/reja, slimes, muro rompible, puerta parlante |
-| Cueva | c1 vagonetas · c2 (agacharse) · c4 (linterna) · c5 ¡Corre! (Shift = correr) · jefe b2 Topo Gigante | techo bajo `n`, oscuridad `lamp`, roca que persigue `chaser` |
-| Hielo | h1 · h2 (repetir = embestida con D) · m10 (por siempre, si, tecla presionada) · h4 (doble salto, en el suelo, si/si no) · h3 (tocando objeto) · jefe b3 Yeti | hielo, agua, carámbanos, muro de 6 casillas |
-| Fábrica volcán | f1 · f2 (escudo) · f4 (planear) · f5 prueba final con todo · jefe b4 Mecha X | láser siempre encendido, lago de lava de 15 casillas |
+| Cueva | **ca** «Bajo tierra» (estaciones: agacharse, linterna y 💡 correr = mover 9) · **cb** «Las profundidades» · **cc** «Mina compartida» (puzzle oscuro: túnel, caja de escalón, llave en lo alto) · jefe b2 Topo Gigante | vagonetas, rocas que caen, techo bajo `n`, zonas oscuras y sin luz, roca que rueda por zona |
+| Hielo | **ha** «Ruta helada» (estaciones: repetir = impulso con D; doble salto con si/si no y ¿en el suelo?; ¿llevo un objeto? (bonus); bucle del juego: por siempre, si y ¿tecla presionada?, con una zona final sin teclas) · **hb** «Cumbre nevada» · **hc** «Puertas congeladas» (puzzle con la caja en 3 botones) · jefe b3 Yeti | hielo, agua, carámbanos, huecos con techo, muros de 5 y 6 casillas |
+| Fábrica volcán | **fa** «La línea de montaje» (estaciones: escudo y planear) · **fb** «La prueba final» (todas las habilidades) · **fc** «Turnos en la fábrica» (puzzle con láser fijo: escudo llevando la caja) · jefe b4 Mecha X | bandas, lava, láseres por zona, lago de lava de 15 casillas |
 
 Bloques nuevos de movimiento y acción: `agachar`, `dsalto` (solo en el aire, una vez por salto y con una pulsación nueva de tecla), `planear` (caída lenta), `linterna` (enciende/apaga) y `escudo` (aguanta láser, rocas y disparos, no lava ni caídas; con escudo el robot camina a 1,5).
 
@@ -26,7 +26,11 @@ El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que re
 - `inicio`: bloques con los que empieza el Nivel 1; `newBlocks` debe listar también los de las estaciones (así los cuentan los niveles siguientes).
 - `'Q'` = puerta parlante: se abre cuando un robot cerca usa «decir».
 - Pruebas: `EST.auto=true` hace que las estaciones no pausen. Las grabaciones (`demo`) de los niveles largos se generan con un robot automático que juega con la solución.
-- **Hecho:** Pradera. **Pendiente:** pasar Cueva, Hielo, Fábrica y Taller a esta estructura (hoy conservan sus misiones cortas).
+- Estación «idea» 💡: `{titulo,texto,pista}` sin `blocks`; pausa para cambiar el programa sin bloque nuevo (por ejemplo, correr = «mover 9»). Al pulsar «▶ Seguir» arrancan los «al hacer clic en ▶» agregados en la pausa.
+- `zonas: [{de, a, …}]` (columnas): `dark` (oscuro con cristales), `lamp` (oscuro sin cristales: linterna), `laser` (láseres siempre encendidos), `sinTeclas` (se apagan los «al presionar tecla»: hay que usar el bucle del juego en «📍 Este nivel»), `roca: {speed, delay}` (roca gigante que rueda desde `de` y se rompe en `a`) y `aviso` (texto al entrar). Se aplican al robot 1 en cada cuadro (`zonaUpdate`).
+- La **caja** suelta en el suelo sirve de escalón para los robots (los cooperativos la usan para llegar a una llave en lo alto).
+- Ids: `ca cb cc`, `ha hb hc`, `fa fb fc` reemplazan a `c1 c2 c4 c5`, `h1 h2 m10 h4 h3` y `f1 f2 f4 f5`; `normalizar()` pasa el progreso viejo (cualquiera de las viejas → Nivel 1; la última o el jefe → los tres).
+- **Hecho:** Pradera, Cueva, Hielo y Fábrica. El Taller de NPC conserva sus 7 lecciones cortas (cada una programa un enemigo) y «Tu propio nivel»; no tiene jefe todavía.
 - Mapa: primero tarjetas grandes de mundo con su fondo SVG; al hacer clic, sus niveles (Nivel 1, Nivel 2, Cooperativo, Jefe). Lo usan todos los juegos.
 
 ### Mundo 5 · Taller de NPC (`19-robo-npc.js`, `NLEVELS` se agrega al final de `LEVELS`)

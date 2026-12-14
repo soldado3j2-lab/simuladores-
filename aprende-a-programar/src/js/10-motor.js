@@ -110,6 +110,10 @@ function moveY(e,dy){
     if(s>0) for(const pl of plats){
       if(prevB<=pl.y+0.6&&e.y+e.h>=pl.y&&e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2){e.y=pl.y-e.h-0.01;e.onGround=true;e.onPlat=pl;e.vy=0;return;}
     }
+    // la caja (en el suelo) sirve de escalón para los robots
+    if(s>0&&players.includes(e)) for(const it of items){
+      if(it.type==='box'&&!it.heldBy&&!it.gone&&prevB<=it.y+0.6&&e.y+e.h>=it.y&&e.x+e.w>it.x+3&&e.x<it.x+it.w-3){e.y=it.y-e.h-0.01;e.onGround=true;e.vy=0;return;}
+    }
   }
 }
 const num=(v,lo,hi)=>{let n=parseFloat(String(v).replace(',','.'));if(isNaN(n))n=0;return Math.max(lo,Math.min(hi,n));};
@@ -433,7 +437,8 @@ function update(){
   }
   if(chaser){
     if(chaser.t<chaser.delay) chaser.t++; else {chaser.x+=chaser.speed; shakeAmt=Math.max(shakeAmt,1.5);}
-    for(const p of players) if(p.inv<=0&&p.x<chaser.x-6){killPlayer(p,'rodante'); chaser.x=0; chaser.t=0;}
+    for(const p of players) if(chaser&&p.inv<=0&&p.x<chaser.x-6){killPlayer(p,'rodante'); if(chaser.zona) chaser=null; else {chaser.x=0; chaser.t=0;}}
+    if(chaser&&chaser.zona) rocaFin();
   }
   if(introT>0) introT--;
   updateBoss();

@@ -12,6 +12,13 @@
    - lv.inicio: bloques con los que empieza el nivel (antes de las estaciones).
    - store.est[lv.id]: cuántas estaciones ya abrió (se guarda entre clases).
    - 'Q' en el mapa: puerta parlante; se abre cuando un robot cerca «dice» algo.
+   - Estación «idea»: {titulo,texto,pista} sin bloques → pausa para que el
+     alumno cambie su programa (por ejemplo, correr = mover 9).
+   - lv.zonas: tramos por columnas [de,a) con reglas propias:
+       dark (oscuro), lamp (oscuro sin cristales: linterna), laser (láseres
+       siempre encendidos), sinTeclas (los «al presionar tecla» se apagan),
+       roca:{speed,delay} (una roca gigante rueda desde 'de' hasta 'a'),
+       aviso: texto que sale al entrar.
    - EST.auto=true (pruebas): las estaciones no pausan.
    ========================================================= */
 const EST={auto:false,pausa:false,cp:{},list:[],q:[],run:-1,nuevos:[]};
@@ -30,27 +37,54 @@ function estAbiertas(lv){
       let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
       return k?[...lv.stations[k-1].blocks]:ini;},configurable:true});
     Object.defineProperty(lv,'explain',{get(){
-      let k=estAbiertas(lv); while(k>0&&!(lv.stations[k-1].blocks||[]).length) k--;
+      let k=estAbiertas(lv); while(k>0&&!((lv.stations[k-1].blocks||[]).length||lv.stations[k-1].titulo)) k--;
       const s=k?lv.stations[k-1]:null;
       return s?`<b>${s.titulo}</b> ${s.texto}<br><small>💡 ${s.pista}</small>`:base;},configurable:true});
   }
+  for(const lv of LEVELS) if(lv.zonas) lv._base={dark:!!lv.dark,lamp:!!lv.lamp,laserAlways:!!lv.laserAlways,disabled:lv.disabled||null};
 })();
+
+/* --- zonas de un nivel largo --- */
+const ZONA={actual:null,hechas:new Set()};
+function zonaUpdate(){
+  const lv=level; if(!lv||!lv.zonas||!players[0]) return;
+  const p=players[0], c=(p.x+p.w/2)/T, b=lv._base;
+  const z=lv.zonas.find(z=>c>=z.de&&c<z.a)||null;
+  lv.dark=z&&(z.dark||z.lamp)?true:b.dark;
+  lv.lamp=z&&z.lamp?true:b.lamp;
+  lv.laserAlways=z&&z.laser?true:b.laserAlways;
+  const antes=JSON.stringify(lv.disabled||null);
+  lv.disabled=z&&z.sinTeclas?['tecla']:b.disabled;
+  if(JSON.stringify(lv.disabled||null)!==antes&&typeof renderWorkspace==='function'&&!EST.auto) renderWorkspace();
+  if(z!==ZONA.actual){ ZONA.actual=z; if(z&&z.aviso&&!EST.auto) toast(z.aviso); }
+  // roca que rueda: aparece al entrar a su zona (una vez que la cruzas, ya no vuelve)
+  if(z&&z.roca&&!chaser&&!ZONA.hechas.has(z)&&c>=z.de+0.5)
+    chaser={x:(z.de-1)*T,speed:z.roca.speed*dif().vel,delay:z.roca.delay||40,t:0,R:58,zona:z};
+}
+function rocaFin(){
+  const z=chaser.zona;
+  if(chaser.x>=z.a*T||players.every(p=>p.x>z.a*T)){
+    ZONA.hechas.add(z); burst(chaser.x-30,10*T-30,'#8e8e93',24,5); fxHumo(chaser.x-30,10*T-30); sfx('boom'); shakeAmt=6; chaser=null;
+  }
+}
 
 /* --- carga (la llama loadWorld) --- */
 function estCargar(lv){
   EST.list.sort((a,b)=>a.c-b.c).forEach((s,k)=>s.k=k);
-  EST.run=-1; EST.pausa=false;
+  EST.run=-1; EST.pausa=false; ZONA.actual=null; ZONA.hechas=new Set();
   const k=EST.cp[lv.id];
   if(k!=null&&EST.list[k]&&players.length){
     const s=EST.list[k]; EST.run=k;
     for(const p of players){p.x=p.sx=s.c*T+7; p.y=p.sy=s.r*T+T-34;}
     camX=0; updateCam(true);
   }
+  zonaUpdate();
 }
 /* --- cada cuadro (la llama update) --- */
 function estUpdate(){
   if(!level) return;
   if(EST.q.length) qUpdate();
+  if(level.zonas) zonaUpdate();
   if(!EST.list.length) return;
   const p=players[0]; if(!p) return;
   for(const s of EST.list){
@@ -66,6 +100,7 @@ function estLlegar(s){
   if((store.est[level.id]||0)<s.k+1){store.est[level.id]=s.k+1; save();}
   sfx('power'); fxBrillo(s.c*T+T/2,s.r*T-10); burst(s.c*T+T/2,s.r*T,'#30d158',14,3);
   const nuevos=antes<=s.k?(st.blocks||[]):[];
+  if(!nuevos.length&&st.titulo&&antes<=s.k){ if(!EST.auto) estPausar(st,[]); return; }
   if(!nuevos.length){ if(!EST.auto) toast('📍 ¡Punto de control! Si pierdes, vuelves aquí.'); return; }
   EST.nuevos=nuevos; renderPalette(); renderMission();
   if(!EST.auto) estPausar(st,nuevos);
@@ -73,10 +108,12 @@ function estLlegar(s){
 function estPausar(st,nuevos){
   EST.pausa=true; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();
   const chips=nuevos.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ');
-  modal(`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p><p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. Agrega el bloque a tu programa y pulsa <b>▶ Seguir</b>.</p>`,
+  const cab=nuevos.length?`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p>`:'<h3>💡 ¡Idea nueva!</h3>';
+  const acc=nuevos.length?'Agrega el bloque a tu programa':'Cambia tu programa';
+  modal(`${cab}<p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. ${acc} y pulsa <b>▶ Seguir</b>.</p>`,
     [['✏️ ¡A programar!','big',()=>closeModal()]]);
 }
-function estSeguir(){ EST.pausa=false; EST.nuevos=[]; updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
+function estSeguir(){ EST.pausa=false; EST.nuevos=[]; startPending=true; /* arranca los «al hacer clic en ▶» que se agregaron en la pausa */ updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
 
 /* --- puerta parlante 'Q' --- */
 function qUpdate(){
@@ -105,11 +142,11 @@ function qDraw(x,y,c,r){
 /* --- dibujo de las estaciones y la pausa --- */
 function estDraw(){
   for(const s of EST.list){
-    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length;
+    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
     ctx.fillStyle='#55627d'; rr(x-3,y-58,6,58,3); ctx.fill();
     ctx.fillStyle=ok?'#30d158':(ense?'#ff9f0a':'#8e8e93'); rr(x-15,y-78,30,24,7); ctx.fill();
     ctx.fillStyle='#fff'; ctx.font='bold 15px system-ui'; ctx.textAlign='center';
-    ctx.fillText(ok?'✓':(ense?'🧩':'📍'),x,y-60);
+    ctx.fillText(ok?'✓':(ense?((st.blocks||[]).length?'🧩':'💡'):'📍'),x,y-60);
     if(!ok&&ense){ctx.globalAlpha=0.5+0.5*Math.sin(frame*0.1); ctx.strokeStyle='#ffd60a'; ctx.lineWidth=3; rr(x-18,y-81,36,30,9); ctx.stroke(); ctx.globalAlpha=1;}
   }
 }
@@ -117,7 +154,7 @@ function estOverlay(){
   if(!EST.pausa) return;
   ctx.fillStyle='rgba(20,20,40,.55)'; ctx.fillRect(0,0,W,H);
   ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
-  ctx.fillText('🧩 Agrega el bloque nuevo a tu programa',W/2,H/2-8);
+  ctx.fillText(EST.nuevos.length?'🧩 Agrega el bloque nuevo a tu programa':'💡 Cambia tu programa',W/2,H/2-8);
   ctx.font='16px system-ui'; ctx.fillText('y pulsa «▶ Seguir»',W/2,H/2+18);
 }
 // el botón Jugar sirve para seguir cuando está en pausa
