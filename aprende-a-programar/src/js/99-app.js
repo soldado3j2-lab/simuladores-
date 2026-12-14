@@ -58,8 +58,10 @@ const homeSlime={x:470,y:174,w:32,h:26,dir:-1,alive:true};
 function drawHome(){
   ctx=hctx; ctx.setTransform(DPR,0,0,DPR,0,0);
   theme=WORLDS.pradera;
-  const far=spr('bg_meadow_far_2'), near=spr('bg_meadow_near_2');
-  if(sprReady(far)&&sprReady(near)){
+  const far=spr('bg_meadow_far_2'), near=spr('bg_meadow_near_2'), fi=typeof fondoIlus==='function'&&fondoIlus();
+  if(fi){ const w=fi.ancho*640/W*0.9, h=H*640/W*0.9, dx=(frame*0.15)%w;   // acuarela de la pradera, se desliza lento
+    for(let k=0;k*w-dx<640;k++){const x=k*w-dx; if(k%2){ctx.save(); ctx.translate(x+w,0); ctx.scale(-1,1); ctx.drawImage(fi.cv,0,-150,w,h); ctx.restore();} else ctx.drawImage(fi.cv,x,-150,w,h);}
+  } else if(sprReady(far)&&sprReady(near)){
     ctx.drawImage(far,0,-110,640,384);
     const dx=(frame*0.4)%640; ctx.drawImage(near,-dx,-110,640,384); ctx.drawImage(near,640-dx,-110,640,384);
   } else { ctx.drawImage(BG.pradera,0,0,W,H,0,-120,640,384); cloud((frame*0.2)%760-80,50,.9); cloud((frame*0.14+400)%760-80,80,.7); }

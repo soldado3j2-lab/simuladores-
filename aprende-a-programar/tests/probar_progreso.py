@@ -504,6 +504,26 @@ prueba("mi robot: premios por mundos, jefes y desafíos")(r"""
 }
 """)
 
+# Paquete visual 1 (acuarela): mapa general e islas ilustradas con sus nodos
+prueba("mapa ilustrado: 5 islas sobre la imagen y un nodo por misión en cada isla")(r"""
+() => {
+  const malo = []; store.teacher = true; GAME = 'robo'; show('map');
+  MAPA.mundo = null; renderMap();
+  if (!document.querySelector('.ow-wrap.islas.ilus')) malo.push('el mapa general no usa la ilustración');
+  const islas = document.querySelectorAll('.ow-isla.ilus').length;
+  if (islas !== mundosDe().length) malo.push('islas: ' + islas);
+  if (/➜/.test($('owFicha').textContent)) malo.push('sigue la flecha ➜');
+  for (const m of mundosDe()) {
+    MAPA.mundo = m.w; renderMap();
+    if (!document.querySelector('.ow-wrap.isla.ilus')) { malo.push(m.w + ': sin ilustración'); continue; }
+    const n = document.querySelectorAll('.ow-nodo.ilus').length;
+    if (n !== m.lvs.length) malo.push(m.w + ': ' + n + ' nodos de ' + m.lvs.length);
+  }
+  MAPA.mundo = null; store.teacher = false;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 def main():
     exe = os.environ.get("CHROME_PATH")
     with sync_playwright() as p:

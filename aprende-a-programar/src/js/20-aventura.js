@@ -26,7 +26,7 @@ function avMapa(){
   if(typeof lookMapa==='function') lookMapa();
   const b=$('btnAventura'); if(!b) return;
   b.style.display=GAME==='robo'?'':'none';
-  b.textContent='🎮 Jugar aventura'+(store.avBest?` · récord ${store.avBest}`:'');
+  b.innerHTML=icoHTML('mapa','🎮')+' Jugar aventura'+(store.avBest?` · récord ${store.avBest}`:'');
 }
 function avStart(){
   if(GAME!=='robo') return;

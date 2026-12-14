@@ -552,3 +552,24 @@ button,input,select,textarea{font-family:inherit}
 .look-acc.bloq{opacity:.55}
 .look-acc.bloq .ico{filter:grayscale(1)}
 .look-color:focus-visible,.look-acc:focus-visible{outline:3px solid #1e6fd9;outline-offset:2px}
+/* mapa ilustrado (acuarela): islas y nodos sobre la imagen */
+.ow-isla.ilus .ow-zona{fill:transparent;pointer-events:all}
+.ow-isla.ilus .ow-anillo-isla{fill:none;stroke:#D99B26;stroke-width:5;stroke-dasharray:4 12;stroke-linecap:round;opacity:0;transition:opacity .15s;pointer-events:none}
+.ow-isla.ilus.sel .ow-anillo-isla{opacity:1;animation:owGira 14s linear infinite}
+.ow-isla.ilus:hover .ow-anillo-isla,.ow-isla.ilus:focus-visible .ow-anillo-isla{opacity:.75}
+@keyframes owGira{to{stroke-dashoffset:-320}}
+.ow-nodo.ilus .ow-boton{transition:transform .14s;transform-box:fill-box;transform-origin:center}
+.ow-nodo.ilus:hover .ow-boton,.ow-nodo.ilus:focus-visible .ow-boton{transform:scale(1.08)}
+.ow-nodo.ilus.locked .ow-boton{opacity:.92}
+@media (prefers-reduced-motion:reduce){.ow-isla.ilus.sel .ow-anillo-isla{animation:none}}
+.ico-ui{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.25em}
+.flecha{display:inline-block;font-family:Arial,sans-serif;font-weight:700;transform:translateY(-1px)}
+/* === «Libro de aventuras ilustrado» (paquete visual 1, diciembre 2026) ===
+   tinta #3B2618 en bordes y textos, botones con sombra táctil y papel con grano suave */
+:root{--tinta:#3B2618; --lapiz:#5a3c22; --lapiz-osc:#3B2618; --line:#d6bf90;
+  --sombra-tarjeta:0 4px 0 #3B2618,0 14px 28px rgba(59,38,24,.18);
+  --grano:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .23  0 0 0 0 .15  0 0 0 0 .09  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>")}
+#home,#map,#panel{background-image:var(--grano),radial-gradient(circle at 18% 12%,rgba(255,255,255,.55),transparent 38%),radial-gradient(circle at 85% 90%,rgba(170,120,50,.12),transparent 40%),radial-gradient(circle at 50% 40%,#f8eed6,#ead6a8)}
+#level{background-image:var(--grano)}
+.pill,.ghost{border-color:#3B2618;box-shadow:0 4px 0 #3B2618}
+.pill:active,.ghost:active{transform:translateY(3px);box-shadow:0 1px 0 #3B2618}

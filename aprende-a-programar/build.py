@@ -15,7 +15,7 @@ por colegio. Con dos o más colegios sale además un archivo por colegio
 Cada archivo de src/js/ empieza con "use strict"; para que funcione igual
 al abrir src/index.html. En el archivo unido, esa línea va una sola vez.
 """
-import pathlib, re, sys
+import base64, pathlib, re, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 SRC = RAIZ / "src"
@@ -96,13 +96,25 @@ def escribir_servidor(colegio="", url=""):
 
 def escribir_letra():
     """src/assets/fuentes/baloo2.woff2 → src/css/letra.css (la letra va dentro del HTML: funciona sin internet)"""
-    import base64
     woff = RAIZ / "src" / "assets" / "fuentes" / "baloo2.woff2"
     b64 = base64.b64encode(woff.read_bytes()).decode()
     css = ("/* GENERADO por build.py: letra Baloo 2 (SIL Open Font License 1.1, ver src/assets/fuentes/OFL-Baloo2.txt) */\n"
            "@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;"
            f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}\n")
     (SRC / "css" / "letra.css").write_text(css, encoding="utf-8")
+
+
+def escribir_ilustraciones():
+    """src/assets/ilustraciones/*.webp (tools/ilustraciones.py) → src/js/00-ilustraciones.js (ILUS: nombre → data URI)"""
+    import json
+    carpeta = RAIZ / "src" / "assets" / "ilustraciones"
+    datos = {}
+    for f in sorted(carpeta.glob("*.webp")) if carpeta.exists() else []:
+        datos[f.stem] = "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode()
+    js = ('"use strict";\n/* GENERADO por build.py desde src/assets/ilustraciones/ (no editar a mano).\n'
+          '   Ilustraciones de acuarela: mapas de islas, fondos 2D e iconos. */\n'
+          "const ILUS=" + json.dumps(datos, indent=0) + ";\n")
+    (SRC / "js" / "00-ilustraciones.js").write_text(js, encoding="utf-8")
 
 
 def con_profe(html):
@@ -126,6 +138,7 @@ def main():
     if r.returncode:
         sys.exit(r.stderr or r.stdout)
     escribir_letra()
+    escribir_ilustraciones()
     colegios = leer_colegios()
     # un servidor por colegio: cada colegio tiene su propio archivo (con su URL) y su versión profe
     if len(colegios) > 1:

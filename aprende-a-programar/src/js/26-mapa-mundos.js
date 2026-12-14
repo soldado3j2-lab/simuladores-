@@ -73,10 +73,30 @@ function owIslaInicial(MS){
   const m=MS.find(m=>m.abierto&&!m.todo)||[...MS].reverse().find(m=>m.abierto)||MS[0];
   return m.w;
 }
+/* --- ilustraciones de acuarela (src/assets/ilustraciones → 00-ilustraciones.js → ILUS) ---
+   Mapa general y el interior de cada isla son imágenes 1280×720; encima van las islas y los nodos
+   (posiciones en % de coordenadas-nodos.json del paquete). Sin la imagen se usa el dibujo en código. */
+const ilus=n=>(typeof ILUS!=='undefined'&&ILUS[n])||null;
+const OW_IW=1280, OW_IH=720;
+const OW_ILUS_ISLAS={pradera:[15,48,165,112],cueva:[36,31,165,118],hielo:[49,62,168,115],fabrica:[69,37,168,120],taller:[85,66,152,118]};   // x%, y%, radios en px
+const OW_ILUS_NODOS=[[24.5,63.5],[33.5,50.5],[45,65],[60.5,54],[74.5,47.5],[66.5,33]];   // los 6 claros del sendero
+const OW_ILUS_MUELLE=[14.6,71.5], OW_ILUS_CIMA=[73.2,19.5], OW_ILUS_BANCO=[73.5,64.5];   // 7.º en la cima (castillo/fábrica/taller), 8.º en el muelle, 9.º abajo a la derecha
+function owPuntosIlus(n){
+  if(n>9) return null;
+  const L=OW_ILUS_NODOS.slice(); if(n>=7) L.push(OW_ILUS_CIMA); if(n>=8) L.unshift(OW_ILUS_MUELLE); if(n>=9) L.push(OW_ILUS_BANCO);
+  return L.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]);
+}
+// ícono ilustrado (o el emoji si no hay imagen) dentro de un SVG, centrado en (0,0)
+function owIco(nombre,emoji,t,y0){
+  const src=ilus('ico_'+nombre); return src?`<image href="${src}" x="${-t/2}" y="${-t/2+(y0||0)}" width="${t}" height="${t}"/>`:`<text y="${t*.3+(y0||0)}" text-anchor="middle" font-size="${t*.8}" font-weight="800">${emoji}</text>`;
+}
+// ícono ilustrado para HTML (botones)
+function icoHTML(nombre,emoji){const src=ilus('ico_'+nombre); return src?`<img class="ico-ui" src="${src}" alt="">`:emoji;}
 const OW_SLOTS=[[180,400],[360,205],[540,415],[740,220],[860,455],[620,560],[260,560]];
 
 /* --- mapa general: islas --- */
 function owIslas(g){
+  if(ilus('mapa_general')&&owMundos().every(m=>OW_ILUS_ISLAS[owTema(m.w)])) return owIslasIlus(g);
   const MS=owMundos(), sel=owIslaInicial(MS); OW.isla[GAME]=sel;
   const P=MS.map((m,k)=>OW_SLOTS[k%OW_SLOTS.length]);
   let ruta='';
@@ -110,13 +130,48 @@ function owIslas(g){
   });
   owIslas.P=P; owIslas.MS=MS;
 }
+function owIslasIlus(g){
+  const MS=owMundos(), sel=owIslaInicial(MS); OW.isla[GAME]=sel;
+  const img=ilus('mapa_general');
+  const P=MS.map(m=>{const a=OW_ILUS_ISLAS[owTema(m.w)]; return [a[0]*OW_IW/100,a[1]*OW_IH/100];});
+  let defs='<radialGradient id="owSuave"><stop offset=".62" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="owGris"><feColorMatrix type="saturate" values="0.12"/><feComponentTransfer><feFuncR type="linear" slope=".8" intercept=".14"/><feFuncG type="linear" slope=".8" intercept=".12"/><feFuncB type="linear" slope=".8" intercept=".09"/></feComponentTransfer></filter>';
+  const islas=MS.map((m,k)=>{
+    const [x,y]=P[k], a=OW_ILUS_ISLAS[owTema(m.w)], rx=a[2], ry=a[3];
+    if(!m.abierto) defs+=`<mask id="owMask${k}"><ellipse cx="${x}" cy="${y}" rx="${rx+22}" ry="${ry+22}" fill="url(#owSuave)"/></mask>`;
+    const cls='ow-isla ilus'+(m.abierto?'':' locked')+(m.todo?' done':'')+(m.w===sel?' sel':'');
+    const ly=Math.min(y+ry-4,OW_IH-34);
+    return `<g class="${cls}" data-w="${m.w}" tabindex="${m.abierto?0:-1}" role="button" aria-label="Mundo ${m.wd.n}: ${esc(m.wd.name)}${m.abierto?'':' (bloqueado)'}">
+      ${m.abierto?'':`<image href="${img}" width="${OW_IW}" height="${OW_IH}" mask="url(#owMask${k})" filter="url(#owGris)"/>`}
+      <ellipse class="ow-zona" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>
+      <ellipse class="ow-anillo-isla" cx="${x}" cy="${y+10}" rx="${rx+6}" ry="${ry*.82}"/>
+      <g transform="translate(${x},${ly})"><path d="M-100 -18 H100 L89 0 L100 18 H-100 L-89 0Z" fill="#fbf3dd" stroke="#3B2618" stroke-width="2.5"/>
+        <text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#3B2618">${m.wd.n} · ${esc(m.wd.name)}</text></g>
+      <g transform="translate(${x+rx*.62},${y-ry*.78})"><circle r="25" fill="${m.todo?'#2D7D7B':m.abierto?'#fbf3dd':'#e4d7bb'}" stroke="#3B2618" stroke-width="2.5"/>
+        ${m.abierto?`<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${m.todo?'#fff':'#3B2618'}">${m.hechos}/${m.lvs.length}</text>`:owIco('candado','🔒',34)}</g>
+      ${m.todo?`<g transform="translate(${x-rx*.62},${y-ry*.85})">${owIco('bandera','🚩',46)}</g>`:''}
+    </g>`;}).join('');
+  const k=MS.findIndex(m=>m.w===sel), [rx,ry]=P[Math.max(0,k)];
+  g.className='ow-wrap islas ilus';
+  g.innerHTML=`<div class="ow-mapa"><svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de mundos"><defs>${defs}</defs>
+    <image href="${img}" width="${OW_IW}" height="${OW_IH}"/>${islas}
+    <g id="owRobot" transform="translate(${rx},${ry-6})"><g transform="scale(1.3)">${owRobotSVG()}</g></g></svg>
+    <p class="ow-ayuda">← → para moverte · Enter para entrar · o toca una isla</p></div>
+    <aside class="ow-ficha" id="owFicha"></aside>`;
+  owFichaIsla(MS.find(m=>m.w===sel));
+  g.querySelectorAll('.ow-isla').forEach(el=>{
+    const m=MS.find(x=>x.w===el.dataset.w);
+    el.onclick=()=>{ if(!m.abierto) return toast('🔒 Primero termina el mundo anterior'); if(OW.isla[GAME]===m.w) return abrirMundo(m.w); owIrIsla(m.w); };
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
+  });
+  owIslas.P=P; owIslas.MS=MS;
+}
 function owFichaIsla(m){
   const f=$('owFicha'); if(!f||!m) return;
   const prox=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]);
   f.innerHTML=`<span class="ow-etq">Mundo ${m.wd.n}</span><h3>${esc(m.wd.name)}</h3><p class="ow-desc">${esc(m.wd.desc||'')}</p>
     <div class="ow-barra" aria-label="${m.hechos} de ${m.lvs.length} misiones"><i style="width:${Math.round(m.hechos/m.lvs.length*100)}%"></i></div>
     <p class="ow-cuenta">${m.todo?'⭐ ¡Isla completa!':`${m.hechos} de ${m.lvs.length} misiones`}${prox?` · sigue: <b>${esc(prox.lv.title)}</b>`:''}</p>
-    <button class="big ow-entrar" id="owEntrar" type="button">${m.abierto?'Entrar a la isla ➜':'🔒 Bloqueada'}</button>`;
+    <button class="big ow-entrar" id="owEntrar" type="button">${m.abierto?'Entrar a la isla <span class="flecha" aria-hidden="true">→</span>':icoHTML('candado','🔒')+' Bloqueada'}</button>`;
   const b=$('owEntrar'); b.disabled=!m.abierto; b.onclick=()=>abrirMundo(m.w);
 }
 function owIrIsla(w){
@@ -142,6 +197,7 @@ function owNodoInfo(lv){
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
 }
 function owIsla(g,m){
+  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.length)) return owIslaIlus(g,m);
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w), t=OW_TEMAS[tema];
   const P=owPuntos(m.lvs.length), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const seed=(wd.n||1)*131;
@@ -176,7 +232,7 @@ function owIsla(g,m){
     <p class="ow-ayuda">⬅ ➡ para caminar · Enter para jugar · Esc para volver a las islas</p></div>
     <aside class="ow-ficha" id="owFicha"></aside>`;
   g.querySelector('.ow-volver').onclick=()=>{MAPA.mundo=null; renderMap();};
-  owIsla.P=P; owIsla.m=m;
+  owIsla.P=P; owIsla.m=m; owIsla.dy=24;
   owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
   g.querySelectorAll('.ow-nodo').forEach(el=>{
     const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
@@ -184,17 +240,60 @@ function owIsla(g,m){
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
   });
 }
+function owIslaIlus(g,m){
+  const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w);
+  const P=owPuntosIlus(m.lvs.length), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
+  const nodos=m.lvs.map(({lv,i},k)=>{
+    const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r-2;
+    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':'#fbf3dd';
+    let ico;
+    if(locked) ico=owIco('candado','🔒',r*1.35);
+    else if(done&&!lv.boss) ico=`<text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">✓</text>`;
+    else if(lv.boss) ico=owIco('corona','👑',r*1.5,-2);
+    else if(lv.players===2) ico=owIco('coop','👥',r*1.55);
+    else if(lv.editor) ico=owIco('taller','🛠',r*1.4);
+    else if(lv.desafio) ico=`<text y="9" text-anchor="middle" font-size="25" font-weight="800">🪙</text>`;
+    else ico=`<text y="9" text-anchor="middle" font-size="25" font-weight="800" fill="#3B2618">${esc(inf.ico)}</text>`;
+    return `<g class="ow-nodo ilus ${inf.cls}${locked?' locked':''}${done?' done':''}${lv.id===sel?' sel':''}" data-id="${lv.id}" tabindex="${locked?-1:0}" role="button" aria-label="${esc(etiquetaNivel(lv))}: ${esc(lv.title)}${locked?' (bloqueado)':done?' (completado)':''}" transform="translate(${x},${y})">
+      <ellipse cy="${r*.62}" rx="${r*1.05}" ry="${r*.42}" fill="rgba(59,38,24,.28)"/>
+      <circle class="ow-anillo" r="${r+9}" fill="none" stroke="#D99B26" stroke-width="5"/>
+      <circle class="ow-boton" r="${r}" fill="${fill}" stroke="#3B2618" stroke-width="3.5"/>
+      ${ico}
+    </g>`;}).join('');
+  const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
+  g.className='ow-wrap isla ilus';
+  g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
+      <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
+    <svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}"><image href="${ilus('isla_'+tema)}" width="${OW_IW}" height="${OW_IH}"/>${nodos}
+    <g id="owRobot" transform="translate(${rx},${ry-26})"><g transform="scale(1.15)">${owRobotSVG()}</g></g></svg>
+    <p class="ow-ayuda">← → para caminar · Enter para jugar · Esc para volver a las islas</p></div>
+    <aside class="ow-ficha" id="owFicha"></aside>`;
+  g.querySelector('.ow-volver').onclick=()=>{MAPA.mundo=null; renderMap();};
+  owIsla.P=P; owIsla.m=m; owIsla.dy=26;
+  owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
+  g.querySelectorAll('.ow-nodo').forEach(el=>{
+    const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
+    el.onclick=()=>{ if(!isUnlocked(x.i)) return toast('🔒 Gana la misión anterior para abrir esta'); if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
+  });
+}
+// «👑 Jefe», «👥 Cooperativo»… con el ícono ilustrado
+function etqConIco(lv){
+  const t=esc(etiquetaNivel(lv)), m={'👑':['corona'],'👥':['coop'],'🛠️':['taller']};
+  for(const e in m) if(t.startsWith(e)) return icoHTML(m[e][0],e)+t.slice(e.length);
+  return t;
+}
 function owFichaNivel(x){
   const f=$('owFicha'); if(!f||!x) return;
   const {lv,i}=x, locked=!isUnlocked(i), done=!!store.done[lv.id];
   const nuevos=(lv.newBlocks||[]).filter(t=>DEFS[t]).map(t=>`<span class="chip blq" style="background:${CATS[DEFS[t].cat].color}">${esc(blockText(t))}</span>`).join(' ');
   const tipo=lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
-  f.innerHTML=`<span class="ow-etq">${esc(etiquetaNivel(lv))}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
+  f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
     <div class="chips">${(lv.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
-    <button class="big ow-jugar" id="owJugar" type="button">${locked?'🔒 Bloqueado':done?'▶ Jugar otra vez':'▶ Jugar'}</button>`;
+    <button class="big ow-jugar" id="owJugar" type="button">${locked?icoHTML('candado','🔒')+' Bloqueado':(done?'▶ Jugar otra vez':'▶ Jugar')}</button>`;
   const b=$('owJugar'); b.disabled=locked; b.onclick=()=>abrirNivel(lv,i);
 }
 function owIrNivel(id){
@@ -203,7 +302,7 @@ function owIrNivel(id){
   OW.nivel[m.w]=id;
   document.querySelectorAll('.ow-nodo').forEach(el=>el.classList.toggle('sel',el.dataset.id===id));
   owFichaNivel(m.lvs[b]);
-  owCaminar(a<0?[P[b]]:owTramo(P,a,b).map(p=>[p[0],p[1]-24]));
+  const dy=owIsla.dy||24; owCaminar(a<0?[[P[b][0],P[b][1]-dy]]:owTramo(P,a,b).map(p=>[p[0],p[1]-dy]));
 }
 // puntos por los que pasa el robot de a hasta b (sigue el camino)
 function owTramo(P,a,b){const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d) r.push(P[k]); return r;}
@@ -255,3 +354,10 @@ renderMap=function(){
   else owIslas(g);
   if(typeof avMapa==='function') avMapa();
 };
+
+/* --- íconos ilustrados en los botones fijos --- */
+(()=>{
+  const pon=(id,ico,emoji,texto)=>{const b=$(id); if(b&&ilus('ico_'+ico)) b.innerHTML=icoHTML(ico,emoji)+texto;};
+  pon('btnHint','pista','💡',' Pista');
+  pon('btnAvSolo','vida','🎮',' Con vidas');
+})();

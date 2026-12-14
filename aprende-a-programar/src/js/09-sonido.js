@@ -132,7 +132,7 @@ setInterval(()=>{
 
 function updateSoundBtn(){
   const b=$('btnSound');
-  b.textContent=!store.sound?'🔇':musicaOn()?'🎵':'🔊';
+  b.innerHTML=!store.sound?'🔇':musicaOn()?(typeof icoHTML==='function'?icoHTML:(n,e)=>e)('musica','🎵'):'🔊';
   b.title=!store.sound?'Sin sonido':musicaOn()?'Música y efectos (toca para quitar la música)':'Solo efectos (toca para silenciar)';
 }
 $('btnSound').onclick=()=>{
