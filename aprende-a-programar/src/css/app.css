@@ -599,3 +599,8 @@ body[data-mundo]:not([data-mundo=""]) #level .tb-title::before,
 body[data-mundo]:not([data-mundo=""]) #map .map-head h2::before{content:var(--m-adorno);margin-right:8px;font-size:.9em}
 body[data-mundo]:not([data-mundo=""]) #level .panel{border-color:var(--m-lapiz);box-shadow:0 3px 0 var(--m-lapiz-osc)}
 body[data-mundo]:not([data-mundo=""]) .ow-mapa{border-color:var(--m-lapiz)}
+/* adornos dibujados (encargo 9): el emblema reemplaza al emoji y una esquina crece abajo a la izquierda */
+body[style*="--adorno-img"] #level .tb-title::before,
+body[style*="--adorno-img"] #map .map-head h2::before{content:"";display:inline-block;width:1.25em;height:1.25em;vertical-align:-.25em;background:var(--adorno-img) center/contain no-repeat}
+body[data-mundo]:not([data-mundo=""]) #level::after,body[data-mundo]:not([data-mundo=""]) #map::after{content:"";position:fixed;left:0;bottom:0;width:150px;height:150px;background:var(--esquina-img,none) left bottom/contain no-repeat;pointer-events:none;z-index:-1;opacity:.95}
+body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{isolation:isolate}

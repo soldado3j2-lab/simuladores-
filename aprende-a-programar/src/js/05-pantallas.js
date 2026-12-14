@@ -20,6 +20,8 @@ function temaMundo(id){
   b.dataset.mundo=w;
   const src=w&&typeof ILUS!=='undefined'&&ILUS['fondo_'+TEMA_FONDO[w]];
   if(src) b.style.setProperty('--fondo-mundo',`url("${src}")`); else b.style.removeProperty('--fondo-mundo');
+  const n=TEMA_FONDO[w], pon=(v,k)=>{const u=n&&typeof ILUS!=='undefined'&&ILUS[k+'_'+n]; if(u) b.style.setProperty(v,`url("${u}")`); else b.style.removeProperty(v);};
+  pon('--adorno-img','adorno'); pon('--esquina-img','esquina');
 }
 $('mapBack').onclick=()=>show('home');
 $('lvBack').onclick=()=>{stopGame();renderMap();show('map');};

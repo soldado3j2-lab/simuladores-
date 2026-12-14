@@ -99,6 +99,7 @@ function ascensorMover(pl){
 
 /* --- dibujo (código; el arte en acuarela llega en el próximo encargo: isl_resorte, isl_cuerda…) --- */
 function tileSolo(ch,x,y,c,r){
+  if(tileSoloIlus(ch,x,y,c,r)) return true;
   if(ch==='='){
     const t=SOLO.cae['r'+c+','+r], k=t!=null&&lt-t<10?1-(lt-t)/10:0;   // se aplasta al rebotar
     ctx.fillStyle='#6b6f78'; rr(x+2,y+T-12,T-4,12,4); ctx.fill();
@@ -142,15 +143,50 @@ function tileSolo(ch,x,y,c,r){
   }
   return false;
 }
+/* dibujos del encargo 9 (mec_*); si no cargaron, se dibuja con código */
+function tileSoloIlus(ch,x,y,c,r){
+  if(typeof imgIlus!=='function') return false;
+  if(ch==='='){
+    const t=SOLO.cae['r'+c+','+r], aplast=t!=null&&lt-t<10, im=imgIlus(aplast?'mec_resorte_aplastado':'mec_resorte');
+    if(!im) return false; ctx.drawImage(im,x-4,y-4,T+8,T+8); return true;
+  }
+  if(ch==='|'){
+    const cu=imgIlus('mec_cuerda'), g=imgIlus('mec_cuerda_gancho'); if(!cu||!g) return false;
+    const arriba=at(c,r-1)!=='|';
+    ctx.drawImage(cu,0,(r&1)*40,40,40,x,y,T,T);
+    if(arriba) ctx.drawImage(g,x,y-T*0.55,T,T);
+    return true;
+  }
+  if(ch==='%'){
+    const im=imgIlus('mec_viento'); if(!im) return false;
+    const o=(frame*1.5)%T;   // el aire sube
+    ctx.save(); ctx.beginPath(); ctx.rect(x,y,T,T); ctx.clip();
+    ctx.drawImage(im,x,y-o,T,T); ctx.drawImage(im,x,y+T-o,T,T);
+    ctx.strokeStyle='rgba(70,140,190,.55)'; ctx.lineWidth=2; ctx.lineCap='round';
+    for(let k=0;k<2;k++){ const q=((frame*2.2+k*21+c*11)%T), xx=x+12+k*16; ctx.beginPath(); ctx.moveTo(xx,y+T-q); ctx.lineTo(xx,y+T-q-8); ctx.stroke(); }
+    ctx.restore();
+    if(at(c,r+1)!=='%'&&solidAt(c,r+1)){ const v=imgIlus('mec_ventilador'); if(v) ctx.drawImage(v,x,y+T-T/2,T,T/2); }
+    return true;
+  }
+  if(ch==='S'){
+    const t=SOLO.cae[c+','+r], im=imgIlus(t!=null?'mec_arena_suelta_grieta':'mec_arena_suelta'); if(!im) return false;
+    ctx.drawImage(im,x+(t!=null?(Math.random()-.5)*3:0),y,T,T); return true;
+  }
+  return false;
+}
 function drawAscensor(pl){
   // cable hasta el techo del hueco
   const c=Math.floor((pl.x+pl.w/2)/T); let r=Math.floor(pl.y/T)-1; while(r>0&&!solidAt(c,r)) r--;
   ctx.strokeStyle='rgba(59,38,24,.45)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(pl.x+12,pl.y); ctx.lineTo(pl.x+12,(r+1)*T); ctx.moveTo(pl.x+pl.w-12,pl.y); ctx.lineTo(pl.x+pl.w-12,(r+1)*T); ctx.stroke();
+  const im=typeof imgIlus==='function'&&imgIlus('mec_ascensor');
+  if(im){ ctx.drawImage(im,pl.x-2,pl.y-4,pl.w+4,(pl.w+4)/4); }
+  else {
   ctx.fillStyle='#55585f'; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.fill();
   ctx.save(); ctx.beginPath(); rr(pl.x,pl.y,pl.w,pl.h,4); ctx.clip();
   ctx.fillStyle='#f2c230'; for(let k=-1;k<9;k++){ ctx.beginPath(); ctx.moveTo(pl.x+k*12,pl.y+pl.h); ctx.lineTo(pl.x+k*12+6,pl.y+pl.h); ctx.lineTo(pl.x+k*12+14,pl.y); ctx.lineTo(pl.x+k*12+8,pl.y); ctx.closePath(); ctx.fill(); }
   ctx.restore();
   ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(pl.x,pl.y,pl.w,pl.h+4,4); ctx.stroke();
+  }
   if(mecProg()){ ctx.fillStyle='#3B2618'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('⬆⬇',pl.x+pl.w/2,pl.y+pl.h+16); }
 }
 

@@ -114,13 +114,25 @@ function bossIlus(B,S,bcx){
 const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10]}};
 const platMundo=()=>(typeof FONDO_DE!=='undefined')&&FONDO_DE[artW()];
 const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>/\\'.includes(at(c,r));
+/* relleno con dibujo (encargo 9): plat_<mundo>_relleno2/3 son 2×2 casillas con un adorno al centro (fósil, cristal,
+   engrane…). Se ponen en algunos bloques de 2×2 al azar fijo, solo si las 4 casillas son relleno (no orilla ni rampa) */
+function rellenoVariante(m,c,r){
+  const c0=c&~1, r0=r&~1, h=((c0*73856093)^(r0*19349663))>>>0, k=h%7;
+  if(k>1) return null;
+  for(const [a,b] of [[c0,r0],[c0+1,r0],[c0,r0+1],[c0+1,r0+1]]){
+    if(at(a,b)!=='#') return null;
+    const arr=at(a,b-1); if(!'#I<>'.includes(arr)) return null;   // la de arriba tiene que ser piso: si no, es orilla con pasto
+  }
+  return imgIlus(`plat_${m}_relleno${k+2}`);
+}
 function pisoIlus(x,y,c,r){
   const m=platMundo(); if(!m) return false;
   const arriba=at(c,r-1), sup=!'#I<>/\\'.includes(arriba);
   const rel=imgIlus(`plat_${m}_relleno`); if(!rel) return false;
   if(!sup||solidoPiso(c,r+1)){
     // el cuadrito del relleno se elige al azar (no en tablero de ajedrez) y se oscurece mientras más hondo: menos «papel tapiz»
-    ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
+    const v=rellenoVariante(m,c,r);
+    if(v) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T); else ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
     ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T);   // velo de papel: el dibujo del relleno se nota menos (menos «papel tapiz»)
     let d=0; while(d<5&&solidoPiso(c,r-d-1)&&at(c,r-d-1)!=='/'&&at(c,r-d-1)!=='\\') d++;
     if(d>1){ ctx.fillStyle=`rgba(59,38,24,${Math.min(.3,(d-1)*.075)})`; ctx.fillRect(x,y,T,T); }   // más hondo, más oscuro

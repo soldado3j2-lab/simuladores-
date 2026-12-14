@@ -125,7 +125,26 @@ function fondoIlus(){
   };
   im.src=src; return null;
 }
+/* fondo alto (encargo 9) para niveles verticales: 600×1800, se ajusta al ancho y baja o sube con la cámara */
+function fondoAlto(){
+  if(!(WH>H)) return null;
+  const n=FONDO_DE[artW()], src=n&&typeof ILUS!=='undefined'&&ILUS['fondo_'+n+'_alto']; if(!src) return null;
+  const c=FONDO_ILUS.cache, k=n+'|alto';
+  if(c[k]) return c[k].listo?c[k]:null;
+  const e=c[k]={listo:false}, im=new Image();
+  im.onload=()=>{
+    const h=Math.round(im.height*W/im.width), cv=document.createElement('canvas'); cv.width=Math.round(W*DPR); cv.height=Math.round(h*DPR);
+    const g=cv.getContext('2d'); g.scale(DPR,DPR);
+    if(FONDO_ILUS.blur) g.filter=`blur(${FONDO_ILUS.blur}px) saturate(.85)`;
+    g.drawImage(im,-12,-12,W+24,h+24); g.filter='none';
+    g.fillStyle=`rgba(246,239,226,${FONDO_ILUS.velo})`; g.fillRect(0,0,W,h);
+    e.cv=cv; e.alto=h; e.listo=true;
+  };
+  im.src=src; return null;
+}
 function drawBackground(){
+  const fa=fondoAlto();
+  if(fa){ const t=WH>H?camY/(WH-H):0, oy=Math.max(0,Math.min(fa.alto-H,t*(fa.alto-H))); ctx.drawImage(fa.cv,0,oy*DPR,W*DPR,H*DPR,0,0,W,H); return; }
   const fi=fondoIlus();
   if(fi){   // paralaje lento; las copias van en espejo para que no se note la unión
     const fw=fi.ancho, o=camX*0.15, k0=Math.floor(o/fw);

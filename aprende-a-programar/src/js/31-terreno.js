@@ -30,6 +30,8 @@ function rampaPaso(e){
 function drawRampa(ch,x,y,c,r){
   const sube=ch==='/', m=typeof platMundo==='function'&&platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`);
   const ax=x, ay=sube?y+T:y, bx=x+T, by=sube?y:y+T;
+  const im=m&&imgIlus(`plat_${m}_rampa_${sube?'sube':'baja'}`);   // dibujo del encargo 9
+  if(im){ ctx.drawImage(im,x,y,T,T); return true; }
   ctx.save(); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(sube?x+T:x,y+T); ctx.closePath(); ctx.clip();
   if(rel) ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T); else { ctx.fillStyle=theme.dirt; ctx.fillRect(x,y,T,T); }
   ctx.restore();
