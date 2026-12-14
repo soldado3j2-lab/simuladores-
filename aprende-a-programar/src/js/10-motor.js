@@ -54,7 +54,7 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; updateCam(true);
   estCargar(lv);
 }
-function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:PCOLORS[i]};}
+function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
   const S={slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];

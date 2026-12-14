@@ -23,6 +23,7 @@ function avLista(desde){
   return L.map((lv,i)=>({lv,i})).filter(({lv})=>!lv.editor&&(W[lv.world]||{n:0}).n>=(desde||1)&&(store.done[lv.id]||store.teacher)&&(lv.players<2||(R[1]||[]).length||(codeFor(lv)[1]||[]).length));
 }
 function avMapa(){
+  if(typeof lookMapa==='function') lookMapa();
   const b=$('btnAventura'); if(!b) return;
   b.style.display=GAME==='robo'?'':'none';
   b.textContent='🎮 Jugar aventura'+(store.avBest?` · récord ${store.avBest}`:'');

@@ -50,7 +50,8 @@ const SPR={}, WNAME={pradera:'meadow',cueva:'cave',hielo:'ice',fabrica:'factory'
 function spr(name,tint){
   const src=(typeof ASSETS!=='undefined')&&ASSETS[name]; if(!src) return null;
   const key=name+(tint?'|'+tint:''); if(SPR[key]) return SPR[key];
-  let svg=src; if(tint==='p2') svg=svg.replace(/#0A84FF/gi,'#FF9F0A').replace(/#0062CC/gi,'#C77700');   // jugador 2 en naranja
+  let svg=src; const tc=typeof coloresDeTint==='function'&&coloresDeTint(tint);   // color del robot (27-personaje.js; 'p2' = naranja)
+  if(tc) svg=svg.replace(/#0A84FF/gi,tc.c).replace(/#0062CC/gi,tc.s);
   const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
 }
 const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
@@ -78,7 +79,9 @@ function robotPose(p){
 // si falta una pose se usa la más parecida, para no mezclar el SVG con el dibujo hecho con código
 const POSE_ALT={idle_2:'idle_1',walk_1:'idle_1',walk_2:'walk_1',walk_3:'walk_1',walk_4:'walk_2',run_1:'walk_1',run_2:'run_1',dash:'run_1',
   jump:'idle_1',fall:'jump',doublejump:'jump',glide:'fall',crouch:'idle_1',carry:'idle_1',punch:'idle_1',shield:'idle_1',hurt:'idle_1',happy:'idle_1'};
-function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,p.i===1?'p2':undefined))) return k; k=POSE_ALT[k]; } return null;}
+// color de cada jugador según «🎨 Mi robot» (sin 27-personaje.js: el 2 en naranja)
+const tintDe=p=>typeof tintJugador==='function'?tintJugador(p.i):(p.i===1?'p2':undefined);
+function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,tintDe(p)))) return k; k=POSE_ALT[k]; } return null;}
 // fondo: 2 capas SVG con paralaje (lejos 0.2, cerca 0.5); si no hay, el fondo dibujado con código
 function drawBackground(){
   const far=spr(bgNombre('far')), near=spr(bgNombre('near'));
@@ -426,7 +429,8 @@ function drawRobot(p,label){
   if(usada){
     ctx.fillStyle='rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,13,3,0,0,Math.PI*2); ctx.fill();
     const hh=(pose==='crouch'&&usada!=='crouch')?RS*0.6:RS;   // sin pose agachada: se aplasta la que haya
-    drawSpr('robot_'+usada,p.x+p.w/2-RS/2,p.y+p.h-hh,RS,hh,p.i===1?'p2':undefined,p.facing<0);
+    drawSpr('robot_'+usada,p.x+p.w/2-RS/2,p.y+p.h-hh,RS,hh,tintDe(p),p.facing<0);
+    if(typeof accesoriosPuestos==='function') for(const n of accesoriosPuestos()) drawSpr(n,p.x+p.w/2-RS/2,p.y+p.h-hh,RS,hh,undefined,p.facing<0);   // «🎨 Mi robot»
   }
   const conSvg=!!usada;
   if(!conSvg) drawRobotCode(p);

@@ -528,3 +528,27 @@ button,input,select,textarea{font-family:inherit}
 .p-mon.ok{background:#d7ecd0;border-style:dashed}
 .p-mon-pend{color:#9a3b22;font-weight:800}
 .workspace .ws-empty{left:52px}
+/* «🎨 Mi robot» (27-personaje.js) */
+.modal-card:has(.look){max-width:760px}
+.look{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.look-vista{position:relative;width:150px;height:150px;flex:none;background:var(--papel-3);border:3px solid var(--lapiz);border-radius:20px;background-image:radial-gradient(circle at 50% 85%,rgba(62,42,23,.18) 0 22%,transparent 23%)}
+.look-vista img{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.look-vista.sin{display:grid;place-items:center;font-size:70px}
+.look-info{flex:1;min-width:240px}
+.look-aviso{min-height:2.6em;margin:0 0 6px!important;font-size:15px!important}
+.modal-card h4{margin:14px 0 6px;font-size:19px;color:var(--lapiz-osc)}
+.modal-card h4 small{font-size:14px;color:var(--tinta-suave);font-weight:600}
+.look-colores{display:flex;flex-wrap:wrap;gap:8px}
+.look-color{width:44px;height:44px;border-radius:50%;border:3px solid var(--lapiz);background:linear-gradient(135deg,var(--c) 55%,var(--s) 56%);box-shadow:0 3px 0 var(--lapiz);font-size:16px;cursor:pointer}
+.look-color.on{outline:4px solid var(--tinta);outline-offset:3px}
+.look-color.bloq{filter:grayscale(.85) opacity(.55)}
+.look-accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.look-acc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:14px;background:var(--papel-2);border:2px solid var(--lapiz);box-shadow:0 3px 0 var(--lapiz);color:var(--tinta);cursor:pointer;font:inherit;line-height:1.15}
+.look-acc .ico{font-size:28px}
+.look-acc b{font-size:14px}
+.look-acc small{font-size:12px;color:var(--tinta-suave);text-align:center}
+.look-acc.on{background:#d8f0c8;border-color:#3f7d2a;box-shadow:0 3px 0 #3f7d2a}
+.look-acc.pronto{border-style:dashed}
+.look-acc.bloq{opacity:.55}
+.look-acc.bloq .ico{filter:grayscale(1)}
+.look-color:focus-visible,.look-acc:focus-visible{outline:3px solid #1e6fd9;outline-offset:2px}

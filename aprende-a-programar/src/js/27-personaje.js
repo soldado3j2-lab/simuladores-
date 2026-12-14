@@ -1,0 +1,127 @@
+"use strict";
+/* =========================================================
+   PERSONALIZAR EL ROBOT (8.º, Robo Misiones)
+   store.look = {color, acc:{cabeza,cara,cuello,espalda}, pj}
+   Es del grupo: viaja con el progreso (cuentas) como lo demás del store.
+   - Colores: cambian los colores clave de los SVG (#0A84FF y su sombra #0062CC).
+   - Accesorios: ASSETS['acc_<id>'] (64×64, encima de la pose). Sin dibujo todavía → «dibujo en camino».
+   - Personajes: por ahora solo Robo; los nuevos (pj_<nombre>_<pose>) llegan con sus SVG.
+   ========================================================= */
+const COLORES_ROBOT=[
+  {id:'azul',n:'Azul',c:'#0A84FF',s:'#0062CC'},
+  {id:'rojo',n:'Rojo',c:'#FF453A',s:'#C4281F'},
+  {id:'verde',n:'Verde',c:'#30D158',s:'#1E9440'},
+  {id:'morado',n:'Morado',c:'#AF52DE',s:'#7E2FAA'},
+  {id:'rosado',n:'Rosado',c:'#FF5FA2',s:'#CC3A7B'},
+  {id:'turquesa',n:'Turquesa',c:'#26C6C6',s:'#178F8F'},
+  {id:'naranja',n:'Naranja',c:'#FF9F0A',s:'#C77700'},
+  {id:'grafito',n:'Grafito',c:'#5E5E66',s:'#36363C'},
+  {id:'plata',n:'Plateado',c:'#A7B2C1',s:'#6B7788',premio:()=>lookJefes()>=4,como:'Vence a los jefes de los 4 mundos'},
+  {id:'oro',n:'Dorado',c:'#F2C230',s:'#B8860B',premio:()=>lookDesafios()>=4,como:'Gana los 4 Desafíos'},
+];
+const ACCESORIOS=[
+  {id:'gorra',n:'Gorra',ico:'🧢',lugar:'cabeza',como:'Desde el inicio'},
+  {id:'audifonos',n:'Audífonos',ico:'🎧',lugar:'cabeza',como:'Desde el inicio'},
+  {id:'gafas_sol',n:'Gafas de sol',ico:'🕶️',lugar:'cara',como:'Desde el inicio'},
+  {id:'mono',arte:['acc_moño','acc_mono'],n:'Moño',ico:'🎀',lugar:'cabeza',premio:()=>lookMundo('pradera'),como:'Termina la Pradera'},
+  {id:'casco_minero',n:'Casco minero',ico:'⛑️',lugar:'cabeza',premio:()=>lookMundo('cueva'),como:'Termina la Cueva'},
+  {id:'gorro_lana',n:'Gorro de lana',ico:'🧶',lugar:'cabeza',premio:()=>lookMundo('hielo'),como:'Termina el Hielo'},
+  {id:'bufanda',n:'Bufanda',ico:'🧣',lugar:'cuello',premio:()=>lookMundo('hielo'),como:'Termina el Hielo'},
+  {id:'gafas_soldador',n:'Gafas de soldador',ico:'🥽',lugar:'cara',premio:()=>lookMundo('fabrica'),como:'Termina la Fábrica volcán'},
+  {id:'corona',n:'Corona',ico:'👑',lugar:'cabeza',premio:()=>lookJefes()>=1,como:'Vence a un jefe'},
+  {id:'mochila_cohete',n:'Mochila cohete',ico:'🚀',lugar:'espalda',premio:()=>lookDesafios()>=1,como:'Gana 1 Desafío'},
+  {id:'sombrero_copa',n:'Sombrero de copa',ico:'🎩',lugar:'cabeza',premio:()=>lookDesafios()>=2,como:'Gana 2 Desafíos'},
+  {id:'corbatin',n:'Corbatín',ico:'🎗️',lugar:'cuello',premio:()=>lookDesafios()>=3,como:'Gana 3 Desafíos'},
+  {id:'capa',n:'Capa',ico:'🦸',lugar:'espalda',premio:()=>['pradera','cueva','hielo','fabrica'].every(lookMundo),como:'Termina los 4 mundos'},
+  {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
+];
+const PERSONAJES=[
+  {id:'robot',n:'Robo',ico:'🤖'},
+  {id:'pj2',n:'¿?',ico:'❔',premio:()=>false,como:'Llega pronto · se gana con 2 Desafíos'},
+  {id:'pj3',n:'¿?',ico:'❔',premio:()=>false,como:'Llega pronto · se gana con 4 Desafíos'},
+];
+const LUGARES=['espalda','cuello','cabeza','cara'];   // orden de dibujo (la espalda va primero)
+
+// --- qué tiene ganado el grupo ---
+const lookMundo=w=>LEVELS.filter(lv=>lv.world===w&&!lv.desafio&&!lv.editor&&!lv.free).every(lv=>store.done[lv.id]);
+const lookJefes=()=>LEVELS.filter(lv=>lv.boss&&WORLDS[lv.world]&&store.done[lv.id]).length;
+const lookDesafios=()=>LEVELS.filter(lv=>lv.desafio&&store.done[lv.id]).length;
+const ganado=x=>!x.premio||!!store.teacher||!!x.premio();
+const artePara=a=>(a.arte||['acc_'+a.id]).find(k=>typeof ASSETS!=='undefined'&&ASSETS[k])||null;
+
+function look(){
+  let L=store.look; if(!L||typeof L!=='object') L=store.look={};
+  if(!COLORES_ROBOT.some(c=>c.id===L.color&&ganado(c))) L.color='azul';
+  if(!L.acc||typeof L.acc!=='object') L.acc={};
+  for(const k of Object.keys(L.acc)){const a=ACCESORIOS.find(x=>x.id===L.acc[k]); if(!a||a.lugar!==k||!ganado(a)) delete L.acc[k];}
+  if(L.pj!=='robot') L.pj='robot';
+  return L;
+}
+// color de cada jugador: el 1 usa el del grupo; el 2 va en naranja (o en azul si el 1 eligió naranja)
+function colorJugador(i){
+  const id=look().color;
+  if(i===1) return COLORES_ROBOT.find(c=>c.id===(id==='naranja'?'azul':'naranja'));
+  return COLORES_ROBOT.find(c=>c.id===id);
+}
+// el «tint» que entiende spr(): undefined = colores originales del SVG
+function tintJugador(i){const c=colorJugador(i); return c.id==='azul'?undefined:'c:'+c.id;}
+function coloresDeTint(t){
+  if(t==='p2') t='c:naranja';
+  if(typeof t!=='string'||t.slice(0,2)!=='c:') return null;
+  return COLORES_ROBOT.find(c=>c.id===t.slice(2))||null;
+}
+// accesorios puestos que ya tienen dibujo, en orden de dibujo
+function accesoriosPuestos(){
+  const L=look(), r=[];
+  for(const k of LUGARES){const a=ACCESORIOS.find(x=>x.id===L.acc[k]); const n=a&&artePara(a); if(n) r.push(n);}
+  return r;
+}
+// mezcla un color con blanco (para los tonos claros del robot del mapa)
+function aclarar(hex,f){const n=parseInt(hex.slice(1),16); const m=v=>Math.round(v+(255-v)*f); return '#'+[n>>16,(n>>8)&255,n&255].map(m).map(v=>v.toString(16).padStart(2,'0')).join('');}
+// el robot del mapa (map_robot.svg) con el color del grupo
+function mapRobotSVG(svg){
+  const c=colorJugador(0); if(c.id==='azul') return svg;
+  return svg.replace(/#4f8cc9/gi,c.c).replace(/#5da0e0/gi,aclarar(c.c,.15)).replace(/#6fb1eb/gi,aclarar(c.c,.3));
+}
+
+// --- la pantalla «🎨 Mi robot» ---
+const svgURI=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+function lookVista(){
+  const base=(typeof ASSETS!=='undefined')&&ASSETS.robot_idle_1; if(!base) return '<div class="look-vista sin">🤖</div>';
+  const c=colorJugador(0);
+  let h=`<img src="${svgURI(base.replace(/#0A84FF/gi,c.c).replace(/#0062CC/gi,c.s))}" alt="">`;
+  for(const n of accesoriosPuestos()) h+=`<img src="${svgURI(ASSETS[n])}" alt="">`;
+  return `<div class="look-vista">${h}</div>`;
+}
+function abrirMiRobot(){
+  const L=look(); let aviso='Toca un color o un accesorio para probarlo. Se guarda con el progreso de tu grupo.';
+  const pinta=()=>{
+    const col=COLORES_ROBOT.map(c=>{const ok=ganado(c);
+      return `<button type="button" class="look-color${L.color===c.id?' on':''}${ok?'':' bloq'}" data-c="${c.id}" title="${ok?c.n:c.n+' · '+c.como}" style="--c:${c.c};--s:${c.s}">${ok?'':'🔒'}</button>`;}).join('');
+    const acc=ACCESORIOS.map(a=>{const ok=ganado(a), arte=artePara(a), on=L.acc[a.lugar]===a.id;
+      const est=!ok?'🔒 '+a.como:!arte?'✏️ dibujo en camino':on?'✔ Puesto':'Ganado';
+      return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!arte?' pronto':''}" data-a="${a.id}"><span class="ico">${a.ico}</span><b>${a.n}</b><small>${est}</small></button>`;}).join('');
+    const pj=PERSONAJES.map(p=>{const ok=ganado(p);
+      return `<button type="button" class="look-acc${L.pj===p.id?' on':''}${ok?'':' bloq'}" data-p="${p.id}"><span class="ico">${p.ico}</span><b>${p.n}</b><small>${ok?(L.pj===p.id?'✔ Elegido':'Ganado'):p.como}</small></button>`;}).join('');
+    const ganados=ACCESORIOS.filter(ganado).length;
+    modal(`<h3>🎨 Mi robot</h3><div class="look">${lookVista()}<div class="look-info"><p class="look-aviso" id="lookAviso">${aviso}</p>
+      <h4>Color</h4><div class="look-colores">${col}</div></div></div>
+      <h4>Accesorios <small>(${ganados} de ${ACCESORIOS.length} ganados)</small></h4><div class="look-accs">${acc}</div>
+      <h4>Personaje</h4><div class="look-accs">${pj}</div>`,
+      [['Listo','big',()=>{closeModal(); if(typeof renderMap==='function') renderMap();}]]);
+    const card=$('modalCard');
+    card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=COLORES_ROBOT.find(x=>x.id===b.dataset.c);
+      if(!ganado(c)){aviso=`🔒 ${c.n}: ${c.como}.`; pinta(); return;}
+      L.color=c.id; aviso=`Color: ${c.n}.`+(c.id==='naranja'?' En los cooperativos, el jugador 2 va en azul.':''); save(); pinta();});
+    card.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ACCESORIOS.find(x=>x.id===b.dataset.a);
+      if(!ganado(a)){aviso=`🔒 ${a.n}: ${a.como}.`; pinta(); return;}
+      if(!artePara(a)){aviso=`✏️ ${a.n}: ya lo ganaron; aparece en cuanto llegue su dibujo.`; pinta(); return;}
+      if(L.acc[a.lugar]===a.id) delete L.acc[a.lugar]; else L.acc[a.lugar]=a.id;
+      aviso=L.acc[a.lugar]===a.id?`${a.ico} ${a.n} puesto.`:`${a.n} quitado.`; save(); pinta();});
+    card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=PERSONAJES.find(x=>x.id===b.dataset.p);
+      aviso=ganado(p)?`${p.ico} ${p.n} elegido.`:`${p.como}.`; pinta();});
+  };
+  pinta();
+}
+function lookMapa(){const b=$('btnMiRobot'); if(b) b.style.display=GAME==='robo'?'':'none';}
+(()=>{const b=$('btnMiRobot'); if(b) b.onclick=abrirMiRobot;})();

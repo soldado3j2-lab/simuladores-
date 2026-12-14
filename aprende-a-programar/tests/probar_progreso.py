@@ -467,6 +467,43 @@ prueba("arte del encargo 3: estaciones, rejas de color, roca y jefe del Taller")
 }
 """)
 
+# «🎨 Mi robot»: colores y accesorios ganados (27-personaje.js)
+prueba("mi robot: colores libres, premios bloqueados, el jugador 2 cambia si el 1 es naranja")(r"""
+() => {
+  store.done = {}; store.teacher = false; store.look = {color:'oro', acc:{cabeza:'corona'}};
+  const L = look(); const malo = [];
+  if (L.color !== 'azul') malo.push('oro sin ganar debía volver a azul: ' + L.color);
+  if (L.acc.cabeza) malo.push('corona sin ganar debía quitarse');
+  if (COLORES_ROBOT.filter(c => ganado(c)).length !== 8) malo.push('debía haber 8 colores libres');
+  if (ACCESORIOS.filter(a => ganado(a)).map(a => a.id).join() !== 'gorra,audifonos,gafas_sol') malo.push('al inicio: gorra, audífonos y gafas');
+  store.look.color = 'naranja';
+  if (tintJugador(0) !== 'c:naranja' || tintJugador(1) !== undefined) malo.push('naranja: j1 ' + tintJugador(0) + ' j2 ' + tintJugador(1));
+  store.look.color = 'rojo';
+  if (tintJugador(1) !== 'c:naranja' || coloresDeTint('p2').c !== '#FF9F0A') malo.push('el jugador 2 debía seguir naranja');
+  if (mapRobotSVG(ASSETS.map_robot).includes('#4f8cc9')) malo.push('el robot del mapa no cambió de color');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("mi robot: premios por mundos, jefes y desafíos")(r"""
+() => {
+  store.teacher = false; store.done = {}; const malo = []; const id = x => ACCESORIOS.find(a => a.id === x);
+  for (const lv of LEVELS) if (lv.world === 'pradera' && !lv.desafio) store.done[lv.id] = true;
+  if (!ganado(id('mono')) || !ganado(id('corona'))) malo.push('Pradera terminada: moño y corona');
+  if (ganado(id('casco_minero')) || ganado(id('mochila_cohete'))) malo.push('casco y mochila aún no');
+  store.done.dpr = true; store.done.dcu = true;
+  if (!ganado(id('mochila_cohete')) || !ganado(id('sombrero_copa')) || ganado(id('corbatin'))) malo.push('2 desafíos: mochila y sombrero, no corbatín');
+  for (const lv of LEVELS) store.done[lv.id] = true;
+  if (!ACCESORIOS.every(ganado) || !COLORES_ROBOT.every(ganado)) malo.push('con todo ganado: todo abierto');
+  store.look = {color:'oro', acc:{}}; abrirMiRobot();
+  const n = document.querySelectorAll('#modalCard .look-color').length, bq = document.querySelectorAll('#modalCard .bloq').length;
+  if (n !== COLORES_ROBOT.length) malo.push('colores en pantalla: ' + n);
+  document.querySelector('#modalCard [data-c="verde"]').click();
+  if (store.look.color !== 'verde') malo.push('tocar verde no lo eligió');
+  closeModal();
+  return [!malo.length, malo.join(' | ') || 'ok (bloqueados con todo ganado: ' + bq + ')'];
+}
+""")
+
 def main():
     exe = os.environ.get("CHROME_PATH")
     with sync_playwright() as p:

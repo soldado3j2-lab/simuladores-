@@ -35,6 +35,15 @@ El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que re
 - **Arte del encargo 3:** estaciones (bloque, idea, punto de control apagado/encendido), carteles antes de cada zona (roca, imán, láser, oscuro), compuertas y botones rojo/azul/verde, la roca que rueda, la puerta que habla e íconos de nivel en el mapa.
 - Mapa: primero tarjetas grandes de mundo con su fondo SVG; al hacer clic, sus niveles (Nivel 1, Nivel 2, Cooperativo, Jefe). Lo usan todos los juegos.
 
+### «🎨 Mi robot»: personalizar el robot (diciembre 2026)
+
+Botón **🎨 Mi robot** en el mapa de Robo Misiones (`27-personaje.js`). El robot es **del grupo**: se guarda en `store.look` y viaja con el progreso.
+
+- **Colores:** 8 libres (azul, rojo, verde, morado, rosado, turquesa, naranja, grafito) + 2 de premio: **plateado** (vencer a los jefes de los 4 mundos) y **dorado** (ganar los 4 Desafíos). Se pinta cambiando `#0A84FF`/`#0062CC` de los SVG del robot y los azules de `map_robot.svg`. El jugador 2 va en naranja; si el 1 elige naranja, el 2 va en azul.
+- **Accesorios** (uno por lugar: cabeza, cara, cuello, espalda): al inicio gorra, audífonos y gafas de sol; Pradera → moño; Cueva → casco minero; Hielo → gorro de lana y bufanda; Fábrica → gafas de soldador; vencer a un jefe → corona; 1, 2 y 3 Desafíos → mochila cohete, sombrero de copa y corbatín; los 4 mundos → capa; todo el juego → birrete. Se dibujan con `ASSETS.acc_<id>` (moño: `acc_moño` o `acc_mono`) encima de la pose; mientras no llegue el dibujo salen como «✏️ dibujo en camino».
+- **Personajes:** por ahora solo Robo; dos lugares «Llega pronto» (2 y 4 Desafíos) para cuando lleguen los SVG `pj_<nombre>_<pose>`.
+- En **Modo profesor** todo sale desbloqueado.
+
 ### Desafíos y monedas (diciembre 2026)
 
 Pedido del profesor: cada mundo termina con un **Desafío** opcional y difícil que usa todo lo aprendido. Si un grupo lo gana, gana **una moneda** (el profe da monedas reales que se juntan para una impresión 3D).
