@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170">
+<!-- Gentle sea ripples around sandy shore (transparent bg) -->
+  <path d="M 16 122 Q 28 134 48 138" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 168 139 Q 192 134 205 120" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 78 156 Q 112 162 146 155" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Sandy shore all around (slightly wobbly 3/4 oval) -->
+  <path d="M 24 114 C 21 96 42 82 72 78 C 102 74 140 73 168 82 C 194 90 202 104 196 120 C 190 137 156 149 112 149 C 68 149 27 135 24 114 Z"
+        fill="#e9d3a1" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Warm sand cliff underside -->
+  <path d="M 29 121 C 44 139 80 146 113 146 C 151 146 184 136 194 121 C 184 130 152 137 112 137 C 75 137 42 131 29 121 Z"
+        fill="#d6bc82"/>
+
+  <!-- Grassy meadow top -->
+  <path d="M 38 110 C 37 94 58 84 86 82 C 116 80 148 80 170 89 C 186 96 189 108 182 118 C 174 129 144 135 110 135 C 74 135 39 126 38 110 Z"
+        fill="#5aa488" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Small rolling hill in the back-right -->
+  <path d="M 86 105 C 94 74 126 60 152 67 C 171 72 179 88 180 104 C 165 113 136 115 106 112 C 95 111 89 108 86 105 Z"
+        fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Hill sunlit pencil patch -->
+  <path d="M 103 87 C 112 71 134 66 150 71 C 160 75 166 84 166 94 C 150 97 123 96 103 87 Z"
+        fill="#5aa488"/>
+  <!-- Subtle pencil hatch lines on hill -->
+  <path d="M 154 96 L 164 103 M 144 100 L 154 107 M 133 103 L 142 109" stroke="#3e2a17" stroke-width="2" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Winding dirt footpath -->
+  <path d="M 96 132 C 102 122 115 118 122 112 C 129 106 123 99 131 94"
+        fill="none" stroke="#e9d3a1" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 96 132 C 102 122 115 118 122 112 C 129 106 123 99 131 94"
+        fill="none" stroke="#3e2a17" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round"/>
+
+  <!-- Round Tree 1 (left, taller) -->
+  <path d="M 67 110 L 66 88 L 74 88 L 73 110 Z" fill="#8d5b36" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 52 84 C 46 73 54 58 66 56 C 72 47 88 49 91 61 C 100 66 99 81 88 88 C 78 94 58 93 52 84 Z"
+        fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 57 76 C 55 66 63 58 72 58 C 78 58 83 62 84 68 C 75 68 65 71 57 76 Z" fill="#5aa488"/>
+  <!-- Little red apples/berries -->
+  <circle cx="64" cy="72" r="3" fill="#d9534f" stroke="#3e2a17" stroke-width="1.8"/>
+  <circle cx="81" cy="76" r="3" fill="#d9534f" stroke="#3e2a17" stroke-width="1.8"/>
+
+  <!-- Round Tree 2 (back-center, smaller) -->
+  <path d="M 109 86 L 109 72 L 115 72 L 115 86 Z" fill="#8d5b36" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 98 69 C 95 60 102 50 112 49 C 122 48 130 56 128 66 C 126 75 103 77 98 69 Z"
+        fill="#5aa488" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Round Tree 3 (right, on hill slope) -->
+  <path d="M 155 103 L 155 86 L 162 86 L 162 103 Z" fill="#8d5b36" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 141 82 C 138 71 146 59 158 58 C 169 57 179 66 177 78 C 175 89 146 91 141 82 Z"
+        fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 146 75 C 146 67 153 62 161 62 C 166 62 170 66 170 71 C 162 71 153 73 146 75 Z" fill="#5aa488"/>
+
+  <!-- Little meadow flowers & grass tufts -->
+  <path d="M 52 117 L 50 111 M 55 118 L 57 112 M 138 124 L 136 118 M 141 124 L 143 119" stroke="#3e2a17" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="82" cy="122" r="3.4" fill="#e0a23b" stroke="#3e2a17" stroke-width="1.8"/>
+  <circle cx="151" cy="118" r="3.2" fill="#d9534f" stroke="#3e2a17" stroke-width="1.8"/>
+  <circle cx="163" cy="112" r="2.8" fill="#f6ead0" stroke="#3e2a17" stroke-width="1.8"/>
+</svg>

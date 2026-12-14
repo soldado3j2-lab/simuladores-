@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<!-- Metal frame / underside lip -->
+  <rect x="2" y="2" width="36" height="15" rx="3" fill="#8E8E93" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Diagonal coloured hazard/team stripes on hatch face -->
+  <polygon points="8,3.5 14,3.5 10,15.5 4,15.5" fill="#FF453A"/>
+  <polygon points="19,3.5 25,3.5 21,15.5 15,15.5" fill="#FF453A"/>
+  <polygon points="30,3.5 36,3.5 32,15.5 26,15.5" fill="#FF453A"/>
+  <!-- Top walkable highlight edge -->
+  <line x1="4" y1="5" x2="36" y2="5" stroke="#E5E5EA" stroke-width="2" stroke-linecap="round" opacity="0.75"/>
+  <!-- Crisp outer hatch border over stripes -->
+  <rect x="2" y="2" width="36" height="15" rx="3" fill="none" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Two sturdy floor hinges (left & right) -->
+  <rect x="3" y="13" width="9" height="8" rx="2" fill="#B8241C" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="7.5" cy="17" r="1.6" fill="#E5E5EA"/>
+  <rect x="28" y="13" width="9" height="8" rx="2" fill="#B8241C" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="32.5" cy="17" r="1.6" fill="#E5E5EA"/>
+</svg>

@@ -86,10 +86,24 @@ function drawBackground(){
   if(sprReady(far)) layer(far,0.2); else ctx.drawImage(BG[theme.kind],0,0,W,H);
   if(sprReady(near)) layer(near,0.5);
 }
+// pilar: columna de '#' de una casilla de ancho que cuelga del techo (o del borde de arriba) entre pisos
+const SOLIDO_LADO='#I<>WZDQ';
+function pilar(c,r){
+  if(c<=0||c>=GW-1) return null;   // las paredes del borde no son pilares
+  const lado=rr=>!SOLIDO_LADO.includes(at(c-1,rr))&&!SOLIDO_LADO.includes(at(c+1,rr));
+  if(!lado(r)) return null;
+  let k=r; while(k>0&&at(c,k-1)==='#'&&lado(k-1)) k--;
+  let f=r; while(at(c,f+1)==='#'&&lado(f+1)) f++;
+  const colgado=k===0||SOLIDO_LADO.includes(at(c,k-1));
+  if(!colgado||f-k<1||!sprReady(spr('pillar_mid'))) return null;
+  return k===r?'pillar_top':'pillar_mid';
+}
+// trampilla: reja de color acostada en un piso (sin reja arriba ni abajo y con piso a un lado)
+const esTrampilla=(ch,c,r)=>at(c,r-1)!==ch&&at(c,r+1)!==ch&&(SOLIDO_LADO.includes(at(c-1,r))||SOLIDO_LADO.includes(at(c+1,r)));
 // tiles con imagen; devuelve true si ya quedó dibujado
 function tileSprite(ch,x,y,c,r){
   const w=artW(), f2=Math.floor(frame/20)%2+1;
-  if(ch==='#'){ const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
+  if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -99,7 +113,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='Q') return qDraw(x,y,c,r);
   if(ch==='n') return drawSpr('low_ceiling',x,y,T,LOWH+8);
   if(ch==='Z') return drawSpr('laser_emitter',x,y,T,T);
-  if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); let n=1; while(at(c,r+n)==='D') n++; return drawSpr('door_closed',x,y,T,Math.max(2,n)*T); }
+  if(ch==='D'){ if(at(c,r-1)==='D') return sprReady(spr('door_closed')); let n=1; while(at(c,r+n)==='D') n++; return n>=3&&sprReady(spr('door_tall'))?drawSpr('door_tall',x,y,T,n*T):drawSpr('door_closed',x,y,T,Math.max(2,n)*T); }
   return false;
 }
 
@@ -189,7 +203,8 @@ function drawTiles(){
       ctx.strokeStyle='#4a3424'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(x+12,y+4); ctx.lineTo(x+20,y+16); ctx.lineTo(x+14,y+24); ctx.lineTo(x+24,y+36); ctx.stroke();
     } else if(ch==='A'||ch==='B'||ch==='C'){
       const col=GATECOL[ch];
-      if(gateOpen[ch]){ctx.globalAlpha=.25;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.strokeRect(x+4,y+2,T-8,T-4);ctx.setLineDash([]);ctx.globalAlpha=1;}
+      if(esTrampilla(ch,c,r)&&drawSpr(gateOpen[ch]?'trapdoor_open':'trapdoor_'+GATENOM[ch],x,y,T,T)){}
+      else if(gateOpen[ch]){ctx.globalAlpha=.25;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.strokeRect(x+4,y+2,T-8,T-4);ctx.setLineDash([]);ctx.globalAlpha=1;}
       else if(!drawSpr('gate_'+GATENOM[ch],x,y,T,T)){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(x+4,y,T-8,T);ctx.fillStyle=col;for(let k=0;k<4;k++){rr(x+6+k*8,y,5,T,2);ctx.fill();}ctx.fillStyle='#1d1d1f';ctx.fillRect(x+3,y+T/2-3,T-6,6);}
     }
   }

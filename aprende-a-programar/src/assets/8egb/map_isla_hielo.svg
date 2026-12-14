@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170">
+<!-- Sea ripples -->
+  <path d="M 16 123 Q 30 135 50 139" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 170 140 Q 192 134 205 120" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 80 156 Q 112 162 145 155" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Sandy shore all around -->
+  <path d="M 23 114 C 21 96 44 82 74 78 C 106 74 146 75 172 84 C 196 92 202 107 195 122 C 188 138 153 149 111 149 C 67 149 26 135 23 114 Z"
+        fill="#e9d3a1" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 29 121 C 45 139 79 146 112 146 C 150 146 183 137 193 121 C 183 130 151 137 111 137 C 74 137 42 131 29 121 Z"
+        fill="#d6bc82"/>
+
+  <!-- Snowy ground blanket -->
+  <path d="M 36 110 C 37 94 59 84 87 82 C 118 80 150 82 172 91 C 187 98 188 111 179 121 C 167 132 138 136 109 136 C 72 136 35 126 36 110 Z"
+        fill="#f6ead0" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Icy peaks (back-left & center) -->
+  <polygon points="56,102 82,42 108,82 126,34 156,98 116,106" fill="#c9e4e2" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Shaded crystal facets -->
+  <polygon points="82,42 93,86 108,82" fill="#9cc9c4"/>
+  <polygon points="126,34 137,99 156,98" fill="#9cc9c4"/>
+  <!-- Snow caps on peaks -->
+  <polygon points="82,42 72,64 81,59 88,66 93,59" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="126,34 115,58 124,54 132,61 138,53" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Frozen pond (front-center) -->
+  <path d="M 88 118 C 86 108 104 103 125 104 C 145 105 157 112 153 121 C 149 130 124 132 106 130 C 94 129 89 124 88 118 Z"
+        fill="#9cc9c4" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ice shine lines -->
+  <path d="M 103 114 L 118 110 M 114 122 L 134 116 M 130 124 L 141 121" stroke="#f6ead0" stroke-width="2.4" stroke-linecap="round"/>
+
+  <!-- Snowy Pine Tree 1 (left) -->
+  <rect x="59" y="106" width="6" height="11" fill="#8d5b36" stroke="#3e2a17" stroke-width="2.6"/>
+  <polygon points="46,108 62,84 78,108" fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="50,94 62,73 74,94" fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="55,82 62,67 69,82 62,79" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Snowy Pine Tree 2 (right) -->
+  <rect x="163" y="104" width="6" height="11" fill="#8d5b36" stroke="#3e2a17" stroke-width="2.6"/>
+  <polygon points="150,106 166,82 182,106" fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="154,92 166,71 178,92" fill="#2f7d6d" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="159,80 166,65 173,80 166,77" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.2" stroke-linejoin="round"/>
+
+  <!-- Small snowy pine (back-right) -->
+  <polygon points="141,92 150,74 159,92" fill="#5aa488" stroke="#3e2a17" stroke-width="2.6" stroke-linejoin="round"/>
+  <polygon points="145,82 150,74 155,82" fill="#f6ead0" stroke="#3e2a17" stroke-width="2" stroke-linejoin="round"/>
+</svg>

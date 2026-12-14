@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170">
+<!-- Sea ripples -->
+  <path d="M 16 124 Q 30 137 52 141" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 168 141 Q 191 135 204 121" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 80 156 Q 112 162 144 156" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Sandy shore all around -->
+  <path d="M 22 115 C 20 96 43 82 74 78 C 108 74 148 75 173 84 C 197 92 203 108 195 123 C 187 139 152 149 110 149 C 66 149 25 135 22 115 Z"
+        fill="#e9d3a1" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 28 122 C 44 139 78 146 111 146 C 149 146 182 137 193 122 C 182 131 150 137 110 137 C 74 137 41 131 28 122 Z"
+        fill="#d6bc82"/>
+
+  <!-- Dark volcanic rock ground -->
+  <path d="M 38 112 C 39 97 60 88 89 86 C 121 84 152 86 172 95 C 186 102 187 114 178 123 C 166 133 137 136 108 136 C 72 136 37 127 38 112 Z"
+        fill="#7f7167" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Gentle puff of smoke above volcano -->
+  <path d="M 65 44 C 55 42 52 31 61 27 C 63 18 77 16 83 23 C 93 20 101 29 96 37 C 102 42 96 50 87 48 C 80 51 70 49 65 44 Z"
+        fill="#f6ead0" stroke="#3e2a17" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Gentle volcano (left) -->
+  <path d="M 45 112 L 66 56 L 86 56 L 107 112 C 92 117 61 117 45 112 Z"
+        fill="#6b584c" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Lava trickle -->
+  <path d="M 68 57 C 70 67 74 68 73 79 C 72 86 78 90 77 101" fill="none" stroke="#d9534f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M 72 57 C 75 64 81 66 83 74" fill="none" stroke="#e0a23b" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse cx="76" cy="56" rx="10" ry="3.5" fill="#d9534f" stroke="#3e2a17" stroke-width="2.6"/>
+
+  <!-- Factory chimneys (behind factory) -->
+  <rect x="118" y="54" width="11" height="30" fill="#8f837a" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="116" y="51" width="15" height="6" fill="#d9534f" stroke="#3e2a17" stroke-width="2.6" stroke-linejoin="round"/>
+  <rect x="137" y="61" width="10" height="24" fill="#8f837a" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="135" y="58" width="14" height="6" fill="#d9534f" stroke="#3e2a17" stroke-width="2.6" stroke-linejoin="round"/>
+  <!-- Tiny chimney smoke puffs -->
+  <circle cx="127" cy="42" r="5" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.4"/>
+  <circle cx="136" cy="34" r="6.5" fill="#f6ead0" stroke="#3e2a17" stroke-width="2.4"/>
+
+  <!-- Small factory building (right) -->
+  <path d="M 107 117 L 107 84 L 125 75 L 125 84 L 143 75 L 143 84 L 164 84 L 164 117 Z"
+        fill="#b8a898" stroke="#3e2a17" stroke-width="3" stroke-linejoin="round"/>
+  <!-- Factory glowing windows & door -->
+  <rect x="115" y="92" width="10" height="9" rx="1.5" fill="#e0a23b" stroke="#3e2a17" stroke-width="2.4"/>
+  <rect x="131" y="92" width="10" height="9" rx="1.5" fill="#e0a23b" stroke="#3e2a17" stroke-width="2.4"/>
+  <rect x="148" y="97" width="10" height="20" rx="1.5" fill="#d9534f" stroke="#3e2a17" stroke-width="2.4"/>
+
+  <!-- Curved industrial pipes -->
+  <path d="M 164 102 L 176 102 C 181 102 181 116 175 116 L 164 116" fill="none" stroke="#e0a23b" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 164 102 L 176 102 C 181 102 181 116 175 116 L 164 116" fill="none" stroke="#3e2a17" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M 92 122 L 107 122 L 107 110" fill="none" stroke="#e0a23b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 92 122 L 107 122 L 107 110" fill="none" stroke="#3e2a17" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

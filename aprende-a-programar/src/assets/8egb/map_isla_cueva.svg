@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 170">
+<!-- Sea ripples -->
+  <path d="M 18 124 Q 32 137 54 141" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 166 141 Q 190 135 204 121" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+  <path d="M 82 157 Q 112 162 142 156" fill="none" stroke="#9cc9c4" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Sandy shore all around -->
+  <path d="M 22 115 C 20 96 44 82 76 79 C 110 75 148 76 174 85 C 197 93 203 108 195 123 C 187 139 152 149 110 149 C 66 149 25 135 22 115 Z"
+        fill="#e9d3a1" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 28 122 C 44 139 78 146 111 146 C 149 146 182 137 193 122 C 182 131 150 137 110 137 C 74 137 41 131 28 122 Z"
+        fill="#d6bc82"/>
+
+  <!-- Rocky ground plateau -->
+  <path d="M 38 112 C 39 97 60 88 88 86 C 120 84 152 86 172 95 C 186 102 187 114 178 123 C 166 133 136 136 108 136 C 72 136 37 127 38 112 Z"
+        fill="#b89872" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Brown jagged mountain -->
+  <path d="M 48 113 L 64 74 L 84 54 L 106 31 L 128 49 L 146 42 L 166 76 L 178 111 C 162 121 134 125 108 125 C 80 125 58 120 48 113 Z"
+        fill="#9a724d" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Mountain shadow face (right slope, flat colour) -->
+  <path d="M 106 31 L 116 58 L 130 66 L 146 42 L 166 76 L 178 111 L 138 121 L 122 86 L 108 62 Z"
+        fill="#7d5839"/>
+  <!-- Craggy rock sketch lines -->
+  <path d="M 73 79 L 87 68 M 82 88 L 93 80 M 148 74 L 159 88 M 138 59 L 147 68"
+        stroke="#3e2a17" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- Dark cave mouth -->
+  <path d="M 87 121 C 86 98 95 81 112 80 C 129 79 138 96 137 121 C 124 124 100 124 87 121 Z"
+        fill="#2c1d13" stroke="#3e2a17" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Wooden mine arch beam & tiny gold lantern -->
+  <path d="M 92 120 L 94 90 L 130 90 L 132 120" fill="none" stroke="#c0844c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 91 90 L 133 90" stroke="#3e2a17" stroke-width="3" stroke-linecap="round"/>
+  <rect x="118" y="93" width="8" height="10" rx="2" fill="#e0a23b" stroke="#3e2a17" stroke-width="2.2"/>
+
+  <!-- Purple crystals (left cluster) -->
+  <polygon points="56,118 52,96 61,89 68,101 66,119" fill="#8c5fb8" stroke="#3e2a17" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="65,121 67,102 76,97 79,112 75,122" fill="#b48be0" stroke="#3e2a17" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="48,120 42,107 49,103 55,114" fill="#b48be0" stroke="#3e2a17" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Purple crystals (right cluster) -->
+  <polygon points="150,119 154,96 164,91 169,106 164,120" fill="#8c5fb8" stroke="#3e2a17" stroke-width="2.8" stroke-linejoin="round"/>
+  <polygon points="163,121 171,105 179,104 180,118 172,123" fill="#b48be0" stroke="#3e2a17" stroke-width="2.6" stroke-linejoin="round"/>
+
+  <!-- Small loose pebbles -->
+  <ellipse cx="77" cy="129" rx="6" ry="3.5" fill="#9a724d" stroke="#3e2a17" stroke-width="2.4"/>
+  <ellipse cx="145" cy="129" rx="5" ry="3" fill="#9a724d" stroke="#3e2a17" stroke-width="2.4"/>
+</svg>

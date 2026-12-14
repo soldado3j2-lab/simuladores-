@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+<!-- Thin hinged hatch leaf hanging vertically downward on left side -->
+  <rect x="2" y="8" width="9" height="30" rx="2.5" fill="#8E8E93" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <line x1="6.5" y1="12" x2="6.5" y2="34" stroke="#E5E5EA" stroke-width="2" stroke-linecap="round"/>
+  <!-- Left floor hinge bracket -->
+  <rect x="2" y="2" width="10" height="9" rx="2" fill="#636366" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="7" cy="6.5" r="1.6" fill="#E5E5EA"/>
+  <!-- Small right catch-bracket flush with floor edge -->
+  <rect x="31" y="2" width="7" height="8" rx="2" fill="#636366" stroke="#1C1C1E" stroke-width="3" stroke-linejoin="round"/>
+</svg>
