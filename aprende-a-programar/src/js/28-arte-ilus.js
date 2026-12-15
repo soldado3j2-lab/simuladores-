@@ -63,24 +63,33 @@ function posesIlus(pose,p){
   return [nuevo,viejo,'idle'];
 }
 const RILUS=56;   // alto del dibujo del robot (el cuerpo mide 34 px; antenas y pies sobresalen)
+/* personaje elegido en «🎨 Mi robot» (encargo 10: 15 poses cada uno, pj_<id>_<pose>). Lo usa el jugador 1;
+   el 2 sigue siendo el robot verde menta. Los personajes no llevan accesorios (los del robot van sobre su cabeza) */
+function pjElegido(p){
+  if(!p||p.i!==0||typeof look!=='function'||typeof ILUS==='undefined') return null;
+  let id; try{ id=look().pj; }catch(e){ return null; }
+  return id&&id!=='robot'&&ILUS['pj_'+id+'_idle']?'pj_'+id:null;
+}
 // dibuja el robot ilustrado (con sus accesorios) y devuelve el nombre de la pose usada, o false
 function robotIlus(p,pose){
   if(!ARTE_ILUS.on) return false;
-  const k=0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null;
+  const k=0, cid=typeof colorJugador==='function'?colorJugador(p.i).id:null, pj=pjElegido(p);
   let im=null, usada=null;
-  for(const q of posesIlus(pose,p)){ im=robotIlusColor(k,q,cid); if(im){usada=q; break;} }
+  for(const q of posesIlus(pose,p)){ im=pj?imgIlus(pj+'_'+q):robotIlusColor(k,q,cid); if(im){usada=q; break;} }
   if(!im) return false;
   // sin dibujo de agachado (solo paquete 2) se aplasta el de pie
   const agach=pose==='crouch'&&usada!=='agachado', hh=agach?RILUS*.62:RILUS, ww=RILUS*(agach?1.12:1);
   const x=p.x+p.w/2-ww/2, y=p.y+p.h-hh+2;
   ctx.fillStyle='rgba(59,38,24,.18)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,14,3.5,0,0,Math.PI*2); ctx.fill();   // sombra
-  if(!agach) accesoriosIlus(p,usada,x,y,RILUS,'atras');
+  if(!agach&&!pj) accesoriosIlus(p,usada,x,y,RILUS,'atras');
   if(p.facing<0){ctx.save();ctx.translate(x+ww,y);ctx.scale(-1,1);ctx.drawImage(im,0,0,ww,hh);ctx.restore();} else ctx.drawImage(im,x,y,ww,hh);
-  if(!agach) accesoriosIlus(p,usada,x,y,RILUS,'delante');
+  if(!agach&&!pj) accesoriosIlus(p,usada,x,y,RILUS,'delante');
   return usada;
 }
 // vista de «🎨 Mi robot» con el robot ilustrado (null si no hay dibujo)
 function lookVistaIlus(){
+  const pj=pjElegido({i:0});
+  if(pj) return `<div class="look-vista ilus"><img src="${ILUS[pj+'_idle']}" alt=""></div>`;
   const im=robotIlusColor(0,'idle',colorJugador(0).id); if(!im) return null;
   let url; try{ if(im instanceof HTMLCanvasElement) url=im.toDataURL(); else url=im.src; }catch(e){ return null; }
   const acc=cual=>(typeof accesoriosPuestosIlus==='function'?accesoriosPuestosIlus(cual):[]).map(n=>`<img class="acc" src="${ILUS[n]}" alt="">`).join('');

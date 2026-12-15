@@ -20,7 +20,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 2. **Isla Cielo** (portal propio): su arte ya está en `src/assets/ilustraciones-pendientes/cielo/`. Falta diseñar la mecánica, los niveles (con su camino Solo) y el jefe.
 3. **Isla Neón** (correr con energía): su arte ya está en `src/assets/ilustraciones-pendientes/neon/`.
 4. **Objetos especiales** en los niveles (estrella de inmunidad, etc.).
-5. **Personajes nuevos** (Ninja, Aprendiz de mago, Pirata, Chagra): pedir su arte con las 15 poses completas, como el robot. Nunca armar un muñeco por piezas.
+5. ~~Personajes nuevos~~ ✅ los 6 están en el juego (encargo 10). Si el profesor quiere más (capitán, futbolista, guerrero), pedirlos **originales**: no copiar personajes de series ni personas reales.
 6. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 
 ## C. Otros juegos

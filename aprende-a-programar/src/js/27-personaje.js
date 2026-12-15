@@ -5,7 +5,7 @@
    Es del grupo: viaja con el progreso (cuentas) como lo demás del store.
    - Colores: cambian los colores clave de los SVG (#0A84FF y su sombra #0062CC).
    - Accesorios: ASSETS['acc_<id>'] (64×64, encima de la pose). Sin dibujo todavía → «dibujo en camino».
-   - Personajes: por ahora solo Robo; los nuevos (pj_<nombre>_<pose>) llegan con sus SVG.
+   - Personajes: Robo y 6 con dibujo de 15 poses (encargo 10, pj_<id>_<pose>); los dibuja robotIlus (28-arte-ilus.js).
    ========================================================= */
 const COLORES_ROBOT=[
   {id:'azul',n:'Azul',c:'#0A84FF',s:'#0062CC'},
@@ -135,7 +135,7 @@ function abrirMiRobot(){
       return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!arte?' pronto':''}" data-a="${a.id}"><span class="ico">${a.ico}</span><b>${a.n}</b><small>${est}</small></button>`;}).join('');
     const pj=personajes().map(p=>{const ok=ganado(p), listo=pjListo(p), on=L.pj===p.id;
       const est=!ok?'🔒 '+p.como:!listo?'✏️ dibujo en camino':on?'✔ Elegido':'Ganado';
-      return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!listo?' pronto':''}" data-p="${p.id}"><span class="ico">${p.ico}</span><b>${p.n}</b><small>${est}</small></button>`;}).join('');
+      return `<button type="button" class="look-acc${on?' on':''}${ok?'':' bloq'}${ok&&!listo?' pronto':''}" data-p="${p.id}"><span class="ico">${listo&&p.id!=='robot'?`<img src="${ILUS['pj_'+p.id+'_idle']}" alt="" style="width:44px;height:44px;object-fit:contain">`:p.ico}</span><b>${p.n}</b><small>${est}</small></button>`;}).join('');
     const ganados=ACCESORIOS.filter(ganado).length;
     modal(`<h3>🎨 Mi robot</h3><div class="look">${lookVista()}<div class="look-info"><p class="look-aviso" id="lookAviso">${aviso}</p>
       <h4>Color</h4><div class="look-colores">${col}</div></div></div>
@@ -154,7 +154,7 @@ function abrirMiRobot(){
     card.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=personajes().find(x=>x.id===b.dataset.p);
       if(!ganado(p)){aviso=`🔒 ${p.n}: ${p.como}.`; pinta(); return;}
       if(!pjListo(p)){aviso=`✏️ ${p.n}: aparece en cuanto llegue su dibujo.`; pinta(); return;}
-      L.pj=p.id; aviso=`${p.ico} ${p.n} elegido.`; save(); pinta();});
+      L.pj=p.id; aviso=`${p.ico} ${p.n} elegido.`+(p.id!=='robot'?' Los accesorios son solo del robot; en los cooperativos el jugador 2 sigue siendo el robot.':''); save(); pinta();});
   };
   pinta();
 }
