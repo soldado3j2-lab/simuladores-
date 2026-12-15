@@ -26,7 +26,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 6. Arte de los 7 enemigos nuevos (`docs/graficos/prompt-enemigos.md`); hoy se dibujan con código.
 7. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 8. Terreno de Fábrica, Taller y Neón: siguen con su relleno viejo (ladrillo, madera y metal combinan mejor); Neón no tiene rampas. Si el profesor quiere, pedir rampas dibujadas para esos mundos.
-9. **Arte del cuaderno** (encargo 12, `docs/graficos/prompt-cuaderno.md`): pupitre, papel, espiral, cintas, pestañas, útiles y garabatos por mundo. Cuando llegue, conectarlo en el CSS del «cuaderno abierto».
+9. **Arte pendiente (barrido, `docs/graficos/prompt-barrido.md`):** encargos 11 a 16 (enemigos, cuaderno, mapas con dos caminos, Neón y Cielo con jefe Nube Tormenta, objetos que hoy son de código, Capitán y guerrero). **Arte del cuaderno** (encargo 12, `docs/graficos/prompt-cuaderno.md`): pupitre, papel, espiral, cintas, pestañas, útiles y garabatos por mundo. Cuando llegue, conectarlo en el CSS del «cuaderno abierto».
 10. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
 
 ## C. Otros juegos
