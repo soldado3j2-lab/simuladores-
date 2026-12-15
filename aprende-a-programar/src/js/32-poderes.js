@@ -16,12 +16,14 @@
      pw_energia · pw_gemas · pw_codigo (reporteros), pw_poder · pw_delante (sensores)
      pw_portal «poner portal aquí» · pw_viajar «viajar al portal» · pw_hayportal (Cielo):
        el portal es como una variable que recuerda un LUGAR; el monitor muestra su columna y fila.
+       Se usa una vez: al viajar desaparece («si ¿hay portal? viajar, si no poner portal» en una tecla).
    Se engancha al motor con: pwCargar (loadWorld), pwTick (update), pwAct/pwRep/pwCond,
    killPlayer (p.poder), y al dibujo con pwTile, pwDraw, pwDrawFrente y pwHUD (11-dibujo.js).
    ========================================================= */
 const ENERGIA_MAX=100, ORBE_COSTO=25;
 const PW={orbes:[],dianas:[],cargas:[],gemas:[],pistas:[],estrellas:[],gemTot:0,gem:0,codMal:0,abiertoU:false,abiertoC:false};
-const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||lv.portal||PW.gemTot||PW.dianas.length||PW.estrellas.length));
+const pwConPortal=lv=>!!(lv&&(lv.portal||lv.world==='cielo'));
+const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
 
 function pwCargar(lv){
   PW.orbes=[];PW.dianas=[];PW.cargas=[];PW.gemas=[];PW.pistas=[];PW.estrellas=[];PW.gem=0;PW.codMal=0;PW.abiertoU=false;PW.abiertoC=false;
@@ -127,14 +129,15 @@ function* pwAct(p,b){
       PW.orbes.push({x:p.x+p.w/2+p.facing*16,y:p.y+(p.crouch?p.h*0.5:15),vx:p.facing*9,life:55,p});
       p.cdO=18; sfx('laser'); break;
     }
-    case 'pw_portal':
-      if(!p.onGround){ if(!(p.bubbleT>0)){p.bubble='El portal va en el suelo 🌀'; p.bubbleT=60;} break; }
+    case 'pw_portal':   // poner y viajar comparten una espera de medio segundo: así una tecla sostenida no pone y viaja a la vez
+      if(p.cdV>0) break;
+      if(!p.onGround&&!rectSolid(p.x+2,p.y+p.h,p.w-4,3)){ if(!(p.bubbleT>0)){p.bubble='El portal va en el suelo 🌀'; p.bubbleT=60;} break; }
       if(p.portal&&Math.abs(p.portal.x-p.x)<4&&Math.abs(p.portal.y-p.y)<4) break;
-      p.portal={x:p.x,y:p.y}; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;
+      p.portal={x:p.x,y:p.y}; p.cdV=30; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;
     case 'pw_viajar':
       if(p.cdV>0) break;
       if(!p.portal){ p.cdV=30; p.bubble='Todavía no hay portal 🌀'; p.bubbleT=60; break; }
-      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);
+      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.portal=null; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);   // el portal se usa una vez
       if(p.held){p.held.x=p.x+p.w/2-p.held.w/2; p.held.y=p.y-p.held.h+2;}
       burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',20,4); sfx('dash'); break;
   }
@@ -261,7 +264,7 @@ function pwHUD(){
   for(const p of players) if(p.energia!=null) filas.push(['en',p]);
   if(PW.gemTot) filas.push(['gem']);
   if(level.codigo) filas.push(['cod']);
-  if(level.portal) for(const p of players) filas.push(['por',p]);
+  if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
   const w=200, h=12+filas.length*26, x0=W-w-10, y0=level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
   cajaPapel(x0,y0,w,h,12); ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
@@ -275,4 +278,14 @@ function pwHUD(){
       cs.forEach((d,i)=>{ const bx=x0+44+i*26; ctx.fillStyle=d==='_'?'rgba(59,38,24,.15)':'#2D7D7B'; rr(bx,y-16,22,20,5); ctx.fill(); ctx.fillStyle=d==='_'?'rgba(59,38,24,.45)':'#fff'; ctx.textAlign='center'; ctx.fillText(d==='_'?'?':d,bx+11,y); ctx.textAlign='left'; }); }
     else if(t==='por'){ ctx.fillText(J(p)+'🌀 '+(p.portal?'col '+Math.floor((p.portal.x+p.w/2)/T)+', fila '+(GH-1-Math.floor((p.portal.y+p.h-1)/T)):'sin portal'),x0+12,y); }
   });
+}
+
+// nube que se esfuma (Cielo): es la arena suelta de 30-solo.js dibujada como nube
+function pwNube(x,y,c,r){
+  const t=SOLO.cae[c+','+r]; if(t!=null){ x+=(Math.random()-.5)*3; ctx.globalAlpha=0.6; }
+  if(!dibIlus('adorno_cielo',x-4,y-6,T+8,T+8)){
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb6cc'; ctx.lineWidth=2;
+    for(const [a,b,rad] of [[10,22,10],[20,16,13],[30,22,10],[20,26,11]]){ circ(x+a,y+b,rad); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x+20,y+16,13,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }
+  ctx.globalAlpha=1; return true;
 }

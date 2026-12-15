@@ -177,6 +177,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='#'){ const pl=pilar(c,r); if(pl) return drawSpr(pl,x,y,T,T); if(typeof pisoIlus==='function'&&pisoIlus(x,y,c,r)) return true; const above=at(c,r-1); return drawSpr(!'#I<>'.includes(above)?`tile_${w}_top`:`tile_${w}_fill`,x,y,T,T); }
   if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;
   if((ch==='/'||ch==='\\')&&typeof drawRampa==='function') return drawRampa(ch,x,y,c,r);
+  if(ch==='S'&&level&&level.world==='cielo'&&typeof pwNube==='function') return pwNube(x,y,c,r);   // nube que se esfuma
   if('=|%S'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
   if('Ju&'.includes(ch)&&typeof pwTile==='function') return pwTile(ch,x,y,c,r);   // puertas de poderes (32-poderes.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);

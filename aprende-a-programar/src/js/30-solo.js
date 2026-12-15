@@ -54,7 +54,7 @@ function soloFisica(p,vy0){
   // ascensor: si el robot quedó un poco por debajo de su borde (entró caminando o el ascensor sube hacia él), se para encima
   if(p.vy>=0&&!p.dy) for(const pl of plats) if(pl.vert&&p.x+p.w>pl.x+2&&p.x<pl.x+pl.w-2&&p.y+p.h>pl.y&&p.y+p.h<=pl.y+pl.h+2&&!rectSolid(p.x,pl.y-p.h-0.01,p.w,p.h)){
     p.y=pl.y-p.h-0.01; p.onGround=true; p.onPlat=pl; p.vy=0; }
-  if(p.onGround) for(const [c,r] of pies(p)) if(at(c,r)==='S'){ const k=c+','+r; if(SOLO.cae[k]==null) SOLO.cae[k]=lt+5; }
+  if(p.onGround) for(const [c,r] of pies(p)) if(at(c,r)==='S'){ const k=c+','+r; if(SOLO.cae[k]==null) SOLO.cae[k]=lt+(level&&level.world==='cielo'?20:5); }   // la nube del Cielo aguanta un poco más: se cruza caminando sin parar
 }
 // una vez por cuadro: la arena suelta se cae y vuelve a salir
 function soloTick(){
@@ -64,7 +64,7 @@ function soloTick(){
     if(SOLO.cae[k]>lt) continue;
     const [c,r]=k.split(',').map(Number); delete SOLO.cae[k];
     if(grid[r][c]!=='S') continue;
-    grid[r][c]='.'; SOLO.vuelve.push({c,r,t:lt+200}); burst(c*T+T/2,r*T+T/2,'#d9a55a',14,3); sfx('drop');
+    grid[r][c]='.'; SOLO.vuelve.push({c,r,t:lt+200}); burst(c*T+T/2,r*T+T/2,level&&level.world==='cielo'?'#ffffff':'#d9a55a',14,3); sfx('drop');
   }
   SOLO.vuelve=SOLO.vuelve.filter(v=>{
     if(v.t>lt) return true;

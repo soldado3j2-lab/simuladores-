@@ -193,7 +193,7 @@ prueba("niveles Solo: verticales (cámara que sube y baja) y con su mecánica nu
   }
   const L2 = L.find(l => l.id === 'ps1'); openLevel(L2, L.indexOf(L2)); closeModal(); startGame();
   const p = players[0]; p.y = (GH - 3) * T; updateCam(true); const cy = camY; playing = false;
-  return [ss.length === 10 && !mal.length && cy > 0, `solos=${ss.length} ${mal.join(', ')} camY=${cy}`];
+  return [ss.length === 14 && !mal.length && cy > 0, `solos=${ss.length} ${mal.join(', ')} camY=${cy}`];
 }
 """)
 prueba("pantalla temática: el mundo pinta la pantalla del nivel y de la isla; la portada sigue de papel")(r"""
@@ -215,7 +215,7 @@ prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cue
   const ok1 = isUnlocked(i) && isUnlocked(sig);
   const r1 = calcResumen(); store.done.dpr = true; const r2 = calcResumen();
   const ok2 = !r1.desafios.includes('dpr') && r2.desafios.includes('dpr') && r2.puntos === r1.puntos + 5;
-  const ok3 = etiquetaNivel(L[i]) === '🪙 Desafío' && L.filter(l => l.desafio).length === 5;   // Pradera, Cueva, Hielo, Fábrica y Desierto
+  const ok3 = etiquetaNivel(L[i]) === '🪙 Desafío' && L.filter(l => l.desafio).length === 7;   // Pradera, Cueva, Hielo, Fábrica, Desierto, Neón y Cielo
   store.done = JSON.parse(antes);
   return [ok1 && ok2 && ok3, JSON.stringify({ok1, ok2, ok3})];
 }

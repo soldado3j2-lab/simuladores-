@@ -144,7 +144,134 @@ const NEON_SOLO=[
 (function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of NEON_LV){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];
   if(lv.quitar) lv.blocks=lv.blocks.filter(b=>!lv.quitar.includes(b)); if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];}
   LEVELS.push(...NEON_LV);})();
+
+/* =================== CIELO =================== */
+const PORTAL_TG=k=>S(B('tecla',{key:k}),B('sisino',{},[B('pw_viajar')],B('pw_hayportal'),[B('pw_portal')]));
+const CTRL_CIELO=[...CTRL_NEON,PORTAL_TG('KeyV')];
+const CIELO_MAP=/*CMAPAS*/{
+ ka:["........................W.........#.......####...............#..............#..............#.......................", "........................W.........#.......####...............#..............#..............#.......................", "........................W.........#.......####...............#..............#..............#.......................", "........................W.........#.......####.*.............#..............#..............#.......................", "........................W.........#.......####...............#..............#..............#.......................", "........................W.........#.......####....##.........#..............#..............#.......................", "...............*........W.........#.......####....##.........J..............#..............#.......................", "........................W....K....D.......####....##.........J..............D..............D.......................", "........................W...###...D.......####....##.........J..............D..............D.......................", ".1...$.............$....W.........D...$...nnnn....##.....o.E.J..$...........D...$..........D...............$....F..", "###########...#######################################################...############...########SSSSSSSSS###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################...############...########.........###########", "###########...#######################################################.K.############.K.########.........###########", "###########...#################################################################################.........###########"],
+ kb:["............................................................#.....#............................", "............................................................#.....#............................", "............................................................#.....#............................", "............................................................#.....#............................", "............................................................#.....#............................", "...............................q.....................q......#.....#............................", "..............................###....................S......u.....&.................*..........", "............................................................u.....&............................", "............................S......................S........u.....&............................", ".1...............$..................E.?...$.............?...u.....&...$...................F....", "########SSSSSS########...#####################...#########################SSSSSS###############", "########......########...#####################...#########################......###############", "########......########...#####################...#########################......###############", "########......########...#####################...#########################......###############", "########......########...#####################...#########################......###############", "########......########.q.#####################...#########################......###############", "########......########...#####################...#########################......###############", "########......########...#####################...#########################......###############", "########......########.?.#####################.q.#########################......###############", "########......############################################################......###############"],
+ kc1:["..........#.........", "..........#.........", "..........#.........", "..........#.........", "..........#.........", "..........#.........", "..........A.........", "..........A.....*...", "..........A.........", ".12.......A..a....F.", "#####...############", "#####...############", "#####...############", "#####...############", "#####.a.############", "####################"],
+ kc2:["...................#....", "...................#....", "...................#....", "...................#....", "...................#....", "....?*.............#....", "...###.............&....", "...................&....", ".......S...........&....", ".12.........?....?.&..F.", "#########SSSSSS#########", "#########......#########"],
+ kc3:[".........#....#.....", ".........#....#.....", ".........#....#.....", "..2......#....#.....", "..b......#....#.....", "#####....#....#.....", ".........A.*..B.....", ".........A....B.....", ".........A....B.....", ".1....a..A....B...F.", "####################", "####################"],
+ kj:["....................", "....................", "..........X.........", ".......######.......", "....................", ".....S..............", "....................", "...S................", "....................", "..1.................", "####################", "####################"],
+ kde:["....#...................................", "....#...................................", "....#...................................", "....#...................................", "....#...................................", "....#...................................", "....#...................................", "....D...................................", "....D...................................", ".F..D..1............*...............K...", "########################################", "########################################"],
+ ks1:["....................", "....................", ".................F..", "..............######", "....................", "............S.......", "....................", ".....S...S..........", ".*..................", "###.................", "....................", "....S...............", "....................", ".....S..............", ".........*..........", "........####........", "....................", "..............S.....", "....................", ".................S..", "..............*.....", "............####....", "....................", ".........S..........", "....................", "......S.............", "..1.................", "#####...............", "....................", "...................."],
+ ks2:["...............#....", "...............D....", "..1............D..F.", "########...#########", "....................", "....................", "....................", "....................", ".....*..............", "....####............", "....................", "....................", "....................", "....................", "....................", "............*.......", "...........####.....", "....................", "....................", "....................", "....................", "....................", "......*.............", ".....####...........", "....................", "....................", "....................", "...........K........", "####################", "####################"],
+}/*FIN*/;
+
+/* --- jefe del Cielo: Nube Tormenta ---
+   vuela arriba y deja caer granizo donde está el robot. Cada tanto baja a DESCANSAR sobre la plataforma
+   alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: lo mejor es dejar un
+   portal en la plataforma y viajar cuando ella baja. */
+JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
+  update(B,P,pcx,bcx){
+    const fast=B.hp<=2, alto=26, cama={x:400-B.w/2,y:3*T-B.h};
+    if(B.lastHp==null) B.lastHp=B.hp;
+    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='sube';B.t=0;B.vuln=false;shakeAmt=6;}}
+    if(B.state==='idle'){B.state='sube';B.t=0;}
+    if(B.state==='vuela'){ B.harm=true;B.vuln=false;
+      const tx=Math.max(T,Math.min(GW*T-T-B.w,pcx-B.w/2)); B.x+=Math.max(-2.5,Math.min(2.5,tx-B.x)); B.y+=(alto+Math.sin(lt*0.07)*8-B.y)*0.1;
+      if(B.t%(fast?48:66)===20) warns.push({x:Math.max(30,Math.min(GW*T-30,pcx)),t:42,kind:'rock'});
+      if(B.t>(fast?250:300)){B.state='baja';B.t=0;} }
+    else if(B.state==='baja'){ B.harm=true; const dx=cama.x-B.x, dy=cama.y-B.y; B.x+=Math.max(-3,Math.min(3,dx)); B.y+=Math.max(-2,Math.min(2,dy));
+      if(Math.abs(dx)<1&&Math.abs(dy)<1){B.state='descansa';B.t=0;sfx('glide');} }
+    else if(B.state==='descansa'){ B.harm=false;B.vuln=true; if(B.t>(fast?160:200)){B.state='sube';B.t=0;B.vuln=false;} }
+    else if(B.state==='sube'){ B.harm=false;B.vuln=false; B.y-=2.5; if(B.y<=alto){B.y=alto;B.state='vuela';B.t=0;} }
+  },
+  draw(B,bcx){
+    const cy=B.y+B.h/2, des=B.state==='descansa', gris=des?'#dfe7f0':'#8d99ad';
+    if(B.state==='vuela'&&frame%4<2){ ctx.strokeStyle='rgba(120,150,190,.6)'; ctx.lineWidth=2; for(let k=0;k<5;k++){const x=B.x+12+k*18+(frame%8); ctx.beginPath(); ctx.moveTo(x,B.y+B.h); ctx.lineTo(x-4,B.y+B.h+16); ctx.stroke();} }
+    ctx.fillStyle=gris; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3;
+    const bol=[[-30,6,20],[-10,-6,26],[16,-4,24],[34,8,18],[0,12,22]];
+    for(const [a,b,r] of bol){ circ(bcx+a,cy+b,r); ctx.fill(); }
+    ctx.beginPath(); ctx.arc(bcx-10,cy-6,26,Math.PI*1.05,Math.PI*1.85); ctx.arc(bcx+16,cy-4,24,Math.PI*1.2,Math.PI*1.95); ctx.stroke();
+    ctx.fillStyle='#3B2618';
+    if(des){ ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(bcx-16,cy+2); ctx.lineTo(bcx-6,cy+2); ctx.moveTo(bcx+6,cy+2); ctx.lineTo(bcx+16,cy+2); ctx.stroke();
+      ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('z',bcx+34,cy-22-(frame%40)/4); ctx.fillText('z',bcx+46,cy-34-(frame%40)/4); }
+    else { circ(bcx-11,cy+2,4); ctx.fill(); circ(bcx+11,cy+2,4); ctx.fill(); ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(bcx-18,cy-8); ctx.lineTo(bcx-6,cy-4); ctx.moveTo(bcx+18,cy-8); ctx.lineTo(bcx+6,cy-4); ctx.stroke();
+      ctx.fillStyle='#ffd60a'; ctx.beginPath(); ctx.moveTo(bcx+4,cy+20); ctx.lineTo(bcx-6,cy+36); ctx.lineTo(bcx+2,cy+36); ctx.lineTo(bcx-4,cy+50); ctx.lineTo(bcx+10,cy+30); ctx.lineTo(bcx+2,cy+30); ctx.closePath(); ctx.fill(); }
+  }};
+
+const CIELO_LV=[
+ {world:'cielo',long:true,energia:true,id:'ka',title:'Puertas del cielo',chips:['portal propio','recordar un lugar','¿hay portal?'],reset:true,inicio:['tecla','mover'],newBlocks:['pw_portal','pw_viajar','pw_hayportal'],players:1,
+  stations:[
+   {blocks:['saltar'],titulo:'Repaso: saltar.',texto:'Bienvenido al Reino del Cielo. En el Nivel 1 tu robot empieza <b>vacío</b>: vuelve a programar lo que ya sabes. Cuidado: si caes al vacío, vuelves a la última 🧩.',pista:'«al presionar tecla ↑» + «saltar con fuerza 12». Mantén → y toca ↑ antes del vacío.'},
+   {blocks:['coger','pegar'],titulo:'Repaso: coger y pegar.',texto:'La pared de ladrillos se rompe con un golpe y la llave de la repisa abre la puerta.',pista:'«al presionar tecla X» + «pegar» y «al presionar tecla espacio» + «coger / soltar objeto».'},
+   {blocks:['agachar','linterna','repetir','dsalto','ssuelo','sisino','spared','subir','bajar','pw_orbe','pw_energia','op_gt'],titulo:'Repaso de los otros mundos.',texto:'Un túnel bajo, un muro alto y una puerta de energía con su diana.',pista:'«↓» agacharse; ↑: «si ¿tocando el suelo? saltar 13, si no doble salto 13»; Z: «si mi energía > 24 entonces lanzar orbe».'},
+   {blocks:['pw_portal','pw_viajar'],titulo:'Nuevo: portal propio 🌀',texto:'La llave está en el fondo de un <b>pozo</b>: si bajas, no puedes volver a subir saltando. Tu robot puede <b>poner un portal</b> en el suelo y después <b>viajar al portal</b>. El portal <b>recuerda un lugar</b>, como una variable: mira su columna y fila en el monitor. Se usa <b>una vez</b>: al viajar desaparece.',pista:'«al presionar tecla V» + «poner portal aquí» y «al presionar tecla B» + «viajar al portal». Pon el portal junto al pozo, baja, coge la llave y viaja.'},
+   {blocks:['pw_hayportal'],titulo:'Nuevo: ¿hay portal?',texto:'Otro pozo con otra llave. Esta vez usa <b>una sola tecla</b> para todo: si ya hay portal, viaja; si no hay, ponlo. Para eso está el sensor <b>«¿hay portal?»</b>.',pista:'Cambia tu V: «si ¿hay portal? entonces viajar al portal, si no poner portal aquí». Luego el puente de <b>nubes</b>: se esfuman cuando las pisas, ¡no te detengas!'},
+   {}],
+  goal:'☁️ Cruza el Reino del Cielo hasta la bandera. En cada 🧩 aprendes algo nuevo.',
+  explain:'Tu robot empieza <b>vacío</b>: en el Nivel 1 de cada mundo vuelves a programar todo. En este mundo aprendes a usar un <b>portal propio</b>: guarda un lugar y vuelve a él cuando quieras.',
+  hint:'Arrastra «al presionar tecla →» y engánchale «mover 5 pasos»; haz otro con ← y «mover -5 pasos». Pulsa ▶ Jugar y camina hasta la primera 🧩.',
+  sol:[CTRL_CIELO], cheat:[CTRL_NEON],
+  demo:[["ArrowRight",72],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",61],["",3],["KeyX",1],["",5],["ArrowRight",32],["",3],["ArrowUp",12],["ArrowRight+ArrowUp",5],["ArrowRight",11],["",9],["Space",2],["",6],["ArrowRight",56],["",3],["ArrowRight",40],["",3],["ArrowDown+ArrowRight",95],["",3],["ArrowRight",16],["",3],["ArrowRight+ArrowUp",5],["ArrowRight",14],["ArrowRight+ArrowUp",8],["ArrowRight",44],["",2],["KeyZ",1],["",17],["KeyZ",1],["",36],["ArrowRight",58],["",3],["ArrowRight",40],["",3],["KeyV",2],["ArrowRight",24],["",29],["Space",2],["",6],["KeyV",2],["",5],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",37],["",3],["ArrowRight",32],["",3],["KeyV",2],["ArrowRight",24],["",29],["Space",2],["",6],["KeyV",2],["",5],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",37],["",3],["ArrowRight",143],["",3]],
+  map:CIELO_MAP.ka},
+ {world:'cielo',long:true,energia:true,codigo:'614',id:'kb',reset:true,title:'Islas flotantes',chips:['portal','gemas','código','nubes'],newBlocks:[],players:1,
+  stations:[{},{},{}],
+  goal:'💎 Recoge las 4 gemas, encuentra el código de 3 cifras y llega a la bandera.',
+  explain:'No hay bloques nuevos: tu robot empieza <b>vacío</b> otra vez. Hay gemas y cifras del código en el fondo de <b>pozos</b> y sobre <b>nubes</b>. Usa tu portal para volver de los pozos y di el código frente a la puerta.',
+  hint:'V: «si ¿hay portal? viajar, si no poner portal». C: «decir (código encontrado)». Antes de bajar a un pozo, pon el portal. Las nubes se esfuman: salta enseguida.',
+  sol:[[...CTRL_CIELO,S(B('tecla',{key:'KeyC'}),B('decir',{},null,null,null,{t:B('pw_codigo')}))]], cheat:[CTRL_NEON],
+  demo:[["ArrowRight",120],["",3],["ArrowRight",40],["",3],["KeyV",2],["ArrowRight",16],["",29],["KeyV",2],["",32],["KeyZ",1],["",17],["KeyZ",6],["",30],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",5],["",3],["ArrowRight+ArrowUp",14],["ArrowUp",3],["",20],["ArrowUp",6],["ArrowRight+ArrowUp",11],["ArrowRight",13],["",7],["ArrowRight",25],["",15],["ArrowRight",48],["",3],["ArrowRight",40],["",3],["KeyV",2],["ArrowRight",16],["",29],["KeyV",2],["",8],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowLeft",2],["",3],["ArrowRight+ArrowUp",14],["ArrowUp",3],["",20],["ArrowUp",6],["ArrowRight+ArrowUp",11],["ArrowRight",5],["",15],["ArrowRight",25],["",7],["ArrowRight",72],["",3],["KeyC",2],["",10],["ArrowRight",191],["",3]],
+  map:CIELO_MAP.kb},
+ {world:'cielo',id:'kc1',title:'Botón en el pozo',chips:['cooperativo','portal','botones'],newBlocks:[],players:2,
+  goal:'🤝 Lleven a los dos robots a la bandera. Un botón está en el fondo de un pozo.',
+  explain:'La reja se abre mientras alguien pisa un botón <b>a</b>. Uno está en el fondo de un pozo (de ahí no se sale saltando) y otro detrás de la reja. El robot 1 tiene su portal en la tecla V.',
+  hint:'1) El robot 1 pone su portal junto al pozo y baja al botón. 2) El robot 2 pasa la reja y pisa el otro botón. 3) El robot 1 viaja a su portal y pasa.',
+  sol:[[...J1(12),PORTAL_TG('KeyV')],J2(12)],
+  demo:[["ArrowRight",24],["",3],["KeyV",2],["ArrowRight",16],["",18],["KeyD",16],["",3],["KeyD+KeyW",12],["KeyD",28],["",2],["KeyD",32],["",3],["KeyV",2],["",5],["ArrowRight+ArrowUp",12],["ArrowRight",28],["",2],["ArrowRight",56],["",3],["ArrowUp",12],["",30],["ArrowRight+KeyD",16],["KeyD",16],["",3]],
+  map:CIELO_MAP.kc1},
+ {world:'cielo',codigo:'927',id:'kc2',title:'Código entre nubes',chips:['cooperativo','código','nubes'],newBlocks:[],players:2,
+  goal:'🤝 Encuentren las 3 cifras del código y díganlo frente a la puerta.',
+  explain:'Una cifra está en una isla alta (se sube por una nube), otra sobre el puente de nubes y otra al final. El puente se esfuma mientras lo pisan: ¡no se detengan!',
+  hint:'Robot 2: sube a la isla por la nube. Robot 1: cruza el puente saltando para tocar la cifra de arriba. Junto a la puerta: «al presionar C» → «decir (código encontrado)».',
+  sol:[[...J1(12),S(B('tecla',{key:'KeyC'}),B('decir',{},null,null,null,{t:B('pw_codigo')}))],J2(12)],
+  demo:[["KeyD",48],["",3],["KeyA+KeyW",12],["KeyA",3],["",18],["KeyW",6],["KeyA+KeyW",6],["KeyA",10],["",11],["KeyA",25],["",23],["ArrowRight",136],["",3],["KeyC",2],["",177],["KeyD",128],["",3],["ArrowRight+KeyD",24],["",3]],
+  map:CIELO_MAP.kc2},
+ {world:'cielo',ayudante:1,sinTeclasJ:[1],extra:['inicio','esperar','repetir','msg_hat','msg_send'],id:'kc3',title:'El portero automático',chips:['cooperativo','mensajes','portal'],newBlocks:[],players:2,
+  goal:'🤝 Lleva al robot 1 a la bandera. El robot 2 no recibe teclas: obedece tus mensajes.',
+  explain:'El robot 2 está arriba, sobre el botón <b>b</b>. Hay dos rejas: la <b>A</b> se abre con el botón de abajo y la <b>B</b> con el de arriba. Programa al robot 2: al empezar pone su portal; al recibir «abrir» baja al botón A; al recibir «vamos» viaja a su portal (vuelve al botón B).',
+  hint:'Robot 2: «al hacer clic en 🏁» → esperar 1 → poner portal aquí. «al recibir abrir» → repetir 40: mover 4. «al recibir vamos» → viajar al portal. Robot 1: H envía «abrir», J envía «vamos».',
+  sol:[[...J1(12),TK('KeyH','msg_send',{m:'abrir'}),TK('KeyJ','msg_send',{m:'vamos'})],[S(B('inicio'),B('esperar',{n:1}),B('pw_portal')),S(B('msg_hat',{m:'abrir'}),B('repetir',{n:40},[B('mover',{n:4})])),S(B('msg_hat',{m:'vamos'}),B('pw_viajar'))]],
+  demo:[["",70],["KeyH",2],["",53],["ArrowRight",80],["",3],["ArrowUp",12],["",30],["ArrowRight",8],["",3],["KeyJ",2],["",1],["ArrowRight",40],["",3]],
+  map:CIELO_MAP.kc3},
+ {world:'cielo',boss:'tormenta',energia:true,id:'kj',title:'Jefe: Nube Tormenta',chips:['jefe','portal','esquivar'],newBlocks:[],players:1,
+  goal:'👑 Vence a la Nube Tormenta: pégale 4 veces.',
+  explain:'La Nube Tormenta deja caer <b>granizo</b> donde estás. Cada tanto baja a <b>descansar</b> en la plataforma alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: deja tu <b>portal</b> en la plataforma y viaja cuando ella baje.',
+  hint:'Primero sube por las nubes y pon tu portal en la plataforma; baja. Esquiva el granizo (la sombra avisa dónde cae). Cuando la nube duerma, presiona V para viajar y pega con X.',
+  sol:[CTRL_CIELO],
+  map:CIELO_MAP.kj},
+ {world:'cielo',desafio:true,propio:true,noKeys:true,quitar:['saltar','dsalto','planear'],extra:['inicio','hasta','siempre','sobjeto','coger','pw_portal','pw_viajar'],id:'kde',title:'Ida y vuelta',chips:['desafío','portal','repetir hasta que'],newBlocks:[],players:1,
+  goal:'🪙 El teclado está apagado: la llave está al final del pasillo y la puerta está detrás de tu robot. Tráela, coge la estrella y llega a la bandera. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no recibe teclas</b>. Usa tu portal para recordar dónde empezaste: ve por la llave, vuelve con el portal y camina hacia la puerta.',
+  hint:'«al hacer clic en 🏁» → «poner portal aquí» → «repetir hasta que ¿llevo un objeto?: mover 4 y coger» → «viajar al portal» → «por siempre: mover -4».',
+  sol:[[S(B('inicio'),B('pw_portal'),B('hasta',{},[B('mover',{n:4}),B('coger')],B('sobjeto')),B('pw_viajar'),B('siempre',{},[B('mover',{n:-4})]))]],
+  map:CIELO_MAP.kde},
+];
+const CIELO_SOLO=[
+ {world:'cielo',solo:true,monitor:['ssuelta','pw_hayportal'],portal:true,id:'ks1',title:'Torre de nubes',chips:['solo','vertical','portal como punto de control'],newBlocks:[],players:1,
+  goal:'⭐ Sube por las nubes hasta la bandera y recoge las 3 estrellas. Abajo está el vacío.',
+  explain:SOLO_EXPLICA+' Las nubes se esfuman cuando las pisas y abajo no hay suelo: si caes, vuelves al inicio. Usa tu <b>portal</b> como punto de control: ponlo en cada descanso y, si caes, viaja a él.',
+  hint:'En cada plataforma firme presiona V para poner el portal. Si caes, presiona V otra vez y vuelves. Salta de nube en nube sin detenerte.',
+  sol:[CTRL_CIELO],
+  demo:[["ArrowRight",8],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",13],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",13],["ArrowRight+ArrowUp",17],["ArrowRight",15],["",5],["ArrowRight",8],["",3],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",16],["ArrowUp",1],["",20],["ArrowLeft+ArrowUp",17],["ArrowLeft",7],["",13],["ArrowLeft+ArrowUp",17],["ArrowLeft",15],["",5],["ArrowLeft",8],["",3],["ArrowLeft",8],["",3],["ArrowLeft+ArrowUp",17],["ArrowLeft",7],["",13],["ArrowLeft+ArrowUp",14],["ArrowUp",3],["",20],["ArrowLeft+ArrowUp",17],["ArrowLeft",7],["",13],["ArrowRight",7],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",13],["ArrowRight+ArrowUp",17],["ArrowRight",15],["",13],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",13],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",13],["ArrowRight",8],["",3]],
+  map:CIELO_MAP.ks1},
+ {world:'cielo',solo:true,portal:true,id:'ks2',title:'El pozo del cielo',chips:['solo','vertical','portal'],newBlocks:[],players:1,
+  goal:'⭐ La llave está en el fondo del pozo y la puerta arriba. Baja, recoge las 3 estrellas de las repisas y vuelve con tu portal.',
+  explain:SOLO_EXPLICA+' Una vez abajo, no hay forma de subir saltando. Piensa <b>dónde</b> poner el portal antes de bajar.',
+  hint:'Pon el portal arriba, junto al hueco. Al caer, muévete hacia las repisas para coger las estrellas. Con la llave, viaja al portal y camina a la puerta.',
+  sol:[CTRL_CIELO],
+  demo:[["ArrowRight",40],["",3],["KeyV",2],["ArrowRight",8],["",3],["ArrowLeft",24],["",2],["ArrowLeft",10],["",3],["ArrowRight",24],["",3],["ArrowRight",24],["",5],["ArrowRight",8],["",3],["ArrowLeft",16],["",3],["ArrowLeft",15],["",14],["ArrowLeft",17],["",3],["ArrowRight",24],["",3],["ArrowRight",16],["",7],["Space",2],["",6],["KeyV",2],["",5],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",37],["",3]],
+  map:CIELO_MAP.ks2},
+];
+(function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of CIELO_LV){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];
+  if(lv.quitar) lv.blocks=lv.blocks.filter(b=>!lv.quitar.includes(b)); if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];}
+  LEVELS.push(...CIELO_LV);})();
 // camino Solo: antes del jefe (como en 30-solo.js)
-(function(){ for(const lv of NEON_SOLO){ const i=LEVELS.findIndex(l=>l.world===lv.world&&l.boss); const jefe=LEVELS[i];
+(function(){ for(const lv of [...NEON_SOLO,...CIELO_SOLO]){ const i=LEVELS.findIndex(l=>l.world===lv.world&&l.boss); const jefe=LEVELS[i];
   lv.blocks=[...jefe.blocks,...lv.newBlocks.filter(b=>!jefe.blocks.includes(b))]; if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];
   LEVELS.splice(i,0,lv); } })();
+// Neón y Cielo heredan los controles del Desierto (↑ trepa si toca pared): «subir» solo sirve pegado a una pared
+(function(){ for(const lv of [...NEON_LV,...NEON_SOLO,...CIELO_LV,...CIELO_SOLO]) if(!lv.desafio) lv.trepar=true; })();

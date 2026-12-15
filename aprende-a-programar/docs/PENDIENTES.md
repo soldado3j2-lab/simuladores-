@@ -4,22 +4,23 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 
 ## A. Lo que tiene que hacer el profesor (probar a mano)
 
-1. **Los 10 niveles Solo** (Robo Misiones, 8.º): `ps1 ps2 cs1 cs2 hs1 hs2 fs1 fs2 ds1 ds2`. Revisar si son muy difíciles y si el arte nuevo se ve bien.
-2. **Pantalla temática:** ver si el fondo de cada mundo está bien así, o si lo quiere más fuerte o más suave.
-3. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
-4. **Los 8 cooperativos con mecánicas** y el Murciélago Gigante (jefe de la Cueva).
-5. **Mundo 5 · Taller de NPC** y las fichas de «Tu propio nivel» de los alumnos.
-6. **Los 4 jefes** de Robo Misiones (solo se probaron con un bot).
-7. **Mina Bot (9.º):** los 3 jefes.
-8. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
-9. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
+1. **Islas Neón y Cielo (nuevas):** jugar los 18 niveles, sobre todo los jefes `nj` (Arcade) y `kj` (Nube Tormenta), que solo se probaron con un bot. Revisar si la energía alcanza, si el código de las puertas se entiende y si el portal es fácil de usar.
+2. **Los 10 niveles Solo** (Robo Misiones, 8.º): `ps1 ps2 cs1 cs2 hs1 hs2 fs1 fs2 ds1 ds2`. Revisar si son muy difíciles y si el arte nuevo se ve bien.
+3. **Pantalla temática:** ver si el fondo de cada mundo está bien así, o si lo quiere más fuerte o más suave.
+4. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
+5. **Los 8 cooperativos con mecánicas** y el Murciélago Gigante (jefe de la Cueva).
+6. **Mundo 5 · Taller de NPC** y las fichas de «Tu propio nivel» de los alumnos.
+7. **Los 4 jefes** de Robo Misiones (solo se probaron con un bot).
+8. **Mina Bot (9.º):** los 3 jefes.
+9. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
+10. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 
 1. **Desafíos de los mundos viejos con las mecánicas nuevas:** que en el Desafío de Pradera, Cueva, Hielo y Fábrica se programe el resorte, la cuerda, el viento o el ascensor (`mecProg` y sus sensores, como en el Desierto).
-2. **Isla Cielo** (portal propio): su arte ya está en `src/assets/ilustraciones-pendientes/cielo/`. Falta diseñar la mecánica, los niveles (con su camino Solo) y el jefe.
-3. **Isla Neón** (correr con energía): su arte ya está en `src/assets/ilustraciones-pendientes/neon/`.
-4. **Objetos especiales** en los niveles (estrella de inmunidad, etc.).
+2. ~~Islas Neón y Cielo~~ ✅ (diciembre 2026, `33-neon-cielo.js`): 9 niveles cada una, con jefe, Solo y Desafío.
+3. ~~Poderes y objetos especiales~~ ✅ (`32-poderes.js`): orbe de energía, energía y cargadores, gemas, puertas con código, estrella de poder y portal propio. Idea para después: llevar orbes, gemas y códigos a los Desafíos de los mundos viejos.
+4. Las carpetas vacías `src/assets/ilustraciones-pendientes/neon` y `cielo` se pueden borrar.
 5. ~~Personajes nuevos~~ ✅ los 6 están en el juego (encargo 10). También entró el Futbolista. Falta: redibujar el Capitán con el chaleco de otro color (hoy trae la ropa completa de Luffy) y, si el profesor quiere, un guerrero original (el que llegó copia a Goku).
 6. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 

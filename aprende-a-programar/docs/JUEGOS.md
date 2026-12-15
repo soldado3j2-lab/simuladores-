@@ -56,6 +56,35 @@ Pedido del profesor: en casa, un alumno solo no podía llegar al jefe porque los
 - **Arte del encargo 9** (`docs/graficos/prompt-paquete-4.md`, ya conectado): rampas `plat_<mundo>_rampa_sube/baja` (las dibuja `drawRampa`), rellenos con dibujo `plat_<mundo>_relleno2/3` (2×2 casillas; `rellenoVariante` en 28-arte-ilus.js los pone en 2 de cada 7 bloques de 2×2 que son todo relleno), mecánicas `mec_*` (`tileSoloIlus` y `drawAscensor` en 30-solo.js; si no cargan, se dibujan con código), fondos altos `fondo_<mundo>_alto` para los niveles verticales (`fondoAlto` en 11-dibujo.js: se ajusta al ancho y sigue a la cámara) y adornos de pantalla `adorno_<mundo>` (al lado del título) y `esquina_<mundo>` (esquina de abajo a la izquierda, detrás de los paneles), puestos por `temaMundo`. `ico_solo` es el ícono de los nodos Solo del mapa. `plat_<mundo>_lado` llegó pero no se usa (`bordesBloque` ya dibuja el costado). Lo de la isla Cielo espera en `src/assets/ilustraciones-pendientes/cielo/`.
 - **Pendiente:** el profesor juega a mano los 10 Solo; versión programable de cada mecánica en los Desafíos de los mundos viejos.
 
+### Poderes e islas Neón y Cielo (`32-poderes.js`, `33-neon-cielo.js`, diciembre 2026)
+
+El profesor pidió poderes, cosas para recolectar y puertas con un código que se va encontrando. Todo se programa con bloques nuevos (prefijo `pw_`).
+
+**Poderes y objetos (casillas del mapa):**
+
+| Casilla | Qué es |
+|---|---|
+| `o` diana | Un orbe la activa y abre el grupo de puertas de energía `J` más cercano |
+| `J` puerta de energía | Se abre con su diana |
+| `z` cargador | Recarga la energía del robot que lo toca |
+| `q` gema | Se recolecta; el monitor cuenta las gemas |
+| `u` puerta de gemas | Se abre con `level.gemasPuerta` gemas (o con todas) |
+| `?` pista | Da una cifra de `level.codigo` (en orden de columna) |
+| `&` puerta con código | Se abre si un robot cercano **dice** el código completo |
+| `@` estrella de poder | 7 s de inmunidad; los slimes que toca se apagan |
+| `S` nube (Cielo) | Se esfuma 20 cuadros después de pisarla y vuelve al rato |
+
+- **Orbe de energía** («lanzar orbe de energía ⚡»): rompe paredes `W`, congela slimes 5 s, activa dianas y le pega al jefe cuando se puede. Con `level.energia` cuesta 25 de energía; sin energía, el robot se **sobrecarga** (queda mareado 1,5 s). Un orbe a la vez por robot.
+- **Portal propio** («poner portal aquí», «viajar al portal», sensor «¿hay portal?»): el portal **recuerda un lugar** como una variable (el monitor muestra su columna y fila). Va en el suelo, se usa una vez y entre poner y viajar hay medio segundo de espera. La solución tipo es una sola tecla: «si ¿hay portal? viajar, si no poner».
+- Reporteros «mi energía ⚡», «mis gemas», «código encontrado 🔢»; sensores «¿tengo poder?», «¿diana o slime delante?».
+- El panel de arriba a la derecha muestra energía, gemas, las cajas del código y el portal.
+
+**Mundo 7 · Ciudad Neón** (energía y orbes): `na` (Nivel 1 largo con estaciones: repaso, orbe, energía con «si mi energía > 24»), `nb` (Nivel 2 largo: gemas, código, slimes), cooperativos `nc1` (cargador y energía repartida), `nc2` (código de 3 cifras), `nc3` (un robot sin energía y una torreta ayudante), Solo `ns1` y `ns2` (torres con cargadores; puerta con código de 4 cifras), jefe `nj` **Arcade** (dispara orbes altos y bajos; cuando muestra la pantalla, un orbe en la diana lo marea y ahí se le pega; con poca vida suelta slimes) y Desafío `nde`.
+
+**Mundo 8 · Reino del Cielo** (portal propio y nubes): `ka` (Nivel 1 largo: pozos con llave abajo, portal y «¿hay portal?»), `kb` (Nivel 2 largo: nubes, gemas y código), `kc1` (portal para volver por el compañero), `kc2` (código de 3 cifras repartido), `kc3` (control remoto con mensajes: el robot 2 es automático), Solo `ks1` (torre de nubes sobre el vacío) y `ks2` (pozo con estrellas en las repisas), jefe `kj` **Nube Tormenta** (deja caer granizo donde estás; cada tanto baja a dormir a la plataforma alta: se sube por las nubes, se deja el portal arriba y se viaja cuando duerme) y Desafío `kde` «Ida y vuelta» (sin teclas: portal en el inicio, ir por la llave y volver).
+
+Neón y Cielo heredan los controles del Desierto (↑ trepa si toca pared), así que tienen `trepar:true`. Las grabaciones se hicieron con el planificador de la sesión (robot que juega la solución); los jefes `nj` y `kj` se probaron con un bot (ganó 3 de 3) y hay que jugarlos a mano.
+
 ### Pantalla temática por mundo (diciembre 2026)
 
 Al entrar a una isla o a uno de sus niveles, `temaMundo()` (05-pantallas.js; la llaman `show` y `renderMap`) pone `body[data-mundo]` y `--fondo-mundo` (la acuarela `fondo_<mundo>` con velo de papel). En `app.css` cada mundo cambia `--lapiz`, `--verde`, la barra de arriba y los bordes de los paneles, y suma un adorno (🌼 💎 ❄️ ⚙️ 🔧 🌵). Las hojas del cuaderno siguen de papel. La portada y el mapa de islas quedan sin tema.

@@ -89,9 +89,10 @@ const OW_ILUS_ISLAS={pradera:[14.5,50,135,100],cueva:[30,33,125,95],hielo:[33,72
 const OW_ILUS_NODOS=[[24.5,63.5],[33.5,50.5],[45,65],[60.5,54],[74.5,47.5],[66.5,33]];   // los 6 claros del sendero
 const OW_ILUS_MUELLE=[14.6,71.5], OW_ILUS_CIMA=[73.2,19.5], OW_ILUS_BANCO=[73.5,64.5];   // 7.º en la cima (castillo/fábrica/taller), 8.º en el muelle, 9.º abajo a la derecha
 // claros del sendero propios de una isla (las 5 primeras comparten el mismo dibujo de camino)
-const OW_ILUS_NODOS_ISLA={desierto:[[12,50.5],[26.5,57.5],[37.5,36],[47,58],[62,60],[75,38.5],[87.5,58.5]]};
+const OW_ILUS_NODOS_ISLA={desierto:[[12,50.5],[26.5,57.5],[37.5,36],[47,58],[62,60],[75,38.5],[87.5,58.5]],
+  neon:[[14.5,49],[33,28.5],[34.5,67],[50.5,49.5],[68,28],[70,70],[85.5,50]]};
 // lugar fijo del ramal Solo en una isla (en %), cuando el cálculo automático cae encima de otro nodo
-const OW_ILUS_RAMAL={desierto:[[36,80],[58,82]]};
+const OW_ILUS_RAMAL={desierto:[[36,80],[58,82]],neon:[[50,86],[61,84]]};
 function owPuntosIlus(n,tema){
   const propios=OW_ILUS_NODOS_ISLA[tema]; if(propios) return n<=propios.length?propios.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]):null;
   if(n>9) return null;
