@@ -26,6 +26,13 @@ const DEFS={
   sviento:{cat:'se',bool:true,parts:['¿hay viento?']},
   sascensor:{cat:'se',bool:true,parts:['¿estoy en un ascensor?']},
   ssuelta:{cat:'se',bool:true,parts:['¿piso arena suelta?']},
+  // poderes (32-poderes.js): energía y orbes (Neón), gemas, código y estrella de poder, portal propio (Cielo)
+  pw_energia:{cat:'se',rep:true,parts:['mi energía ⚡']},
+  pw_gemas:{cat:'se',rep:true,parts:['gemas recogidas 💎']},
+  pw_codigo:{cat:'se',rep:true,parts:['código encontrado 🔢']},
+  pw_poder:{cat:'se',bool:true,parts:['¿tengo poder? ⭐']},
+  pw_delante:{cat:'se',bool:true,parts:['¿diana o slime delante?']},
+  pw_hayportal:{cat:'se',bool:true,parts:['¿hay portal? 🌀']},
   smuro :{cat:'se',bool:true,parts:['¿muro delante?']},
   sslime:{cat:'se',bool:true,parts:['¿slime cerca?']},
   sobjeto:{cat:'se',bool:true,parts:['¿llevo un objeto?']},
@@ -109,6 +116,9 @@ const DEFS={
   pegar :{cat:'ac',parts:['pegar 👊']},
   linterna:{cat:'ac',parts:['encender / apagar linterna 🔦']},
   escudo:{cat:'ac',parts:['escudo 🛡️']},
+  pw_orbe:{cat:'ac',parts:['lanzar orbe de energía ⚡']},
+  pw_portal:{cat:'ac',parts:['poner portal aquí 🌀']},
+  pw_viajar:{cat:'ac',parts:['viajar al portal 🌀']},
   decir :{cat:'lo',parts:['decir',{k:'t',type:'text',def:'¡Hola!'}]},
 };
 const ORDER=Object.keys(DEFS);

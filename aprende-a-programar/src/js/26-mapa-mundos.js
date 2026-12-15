@@ -22,7 +22,7 @@ const OW_TEMAS={
   taller:{tierra:'#c9b8d8',tierra2:'#ae9bc2',orilla:'#ecdcb8',deco:'engranaje'},
   desierto:{tierra:'#ecc98a',tierra2:'#dcb06a',orilla:'#f3e2b5',deco:'cactus'},
 };
-const OW_ARTE_TEMA={workshop:'taller',desert:'desierto'};
+const OW_ARTE_TEMA={workshop:'taller',desert:'desierto',neon:'neon',sky:'cielo'};
 const owTema=w=>{const W=GAMES[GAME].worlds[w]||{}; return OW_ARTE_TEMA[W.art]||(OW_TEMAS[W.kind]?W.kind:'pradera');};
 
 /* --- dibujo --- */

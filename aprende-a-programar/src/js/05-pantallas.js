@@ -5,7 +5,7 @@
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id)); temaMundo(id);}
 /* pantalla temática (8.º): al entrar a una isla o a uno de sus niveles, toda la pantalla toma los colores
    del mundo (fondo de acuarela con velo de papel, bordes, botones y barra); las hojas siguen de papel */
-const TEMA_FONDO={pradera:'pradera',cueva:'cueva',hielo:'hielo',fabrica:'fabrica',npc:'taller',desierto:'desierto'};
+const TEMA_FONDO={pradera:'pradera',cueva:'cueva',hielo:'hielo',fabrica:'fabrica',npc:'taller',desierto:'desierto',neon:'neon',cielo:'cielo'};
 function temaMundo(id){
   const act=id||(document.querySelector('.screen.active')||{}).id;
   let w='';

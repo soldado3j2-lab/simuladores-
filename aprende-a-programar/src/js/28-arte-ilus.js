@@ -120,7 +120,7 @@ function bossIlus(B,S,bcx){
    Cada pieza mide 304×176 y se dibuja de 80 px de ancho (2 bloques). El borde de arriba del piso
    de la pieza (SUP, en píxeles de la pieza) queda justo en la línea donde camina el robot.
    Debajo de la superficie va el relleno del mundo (tierra, roca, hielo, ladrillo o madera). */
-const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10]}};
+const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10],neon:[6,4,6],cielo:[34,36,34]}};
 const platMundo=()=>(typeof FONDO_DE!=='undefined')&&FONDO_DE[artW()];
 const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>/\\'.includes(at(c,r));
 /* relleno con dibujo (encargo 9): plat_<mundo>_relleno2/3 son 2×2 casillas con un adorno al centro (fósil, cristal,

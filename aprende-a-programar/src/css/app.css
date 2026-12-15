@@ -590,6 +590,8 @@ body[data-mundo=hielo]{--m-lapiz:#4f7f9c;--m-lapiz-osc:#2f5670;--m-boton:#2f88b8
 body[data-mundo=fabrica]{--m-lapiz:#8a4a2e;--m-lapiz-osc:#5c2e1b;--m-boton:#d0552a;--m-boton-osc:#933a1b;--m-barra:#f7e4d8;--m-adorno:"⚙️"}
 body[data-mundo=npc]{--m-lapiz:#6a5a8a;--m-lapiz-osc:#45385f;--m-boton:#7d4fc9;--m-boton-osc:#55338f;--m-barra:#ece6f4;--m-adorno:"🔧"}
 body[data-mundo=desierto]{--m-lapiz:#a0632a;--m-lapiz-osc:#6b3f15;--m-boton:#d9822b;--m-boton-osc:#9a5a1a;--m-barra:#f8ead2;--m-adorno:"🌵"}
+body[data-mundo=neon]{--m-lapiz:#5b4a9e;--m-lapiz-osc:#33276b;--m-boton:#7a5cc4;--m-boton-osc:#4a3591;--m-barra:#ece6f8;--m-adorno:"⚡"}
+body[data-mundo=cielo]{--m-lapiz:#3f7fb5;--m-lapiz-osc:#1f4f7a;--m-boton:#5aa3d9;--m-boton-osc:#2f6f9f;--m-barra:#e6f2fb;--m-adorno:"☁️"}
 body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{
   --lapiz:var(--m-lapiz);--lapiz-osc:var(--m-lapiz-osc);--verde:var(--m-boton);--verde-osc:var(--m-boton-osc);--blue:var(--m-boton);--green:var(--m-boton)}
 body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{

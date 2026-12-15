@@ -17,7 +17,8 @@ const keyPressT={};   // cuadro (lt) en que se presionó cada tecla; sirve para 
 function pressKey(code){ if(!keysDown.has(code)){keysDown.add(code); keyPressT[code]=lt;} }
 function releaseKey(code){ keysDown.delete(code); }
 let curHatKey=null;   // tecla del evento «al presionar» cuyo hilo se está ejecutando (null si no es de tecla)
-const SOLID='#DWI<>ZQPT=S';   // '=' resorte y 'S' arena suelta (30-solo.js)   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
+const SOLID='#DWI<>ZQPT=SJu&';   // J u & = puertas de energía, de gemas y de código (32-poderes.js)
+//   // '=' resorte y 'S' arena suelta (30-solo.js)   // P = bloque que puso un robot («poner bloque»); T = pared trepable (Desierto)
 
 function loadWorld(lv){
   theme=WORLDS[lv.world||'pradera'];
@@ -55,6 +56,7 @@ function loadWorld(lv){
   COOP.puestos=0; COOP.gateT={};
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
+  if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -186,7 +188,7 @@ function hit(p){
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
 const SHIELD_OK=['laser','roca','disparo'];   // el escudo solo protege de estas
 function killPlayer(p,cause){
-  if(p.inv>0) return;
+  if(p.inv>0||p.poder>0) return;   // estrella de poder (32-poderes.js)
   if(p.shield&&SHIELD_OK.includes(cause)) return;
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
@@ -236,6 +238,7 @@ function evalRep(p,r){
   if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type.startsWith('mi_')) return mnRep(p,r);
   if(r.type.startsWith('n_')) return npRep(p,r);
+  if(r.type.startsWith('pw_')) return pwRep(p,r);
   if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
   return 0;
 }
@@ -262,6 +265,7 @@ function cond(p,c){
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
         const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
+    case 'pw_poder': case 'pw_delante': case 'pw_hayportal': return pwCond(p,c);
     case 'speligro': {
       const zoneR={x:p.facing>0?p.x+p.w:p.x-30,y:p.y,w:30,h:p.h};
       if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
@@ -315,7 +319,7 @@ function* execBlock(p,b){
     case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b);
   }
 }
 const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
@@ -460,6 +464,7 @@ function update(){
   runPrograms();
 
   if(typeof soloTick==='function') soloTick();
+  if(typeof pwTick==='function') pwTick();
   for(const pl of plats){
     if(pl.vert){ ascensorMover(pl); continue; }
     const nx=pl.x+pl.vx, lead=pl.vx>0?nx+pl.w-0.01:nx;
@@ -519,6 +524,7 @@ function update(){
   }
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
+    if(e.frozen>0){e.frozen--; continue;}   // congelado por un orbe: no se mueve ni hace daño
     e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
     const bump=moveX(e,e.dir*1.3*dif().vel);
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);

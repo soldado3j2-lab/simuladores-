@@ -106,7 +106,7 @@ function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady
 /* fondo de acuarela del mundo (ILUS.fondo_<mundo>): se prepara una sola vez, con un velo crema
    y un poco borroso, para que no compita con lo que sí se pisa; se mueve lento (paralaje) y en espejo */
 const FONDO_ILUS={velo:.34, blur:1.6, cache:{}};
-const FONDO_DE={meadow:'pradera',cave:'cueva',ice:'hielo',factory:'fabrica',workshop:'taller',desert:'desierto'};
+const FONDO_DE={meadow:'pradera',cave:'cueva',ice:'hielo',factory:'fabrica',workshop:'taller',desert:'desierto',neon:'neon',sky:'cielo'};
 function fondoIlus(){
   const n=FONDO_DE[artW()], src=n&&typeof ILUS!=='undefined'&&ILUS['fondo_'+n]; if(!src) return null;
   const c=FONDO_ILUS.cache, k=n+'|'+FONDO_ILUS.velo+'|'+FONDO_ILUS.blur;
@@ -178,6 +178,7 @@ function tileSprite(ch,x,y,c,r){
   if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;
   if((ch==='/'||ch==='\\')&&typeof drawRampa==='function') return drawRampa(ch,x,y,c,r);
   if('=|%S'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
+  if('Ju&'.includes(ch)&&typeof pwTile==='function') return pwTile(ch,x,y,c,r);   // puertas de poderes (32-poderes.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -629,6 +630,7 @@ function drawCoop(){
 }
 function drawHUD(){
   if(typeof hudIslas==='function') hudIslas();
+  if(typeof pwHUD==='function') pwHUD();
   if(level&&level.bloques){   // «poner bloque»: cuántos quedan
     cajaPapel(W-118,10,108,32,14);
     ctx.fillStyle='#3B2618'; ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🧱 '+(level.bloques-COOP.puestos)+' / '+level.bloques,W-106,32);
@@ -674,13 +676,13 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),-Math.round(camY));
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars(); if(typeof pwDraw==='function') pwDraw();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
   drawRocks(); drawChaser(); drawBoss();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
-  drawShotsWarns();
+  drawShotsWarns(); if(typeof pwDrawFrente==='function') pwDrawFrente();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
   ctx.globalAlpha=1;
   drawFxs();
