@@ -113,7 +113,7 @@ function checkIlus(x,y,ok){
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
   const sq=B.state==='jump'?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
-  const n=B.state==='jump'&&hayIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&hayIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
+  const n=B.state==='jump'&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
   return dibIlus(n,bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
 }
 
@@ -122,22 +122,24 @@ function bossIlus(B,S,bcx){
    (`…_caminar` y `…_caminar2`, `…_camina2`, `…_vuela2`, `…_aleteo`), se alternan mientras se mueven.
    Si no llegaron, se ve todo como antes. */
 const hayIl=n=>ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!ILUS[n];
+// listo = existe Y ya cargó (imgIlus lo empieza a cargar); si no, se sigue con el dibujo de siempre, sin parpadeo
+const listoIl=n=>!!imgIlus(n);
 // ¿se movió desde el cuadro anterior? (se llama una vez por cuadro al dibujar)
 function seMueve(o){ const m=o._px!=null&&Math.abs(o.x-o._px)>0.25; o._px=o.x; return m; }
 // alterna a y b cada `cada` cuadros (b solo si existe)
-const alterna=(a,b,cada,f=frame)=>hayIl(b)&&Math.floor(f/cada)%2?b:a;
+const alterna=(a,b,cada,f=frame)=>listoIl(b)&&Math.floor(f/cada)%2?b:a;
 function bossPaso(B,n){
   const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k||!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
   const mov=seMueve(B);
-  if(B.kind==='yeti'&&B.state==='charge') return hayIl('jefe_yeti_embiste')?base+'_run':n;
-  if(B.state==='walk'&&mov&&hayIl(`jefe_${k}_caminar`)&&hayIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
-  if(B.kind==='murcielago'&&hayIl('jefe_murcielago_aleteo')&&Math.floor(frame/7)%2) return base+'_flap';
+  if(B.kind==='yeti'&&B.state==='charge') return listoIl('jefe_yeti_embiste')?base+'_run':n;
+  if(B.state==='walk'&&mov&&listoIl(`jefe_${k}_caminar`)&&listoIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
+  if(B.kind==='murcielago'&&listoIl('jefe_murcielago_aleteo')&&Math.floor(frame/7)%2) return base+'_flap';
   return n;
 }
 // jefes de JEFES_EXTRA (Escarabajo, Arcade): el nombre del dibujo al caminar
 function pasoJefeExtra(B,k,n){
   const mov=seMueve(B);
-  if(n!=='idle'||B.state!=='walk'||!mov||!hayIl(`jefe_${k}_caminar`)||!hayIl(`jefe_${k}_caminar2`)) return n;
+  if(n!=='idle'||B.state!=='walk'||!mov||!listoIl(`jefe_${k}_caminar`)||!listoIl(`jefe_${k}_caminar2`)) return n;
   return Math.floor(frame/9)%2?'caminar2':'caminar';
 }
 // proyectiles de los jefes: bola de nieve (Yeti), bola de arena (Escarabajo), bomba (Mecha)

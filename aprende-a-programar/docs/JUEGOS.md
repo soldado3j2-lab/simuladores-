@@ -116,7 +116,7 @@ Fábrica, Taller y Neón siguen con su relleno de antes.
 
 ### Pasos y aleteo (encargo 17, diciembre 2026)
 
-Pedido del profesor: el slime parece caminar, pero otros se deslizan quietos. Los jefes que caminan (Yeti, Robot de pruebas, Escarabajo y Arcade), el pingüino, el escorpión, el murciélago y el pájaro tenían un solo dibujo al moverse. El encargo 17 (`docs/graficos/prompt-pasos.md`) pide un segundo dibujo de cada uno. El código ya los alterna solos cuando existen: `bossPaso` y `pasoJefeExtra` (jefes; solo si de verdad se movieron desde el cuadro anterior, `seMueve`), `alterna` (enemigos) y `proIlus` (bola de nieve, bola de arena y bomba). Si un dibujo no llegó, se usa el de siempre. La prueba «pasos y aleteo del encargo 17» de `probar_progreso.py` lo revisa con dibujos de prueba.
+Pedido del profesor: el slime parece caminar, pero otros se deslizan quietos. Los jefes que caminan (Yeti, Robot de pruebas, Escarabajo y Arcade), el pingüino, el escorpión, el murciélago y el pájaro tenían un solo dibujo al moverse. El encargo 17 (`docs/graficos/prompt-pasos.md`) pide un segundo dibujo de cada uno. El código ya los alterna solos cuando existen: `bossPaso` y `pasoJefeExtra` (jefes; solo si de verdad se movieron desde el cuadro anterior, `seMueve`), `alterna` (enemigos) y `proIlus` (bola de nieve, bola de arena y bomba). Si un dibujo no llegó, se usa el de siempre. Los 21 dibujos ya están conectados. Un dibujo nuevo solo se usa cuando ya terminó de cargar (`listoIl`); así el jefe nunca parpadea al dibujo de código en el primer cuadro. La prueba «pasos y aleteo del encargo 17» de `probar_progreso.py` lo revisa con y sin los dibujos.
 
 ### Estilo «a mano» de la interfaz (diciembre 2026)
 

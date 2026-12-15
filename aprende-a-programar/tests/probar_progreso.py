@@ -580,7 +580,7 @@ prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 
   const poses = ['caminar2','caer','agachado','escudo','planear','doble_salto','embestida','empujar','cargar','linterna','mareado'];
   for (const k of ['pj_robot1']) for (const q of poses) if (!ILUS[k + '_' + q]) malo.push('falta ' + k + '_' + q);
   for (const n of ['portada_robo','victoria']) if (!ILUS[n]) malo.push('falta ' + n);
-  const svg = Object.keys(SUST_ILUS).filter(k => k !== 'fx_puff' || ILUS.fxi_humo).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6','box','door_tall','talk_door','gate_red','trapdoor_blue','button_green_down','station_idea','sign_magnet','heart_empty','boulder']);   // fx_puff: su acuarela (fxi_humo) llega con el encargo 17
+  const svg = Object.keys(SUST_ILUS).concat(['boss_bat_idle','boss_yeti_attack','boss_mecha_dizzy','boss_bigbot_idle','deco_meadow_1','deco_workshop_6','box','door_tall','talk_door','gate_red','trapdoor_blue','button_green_down','station_idea','sign_magnet','heart_empty','boulder']);
   for (const n of svg) if (!ILUS[nombreIlus(n)]) malo.push(n + ' → ' + nombreIlus(n) + ' no existe');
   if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('trapdoor_open') !== null) malo.push('nombres mal');
   for (const a of ACCESORIOS) { if (!ILUS['acc_' + a.id]) malo.push('accesorio sin dibujo: ' + a.id); if (!LUGARES.includes(a.lugar)) malo.push('lugar mal: ' + a.id); }
@@ -748,33 +748,37 @@ prueba("estilo libro: bordes negros a tinta café; la lava y los pinchos conserv
 }
 """)
 
-# Encargo 17: si llegan los dibujos de pasos, los que caminan o vuelan los alternan; si no, nada cambia.
+# Encargo 17: los que caminan o vuelan alternan sus dibujos (ya cargados); sin esos dibujos, nada cambia y nunca se ve el dibujo de código.
 prueba("pasos y aleteo del encargo 17 (con y sin los dibujos)")(r"""
-() => {
-  const malo = [], nombres = (B, n, mover) => { const vistos = new Set(); bossSprite(B);   // el primer cuadro solo anota dónde está
+async () => {
+  const malo = [], nombres = (B, mover) => { const vistos = new Set(); bossSprite(B);   // el primer cuadro solo anota dónde está
    for (let f = 0; f < 40; f++) { frame++; if (mover) B.x += 1.2; vistos.add(bossSprite(B)); } return [...vistos].sort().join(','); };
+  const nuevos = Object.keys(ILUS).filter(k => /^jefe_.*_(caminar2?|embiste|aleteo|bola|salto|mareado)$|^ene_.*2$|^pro_|^fxi_humo$/.test(k));
+  if (nuevos.length < 21) malo.push('faltan dibujos del encargo 17: ' + nuevos.length);
   // sin los dibujos nuevos: igual que antes
+  const guardo = {}; for (const k of nuevos) { guardo[k] = ILUS[k]; delete ILUS[k]; delete ARTE_ILUS.cache[k]; }
   let B = {kind:'yeti', state:'walk', x:100, dir:1};
-  if (nombres(B, 0, true) !== 'boss_yeti_idle') malo.push('sin dibujos el yeti cambió: ' + nombres(B, 0, true));
-  // con los dibujos (se usan otros como si fueran los nuevos)
-  const falsos = {jefe_yeti_caminar:'jefe_yeti_idle', jefe_yeti_caminar2:'jefe_yeti_ataque', jefe_yeti_embiste:'jefe_yeti_ataque',
-    jefe_murcielago_aleteo:'jefe_murcielago_ataque', jefe_escarabajo_caminar:'jefe_escarabajo_idle', jefe_escarabajo_caminar2:'jefe_escarabajo_ataque',
-    ene_pinguino_camina2:'ene_pinguino_camina', ene_pajaro_vuela2:'ene_pajaro_vuela'};
-  for (const [k, v] of Object.entries(falsos)) ILUS[k] = ILUS[v];
+  if (nombres(B, true) !== 'boss_yeti_idle') malo.push('sin dibujos el yeti cambió: ' + nombres(B, true));
+  Object.assign(ILUS, guardo);
+  // con los dibujos: mientras cargan no cambia (no parpadea); ya cargados, alterna
   B = {kind:'yeti', state:'walk', x:100, dir:1};
-  if (nombres(B, 0, true) !== 'boss_yeti_walk1,boss_yeti_walk2') malo.push('el yeti no alterna los pasos: ' + nombres(B, 0, true));
-  if (nombres(B, 0, false) !== 'boss_yeti_idle') malo.push('el yeti quieto no debe dar pasos: ' + nombres(B, 0, false));
+  if (nombres(B, true) !== 'boss_yeti_idle') malo.push('cambió antes de cargar el dibujo: ' + nombres(B, true));
+  for (const k of nuevos) imgIlus(k);
+  await new Promise(r => setTimeout(r, 600));
+  const sinCargar = nuevos.filter(k => !imgIlus(k)); if (sinCargar.length) malo.push('no cargaron: ' + sinCargar);
+  B = {kind:'yeti', state:'walk', x:100, dir:1};
+  if (nombres(B, true) !== 'boss_yeti_walk1,boss_yeti_walk2') malo.push('el yeti no alterna los pasos: ' + nombres(B, true));
+  if (nombres(B, false) !== 'boss_yeti_idle') malo.push('el yeti quieto no debe dar pasos: ' + nombres(B, false));
   if (nombreIlus('boss_yeti_walk2') !== 'jefe_yeti_caminar2' || nombreIlus('boss_yeti_run') !== 'jefe_yeti_embiste') malo.push('nombres de los dibujos del yeti');
   B.state = 'charge'; if (bossSprite(B) !== 'boss_yeti_run') malo.push('el yeti no usa el dibujo de embestida');
-  B = {kind:'murcielago', state:'fly', x:100}; if (!nombres(B, 0, true).includes('boss_bat_flap')) malo.push('el Murciélago Gigante no aletea');
+  B = {kind:'murcielago', state:'fly', x:100}; if (!nombres(B, true).includes('boss_bat_flap')) malo.push('el Murciélago Gigante no aletea');
   B = {kind:'escarabajo', state:'walk', x:100}; const ve = new Set(); pasoJefeExtra(B, 'escarabajo', 'idle'); for (let f = 0; f < 40; f++) { frame++; B.x++; ve.add(pasoJefeExtra(B, 'escarabajo', 'idle')); }
   if ([...ve].sort().join() !== 'caminar,caminar2') malo.push('el escarabajo no alterna: ' + [...ve]);
   // enemigos: se anota qué dibujo pide
-  const i0 = imgIlus, pedidos = new Set(); imgIlus = n => { pedidos.add(n); return null; };
-  for (let f = 0; f < 40; f++) { frame++; eneIlus({kind:'pinguino', st:'camina', alive:true, dir:1, x:0, y:0, w:30, h:26, hx:0}); eneIlus({kind:'pajaro', st:'vuela', alive:true, dir:1, x:0, y:0, w:30, h:26, hx:0}); eneIlus({kind:'escorpion', st:'caza', alive:true, dir:1, x:0, y:0, w:30, h:26, hx:0}); }
+  const i0 = imgIlus, pedidos = new Set(); imgIlus = n => { pedidos.add(n); return i0(n); };
+  for (let f = 0; f < 40; f++) { frame++; for (const [kind, st] of [['pinguino','camina'], ['pajaro','vuela'], ['escorpion','caza'], ['murcielago','vuela']]) eneIlus({kind, st, alive:true, dir:1, x:0, y:0, w:30, h:26, hx:0}); }
   imgIlus = i0;
-  for (const n of ['ene_pinguino_camina', 'ene_pinguino_camina2', 'ene_pajaro_vuela', 'ene_pajaro_vuela2', 'ene_escorpion_camina']) if (!pedidos.has(n)) malo.push('no pidió ' + n);
-  if (pedidos.has('ene_escorpion_camina2')) malo.push('pidió un dibujo que no existe (escorpión)');
+  for (const n of ['ene_pinguino_camina', 'ene_pinguino_camina2', 'ene_pajaro_vuela', 'ene_pajaro_vuela2', 'ene_escorpion_camina', 'ene_escorpion_camina2']) if (!pedidos.has(n)) malo.push('no pidió ' + n);
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)

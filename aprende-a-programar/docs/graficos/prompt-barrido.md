@@ -10,7 +10,7 @@ Todo lo que todavía se dibuja con código o está mal hecho. Cada encargo va en
 | 14 | Neón y Cielo: jefe Nube Tormenta, fondos altos, adornos | aquí |
 | 15 | Objetos que hoy son de código (gemas, diana, puerta con código, estrella de poder, nube que se esfuma, congelado, trampillas abiertas) | aquí |
 | 16 | Personajes: Capitán redibujado y un guerrero original | aquí |
-| 17 | Pasos y aleteo de los que se deslizaban, Rey Slime, Escarabajo hecho bola, proyectiles y humo | `prompt-pasos.md` |
+| 17 ✅ | Pasos y aleteo de los que se deslizaban, Rey Slime, Escarabajo hecho bola, proyectiles y humo | `prompt-pasos.md` |
 
 Los demás juegos (Mina Bot, Huerto Bot, Brawl Bots, Fútbol Bots y Ciudad Tycoon) todavía no tienen arte en acuarela: son un paquete grande aparte para después.
 
