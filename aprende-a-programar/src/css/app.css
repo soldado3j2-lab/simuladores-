@@ -763,3 +763,10 @@ body.tactil #level .m-fold,body.tactil #btnClear{min-height:40px}
   body.tactil #level[data-juego=robo] .touchpad.activo .tp-btn{pointer-events:auto;opacity:.82;height:50px;min-width:54px}
   body.tactil #level[data-juego=robo] .touchpad.activo .tp-btn.flecha+.tp-btn:not(.flecha){margin-left:auto}
 }
+
+/* zoom de los bloques (07-arrastrar.js) */
+.ed-zoom{display:inline-flex;align-items:center;gap:2px;font-size:13px;font-weight:700;color:var(--tinta-suave,#6b5a48)}
+.ed-zoom .mini{min-width:32px;font-size:18px;line-height:1;padding:4px 0}
+.ed-zoom span{min-width:40px;text-align:center}
+body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
+@media (max-width:700px){ #level[data-juego=robo] .palette{width:205px} }
