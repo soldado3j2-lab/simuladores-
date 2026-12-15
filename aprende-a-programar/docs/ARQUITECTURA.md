@@ -83,7 +83,7 @@ block = {
 | Sensores booleanos | `cond()` → `case 'xx_…': return xxCond(p,c)` |
 | Reporteros numéricos | `evalRep()` → `if(r.type.startsWith('xx_')) return xxRep(p,r)` |
 | Cargar o reiniciar el nivel | `loadLevelWorld` → `xxLoad(lv)` |
-| Bucle por cuadro | `loop()` → `xxUpdate()` y `xxDraw()` según `GAME` |
+| Bucle por cuadro | `loop(t)` con **paso fijo**: mide el tiempo real y llama `pasoJuego()` (`frame++` y `xxUpdate()`) 60 veces por segundo, hasta 4 por cuadro; después dibuja una vez `xxDraw()` según `GAME`. Así el juego va igual en una PC lenta, en el celular y en un monitor de 144 Hz. No vuelvas a poner un `update()` por cada `requestAnimationFrame` |
 | Programa guardado | `robotOf()` → `store.robotX` (`store.robot2` para el juego 2 de 8.º) |
 | Registro | `GAMES[id] = {name, grade, tag, color, desc, levels, worlds, free}` y `GAME_ORDER` (`tag` = «Juego 1» / «Juego 2» cuando un curso tiene dos) |
 | Ganar | el juego llama `finishLevel(título)`, que marca la misión como hecha, desbloquea la siguiente y muestra el modal |

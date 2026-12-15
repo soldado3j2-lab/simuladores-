@@ -783,6 +783,25 @@ async () => {
 }
 """)
 
+# Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
+prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
+() => {
+  const malo = [], raf = requestAnimationFrame; requestAnimationFrame = () => 0;
+  GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'p1'); openLevel(L[i], i); startGame();
+  for (const hz of [30, 60, 144, 20]) {
+    startGame(); relojAnt = -1; acumulado = 0;
+    const lt0 = lt, f0 = frame; let t = 1000; for (let k = 0; k < hz * 2; k++) { t += 1000 / hz; loop(t); }   // 2 segundos
+    const pasos = (lt - lt0) / 2, anim = (frame - f0) / 2;
+    const espera = hz >= 20 ? 60 : 0;   // hasta 4 pasos por cuadro: a 20 cuadros/s todavía alcanza
+    if (Math.abs(pasos - espera) > 2 || Math.abs(anim - espera) > 2) malo.push(hz + ' Hz: ' + pasos + ' pasos/s y ' + anim + ' cuadros de animación/s');
+  }
+  // compu muy trabada (un cuadro cada medio segundo): no se traba recuperando, da como máximo 4 pasos
+  relojAnt = -1; acumulado = 0; loop(5000); const l1 = lt; loop(5500); if (lt - l1 > 4) malo.push('recuperó demasiados pasos de golpe: ' + (lt - l1));
+  requestAnimationFrame = raf;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 def main():
     exe = os.environ.get("CHROME_PATH")
     with sync_playwright() as p:

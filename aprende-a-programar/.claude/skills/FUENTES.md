@@ -20,5 +20,6 @@ Instaladas con `npx skills add <origen> -y -a claude-code`; `skills-lock.json` g
 | `ui-ux-pro-max` | buscar estilos, paletas y letras para niños (de ahí salió Baloo 2) |
 | `game-ui-design` | menús de juego y mapa de mundos |
 | `web-design-guidelines` | revisar accesibilidad y contraste |
+| `systematic-debugging`, `writing-plans`, `verification-before-completion` (obra/superpowers: `npx skills add obra/superpowers@<nombre> -y`) | medir la causa antes de arreglar, escribir el plan y verificar con pruebas antes de decir «listo» (se usaron para el lag en PC, `docs/superpowers/plans/`) |
 
 Letra **Baloo 2** (Ek Type, licencia SIL Open Font License, `src/assets/fuentes/OFL-Baloo2.txt`): va incrustada en el HTML, no se descarga.

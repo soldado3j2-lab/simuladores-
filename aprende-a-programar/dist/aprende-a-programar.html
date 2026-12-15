@@ -10346,13 +10346,29 @@ function drawHome(){
 
 /* --- bucle principal --- */
 gctx.setTransform(DPR,0,0,DPR,0,0);
-function loop(){
+/* Paso fijo: el juego da 60 pasos por segundo en cualquier compu. Antes daba un paso por cuadro pintado:
+   si la PC pintaba 40 cuadros, todo iba en cámara lenta; en un monitor de 144 Hz iba 2,4 veces más rápido. */
+const PASO_MS=1000/60, MAX_PASOS=4;
+let relojAnt=-1, acumulado=0;
+function pasoJuego(){
   frame++;
-  if($('level').classList.contains('active')){
-    if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:update)();
-    else if(won){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.05;q.life--;}parts=parts.filter(q=>q.life>0);}
-    ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
-  } else if($('home').classList.contains('active')) drawHome();
+  if(!$('level').classList.contains('active')) return;
+  if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:update)();
+  else if(won){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.05;q.life--;}parts=parts.filter(q=>q.life>0);}
+}
+function loop(t){
+  if(typeof t!=='number') t=performance.now();
+  if(relojAnt<0) relojAnt=t-PASO_MS;
+  acumulado+=Math.min(t-relojAnt,250); relojAnt=t;   // tras una pausa larga (pestaña oculta) no intenta recuperar todo
+  let pasos=0;
+  while(acumulado>=PASO_MS-0.5&&pasos<MAX_PASOS){ pasoJuego(); acumulado-=PASO_MS; pasos++; }
+  if(pasos===MAX_PASOS) acumulado=Math.min(acumulado,PASO_MS);   // compu muy lenta: mejor ir un poco lento que trabarse
+  if(acumulado<0) acumulado=0;
+  if(pasos){   // sin paso nuevo, el dibujo sería igual: no se repite
+    if($('level').classList.contains('active')){
+      ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
+    } else if($('home').classList.contains('active')) drawHome();
+  }
   requestAnimationFrame(loop);
 }
 loadWorld(LEVELS[0]);
