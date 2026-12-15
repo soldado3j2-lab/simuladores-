@@ -101,7 +101,16 @@ Neón y Cielo heredan los controles del Desierto (↑ trepa si toca pared), así
 
 Están en el Nivel 1 (2 enemigos) y el Nivel 2 (3) de cada mundo (`ENE_PUESTOS`). Las grabaciones de esos 14 niveles se rehicieron con un robot que juega la grabación vieja y presiona «pegar» cuando un enemigo nuevo está delante. Se dibujan con código; el encargo de arte está en `docs/graficos/prompt-enemigos.md`. Arreglo: el slime en acuarela caminaba mirando hacia atrás (el dibujo mira a la derecha).
 
-**Pantalla del nivel (solo Robo Misiones).** En PC el juego ocupa más de la mitad de la pantalla y se ajusta al alto de la ventana. Al pulsar ▶ Jugar la misión se pliega y queda solo la meta («📖 Ver misión» la abre). Con el tema del mundo, el juego es una foto pegada en una hoja cuadriculada del color del mundo, con cinta adhesiva a rayas, una etiqueta «Mundo · Nivel», el adorno del mundo abajo y anillas de cuaderno sobre el editor. En tableta (701 a 1100 px) el juego va arriba y el editor debajo.
+**Pantalla del nivel (solo Robo Misiones): cuaderno abierto.** El profesor lo eligió en diciembre 2026 (no quería todo dentro de cajas redondeadas). La pantalla es un cuaderno de espiral abierto sobre un pupitre de madera: la página izquierda tiene los bloques en hoja de líneas con margen rojo; en el medio va la espiral; la página derecha es una hoja cuadriculada del color del mundo, con la misión escrita en la hoja (el título con resaltador) y el juego pegado como foto con cinta y su pie de foto a lápiz («✎ Mundo · Nivel»). Los botones son pestañas de colores que salen del borde de arriba del cuaderno y el título es una etiqueta pegada. Al pulsar ▶ Jugar la misión se pliega y queda solo la meta («📖 Ver misión» la abre). En tableta y celular las páginas van una encima de otra (primero el juego) con la espiral de lado entre ellas.
+
+**Celular (skills `mobile-responsiveness` y `test-playable-web-games`).** Probado con iPhone 13 (parado y acostado), Galaxy S9+ e iPad Mini: sin desborde hacia los lados, sin errores en la consola y los botones táctiles mueven al robot. En el celular parado las pestañas «Con vidas» y «Pista» quedan solo con su ícono. Con el celular acostado el juego ocupa el alto de la pantalla y los botones táctiles flotan encima (flechas a la izquierda, acciones a la derecha) solo mientras se juega. Al pulsar ▶ Jugar la página se mueve sola hasta el juego. Los botones miden al menos 40 px y se respeta la zona del notch (`viewport-fit=cover`).
+
+**Terreno que combina con el dibujo (diciembre 2026).** Antes la tierra de relleno era un dibujo pálido en espejo («caleidoscopio») que no se parecía a la tierra de las piezas del piso, y las rampas eran triángulos rectos con una raya. Ahora, en Pradera, Cueva, Hielo, Desierto y Cielo (`tools/terreno_rellenos.py`):
+- **Relleno** de 320×320 (4×4 casillas, se repite menos), armado a parches con la misma tierra de la pieza «centro», sin espejos ni velo de papel.
+- **Rampas** con la orilla de la pieza inclinada (el pasto sigue de pie y tiene el mismo grosor que en el piso plano); el pie de la orilla sigue en la casilla de abajo (`rampaPie`), así una loma no parece una caja.
+- **Orillas:** si debajo sigue el piso, la pieza se funde con el relleno y el relleno solo va donde la pieza tiene dibujo (`celdaOrilla`): la orilla curva de un borde ya no deja un cuadrado detrás.
+- Los adornos del relleno (fósil, cristal, roca…) son solo el dibujo, con fondo transparente, puestos encima.
+Fábrica, Taller y Neón siguen con su relleno de antes.
 
 ### Pantalla temática por mundo (diciembre 2026)
 

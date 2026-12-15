@@ -27,5 +27,8 @@ function pnPlegar(si){
 }
 (function(){
   const rm=renderMission; renderMission=function(){ rm.apply(this,arguments); try{ $('mission').classList.remove('plegada'); pnAplicar(); }catch(e){} };
-  const sg=startGame; startGame=function(){ const r=sg.apply(this,arguments); try{ if(GAME==='robo') pnPlegar(true); }catch(e){} return r; };
+  const sg=startGame; startGame=function(){ const r=sg.apply(this,arguments); try{ if(GAME==='robo') pnPlegar(true);
+    // en celular o tableta, al jugar se lleva el juego a la vista (la página del cuaderno es más alta que la pantalla)
+    if(typeof TACTIL!=='undefined'&&TACTIL) setTimeout(()=>{ try{ $('game').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
+  }catch(e){} return r; };
 })();

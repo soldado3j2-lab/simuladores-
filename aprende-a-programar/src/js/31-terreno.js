@@ -26,14 +26,22 @@ function rampaPaso(e){
   for(let up=1;up<=16;up++) if(!rectSolid(e.x,e.y-up,e.w,e.h)){ e.y-=up; return true; }
   return false;
 }
+const RAMPA_PIE=80;
+function rampaPie(ch,x,y){
+  const m=typeof platMundo==='function'&&platMundo(), im=m&&imgIlus(`plat_${m}_rampa_${ch==='/'?'sube':'baja'}`);
+  if(!im||im.height<=im.width) return;
+  ctx.drawImage(im,0,im.height-RAMPA_PIE,im.width,RAMPA_PIE,x,y,T,T*RAMPA_PIE/im.width);
+}
 // dibujo de la rampa: el relleno del mundo recortado en triángulo y la orilla de arriba en diagonal
 function drawRampa(ch,x,y,c,r){
   const sube=ch==='/', m=typeof platMundo==='function'&&platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`);
   const ax=x, ay=sube?y+T:y, bx=x+T, by=sube?y:y+T;
   const im=m&&imgIlus(`plat_${m}_rampa_${sube?'sube':'baja'}`);   // dibujo del encargo 9
-  if(im){ ctx.drawImage(im,x,y,T,T); return true; }
+  // las rampas nuevas son más altas que anchas: lo de arriba es el pasto (o la orilla) que sobresale de la diagonal
+  //   y los últimos 80 px (RAMPA_PIE) son el pie de la orilla, que dibuja la casilla de abajo (rampaPie)
+  if(im){ const pie=im.height>im.width?RAMPA_PIE:0, h=im.height-pie, sob=T*(h-im.width)/im.width; ctx.drawImage(im,0,0,im.width,h,x,y-sob,T,T+sob); return true; }
   ctx.save(); ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(bx,by); ctx.lineTo(sube?x+T:x,y+T); ctx.closePath(); ctx.clip();
-  if(rel) ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T); else { ctx.fillStyle=theme.dirt; ctx.fillRect(x,y,T,T); }
+  if(rel){ const k=rellenoCelda(rel,c,r); ctx.drawImage(rel,k.sx,k.sy,k.cs,k.cs,x,y,T,T); } else { ctx.fillStyle=theme.dirt; ctx.fillRect(x,y,T,T); }
   ctx.restore();
   // orilla: pasto, nieve, roca… (el color de arriba del mundo) y la línea de tinta
   ctx.save(); ctx.lineCap='round';

@@ -7,6 +7,20 @@
       "source": "omer-metin/skills-for-antigravity",
       "sourceType": "github"
     },
+    "mobile-responsiveness": {
+      "commit": "533b2fe8ab4b5b29d118d50c9fc78c13c48e4e7b",
+      "computedHash": "46778059d3ba0ed590d225a675c4755b445576abe4f056bb3125f779adeb19db",
+      "skillPath": "skills/mobile-responsiveness/SKILL.md",
+      "source": "hoodini/ai-agents-skills",
+      "sourceType": "github"
+    },
+    "test-playable-web-games": {
+      "commit": "f83641b8d988b3fb63e20365fd3d47d9cb29dbb7",
+      "computedHash": "60509138b102acbc8cac4ebe23458f8a673fbb5deeeb9c75176cd3bd689a5c90",
+      "skillPath": "agent-skills/game-development/test-playable-web-games/SKILL.md",
+      "source": "mengto/skills",
+      "sourceType": "github"
+    },
     "ui-ux-pro-max": {
       "commit": "dc798091282c826f85948d65968ac75492e62b9d",
       "computedHash": "587e5d39a5acee5fa6405752bf4defa79c277e6a56b7e3febc64c700b8d606f1",

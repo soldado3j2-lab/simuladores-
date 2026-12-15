@@ -631,31 +631,135 @@ body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""
 .mission.plegada .m-goal{font-size:17px;flex:1}
 .mission.plegada .m-fold{margin-top:0;align-self:center;flex:none}
 /* etiqueta de cuaderno sobre el juego */
-.st-cap{position:absolute;top:5px;left:22px;z-index:2;font-weight:800;font-size:13px;letter-spacing:.02em;color:var(--m-lapiz-osc,var(--lapiz-osc));background:var(--m-barra,#fff8dc);border:2px solid var(--m-lapiz,var(--lapiz));border-radius:8px;padding:1px 12px;transform:rotate(-1.5deg);box-shadow:0 2px 0 rgba(59,38,24,.18)}
-.st-cap::before{content:var(--m-adorno,"");margin-right:6px}
-/* tema del mundo: marco del juego como foto pegada con cinta, hoja cuadriculada y anillas */
-body[data-mundo]:not([data-mundo=""]) #level .stage{
-  background:
-    linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.55)),
-    repeating-linear-gradient(0deg,transparent 0 23px,color-mix(in srgb,var(--m-lapiz) 14%,transparent) 23px 24px),
-    repeating-linear-gradient(90deg,transparent 0 23px,color-mix(in srgb,var(--m-lapiz) 14%,transparent) 23px 24px),
-    var(--m-barra);
-  padding:30px 14px 8px}
-body[data-mundo]:not([data-mundo=""]) #level #game{border:4px solid var(--m-lapiz-osc);box-shadow:0 0 0 4px #fffdf6,0 0 0 6px var(--m-lapiz),0 6px 0 6px rgba(59,38,24,.12)}
-body[data-mundo]:not([data-mundo=""]) #level .stage::before,
-body[data-mundo]:not([data-mundo=""]) #level .stage::after{content:"";position:absolute;top:4px;width:86px;height:22px;z-index:2;pointer-events:none;opacity:.85;border-radius:2px;
-  background:repeating-linear-gradient(45deg,var(--m-boton) 0 7px,color-mix(in srgb,var(--m-boton) 45%,#fff) 7px 14px)}
-body[data-mundo]:not([data-mundo=""]) #level .stage::before{display:none}
-body[data-mundo]:not([data-mundo=""]) #level .stage::after{right:-14px;transform:rotate(38deg)}
-body[data-mundo]:not([data-mundo=""]) #level .legend{position:relative;padding-right:70px}
-body[data-mundo]:not([data-mundo=""]) #level .legend::after{content:"";position:absolute;right:0;bottom:-6px;width:62px;height:46px;background:var(--adorno-img,none) center/contain no-repeat;transform:rotate(6deg)}
-/* anillas del cuaderno arriba del editor */
-body[data-mundo]:not([data-mundo=""]) #level .editor{position:relative}
-body[data-mundo]:not([data-mundo=""]) #level .editor::before{content:"";position:absolute;left:24px;right:24px;top:-9px;height:16px;z-index:3;pointer-events:none;
-  background:radial-gradient(circle at 50% 70%,var(--m-lapiz-osc) 0 4px,transparent 4.5px) 0 0/34px 16px repeat-x,
-             radial-gradient(ellipse at 50% 40%,#c9c2b4 0 5px,#8f8778 5.5px 6.5px,transparent 7px) 0 0/34px 16px repeat-x}
-body[data-mundo]:not([data-mundo=""]) #level .mission{background:color-mix(in srgb,var(--m-barra) 55%,#fff8dc);border-color:var(--m-lapiz)}
-body[data-mundo]:not([data-mundo=""]) #level .mission::before{background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--m-boton) 70%,#fff) 0 6px,color-mix(in srgb,var(--m-boton) 30%,#fff) 6px 12px);border-color:transparent}
-@media (max-width:700px){ .st-cap{left:12px;font-size:12px} body[data-mundo]:not([data-mundo=""]) #level .stage::after{display:none} }
-#level[data-juego=robo] .ws-empty{max-width:190px;font-size:15px}
+#level[data-juego=robo] .ws-empty{max-width:170px;font-size:15px}
+#level[data-juego=robo] .palette{width:240px}
 @media (min-width:701px) and (max-width:1100px){ #level[data-juego=robo] .main{grid-auto-rows:max-content} #level[data-juego=robo] .gamecol{order:-1;overflow:visible} #level[data-juego=robo] .editor{height:640px} }
+
+/* ============================================================
+   CUADERNO ABIERTO (diciembre 2026, lo eligió el profesor): la pantalla del nivel de Robo Misiones es un
+   cuaderno de espiral abierto sobre un pupitre de madera.
+   - Página izquierda: los bloques, en hoja de líneas con margen rojo.
+   - Espiral en el medio (el ::before de .main es una columna de la cuadrícula).
+   - Página derecha: hoja cuadriculada con el color del mundo; la misión escrita en la hoja (título con
+     resaltador, sin caja) y el juego pegado como foto con cinta; abajo, el pie de foto a lápiz.
+   - Botones: pestañas de colores que salen del borde de arriba del cuaderno; el título, una etiqueta pegada.
+   ============================================================ */
+#level[data-juego=robo]{
+  --madera:#b4825a;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 238px,rgba(70,38,16,.38) 238px 240px),
+    repeating-linear-gradient(90deg,rgba(90,50,20,.07) 0 3px,transparent 3px 11px,rgba(255,232,196,.07) 11px 13px,transparent 13px 29px),
+    radial-gradient(ellipse 120% 70% at 50% 40%,#c39466,#9c6a40)!important;
+}
+#level[data-juego=robo]::after{opacity:.7}
+/* barra de arriba: sin fondo; el título es una etiqueta y los botones son pestañas */
+#level[data-juego=robo] .topbar{background:none!important;border:0!important;box-shadow:none!important;align-items:flex-end;height:58px;padding:0 30px;gap:6px}
+#level[data-juego=robo] .tb-title{flex:0 1 auto;margin:0 auto 10px 0;background:#fffdf6;color:var(--tinta);padding:3px 16px;border-radius:3px;
+  transform:rotate(-1deg);box-shadow:0 3px 6px rgba(40,20,5,.35);border:1px solid rgba(59,38,24,.15);font-size:19px}
+#level[data-juego=robo] .topbar .pill,#level[data-juego=robo] .topbar .play{border-radius:12px 12px 0 0;border:2px solid #3B2618;border-bottom:0;box-shadow:inset 0 -6px 8px -6px rgba(59,38,24,.25);
+  padding:8px 16px 10px;margin-bottom:-2px;position:relative;z-index:1;transition:transform .1s,padding .1s}
+#level[data-juego=robo] .topbar .pill:hover,#level[data-juego=robo] .topbar .play:hover{padding-bottom:14px}
+#level[data-juego=robo] .topbar .pill:active,#level[data-juego=robo] .topbar .play:active{transform:none;padding-bottom:8px}
+#level[data-juego=robo] #lvBack{background:#fffdf6;margin-right:12px}
+#level[data-juego=robo] #btnSound{background:#ffe08a}
+#level[data-juego=robo] #btnAvSolo{background:#ffc2c7}
+#level[data-juego=robo] #btnHint{background:#fff0a6}
+#level[data-juego=robo] .topbar .play{background:var(--m-boton,var(--verde));padding:9px 26px 11px;font-size:18px;min-width:150px}
+#level[data-juego=robo] .topbar .play.stop{background:var(--rojo)}
+/* el cuaderno */
+#level[data-juego=robo]:not(.aventura) .main{margin:0 18px 16px;padding:10px;gap:0;border-radius:10px;
+  background:color-mix(in srgb,var(--m-lapiz,#7a5a3a) 75%,#3B2618);box-shadow:0 10px 24px rgba(40,20,5,.45),inset 0 0 0 2px rgba(255,255,255,.12)}
+#level[data-juego=robo] .panel{border:0!important;border-radius:0;box-shadow:none!important}
+@media (min-width:1101px){
+  #level[data-juego=robo]:not(.aventura) .main{grid-template-columns:minmax(400px,.78fr) 30px minmax(540px,1.32fr)}
+  #level[data-juego=robo]:not(.aventura) .editor{grid-column:1;grid-row:1}
+  #level[data-juego=robo]:not(.aventura) .gamecol{grid-column:3;grid-row:1}
+  #level[data-juego=robo]:not(.aventura) .main::before{content:"";grid-column:2;grid-row:1;margin:0 -16px;z-index:4;pointer-events:none;
+    background:
+      radial-gradient(circle at 9px 15px,#3B2618 0 4px,transparent 4.6px) 0 0/100% 30px repeat-y,
+      radial-gradient(circle at calc(100% - 9px) 15px,#3B2618 0 4px,transparent 4.6px) 0 0/100% 30px repeat-y,
+      linear-gradient(to bottom,transparent 0 11px,#8d877c 11px,#f6f3ec 13.5px,#c9c3b6 16px,#6f695e 19px,transparent 19px) 9px 0/calc(100% - 18px) 30px repeat-y}
+  #level[data-juego=robo]:not(.aventura) .editor{border-radius:6px 0 0 6px!important}
+  #level[data-juego=robo]:not(.aventura) .gamecol{border-radius:0 6px 6px 0}
+}
+/* página izquierda: hoja de líneas con margen rojo */
+#level[data-juego=robo] .editor{background:#fffdf6;
+  background-image:linear-gradient(90deg,transparent calc(100% - 26px),rgba(59,38,24,.13));}
+#level[data-juego=robo] .ed-bar{background:transparent;border-bottom:2px dashed rgba(59,38,24,.25)}
+#level[data-juego=robo] .palette{background-color:transparent;border-right:0;
+  background-image:linear-gradient(90deg,transparent calc(100% - 7px),rgba(217,83,79,.55) calc(100% - 7px),rgba(217,83,79,.55) calc(100% - 5px),transparent calc(100% - 5px),transparent calc(100% - 3px),rgba(217,83,79,.55) calc(100% - 3px),rgba(217,83,79,.55) calc(100% - 1px),transparent calc(100% - 1px)),
+    linear-gradient(transparent 27px,rgba(110,150,200,.35) 27px,rgba(110,150,200,.35) 28px,transparent 28px);
+  background-size:100% 100%,100% 28px;background-attachment:local}
+#level[data-juego=robo] .palette.trash{background-color:#f7d4c8}
+#level[data-juego=robo] .workspace{background-color:transparent;
+  background-image:linear-gradient(transparent 27px,rgba(110,150,200,.35) 27px,rgba(110,150,200,.35) 28px,transparent 28px);
+  background-size:100% 28px;background-attachment:local}
+/* página derecha: hoja cuadriculada del color del mundo */
+#level[data-juego=robo] .gamecol{gap:6px;padding:14px 20px 10px;
+  background-color:color-mix(in srgb,var(--m-barra,#fff8dc) 45%,#fffdf6);
+  background-image:linear-gradient(90deg,rgba(59,38,24,.13),transparent 26px),
+    linear-gradient(color-mix(in srgb,var(--m-lapiz,#7a5a3a) 16%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--m-lapiz,#7a5a3a) 16%,transparent) 1px,transparent 1px);
+  background-size:100% 100%,24px 24px,24px 24px}
+/* la misión va escrita en la hoja: sin caja */
+#level[data-juego=robo] .mission{background:none!important;padding:2px 4px 6px;gap:4px;border-bottom:2px dashed color-mix(in srgb,var(--m-lapiz,#7a5a3a) 40%,transparent)!important}
+#level[data-juego=robo] .mission::before{display:none}
+#level[data-juego=robo] .mission .m-goal{font-size:19px;line-height:1.35}
+#level[data-juego=robo] .mission .m-goal{text-decoration:underline;text-decoration-thickness:.5em;text-underline-offset:-.32em;text-decoration-skip-ink:none;
+  text-decoration-color:color-mix(in srgb,var(--m-boton,#e8c64a) 30%,transparent)}
+#level[data-juego=robo] .m-fold{border:0;border-bottom:2px solid currentColor;border-radius:0;background:none;box-shadow:none;padding:0 2px;font-size:13px}
+#level[data-juego=robo] .m-fold:active{transform:none}
+/* el juego: foto pegada con cinta y su pie de foto a lápiz */
+#level[data-juego=robo] .stage{background:none!important;padding:16px 0 0!important;overflow:visible}
+#level[data-juego=robo] #game{border:7px solid #fff!important;border-radius:2px!important;box-shadow:0 1px 0 1px rgba(59,38,24,.15),0 8px 14px rgba(40,20,5,.22)!important}
+#level[data-juego=robo] .stage::before{display:none}
+#level[data-juego=robo] .stage::after{content:"";position:absolute;top:4px;left:50%;width:120px;height:24px;margin-left:-60px;z-index:2;pointer-events:none;transform:rotate(-2.5deg);opacity:.8;
+  background:repeating-linear-gradient(45deg,var(--m-boton,#e8c64a) 0 7px,color-mix(in srgb,var(--m-boton,#e8c64a) 45%,#fff) 7px 14px);
+  -webkit-mask:linear-gradient(90deg,transparent 0,#000 3px calc(100% - 3px),transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 3px calc(100% - 3px),transparent 100%)}
+#level[data-juego=robo] .st-cap{order:2;align-self:center;margin-top:4px;font-weight:700;font-size:15px;color:var(--m-lapiz-osc,var(--lapiz-osc));transform:rotate(-1deg);letter-spacing:.02em}
+#level[data-juego=robo] .st-cap::before{content:"✎ "}
+#level[data-juego=robo] .st-cap::after{content:"";display:block;height:2px;margin-top:-2px;background:currentColor;opacity:.35;border-radius:2px}
+#level[data-juego=robo] .legend{order:3;position:relative;padding-right:70px}
+#level[data-juego=robo] .legend::after{content:"";position:absolute;right:0;bottom:-6px;width:62px;height:46px;background:var(--adorno-img,none) center/contain no-repeat;transform:rotate(6deg)}
+#level[data-juego=robo] .toast{order:4}
+/* tableta y celular: las páginas una encima de otra, con la espiral en medio (de lado) */
+@media (max-width:1100px){
+  #level[data-juego=robo]:not(.aventura) .main{margin:0 10px 12px;padding:8px;display:flex;flex-direction:column;overflow:auto}
+  #level[data-juego=robo]:not(.aventura) .main>*{flex:none}
+  #level[data-juego=robo]:not(.aventura) .gamecol{overflow:visible}
+  #level[data-juego=robo]:not(.aventura) .gamecol{order:-2;border-radius:6px 6px 0 0}
+  #level[data-juego=robo]:not(.aventura) .main::before{content:"";order:-1;flex:none;height:26px;margin:-8px 0;z-index:4;pointer-events:none;
+    background:
+      radial-gradient(circle at 15px 6px,#3B2618 0 4px,transparent 4.6px) 0 0/30px 100% repeat-x,
+      radial-gradient(circle at 15px calc(100% - 6px),#3B2618 0 4px,transparent 4.6px) 0 0/30px 100% repeat-x,
+      linear-gradient(to right,transparent 0 11px,#8d877c 11px,#f6f3ec 13.5px,#c9c3b6 16px,#6f695e 19px,transparent 19px) 0 6px/30px calc(100% - 12px) repeat-x}
+  #level[data-juego=robo]:not(.aventura) .editor{border-radius:0 0 6px 6px!important}
+  #level[data-juego=robo] .topbar{padding:0 12px;height:auto;min-height:54px;flex-wrap:wrap;row-gap:6px;padding-top:6px}
+}
+@media (max-width:700px){
+  #level[data-juego=robo] .tb-title{order:-1;flex-basis:100%;margin:0 0 4px;font-size:16px;transform:none}
+  #level[data-juego=robo] .topbar{gap:4px;padding:6px 8px 0}
+  #level[data-juego=robo] .topbar .pill{padding:7px 9px 9px;font-size:13.5px}
+  #level[data-juego=robo] #lvBack{font-size:0!important;margin-right:2px}
+  #level[data-juego=robo] #lvBack::before{content:"← Mapa";font-size:13.5px}
+  #level[data-juego=robo] #btnHint,#level[data-juego=robo] #btnAvSolo{font-size:0!important;min-width:40px}
+  #level[data-juego=robo] #btnHint::before{content:"💡";font-size:16px}
+  #level[data-juego=robo] #btnAvSolo::before{content:"❤️";font-size:16px}
+  #level[data-juego=robo] .topbar .play{min-width:0;padding:8px 14px 10px;margin-left:auto;font-size:16px}
+  #level[data-juego=robo] .gamecol{padding:10px 10px 8px}
+  #level[data-juego=robo] .legend{display:none}
+}
+
+/* celular y tableta (skill mobile-responsiveness): botones de al menos 40 px, zona segura del notch y,
+   con el celular acostado, el juego ocupa el alto de la pantalla y los botones táctiles flotan encima
+   (flechas a la izquierda, acciones a la derecha) solo mientras se juega */
+body.tactil #level .m-fold,body.tactil #btnClear{min-height:40px}
+#level[data-juego=robo] .topbar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (orientation:landscape) and (max-height:520px){
+  #level[data-juego=robo] .topbar{min-height:46px}
+  body.tactil #level[data-juego=robo] #game{max-height:calc(100dvh - 30px);width:auto;max-width:100%;margin:0 auto}
+  body.tactil #level[data-juego=robo] .touchpad.activo{position:fixed;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));z-index:30;justify-content:flex-start;
+    padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none;background:none}
+  body.tactil #level[data-juego=robo] .touchpad.activo .tp-btn{pointer-events:auto;opacity:.82;height:50px;min-width:54px}
+  body.tactil #level[data-juego=robo] .touchpad.activo .tp-btn.flecha+.tp-btn:not(.flecha){margin-left:auto}
+}

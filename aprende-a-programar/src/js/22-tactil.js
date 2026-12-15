@@ -14,12 +14,14 @@ function tpTeclas(){
   const walk=b=>{if(!b) return; if((b.type==='tecla'||b.type==='stecla')&&b.args&&b.args.key) usadas.add(b.args.key); walk(b.cond); if(b.argBlocks) for(const k in b.argBlocks) walk(b.argBlocks[k]); (b.body||[]).forEach(walk); (b.body2||[]).forEach(walk);};
   const n=Math.max(1,level.players||1);
   for(let pi=0;pi<n;pi++) for(const st of stacksOf(pi)) (st.blocks||[]).forEach(walk);
-  return KEYS.map(k=>k[0]).filter(k=>usadas.has(k));
+  const orden=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'], pos=k=>{const i=orden.indexOf(k); return i<0?9:i;};   // ← antes de →
+  return KEYS.map(k=>k[0]).filter(k=>usadas.has(k)).sort((a,b)=>pos(a)-pos(b));
 }
 function tpPintar(){
   const box=$('touchpad'); if(!box) return;
   const ks=tpTeclas(), firma=ks.join(',');
   box.classList.toggle('oculto',!ks.length);
+  box.classList.toggle('activo',!!playing);   // celular acostado: los botones flotan sobre el juego solo mientras se juega
   if(firma===tpFirma) return; tpFirma=firma;
   box.innerHTML='';
   for(const k of ks){

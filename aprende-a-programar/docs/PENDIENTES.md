@@ -5,7 +5,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 ## A. Lo que tiene que hacer el profesor (probar a mano)
 
 1. **Islas Neón y Cielo (nuevas):** jugar los 18 niveles, sobre todo los jefes `nj` (Arcade) y `kj` (Nube Tormenta), que solo se probaron con un bot. Revisar si la energía alcanza, si el código de las puertas se entiende y si el portal es fácil de usar.
-2. **Enemigos nuevos y pantalla del nivel:** jugar el Nivel 1 y el Nivel 2 de cada mundo con los enemigos nuevos (abeja, murciélago, pingüino, torreta, escorpión, dron, pájaro) y decir si son muy difíciles; revisar la pantalla del nivel con el juego grande y la misión plegable.
+2. **Pantalla «cuaderno abierto» y terreno nuevo:** revisar la pantalla del nivel en PC, tableta y celular (parado y acostado), y la tierra y las rampas nuevas (sobre todo la loma de `ps1`). La dificultad de los enemigos nuevos ya está bien («normal»).
 3. **Los 10 niveles Solo** (Robo Misiones, 8.º): `ps1 ps2 cs1 cs2 hs1 hs2 fs1 fs2 ds1 ds2`. Revisar si son muy difíciles y si el arte nuevo se ve bien.
 4. **Pantalla temática:** ver si el fondo de cada mundo está bien así, o si lo quiere más fuerte o más suave.
 5. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
@@ -25,10 +25,12 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 5. ~~Personajes nuevos~~ ✅ los 6 están en el juego (encargo 10). También entró el Futbolista. Falta: redibujar el Capitán con el chaleco de otro color (hoy trae la ropa completa de Luffy) y, si el profesor quiere, un guerrero original (el que llegó copia a Goku).
 6. Arte de los 7 enemigos nuevos (`docs/graficos/prompt-enemigos.md`); hoy se dibujan con código.
 7. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
+8. Terreno de Fábrica, Taller y Neón: siguen con su relleno viejo (ladrillo, madera y metal combinan mejor); Neón no tiene rampas. Si el profesor quiere, pedir rampas dibujadas para esos mundos.
+9. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
 
 ## C. Otros juegos
 
-- **Versión para celular:** el profesor pidió buscar skills. Encontradas con `npx skills find` (sin instalar, falta su visto bueno): `hoodini/ai-agents-skills@mobile-responsiveness` (1,5 mil instalaciones), `jezweb/claude-skills@responsiveness-check` (2 mil), `mengto/skills@test-playable-web-games` (2,6 mil). Ya instaladas y útiles: `ui-ux-pro-max`, `game-ui-ux`. Hoy el celular apila todo en una columna y tiene botones táctiles (`22-tactil.js`).
+- **Versión para celular:** ✅ en Robo Misiones (diciembre 2026) con las skills `mobile-responsiveness` y `test-playable-web-games` (instaladas, ver `.claude/skills/FUENTES.md`): cuaderno apilado, celular acostado con el juego a pantalla y botones flotantes. Falta llevar lo mismo a las pantallas de los demás juegos y al mapa.
 
 1. **Robo Royale (2.º BGU):** es el siguiente juego. Usar la skill `nuevo-juego` y preguntar primero al profesor.
 2. **Modelo de dos juegos** en 10.º, 1.º BGU y 3.º BGU, como en 8.º y 9.º.

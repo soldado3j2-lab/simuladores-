@@ -121,6 +121,35 @@ function bossIlus(B,S,bcx){
    de la pieza (SUP, en píxeles de la pieza) queda justo en la línea donde camina el robot.
    Debajo de la superficie va el relleno del mundo (tierra, roca, hielo, ladrillo o madera). */
 const PLAT={ESC:80/304, SUP:{pradera:[30,30,30],cueva:[16,14,16],hielo:[16,14,16],fabrica:[30,32,30],taller:[30,8,8],desierto:[10,8,10],neon:[6,4,6],cielo:[34,36,34]}};
+PLAT.CORTE={pradera:150,cueva:148,hielo:140,desierto:172,cielo:150};   // fila de la pieza donde termina su tierra
+const _fundidas=new Map();
+function piezaFundida(im,corte){   // la pieza con sus últimos 22 px que se desvanecen (cache)
+  let f=_fundidas.get(im); if(f) return f;
+  f=document.createElement('canvas'); f.width=im.width; f.height=corte; const g=f.getContext('2d');
+  g.drawImage(im,0,0); g.globalCompositeOperation='destination-out';
+  const gr=g.createLinearGradient(0,corte-22,0,corte); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,1)');
+  g.fillStyle=gr; g.fillRect(0,corte-22,im.width,22); _fundidas.set(im,f); return f;
+}
+// qué cuadrito del relleno va en la casilla (c,r): 80 px por casilla en los nuevos, 40 en los viejos
+function rellenoCelda(rel,c,r){ const cs=rel.width>=160?80:40, n=Math.max(1,Math.round(rel.width/cs)), md=(a)=>((a%n)+n)%n; return {cs,sx:md(c)*cs,sy:md(r)*cs}; }
+const ORILLA_U=12, _orillas=new Map();
+function celdaOrilla(m,im,S,sx,w,rx,ry,cs,rel,corte){
+  if(!im._oid) im._oid=++_orillas.n||(_orillas.n=1); const key=`${im._oid}|${m}|${S}|${sx}|${w}|${rx}|${ry}`; let cv=_orillas.get(key); if(cv) return cv;
+  const E=PLAT.ESC, Z=2, W=w*Z, H=(T+ORILLA_U)*Z, top=(ORILLA_U-S*E)*Z;
+  cv=document.createElement('canvas'); cv.width=W; cv.height=H; const g=cv.getContext('2d');
+  // 1) máscara: una vez que la pieza empieza en una columna, todo lo de abajo es piso
+  g.drawImage(im,sx/E,0,w/E,176,0,top,W,176*E*Z);
+  const d=g.getImageData(0,0,W,H), a=d.data;
+  for(let x=0;x<W;x++){ let mx=0; for(let y=0;y<H;y++){ const i=(y*W+x)*4+3; mx=Math.max(mx,a[i]); a[i]=mx; } }
+  const mk=document.createElement('canvas'); mk.width=W; mk.height=H; mk.getContext('2d').putImageData(d,0,0);
+  // 2) relleno recortado con la máscara
+  g.clearRect(0,0,W,H); const U=ORILLA_U*Z;
+  g.drawImage(rel,rx,ry,w*cs/T,cs,0,U,W,T*Z);
+  g.globalCompositeOperation='destination-in'; g.drawImage(mk,0,0); g.globalCompositeOperation='source-over';
+  // 3) la pieza encima, con su parte de abajo que se desvanece
+  g.drawImage(piezaFundida(im,corte),sx/E,0,w/E,corte,0,top,W,corte*E*Z);
+  _orillas.set(key,cv); return cv;
+}
 const platMundo=()=>(typeof FONDO_DE!=='undefined')&&FONDO_DE[artW()];
 const solidoPiso=(c,r)=>c<0||c>=GW||'#I<>/\\'.includes(at(c,r));
 /* relleno con dibujo (encargo 9): plat_<mundo>_relleno2/3 son 2×2 casillas con un adorno al centro (fósil, cristal,
@@ -138,21 +167,31 @@ function pisoIlus(x,y,c,r){
   const m=platMundo(); if(!m) return false;
   const arriba=at(c,r-1), sup=!'#I<>/\\'.includes(arriba);
   const rel=imgIlus(`plat_${m}_relleno`); if(!rel) return false;
-  if(!sup||solidoPiso(c,r+1)){
+  const corte=solidoPiso(c,r+1)&&PLAT.CORTE[m];
+  if(!sup||(solidoPiso(c,r+1)&&!corte)){
     // el cuadrito del relleno se elige al azar (no en tablero de ajedrez) y se oscurece mientras más hondo: menos «papel tapiz»
     const v=rellenoVariante(m,c,r);
-    if(v) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T); else ctx.drawImage(rel,(c&1)*40,(r&1)*40,40,40,x,y,T,T);
-    ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T);   // velo de papel: el dibujo del relleno se nota menos (menos «papel tapiz»)
+    // relleno nuevo (diciembre 2026): 320×320 = 4×4 casillas sacadas de la misma tierra de la pieza, y el adorno
+    // (relleno2/3) va encima con fondo transparente. Los viejos (80×80, 2×2) llevan velo de papel.
+    const {cs,sx,sy}=rellenoCelda(rel,c,r);
+    if(v&&cs<80) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T);
+    else { ctx.drawImage(rel,sx,sy,cs,cs,x,y,T,T); if(v) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T); }
+    if(cs<80){ ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T); }   // velo de papel en los rellenos viejos
     let d=0; while(d<5&&solidoPiso(c,r-d-1)&&at(c,r-d-1)!=='/'&&at(c,r-d-1)!=='\\') d++;
     if(d>1){ ctx.fillStyle=`rgba(59,38,24,${Math.min(.3,(d-1)*.075)})`; ctx.fillRect(x,y,T,T); }   // más hondo, más oscuro
     if(!sup&&typeof bordesBloque==='function') bordesBloque(x,y,c,r,(a,b)=>solidoPiso(a,b)||esRampa(at(a,b)));
   }
-  if(!sup) return true;
+  if(!sup){ if(esRampa(arriba)&&typeof rampaPie==='function') rampaPie(arriba,x,y); return true; }
   const izq=!solidoPiso(c-1,r), der=!solidoPiso(c+1,r);
   const pz=n=>imgIlus(`plat_${m}_${n}`), E=PLAT.ESC, S=PLAT.SUP[m];
   const A=pz('izq'), C=pz('centro'), D=pz('der'); if(!A||!C||!D) return false;
   // trozo de pieza: desde sx (px de pantalla dentro de los 80) con ancho w, puesto en dx
-  const trozo=(im,k,sx,w,dx)=>ctx.drawImage(im,sx/E,0,w/E,176,dx,y-S[k]*E,w,176*E);
+  // si abajo sigue el piso, la pieza y el relleno se arman juntos (celdaOrilla): el relleno solo va donde la pieza
+  // tiene dibujo (así la orilla curva no deja un cuadrado detrás) y la pieza se funde con él abajo
+  const trozo=(im,k,sx,w,dx)=>{
+    if(!corte) return ctx.drawImage(im,sx/E,0,w/E,176,dx,y-S[k]*E,w,176*E);
+    const rc=rellenoCelda(rel,c,r), f=celdaOrilla(m,im,S[k],sx,w,rc.sx+(dx-x)*rc.cs/T,rc.sy,rc.cs,rel,corte); ctx.drawImage(f,dx,y-ORILLA_U,w,T+ORILLA_U);
+  };
   if(izq&&der){ trozo(A,0,0,20,x); trozo(D,2,60,20,x+20); }
   else if(izq) trozo(A,0,0,40,x);
   else if(der) trozo(D,2,40,40,x);
@@ -206,7 +245,7 @@ function sustIlus(name){
 // cuántos adornos en acuarela tiene el mundo (0 si no hay)
 function adornosIlus(w){ const m=FONDO_DE[w]; if(!m||!ARTE_ILUS.on||typeof ILUS==='undefined') return 0; let n=0; while(ILUS[`ado_${m}_${n+1}`]) n++; return n; }
 // la parte de la cinta que no cubre el dibujo: relleno de la fábrica
-function rellenoBajo(x,y,w,h){ const m=platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`); if(rel) ctx.drawImage(rel,0,0,40,40*h/w,x,y,w,h); }
+function rellenoBajo(x,y,w,h){ const m=platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`); if(rel){ const q=rellenoCelda(rel,0,0).cs; ctx.drawImage(rel,0,0,q,q*h/w,x,y,w,h); } }
 // Murciélago Gigante: el dibujo es ancho (alas abiertas), centrado en el cuerpo
 function murcielagoIlus(B,bs,bcx){
   const im=spr(bs); if(!im||!im._ilus) return false;

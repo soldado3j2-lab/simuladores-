@@ -13,7 +13,7 @@ Encontradas con `npx skills find` (diciembre 2026).
 
 ## Skills de diseño (diciembre 2026, no se suben a git)
 
-Instaladas con `npx skills add <origen> -y -a claude-code`; `skills-lock.json` guarda la versión exacta. Para reinstalarlas en otra PC: `npx skills add nextlevelbuilder/ui-ux-pro-max-skill`, `npx skills add omer-metin/skills-for-antigravity --skill game-ui-design`, `npx skills add vercel-labs/agent-skills --skill web-design-guidelines`.
+Instaladas con `npx skills add <origen> -y -a claude-code`; `skills-lock.json` guarda la versión exacta. Para reinstalarlas en otra PC: `npx skills add nextlevelbuilder/ui-ux-pro-max-skill`, `npx skills add omer-metin/skills-for-antigravity --skill game-ui-design`, `npx skills add vercel-labs/agent-skills --skill web-design-guidelines`, `npx skills add hoodini/ai-agents-skills --skill mobile-responsiveness` (versión para celular) y `npx skills add mengto/skills --skill test-playable-web-games` (probar el juego en PC, táctil vertical y horizontal).
 
 | Skill | Para qué la usamos |
 |---|---|
