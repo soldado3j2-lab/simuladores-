@@ -180,6 +180,11 @@ JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
     else if(B.state==='sube'){ B.harm=false;B.vuln=false; B.y-=2.5; if(B.y<=alto){B.y=alto;B.state='vuela';B.t=0;} }
   },
   draw(B,bcx){
+    {   // acuarela (encargo 14): mira a la izquierda; descansa = mareado, baja o vuela soltando rayos = ataque
+      const n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      const flip=!!(players[0]&&players[0].x>bcx);
+      if(dibIlus('jefe_tormenta_'+n,bcx-S/2,B.y+B.h/2-S*0.53,S,S,flip)){ if(B.state==='descansa') dizzyStars(bcx,B.y-4,34); return; }
+    }
     const cy=B.y+B.h/2, des=B.state==='descansa', gris=des?'#dfe7f0':'#8d99ad';
     if(B.state==='vuela'&&frame%4<2){ ctx.strokeStyle='rgba(120,150,190,.6)'; ctx.lineWidth=2; for(let k=0;k<5;k++){const x=B.x+12+k*18+(frame%8); ctx.beginPath(); ctx.moveTo(x,B.y+B.h); ctx.lineTo(x-4,B.y+B.h+16); ctx.stroke();} }
     ctx.fillStyle=gris; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3;

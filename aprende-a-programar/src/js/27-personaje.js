@@ -54,6 +54,8 @@ const PJ_LISTA=[
   {id:'pirata',n:'Pirata',ico:'🏴‍☠️',gana:18},
   {id:'chagra',n:'Chagra',ico:'🐎',gana:24},
   {id:'futbolista',n:'Futbolista',ico:'⚽',gana:30},
+  {id:'capitan',n:'Capitán',ico:'⚓',gana:36},
+  {id:'guerrero',n:'Guerrero andino',ico:'🏔️',gana:42},
 ];
 const personajes=()=>PJ_LISTA.map(p=>Object.assign({},p,p.gana?{premio:()=>lookGanadas()>=p.gana,como:`Gana ${p.gana} misiones`}:{}));
 const pjListo=p=>p.id==='robot'||(typeof ILUS!=='undefined'&&!!ILUS['pj_'+p.id+'_idle']);

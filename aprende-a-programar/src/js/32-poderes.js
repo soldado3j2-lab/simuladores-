@@ -36,6 +36,7 @@ function pwCargar(lv){
     else if(ch==='@'){PW.estrellas.push({x,y,got:false}); grid[r][c]='.';}
   }
   PW.gemTot=PW.gemas.length;
+  PW.puertasC=[]; for(let r=0;r<GH;r++)for(let c=0;c<GW;c++) if(grid[r][c]==='&'&&(r===0||grid[r-1][c]!=='&')){ let n=1; while(r+n<GH&&grid[r+n][c]==='&') n++; PW.puertasC.push({c,r,n}); }
   // cifras del código: de izquierda a derecha (y de arriba abajo en la misma columna)
   const cod=String(lv.codigo||''); PW.pistas.sort((a,b)=>a.c-b.c||a.r-b.r).forEach((q,k)=>q.cifra=cod[k]||'');
   // cada diana abre el grupo de 'J' más cercano
@@ -187,6 +188,16 @@ function pwTile(ch,x,y,c,r){
   }
   if(ch==='&'){   // puerta con código: metal con candado de números
     const mal=PW.codMal>0;
+    if(imgIlus('obj_puerta_codigo_cerrada')){   // acuarela (encargo 15): una puerta para toda la columna
+      if(at(c,r-1)==='&') return true;
+      let n=1; while(at(c,r+n)==='&') n++;
+      const sx=mal?x+(Math.random()-.5)*3:x;
+      dibIlus('obj_puerta_codigo_cerrada',sx-4,y,T+8,n*T);
+      if(mal){ ctx.globalAlpha=0.3; ctx.fillStyle='#ff453a'; ctx.fillRect(x,y,T,n*T); ctx.globalAlpha=1; }
+      const k=String(level.codigo||'').length; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
+      cajaPapel(x+T/2-28,y-22,56,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(k+' cifras',x+T/2,y-9);
+      return true;
+    }
     ctx.fillStyle=mal?'#a33':'#6b7280'; ctx.fillRect(x+2,y,T-4,T); ctx.fillStyle=mal?'#c55':'#9ca3af'; ctx.fillRect(x+6,y+3,T-12,T-6);
     ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.strokeRect(x+2,y,T-4,T);
     if(at(c,r-1)!=='&'){ ctx.fillStyle='#1f2937'; rr(x+9,y+8,T-18,24,4); ctx.fill(); ctx.fillStyle='#30d158'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
@@ -197,6 +208,7 @@ function pwTile(ch,x,y,c,r){
   return false;
 }
 function pwGema(x,y,s,rot){
+  const im=imgIlus('obj_gema'); if(im){ ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0); ctx.drawImage(im,-s*1.5,-s*1.5,s*3,s*3); ctx.restore(); return; }
   ctx.save(); ctx.translate(x,y); ctx.rotate(rot||0);
   ctx.fillStyle='#5ce1e6'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(s*0.8,-s*0.3); ctx.lineTo(0,s); ctx.lineTo(-s*0.8,-s*0.3); ctx.closePath(); ctx.fill(); ctx.stroke();
@@ -212,7 +224,9 @@ function pwDraw(){
       ctx.fillStyle='#ffd60a'; ctx.font='800 18px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('⚡',z.x,z.y-8); }
     ctx.globalAlpha=0.25+0.15*Math.sin(frame*0.1); ctx.fillStyle='#64d2ff'; ctx.beginPath(); ctx.ellipse(z.x,z.r*T+T-2,22,6,0,0,Math.PI*2); ctx.fill(); ctx.globalAlpha=1;
   }
+  if(PW.puertasC&&PW.abiertoC) for(const q of PW.puertasC) dibIlus('obj_puerta_codigo_abierta',q.c*T-4,q.r*T,T+8,q.n*T);
   for(const d of PW.dianas){   // diana
+    if(dibIlus(d.on?'obj_diana_ok':'obj_diana',d.x-22,d.y-20,44,44)) continue;
     ctx.strokeStyle='#3B2618'; ctx.lineWidth=2;
     ctx.fillStyle='#4b5563'; ctx.fillRect(d.x-3,d.y+10,6,T/2-10);
     const cs=d.on?['#30d158','#fff','#30d158']:['#ff453a','#fff','#ff453a'];
@@ -222,10 +236,15 @@ function pwDraw(){
   for(const g of PW.gemas) if(!g.got) pwGema(g.x,g.y+b,11,Math.sin(frame*0.05)*0.2);
   for(const q of PW.pistas){   // pista: tablilla con «?» que muestra la cifra al tocarla
     const y=q.y+(q.got?0:b);
+    if(dibIlus(q.got?'obj_pista_abierta':'obj_pista_cerrada',q.x-18,y-26,36,45)){
+      if(q.got){ ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#2D7D7B'; ctx.fillText(q.cifra,q.x,y-3); }
+      continue; }
     cajaPapel(q.x-14,y-17,28,32,6); ctx.font='800 20px '+LETRA_HUD; ctx.textAlign='center';
     ctx.fillStyle=q.got?'#2D7D7B':'#a8731f'; ctx.fillText(q.got?q.cifra:'?',q.x,y+7);
   }
   for(const s of PW.estrellas) if(!s.got){   // estrella de poder: arcoíris que gira
+    const im=imgIlus('obj_estrella_poder');
+    if(im){ ctx.save(); ctx.translate(s.x,s.y+b); ctx.rotate(Math.sin(frame*0.06)*0.35); ctx.drawImage(im,-21,-21,42,42); ctx.restore(); continue; }
     ctx.save(); ctx.translate(s.x,s.y+b); ctx.rotate(frame*0.04);
     ctx.fillStyle=`hsl(${(frame*4)%360},90%,60%)`; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; starPath(0,0,15,7); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#fff'; starPath(0,0,6,3); ctx.fill(); ctx.restore();
@@ -240,6 +259,8 @@ function pwDraw(){
       if(players.length>1){ctx.fillStyle=p.color; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('J'+(p.i+1),x,y-62);}
     }
     if(p.poder>0&&(p.poder>60||frame%8<4)){   // aura de la estrella de poder
+      const au=imgIlus('fx_aura_poder');
+      if(au){ const R=Math.max(p.w,p.h)*2.1; ctx.save(); ctx.globalAlpha=0.85; ctx.translate(p.x+p.w/2,p.y+p.h/2); ctx.rotate(frame*0.03); ctx.drawImage(au,-R/2,-R/2,R,R); ctx.restore(); continue; }
       ctx.strokeStyle=`hsl(${(frame*6)%360},90%,60%)`; ctx.lineWidth=4; ctx.globalAlpha=0.7;
       ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h/2,p.w*0.9,p.h*0.75,0,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=1;
     }
@@ -247,6 +268,8 @@ function pwDraw(){
 }
 function pwDrawFrente(){
   for(const e of enemies) if(e.alive&&e.frozen>0){   // slime congelado: cubo de hielo
+    const cubo=imgIlus('obj_cubo_hielo');
+    if(cubo){ const S=Math.max(e.w,e.h)+22; ctx.globalAlpha=e.frozen<60&&frame%10<5?0.55:0.9; ctx.drawImage(cubo,e.x+e.w/2-S/2,e.y+e.h-S+4,S,S); ctx.globalAlpha=1; continue; }
     ctx.globalAlpha=e.frozen<60&&frame%10<5?0.35:0.6; ctx.fillStyle='#bfe9ff'; ctx.strokeStyle='#5aa9d6'; ctx.lineWidth=2;
     rr(e.x-3,e.y-4,e.w+6,e.h+6,5); ctx.fill(); ctx.stroke(); ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.beginPath(); ctx.moveTo(e.x+3,e.y+4); ctx.lineTo(e.x+12,e.y-1); ctx.stroke();
@@ -283,7 +306,7 @@ function pwHUD(){
 // nube que se esfuma (Cielo): es la arena suelta de 30-solo.js dibujada como nube
 function pwNube(x,y,c,r){
   const t=SOLO.cae[c+','+r]; if(t!=null){ x+=(Math.random()-.5)*3; ctx.globalAlpha=0.6; }
-  if(!dibIlus('adorno_cielo',x-4,y-6,T+8,T+8)){
+  if(!dibIlus(t!=null&&t-lt<12?'mec_nube_rota':'mec_nube',x-6,y-12,T+12,T+12)&&!dibIlus('adorno_cielo',x-4,y-6,T+8,T+8)){
     ctx.fillStyle='#fff'; ctx.strokeStyle='#9fb6cc'; ctx.lineWidth=2;
     for(const [a,b,rad] of [[10,22,10],[20,16,13],[30,22,10],[20,26,11]]){ circ(x+a,y+b,rad); ctx.fill(); }
     ctx.beginPath(); ctx.arc(x+20,y+16,13,Math.PI*1.1,Math.PI*1.9); ctx.stroke(); }

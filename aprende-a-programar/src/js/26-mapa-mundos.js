@@ -88,11 +88,24 @@ const OW_ILUS_ISLAS={pradera:[14.5,50,135,100],cueva:[30,33,125,95],hielo:[33,72
   desierto:[65,77,150,85],neon:[85,60,125,90],cielo:[85,22,130,90]};   // x%, y%, radios en px
 const OW_ILUS_NODOS=[[24.5,63.5],[33.5,50.5],[45,65],[60.5,54],[74.5,47.5],[66.5,33]];   // los 6 claros del sendero
 const OW_ILUS_MUELLE=[14.6,71.5], OW_ILUS_CIMA=[73.2,19.5], OW_ILUS_BANCO=[73.5,64.5];   // 7.º en la cima (castillo/fábrica/taller), 8.º en el muelle, 9.º abajo a la derecha
-// claros del sendero propios de una isla (las 5 primeras comparten el mismo dibujo de camino)
-const OW_ILUS_NODOS_ISLA={desierto:[[12,50.5],[26.5,57.5],[37.5,36],[47,58],[62,60],[75,38.5],[87.5,58.5]],
-  neon:[[14.5,49],[33,28.5],[34.5,67],[50.5,49.5],[68,28],[70,70],[85.5,50]]};
-// lugar fijo del ramal Solo en una isla (en %), cuando el cálculo automático cae encima de otro nodo
-const OW_ILUS_RAMAL={desierto:[[36,80],[58,82]],neon:[[50,86],[61,84]]};
+// claros de cada isla con DOS caminos pintados (encargo 13, sacados de guia_isla_*.png):
+// principal = 1, 2, cooperativos 3-4-5, jefe 8, desafío 9; ramal Solo = 6, 7
+const OW_ILUS_NODOS_ISLA={pradera:[[22.7,74.5],[23.1,51.6],[41.1,68.3],[60.2,59.2],[74.7,62.7],[68,38.4],[86,43.9]],
+  cueva:[[18.4,72.4],[27,53],[39.1,60.6],[59.8,71.7],[73.5,61.3],[66.1,40.5],[82.5,41.2]],
+  hielo:[[17.1,75.2],[26.2,62.7],[37,74.5],[53.8,79.1],[65.3,69.9],[73.4,48.8],[87.3,53.7]],
+  fabrica:[[24.8,72.7],[23.8,55.5],[39.6,64.1],[51.2,71.9],[72,59.1],[63.2,43.8],[86,33.5]],
+  desierto:[[20.8,74.7],[22.7,54.7],[36.8,66.3],[57.3,71.9],[70.1,59.7],[63.5,39.1],[84.8,35.6]],
+  neon:[[19.6,70.2],[26.8,52.7],[40.9,69.4],[62.4,78.8],[74.9,72.2],[70.5,41],[86.3,43]],
+  cielo:[[24.5,63.5],[33.7,56.9],[44.9,71.9],[67,60.5],[77.9,56],[68.2,39.7],[87.7,39.8]]};
+// lugar del ramal Solo (en %): va sobre el segundo camino pintado
+const OW_ILUS_RAMAL={pradera:[[34.8,32.8],[54,21.7]],
+  cueva:[[35.6,35.6],[54,26.6]],
+  hielo:[[37.4,46.5],[53,39.4]],
+  fabrica:[[37.2,44.4],[52.3,31.6]],
+  desierto:[[33.7,36.3],[49.5,26.9]],
+  neon:[[35.4,38.3],[56.8,31.9]],
+  cielo:[[35.1,37.4],[52.7,29.9]]};
+const OW_ILUS_DOS_CAMINOS=true;   // las islas ya traen el ramal pintado: no se dibuja la línea punteada
 function owPuntosIlus(n,tema){
   const propios=OW_ILUS_NODOS_ISLA[tema]; if(propios) return n<=propios.length?propios.slice(0,n).map(([x,y])=>[x*OW_IW/100,y*OW_IH/100]):null;
   if(n>9) return null;
@@ -222,9 +235,10 @@ function owRamalSVG(m,P,esc_){
   const i0=m.lvs.indexOf(sol[0]), iA=m.lvs.findIndex(x=>x.lv.players===2)-1, iB=i0+sol.length, iC=iA+1;
   const pts=[P[iA],...sol.map(x=>P[m.lvs.indexOf(x)]),P[iB]].filter(Boolean);
   const abierto=isUnlocked(sol[0].i), col=abierto?'#8a5a2b':'#b8a888', k=esc_||1;
-  const linea=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fbf3dd" stroke-width="${12*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${6*k}" stroke-dasharray="${2*k} ${15*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const pintado=esc_&&OW_ILUS_DOS_CAMINOS&&OW_ILUS_RAMAL[owTema(m.w)];
+  const linea=pintado?'':`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="#fbf3dd" stroke-width="${12*k}" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/><polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${6*k}" stroke-dasharray="${2*k} ${15*k}" stroke-linecap="round" stroke-linejoin="round"/>`;
   const etq=(q,t,ico,abajo)=>q?`<g class="ow-ramal-etq" transform="translate(${q[0]},${q[1]+(abajo?52:-48)*k})"><rect x="${-66*k}" y="${-15*k}" width="${132*k}" height="${28*k}" rx="${14*k}" fill="#fbf3dd" stroke="#3B2618" stroke-width="2"/><text y="${5*k}" text-anchor="middle" font-size="${14*k}" font-weight="800" fill="#3B2618">${ico} ${t}</text></g>`:'';
-  return linea+etq(P[i0],'Solo','🧗')+etq(P[iC],'Con compañero','👥',true);
+  return linea+etq(P[i0],'Solo','🧗',!!pintado)+etq(P[iC],'Con compañero','👥',true);
 }
 function owPuntos(n){
   const P=[]; if(n<=1) return [[500,340]];

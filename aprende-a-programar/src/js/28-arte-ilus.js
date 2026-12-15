@@ -174,8 +174,7 @@ function pisoIlus(x,y,c,r){
     // relleno nuevo (diciembre 2026): 320×320 = 4×4 casillas sacadas de la misma tierra de la pieza, y el adorno
     // (relleno2/3) va encima con fondo transparente. Los viejos (80×80, 2×2) llevan velo de papel.
     const {cs,sx,sy}=rellenoCelda(rel,c,r);
-    if(v&&cs<80) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T);
-    else { ctx.drawImage(rel,sx,sy,cs,cs,x,y,T,T); if(v) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T); }
+    ctx.drawImage(rel,sx,sy,cs,cs,x,y,T,T); if(v) ctx.drawImage(v,(c&1)*80,(r&1)*80,80,80,x,y,T,T);   // el adorno va encima (los viejos opacos lo tapan todo)
     if(cs<80){ ctx.fillStyle='rgba(246,239,226,.26)'; ctx.fillRect(x,y,T,T); }   // velo de papel en los rellenos viejos
     let d=0; while(d<5&&solidoPiso(c,r-d-1)&&at(c,r-d-1)!=='/'&&at(c,r-d-1)!=='\\') d++;
     if(d>1){ ctx.fillStyle=`rgba(59,38,24,${Math.min(.3,(d-1)*.075)})`; ctx.fillRect(x,y,T,T); }   // más hondo, más oscuro
@@ -241,6 +240,13 @@ function sustIlus(name){
   const im=imgIlus(n); if(!im) return null;
   if(!im._ilus){ im._ilus=n; Object.assign(im,SUST_EXTRA[n]||{}); if(n.startsWith('jefe_')) im._inv=true; }
   return im;
+}
+// trampilla abierta (encargo 15): la tapa cuelga hacia el hueco; misma escala que la cerrada (TRAMP)
+const TRAMP_COLOR={A:'roja',B:'azul',C:'verde'};
+function trampillaAbiertaIlus(ch,x,y){
+  const im=imgIlus('obj_trampilla_'+TRAMP_COLOR[ch]+'_abierta'); if(!im) return false;
+  const sx=T/62, sy=T*.5/42, w=70*sx, h=93*sy;
+  ctx.drawImage(im,29,0,70,93,x+T/2-w/2,y,w,h); return true;
 }
 // cuántos adornos en acuarela tiene el mundo (0 si no hay)
 function adornosIlus(w){ const m=FONDO_DE[w]; if(!m||!ARTE_ILUS.on||typeof ILUS==='undefined') return 0; let n=0; while(ILUS[`ado_${m}_${n+1}`]) n++; return n; }

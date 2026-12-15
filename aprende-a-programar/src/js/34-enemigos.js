@@ -96,7 +96,37 @@ function eneTick(e){
 const ENE_TINTA='#3B2618';
 function eneOjo(x,y,r,mira){ ctx.fillStyle='#fff'; circ(x,y,r); ctx.fill(); ctx.strokeStyle=ENE_TINTA; ctx.lineWidth=1.5; ctx.stroke(); ctx.fillStyle=ENE_TINTA; circ(x+mira*r*0.35,y,r*0.5); ctx.fill(); }
 function eneElipse(x,y,rx,ry,fill){ ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.strokeStyle=ENE_TINTA; ctx.lineWidth=2.2; ctx.stroke(); }
+// acuarela del encargo 11 (ene_<tipo>_<pose>, 120×100, miran a la derecha); sin dibujo sigue el de código
+const ENE_APAGADO={abeja:'apagada',torreta:'apagada'};
+function eneIlus(e){
+  const k=e.kind, d=e.dir>0?1:-1, f=frame+e.hx, pose=(n)=>'ene_'+k+'_'+n;
+  let n;
+  if(!e.alive) n=pose(ENE_APAGADO[k]||'apagado');
+  else switch(k){
+    case 'abeja': case 'dron': n=pose(Math.floor(f/6)%2?'vuela2':'vuela1'); break;
+    case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':'vuela'); break;
+    case 'pinguino': n=pose(e.st==='desliza'?'desliza':'camina'); break;
+    case 'torreta': n=pose(e.st==='avisa'&&frame%8<4?'aviso':'quieta'); break;
+    case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;
+    case 'pajaro': n=pose(e.st==='picada'?'picada':'vuela'); break;
+  }
+  const im=n&&imgIlus(n); if(!im) return false;
+  const W=56, H=W*im.height/im.width, cx=e.x+e.w/2;
+  let y;
+  if(k==='murcielago'&&(e.st===''||e.st==='espera')&&e.alive) y=e.y-4;               // cuelga del techo
+  else if(k==='abeja'||k==='dron'||k==='pajaro'||k==='murcielago') y=e.y+e.h/2-H/2;  // vuela: centrado
+  else y=e.y+e.h-H*0.97+2;                                                              // camina: pies en el piso
+  ctx.save();
+  if(!e.alive) ctx.globalAlpha=Math.max(0,e.deadT/24);
+  if(k==='escorpion'&&(e.st==='sale'||e.st==='entra')){ const s=e.st==='sale'?e.t/18:1-e.t/18; ctx.translate(0,(e.y+e.h)*(1-s)); ctx.scale(1,Math.max(0.05,s)); }
+  if(k==='abeja'&&e.alive) y+=Math.sin(f*0.3)*1.5;
+  if(d<0){ ctx.translate(cx,0); ctx.scale(-1,1); ctx.translate(-cx,0); }
+  ctx.drawImage(im,cx-W/2,y,W,H);
+  ctx.restore(); return true;
+}
 function eneDraw(e){
+  if(!e.alive&&e.deadT<=0) return true;
+  if(typeof imgIlus==='function'&&eneIlus(e)) return true;
   if(!e.alive){ if(e.deadT<=0) return true; ctx.globalAlpha=e.deadT/24; }
   const cx=e.x+e.w/2, cy=e.y+e.h/2, d=e.dir>0?1:-1, f=frame+e.hx;
   ctx.save(); ctx.lineJoin='round'; ctx.lineCap='round';

@@ -281,7 +281,7 @@ function drawTiles(){
       ctx.strokeStyle='#4a3424'; ctx.lineWidth=2.2; ctx.beginPath(); ctx.moveTo(x+12,y+4); ctx.lineTo(x+20,y+16); ctx.lineTo(x+14,y+24); ctx.lineTo(x+24,y+36); ctx.stroke();
     } else if(ch==='A'||ch==='B'||ch==='C'){
       const col=GATECOL[ch];
-      if(esTrampilla(ch,c,r)&&drawSpr(gateOpen[ch]?'trapdoor_open':'trapdoor_'+GATENOM[ch],x,y,T,T)){}
+      if(esTrampilla(ch,c,r)&&(gateOpen[ch]&&typeof trampillaAbiertaIlus==='function'&&trampillaAbiertaIlus(ch,x,y)||drawSpr(gateOpen[ch]?'trapdoor_open':'trapdoor_'+GATENOM[ch],x,y,T,T))){}
       else if(gateOpen[ch]){ctx.globalAlpha=.25;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.strokeRect(x+4,y+2,T-8,T-4);ctx.setLineDash([]);ctx.globalAlpha=1;}
       else if(!drawSpr('gate_'+GATENOM[ch],x,y,T,T)){ctx.fillStyle='rgba(0,0,0,.15)';ctx.fillRect(x+4,y,T-8,T);ctx.fillStyle=col;for(let k=0;k<4;k++){rr(x+6+k*8,y,5,T,2);ctx.fill();}ctx.fillStyle='#1d1d1f';ctx.fillRect(x+3,y+T/2-3,T-6,6);}
     }
@@ -502,6 +502,7 @@ function drawShotsWarns(){
     else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
+    else if(s.kind==='rock'&&boss&&boss.kind==='tormenta'&&dibIlus('rayo_tormenta',s.x-14,s.y-40,28,56)){}   // el granizo de la Nube Tormenta es un rayo (encargo 14)
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
   }
 }
