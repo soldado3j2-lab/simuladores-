@@ -118,6 +118,14 @@ Fábrica, Taller y Neón siguen con su relleno de antes.
 
 Pedido del profesor: el slime parece caminar, pero otros se deslizan quietos. Los jefes que caminan (Yeti, Robot de pruebas, Escarabajo y Arcade), el pingüino, el escorpión, el murciélago y el pájaro tenían un solo dibujo al moverse. El encargo 17 (`docs/graficos/prompt-pasos.md`) pide un segundo dibujo de cada uno. El código ya los alterna solos cuando existen: `bossPaso` y `pasoJefeExtra` (jefes; solo si de verdad se movieron desde el cuadro anterior, `seMueve`), `alterna` (enemigos) y `proIlus` (bola de nieve, bola de arena y bomba). Si un dibujo no llegó, se usa el de siempre. La prueba «pasos y aleteo del encargo 17» de `probar_progreso.py` lo revisa con dibujos de prueba.
 
+### Estilo «a mano» de la interfaz (diciembre 2026)
+
+Pedido del profesor: los «rectangulitos redondeados» se veían comunes. Eligió la mezcla B + A (`app.css`, sección «ESTILO A MANO»; los filtros SVG `#fMtinta` y `#fMacuarela` están al inicio de `src/index.html`):
+- **Lo que se pulsa** (botones, tarjetas de juego, de mundo y de nivel, opciones del avatar, ventanas) es **papel recortado**: borde irregular con una máscara (`--m-corte1..3`, `--m-alto` para lo alto), una línea de tinta temblorosa (`::after`) y un poco chueco; al pasar el mouse se endereza.
+- **Lo que solo informa** (marco del mapa, ficha del nivel, panel del profe) **no tiene borde**: es una mancha de papel con acuarela que se funde con el fondo (`::before`).
+- La foto de la portada va como foto pegada. La pantalla del nivel (cuaderno y pestañas) no cambia.
+- Como la máscara corta lo que sale del borde, ahí no se usan sombras ni `outline`: lo elegido se marca con papel verde y tinta verde.
+
 ### Pantalla temática por mundo (diciembre 2026)
 
 Al entrar a una isla o a uno de sus niveles, `temaMundo()` (05-pantallas.js; la llaman `show` y `renderMap`) pone `body[data-mundo]` y `--fondo-mundo` (la acuarela `fondo_<mundo>` con velo de papel). En `app.css` cada mundo cambia `--lapiz`, `--verde`, la barra de arriba y los bordes de los paneles, y suma un adorno (🌼 💎 ❄️ ⚙️ 🔧 🌵). Las hojas del cuaderno siguen de papel. La portada y el mapa de islas quedan sin tema.

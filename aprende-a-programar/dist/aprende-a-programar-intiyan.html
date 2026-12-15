@@ -907,9 +907,57 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #btnMiRobot.av-nuevo{animation:avBrilla 1.4s ease-in-out infinite}
 @keyframes avBrilla{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.0)}50%{box-shadow:0 0 0 6px rgba(255,214,10,.55)}}
 @media (prefers-reduced-motion:reduce){#btnMiRobot.av-nuevo{animation:none;outline:3px solid #ffd60a}}
+
+/* =========================================================
+   ESTILO A MANO (pedido del profesor, diciembre 2026): menos «rectangulito redondeado».
+   - Lo que se PULSA (botones, tarjetas de juego, de mundo y de nivel, ventanas) es papel recortado con
+     tijera: borde irregular (máscara) y una línea de tinta temblorosa (::after con el filtro #fMtinta).
+   - Lo que solo INFORMA (marco del mapa, ficha del nivel, paneles del profe) no tiene borde: es una
+     mancha de papel con acuarela que se funde con el fondo (::before con #fMacuarela).
+   Los filtros están en src/index.html. La pantalla del nivel (cuaderno y pestañas) no cambia.
+   ========================================================= */
+:root{--m-corte1:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'><filter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='3'/><feDisplacementMap in='SourceGraphic' scale='6' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='3' y='3' width='294' height='94' filter='url(%23f)'/></svg>");--m-corte2:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'><filter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='7'/><feDisplacementMap in='SourceGraphic' scale='6' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='3' y='3' width='294' height='94' filter='url(%23f)'/></svg>");--m-corte3:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'><filter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='12'/><feDisplacementMap in='SourceGraphic' scale='7' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='3' y='3' width='294' height='94' filter='url(%23f)'/></svg>")}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard,.wbanner,.modal-card,.pill,.look-acc):not(#level *){
+  position:relative;border-radius:2px!important;border-color:transparent!important;box-shadow:none!important;
+  -webkit-mask:var(--m-corte1) center/100% 100% no-repeat;mask:var(--m-corte1) center/100% 100% no-repeat}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard,.wbanner,.pill,.look-acc):not(#level *):nth-child(3n+2){-webkit-mask-image:var(--m-corte2);mask-image:var(--m-corte2)}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard,.wbanner,.pill,.look-acc):not(#level *):nth-child(3n){-webkit-mask-image:var(--m-corte3);mask-image:var(--m-corte3)}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard,.wbanner,.pill,.look-acc):not(#level *)::after{content:'';position:absolute;inset:3px;border:2px solid rgba(59,38,24,.85);border-radius:2px;filter:url(#fMtinta);pointer-events:none}
+.modal-card::after{display:none}
+/* un poco chuecos, como pegados a mano; al pasar el mouse se enderezan */
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard):not(#level *){transition:transform .12s,filter .12s}
+:is(.ghost,.cuenta-chip,.course,.lcard,.wcard):not(#level *):nth-child(odd){transform:rotate(-.9deg)}
+:is(.ghost,.cuenta-chip,.course,.lcard,.wcard):not(#level *):nth-child(even){transform:rotate(.8deg)}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard):not(#level *):hover{transform:rotate(0) scale(1.03);filter:brightness(1.05)}
+:is(.ghost,.big,.cuenta-chip,.course,.lcard,.wcard):not(#level *):active{transform:translateY(2px) scale(.99)}
+.course .ccover,.wcard,.wbanner{border-radius:0!important}
+.lcard.locked:hover{transform:none}
+/* el botón «Mi avatar» que pide atención: ya no tiene sombra, así que late */
+#btnMiRobot.av-nuevo{animation:avLate 1.4s ease-in-out infinite}
+@keyframes avLate{0%,100%{filter:none}50%{filter:brightness(1.12) saturate(1.3);transform:rotate(-2deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#btnMiRobot.av-nuevo{animation:none}}
+/* lo que informa: mancha de acuarela sin borde */
+:is(.ow-mapa,.ow-ficha,.p-side,.p-main){position:relative;isolation:isolate;overflow:visible;background:none!important;border-color:transparent!important;box-shadow:none!important}
+:is(.ow-mapa,.ow-ficha,.p-side,.p-main)::before{content:'';position:absolute;inset:-16px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,rgba(251,243,221,.97) 64%,rgba(251,243,221,.6) 80%,rgba(251,243,221,0) 93%);filter:url(#fMacuarela)}
+.ow-mapa::before{inset:-26px}
+/* el cuadro de la portada: foto pegada, como el juego en la pantalla del nivel */
+#homeCanvas{border:0!important;border-radius:2px!important;padding:8px;background:#fffdf6!important;box-shadow:0 8px 18px rgba(59,38,24,.28)!important;transform:rotate(-.8deg)}
+/* lo elegido: el papel se pone verde y la tinta también (sin contorno: la máscara lo cortaría) */
+:is(.look-acc,.pill).on:not(#level *)::after{border-color:#3f7d2a;border-width:3px}
+.av-j2 .pill.on{outline:0;background:#d8f0c8!important}
+.look-acc.bloq::after{border-style:dashed}
+/* tarjetas altas (juegos, niveles, ventanas): su propio corte, para que el borde de arriba no se rasgue de más */
+:root{--m-alto:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'><filter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='5'/><feDisplacementMap in='SourceGraphic' scale='5' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='3' y='3' width='194' height='294' filter='url(%23f)'/></svg>")}
+.course,.lcard,.modal-card{-webkit-mask-image:var(--m-alto)!important;mask-image:var(--m-alto)!important}
 </style>
 </head>
 <body>
+<!-- filtros del estilo «hecho a mano» (app.css, ESTILO A MANO): bordes de tinta temblorosos y manchas de acuarela -->
+<svg class="filtros-mano" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+<filter id="fMtinta" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="fMacuarela" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="2"/><feDisplacementMap in="SourceGraphic" scale="26" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs></svg>
 
 <!-- HOME -->
 <section id="home" class="screen active">
