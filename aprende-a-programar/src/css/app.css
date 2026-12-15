@@ -799,11 +799,13 @@ body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
 }
 /* etiqueta del título */
 .cua-arte #level[data-juego=robo] .tb-title{background:var(--cua-etiqueta) center/100% 100% no-repeat;border:0;box-shadow:none;padding:8px 26px 9px;filter:drop-shadow(0 3px 3px rgba(40,20,5,.3))}
-/* pestañas de papel teñidas */
+/* pestañas del cuaderno: papel liso de color con borde de tinta (el dibujo de pestaña se veía borroso en algunas pantallas) */
 .cua-arte #level[data-juego=robo] .topbar .pill,.cua-arte #level[data-juego=robo] .topbar .play{
-  border:0;box-shadow:none;padding:11px 28px 10px;background-image:var(--cua-pestana);background-size:100% 118%;background-position:center top;background-repeat:no-repeat;background-blend-mode:multiply;
-  -webkit-mask:var(--cua-pestana) center top/100% 118% no-repeat;mask:var(--cua-pestana) center top/100% 118% no-repeat;min-width:76px}
-.cua-arte #level[data-juego=robo] .topbar .play{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);min-width:150px}
+  border:2px solid #3B2618;border-bottom:0;border-radius:14px 14px 0 0;padding:8px 18px 10px;min-width:76px;font-weight:800;color:#3B2618;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -6px 8px -6px rgba(59,38,24,.3);
+  background-image:var(--cua-papel);background-size:256px;background-blend-mode:multiply}
+.cua-arte #level[data-juego=robo] .topbar .play{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);min-width:150px;background-image:none}
+.cua-arte #level[data-juego=robo] .topbar .play.stop{background-color:var(--rojo)}
 /* cinta adhesiva sobre la foto del juego, teñida con el color del mundo */
 .cua-arte #level[data-juego=robo] .stage::after{width:150px;height:42px;margin-left:-75px;top:-2px;opacity:.95;
   background:linear-gradient(color-mix(in srgb,var(--m-boton,#e8c64a) 40%,transparent),color-mix(in srgb,var(--m-boton,#e8c64a) 40%,transparent)),var(--cua-cinta-3) center/100% 100% no-repeat;
@@ -813,7 +815,7 @@ body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
 .cua-arte #level[data-juego=robo] .topbar::after{content:"";position:absolute;left:calc(50% - 130px);top:14px;width:300px;height:30px;pointer-events:none;transform:rotate(-3deg);
   background:var(--cua-lapiz) left center/180px 30px no-repeat,var(--cua-sacapuntas) 210px center/40px 36px no-repeat;filter:drop-shadow(0 3px 2px rgba(40,20,5,.35))}
 .cua-arte #level[data-juego=robo]:not(.aventura) .main{position:relative}
-.cua-arte #level[data-juego=robo]:not(.aventura) .main::after{content:"";position:absolute;top:-14px;right:70px;width:24px;height:48px;z-index:5;pointer-events:none;
+.cua-arte #level[data-juego=robo]:not(.aventura) .main::after{content:"";position:absolute;top:-14px;left:70px;width:24px;height:48px;z-index:5;pointer-events:none;
   background:var(--cua-clip) center/contain no-repeat;filter:drop-shadow(1px 2px 1px rgba(40,20,5,.3))}
 /* garabatos del mundo: uno abajo a la derecha de la hoja de bloques, otro arriba a la derecha de la hoja del juego */
 .cua-arte #level[data-juego=robo] .editor{position:relative}
@@ -822,7 +824,7 @@ body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
 .cua-arte #level[data-juego=robo] .ed-body{position:relative;z-index:1}
 .cua-arte #level[data-juego=robo] .legend::after{background:var(--cua-garabato-2,var(--adorno-img,none)) center/contain no-repeat;width:70px;height:70px;bottom:-10px;opacity:.85}
 @media (max-width:1100px){ .cua-arte #level[data-juego=robo] .topbar::after,.cua-arte #level[data-juego=robo]:not(.aventura) .main::after{display:none} }
-@media (max-width:1250px){ .cua-arte #level[data-juego=robo] .topbar::after{display:none} }
+@media (max-width:1499px){ .cua-arte #level[data-juego=robo] .topbar::after{display:none} }   /* el lápiz tapaba el título en laptops */
 @media (max-width:700px){
   .cua-arte #level[data-juego=robo] .topbar .pill{padding:10px 15px 9px;min-width:48px}
   .cua-arte #level[data-juego=robo] .topbar .play{padding:10px 18px 9px;min-width:0}
@@ -832,4 +834,22 @@ body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
   #level[data-juego=robo] #lvBack::before{content:"←"}
   .cua-arte #level[data-juego=robo] .topbar .pill{padding:10px 9px 9px;min-width:38px}
   .cua-arte #level[data-juego=robo] .topbar .play{padding:10px 24px 9px;font-size:15px}
+}
+
+/* ============================================================
+   JUEGO MÁS GRANDE EN LAPTOPS (pedido del profesor, diciembre 2026): en pantallas bajas el alto limitaba el juego.
+   El pie de foto va encima del borde de la foto, los consejos se esconden y la misión plegada ocupa una línea.
+   ============================================================ */
+@media (min-width:1101px){
+  #level[data-juego=robo]:not(.aventura) .main{margin-bottom:8px}
+  #level[data-juego=robo]:not(.aventura) .stage{position:relative;padding-bottom:6px!important}
+  #level[data-juego=robo]:not(.aventura) .st-cap{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%) rotate(-1deg);margin:0;z-index:3;
+    background:#fffdf6;padding:1px 12px;border-radius:3px;box-shadow:0 2px 4px rgba(40,20,5,.25);font-size:14px;white-space:nowrap}
+  #level[data-juego=robo]:not(.aventura) .st-cap::after{display:none}
+  #level[data-juego=robo] .mission.plegada{padding:2px 4px 4px}
+  #level[data-juego=robo] .mission.plegada .m-goal{font-size:17px}
+}
+@media (min-width:1101px) and (max-height:900px){
+  #level[data-juego=robo]:not(.aventura) .legend{display:none}
+  #level[data-juego=robo] .gamecol{padding-top:8px;padding-bottom:12px}
 }

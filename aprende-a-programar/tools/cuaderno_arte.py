@@ -12,7 +12,8 @@ from PIL import Image
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 DEST = RAIZ / "src" / "assets" / "ilustraciones"
 CALIDAD = {"cua_mesa": 70, "cua_papel": 72, "cua_tapa": 72}
-TAMANO = {"cua_mesa": (512, 512)}   # el pupitre se ve de fondo: basta la mitad
+TAMANO = {"cua_mesa": (512, 512)}
+RECORTAR = {"cua_etiqueta"}   # el pupitre se ve de fondo: basta la mitad
 
 
 def main():
@@ -25,6 +26,8 @@ def main():
         im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
         if n in TAMANO:
             im = im.resize(TAMANO[n], Image.LANCZOS)
+        if n in RECORTAR and im.mode == "RGBA":   # sin bordes transparentes: el CSS la estira al tamaño del título
+            im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
         im.save(DEST / f"{n}.webp", quality=CALIDAD.get(n, 88), method=6)
     # espiral: una anilla de 120×48 sobre un lienzo de 124×64 con un agujero en cada punta
     an = Image.open(org / "cua_anilla.png").convert("RGBA")
