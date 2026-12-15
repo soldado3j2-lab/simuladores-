@@ -460,6 +460,35 @@ def integrantes_comparten_progreso(t):
 
 
 @prueba
+def avatar_de_cada_integrante(t):
+    pa = t.pestana(t.pc()); codigo, _ = curso(pa); crear_y_entrar(pa, codigo)
+    esperar(pa, "!cuenta.pendiente", "ana entra en la PC A")
+    si(agregar(pa, pa.evaluate("cuenta.token"), "luis")["ok"], "ana agrega a luis")
+    pb = t.pestana(t.pc()); entrar_con_temporal(pb, "luis")
+    pb.wait_for_timeout(1700)
+    esperar(pb, "!cuenta.pendiente && !sincEnCurso", "luis en la PC B")
+    si(pa.evaluate("document.getElementById('btnMiRobot').textContent.includes('avatar')"), "el botón dice «Mi avatar» con cuenta")
+    # cada uno arma su avatar en su PC (por la ventana, como un alumno)
+    pa.evaluate("abrirAvatar(); document.querySelector('#modalCard [data-p=exploradora]').click(); closeModal(); sincronizar()")
+    pb.evaluate("abrirAvatar(); document.querySelector('#modalCard [data-p=astronauta]').click(); closeModal(); sincronizar()")
+    esperar(pa, "!cuenta.pendiente && !sincEnCurso", "A sube su avatar")
+    esperar(pb, "!cuenta.pendiente && !sincEnCurso", "B sube su avatar")
+    pa.evaluate("ultimaBajada = 0; traerDelGrupo()")
+    esperar(pa, "store.looks && store.looks.luis && store.looks.luis.pj === 'astronauta'", "A trae el avatar de luis")
+    si(pa.evaluate("look().pj") == "exploradora", "el avatar de ana no se pisó con el de luis")
+    si(pa.evaluate("pjElegido({i:0})") == "pj_exploradora", "ana juega con su personaje")
+    si(pa.evaluate("pjElegido({i:1})") is None, "sin elegir jugador 2, el 2 es el robot de siempre")
+    pa.click("#cuentaChip")
+    si(pa.locator("#modalCard .c-miembros .av-retrato").count() == 2, "la lista del grupo muestra el avatar de cada uno")
+    pa.click("#modalCard [data-j2=luis]")
+    esperar(pa, "jugador2() === 'luis'", "ana elige a luis como jugador 2")
+    si(pa.evaluate("pjElegido({i:1})") == "pj_astronauta", "el jugador 2 usa el avatar de luis")
+    # datos raros de otra PC: no se usan
+    pa.evaluate("store.looks.luis = {pj:'<img onerror=alert(1)>', color:'x', marco:'\"><b>', insignia:'nada', acc:[1]}")
+    si(pa.evaluate("JSON.stringify([lookDe(1).pj, lookDe(1).marco, lookDe(1).insignia])") == '["robot","papel","aprendiz"]', "un avatar inválido vuelve a los valores de siempre")
+
+
+@prueba
 def quitar_companero_desde_el_menu(t):
     p = t.pestana(t.pc()); codigo, _ = curso(p); crear_y_entrar(p, codigo)
     tk = p.evaluate("cuenta.token")

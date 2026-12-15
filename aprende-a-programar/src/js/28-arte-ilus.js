@@ -66,8 +66,8 @@ const RILUS=56;   // alto del dibujo del robot (el cuerpo mide 34 px; antenas y 
 /* personaje elegido en «🎨 Mi robot» (encargo 10: 15 poses cada uno, pj_<id>_<pose>). Lo usa el jugador 1;
    el 2 sigue siendo el robot verde menta. Los personajes no llevan accesorios (los del robot van sobre su cabeza) */
 function pjElegido(p){
-  if(!p||p.i!==0||typeof look!=='function'||typeof ILUS==='undefined') return null;
-  let id; try{ id=look().pj; }catch(e){ return null; }
+  if(!p||typeof look!=='function'||typeof ILUS==='undefined') return null;
+  let id; try{ const L=!p.i?look():typeof lookDe==='function'?lookDe(p.i):null; id=L&&L.pj; }catch(e){ return null; }   // jugador 2: el avatar del compañero elegido (36-avatar.js)
   return id&&id!=='robot'&&ILUS['pj_'+id+'_idle']?'pj_'+id:null;
 }
 // dibuja el robot ilustrado (con sus accesorios) y devuelve el nombre de la pose usada, o false
@@ -274,7 +274,7 @@ const ACC_POSE={idle:[.492,.352,.99,0],caminar:[.492,.352,.99,2],caminar2:[.492,
 function accesoriosIlus(p,pose,x,y,R,cual){
   if(typeof accesoriosPuestosIlus!=='function') return;
   const [cx,cy,s,ang]=ACC_POSE[pose]||ACC_POSE.idle, gira=n=>{const a=ACCESORIOS.find(q=>'acc_'+q.id===n); return a&&(a.lugar==='cabeza'||a.lugar==='cara');};
-  for(const n of accesoriosPuestosIlus(cual)){
+  for(const n of accesoriosPuestosIlus(cual,p.i)){
     const im=imgIlus(n); if(!im) continue;
     ctx.save(); ctx.translate(x,y);
     if(p.facing<0){ ctx.translate(R,0); ctx.scale(-1,1); }

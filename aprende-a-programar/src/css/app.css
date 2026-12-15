@@ -853,3 +853,44 @@ body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
   #level[data-juego=robo]:not(.aventura) .legend{display:none}
   #level[data-juego=robo] .gamecol{padding-top:8px;padding-bottom:12px}
 }
+
+/* ============================================================
+   AVATAR DE CADA ALUMNO (36-avatar.js): retrato con marco
+   ============================================================ */
+.av-retrato{position:relative;display:inline-block;flex:none;vertical-align:middle;width:var(--s);height:var(--s);box-sizing:border-box;overflow:hidden;
+  border-radius:22%;border:calc(var(--s)*.07 + 1px) solid var(--mc,#3B2618);background:radial-gradient(circle at 50% 88%,rgba(62,42,23,.16) 0 24%,transparent 25%),var(--mf,#fffdf6);
+  box-shadow:0 2px 0 rgba(59,38,24,.25)}
+.av-retrato .av-fig{position:absolute}
+.av-retrato .av-fig img{position:absolute;max-width:none}
+.av-retrato .av-emoji{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s)*.6)}
+.av-retrato.grande{border-radius:26px}
+.av-retrato.mini{width:30px;height:30px}
+.av-retrato.chip{margin-right:6px;border-width:2px}
+.av-retrato.fila{margin-right:10px}
+.av-retrato[data-marco=papel]{--mc:#3B2618;--mf:#fffdf6}
+.av-retrato[data-marco=madera]{--mc:#9a6a3a;--mf:#f6e7cf;border-style:double;border-width:calc(var(--s)*.09 + 2px)}
+.av-retrato[data-marco=pradera]{--mc:#4f9a45;--mf:#eef8e4}
+.av-retrato[data-marco=cueva]{--mc:#8e6cd1;--mf:#f1ebfb}
+.av-retrato[data-marco=hielo]{--mc:#6cbfe6;--mf:#eef9ff}
+.av-retrato[data-marco=fabrica]{--mc:#e0562b;--mf:#fff0e6}
+.av-retrato[data-marco=desierto]{--mc:#d9a55a;--mf:#fdf3e1}
+.av-retrato[data-marco=neon]{--mc:#ff5fd2;--mf:#2a2347;box-shadow:0 0 8px #ff5fd2,0 0 2px #64ffda inset}
+.av-retrato[data-marco=cielo]{--mc:#fff;--mf:#e3f1ff;box-shadow:0 0 0 2px #9fc3e8,0 2px 6px rgba(80,130,190,.35)}
+.av-retrato[data-marco=oro]{--mc:#d4a017;--mf:#fff7d6;box-shadow:0 0 0 2px #8a6508,0 2px 6px rgba(212,160,23,.5)}
+.av-retrato[data-marco=arcoiris]{border-color:transparent;background:radial-gradient(circle at 50% 88%,rgba(62,42,23,.16) 0 24%,transparent 25%) padding-box,linear-gradient(#fffdf6,#fffdf6) padding-box,
+  conic-gradient(#ff453a,#ff9f0a,#ffd60a,#30d158,#64d2ff,#5e5ce6,#bf5af2,#ff453a) border-box}
+.av-nombre{margin:0 0 4px;font-size:18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.av-insignia{display:inline-block;background:var(--papel-3,#f3e9d2);border:1.5px solid rgba(59,38,24,.35);border-radius:999px;padding:0 10px;font-size:13px;font-weight:700;color:#3B2618}
+small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
+.av-marcos .ico{display:grid;place-items:center}
+.c-miembros li>span:not(.av-retrato){flex:1}
+.c-miembros li{justify-content:flex-start}
+.c-miembros li>.c-quitar{margin-left:auto}
+.av-acciones{margin:8px 0}
+.av-j2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.av-j2 .pill{display:inline-flex;align-items:center}
+.av-j2 .pill.on{outline:3px solid var(--verde,#30d158);outline-offset:1px}
+#cuentaChip{display:inline-flex;align-items:center}
+#btnMiRobot.av-nuevo{animation:avBrilla 1.4s ease-in-out infinite}
+@keyframes avBrilla{0%,100%{box-shadow:0 0 0 0 rgba(255,214,10,.0)}50%{box-shadow:0 0 0 6px rgba(255,214,10,.55)}}
+@media (prefers-reduced-motion:reduce){#btnMiRobot.av-nuevo{animation:none;outline:3px solid #ffd60a}}

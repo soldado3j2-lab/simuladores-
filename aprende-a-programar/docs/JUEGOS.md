@@ -127,6 +127,17 @@ Botón **🎨 Mi robot** en el mapa de Robo Misiones (`27-personaje.js`). El rob
 - **Personajes:** por ahora solo Robo; dos lugares «Llega pronto» (2 y 4 Desafíos) para cuando lleguen los SVG `pj_<nombre>_<pose>`.
 - En **Modo profesor** todo sale desbloqueado.
 
+### Avatar de cada alumno (`36-avatar.js`, diciembre 2026)
+
+Pedido del profesor: cada integrante del grupo tiene **su propio avatar**, que es también **el personaje con el que juega**. El progreso sigue siendo del grupo; el avatar es de cada alumno.
+
+- **Dónde se guarda:** `store.looks[usuario] = {color, acc, pj, marco, insignia, _t}`. Viaja con el progreso del grupo (el servidor no cambió). Al juntar versiones (`mezclar`), por cada alumno gana la que tenga el `_t` más nuevo, así nadie pisa el avatar de otro. Lo que llega de otra PC pasa por `avValidar` (lo inválido o no ganado vuelve a robot · papel · aprendiz).
+- **Qué se elige** (botón **🎨 Mi avatar** del mapa, o «Cambiar mi avatar» en el menú de la cuenta): personaje, color y accesorios del robot, **marco** del retrato y **insignia**. Se desbloquean con el **progreso del grupo**: marcos de madera (3 misiones), uno por isla terminada, oro (3 jefes) y arcoíris (todo); insignias Aprendiz, Trotamundos, Equipo (5 cooperativos), Escalador (4 Solo), Cazajefes (2 jefes), Cazamonedas (2 Desafíos), Mente brillante (40 misiones) y Leyenda.
+- **Dónde se ve:** el chip de la cuenta (retrato pequeño), la lista del grupo (retrato e insignia de cada uno), el mapa de islas (el robot del mapa usa el avatar) y el juego (jugador 1).
+- **Jugador 2:** en el menú de la cuenta, «¿Quién juega contigo en esta computadora?». El compañero elegido juega los cooperativos con su avatar; «Nadie» deja el robot menta. Se guarda solo en esa pestaña (`sessionStorage`, `robomisiones_j2`) y se borra al cerrar sesión.
+- Al entrar, si el alumno aún no arma su avatar, sale un aviso y el botón brilla. El invitado (sin cuenta) sigue usando `store.look` como antes.
+- Todavía no sale en el ranking ni en el panel del profe.
+
 ### Desafíos y monedas (diciembre 2026)
 
 Pedido del profesor: cada mundo termina con un **Desafío** opcional y difícil que usa todo lo aprendido. Si un grupo lo gana, gana **una moneda** (el profe da monedas reales que se juntan para una impresión 3D).

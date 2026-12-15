@@ -104,8 +104,8 @@ function accesoriosPuestos(){
   return r;
 }
 // los mismos en acuarela: 'atras' = espalda (va detrás del robot); 'delante' = cuello, cabeza y cara
-function accesoriosPuestosIlus(cual){
-  const L=look(), r=[];
+function accesoriosPuestosIlus(cual,i){
+  const L=i?(typeof lookDe==='function'?lookDe(i):null):look(), r=[]; if(!L) return r;   // el jugador 2 solo lleva los de su avatar
   for(const k of LUGARES){ if((k==='espalda')!==(cual==='atras')) continue; const a=ACCESORIOS.find(x=>x.id===L.acc[k]); const n=a&&arteIlus(a); if(n) r.push(n);}
   return r;
 }

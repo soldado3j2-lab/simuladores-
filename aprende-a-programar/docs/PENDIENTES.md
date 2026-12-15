@@ -14,7 +14,8 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 8. **Los 4 jefes** de Robo Misiones (solo se probaron con un bot).
 9. **Mina Bot (9.º):** los 3 jefes.
 10. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
-11. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
+11. **Avatar de cada alumno (nuevo):** que cada alumno arme el suyo, elegir el jugador 2 en el menú de la cuenta y ver si los premios (marcos e insignias) motivan.
+12. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 
@@ -27,7 +28,8 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 7. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 8. Terreno de Fábrica, Taller y Neón: siguen con su relleno viejo (ladrillo, madera y metal combinan mejor); Neón no tiene rampas. Si el profesor quiere, pedir rampas dibujadas para esos mundos.
 9. ~~**Arte pendiente (barrido, `docs/graficos/prompt-barrido.md`)**~~ ✅ encargos 11 a 16 conectados (diciembre 2026): enemigos con 3 poses (`eneIlus` en `34-enemigos.js`), cuaderno, mapas de las 7 islas con **dos caminos pintados** (claros sacados de `guia_isla_*.png` → `OW_ILUS_NODOS_ISLA` y `OW_ILUS_RAMAL`), jefe Nube Tormenta y su rayo, fondos altos y adornos de Neón y Cielo, objetos que eran de código (gema, estrella de poder, diana, pistas, puerta con código, cubo de hielo, nube, trampillas abiertas, aura) y los personajes **Capitán** (36 misiones) y **Guerrero andino** (42). Conversión: `tools/arte_encargos.py`. Falta que el profesor los mire jugando. Sin usar del cuaderno: regla, borrador, esquineros y resaltador.
-10. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
+10. Avatar ✅ (`36-avatar.js`). Idea para después: mostrar los retratos en el ranking y en el panel del profe.
+11. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
 
 ## C. Otros juegos (en pausa indefinida: el profesor quiere terminar bien Robo Misiones primero)
 
