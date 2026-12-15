@@ -100,7 +100,7 @@ function lookVistaIlus(){
 function slimeIlus(e){
   if(!e.alive){ ctx.globalAlpha=e.deadT/24; const ok=dibIlus('ene_slime_deslizar',e.x+e.w/2-26,e.y+e.h-30,52,32); ctx.globalAlpha=1; return ok; }
   const sq=1+Math.sin(frame*0.2+e.x*0.05)*0.06, w=50/sq, h=42*sq;
-  return dibIlus(e.vy<-1?'ene_slime_saltar':'ene_slime_idle',e.x+e.w/2-w/2,e.y+e.h-h+3,w,h,e.dir>0);
+  return dibIlus(e.vy<-1?'ene_slime_saltar':'ene_slime_idle',e.x+e.w/2-w/2,e.y+e.h-h+3,w,h,e.dir<0);   // el dibujo mira a la derecha
 }
 const estrellaIlus=(x,y)=>dibIlus('obj_estrella',x-20,y-20,40,40);
 const metaIlus=(c,yPiso)=>dibIlus('obj_meta',c*T-6,yPiso-2*T-8,T+12,2*T+12);

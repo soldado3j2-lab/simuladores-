@@ -34,6 +34,7 @@ function loadWorld(lv){
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
     else if(ch==='O'){items.push(mkItem('box',c*T+4,r*T+8,32,32)); grid[r][c]='.';}
     else if(ch==='E'){enemies.push({x:c*T+4,y:r*T+14,w:32,h:26,vy:0,dir:lv.enemyDir||-1,alive:true,deadT:0,onGround:false}); grid[r][c]='.';}
+    else if(ch==='G'){enemies.push(eneNuevo(c,r,lv)); grid[r][c]='.';}   // enemigo del mundo (34-enemigos.js)
     else if(ch==='N'){npcs.push(mkNpc(c,r)); grid[r][c]='.';}
     else if(ch==='*'){stars.push({x:c*T+T/2,y:r*T+T/2,got:false}); grid[r][c]='.';}
     else if(ch==='F'){flag={c,r}; grid[r][c]='.';}
@@ -525,6 +526,7 @@ function update(){
   for(const e of enemies){
     if(!e.alive){if(e.deadT>0)e.deadT--;continue;}
     if(e.frozen>0){e.frozen--; continue;}   // congelado por un orbe: no se mueve ni hace daño
+    if(e.kind){ eneTick(e); continue; }   // enemigos nuevos con su habilidad (34-enemigos.js)
     e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
     const bump=moveX(e,e.dir*1.3*dif().vel);
     const ac=Math.floor((e.dir>0?e.x+e.w+2:e.x-2)/T), ar=Math.floor((e.y+e.h+4)/T);

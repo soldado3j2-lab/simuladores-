@@ -392,6 +392,7 @@ function slimeBody(sc,col,d,angry){
 }
 function drawEnemy(e){
   if(!e.alive&&e.deadT<=0) return;
+  if(e.kind&&typeof eneDraw==='function'&&eneDraw(e)) return;   // enemigos nuevos (34-enemigos.js)
   if(typeof slimeIlus==='function'&&slimeIlus(e)) return;   // acuarela (28-arte-ilus.js)
   if(!e.alive){ctx.globalAlpha=e.deadT/24; const ok=drawSpr('slime_flat',e.x+e.w/2-24,e.y+e.h-40,48,40); ctx.globalAlpha=1; if(ok) return;}
   else if(drawSpr('slime_'+(Math.floor((frame+e.x)/15)%2+1),e.x+e.w/2-24,e.y+e.h-40,48,40,undefined,e.dir<0)) return;

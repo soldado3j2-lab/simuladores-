@@ -104,6 +104,21 @@ prueba("linterna: al presionar L se ve más lejos (píxel 100 px delante del rob
   return [p.lamp === true && despues > antes + 40, `antes=${antes} después=${despues} lamp=${p.lamp}`];
 }
 """)
+prueba("enemigos nuevos: uno por mundo, se apagan con «pegar» y el orbe los congela")(r"""
+() => {
+  const mal = [];
+  for (const [id, kind] of [['p2','abeja'],['cb','murcielago'],['hb','pinguino'],['fb','torreta'],['db','escorpion'],['nb','dron'],['kb','pajaro']]) {
+    cargar(id); const e = enemies.find(x => x.kind === kind);
+    if (!e) { mal.push(id + ': sin ' + kind); continue; }
+    const p = players[0]; p.facing = 1; p.x = e.x - p.w - 4; p.y = e.y + e.h - p.h; hit(p);
+    if (e.alive) mal.push(kind + ' no se apaga');
+    const e2 = enemies.find(x => x.kind === kind && x.alive);
+    if (e2) { e2.frozen = 300; const x0 = e2.x, y0 = e2.y; for (let f = 0; f < 20; f++) update(); if (e2.x !== x0 || e2.y !== y0) mal.push(kind + ' se mueve congelado'); }
+    playing = false;
+  }
+  return [!mal.length, mal.join(', ') || 'ok'];
+}
+""")
 prueba("escudo: aguanta el láser fijo (zona de fa)")(r"""
 () => {
   if (!LEVELS.some(l => l.id === 'fa')) return [false, 'no existe fa'];

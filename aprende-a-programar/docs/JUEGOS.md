@@ -85,6 +85,24 @@ El profesor pidió poderes, cosas para recolectar y puertas con un código que s
 
 Neón y Cielo heredan los controles del Desierto (↑ trepa si toca pared), así que tienen `trepar:true`. Las grabaciones se hicieron con el planificador de la sesión (robot que juega la solución); los jefes `nj` y `kj` se probaron con un bot (ganó 3 de 3) y hay que jugarlos a mano.
 
+### Enemigos nuevos y pantalla del nivel (`34-enemigos.js`, `35-pantalla-nivel.js`, diciembre 2026)
+
+**Enemigos (uno por mundo).** En el mapa van con la letra `G`; el tipo sale del mundo del nivel. Se apagan con «pegar» y se congelan con un orbe, como el slime, y el sensor «¿slime cerca?» también los ve.
+
+| Mundo | Enemigo | Habilidad |
+|---|---|---|
+| Pradera | Abeja | Vuela en ondas de lado a lado, a la altura de la cabeza: no saltes debajo |
+| Cueva | Murciélago | Cuelga del techo y baja en picada cuando pasas debajo |
+| Hielo | Pingüino | Camina despacio; si te ve delante, se desliza muy rápido |
+| Fábrica | Torreta | No se mueve; parpadea en rojo y lanza una chispa recta |
+| Desierto | Escorpión | Escondido en la arena (no hace daño); sale si te acercas y te persigue un rato |
+| Neón | Dron | Te sigue volando, pero no se aleja de su casa |
+| Cielo | Pájaro | Patrulla en el aire y se lanza en picada si pasas debajo |
+
+Están en el Nivel 1 (2 enemigos) y el Nivel 2 (3) de cada mundo (`ENE_PUESTOS`). Las grabaciones de esos 14 niveles se rehicieron con un robot que juega la grabación vieja y presiona «pegar» cuando un enemigo nuevo está delante. Se dibujan con código; el encargo de arte está en `docs/graficos/prompt-enemigos.md`. Arreglo: el slime en acuarela caminaba mirando hacia atrás (el dibujo mira a la derecha).
+
+**Pantalla del nivel (solo Robo Misiones).** En PC el juego ocupa más de la mitad de la pantalla y se ajusta al alto de la ventana. Al pulsar ▶ Jugar la misión se pliega y queda solo la meta («📖 Ver misión» la abre). Con el tema del mundo, el juego es una foto pegada en una hoja cuadriculada del color del mundo, con cinta adhesiva a rayas, una etiqueta «Mundo · Nivel», el adorno del mundo abajo y anillas de cuaderno sobre el editor. En tableta (701 a 1100 px) el juego va arriba y el editor debajo.
+
 ### Pantalla temática por mundo (diciembre 2026)
 
 Al entrar a una isla o a uno de sus niveles, `temaMundo()` (05-pantallas.js; la llaman `show` y `renderMap`) pone `body[data-mundo]` y `--fondo-mundo` (la acuarela `fondo_<mundo>` con velo de papel). En `app.css` cada mundo cambia `--lapiz`, `--verde`, la barra de arriba y los bordes de los paneles, y suma un adorno (🌼 💎 ❄️ ⚙️ 🔧 🌵). Las hojas del cuaderno siguen de papel. La portada y el mapa de islas quedan sin tema.
