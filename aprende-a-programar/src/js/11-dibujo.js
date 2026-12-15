@@ -433,6 +433,7 @@ const bossSprite=B=>{const n=bossSpriteBase(B); return typeof bossPaso==='functi
 function dizzyStars(cx,cy,rad){for(let k=0;k<3;k++){const a=frame*0.12+k*2.1; ctx.fillStyle='#ffd60a'; starPath(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*0.35,6,2.5); ctx.fill();}}
 function drawBoss(){
   const B=boss; if(!B) return;
+  if(!B._pre&&typeof precargaJefe==='function'){ B._pre=1; precargaJefe(B.kind); }   // todos sus dibujos listos antes de usarlos
   if(B.state==='dead'&&B.t>60) return;
   ctx.save();
   if((B.inv>0&&B.inv%6<3)||(B.state==='dead'&&frame%6<3)) ctx.globalAlpha=0.45;

@@ -301,6 +301,9 @@ function adornosIlus(w){ const m=FONDO_DE[w]; if(!m||!ARTE_ILUS.on||typeof ILUS=
 // la parte de la cinta que no cubre el dibujo: relleno de la fábrica
 function rellenoBajo(x,y,w,h){ const m=platMundo(), rel=m&&imgIlus(`plat_${m}_relleno`); if(rel){ const q=rellenoCelda(rel,0,0).cs; ctx.drawImage(rel,0,0,q,q*h/w,x,y,w,h); } }
 // Murciélago Gigante: el dibujo es ancho (alas abiertas), centrado en el cuerpo
+// carga de una vez todos los dibujos de un jefe, para que ninguna acción salga con el dibujo de código la primera vez
+const PRE_JEFE={yeti:'yeti',murcielago:'murcielago',mecha:'mecha',bigbot:'robot_pruebas',slime:'slime_rey',escarabajo:'escarabajo',arcade:'arcade',tormenta:'tormenta'};
+function precargaJefe(kind){ const k=PRE_JEFE[kind]; if(!k||typeof ILUS==='undefined') return; for(const n of Object.keys(ILUS)) if(n.startsWith('jefe_'+k)) imgIlus(n); }
 function murcielagoIlus(B,bs,bcx){
   const im=spr(bs); if(!im||!im._ilus) return false;
   const S=150, cy=B.y+B.h/2;

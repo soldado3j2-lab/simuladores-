@@ -28,3 +28,7 @@ Ya está listo y usa cada dibujo solo cuando ya cargó (`listoIl`); si falta, se
 ## Tamaños
 
 Jefes 192×192, miran a la IZQUIERDA. Enemigos 120×100, miran a la DERECHA. Personajes 128×128, como sus otras poses. El zip `encargo19.zip` trae 33 imágenes `REFERENCIA_…`.
+
+## Conectado (diciembre 2026)
+
+Llegaron los 38 dibujos y se revisaron dentro del juego. Cada jefe carga todos sus dibujos al aparecer (`precargaJefe` en `28-arte-ilus.js`), así ninguna acción sale la primera vez con el dibujo de código.
