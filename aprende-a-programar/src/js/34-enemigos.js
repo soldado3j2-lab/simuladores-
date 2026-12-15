@@ -110,6 +110,7 @@ function eneIlus(e){
     case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;
     case 'pajaro': n=pose(e.st==='picada'?'picada':'vuela'); break;
   }
+  if(e.alive&&n&&/_(camina|vuela)$/.test(n)&&typeof alterna==='function') n=alterna(n,n+'2',k==='murcielago'||k==='pajaro'?6:8,f);   // pasos y aleteo (encargo 17)
   const im=n&&imgIlus(n); if(!im) return false;
   const W=56, H=W*im.height/im.width, cx=e.x+e.w/2;
   let y;

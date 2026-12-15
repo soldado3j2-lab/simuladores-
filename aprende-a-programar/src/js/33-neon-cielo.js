@@ -47,7 +47,8 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
   draw(B,bcx){
     const suelo=B.y+B.h, S=132;
     ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2+6,6,0,0,Math.PI*2); ctx.fill();
-    const n=B.state==='dizzy'?'mareado':(B.state==='shoot'||B.state==='pantalla')?'ataque':'idle';
+    let n=B.state==='dizzy'?'mareado':(B.state==='shoot'||B.state==='pantalla')?'ataque':'idle';
+    if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'arcade',n);
     if(!dibIlus('jefe_arcade_'+n,bcx-S/2,suelo-S+6,S,S,false)){
       ctx.fillStyle='#6a5acd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3; rr(B.x,B.y,B.w,B.h,10); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }

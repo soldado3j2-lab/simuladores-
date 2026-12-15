@@ -412,13 +412,15 @@ function drawMechaBeam(B){
   if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x-20,0);ctx.lineTo(B.x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
   if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
 }
-const bossSprite=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
+const bossSpriteBase=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
   B.kind==='murcielago'?(B.state==='dizzy'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
   B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
   B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='charge'||B.state==='prep')?'attack':'idle'):
   (B.state==='open'?'dizzy':(B.laserOn||B.laserWarn)?'attack':'idle'));
+// con los dibujos de pasos del encargo 17 (si llegaron), los jefes que caminan o vuelan alternan dos dibujos
+const bossSprite=B=>{const n=bossSpriteBase(B); return typeof bossPaso==='function'?bossPaso(B,n):n;};
 function dizzyStars(cx,cy,rad){for(let k=0;k<3;k++){const a=frame*0.12+k*2.1; ctx.fillStyle='#ffd60a'; starPath(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*0.35,6,2.5); ctx.fill();}}
 function drawBoss(){
   const B=boss; if(!B) return;
@@ -497,6 +499,7 @@ function drawBoss(){
 function drawShotsWarns(){
   for(const w of warns){const gy=groundY(w.x), k=1-w.t/48; ctx.fillStyle=w.kind==='bomb'?`rgba(255,59,48,${0.25+0.35*k})`:`rgba(0,0,0,${0.15+0.3*k})`; ctx.beginPath(); ctx.ellipse(w.x,gy-2,10+16*k,4+3*k,0,0,Math.PI*2); ctx.fill();}
   for(const s of shots){
+    if(typeof proIlus==='function'&&proIlus(s)) continue;   // proyectil en acuarela (encargo 17)
     if(s.kind==='orb'){drawShotOrb(s);}
     else if(s.kind==='arena'){ctx.fillStyle='#d9a55a';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#f0cf8c';circ(s.x-3,s.y-3,s.r*0.5);ctx.fill();ctx.fillStyle='rgba(217,165,90,.35)';circ(s.x-s.vx*2,s.y-s.vy*2,s.r*0.7);ctx.fill();}
     else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}

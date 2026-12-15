@@ -93,9 +93,11 @@ const JEFES_EXTRA={
       const suelo=B.y+B.h, d=B.dir||-1;
       ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2,6,0,0,Math.PI*2); ctx.fill();
       // acuarela (mira a la izquierda): quieto al caminar, ataque al lanzar y temblar, mareado; hecho bola se dibuja en código
-      if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128, n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
+      if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128; let n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
+        if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'escarabajo',n);
         if(dibIlus('jefe_escarabajo_'+n,bcx-S/2+sx,suelo-S+10,S,S,d>0)){ if(B.state==='dizzy') dizzyStars(bcx,B.y-4,40); return; } }
       ctx.save(); ctx.translate(bcx,suelo-B.h/2);
+      if(B.state==='roll'&&typeof imgIlus==='function'&&imgIlus('jefe_escarabajo_bola')){ const D=B.h+14; ctx.rotate(B.x/22*d); ctx.drawImage(imgIlus('jefe_escarabajo_bola'),-D/2,-D/2,D,D); ctx.restore(); return; }   // encargo 17
       if(B.state==='roll'){ // hecho bola
         ctx.rotate(B.x/22*d); ctx.fillStyle='#2f6f6a'; circ(0,0,B.h/2+2); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=3; ctx.stroke();
         ctx.strokeStyle='#5fa59b'; ctx.lineWidth=4; for(let k=0;k<3;k++){ctx.beginPath(); ctx.arc(0,0,B.h/2-8-k*6,k,k+2.2); ctx.stroke();}

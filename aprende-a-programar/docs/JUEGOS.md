@@ -114,6 +114,10 @@ Están en el Nivel 1 (2 enemigos) y el Nivel 2 (3) de cada mundo (`ENE_PUESTOS`)
 - Los adornos del relleno (fósil, cristal, roca…) son solo el dibujo, con fondo transparente, puestos encima.
 Fábrica, Taller y Neón siguen con su relleno de antes.
 
+### Pasos y aleteo (encargo 17, diciembre 2026)
+
+Pedido del profesor: el slime parece caminar, pero otros se deslizan quietos. Los jefes que caminan (Yeti, Robot de pruebas, Escarabajo y Arcade), el pingüino, el escorpión, el murciélago y el pájaro tenían un solo dibujo al moverse. El encargo 17 (`docs/graficos/prompt-pasos.md`) pide un segundo dibujo de cada uno. El código ya los alterna solos cuando existen: `bossPaso` y `pasoJefeExtra` (jefes; solo si de verdad se movieron desde el cuadro anterior, `seMueve`), `alterna` (enemigos) y `proIlus` (bola de nieve, bola de arena y bomba). Si un dibujo no llegó, se usa el de siempre. La prueba «pasos y aleteo del encargo 17» de `probar_progreso.py` lo revisa con dibujos de prueba.
+
 ### Pantalla temática por mundo (diciembre 2026)
 
 Al entrar a una isla o a uno de sus niveles, `temaMundo()` (05-pantallas.js; la llaman `show` y `renderMap`) pone `body[data-mundo]` y `--fondo-mundo` (la acuarela `fondo_<mundo>` con velo de papel). En `app.css` cada mundo cambia `--lapiz`, `--verde`, la barra de arriba y los bordes de los paneles, y suma un adorno (🌼 💎 ❄️ ⚙️ 🔧 🌵). Las hojas del cuaderno siguen de papel. La portada y el mapa de islas quedan sin tema.

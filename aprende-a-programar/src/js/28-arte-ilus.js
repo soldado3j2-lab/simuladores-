@@ -113,7 +113,39 @@ function checkIlus(x,y,ok){
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
   const sq=B.state==='jump'?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
-  return dibIlus('jefe_slime_rey',bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
+  const n=B.state==='jump'&&hayIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&hayIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
+  return dibIlus(n,bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
+}
+
+/* --- encargo 17: pasos y aleteo ---
+   Los que caminan o vuelan tenían un solo dibujo y se deslizaban. Si llegan sus dibujos de pasos
+   (`…_caminar` y `…_caminar2`, `…_camina2`, `…_vuela2`, `…_aleteo`), se alternan mientras se mueven.
+   Si no llegaron, se ve todo como antes. */
+const hayIl=n=>ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!ILUS[n];
+// ¿se movió desde el cuadro anterior? (se llama una vez por cuadro al dibujar)
+function seMueve(o){ const m=o._px!=null&&Math.abs(o.x-o._px)>0.25; o._px=o.x; return m; }
+// alterna a y b cada `cada` cuadros (b solo si existe)
+const alterna=(a,b,cada,f=frame)=>hayIl(b)&&Math.floor(f/cada)%2?b:a;
+function bossPaso(B,n){
+  const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k||!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
+  const mov=seMueve(B);
+  if(B.kind==='yeti'&&B.state==='charge') return hayIl('jefe_yeti_embiste')?base+'_run':n;
+  if(B.state==='walk'&&mov&&hayIl(`jefe_${k}_caminar`)&&hayIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
+  if(B.kind==='murcielago'&&hayIl('jefe_murcielago_aleteo')&&Math.floor(frame/7)%2) return base+'_flap';
+  return n;
+}
+// jefes de JEFES_EXTRA (Escarabajo, Arcade): el nombre del dibujo al caminar
+function pasoJefeExtra(B,k,n){
+  const mov=seMueve(B);
+  if(n!=='idle'||B.state!=='walk'||!mov||!hayIl(`jefe_${k}_caminar`)||!hayIl(`jefe_${k}_caminar2`)) return n;
+  return Math.floor(frame/9)%2?'caminar2':'caminar';
+}
+// proyectiles de los jefes: bola de nieve (Yeti), bola de arena (Escarabajo), bomba (Mecha)
+const PRO_ILUS={snow:'pro_nieve',arena:'pro_arena',bomb:'pro_bomba'};
+function proIlus(s){
+  const n=PRO_ILUS[s.kind], im=n&&imgIlus(n); if(!im) return false;
+  const D=s.r*2.8; ctx.save(); ctx.translate(s.x,s.y); if(s.kind!=='bomb') ctx.rotate(frame*0.15*(s.vx<0?-1:1));
+  ctx.drawImage(im,-D/2,-D/2,D,D); ctx.restore(); return true;
 }
 
 /* --- pisos: piezas izquierda, centro y derecha de cada mundo ---
@@ -212,7 +244,7 @@ const SUST_ILUS={
   laser_emitter:'pel_laser_emisor', low_ceiling:'pel_techo_bajo', pillar_top:'pel_pilar_arriba', pillar_mid:'pel_pilar_medio',
   icicle:'pel_estalactita', crystal:'pel_cristal', minecart:'pel_vagoneta',
   fx_dust:'fxi_polvo', fx_spark:'fxi_chispa', fx_sparkle:'fxi_brillo', fx_confetti:'fxi_confeti', fx_splash:'fxi_salpicadura',
-  fx_shield_bubble:'fxi_escudo', fx_note:'fxi_nota',
+  fx_shield_bubble:'fxi_escudo', fx_note:'fxi_nota', fx_puff:'fxi_humo',
   npc_idle:'tal_npc_idle', npc_walk_1:'tal_npc_caminar', npc_walk_2:'tal_npc_caminar2', npc_jump:'tal_npc_saltar',
   npc_shoot:'tal_npc_disparar', npc_off:'tal_npc_apagado', orb_npc_1:'tal_orbe', orb_npc_2:'tal_orbe',
   // parte C: objetos
@@ -227,11 +259,11 @@ const SUST_ILUS={
 };
 const TRAMP={_r:[33,0,62,42],_h:.5};
 const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66,_rel:true}, pel_cinta_2:{_r:[6,0,82,54],_h:.66,_rel:true}, obj_trampilla_roja:TRAMP, obj_trampilla_azul:TRAMP, obj_trampilla_verde:TRAMP, pel_vagoneta:{_r:[0,20,96,76]}};
-const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado'};
+const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo'};
 function nombreIlus(name){
   if(SUST_ILUS[name]) return SUST_ILUS[name];
   let m=/^deco_([a-z]+)_(\d+)$/.exec(name); if(m&&FONDO_DE[m[1]]) return `ado_${FONDO_DE[m[1]]}_${m[2]}`;
-  m=/^boss_([a-z]+)_(idle|attack|dizzy)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
+  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
   return null;
 }
 const hayIlus=name=>{const n=nombreIlus(name); return ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!n&&!!ILUS[n];};
