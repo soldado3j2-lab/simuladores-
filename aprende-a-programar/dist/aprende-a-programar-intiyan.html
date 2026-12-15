@@ -3208,7 +3208,7 @@ function killPlayer(p,cause){
 const COOP={puestos:0,gateT:{}};
 // lanzar el objeto que lleva: sale hacia donde mira, con fuerza n (hacia adelante y un poco hacia arriba)
 function lanzar(p,n){
-  const it=p.held; it.heldBy=null; p.held=null;
+  const it=p.held; it.heldBy=null; p.held=null; p.shotT=lt;   // shotT: pose «lanzar» (encargo 19)
   it.x=p.x+p.w/2-it.w/2; it.y=p.y-it.h-2; if(rectSolid(it.x,it.y,it.w,it.h)) it.y=p.y;
   it.vx=p.facing*n*0.6; it.vy=-n; sfx('jump');
 }
@@ -3396,7 +3396,7 @@ function updateBoss(){
     B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
     if(B.state==='idle'){B.state='walk';B.t=0;}
     if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; moveX(B,B.dir*1.2); if(B.t>60){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
+    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
     else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); B.fooled=false; if(B.t>38){B.state='charge';B.t=0;sfx('hurt');}}
     else if(B.state==='charge'){
       // solo choca contra la pared si el robot lo saltó (estuvo en el aire por encima de él); si no, frena antes
@@ -3416,7 +3416,7 @@ function updateBoss(){
       if(B.laserOn){ if(B.t===45) sfx('hit'); B.sweepX-=fast?8:6; const beam={x:B.sweepX-6,y:0,w:12,h:10*T}; for(const p of players) if(overlap(p,beam)) killPlayer(p,'laser');
         if(B.sweepX<T){B.state='open';B.t=0;B.laserOn=B.laserWarn=false;sfx('door');} }
     }
-    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
+    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; B.tiroLt=lt; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
     else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='bombs';B.t=0;B.vuln=false;B.bombs=fast?4:3;}}
   }
   else if(B.kind==='murcielago'){
@@ -3442,7 +3442,7 @@ function updateBoss(){
     B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
     if(B.state==='idle'){B.state='walk';B.t=0;}
     if(B.state==='walk'){B.harm=true;B.vuln=false; if(moveX(B,B.dir*(fast?2.4:1.7))) B.dir*=-1; if(B.t>(fast?60:85)){B.state='shoot';B.t=0;B.shots=fast?4:3;B.dir=Math.sign(pcx-bcx)||1;}}
-    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
+    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; B.tiroLt=lt; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
       if(B.t>(fast?115:100)){B.state='jump';B.t=0;B.vy=-13;B.vx=Math.max(-5,Math.min(5,(pcx-bcx)/38));} }
     else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,suelo,'#bf5af2',20,4);} }
     else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?75:100)){B.state='walk';B.t=0;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1;}}
@@ -3732,6 +3732,15 @@ function drawSpr(name,x,y,w,h,tint,flip){
 }
 // pose del robot según lo que está haciendo (nombres de docs/graficos/prompt-svg-8egb.md)
 function robotPose(p){
+  const base=robotPoseBase(p);
+  // encargo 19: lanzar (orbe u objeto), trepar la pared del Desierto y colgarse de la cuerda; si falta el dibujo se usa base
+  if(!/^(hurt|happy|crouch|shield)$/.test(base)){
+    const acc=p.shotT!=null&&lt-p.shotT<14?'throw':!p.onGround&&typeof enCuerda==='function'&&level&&enCuerda(p)?'rope':!p.onGround&&lt-(p.subeT??-99)<6&&tocaPared(p)?'climb':null;
+    if(acc){ p._poseBase=base; return acc; }
+  }
+  return base;
+}
+function robotPoseBase(p){
   if(p.inv>60) return 'hurt';
   if(won) return 'happy';
   if(p.crouch) return 'crouch';
@@ -3750,7 +3759,7 @@ const POSE_ALT={idle_2:'idle_1',walk_1:'idle_1',walk_2:'walk_1',walk_3:'walk_1',
   jump:'idle_1',fall:'jump',doublejump:'jump',glide:'fall',crouch:'idle_1',carry:'idle_1',punch:'idle_1',shield:'idle_1',hurt:'idle_1',happy:'idle_1'};
 // color de cada jugador según «🎨 Mi robot» (sin 27-personaje.js: el 2 en naranja)
 const tintDe=p=>typeof tintJugador==='function'?tintJugador(p.i):(p.i===1?'p2':undefined);
-function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,tintDe(p)))) return k; k=POSE_ALT[k]; } return null;}
+function robotSprite(p){let k=robotPoseBase(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,tintDe(p)))) return k; k=POSE_ALT[k]; } return null;}
 // fondo: 2 capas SVG con paralaje (lejos 0.2, cerca 0.5); si no hay, el fondo dibujado con código
 /* fondo de acuarela del mundo (ILUS.fondo_<mundo>): se prepara una sola vez, con un velo crema
    y un poco borroso, para que no compita con lo que sí se pisa; se mueve lento (paralaje) y en espejo */
@@ -4062,7 +4071,7 @@ function drawMechaBeam(B){
   if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
 }
 const bossSpriteBase=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
-  B.kind==='murcielago'?(B.state==='dizzy'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
+  B.kind==='murcielago'?(B.state==='dizzy'||B.state==='fall'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
   B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
@@ -6606,7 +6615,7 @@ const JEFES_EXTRA={
       B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
       if(B.state==='idle'){B.state='walk';B.t=0;}
       if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>30) moveX(B,B.dir*1.1); if(B.t>(fast?45:65)){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
+      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
       else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>(fast?36:44)){B.state='roll';B.t=0;sfx('dash');}}
       else if(B.state==='roll'){ if(moveX(B,B.dir*(fast?7.5:6.2))){B.state='dizzy';B.t=0;shakeAmt=9;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#e8c27a',20,4);} else if(lt%3===0) burst(bcx-B.dir*30,B.y+B.h,'#e8c27a',2,1.5); }
       else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?85:110)){B.state='walk';B.t=0;B.vuln=false;}}
@@ -6617,6 +6626,7 @@ const JEFES_EXTRA={
       // acuarela (mira a la izquierda): quieto al caminar, ataque al lanzar y temblar, mareado; hecho bola se dibuja en código
       if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128; let n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
         if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'escarabajo',n);
+        if(B.state==='throw'&&B.throws>0&&B.t%26<13&&typeof listoIl==='function'&&listoIl('jefe_escarabajo_lanza')) n='lanza';   // encargo 19: toma la bola antes de lanzarla
         if(dibIlus('jefe_escarabajo_'+n,bcx-S/2+sx,suelo-S+10,S,S,d>0)){ if(B.state==='dizzy') dizzyStars(bcx,B.y-4,40); return; } }
       ctx.save(); ctx.translate(bcx,suelo-B.h/2);
       if(B.state==='roll'&&typeof imgIlus==='function'&&imgIlus('jefe_escarabajo_bola')){ const D=B.h+14; ctx.rotate(B.x/22*d); ctx.drawImage(imgIlus('jefe_escarabajo_bola'),-D/2,-D/2,D,D); ctx.restore(); return; }   // encargo 17
@@ -7183,7 +7193,7 @@ function* pwAct(p,b){
         p.energia-=ORBE_COSTO;
       }
       PW.orbes.push({x:p.x+p.w/2+p.facing*16,y:p.y+(p.crouch?p.h*0.5:15),vx:p.facing*9,life:55,p});
-      p.cdO=18; sfx('laser'); break;
+      p.cdO=18; p.shotT=lt; sfx('laser'); break;
     }
     case 'pw_portal':   // poner y viajar comparten una espera de medio segundo: así una tecla sostenida no pone y viaja a la vez
       if(p.cdV>0) break;
@@ -7417,6 +7427,7 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
     ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2+6,6,0,0,Math.PI*2); ctx.fill();
     let n=B.state==='dizzy'?'mareado':(B.state==='shoot'||B.state==='pantalla')?'ataque':'idle';
     if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'arcade',n);
+    if(B.state==='shoot'&&typeof listoIl==='function'&&listoIl('jefe_arcade_dispara')) n='dispara';   // encargo 19
     if(!dibIlus('jefe_arcade_'+n,bcx-S/2,suelo-S+6,S,S,false)){
       ctx.fillStyle='#6a5acd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3; rr(B.x,B.y,B.w,B.h,10); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }
@@ -7754,7 +7765,7 @@ function eneIlus(e){
   if(!e.alive) n=pose(ENE_APAGADO[k]||'apagado');
   else switch(k){
     case 'abeja': case 'dron': n=pose(Math.floor(f/6)%2?'vuela2':'vuela1'); break;
-    case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':'vuela'); break;
+    case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':e.st==='baja'&&typeof listoIl==='function'&&listoIl('ene_murcielago_picada')?'picada':'vuela'); break;   // picada: encargo 19
     case 'pinguino': n=pose(e.st==='desliza'?'desliza':'camina'); break;
     case 'torreta': n=pose(e.st==='avisa'&&frame%8<4?'aviso':'quieta'); break;
     case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;
@@ -8321,7 +8332,7 @@ function decoLista(){
     const h=Math.abs(hash(c+seed,r*13+seed));
     if(h%100>=24) continue;
     if(list.length&&list[list.length-1].c>=c-1) continue;       // no dos pegados
-    list.push({c,r,name:`deco_${w}_${1+(h>>5)%n}`,s:26+(h>>9)%9,flip:(h>>11)%2===1});
+    list.push({c,r,name:`deco_${w}_${1+(h>>>5)%n}`,s:26+(h>>>9)%9,flip:(h>>>11)%2===1});
   }
   DECO.key=key; DECO.list=list; return list;
 }
@@ -9782,7 +9793,9 @@ function robotIlusColor(k,pose,colorId){
 // pose del juego → dibujo (paquete 3: una imagen por pose; si falta, la del paquete 2 más parecida)
 const POSE_ILUS={hurt:'mareado',happy:'victoria',crouch:'agachado',shield:'escudo',glide:'planear',doublejump:'doble_salto',
   jump:'saltar',fall:'caer',dash:'embestida',punch:'empujar',carry:'cargar'};
+const POSE_ACCION={throw:'lanzar',climb:'trepar',rope:'cuerda'};   // encargo 19
 function posesIlus(pose,p){
+  if(POSE_ACCION[pose]) return [POSE_ACCION[pose],...posesIlus(p._poseBase||'idle_1',p)];
   const paso=Math.floor((p.walkT||0)/(pose.startsWith('walk')?7:5))%2;
   const viejo=pose==='happy'?'victoria':/^(jump|fall|doublejump|glide)$/.test(pose)?'saltar':/^(walk|run|dash)/.test(pose)?(paso?'idle':'caminar'):'idle';
   const nuevo=POSE_ILUS[pose]||(/^(walk|run)/.test(pose)?(paso?'caminar2':'caminar'):p.lamp?'linterna':'idle');
@@ -9854,9 +9867,20 @@ const listoIl=n=>!!imgIlus(n);
 function seMueve(o){ const m=o._px!=null&&Math.abs(o.x-o._px)>0.25; o._px=o.x; return m; }
 // alterna a y b cada `cada` cuadros (b solo si existe)
 const alterna=(a,b,cada,f=frame)=>listoIl(b)&&Math.floor(f/cada)%2?b:a;
+/* encargo 19: acciones. Yeti: toma la bola (lanza) y la suelta (lanza2); Mecha: abre la escotilla al soltar
+   una bomba (bombas); Robot de pruebas: brazo adelante al disparar (dispara) y salto. B.tiroLt = cuadro del último tiro */
+function accionJefe(B,k){
+  const L=s=>listoIl(`jefe_${k}_${EST_JEFE[s]}`)?s:null, suelta=B.tiroLt!=null&&lt-B.tiroLt<12;
+  if(B.kind==='yeti'&&B.state==='throw'){ if(suelta) return L('throw2'); if(B.throws>0&&B.t%30>=3) return L('throw1'); }
+  if(B.kind==='mecha'&&B.state==='bombs'&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
+  if(B.kind==='bigbot'&&B.state==='shoot') return L('shoot');
+  if(B.kind==='bigbot'&&B.state==='jump'&&!B.onGround) return L('jumpup');
+  return null;
+}
 function bossPaso(B,n){
-  const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k||!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
-  const mov=seMueve(B);
+  const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k) return n;
+  const mov=seMueve(B), act=accionJefe(B,k); if(act) return base+'_'+act;
+  if(!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
   if(B.kind==='yeti'&&B.state==='charge') return listoIl('jefe_yeti_embiste')?base+'_run':n;
   if(B.state==='walk'&&mov&&listoIl(`jefe_${k}_caminar`)&&listoIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
   if(B.kind==='murcielago'&&listoIl('jefe_murcielago_aleteo')&&Math.floor(frame/7)%2) return base+'_flap';
@@ -9987,11 +10011,12 @@ const SUST_ILUS={
 };
 const TRAMP={_r:[33,0,62,42],_h:.5};
 const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66,_rel:true}, pel_cinta_2:{_r:[6,0,82,54],_h:.66,_rel:true}, obj_trampilla_roja:TRAMP, obj_trampilla_azul:TRAMP, obj_trampilla_verde:TRAMP, pel_vagoneta:{_r:[0,20,96,76]}};
-const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo'};
+const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo',
+  throw1:'lanza',throw2:'lanza2',bombs:'bombas',shoot:'dispara',jumpup:'salto'};   // los 5 últimos: encargo 19
 function nombreIlus(name){
   if(SUST_ILUS[name]) return SUST_ILUS[name];
   let m=/^deco_([a-z]+)_(\d+)$/.exec(name); if(m&&FONDO_DE[m[1]]) return `ado_${FONDO_DE[m[1]]}_${m[2]}`;
-  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
+  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap|throw1|throw2|bombs|shoot|jumpup)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
   return null;
 }
 const hayIlus=name=>{const n=nombreIlus(name); return ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!n&&!!ILUS[n];};

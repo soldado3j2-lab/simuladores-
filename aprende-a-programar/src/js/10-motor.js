@@ -200,7 +200,7 @@ function killPlayer(p,cause){
 const COOP={puestos:0,gateT:{}};
 // lanzar el objeto que lleva: sale hacia donde mira, con fuerza n (hacia adelante y un poco hacia arriba)
 function lanzar(p,n){
-  const it=p.held; it.heldBy=null; p.held=null;
+  const it=p.held; it.heldBy=null; p.held=null; p.shotT=lt;   // shotT: pose «lanzar» (encargo 19)
   it.x=p.x+p.w/2-it.w/2; it.y=p.y-it.h-2; if(rectSolid(it.x,it.y,it.w,it.h)) it.y=p.y;
   it.vx=p.facing*n*0.6; it.vy=-n; sfx('jump');
 }
@@ -388,7 +388,7 @@ function updateBoss(){
     B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
     if(B.state==='idle'){B.state='walk';B.t=0;}
     if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; moveX(B,B.dir*1.2); if(B.t>60){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
+    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
     else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); B.fooled=false; if(B.t>38){B.state='charge';B.t=0;sfx('hurt');}}
     else if(B.state==='charge'){
       // solo choca contra la pared si el robot lo saltó (estuvo en el aire por encima de él); si no, frena antes
@@ -408,7 +408,7 @@ function updateBoss(){
       if(B.laserOn){ if(B.t===45) sfx('hit'); B.sweepX-=fast?8:6; const beam={x:B.sweepX-6,y:0,w:12,h:10*T}; for(const p of players) if(overlap(p,beam)) killPlayer(p,'laser');
         if(B.sweepX<T){B.state='open';B.t=0;B.laserOn=B.laserWarn=false;sfx('door');} }
     }
-    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
+    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; B.tiroLt=lt; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
     else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='bombs';B.t=0;B.vuln=false;B.bombs=fast?4:3;}}
   }
   else if(B.kind==='murcielago'){
@@ -434,7 +434,7 @@ function updateBoss(){
     B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
     if(B.state==='idle'){B.state='walk';B.t=0;}
     if(B.state==='walk'){B.harm=true;B.vuln=false; if(moveX(B,B.dir*(fast?2.4:1.7))) B.dir*=-1; if(B.t>(fast?60:85)){B.state='shoot';B.t=0;B.shots=fast?4:3;B.dir=Math.sign(pcx-bcx)||1;}}
-    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
+    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; B.tiroLt=lt; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
       if(B.t>(fast?115:100)){B.state='jump';B.t=0;B.vy=-13;B.vx=Math.max(-5,Math.min(5,(pcx-bcx)/38));} }
     else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,suelo,'#bf5af2',20,4);} }
     else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?75:100)){B.state='walk';B.t=0;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1;}}

@@ -84,7 +84,7 @@ const JEFES_EXTRA={
       B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
       if(B.state==='idle'){B.state='walk';B.t=0;}
       if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>30) moveX(B,B.dir*1.1); if(B.t>(fast?45:65)){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
+      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
       else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>(fast?36:44)){B.state='roll';B.t=0;sfx('dash');}}
       else if(B.state==='roll'){ if(moveX(B,B.dir*(fast?7.5:6.2))){B.state='dizzy';B.t=0;shakeAmt=9;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#e8c27a',20,4);} else if(lt%3===0) burst(bcx-B.dir*30,B.y+B.h,'#e8c27a',2,1.5); }
       else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?85:110)){B.state='walk';B.t=0;B.vuln=false;}}
@@ -95,6 +95,7 @@ const JEFES_EXTRA={
       // acuarela (mira a la izquierda): quieto al caminar, ataque al lanzar y temblar, mareado; hecho bola se dibuja en código
       if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128; let n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
         if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'escarabajo',n);
+        if(B.state==='throw'&&B.throws>0&&B.t%26<13&&typeof listoIl==='function'&&listoIl('jefe_escarabajo_lanza')) n='lanza';   // encargo 19: toma la bola antes de lanzarla
         if(dibIlus('jefe_escarabajo_'+n,bcx-S/2+sx,suelo-S+10,S,S,d>0)){ if(B.state==='dizzy') dizzyStars(bcx,B.y-4,40); return; } }
       ctx.save(); ctx.translate(bcx,suelo-B.h/2);
       if(B.state==='roll'&&typeof imgIlus==='function'&&imgIlus('jefe_escarabajo_bola')){ const D=B.h+14; ctx.rotate(B.x/22*d); ctx.drawImage(imgIlus('jefe_escarabajo_bola'),-D/2,-D/2,D,D); ctx.restore(); return; }   // encargo 17

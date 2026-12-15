@@ -56,7 +56,9 @@ function robotIlusColor(k,pose,colorId){
 // pose del juego → dibujo (paquete 3: una imagen por pose; si falta, la del paquete 2 más parecida)
 const POSE_ILUS={hurt:'mareado',happy:'victoria',crouch:'agachado',shield:'escudo',glide:'planear',doublejump:'doble_salto',
   jump:'saltar',fall:'caer',dash:'embestida',punch:'empujar',carry:'cargar'};
+const POSE_ACCION={throw:'lanzar',climb:'trepar',rope:'cuerda'};   // encargo 19
 function posesIlus(pose,p){
+  if(POSE_ACCION[pose]) return [POSE_ACCION[pose],...posesIlus(p._poseBase||'idle_1',p)];
   const paso=Math.floor((p.walkT||0)/(pose.startsWith('walk')?7:5))%2;
   const viejo=pose==='happy'?'victoria':/^(jump|fall|doublejump|glide)$/.test(pose)?'saltar':/^(walk|run|dash)/.test(pose)?(paso?'idle':'caminar'):'idle';
   const nuevo=POSE_ILUS[pose]||(/^(walk|run)/.test(pose)?(paso?'caminar2':'caminar'):p.lamp?'linterna':'idle');
@@ -128,9 +130,20 @@ const listoIl=n=>!!imgIlus(n);
 function seMueve(o){ const m=o._px!=null&&Math.abs(o.x-o._px)>0.25; o._px=o.x; return m; }
 // alterna a y b cada `cada` cuadros (b solo si existe)
 const alterna=(a,b,cada,f=frame)=>listoIl(b)&&Math.floor(f/cada)%2?b:a;
+/* encargo 19: acciones. Yeti: toma la bola (lanza) y la suelta (lanza2); Mecha: abre la escotilla al soltar
+   una bomba (bombas); Robot de pruebas: brazo adelante al disparar (dispara) y salto. B.tiroLt = cuadro del último tiro */
+function accionJefe(B,k){
+  const L=s=>listoIl(`jefe_${k}_${EST_JEFE[s]}`)?s:null, suelta=B.tiroLt!=null&&lt-B.tiroLt<12;
+  if(B.kind==='yeti'&&B.state==='throw'){ if(suelta) return L('throw2'); if(B.throws>0&&B.t%30>=3) return L('throw1'); }
+  if(B.kind==='mecha'&&B.state==='bombs'&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
+  if(B.kind==='bigbot'&&B.state==='shoot') return L('shoot');
+  if(B.kind==='bigbot'&&B.state==='jump'&&!B.onGround) return L('jumpup');
+  return null;
+}
 function bossPaso(B,n){
-  const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k||!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
-  const mov=seMueve(B);
+  const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k) return n;
+  const mov=seMueve(B), act=accionJefe(B,k); if(act) return base+'_'+act;
+  if(!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
   if(B.kind==='yeti'&&B.state==='charge') return listoIl('jefe_yeti_embiste')?base+'_run':n;
   if(B.state==='walk'&&mov&&listoIl(`jefe_${k}_caminar`)&&listoIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
   if(B.kind==='murcielago'&&listoIl('jefe_murcielago_aleteo')&&Math.floor(frame/7)%2) return base+'_flap';
@@ -261,11 +274,12 @@ const SUST_ILUS={
 };
 const TRAMP={_r:[33,0,62,42],_h:.5};
 const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66,_rel:true}, pel_cinta_2:{_r:[6,0,82,54],_h:.66,_rel:true}, obj_trampilla_roja:TRAMP, obj_trampilla_azul:TRAMP, obj_trampilla_verde:TRAMP, pel_vagoneta:{_r:[0,20,96,76]}};
-const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo'};
+const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo',
+  throw1:'lanza',throw2:'lanza2',bombs:'bombas',shoot:'dispara',jumpup:'salto'};   // los 5 últimos: encargo 19
 function nombreIlus(name){
   if(SUST_ILUS[name]) return SUST_ILUS[name];
   let m=/^deco_([a-z]+)_(\d+)$/.exec(name); if(m&&FONDO_DE[m[1]]) return `ado_${FONDO_DE[m[1]]}_${m[2]}`;
-  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
+  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap|throw1|throw2|bombs|shoot|jumpup)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
   return null;
 }
 const hayIlus=name=>{const n=nombreIlus(name); return ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!n&&!!ILUS[n];};

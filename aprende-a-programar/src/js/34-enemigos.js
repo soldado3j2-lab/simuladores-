@@ -104,7 +104,7 @@ function eneIlus(e){
   if(!e.alive) n=pose(ENE_APAGADO[k]||'apagado');
   else switch(k){
     case 'abeja': case 'dron': n=pose(Math.floor(f/6)%2?'vuela2':'vuela1'); break;
-    case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':'vuela'); break;
+    case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':e.st==='baja'&&typeof listoIl==='function'&&listoIl('ene_murcielago_picada')?'picada':'vuela'); break;   // picada: encargo 19
     case 'pinguino': n=pose(e.st==='desliza'?'desliza':'camina'); break;
     case 'torreta': n=pose(e.st==='avisa'&&frame%8<4?'aviso':'quieta'); break;
     case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;

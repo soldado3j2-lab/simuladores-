@@ -37,7 +37,7 @@ function decoLista(){
     const h=Math.abs(hash(c+seed,r*13+seed));
     if(h%100>=24) continue;
     if(list.length&&list[list.length-1].c>=c-1) continue;       // no dos pegados
-    list.push({c,r,name:`deco_${w}_${1+(h>>5)%n}`,s:26+(h>>9)%9,flip:(h>>11)%2===1});
+    list.push({c,r,name:`deco_${w}_${1+(h>>>5)%n}`,s:26+(h>>>9)%9,flip:(h>>>11)%2===1});
   }
   DECO.key=key; DECO.list=list; return list;
 }

@@ -128,7 +128,7 @@ function* pwAct(p,b){
         p.energia-=ORBE_COSTO;
       }
       PW.orbes.push({x:p.x+p.w/2+p.facing*16,y:p.y+(p.crouch?p.h*0.5:15),vx:p.facing*9,life:55,p});
-      p.cdO=18; sfx('laser'); break;
+      p.cdO=18; p.shotT=lt; sfx('laser'); break;
     }
     case 'pw_portal':   // poner y viajar comparten una espera de medio segundo: así una tecla sostenida no pone y viaja a la vez
       if(p.cdV>0) break;

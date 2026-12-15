@@ -83,6 +83,15 @@ function drawSpr(name,x,y,w,h,tint,flip){
 }
 // pose del robot según lo que está haciendo (nombres de docs/graficos/prompt-svg-8egb.md)
 function robotPose(p){
+  const base=robotPoseBase(p);
+  // encargo 19: lanzar (orbe u objeto), trepar la pared del Desierto y colgarse de la cuerda; si falta el dibujo se usa base
+  if(!/^(hurt|happy|crouch|shield)$/.test(base)){
+    const acc=p.shotT!=null&&lt-p.shotT<14?'throw':!p.onGround&&typeof enCuerda==='function'&&level&&enCuerda(p)?'rope':!p.onGround&&lt-(p.subeT??-99)<6&&tocaPared(p)?'climb':null;
+    if(acc){ p._poseBase=base; return acc; }
+  }
+  return base;
+}
+function robotPoseBase(p){
   if(p.inv>60) return 'hurt';
   if(won) return 'happy';
   if(p.crouch) return 'crouch';
@@ -101,7 +110,7 @@ const POSE_ALT={idle_2:'idle_1',walk_1:'idle_1',walk_2:'walk_1',walk_3:'walk_1',
   jump:'idle_1',fall:'jump',doublejump:'jump',glide:'fall',crouch:'idle_1',carry:'idle_1',punch:'idle_1',shield:'idle_1',hurt:'idle_1',happy:'idle_1'};
 // color de cada jugador según «🎨 Mi robot» (sin 27-personaje.js: el 2 en naranja)
 const tintDe=p=>typeof tintJugador==='function'?tintJugador(p.i):(p.i===1?'p2':undefined);
-function robotSprite(p){let k=robotPose(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,tintDe(p)))) return k; k=POSE_ALT[k]; } return null;}
+function robotSprite(p){let k=robotPoseBase(p); for(let i=0;i<6&&k;i++){ if(sprReady(spr('robot_'+k,tintDe(p)))) return k; k=POSE_ALT[k]; } return null;}
 // fondo: 2 capas SVG con paralaje (lejos 0.2, cerca 0.5); si no hay, el fondo dibujado con código
 /* fondo de acuarela del mundo (ILUS.fondo_<mundo>): se prepara una sola vez, con un velo crema
    y un poco borroso, para que no compita con lo que sí se pisa; se mueve lento (paralaje) y en espejo */
@@ -413,7 +422,7 @@ function drawMechaBeam(B){
   if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
 }
 const bossSpriteBase=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
-  B.kind==='murcielago'?(B.state==='dizzy'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
+  B.kind==='murcielago'?(B.state==='dizzy'||B.state==='fall'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
   B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):

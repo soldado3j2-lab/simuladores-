@@ -783,6 +783,45 @@ async () => {
 }
 """)
 
+# Encargo 19: acciones de jefes, enemigos y personajes. Sin los dibujos todo sigue igual; con ellos, se usan.
+prueba("acciones del encargo 19 (lanzar, bombas, disparar, salto, trepar, cuerda)")(r"""
+async () => {
+  const malo = [];
+  const acciones = () => {
+    const r = {};
+    let B = {kind:'yeti', state:'throw', t:5, throws:2, x:100, dir:1}; bossSprite(B); r.yetiToma = bossSprite(B);
+    B.tiroLt = lt; r.yetiSuelta = bossSprite(B);
+    B = {kind:'mecha', state:'bombs', t:5, x:100, tiroLt:lt}; r.mecha = bossSprite(B);
+    B = {kind:'bigbot', state:'shoot', t:5, x:100, dir:1}; r.botDispara = bossSprite(B);
+    B = {kind:'bigbot', state:'jump', t:5, x:100, dir:1, onGround:false}; r.botSalta = bossSprite(B);
+    B = {kind:'murcielago', state:'fall', t:5, x:100}; r.murcielagoCae = bossSpriteBase(B);
+    const p = {walkT:0, onGround:false, _poseBase:'jump'}; r.pjLanza = posesIlus('throw', p).slice(0, 2).join('>');
+    return r;
+  };
+  const nuevos = ['jefe_yeti_lanza','jefe_yeti_lanza2','jefe_mecha_bombas','jefe_robot_pruebas_dispara','jefe_robot_pruebas_salto'];
+  const guardo = {}; for (const k of nuevos) { guardo[k] = ILUS[k]; delete ILUS[k]; delete ARTE_ILUS.cache[k]; }
+  let r = acciones();
+  if (r.yetiToma !== 'boss_yeti_idle' || r.yetiSuelta !== 'boss_yeti_idle') malo.push('sin dibujos el yeti cambió: ' + r.yetiToma + ' ' + r.yetiSuelta);
+  if (r.mecha !== 'boss_mecha_idle' || r.botDispara !== 'boss_bigbot_attack' || r.botSalta !== 'boss_bigbot_attack') malo.push('sin dibujos cambió: ' + JSON.stringify(r));
+  if (r.murcielagoCae !== 'boss_bat_dizzy') malo.push('el murciélago que cae debe verse mareado: ' + r.murcielagoCae);
+  if (r.pjLanza !== 'lanzar>saltar') malo.push('pose lanzar: ' + r.pjLanza);
+  // con dibujos (de prueba: otros que ya existen)
+  const falsos = {jefe_yeti_lanza:'jefe_yeti_ataque', jefe_yeti_lanza2:'jefe_yeti_embiste', jefe_mecha_bombas:'jefe_mecha_ataque', jefe_robot_pruebas_dispara:'jefe_robot_pruebas_ataque', jefe_robot_pruebas_salto:'jefe_robot_pruebas_mareado'};
+  for (const [k, v] of Object.entries(falsos)) ILUS[k] = guardo[k] || ILUS[v];
+  for (const k of nuevos) imgIlus(k); await new Promise(res => setTimeout(res, 500));
+  r = acciones();
+  const espera = {yetiToma:'boss_yeti_throw1', yetiSuelta:'boss_yeti_throw2', mecha:'boss_mecha_bombs', botDispara:'boss_bigbot_shoot', botSalta:'boss_bigbot_jumpup'};
+  for (const [k, v] of Object.entries(espera)) if (r[k] !== v) malo.push(k + ': ' + r[k]);
+  if (nombreIlus('boss_yeti_throw2') !== 'jefe_yeti_lanza2' || nombreIlus('boss_bigbot_jumpup') !== 'jefe_robot_pruebas_salto') malo.push('nombres de los dibujos');
+  // personajes: la pose de acción se elige en el juego
+  GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'p1'); openLevel(L[i], i); startGame();
+  const P = players[0]; P.shotT = lt; if (robotPose(P) !== 'throw') malo.push('al lanzar la pose es ' + robotPose(P));
+  P.shotT = lt - 40; P.onGround = true; if (robotPose(P) === 'throw') malo.push('la pose lanzar no termina');
+  if (robotSprite(P) === undefined) malo.push('robotSprite');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
 prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
 () => {
