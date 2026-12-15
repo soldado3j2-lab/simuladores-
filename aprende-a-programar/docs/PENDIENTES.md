@@ -5,7 +5,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 ## A. Lo que tiene que hacer el profesor (probar a mano)
 
 1. **Islas Neón y Cielo (nuevas):** jugar los 18 niveles, sobre todo los jefes `nj` (Arcade) y `kj` (Nube Tormenta), que solo se probaron con un bot. Revisar si la energía alcanza, si el código de las puertas se entiende y si el portal es fácil de usar.
-2. **Pantalla «cuaderno abierto» y terreno nuevo:** revisar la pantalla del nivel en PC, tableta y celular (parado y acostado), y la tierra y las rampas nuevas (sobre todo la loma de `ps1`). La dificultad de los enemigos nuevos ya está bien («normal»).
+2. **Pantalla «cuaderno abierto» (ya con su arte) y terreno nuevo:** revisar la pantalla del nivel en PC, tableta y celular (parado y acostado), y la tierra y las rampas nuevas (sobre todo la loma de `ps1`). La dificultad de los enemigos nuevos ya está bien («normal»).
 3. **Los 10 niveles Solo** (Robo Misiones, 8.º): `ps1 ps2 cs1 cs2 hs1 hs2 fs1 fs2 ds1 ds2`. Revisar si son muy difíciles y si el arte nuevo se ve bien.
 4. **Pantalla temática:** ver si el fondo de cada mundo está bien así, o si lo quiere más fuerte o más suave.
 5. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
@@ -26,10 +26,10 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 6. Arte de los 7 enemigos nuevos (`docs/graficos/prompt-enemigos.md`); hoy se dibujan con código.
 7. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 8. Terreno de Fábrica, Taller y Neón: siguen con su relleno viejo (ladrillo, madera y metal combinan mejor); Neón no tiene rampas. Si el profesor quiere, pedir rampas dibujadas para esos mundos.
-9. **Arte pendiente (barrido, `docs/graficos/prompt-barrido.md`):** encargos 11 a 16 (enemigos, cuaderno, mapas con dos caminos, Neón y Cielo con jefe Nube Tormenta, objetos que hoy son de código, Capitán y guerrero). **Arte del cuaderno** (encargo 12, `docs/graficos/prompt-cuaderno.md`): pupitre, papel, espiral, cintas, pestañas, útiles y garabatos por mundo. Cuando llegue, conectarlo en el CSS del «cuaderno abierto».
+9. **Arte pendiente (barrido, `docs/graficos/prompt-barrido.md`):** encargos 11 a 16 (enemigos, cuaderno, mapas con dos caminos, Neón y Cielo con jefe Nube Tormenta, objetos que hoy son de código, Capitán y guerrero). ~~Arte del cuaderno~~ ✅ (encargo 12, conectado en diciembre 2026): pupitre, papel, espiral, cintas, pestañas, útiles y garabatos por mundo. Cuando llegue, conectarlo en el CSS del «cuaderno abierto».
 10. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
 
-## C. Otros juegos
+## C. Otros juegos (en pausa indefinida: el profesor quiere terminar bien Robo Misiones primero)
 
 - **Versión para celular:** ✅ en Robo Misiones (diciembre 2026) con las skills `mobile-responsiveness` y `test-playable-web-games` (instaladas, ver `.claude/skills/FUENTES.md`): cuaderno apilado, celular acostado con el juego a pantalla y botones flotantes. Falta llevar lo mismo a las pantallas de los demás juegos y al mapa.
 

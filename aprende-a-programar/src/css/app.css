@@ -770,3 +770,66 @@ body.tactil #level .m-fold,body.tactil #btnClear{min-height:40px}
 .ed-zoom span{min-width:40px;text-align:center}
 body.tactil .ed-zoom .mini{min-width:40px;min-height:40px}
 @media (max-width:700px){ #level[data-juego=robo] .palette{width:205px} }
+
+/* ============================================================
+   ARTE DEL CUADERNO (encargo 12, cua_*): solo si llegaron las imágenes (html.cua-arte).
+   Pupitre y hojas con textura, tapa del color del mundo, espiral dibujada, etiqueta, pestañas de papel,
+   cinta adhesiva, útiles sobre la mesa y garabatos del mundo en los márgenes.
+   ============================================================ */
+.cua-arte #level[data-juego=robo]{background:var(--cua-mesa) 0 0/512px 512px repeat,#c9a274!important}
+/* tapa: cartón teñido con el color del mundo */
+.cua-arte #level[data-juego=robo]:not(.aventura) .main{
+  background:linear-gradient(color-mix(in srgb,var(--m-lapiz,#7a5a3a) 80%,transparent),color-mix(in srgb,var(--m-lapiz,#7a5a3a) 80%,transparent)),var(--cua-tapa) 0 0/256px 256px;
+  background-blend-mode:multiply}
+/* hojas con fibra de papel debajo de las líneas */
+.cua-arte #level[data-juego=robo] .editor{background:linear-gradient(90deg,transparent calc(100% - 26px),rgba(59,38,24,.13)),var(--cua-papel) 0 0/256px 256px}
+.cua-arte #level[data-juego=robo] .gamecol{
+  background-image:linear-gradient(90deg,rgba(59,38,24,.13),transparent 26px),
+    linear-gradient(color-mix(in srgb,var(--m-lapiz,#7a5a3a) 16%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--m-lapiz,#7a5a3a) 16%,transparent) 1px,transparent 1px),
+    linear-gradient(color-mix(in srgb,var(--m-barra,#fff8dc) 40%,transparent),color-mix(in srgb,var(--m-barra,#fff8dc) 40%,transparent)),
+    var(--cua-papel);
+  background-size:100% 100%,24px 24px,24px 24px,100% 100%,256px 256px}
+/* espiral dibujada */
+@media (min-width:1101px){
+  .cua-arte #level[data-juego=robo]:not(.aventura) .main::before{margin:0 -16px;background:var(--cua-espiral-v) center 6px/62px 32px repeat-y}
+}
+@media (max-width:1100px){
+  .cua-arte #level[data-juego=robo]:not(.aventura) .main::before{height:34px;margin:-10px 0;background:var(--cua-espiral-h) 6px center/32px 62px repeat-x}
+}
+/* etiqueta del título */
+.cua-arte #level[data-juego=robo] .tb-title{background:var(--cua-etiqueta) center/100% 100% no-repeat;border:0;box-shadow:none;padding:8px 26px 9px;filter:drop-shadow(0 3px 3px rgba(40,20,5,.3))}
+/* pestañas de papel teñidas */
+.cua-arte #level[data-juego=robo] .topbar .pill,.cua-arte #level[data-juego=robo] .topbar .play{
+  border:0;box-shadow:none;padding:11px 28px 10px;background-image:var(--cua-pestana);background-size:100% 118%;background-position:center top;background-repeat:no-repeat;background-blend-mode:multiply;
+  -webkit-mask:var(--cua-pestana) center top/100% 118% no-repeat;mask:var(--cua-pestana) center top/100% 118% no-repeat;min-width:76px}
+.cua-arte #level[data-juego=robo] .topbar .play{color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.25);min-width:150px}
+/* cinta adhesiva sobre la foto del juego, teñida con el color del mundo */
+.cua-arte #level[data-juego=robo] .stage::after{width:150px;height:42px;margin-left:-75px;top:-2px;opacity:.95;
+  background:linear-gradient(color-mix(in srgb,var(--m-boton,#e8c64a) 40%,transparent),color-mix(in srgb,var(--m-boton,#e8c64a) 40%,transparent)),var(--cua-cinta-3) center/100% 100% no-repeat;
+  -webkit-mask:var(--cua-cinta-3) center/100% 100% no-repeat;mask:var(--cua-cinta-3) center/100% 100% no-repeat}
+/* útiles sobre la mesa: lápiz y sacapuntas junto al título, clip en la hoja derecha */
+.cua-arte #level[data-juego=robo] .topbar{position:relative}
+.cua-arte #level[data-juego=robo] .topbar::after{content:"";position:absolute;left:calc(50% - 130px);top:14px;width:300px;height:30px;pointer-events:none;transform:rotate(-3deg);
+  background:var(--cua-lapiz) left center/180px 30px no-repeat,var(--cua-sacapuntas) 210px center/40px 36px no-repeat;filter:drop-shadow(0 3px 2px rgba(40,20,5,.35))}
+.cua-arte #level[data-juego=robo]:not(.aventura) .main{position:relative}
+.cua-arte #level[data-juego=robo]:not(.aventura) .main::after{content:"";position:absolute;top:-14px;right:70px;width:24px;height:48px;z-index:5;pointer-events:none;
+  background:var(--cua-clip) center/contain no-repeat;filter:drop-shadow(1px 2px 1px rgba(40,20,5,.3))}
+/* garabatos del mundo: uno abajo a la derecha de la hoja de bloques, otro arriba a la derecha de la hoja del juego */
+.cua-arte #level[data-juego=robo] .editor{position:relative}
+.cua-arte #level[data-juego=robo] .editor::after{content:"";position:absolute;right:16px;bottom:14px;width:96px;height:96px;opacity:.5;pointer-events:none;z-index:0;
+  background:var(--cua-garabato-1,none) center/contain no-repeat;transform:rotate(-8deg)}
+.cua-arte #level[data-juego=robo] .ed-body{position:relative;z-index:1}
+.cua-arte #level[data-juego=robo] .legend::after{background:var(--cua-garabato-2,var(--adorno-img,none)) center/contain no-repeat;width:70px;height:70px;bottom:-10px;opacity:.85}
+@media (max-width:1100px){ .cua-arte #level[data-juego=robo] .topbar::after,.cua-arte #level[data-juego=robo]:not(.aventura) .main::after{display:none} }
+@media (max-width:1250px){ .cua-arte #level[data-juego=robo] .topbar::after{display:none} }
+@media (max-width:700px){
+  .cua-arte #level[data-juego=robo] .topbar .pill{padding:10px 15px 9px;min-width:48px}
+  .cua-arte #level[data-juego=robo] .topbar .play{padding:10px 18px 9px;min-width:0}
+  .cua-arte #level[data-juego=robo] .tb-title{padding:7px 18px 8px}
+}
+@media (max-width:360px){
+  #level[data-juego=robo] #lvBack::before{content:"←"}
+  .cua-arte #level[data-juego=robo] .topbar .pill{padding:10px 9px 9px;min-width:38px}
+  .cua-arte #level[data-juego=robo] .topbar .play{padding:10px 24px 9px;font-size:15px}
+}
