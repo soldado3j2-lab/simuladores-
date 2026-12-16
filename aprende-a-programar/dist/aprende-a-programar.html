@@ -3460,8 +3460,11 @@ function grab(p){
     if(rectSolid(it.x,it.y,it.w,it.h)){it.x=p.x+p.w/2-it.w/2;}
     sfx('drop');
   } else {
-    const r={x:p.x-14,y:p.y-8,w:p.w+28,h:p.h+16};
-    const it=items.find(i=>!i.heldBy&&!i.gone&&overlap(r,i));
+    // alcance generoso (el dibujo del robot y de los objetos es más ancho que su caja): media casilla a cada lado;
+    // si hay varios objetos, coge el más cercano (pedido del profesor: «estoy encima de la llave y no la coge»)
+    const r={x:p.x-24,y:p.y-14,w:p.w+48,h:p.h+24}, cx=p.x+p.w/2, cy=p.y+p.h/2;
+    const d=i=>Math.abs(i.x+i.w/2-cx)+Math.abs(i.y+i.h/2-cy);
+    const it=items.filter(i=>!i.heldBy&&!i.gone&&overlap(r,i)).sort((a,b)=>d(a)-d(b))[0];
     if(it){it.heldBy=p;p.held=it;sfx('pick');}
   }
 }
