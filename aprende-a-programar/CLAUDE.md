@@ -13,7 +13,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
    - **Juego 1 = solo teclado.** Cada habilidad nueva del personaje se programa con un evento de tecla, y la misión exige esa habilidad (`cheat` en la prueba).
    - **Juego 2 = automático:** bots, «si», sensores.
    - **Mundo 1 del juego 1 = entrenamiento con teclado.** El código **se borra en cada misión** (`persist:false` en el mundo), para que los alumnos vuelvan a programar el movimiento hasta aprenderlo.
-   - **Mundos siguientes:** el robot conserva su programa en la pestaña **«🤖 Mi robot»**, que se guarda entre misiones. La pestaña **«📍 Este nivel»** sirve para el código de una sola misión. **En Robo Misiones hay una sola hoja** (diciembre 2026): Nivel 1 y 2 de cada isla empiezan vacíos; desde el primer cooperativo o Solo se guarda lo básico, pero las teclas con lo nuevo de la isla se borran al abrir cada nivel (`robotSinLoNuevo` en `25-largos.js`).
+   - **Mundos siguientes:** el robot conserva su programa en la pestaña **«🤖 Mi robot»**, que se guarda entre misiones. La pestaña **«📍 Este nivel»** sirve para el código de una sola misión. **En Robo Misiones hay una sola hoja** (diciembre 2026): Nivel 1 y 2 de cada isla empiezan vacíos (lo nuevo se programa 2 veces); desde el primer cooperativo o Solo se queda todo lo programado (`abrirNivel` en `25-largos.js`).
    - **Un concepto nuevo por misión**, con su pista, su solución de ejemplo (`sol`) y un modo libre o de batalla.
 4. **Las misiones deben poder ganarse con su solución.** Después de cualquier cambio de juego o de motor, corre `python tests/probar_soluciones.py`.
 5. **Nada de violencia gráfica.** Los robots usan orbes de energía, se "congelan" o se "apagan" y reaparecen.

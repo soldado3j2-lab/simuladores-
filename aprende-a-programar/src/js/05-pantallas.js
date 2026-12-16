@@ -146,7 +146,7 @@ function renderZone(){
     const C=codeFor(level), R=robotOf(); let movidas=0;
     for(let pi=0;pi<C.length;pi++) if(C[pi]&&C[pi].length){ while(R.length<=pi) R.push([]); R[pi].push(...C[pi]); movidas+=C[pi].length; C[pi]=[]; }
     if(movidas) save();
-    $('zoneTip').textContent=level.editor||level.reto?'':level.reset?'Este nivel empieza desde cero':'Lo básico se guarda; lo nuevo de la isla se programa otra vez';
+    $('zoneTip').textContent=level.editor||level.reto?'':level.reset?'Este nivel empieza desde cero':'Tu robot guarda todo lo que programaste';
     return;
   }
   for(const [k,label,tip] of [['robot','🤖 Mi robot','Se guarda y funciona en todas las misiones'],['nivel','📍 Este nivel','Solo funciona en esta misión']]){

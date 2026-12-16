@@ -193,28 +193,13 @@ function estOverlay(){
 // Solo al abrirlo desde el mapa o con «Siguiente» (las pruebas cargan la solución antes de openLevel).
 function robotVacio(lv){ const R=robotOf(); R[0]=[]; if(store.code) store.code[lv.id]=[[],[],[]]; save(); }
 /* Qué se guarda en «Mi robot» (pedido del profesor, diciembre 2026):
-   - Nivel 1 y Nivel 2 de cada isla (reset:true): el robot empieza vacío y se programa todo.
-   - Desde el primer cooperativo o el primer Solo (y jefe): el robot trae «lo básico» guardado,
-     pero las teclas que usan lo NUEVO de esa isla se borran al abrir cada nivel: lo que se está
-     aprendiendo se programa en todos los niveles de la isla.
-   - Lo nuevo de una isla = los bloques de las estaciones de su Nivel 1 que no son «Repaso». */
-function bloquesNuevosIsla(w){
-  const n1=GL().find(l=>l.world===w&&l.reset&&l.stations); if(!n1) return new Set();
-  return new Set(n1.stations.filter(s=>!/^repaso/i.test(s.titulo||'')).flatMap(s=>s.blocks||[]));
-}
-function robotSinLoNuevo(lv){
-  if(!lv||GAME!=='robo'||lv.reset||lv.long||lv.propio||lv.free||lv.editor||lv.reto||!usesRobot(lv)) return 0;
-  const nuevos=bloquesNuevosIsla(lv.world); if(!nuevos.size) return 0;
-  const R=robotOf(); let n=0;
-  for(const pi of [0,1]) if(R[pi]) R[pi]=R[pi].filter(st=>{ const usa=[...tiposDe([st])].some(t=>nuevos.has(t)); if(usa) n++; return !usa; });
-  if(n) save(); return n;
-}
+   - Nivel 1 y Nivel 2 de cada isla (reset:true): el robot empieza vacío y se programa todo;
+     así lo nuevo de la isla se programa 2 veces.
+   - Desde el primer cooperativo o el primer Solo (y jefe): todo lo programado se queda. */
 function abrirNivel(lv,i){
   const profe=typeof PROFE!=='undefined'&&PROFE;
   if(lv&&lv.reset&&!profe){ robotVacio(lv); openLevel(lv,i); toast('🧹 '+etiquetaNivel(lv)+': tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
-  const n=profe?0:robotSinLoNuevo(lv);
   openLevel(lv,i);
-  if(n){ const wd=GAMES.robo.worlds[lv.world]; setTimeout(()=>toast(`🧩 Tu robot guarda lo básico. Lo nuevo de ${wd?wd.name:'esta isla'} prográmalo otra vez en este nivel.`),300); }
 }
 // al abrir un nivel desde el mapa se empieza desde el principio
 function estAbrir(lv){ if(lv) EST.cp[lv.id]=null; EST.pausa=false; EST.nuevos=[]; }

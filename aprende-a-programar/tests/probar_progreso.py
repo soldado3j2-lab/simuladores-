@@ -462,21 +462,20 @@ prueba("crear y retar: piezas a la izquierda, solo el juego a la derecha, botón
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
-prueba("mi robot: una sola hoja, N1 y N2 vacíos, lo nuevo de la isla se programa en cada nivel")(r"""
+prueba("mi robot: una sola hoja, N1 y N2 vacíos, después del Nivel 2 se queda todo")(r"""
 () => {
   const malo = []; GAME = 'robo'; const L = GL(), R = robotOf(), ir = id => { const i = L.findIndex(l => l.id === id); abrirNivel(L[i], i); };
   const pila = t => ({x: 0, y: 0, blocks: [{type: 'tecla', args: {key: 'ArrowUp'}}, {type: t, args: {}}]});
-  if (![...bloquesNuevosIsla('hielo')].includes('repetir') || bloquesNuevosIsla('hielo').has('saltar')) malo.push('nuevos de hielo: ' + [...bloquesNuevosIsla('hielo')]);
   R[0] = [pila('saltar'), pila('repetir')]; save(); ir('hc1');
-  const t0 = R[0].map(s => [...tiposDe([s])].join(','));
-  if (R[0].length !== 1 || t0.join().includes('repetir')) malo.push('cooperativo de hielo: ' + t0.join(' / '));
+  if (R[0].length !== 2) malo.push('el cooperativo de hielo borró teclas');
   if ($('zoneSeg').style.display !== 'none' || zone !== 'robot') malo.push('se ven las pestañas');
   // lo que quedó en «Este nivel» pasa a la hoja
   codeFor(L[L.findIndex(l => l.id === 'hc')])[0] = [pila('saltar')]; R[0] = [pila('saltar')]; save(); ir('hc');
   if (R[0].length !== 2 || codeFor(level)[0].length) malo.push('no pasó «Este nivel» a la hoja');
   // Pradera no guarda; N1 y N2 empiezan vacíos
   R[0] = [pila('saltar')]; ir('hb'); if (robotOf()[0].length) malo.push('N2 no empezó vacío');
-  R[0] = [pila('saltar'), pila('agachar')]; ir('cs1'); if (robotOf()[0].length !== 1) malo.push('solo de cueva no quitó agachar');
+  R[0] = [pila('saltar')]; ir('cb'); if (robotOf()[0].length) malo.push('N2 de la cueva no empezó vacío');
+  R[0] = [pila('saltar'), pila('agachar')]; ir('cs1'); if (robotOf()[0].length !== 2) malo.push('el Solo de la cueva borró agachar');
   R[0] = [pila('saltar'), pila('agachar')]; ir('hc1'); if (robotOf()[0].length !== 2) malo.push('en hielo quitó lo de la cueva');
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
