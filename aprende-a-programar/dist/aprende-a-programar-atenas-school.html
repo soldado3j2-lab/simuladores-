@@ -958,10 +958,14 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.aventura[data-juego] .main::before,#level.aventura[data-juego] .main::after{display:none}
 #level.aventura[data-juego] .gamecol{flex:0 1 auto;width:auto;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;min-height:0}
 #level.aventura[data-juego] .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto}
-#level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 140px)*800/480))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
-@media (max-height:500px){ #level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 104px)*800/480))!important} #level.aventura[data-juego] .legend{display:none} }
-@media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:min(calc(100vw - 28px),calc((100vh - 140px)*800/480))!important} }
+#level.aventura[data-juego] #game{width:calc(min(calc(100vw - 48px),calc((100vh - 140px)*800/480)) * var(--av-esc,1))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
+@media (max-height:500px){ #level.aventura[data-juego] #game{width:calc(min(calc(100vw - 48px),calc((100vh - 104px)*800/480)) * var(--av-esc,1))!important} #level.aventura[data-juego] .legend{display:none} }
+@media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:calc(min(calc(100vw - 28px),calc((100vh - 140px)*800/480)) * var(--av-esc,1))!important} }
 #btnAvPausa{display:none} #level.aventura #btnAvPausa{display:inline-flex}
+
+/* ventanas que no caben en pantallas bajas (laptop): los botones quedan siempre a la vista, abajo */
+.modal-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
+.modal-card>.modal-btns{position:sticky;bottom:-28px;z-index:3;margin:18px -30px -28px;padding:12px 30px 18px;background:var(--papel-2);border-top:2px dashed rgba(59,38,24,.22)}
 </style>
 </head>
 <body>
@@ -3116,7 +3120,7 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
   if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
-  if(AV.on&&typeof avPoder==='function') avPoder(lv);   // aventura: estrella de poder en todos los mundos (20-aventura.js)
+  if(GAME==='robo'&&typeof avPoder==='function') avPoder(lv);   // estrella de poder en todos los mundos, en práctica y aventura (20-aventura.js)
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -8003,6 +8007,25 @@ function avEstrella(){
 }
 /* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
    en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
+// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda.
+const AV_ESC_CLAVE='robomisiones_avEscala';
+let avEsc=1; try{ avEsc=Math.min(1,Math.max(.7,+localStorage.getItem(AV_ESC_CLAVE)||1)); }catch(e){}
+document.documentElement.style.setProperty('--av-esc',avEsc);
+(function avVigilarFluidez(){
+  let t0=0,n=0,malas=0;
+  const f=t=>{
+    const activo=AV.on&&playing&&!won&&!AV.pausa&&!document.hidden&&$('level').classList.contains('active');
+    if(!activo){ t0=0; n=0; malas=0; }
+    else if(!t0){ t0=t; n=0; }
+    else { n++; if(t-t0>=2000){ const fps=n*1000/(t-t0); t0=t; n=0;
+      malas=fps<45?malas+1:0;
+      if(malas>=2&&avEsc>.7){ malas=0; avEsc=Math.round((avEsc-.1)*10)/10;
+        document.documentElement.style.setProperty('--av-esc',avEsc);
+        try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
+        toast('🐢 Achiqué un poco el juego para que vaya más fluido'); } } }
+    requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+})();
 function avPoder(lv){
   if(!lv||lv.boss||lv.free||PW.estrellas.length) return;
   const cand=[];

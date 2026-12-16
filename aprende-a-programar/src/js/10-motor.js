@@ -58,7 +58,7 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
   if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
-  if(AV.on&&typeof avPoder==='function') avPoder(lv);   // aventura: estrella de poder en todos los mundos (20-aventura.js)
+  if(GAME==='robo'&&typeof avPoder==='function') avPoder(lv);   // estrella de poder en todos los mundos, en práctica y aventura (20-aventura.js)
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}

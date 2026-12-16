@@ -15,7 +15,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 9. **Mina Bot (9.º):** los 3 jefes.
 10. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
 11. **Avatar de cada alumno (nuevo):** que cada alumno arme el suyo, elegir el jugador 2 en el menú de la cuenta y ver si los premios (marcos e insignias) motivan.
-12. **Modo aventura (nuevo):** probar que 5 estrellas den una vida, la estrella de poder en los otros mundos y la pausa (botón o Esc). En la versión profe, el botón «🛡️ Invencible» para pasar rápido.
+12. **Modo aventura (nuevo):** probar que 5 estrellas den una vida, la estrella de poder (ya sale en todos los mundos, también al practicar), la pausa (botón o Esc) y si todavía hay lag en la PC (el juego se achica solo si va lento). Las ventanas ahora dejan sus botones fijos abajo: revisar en la laptop que todas se puedan cerrar. En la versión profe, el botón «🛡️ Invencible» para pasar rápido.
 13. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
 
 ## B. Lo que sigue en Robo Misiones (8.º)

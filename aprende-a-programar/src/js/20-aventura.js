@@ -22,6 +22,25 @@ function avEstrella(){
 }
 /* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
    en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
+// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda.
+const AV_ESC_CLAVE='robomisiones_avEscala';
+let avEsc=1; try{ avEsc=Math.min(1,Math.max(.7,+localStorage.getItem(AV_ESC_CLAVE)||1)); }catch(e){}
+document.documentElement.style.setProperty('--av-esc',avEsc);
+(function avVigilarFluidez(){
+  let t0=0,n=0,malas=0;
+  const f=t=>{
+    const activo=AV.on&&playing&&!won&&!AV.pausa&&!document.hidden&&$('level').classList.contains('active');
+    if(!activo){ t0=0; n=0; malas=0; }
+    else if(!t0){ t0=t; n=0; }
+    else { n++; if(t-t0>=2000){ const fps=n*1000/(t-t0); t0=t; n=0;
+      malas=fps<45?malas+1:0;
+      if(malas>=2&&avEsc>.7){ malas=0; avEsc=Math.round((avEsc-.1)*10)/10;
+        document.documentElement.style.setProperty('--av-esc',avEsc);
+        try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
+        toast('🐢 Achiqué un poco el juego para que vaya más fluido'); } } }
+    requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+})();
 function avPoder(lv){
   if(!lv||lv.boss||lv.free||PW.estrellas.length) return;
   const cand=[];

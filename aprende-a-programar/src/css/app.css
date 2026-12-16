@@ -945,7 +945,11 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.aventura[data-juego] .main::before,#level.aventura[data-juego] .main::after{display:none}
 #level.aventura[data-juego] .gamecol{flex:0 1 auto;width:auto;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;min-height:0}
 #level.aventura[data-juego] .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto}
-#level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 140px)*800/480))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
-@media (max-height:500px){ #level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 104px)*800/480))!important} #level.aventura[data-juego] .legend{display:none} }
-@media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:min(calc(100vw - 28px),calc((100vh - 140px)*800/480))!important} }
+#level.aventura[data-juego] #game{width:calc(min(calc(100vw - 48px),calc((100vh - 140px)*800/480)) * var(--av-esc,1))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
+@media (max-height:500px){ #level.aventura[data-juego] #game{width:calc(min(calc(100vw - 48px),calc((100vh - 104px)*800/480)) * var(--av-esc,1))!important} #level.aventura[data-juego] .legend{display:none} }
+@media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:calc(min(calc(100vw - 28px),calc((100vh - 140px)*800/480)) * var(--av-esc,1))!important} }
 #btnAvPausa{display:none} #level.aventura #btnAvPausa{display:inline-flex}
+
+/* ventanas que no caben en pantallas bajas (laptop): los botones quedan siempre a la vista, abajo */
+.modal-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
+.modal-card>.modal-btns{position:sticky;bottom:-28px;z-index:3;margin:18px -30px -28px;padding:12px 30px 18px;background:var(--papel-2);border-top:2px dashed rgba(59,38,24,.22)}

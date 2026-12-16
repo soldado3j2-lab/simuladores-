@@ -852,6 +852,23 @@ prueba("aventura: estrellas dan vidas y hay estrella de poder en todos los mundo
 }
 """)
 
+# Estrella de poder también en la práctica normal, y ventanas con los botones siempre a la vista en pantallas bajas.
+prueba("estrella de poder en la práctica y botones de las ventanas a la vista")(r"""
+async () => {
+  const malo = [];
+  GAME = 'robo'; const L = GL();
+  for (const id of ['p2', 'ca', 'ps1']) { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); closeModal(); if (!PW.estrellas.length) malo.push('sin estrella de poder al practicar ' + id); }
+  const i = L.findIndex(l => l.id === 'b1'); openLevel(L[i], i); closeModal(); if (PW.estrellas.length) malo.push('estrella de poder en el jefe b1');
+  // ventana alta en una pantalla baja: «Mi robot» con todos los personajes
+  modal('<h3>Prueba</h3>' + '<p>línea larga</p>'.repeat(60), [['Listo', 'big', closeModal]]);
+  await new Promise(r => setTimeout(r, 400));
+  const b = document.querySelector('#modalCard>.modal-btns').getBoundingClientRect();
+  if (b.bottom > innerHeight + 1 || b.top < 0) malo.push('los botones de la ventana quedan fuera de la pantalla: ' + Math.round(b.top) + '-' + Math.round(b.bottom) + ' de ' + innerHeight);
+  closeModal();
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
 prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
 () => {
