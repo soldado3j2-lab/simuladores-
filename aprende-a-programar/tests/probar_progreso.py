@@ -494,6 +494,18 @@ prueba("estaciones: las indicaciones se pueden volver a leer (botón en la misi�
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
+prueba("crear tu nivel: el mapa siempre grande, nunca la hoja grande de programar")(r"""
+async () => {
+  const malo = []; GAME = 'robo'; const L = GL(); let i = L.findIndex(l => l.id === 'hb'); openLevel(L[i], i); hojaGrande(true);
+  i = L.findIndex(l => l.editor); openLevel(L[i], i); closeModal(); edModo = 'crear'; edAplicarModo();
+  if ($('level').classList.contains('hoja-grande')) malo.push('entró con la hoja grande');
+  hojaGrande(true); if ($('level').classList.contains('hoja-grande')) malo.push('se puso la hoja grande creando');
+  const pz = document.querySelector('.ed-pieza'); pz.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); document.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
+  await new Promise(r => setTimeout(r, 30));
+  if ($('level').classList.contains('hoja-grande')) malo.push('clic en una pieza agrandó la hoja');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
 prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel y la hoja se agranda")(r"""
 async () => {
   const malo = []; cargar('fs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };

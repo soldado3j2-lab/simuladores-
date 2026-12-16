@@ -8734,6 +8734,8 @@ function edAplicarModo(){
     const bar=document.querySelector('#level .ed-bar'); bar.insertBefore(b,bar.firstChild); }
   b.hidden=!(level&&level.editor);
   const caja=$('edCrear'); if(caja&&!(level&&level.editor)) caja.innerHTML='';
+  // al crear el nivel el mapa del juego va grande: nunca la «hoja grande» de programar (pedido del profesor)
+  if(crear&&lvEl.classList.contains('hoja-grande')&&typeof hojaGrande==='function') hojaGrande(false);
 }
 function edPanel(){
   edAplicarModo();
@@ -11264,7 +11266,7 @@ endDrag=function(e){ CAJ.soltado=drag&&drag.st; _cajSoltar(e); CAJ.soltado=null;
 
 /* --- hoja grande --- */
 function hojaGrande(v){
-  const el=$('level'), on=v==null?!el.classList.contains('hoja-grande'):!!v;
+  const el=$('level'), on=(v==null?!el.classList.contains('hoja-grande'):!!v)&&!el.classList.contains('ed-crear');   // creando el nivel: el mapa siempre grande
   el.classList.toggle('hoja-grande',on&&GAME==='robo');
   const b=$('btnHojaGrande'); if(b){ b.textContent=on?'↩ Hoja normal':'🔍 Hoja grande'; b.classList.toggle('on',on); }
   renderWorkspace();

@@ -93,7 +93,7 @@ endDrag=function(e){ CAJ.soltado=drag&&drag.st; _cajSoltar(e); CAJ.soltado=null;
 
 /* --- hoja grande --- */
 function hojaGrande(v){
-  const el=$('level'), on=v==null?!el.classList.contains('hoja-grande'):!!v;
+  const el=$('level'), on=(v==null?!el.classList.contains('hoja-grande'):!!v)&&!el.classList.contains('ed-crear');   // creando el nivel: el mapa siempre grande
   el.classList.toggle('hoja-grande',on&&GAME==='robo');
   const b=$('btnHojaGrande'); if(b){ b.textContent=on?'↩ Hoja normal':'🔍 Hoja grande'; b.classList.toggle('on',on); }
   renderWorkspace();

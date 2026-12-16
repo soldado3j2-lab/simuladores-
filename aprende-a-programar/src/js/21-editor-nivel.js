@@ -112,6 +112,8 @@ function edAplicarModo(){
     const bar=document.querySelector('#level .ed-bar'); bar.insertBefore(b,bar.firstChild); }
   b.hidden=!(level&&level.editor);
   const caja=$('edCrear'); if(caja&&!(level&&level.editor)) caja.innerHTML='';
+  // al crear el nivel el mapa del juego va grande: nunca la «hoja grande» de programar (pedido del profesor)
+  if(crear&&lvEl.classList.contains('hoja-grande')&&typeof hojaGrande==='function') hojaGrande(false);
 }
 function edPanel(){
   edAplicarModo();
