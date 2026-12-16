@@ -14,7 +14,8 @@
    - 'Q' en el mapa: puerta parlante; se abre cuando un robot cerca «dice» algo.
    - Estación «idea»: {titulo,texto,pista} sin bloques → pausa para que el
      alumno cambie su programa (por ejemplo, correr = mover 9).
-   - lv.zonas: tramos por columnas [de,a) con reglas propias:
+   - lv.zonas: tramos por columnas [de,a) con reglas propias (con r0/r1, solo
+     mientras los pies están en las filas [r0,r1): un piso de un nivel vertical):
        dark (oscuro), lamp (oscuro sin cristales: linterna), laser (láseres
        siempre encendidos), sinTeclas (los «al presionar tecla» se apagan),
        congela (tormenta: ninguna tecla arranca algo nuevo; un «por siempre»
@@ -51,7 +52,8 @@ const ZONA={actual:null,hechas:new Set()};
 function zonaUpdate(){
   const lv=level; if(!lv||!lv.zonas||!players[0]) return;
   const p=players[0], c=(p.x+p.w/2)/T, b=lv._base;
-  const z=lv.zonas.find(z=>c>=z.de&&c<z.a)||null;
+  const pr=(p.y+p.h)/T;   // fila de los pies: con r0/r1 la zona es solo un piso (niveles verticales)
+  const z=lv.zonas.find(z=>c>=z.de&&c<z.a&&(z.r0==null||(pr>=z.r0&&pr<z.r1)))||null;
   lv.dark=z&&(z.dark||z.lamp)?true:b.dark;
   lv.lamp=z&&z.lamp?true:b.lamp;
   lv.laserAlways=z&&z.laser?true:b.laserAlways;
@@ -168,7 +170,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':(z.sinTeclas||z.congela)?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; let r=0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }

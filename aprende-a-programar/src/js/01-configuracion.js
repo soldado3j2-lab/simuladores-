@@ -26,6 +26,7 @@ const DEFS={
   sviento:{cat:'se',bool:true,parts:['¿hay viento?']},
   sascensor:{cat:'se',bool:true,parts:['¿estoy en un ascensor?']},
   ssuelta:{cat:'se',bool:true,parts:['¿piso arena suelta?']},
+  scajaroja:{cat:'se',bool:true,parts:['¿llevo caja roja?']},
   // poderes (32-poderes.js): energía y orbes (Neón), gemas, código y estrella de poder, portal propio (Cielo)
   pw_energia:{cat:'se',rep:true,parts:['mi energía ⚡']},
   pw_gemas:{cat:'se',rep:true,parts:['gemas recogidas 💎']},

@@ -33,6 +33,7 @@ function loadWorld(lv){
     if(ch==='1'||ch==='2'){const i=+ch-1; players[i]=mkPlayer(i,c,r); grid[r][c]='.';}
     else if(ch==='K'){items.push(mkItem('key',c*T+5,r*T+T-16,30,16)); grid[r][c]='.';}
     else if(ch==='O'){items.push(mkItem('box',c*T+4,r*T+8,32,32)); grid[r][c]='.';}
+    else if(ch==='ñ'){const it=mkItem('box',c*T+4,r*T+8,32,32); it.col=Math.random()<0.5?'a':'b'; items.push(it); grid[r][c]='.';}   // caja de color al azar (30-solo.js)
     else if(ch==='E'){enemies.push({x:c*T+4,y:r*T+14,w:32,h:26,vy:0,dir:lv.enemyDir||-1,alive:true,deadT:0,onGround:false}); grid[r][c]='.';}
     else if(ch==='G'){enemies.push(eneNuevo(c,r,lv)); grid[r][c]='.';}   // enemigo del mundo (34-enemigos.js)
     else if(ch==='N'){npcs.push(mkNpc(c,r)); grid[r][c]='.';}
@@ -263,6 +264,7 @@ function cond(p,c){
     case 'spared': return tocaPared(p);
     case 'sresorte': case 'scuerda': case 'sviento': case 'sascensor': case 'ssuelta': return soloSensor(p,c.type);
     case 'sobjeto': return !!p.held;
+    case 'scajaroja': return !!(p.held&&p.held.col==='a');   // Fábrica de colores (30-solo.js)
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
         const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
@@ -510,6 +512,7 @@ function update(){
       const ch=at(c,r);
       if(ch==='^'&&overlap(p,{x:c*T+4,y:r*T+20,w:T-8,h:20})) killPlayer(p,'pinchos');
       if((ch==='~'||ch==='L')&&overlap(p,{x:c*T+2,y:r*T+12,w:T-4,h:28})) killPlayer(p,ch==='L'?'lava':'agua');
+      if((ch==='h'||ch==='k')&&!(p.held&&p.held.col===(ch==='h'?'a':'b'))&&overlap(p,{x:c*T+12,y:r*T,w:T-24,h:T})) killPlayer(p,'laser');   // barrera de color (30-solo.js)
       if(ch==='U'&&typeof arenaMovediza==='function') arenaMovediza(p,c,r);
     }
     for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p,'laser');

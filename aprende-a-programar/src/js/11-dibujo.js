@@ -189,7 +189,7 @@ function tileSprite(ch,x,y,c,r){
   if((ch==='T'||ch==='U'||ch==='^')&&typeof tileIsla==='function'&&tileIsla(ch,x,y,c,r)) return true;
   if((ch==='/'||ch==='\\')&&typeof drawRampa==='function') return drawRampa(ch,x,y,c,r);
   if(ch==='S'&&level&&level.world==='cielo'&&typeof pwNube==='function') return pwNube(x,y,c,r);   // nube que se esfuma
-  if('=|%S'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
+  if('=|%Shk'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
   if('Ju&'.includes(ch)&&typeof pwTile==='function') return pwTile(ch,x,y,c,r);   // puertas de poderes (32-poderes.js)
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
@@ -389,6 +389,7 @@ function drawStars(){
 }
 function drawItem(it){
   if(it.gone) return;
+  if(it.type==='box'&&it.col){ cajaColor(it); return; }   // Fábrica de colores (30-solo.js)
   if(it.type==='box'&&drawSpr('box',it.x,it.y,it.w,it.h)) return;
   if(it.type!=='box'&&drawSpr('key',it.x-1,it.y+(it.heldBy?0:Math.sin(frame*0.1)*1.5)-16,32,32)) return;
   if(it.type==='box'){

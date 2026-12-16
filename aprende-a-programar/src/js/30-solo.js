@@ -99,6 +99,7 @@ function ascensorMover(pl){
 
 /* --- dibujo (código; el arte en acuarela llega en el próximo encargo: isl_resorte, isl_cuerda…) --- */
 function tileSolo(ch,x,y,c,r){
+  if(ch==='h'||ch==='k') return barreraColor(ch,x,y,c,r);
   if(tileSoloIlus(ch,x,y,c,r)) return true;
   if(ch==='='){
     const t=SOLO.cae['r'+c+','+r], k=t!=null&&lt-t<10?1-(lt-t)/10:0;   // se aplasta al rebotar
@@ -142,6 +143,25 @@ function tileSolo(ch,x,y,c,r){
     return true;
   }
   return false;
+}
+/* Fábrica de colores: barrera 'h' (roja) y 'k' (azul); solo la cruza quien lleva una caja de ese color.
+   La caja 'ñ' sale roja o azul al azar en cada partida: el programa tiene que decidir con «si ¿llevo caja roja?» */
+const COL_CAJA={a:['#e0533f','#ff9a8a'],b:['#2f7fd6','#8cc2ff']};
+function barreraColor(ch,x,y,c,r){
+  const [k,cl]=COL_CAJA[ch==='h'?'a':'b'];
+  if(at(c,r-1)!==ch){ ctx.fillStyle='#55585f'; rr(x+8,y,T-16,8,3); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+8,y,T-16,8,3); ctx.stroke(); }
+  if(at(c,r+1)!==ch&&!solidAt(c,r+1)){} 
+  ctx.globalAlpha=0.35+0.15*Math.sin(frame*0.15+r); ctx.fillStyle=cl; ctx.fillRect(x+12,y+(at(c,r-1)!==ch?8:0),T-24,T-(at(c,r-1)!==ch?8:0)); ctx.globalAlpha=1;
+  ctx.strokeStyle=k; ctx.lineWidth=2; for(let i=0;i<3;i++){ const xx=x+14+i*6; ctx.beginPath(); ctx.moveTo(xx,y+(at(c,r-1)!==ch?8:0)); ctx.lineTo(xx+Math.sin(frame*0.2+i+r)*2,y+T); ctx.stroke(); }
+  return true;
+}
+function cajaColor(it){
+  const [k,cl]=COL_CAJA[it.col];
+  ctx.fillStyle=k; rr(it.x,it.y,it.w,it.h,5); ctx.fill();
+  ctx.fillStyle=cl; rr(it.x+5,it.y+5,it.w-10,8,3); ctx.fill();
+  ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(it.x,it.y,it.w,it.h,5); ctx.stroke();
+  ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(it.x+6,it.y+16); ctx.lineTo(it.x+it.w-6,it.y+16); ctx.stroke();
+  ctx.fillStyle='#fff'; ctx.font='800 13px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(it.col==='a'?'R':'A',it.x+it.w/2,it.y+it.h-6);
 }
 /* dibujos del encargo 9 (mec_*); si no cargaron, se dibuja con código */
 function tileSoloIlus(ch,x,y,c,r){
@@ -201,7 +221,11 @@ const SMAP=/*MAPAS*/{
  hs2:['....................','....................','....................','.1..................','IIIIIII..%%.........','.........%%.....*...','.........%%..IIIIII.','.........%%.........','.......^^^^^^.......','.......######.......','......%%............','......%%........*...','......%%..IIIIIIIIII','......%%............','.III..%%............','......%%............','......%%............','...^^^^^^^..........','...#######..........','....*......%%.......','IIIIIIIII..%%.......','...........%%.....F.','...........%%..IIIII','...........%%.......','...........%%.......','...........%%.......','...........%%.......','.........^^^^^^.....','####################','####################'],
  fs2:['....................','....................','.1....++............','######Y.............','....................','....................','....................','....................','...........Z........','....................','....................','....................','....................','..........*...++....','......++######Y.....','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.................*.F','..............++####','LLLLLLLLLLLLLLLL....','####################','####################'],
  ds1:['....................','....................','....................','.F.*................','######T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T###SSSSSSS.T#','..................T.','..................T.','..................T.','..................T.','..................T.','..................T.','.......*........*.T.','.....T###SSSSSS###T.','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.1...T^^^^^^^^^^^^^^','####################','####################'],
- ds2:['....................','....................','....................','.1..............*...','########SSSS########','....................','....................','....................','....................','........*...........','SSS###########......','....................','....................','....................','....................','...........*........','###SSSSSSS###.......','....................','....................','....................','....................','..................F.','######TSSSSSS#######','......T.............','......T.............','......T.............','......T.............','UUUUUUUUUUUUUUUUUUUU','####################','####################']}/*FIN*/;
+ ds2:['....................','....................','....................','.1..............*...','########SSSS########','....................','....................','....................','....................','........*...........','SSS###########......','....................','....................','....................','....................','...........*........','###SSSSSSS###.......','....................','....................','....................','....................','..................F.','######TSSSSSS#######','......T.............','......T.............','......T.............','......T.............','UUUUUUUUUUUUUUUUUUUU','####################','####################'],
+ ps3:['....................','....................','....................','.F..*...............','###############.....','....................','..........D.........','..........D......*..','....#############=##','....................','....................','..K.....E...*.......','#=###############...','...............A....','...............A....','.1..O.....a....A....','##################=#','####################'],
+ cs3:['....................','.1..*...............','#####...............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.....*.......','......|...a.........','^^^^^^|^^#######AA##','############........','...........#........','...........#........','...........#........','...........#........','...........#........','...........#|.......','...........#|....*..','...........#|.......','...........#|.......','............|.......','.F..........|.......','############|.......','############|.......','############|.......','####################'],
+ hs3:['....................','.........*..........','.%%.................','.%%.................','.%%..............*.F','.%%IIII^^III^^IIIIII','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.......*.......1.','IIIIIIIIIIIIIIIIIIII','####################'],
+ fs3:['....................','.1\u00f1..*.*............','#########*.#########','#########..#########','#########..#########','....h..........k....','....h..........k....','....h..........k....','...#############....','....................','....................','....................','..................F.','####################','####################']}/*FIN*/;
 const SOLO_EXPLICA='Camino <b>Solo</b>: para jugar sin compañero (en casa, por ejemplo). Ganar este camino o el de los cooperativos abre el jefe. El nivel es <b>vertical</b>: la cámara te sigue hacia arriba o hacia abajo.';
 const SLEVELS=[
  {world:'pradera',solo:true,id:'ps1',title:'Resortes del jardín',chips:['solo','vertical','resorte'],newBlocks:[],players:1,
@@ -264,6 +288,41 @@ const SLEVELS=[
   hint:'Idea: que el reflejo funcione solo mientras mantienes una tecla. Bloques nuevos: «… y …» y «¿tecla → presionada?»: si ¿piso arena suelta? y ¿tecla → presionada? → saltar. Así, quieto, la arena se cae y bajas; con → la cruzas saltando.',
   sol:[[...CTRL_TREPA,S(B('inicio'),B('siempre',{},[B('si',{},[B('saltar',{n:7})],B('op_and',{},null,null,null,{a:B('ssuelta'),b:B('stecla',{key:'ArrowRight'})}))]))]], cheat:[CTRL_TREPA],
   demo:[["ArrowRight",120],["",3],["ArrowLeft",62],["",6],["ArrowLeft",8],["",3],["ArrowLeft",69],["",6],["ArrowRight",80],["",3],["ArrowRight",24],["",3],["ArrowRight",16],["",2],["ArrowRight",8],["",3]], map:SMAP.ds2},
+ {world:'pradera',solo:true,id:'ps3',title:'El camino de las cajas',chips:['solo','vertical','caja','botón','llave','resorte'],newBlocks:[],players:1,
+  goal:'⭐ Abre el camino paso a paso: caja al botón, reja, resorte, llave, puerta y bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' Un camino <b>en orden</b>: lleva la <b>caja</b> al <b>botón</b> para abrir la reja, rebota en el resorte, apaga al slime, coge la <b>llave</b> y llévala hasta la <b>puerta</b>. Si te saltas un paso, no puedes seguir.',
+  hint:'Espacio coge y suelta la caja: suéltala encima del botón. Arriba, golpea al slime con X, coge la llave y no la sueltes mientras rebotas: la puerta se abre cuando llegas con ella.',
+  sol:[CTRL],
+  demo:[["ArrowRight",30],["",2],["ArrowLeft",8],["",2],["Space",2],["",4],["ArrowRight",30],["",2],["ArrowRight",16],["",2],["Space",2],["",10],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowRight",8],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",17],["KeyX",1],["",2],["ArrowLeft",8],["",2],["Space",2],["",4],["ArrowLeft",8],["",2],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowRight",8],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2]],
+  map:SMAP.ps3},
+ //FIN_ps3
+ {world:'cueva',solo:true,dark:true,lamp:true,bateria:600,tiempo:{A:120},id:'cs3',title:'La mina a oscuras',chips:['solo','vertical','cuerda','linterna','botón con reloj'],newBlocks:[],players:1,
+  goal:'⭐ Baja por la mina a oscuras hasta la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' La mina está <b>a oscuras</b>: prende tu <b>linterna</b>, pero cuida la <b>batería</b> 🔋 (se recarga cuando la apagas). Baja por las <b>cuerdas</b> y salta antes de que se acaben. El <b>botón con reloj</b> abre la trampilla solo un rato: ¡corre!',
+  hint:'L prende y apaga la linterna. En la cuerda, suelta las flechas para bajar despacio y salta hacia la plataforma. Pisa el botón y corre (Shift) hasta la trampilla antes de que se cierre.',
+  sol:[CTRL_RUN],
+  demo:[["KeyL",2],["ArrowRight",38],["",120],["ArrowRight+ArrowUp",10],["ArrowRight",30],["",5],["ArrowUp",30],["",2],["ArrowUp",16],["",2],["ShiftLeft",3],["",34],["ArrowLeft",8],["",2],["ArrowLeft",3],["",2],["ShiftLeft",30],["",52],["ArrowLeft",30],["",2],["ArrowLeft",8],["",2],["ArrowUp",16],["",2],["ArrowLeft+ArrowUp",16],["",2],["ArrowLeft",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",8],["",2]],
+  map:SMAP.cs3},
+ //FIN_cs3
+ {world:'hielo',solo:true,dark:true,lamp:true,id:'hs3',title:'Cueva de hielo',chips:['solo','vertical','viento','linterna','por siempre'],newBlocks:[],players:1,
+  zonas:[{de:3,a:16,r0:1,r1:6,congela:true,aviso:'🌨️ Tormenta de nieve: tus teclas no responden. ¡Solo sigue lo que ya está corriendo!'}],
+  goal:'⭐ Sube con el viento y cruza la tormenta de nieve hasta la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' La cueva está <b>oscura</b> (prende tu linterna) y el <b>viento</b> te sube. En el piso del medio hay una <b>tormenta de nieve</b>: ahí tus teclas no arrancan nada nuevo, solo sigue lo que <b>ya está corriendo</b>. Y el piso tiene pozos con pinchos.',
+  hint:'Antes de entrar a la tormenta, arranca un «por siempre: saltar 12 y mover 5» con una tecla (por ejemplo G). El robot cruza saltando solo hasta la bandera.',
+  sol:[[...CTRL_DJ,S(B('tecla',{key:'KeyG'}),B('siempre',{},[B('saltar',{n:12}),B('mover',{n:5})]))]], cheat:[CTRL_DJ],
+  demo:[["KeyL",2],["",2],["ArrowLeft",60],["",64],["ArrowLeft+ArrowUp",60],["",2],["ArrowLeft+ArrowUp",30],["",2],["ArrowRight",16],["",2],["KeyG",2],["",300]],
+  map:SMAP.hs3},
+ //FIN_hs3
+ {world:'fabrica',solo:true,id:'fs3',title:'Fábrica de colores',chips:['solo','vertical','si / si no','caja de color'],newBlocks:['scajaroja'],extra:['siempre','sisino','si','inicio'],players:1,
+  zonas:[{de:0,a:20,r0:5,r1:8.5,congela:true,aviso:'🧲 Sala de clasificación: aquí tus teclas no arrancan nada nuevo. ¡Tu robot decide solo con lo que ya está corriendo!'}],
+  goal:'⭐ Coge la caja, baja a la sala de clasificación y deja que tu robot elija la salida según el color. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' La caja sale <b>roja o azul al azar</b> cada vez que juegas: no se puede memorizar. En la <b>sala de clasificación</b> tus teclas no arrancan nada nuevo: la barrera <b>roja</b> (izquierda) solo deja pasar a quien lleva una caja roja, y la <b>azul</b> (derecha) a quien lleva una azul. Sensor nuevo: <b>«¿llevo caja roja?»</b>.',
+  hint:'Antes de bajar, arranca con una tecla (por ejemplo M): «por siempre: si ¿llevo caja roja? entonces mover -4, si no mover 4». Si sales por la izquierda, abajo usa Shift para correr hasta la bandera.',
+  sol:[[...CTRL_ALL,S(B('tecla',{key:'KeyM'}),B('siempre',{},[B('sisino',{},[B('mover',{n:-4})],B('scajaroja'),[B('mover',{n:4})])]))]], cheat:[CTRL_ALL],
+  demo:[["ArrowRight",8],["",4],["Space",2],["",4],["ArrowRight",30],["",4],["ArrowRight",28],["",2],["KeyM",2],["",100],["ShiftLeft",200]],
+  map:SMAP.fs3},
+ //FIN_fs3
+ //FIN_SOLO
 ];
 (function(){
   for(const lv of SLEVELS){

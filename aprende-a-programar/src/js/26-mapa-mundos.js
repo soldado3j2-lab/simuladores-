@@ -225,7 +225,9 @@ function owConRamal(m,puntos,W,H){
   const dx=B[0]-A[0], dy=B[1]-A[1], L=Math.hypot(dx,dy)||1; let nx=-dy/L, ny=dx/L;
   const mx=(A[0]+B[0])/2, my=(A[1]+B[1])/2; if((cx-mx)*nx+(cy-my)*ny>0){nx=-nx; ny=-ny;}
   const d=H*0.2, fijo=puntos.ramal;
-  if(fijo){ sol.forEach((x,j)=>{const q=fijo[j]; if(q) P[m.lvs.indexOf(x)]=[q[0]*W/100,q[1]*H/100];}); return P; }
+  if(fijo){ sol.forEach((x,j)=>{const q=fijo[j]; if(q) P[m.lvs.indexOf(x)]=[q[0]*W/100,q[1]*H/100];
+      else { const u=P[m.lvs.indexOf(sol[j-1])]; P[m.lvs.indexOf(x)]=[(u[0]+B[0])/2,(u[1]+B[1])/2]; }});   // Solo 3 (fase 6): entre el último claro pintado y el jefe
+    return P; }
   sol.forEach((x,j)=>{const t=(j+1)/(sol.length+1); P[m.lvs.indexOf(x)]=[Math.max(70,Math.min(W-70,A[0]+dx*t+nx*d)),Math.max(70,Math.min(H-70,A[1]+dy*t+ny*d))];});
   return P;
 }
