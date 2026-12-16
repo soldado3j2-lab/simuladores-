@@ -627,6 +627,29 @@ def panel_monedas(t):
 
 
 @prueba
+def panel_caidas(t):
+    p, codigo, tp, ga, gb = con_grupos(t)
+    r = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})
+    base = srv(p, {"accion": "bajar", "token": r["token"]}).get("actualizado", 0)
+    x = srv(p, {"accion": "subir", "token": r["token"], "estado": {"done": {"p1": True}, "caidas": {"p1": 4, "p2": 7, "x<b>": 2}, "v": 3}, "resumen": {"robo": 1, "puntos": 1}, "base": base})
+    si(x.get("ok"), "subir: %r" % x)
+    abrir_curso(p, codigo, ga)
+    p.click(f"tr[data-g={ga}] .p-ver")
+    esperar(p, "!!document.querySelector('.p-caidas')", "muestra las caídas por nivel")
+    txt = p.inner_text(".p-caidas")
+    si("total 11" in txt, "total: %r" % txt)
+    filas = p.evaluate("[...document.querySelectorAll('.p-caidas tbody tr')].map(r => r.innerText)")
+    si(len(filas) == 2 and "4" in filas[0] and "completado" in filas[0] and "7" in filas[1] and "todavía" in filas[1], "filas: %r" % filas)
+    si(not p.query_selector(".p-caidas b"), "no dibuja HTML que venga del servidor")
+    # en el juego: cuenta mientras no completa el nivel y no después
+    n = p.evaluate("""() => { GAME = 'robo'; const L = GAMES.robo.levels, i = L.findIndex(l => l.id === 'p2'); openLevel(L[i], i); store.caidas = {}; delete store.done.p2;
+      won = false; const pl = players[0]; pl.inv = 0; killPlayer(pl, 'pinchos'); pl.inv = 0; killPlayer(pl, 'pinchos'); const a = store.caidas.p2;
+      store.done.p2 = true; pl.inv = 0; killPlayer(pl, 'pinchos'); return [a, store.caidas.p2]; }""")
+    si(n == [2, 2], "cuenta en el juego: %r" % n)
+    si(p.evaluate("mezclar({caidas:{p1:3}},{caidas:{p1:5,p2:1}}).caidas") == {"p1": 5, "p2": 1}, "al mezclar queda la cuenta más alta")
+
+
+@prueba
 def panel_editar_grupo_y_alumno(t):
     p, codigo, _, ga, gb = con_grupos(t)
     abrir_curso(p, codigo, ga)

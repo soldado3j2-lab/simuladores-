@@ -114,7 +114,7 @@ async function pintarEquipos(){
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
       <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul></td>
       ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td><small>${fecha(g.ultimoAcceso)}</small></td>
-      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
+      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
     tr.querySelector('.p-editar').onclick=()=>{
@@ -154,6 +154,16 @@ function fichaPanel(f){
     <p><b>✨ Lo que crearon o mejoraron:</b></p><div class="p-ficha-txt">${esc(f.creadas||'—')}</div>
     <p><b>🚧 Lo que quisieron programar y no se pudo:</b></p><div class="p-ficha-txt">${esc(f.noSePudo||'—')}</div></details>`;
 }
+// cuántas veces se apagó el robot en cada nivel mientras lo programaban (store.caidas, 10-motor.js caidaAnota)
+function caidasPanel(st){
+  const c=st&&st.caidas&&typeof st.caidas==='object'?st.caidas:{}, done=st&&st.done||{}, filas=[]; let total=0;
+  for(const g of GAME_ORDER) for(const l of GAMES[g].levels){ const n=Math.max(0,Math.floor(Number(c[l.id])||0)); if(!n&&!done[l.id]) continue; total+=n;
+    filas.push(`<tr><td>${esc(GAMES[g].worlds&&GAMES[g].worlds[l.world]?GAMES[g].worlds[l.world].name+' · ':'')}${esc(l.title)}</td><td class="p-num">${n}</td><td>${done[l.id]?'✅ completado':'⏳ todavía no'}</td></tr>`); }
+  if(!filas.length) return '';
+  return `<details class="p-caidas" open><summary>💥 Veces que se apagó el robot por nivel (total ${total})</summary>
+    <div class="scroll"><table class="p-tabla"><thead><tr><th>Nivel</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
+    <p class="p-nota">Se cuentan hasta que el grupo completa el nivel.</p></details>`;
+}
 async function verPrograma(a){
   modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>Cargando…</p>`,[['Cerrar','big',()=>closeModal()]]);
   const r=await pLlamar('profe.grupo',{grupo:a.grupo});
@@ -164,7 +174,7 @@ async function verPrograma(a){
   const hechas=Object.keys(st.done||{}).length;
   modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>
     ${ops.length?`<select id="pVerMision" class="p-sel" aria-label="Programa">${ops.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select>`:'<p class="p-vacio">Todavía no tiene programas guardados.</p>'}
-    <div id="pVerProg" class="p-prog"></div>${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
+    <div id="pVerProg" class="p-prog"></div>${caidasPanel(st)}${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
   const pintar=()=>{
     const box=$('pVerProg'); box.innerHTML=''; const o=ops.find(x=>x[0]===$('pVerMision').value); if(!o) return;
     o[2].forEach((pilas,pi)=>{

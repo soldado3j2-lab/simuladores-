@@ -3,10 +3,11 @@
    CONFIGURACIÓN
    ========================================================= */
 const T=40, COLS=20, ROWS=12, W=COLS*T, H=ROWS*T;
+// todas las letras y números (pedido del profesor: faltaban la I, la U y otras)
 const KEYS=[['ArrowRight','→'],['ArrowLeft','←'],['ArrowUp','↑'],['ArrowDown','↓'],['Space','espacio'],
-  ['KeyW','W'],['KeyA','A'],['KeyS','S'],['KeyD','D'],['KeyQ','Q'],['KeyE','E'],['KeyF','F'],['KeyG','G'],['KeyH','H'],
-  ['KeyJ','J'],['KeyK','K'],['KeyL','L'],['KeyZ','Z'],['KeyX','X'],['KeyC','C'],['KeyM','M'],['Enter','Enter'],
-  ['KeyR','R'],['KeyP','P'],['ShiftLeft','Shift izq.'],['ShiftRight','Shift der.']];
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['Key'+l,l]),
+  ...'0123456789'.split('').map(d=>['Digit'+d,d]),
+  ['Enter','Enter'],['ShiftLeft','Shift izq.'],['ShiftRight','Shift der.']];
 const KEYNAME=Object.fromEntries(KEYS);
 
 const CATS={ev:{name:'Eventos',color:'#FFBF00'},co:{name:'Control',color:'#FFAB19'},se:{name:'Sensores',color:'#5CB1D6'},op:{name:'Operadores',color:'#59C059'},va:{name:'Variables',color:'#FF8C1A'},mo:{name:'Movimiento',color:'#4C97FF'},ac:{name:'Acciones',color:'#0FBD8C'},lo:{name:'Apariencia',color:'#9966FF'},fn:{name:'Mis bloques',color:'#FF6680'}};

@@ -192,9 +192,16 @@ function hit(p){
 }
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
 const SHIELD_OK=['laser','roca','disparo'];   // el escudo solo protege de estas
+// cuántas veces se apagó el robot en cada nivel hasta completarlo (el profesor lo ve en el panel, 17-panel.js)
+function caidaAnota(){
+  if(!level||won||level.free||level.editor||(typeof PROFE!=='undefined'&&PROFE)||!store||!store.done||store.done[level.id]) return;
+  if(!store.caidas||typeof store.caidas!=='object') store.caidas={};
+  store.caidas[level.id]=(Number(store.caidas[level.id])||0)+1; save();
+}
 function killPlayer(p,cause){
   if(p.inv>0||p.poder>0) return;   // estrella de poder (32-poderes.js)
   if(p.shield&&SHIELD_OK.includes(cause)) return;
+  caidaAnota();
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;

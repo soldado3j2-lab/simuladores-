@@ -302,6 +302,7 @@ button{font:inherit;cursor:pointer}
 .ficha .fnota{color:#6e6e73;font-size:13px}
 .p-ficha{margin-top:12px;text-align:left}
 .p-ficha-txt{background:#f5f5f7;border-radius:10px;padding:8px 12px;white-space:pre-wrap}
+.p-caidas{margin-top:12px;text-align:left}.p-caidas .p-num{text-align:center;font-weight:700}.p-nota{font-size:13px;color:#6e6e73;margin:4px 0 0}
 /* --- botones táctiles y celular --- */
 .touchpad{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 4px 2px;user-select:none;-webkit-user-select:none}
 .tp-btn{min-width:64px;height:58px;padding:0 14px;border:none;border-radius:16px;background:#1d1d1f;color:#fff;font:700 16px system-ui;touch-action:none;-webkit-touch-callout:none;box-shadow:0 4px 0 #000;cursor:pointer}
@@ -2098,10 +2099,11 @@ const COLEGIO=(typeof window!=='undefined'&&window.COLEGIO_PRUEBA)||"INTIYAN";
    CONFIGURACIÓN
    ========================================================= */
 const T=40, COLS=20, ROWS=12, W=COLS*T, H=ROWS*T;
+// todas las letras y números (pedido del profesor: faltaban la I, la U y otras)
 const KEYS=[['ArrowRight','→'],['ArrowLeft','←'],['ArrowUp','↑'],['ArrowDown','↓'],['Space','espacio'],
-  ['KeyW','W'],['KeyA','A'],['KeyS','S'],['KeyD','D'],['KeyQ','Q'],['KeyE','E'],['KeyF','F'],['KeyG','G'],['KeyH','H'],
-  ['KeyJ','J'],['KeyK','K'],['KeyL','L'],['KeyZ','Z'],['KeyX','X'],['KeyC','C'],['KeyM','M'],['Enter','Enter'],
-  ['KeyR','R'],['KeyP','P'],['ShiftLeft','Shift izq.'],['ShiftRight','Shift der.']];
+  ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>['Key'+l,l]),
+  ...'0123456789'.split('').map(d=>['Digit'+d,d]),
+  ['Enter','Enter'],['ShiftLeft','Shift izq.'],['ShiftRight','Shift der.']];
 const KEYNAME=Object.fromEntries(KEYS);
 
 const CATS={ev:{name:'Eventos',color:'#FFBF00'},co:{name:'Control',color:'#FFAB19'},se:{name:'Sensores',color:'#5CB1D6'},op:{name:'Operadores',color:'#59C059'},va:{name:'Variables',color:'#FF8C1A'},mo:{name:'Movimiento',color:'#4C97FF'},ac:{name:'Acciones',color:'#0FBD8C'},lo:{name:'Apariencia',color:'#9966FF'},fn:{name:'Mis bloques',color:'#FF6680'}};
@@ -2561,6 +2563,7 @@ function normalizar(s){
   for(const k of ROBOTS) if(!Array.isArray(st[k])||st[k].length<2) st[k]=[[],[]];
   if(!Array.isArray(st.vars)) st.vars=[];
   if(!st.prog||typeof st.prog!=='object'||Array.isArray(st.prog)) st.prog={};
+  if(!st.caidas||typeof st.caidas!=='object'||Array.isArray(st.caidas)) st.caidas={};
   if(st.v!==3){
     if(!st.robot[0].length&&!st.robot[1].length){
       for(const id of ['m8','m7','m6','m5','m4','m3','m2','m1']){const c=st.code[id]; if(c&&((c[0]||[]).length||(c[1]||[]).length)){st.robot=JSON.parse(JSON.stringify(c)); break;}}
@@ -3483,9 +3486,16 @@ function hit(p){
 }
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
 const SHIELD_OK=['laser','roca','disparo'];   // el escudo solo protege de estas
+// cuántas veces se apagó el robot en cada nivel hasta completarlo (el profesor lo ve en el panel, 17-panel.js)
+function caidaAnota(){
+  if(!level||won||level.free||level.editor||(typeof PROFE!=='undefined'&&PROFE)||!store||!store.done||store.done[level.id]) return;
+  if(!store.caidas||typeof store.caidas!=='object') store.caidas={};
+  store.caidas[level.id]=(Number(store.caidas[level.id])||0)+1; save();
+}
 function killPlayer(p,cause){
   if(p.inv>0||p.poder>0) return;   // estrella de poder (32-poderes.js)
   if(p.shield&&SHIELD_OK.includes(cause)) return;
+  caidaAnota();
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
@@ -9829,6 +9839,7 @@ function mezclar(local,otro){
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
   m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
+  m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
@@ -10236,7 +10247,7 @@ async function pintarEquipos(){
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
       <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul></td>
       ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td><small>${fecha(g.ultimoAcceso)}</small></td>
-      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
+      <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
     tr.querySelector('.p-editar').onclick=()=>{
@@ -10276,6 +10287,16 @@ function fichaPanel(f){
     <p><b>✨ Lo que crearon o mejoraron:</b></p><div class="p-ficha-txt">${esc(f.creadas||'—')}</div>
     <p><b>🚧 Lo que quisieron programar y no se pudo:</b></p><div class="p-ficha-txt">${esc(f.noSePudo||'—')}</div></details>`;
 }
+// cuántas veces se apagó el robot en cada nivel mientras lo programaban (store.caidas, 10-motor.js caidaAnota)
+function caidasPanel(st){
+  const c=st&&st.caidas&&typeof st.caidas==='object'?st.caidas:{}, done=st&&st.done||{}, filas=[]; let total=0;
+  for(const g of GAME_ORDER) for(const l of GAMES[g].levels){ const n=Math.max(0,Math.floor(Number(c[l.id])||0)); if(!n&&!done[l.id]) continue; total+=n;
+    filas.push(`<tr><td>${esc(GAMES[g].worlds&&GAMES[g].worlds[l.world]?GAMES[g].worlds[l.world].name+' · ':'')}${esc(l.title)}</td><td class="p-num">${n}</td><td>${done[l.id]?'✅ completado':'⏳ todavía no'}</td></tr>`); }
+  if(!filas.length) return '';
+  return `<details class="p-caidas" open><summary>💥 Veces que se apagó el robot por nivel (total ${total})</summary>
+    <div class="scroll"><table class="p-tabla"><thead><tr><th>Nivel</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
+    <p class="p-nota">Se cuentan hasta que el grupo completa el nivel.</p></details>`;
+}
 async function verPrograma(a){
   modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>Cargando…</p>`,[['Cerrar','big',()=>closeModal()]]);
   const r=await pLlamar('profe.grupo',{grupo:a.grupo});
@@ -10286,7 +10307,7 @@ async function verPrograma(a){
   const hechas=Object.keys(st.done||{}).length;
   modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>
     ${ops.length?`<select id="pVerMision" class="p-sel" aria-label="Programa">${ops.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select>`:'<p class="p-vacio">Todavía no tiene programas guardados.</p>'}
-    <div id="pVerProg" class="p-prog"></div>${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
+    <div id="pVerProg" class="p-prog"></div>${caidasPanel(st)}${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
   const pintar=()=>{
     const box=$('pVerProg'); box.innerHTML=''; const o=ops.find(x=>x[0]===$('pVerMision').value); if(!o) return;
     o[2].forEach((pilas,pi)=>{

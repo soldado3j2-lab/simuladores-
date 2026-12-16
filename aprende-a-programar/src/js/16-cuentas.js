@@ -71,6 +71,7 @@ function mezclar(local,otro){
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
   m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
+  m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;

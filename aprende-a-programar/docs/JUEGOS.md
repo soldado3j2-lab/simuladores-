@@ -166,6 +166,8 @@ Pedido del profesor: cada mundo termina con un **Desafío** opcional y difícil 
 - Etiqueta «🪙 Desafío», nodo dorado en el mapa de la isla y mensaje de moneda en la ventana de victoria (`finishLevel`).
 - `calcResumen` (`16-cuentas.js`) sube `desafios:[ids]` y cada desafío vale 5 puntos. El servidor guarda en la columna `monedas` de **Grupos** las que el profe ya entregó (acción `profe.moneda`). En una hoja antigua la columna se agrega sola (`hojaDe`).
 - Panel del profe → pestaña **🪙 Monedas**: por grupo, las ganadas y las por entregar; al tocar una moneda se marca entregada (y se puede deshacer).
+- Panel del profe → **👀** de cada grupo: además de los programas, la tabla **«💥 Veces que se apagó el robot por nivel»** (diciembre 2026, pedido del profesor). Cada vez que el robot se apaga en un nivel que el grupo todavía no completó se suma 1 (`caidaAnota` en `10-motor.js`, `store.caidas`); al completarlo la cuenta se congela. No cuenta en el nivel libre, el editor ni la versión profe.
+- **Teclas:** el bloque «al presionar tecla» y el sensor «¿tecla presionada?» traen todas las letras de la A a la Z y los números del 0 al 9 (`KEYS` en `01-configuracion.js`).
 - Los 4 desafíos de 8.º (una pantalla, 1 jugador, demos grabadas con el robot de prueba):
   - `dpr` **La torre del jardín** (Pradera): tres pisos; hay que subir la caja al segundo piso para el botón, coger la llave, romper el muro y abrir la puerta.
   - `dcu` **El lago escondido** (Cueva, oscuro con linterna): el lago solo se cruza **corriendo**; roca con ritmo, pinchos que solo se ven con linterna, túnel agachado y llave.
