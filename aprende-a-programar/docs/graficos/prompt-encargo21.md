@@ -39,7 +39,15 @@ Make these 9 PNG files (exact file names and sizes):
 No violence, no weapons, no logos, no letters except "</>" on the star.
 ```
 
-## Código
+## Conectado (diciembre 2026)
+
+Llegaron los 9 dibujos con el tamaño pedido y fondo transparente. Ya están en `src/assets/ilustraciones/*.webp`.
+- `cajaColor` dibuja la caja y escribe R o A en el círculo blanco, para quien no distingue los colores.
+- `barreraColor` repite el rayo cada 2 casillas y pone el emisor en la casilla de arriba.
+- `cartelesPiso` (en `30-solo.js`) pone un cartel por piso a la derecha del hueco; el número del piso actual sale en rosado.
+- La estrella de programador espera a la fase 7.
+
+## Código (cuando se encargó)
 
 Cuando lleguen:
 - Las cajas van en `cajaColor` (`30-solo.js`).

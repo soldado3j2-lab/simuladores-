@@ -154,6 +154,12 @@ function tileSolo(ch,x,y,c,r){
    La caja 'ñ' sale roja o azul al azar en cada partida: el programa tiene que decidir con «si ¿llevo caja roja?» */
 const COL_CAJA={a:['#e0533f','#ff9a8a'],b:['#2f7fd6','#8cc2ff']};
 function barreraColor(ch,x,y,c,r){
+  const nom=ch==='h'?'roja':'azul', ray=typeof imgIlus==='function'&&imgIlus('mec_barrera_'+nom+'_rayo'), emi=ray&&imgIlus('mec_barrera_'+nom+'_emisor');
+  if(ray&&emi){   // encargo 21: rayo de 40×80 que se repite cada 2 casillas, emisor arriba
+    ctx.globalAlpha=0.8+0.2*Math.sin(frame*0.15+r); ctx.drawImage(ray,0,(r%2)*40,40,40,x,y,T,T); ctx.globalAlpha=1;
+    if(at(c,r-1)!==ch) ctx.drawImage(emi,x-6,y-8,T+12,T+12);
+    return true;
+  }
   const [k,cl]=COL_CAJA[ch==='h'?'a':'b'];
   if(at(c,r-1)!==ch){ ctx.fillStyle='#55585f'; rr(x+8,y,T-16,8,3); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(x+8,y,T-16,8,3); ctx.stroke(); }
   if(at(c,r+1)!==ch&&!solidAt(c,r+1)){} 
@@ -162,6 +168,9 @@ function barreraColor(ch,x,y,c,r){
   return true;
 }
 function cajaColor(it){
+  const im=typeof imgIlus==='function'&&imgIlus(it.col==='a'?'obj_caja_roja':'obj_caja_azul');
+  if(im){ ctx.drawImage(im,it.x-3,it.y-3,it.w+6,it.h+6);   // encargo 21; la letra va en el círculo blanco (ayuda a quien no distingue colores)
+    ctx.fillStyle='#3B2618'; ctx.font='800 11px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(it.col==='a'?'R':'A',it.x+it.w/2,it.y+it.h/2+4); return; }
   const [k,cl]=COL_CAJA[it.col];
   ctx.fillStyle=k; rr(it.x,it.y,it.w,it.h,5); ctx.fill();
   ctx.fillStyle=cl; rr(it.x+5,it.y+5,it.w-10,8,3); ctx.fill();
@@ -200,10 +209,18 @@ function tileSoloIlus(ch,x,y,c,r){
   }
   return false;
 }
+// cartel con el número de cada piso, a la derecha del hueco (level.pisos, Neón ns3; arte del encargo 21)
+function cartelesPiso(pl){
+  const im=typeof imgIlus==='function'&&imgIlus('obj_cartel_piso'), x=pl.x+pl.w+6;
+  level.pisos.forEach((f,i)=>{ const y=f*T-78;
+    if(im) ctx.drawImage(im,x,y,34,34); else { cajaPapel(x+2,y+4,30,26,6); }
+    ctx.fillStyle=pl.piso===i+1?'#c2306b':'#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(String(i+1),x+17,y+23); });
+}
 function drawAscensor(pl){
   // cable hasta el techo del hueco
   const c=Math.floor((pl.x+pl.w/2)/T); let r=Math.floor(pl.y/T)-1; while(r>0&&!solidAt(c,r)) r--;
   ctx.strokeStyle='rgba(59,38,24,.45)'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(pl.x+12,pl.y); ctx.lineTo(pl.x+12,(r+1)*T); ctx.moveTo(pl.x+pl.w-12,pl.y); ctx.lineTo(pl.x+pl.w-12,(r+1)*T); ctx.stroke();
+  if(level&&level.pisos) cartelesPiso(pl);
   const im=typeof imgIlus==='function'&&imgIlus('mec_ascensor');
   if(im){ ctx.drawImage(im,pl.x-2,pl.y-4,pl.w+4,(pl.w+4)/4); }
   else {
