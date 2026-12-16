@@ -822,6 +822,36 @@ async () => {
 }
 """)
 
+# Aventura: cada 5 estrellas +1 vida (hasta 2 más) y una estrella de poder en cada misión que no es jefe.
+prueba("aventura: estrellas dan vidas y hay estrella de poder en todos los mundos")(r"""
+() => {
+  const malo = [];
+  GAME = 'robo'; const L = GL();
+  const i = L.findIndex(l => l.id === 'p1'); avIniciar([{lv:L[i], i}], 'dificil', true);
+  const v0 = AV.lives; for (let k = 0; k < 4; k++) avEstrella(); if (AV.lives !== v0) malo.push('dio vida antes de 5 estrellas');
+  avEstrella(); if (AV.lives !== v0 + 1) malo.push('5 estrellas no dieron vida');
+  for (let k = 0; k < 20; k++) avEstrella(); if (AV.lives !== DIFS.dificil.vidas + 2) malo.push('el máximo de vidas debía ser ' + (DIFS.dificil.vidas + 2) + ': ' + AV.lives);
+  // estrella de poder: en cada misión que no es jefe, sobre un piso con aire encima
+  const sin = [];
+  for (let j = 0; j < L.length; j++) { const lv = L[j]; if (lv.editor || lv.free) continue; avIniciar([{lv, i:j}], 'facil', true);
+    const e = PW.estrellas;
+    if (lv.boss) { if (e.some(s => s.aventura)) malo.push('estrella de poder en el jefe ' + lv.id); continue; }
+    if (!e.length) { sin.push(lv.id); continue; }
+    const s = e[0], c = Math.floor(s.x / T), r = Math.floor(s.y / T);
+    if (solidAt(c, r) || !solidAt(c, r + 1)) malo.push('estrella de poder mal puesta en ' + lv.id); }
+  // pausa: el juego no avanza; y una estación de bloque nuevo no traba la aventura (no hay editor ni ▶ Seguir)
+  const j = L.findIndex(l => l.id === 'p1'); avIniciar([{lv:L[j], i:j}], 'facil', true);
+  avPausa(true); const l0 = lt; update(); update(); if (lt !== l0) malo.push('la pausa no detuvo el juego');
+  avPausa(false); update(); if (lt === l0) malo.push('no siguió después de la pausa');
+  store.est = {};
+  if (level.stations && level.stations.length) { EST.auto = false; const s0 = {k:0, c:Math.floor(players[0].x/T), r:Math.floor(players[0].y/T)}; estLlegar(s0); if (EST.pausa) malo.push('una estación pausó la aventura'); }
+  else malo.push('p1 no tiene estaciones para probar');
+  avEnd(); stopGame();
+  if (sin.length) malo.push('sin estrella de poder: ' + sin.join(','));
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
 prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
 () => {

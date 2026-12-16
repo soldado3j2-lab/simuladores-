@@ -948,3 +948,4 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 140px)*800/480))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
 @media (max-height:500px){ #level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 104px)*800/480))!important} #level.aventura[data-juego] .legend{display:none} }
 @media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:min(calc(100vw - 28px),calc((100vh - 140px)*800/480))!important} }
+#btnAvPausa{display:none} #level.aventura #btnAvPausa{display:inline-flex}

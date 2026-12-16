@@ -10,7 +10,30 @@
    - Ganchos: stacksOf (10-motor), killPlayer → avHurt, finishLevel →
      avWin, renderMap → avMapa, drawWorld → avHUD.
    ========================================================= */
-const AV={on:false,list:[],k:0,lives:3,score:0,start:0,dif:'dificil',solo:false};
+const AV={on:false,list:[],k:0,lives:3,score:0,start:0,dif:'dificil',solo:false,est:0,pausa:false};
+/* vidas extra: cada 5 estrellas recogidas en la aventura dan +1 vida, hasta 2 más que las del inicio */
+const AV_EST_VIDA=5, AV_VIDAS_EXTRA=2;
+const avMaxVidas=()=>DIFS[AV.dif].vidas+AV_VIDAS_EXTRA;
+function avEstrella(){
+  AV.est++;
+  if(AV.est%AV_EST_VIDA) return;
+  if(AV.lives<avMaxVidas()){ AV.lives++; sfx('power'); toast(`⭐ ${AV_EST_VIDA} estrellas: ¡+1 vida! ❤️`); }
+  else { AV.score+=200; toast(`⭐ ${AV_EST_VIDA} estrellas: vidas llenas, +200 puntos`); }
+}
+/* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
+   en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
+function avPoder(lv){
+  if(!lv||lv.boss||lv.free||PW.estrellas.length) return;
+  const cand=[];
+  for(let r=2;r<GH;r++) for(let c=1;c<GW-1;c++)
+    if(solidAt(c,r)&&at(c,r-1)==='.'&&at(c,r-2)==='.'&&!solidAt(c,r-1)&&!solidAt(c,r-2)) cand.push({c,r});
+  if(!cand.length) return;
+  const vertical=GH>12, mid=vertical?GH/2:GW/2, lejos=q=>Math.abs((vertical?q.r:q.c)-mid)+(vertical?Math.abs(q.c-GW/2)*0.1:0);
+  const sx=players[0]?Math.floor(players[0].x/T):0, sy=players[0]?Math.floor(players[0].y/T):0;
+  const ok=cand.filter(q=>Math.abs(q.c-sx)+Math.abs(q.r-sy)>4&&!stars.some(s=>Math.abs(s.x-(q.c*T+T/2))<T*1.5&&Math.abs(s.y-(q.r-1)*T)<T*1.5));
+  const q=(ok.length?ok:cand).sort((a,b)=>lejos(a)-lejos(b))[0];
+  PW.estrellas.push({x:q.c*T+T/2,y:(q.r-1)*T+T/2-4,got:false,aventura:true});
+}
 const SKILLS={saltar:'saltar',coger:'coger / soltar',pegar:'pegar',agachar:'agacharse',linterna:'linterna',dsalto:'doble salto',escudo:'escudo',planear:'planear'};
 function avStacks(pi){
   const R=robotOf()[pi]||[], own=codeFor(level)[pi]||[];
@@ -46,7 +69,7 @@ function avStart(){
   difConectar('avDif',k=>{d=k;});
 }
 function avIniciar(list,d,solo){
-  Object.assign(AV,{on:true,list,k:0,dif:d,lives:DIFS[d].vidas,score:0,start:0,solo});
+  Object.assign(AV,{on:true,list,k:0,dif:d,lives:DIFS[d].vidas,score:0,start:0,solo,est:0});
   avPlay(0);
 }
 // una sola misión con vidas (botón de la misión)
@@ -58,7 +81,7 @@ function avSolo(){
   difConectar('avDifSolo',k=>{d=k;});
 }
 function avPlay(k){
-  AV.k=k; AV.start=AV.score; const {lv,i}=AV.list[k];
+  avPausa(false); AV.k=k; AV.start=AV.score; const {lv,i}=AV.list[k];
   openLevel(lv,i);
   $('level').classList.add('aventura');
   $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
@@ -69,7 +92,13 @@ function avPlay(k){
   if(falta.length) setTimeout(()=>toast(`⚠️ Esta misión usa «${falta.map(t=>SKILLS[t]).join('», «')}» y tu robot no lo tiene. Prográmalo en «Mi robot».`),400);
   else if(lv.npc&&!avStacks(2).length) setTimeout(()=>toast('👾 Tus enemigos no tienen programa: prográmalos en la misión.'),400);
 }
-function avEnd(){AV.on=false; $('level').classList.remove('aventura');}
+function avEnd(){AV.on=false; AV.pausa=false; $('level').classList.remove('aventura');}
+// pausa de la aventura (botón ⏸ o tecla Esc): el juego se detiene y las teclas se sueltan
+function avPausa(v){
+  if(!AV.on) return; AV.pausa=v==null?!AV.pausa:!!v;
+  if(AV.pausa) for(const k of [...keysDown]) releaseKey(k);
+  const b=$('btnAvPausa'); if(b) b.textContent=AV.pausa?'▶ Seguir':'⏸ Pausa';
+}
 function avSalir(){closeModal(); if(!AV.solo) avGuardar(); const solo=AV.solo, lv=level, i=levelIndex; avEnd(); stopGame(); if(solo){openLevel(lv,i);} else {renderMap(); show('map');}}
 function avHurt(){
   if(!AV.on||!playing) return;
@@ -108,10 +137,11 @@ function avWin(){
 }
 function avHUD(){
   if(!AV.on) return;
-  const max=DIFS[AV.dif].vidas, vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
+  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText('Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
+  const max=Math.max(DIFS[AV.dif].vidas,AV.lives), vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
   const conArte=sprReady(spr('heart_full'))&&sprReady(spr('heart_empty'));
   ctx.font='bold 15px system-ui';
-  const pts=`${AV.score} pts`, wPts=ctx.measureText(pts).width;
+  const pts=`${AV.score} pts · ⭐ ${AV.est%AV_EST_VIDA}/${AV_EST_VIDA}`, wPts=ctx.measureText(pts).width;
   if(conArte){
     const w=14+(badge?26:0)+max*22+10+wPts+14;
     ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
@@ -132,5 +162,8 @@ function avBotonMision(){
 (function(){
   const b=$('btnAventura'); if(b) b.onclick=avStart;
   const s=$('btnAvSolo'); if(s) s.onclick=avSolo;
+  const pz=document.createElement('button'); pz.type='button'; pz.className='pill'; pz.id='btnAvPausa'; pz.textContent='⏸ Pausa'; pz.onclick=()=>avPausa();
+  const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',pz);
+  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&playing&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
   const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();

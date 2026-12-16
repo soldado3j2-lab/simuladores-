@@ -100,10 +100,10 @@ function estLlegar(s){
   if((store.est[level.id]||0)<s.k+1){store.est[level.id]=s.k+1; save();}
   sfx('power'); fxBrillo(s.c*T+T/2,s.r*T-10); burst(s.c*T+T/2,s.r*T,'#30d158',14,3);
   const nuevos=antes<=s.k?(st.blocks||[]):[];
-  if(!nuevos.length&&st.titulo&&antes<=s.k){ if(!EST.auto) estPausar(st,[]); return; }
+  if(!nuevos.length&&st.titulo&&antes<=s.k){ if(!EST.auto&&!AV.on) estPausar(st,[]); return; }   // en la aventura no hay editor: no pausa
   if(!nuevos.length){ if(!EST.auto) toast('📍 ¡Punto de control! Si pierdes, vuelves aquí.'); return; }
   EST.nuevos=nuevos; renderPalette(); renderMission();
-  if(!EST.auto) estPausar(st,nuevos);
+  if(!EST.auto&&!AV.on) estPausar(st,nuevos); else if(AV.on) toast('📍 ¡Punto de control!');
 }
 function estPausar(st,nuevos){
   EST.pausa=true; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();

@@ -58,6 +58,7 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
   if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
+  if(AV.on&&typeof avPoder==='function') avPoder(lv);   // aventura: estrella de poder en todos los mundos (20-aventura.js)
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -444,7 +445,7 @@ function updateBoss(){
 }
 
 function update(){
-  if(EST.pausa) return;
+  if(EST.pausa||AV.pausa) return;
   lt++;
   for(const b of buttons){
     const zone={x:b.c*T+4,y:b.r*T+T-14,w:T-8,h:16};
@@ -508,7 +509,7 @@ function update(){
       if(ch==='U'&&typeof arenaMovediza==='function') arenaMovediza(p,c,r);
     }
     for(const L of lasers) if(laserState(L)==='on'&&overlap(p,beamRect(L))) killPlayer(p,'laser');
-    for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');fxBrillo(s.x,s.y);}
+    for(const s of stars) if(!s.got&&overlap(p,{x:s.x-16,y:s.y-16,w:32,h:32})){s.got=true;burst(s.x,s.y,'#ffd60a',16,3);sfx('star');fxBrillo(s.x,s.y); if(AV.on) avEstrella();}
     if(p.held&&p.held.type==='key'){
       const r={x:p.x-6,y:p.y,w:p.w+12,h:p.h};
       const a0=Math.floor(r.x/T),a1=Math.floor((r.x+r.w)/T),b0=Math.floor(r.y/T),b1=Math.floor((r.y+r.h-1)/T);

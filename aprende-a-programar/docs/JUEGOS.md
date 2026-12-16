@@ -192,6 +192,8 @@ El alumno sigue manejando su robot con el teclado y además programa a los enemi
 
 Botón **«🎮 Jugar aventura»** en el mapa de Robo Misiones: juega seguidas las misiones ganadas del juego 1 (sin el nivel propio), sin editor y con vidas. Al empezar se elige la **dificultad** y **desde qué mundo**. Usa el programa de «Mi robot» (en la Pradera, el de cada misión). Puntaje: (500 por misión + 100 por estrella + hasta 300 por rapidez) × el multiplicador de la dificultad; el récord va en `store.avBest`. Si a la misión le falta una habilidad que su solución usa, avisa.
 
+**Ganar vidas y más (diciembre 2026):** cada **5 estrellas** recogidas dan **+1 vida** (hasta 2 más que las del inicio; con las vidas llenas dan +200 puntos). El HUD muestra «⭐ n/5». En las misiones normales de los demás mundos (no jefes ni libres) aparece una **estrella de poder** (invencible un rato, como en Neón y Cielo; `avPoder`). Hay **pausa** (botón «⏸ Pausa» o Esc). Las estaciones 🧩 de los niveles largos no detienen la aventura: solo avisan «📍 ¡Punto de control!». En la versión profe hay un botón **«🛡️ Invencible»**: no pierde vidas y, si cae al vacío, vuelve a su punto.
+
 Botón **«🎮 Con vidas»** en cada misión del juego 1: juega solo esa misión como en la aventura (con dificultad y vidas). No guarda récord y al salir vuelve a la práctica.
 
 ### Arte de los escenarios (`24-arte.js`)

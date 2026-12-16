@@ -69,6 +69,21 @@ function profeBotones(){
 }
 (function(){ const stop=stopGame; stopGame=function(){ if(DEMO.on) demoFin(); return stop.apply(this,arguments); }; })();
 
+/* --- invencible: para pasar los niveles sin perder (también en la aventura) ---
+   Nada le hace daño; si cae al vacío, a la lava, al agua o a la arena, vuelve a su punto sin perder vida */
+const INVENCIBLE={on:false};
+(function(){
+  const kp=killPlayer;
+  killPlayer=function(p,cause){
+    if(!INVENCIBLE.on) return kp.apply(this,arguments);
+    if(/^(caida|lava|agua|arena)$/.test(cause)||p.y>WH){ if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;} p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=30; }
+  };
+  const b=document.createElement('button'); b.type='button'; b.className='pill'; b.id='btnInvencible';
+  const pinta=()=>{ b.textContent=INVENCIBLE.on?'🛡️ Invencible: sí':'🛡️ Invencible: no'; b.classList.toggle('on',INVENCIBLE.on); };
+  b.title='Solo en la versión profe: los robots no pierden vidas'; b.onclick=()=>{ INVENCIBLE.on=!INVENCIBLE.on; pinta(); toast(INVENCIBLE.on?'🛡️ Invencible: nada te hace daño':'🛡️ Invencible apagado'); };
+  pinta(); const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',b);
+})();
+
 /* --- todas las soluciones en texto --- */
 function txtArg(b,p){
   const v=b.argBlocks&&b.argBlocks[p.k]?'('+txtBloque(b.argBlocks[p.k])+')':b.args[p.k];
