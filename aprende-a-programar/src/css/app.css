@@ -970,3 +970,20 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 
 /* medidor de fluidez (solo versión profe) */
 .profe-fps{font-variant-numeric:tabular-nums;cursor:default;min-width:84px;justify-content:center}
+
+/* «Tu propio nivel» · crear y retar (21-editor-nivel.js) */
+.ed-config{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ed-config label{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--lapiz-osc)}
+.ed-config select{font:inherit;font-weight:600;padding:4px 8px;border:2px solid var(--lapiz);border-radius:10px;background:#fff;color:var(--tinta)}
+.ed-grupo>b{display:block;font-size:13px;color:var(--tinta-suave);margin:2px 0 4px}
+.ed-vista{display:inline-flex;align-items:center;gap:4px;font-size:14px;font-weight:700;color:var(--lapiz-osc)}.ed-vista .pill{padding:2px 12px;min-height:0}
+.ed-acciones{gap:5px}.ed-acciones .pill{padding:4px 10px;font-size:14px;min-height:0}
+.reto-codigo{font:800 22px/1.4 ui-monospace,Consolas,monospace;letter-spacing:1px;word-break:break-all;background:#fff;border:2px dashed var(--lapiz);border-radius:12px;padding:12px 14px;margin:6px 0 4px;user-select:all;color:var(--tinta)}
+.reto-txt{width:100%;font:700 18px ui-monospace,Consolas,monospace;padding:10px;border:2px solid var(--lapiz);border-radius:12px;resize:vertical;box-sizing:border-box;text-transform:uppercase}
+.reto-error{color:#b3261e;font-weight:700;min-height:1.2em;margin:6px 0 0}
+.ed-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:2px solid color-mix(in srgb,var(--lapiz) 35%,transparent);padding-bottom:4px}
+.ed-tab{font:inherit;font-size:13px;font-weight:800;border:2px solid transparent;background:none;color:var(--tinta-suave);border-radius:10px;padding:3px 10px;cursor:pointer}
+.ed-tab.on{background:var(--papel-2);border-color:var(--lapiz);color:var(--lapiz-osc)}
+.ed-grupo[hidden]{display:none}
+#level[data-juego=robo] .ed-pieza{min-width:62px;padding:3px 6px;font-size:19px}
+#level[data-juego=robo] .ed-pieza small{font-size:10px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

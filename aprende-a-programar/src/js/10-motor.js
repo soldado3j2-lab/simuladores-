@@ -595,6 +595,7 @@ function finishLevel(title){
   if(AV.on) return avWin();
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
+  if(level.reto) return retoGanado(title);           // 21-editor-nivel.js: reto de un compañero (no cuenta como misión)
   const yaGanado=!!store.done[level.id];
   store.done[level.id]=true; save();
   if(typeof alGanar==='function') alGanar(level);   // 16-cuentas.js: sube enseguida el progreso del equipo
@@ -604,7 +605,7 @@ function finishLevel(title){
   const sig1=sigNivel(levelIndex); let sig=sig1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
   const nextWorld=!level.desafio&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
   const abreDesafio=!last&&LV[sig1].desafio&&!store.done[LV[sig1].id];
-  const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba el <b>Modo libre</b>.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
+  const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba ${GAME==='robo'?'<b>Crear y retar</b>':'el <b>Modo libre</b>'}.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
     +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
@@ -612,7 +613,7 @@ function finishLevel(title){
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
   modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
-     last?['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]:['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
+     last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */

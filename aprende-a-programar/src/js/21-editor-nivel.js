@@ -1,32 +1,74 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · NIVEL FINAL «TU PROPIO NIVEL» + FICHA
-   El alumno dibuja su nivel en el escenario (store.miNivel), lo
-   juega con su robot y sus enemigos, y llena su ficha de
+   ROBO MISIONES · «TU PROPIO NIVEL» (CREAR Y RETAR) + FICHA
+   El alumno elige mundo, tamaño (corto, largo o vertical) y jugadores, dibuja su
+   nivel (store.miNivel2) con las piezas y mecánicas del juego, lo juega con su robot
+   y, cuando lo gana, lo comparte con un código corto (retoCodigo) que un compañero
+   abre con «🎯 Jugar un reto» (retoLeer, sin internet). También llena su ficha de
    habilidades (store.ficha) para presentarla al profesor.
    ========================================================= */
-const ED_PIEZAS=[['#','🧱','Bloque'],['.','🧽','Borrar'],['1','🤖','Inicio'],['F','🚩','Bandera'],['*','⭐','Estrella'],['N','👾','Enemigo programable'],['E','🟣','Slime'],['^','🔺','Pinchos'],['L','🌋','Lava'],['~','💧','Agua'],['I','🧊','Hielo'],['W','🪵','Muro rompible'],['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta']];
+// piezas por grupo: [letra del mapa, ícono, nombre]
+const ED_GRUPOS=[
+  ['Básicas',[['#','🧱','Bloque'],['.','🧽','Borrar'],['1','🤖','Inicio'],['2','🤖','Inicio J2'],['F','🚩','Bandera'],['*','⭐','Estrella']]],
+  ['Peligros',[['E','🟣','Slime'],['G','🐝','Enemigo del mundo'],['N','👾','Enemigo programable'],['^','🔺','Pinchos'],['L','🌋','Lava'],['~','💧','Agua'],['R','🪨','Roca que cae']]],
+  ['Objetos',[['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta'],['W','🪵','Muro rompible'],['a','🔘','Botón'],['A','🚧','Reja del botón'],['@','🌟','Estrella de poder']]],
+  ['Terreno y mecánicas',[['/','◢','Rampa que sube'],['\\','◣','Rampa que baja'],['I','🧊','Hielo'],['M','🛤️','Plataforma móvil'],['=','🌀','Resorte'],['|','🪢','Cuerda'],['%','💨','Viento'],['Y','🛗','Ascensor'],['S','🏖️','Arena suelta / nube'],['T','🧗','Pared para trepar'],['U','🏜️','Arena movediza']]]];
+const ED_PIEZAS=ED_GRUPOS.flatMap(g=>g[1]);
+const ED_MUNDOS=[['pradera','🌿','Pradera'],['cueva','💎','Cueva'],['hielo','❄️','Hielo'],['fabrica','🌋','Fábrica'],['npc','🛠️','Taller'],['desierto','🏜️','Desierto'],['neon','🌃','Neón'],['cielo','☁️','Cielo']];
+const ED_TAM={corto:[20,12,'Corto · 1 pantalla'],largo:[60,12,'Largo · 3 pantallas'],alto:[20,30,'Vertical · hacia arriba']};
 const ED_EJEMPLO=['....................','....................','....................','..........*.........','.........###........','....................','...*..........N.....','..###......#######..','....................','.1.....^^.....E...F.',G20,G20];
-let edPieza='#', edHover=null, edPintando=false;
+let edPieza='#', edHover=null, edPintando=false, edGrupo=0;
 const lvCrea=LEVELS.find(l=>l.id==='crea');
-function edMapa(){
-  const m=store.miNivel;
-  if(Array.isArray(m)&&m.length===12&&m.every(r=>typeof r==='string'&&r.length===20)) return m.slice();
-  return ED_EJEMPLO.slice();
+const edVacio=(w,h)=>[...Array(h-2).fill('.'.repeat(w)),'#'.repeat(w),'#'.repeat(w)];
+// el nivel del alumno: {m: mundo, t: tamaño, j: jugadores, map}; se pasa del formato viejo (solo el mapa 20×12)
+function edDatos(){
+  let d=store.miNivel2;
+  const ok=d&&ED_TAM[d.t]&&ED_MUNDOS.some(x=>x[0]===d.m)&&(d.j===1||d.j===2)&&Array.isArray(d.map)&&d.map.length===ED_TAM[d.t][1]&&d.map.every(r=>typeof r==='string'&&r.length===ED_TAM[d.t][0]);
+  if(ok) return d;
+  const m=store.miNivel, viejo=Array.isArray(m)&&m.length===12&&m.every(r=>typeof r==='string'&&r.length===20);
+  return {m:'npc',t:'corto',j:1,map:viejo?m.slice():ED_EJEMPLO.slice()};
 }
+function edGuardar(d){ store.miNivel2={m:d.m,t:d.t,j:d.j,map:d.map.slice()}; save(); }
+function edMapa(){ return edDatos().map.slice(); }
 Object.defineProperty(lvCrea,'map',{get:edMapa});
-function edValido(){const m=edMapa().join(''); return m.includes('1')&&m.includes('F');}
+// el nivel que se edita y se juega: hereda la misión «crea» pero con el mundo, el tamaño y los jugadores que eligió
+const lvMio=Object.create(lvCrea,{
+  world:{get:()=>edDatos().m}, map:{get:edMapa}, players:{get:()=>edDatos().j},
+  usaRobot:{value:true}, sinMapa:{value:true}, bg:{value:0}});
+function edValido(){ const d=edDatos(), m=d.map.join(''); return m.includes('1')&&m.includes('F')&&(d.j===1||m.includes('2')); }
+function edCuenta(m,ch){ let n=0; for(const r of m) for(const x of r) if(x===ch) n++; return n; }
+// guarda la cámara al editar: cada pieza recarga el nivel y la cámara volvería al inicio
+function edRecargar(){ const cx=camX, cy=camY; stopGame(); camX=Math.max(0,Math.min(GW*T-W,cx)); camY=Math.max(0,Math.min(Math.max(0,WH-H),cy)); }
 function edPoner(c,r){
-  if(c<0||c>=20||r<0||r>=12) return;
-  const m=edMapa().map(x=>x.split(''));
+  const d=edDatos(), [w,h]=ED_TAM[d.t];
+  if(c<0||c>=w||r<0||r>=h) return;
+  if(edPieza==='2'&&d.j!==2){ toast('👥 Para el inicio del jugador 2 elige «2 jugadores» arriba'); return; }
+  const m=d.map.map(x=>x.split(''));
   if(m[r][c]===edPieza) return;
-  if(edPieza==='1'||edPieza==='F') for(const row of m) for(let k=0;k<20;k++) if(row[k]===edPieza) row[k]='.';
+  if(edPieza==='1'||edPieza==='2'||edPieza==='F') for(const row of m) for(let k=0;k<w;k++) if(row[k]===edPieza) row[k]='.';
   m[r][c]=edPieza;
-  store.miNivel=m.map(x=>x.join('')); save(); stopGame();
+  d.map=m.map(x=>x.join('')); edGuardar(d); edRecargar();
+}
+// cambiar el tamaño: el nivel queda pegado abajo a la izquierda; lo nuevo es cielo con suelo
+function edRedimensionar(d,t){
+  const [w,h]=ED_TAM[t], [w0,h0]=[d.map[0].length,d.map.length], out=[];
+  for(let r=0;r<h;r++){ const r0=r-(h-h0); let fila='';
+    for(let c=0;c<w;c++) fila+=(r0>=0&&r0<h0&&c<w0)?d.map[r0][c]:(r>=h-2?'#':'.');
+    out.push(fila); }
+  return out;
+}
+function edConfig(cambio){
+  const d=Object.assign({},edDatos(),cambio);
+  if(cambio.t&&cambio.t!==edDatos().t) d.map=edRedimensionar(edDatos(),cambio.t);
+  if(cambio.j===1) d.map=d.map.map(r=>r.replace(/2/g,'.'));
+  if(cambio.j===2&&!d.map.join('').includes('2')){   // pone el inicio del jugador 2 junto al del 1
+    const m=d.map.map(x=>x.split('')); outer: for(let r=0;r<m.length;r++) for(let c=0;c<m[r].length;c++) if(m[r][c]==='1'){ for(const cc of [c+1,c-1,c+2]) if(m[r][cc]==='.'){ m[r][cc]='2'; break outer; } }
+    d.map=m.map(x=>x.join('')); }
+  edGuardar(d); openLevel(lvCrea,GL().indexOf(lvCrea));
 }
 function edCelda(ev){
   const rc=canvas.getBoundingClientRect();
-  const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H;
+  const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY;
   return [Math.floor(x/T),Math.floor(y/T)];
 }
 const edActivo=()=>level&&level.editor&&!playing&&!AV.on;
@@ -34,33 +76,145 @@ canvas.addEventListener('pointerdown',ev=>{if(!edActivo()) return; edPintando=tr
 canvas.addEventListener('pointermove',ev=>{if(!edActivo()){edHover=null; return;} edHover=edCelda(ev); if(edPintando&&ev.buttons) edPoner(...edHover);});
 window.addEventListener('pointerup',()=>{edPintando=false;});
 canvas.addEventListener('pointerleave',()=>{edHover=null;});
+// mover la vista en niveles largos o verticales: rueda del ratón o los botones ◀ ▶ ▲ ▼
+function edMoverVista(dx,dy){ if(!edActivo()) return; camX=Math.max(0,Math.min(GW*T-W,camX+dx)); camY=Math.max(0,Math.min(Math.max(0,WH-H),camY+dy)); }
+canvas.addEventListener('wheel',ev=>{ if(!edActivo()||(GW*T<=W&&WH<=H)) return; ev.preventDefault(); const v=ev.deltaY||ev.deltaX; if(WH>H) edMoverVista(0,v); else edMoverVista(v,0); },{passive:false});
 function edOverlay(){
   if(!edActivo()) return;
-  ctx.save(); ctx.translate(-Math.round(camX),0);
+  ctx.save(); ctx.translate(-Math.round(camX),-Math.round(camY));
   ctx.strokeStyle='rgba(255,255,255,.35)'; ctx.lineWidth=1;
-  for(let c=0;c<=20;c++){ctx.beginPath(); ctx.moveTo(c*T+.5,0); ctx.lineTo(c*T+.5,H); ctx.stroke();}
-  for(let r=0;r<=12;r++){ctx.beginPath(); ctx.moveTo(0,r*T+.5); ctx.lineTo(20*T,r*T+.5); ctx.stroke();}
-  if(edHover){const [c,r]=edHover; ctx.fillStyle='rgba(255,214,10,.35)'; ctx.fillRect(c*T,r*T,T,T); ctx.font='22px system-ui'; ctx.textAlign='center'; const p=ED_PIEZAS.find(x=>x[0]===edPieza); ctx.fillText(p?p[1]:'',c*T+20,r*T+28);}
+  for(let c=0;c<=GW;c++){ctx.beginPath(); ctx.moveTo(c*T+.5,0); ctx.lineTo(c*T+.5,WH); ctx.stroke();}
+  for(let r=0;r<=GH;r++){ctx.beginPath(); ctx.moveTo(0,r*T+.5); ctx.lineTo(GW*T,r*T+.5); ctx.stroke();}
+  if(edHover){const [c,r]=edHover; ctx.fillStyle='rgba(255,214,10,.35)'; ctx.fillRect(c*T,r*T,T,T); ctx.font='22px system-ui'; ctx.textAlign='center'; const p=ED_PIEZAS.find(x=>x[0]===edPieza); ctx.fillStyle='#000'; ctx.fillText(p?p[1]:'',c*T+20,r*T+28);}
   ctx.restore();
-  ctx.fillStyle='rgba(20,20,40,.75)'; rr(W/2-170,H-40,340,28,14); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.font='bold 13px system-ui'; ctx.textAlign='center'; ctx.fillText('✏️ Modo edición: haz clic o arrastra para poner piezas',W/2,H-21);
+  const grande=GW*T>W||WH>H, txt='✏️ Haz clic o arrastra para poner piezas'+(grande?' · rueda del ratón para moverte':'');
+  ctx.font='bold 13px system-ui'; const tw=ctx.measureText(txt).width+40;
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(W/2-tw/2,H-40,tw,28,14); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(txt,W/2,H-21);
 }
-// panel de piezas debajo de la meta de la misión
+// panel de piezas y opciones debajo de la meta de la misión
 function edPanel(){
   if(!level||!level.editor) return;
+  const d=edDatos(), grande=d.t!=='corto';
+  const sel=(id,ops,v)=>`<select id="${id}">${ops.map(([k,ic,n])=>`<option value="${k}"${k===v?' selected':''}>${ic?ic+' ':''}${n}</option>`).join('')}</select>`;
   const box=document.createElement('div'); box.className='ed-piezas';
-  box.innerHTML=`<div class="ed-fila">${ED_PIEZAS.map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${ch}" title="${n}">${ic}<small>${n}</small></button>`).join('')}</div>
-    <div class="ed-fila"><button class="pill" id="edLimpiar">🧽 Empezar en blanco</button><button class="pill" id="edEjemplo">↺ Nivel de ejemplo</button><button class="pill big" id="edFicha">📋 Mi ficha</button></div>`;
+  box.innerHTML=`<div class="ed-config">
+      <label>Mundo ${sel('edMundo',ED_MUNDOS,d.m)}</label>
+      <label>Tamaño ${sel('edTam',Object.entries(ED_TAM).map(([k,v])=>[k,'',v[2]]),d.t)}</label>
+      <label>Jugadores ${sel('edJug',[['1','👤','1 jugador'],['2','👥','2 jugadores']],String(d.j))}</label>
+      ${grande?`<span class="ed-vista">Vista ${d.t==='alto'?'<button class="pill" data-v="0,-320" title="Subir la vista">▲</button><button class="pill" data-v="0,320" title="Bajar la vista">▼</button>':'<button class="pill" data-v="-400,0" title="Mover la vista a la izquierda">◀</button><button class="pill" data-v="400,0" title="Mover la vista a la derecha">▶</button>'}</span>`:''}</div>
+    <div class="ed-tabs">${ED_GRUPOS.map(([g],k)=>`<button class="ed-tab${k===edGrupo?' on':''}" data-g="${k}">${g}</button>`).join('')}</div>
+    ${ED_GRUPOS.map(([g,ps],k)=>`<div class="ed-fila ed-grupo" data-gp="${k}"${k===edGrupo?'':' hidden'}>${ps.filter(([ch])=>ch!=='2'||d.j===2).map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${esc(ch)}" title="${n}">${ic}<small>${n}</small></button>`).join('')}</div>`).join('')}
+    <div class="ed-fila ed-acciones"><button class="pill" id="edLimpiar">🧽 En blanco</button><button class="pill" id="edEjemplo">↺ Ejemplo</button><button class="pill" id="edFicha">📋 Mi ficha</button><button class="pill big" id="edCompartir">🔗 Compartir</button><button class="pill big" id="edJugarReto">🎯 Jugar un reto</button></div>`;
   $('mission').appendChild(box);
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{edPieza=b.dataset.p; box.querySelectorAll('.ed-pieza').forEach(x=>x.classList.toggle('on',x===b));});
-  $('edLimpiar').onclick=()=>{store.miNivel=[...Array(10).fill('....................'),G20,G20]; save(); stopGame(); toast('🧽 Nivel en blanco: pon el inicio 🤖 y la bandera 🚩');};
-  $('edEjemplo').onclick=()=>{store.miNivel=ED_EJEMPLO.slice(); save(); stopGame();};
+  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ edGrupo=+b.dataset.g; box.querySelectorAll('.ed-tab').forEach(x=>x.classList.toggle('on',x===b)); box.querySelectorAll('[data-gp]').forEach(x=>x.hidden=+x.dataset.gp!==edGrupo); });
+  box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ const [dx,dy]=b.dataset.v.split(',').map(Number); edMoverVista(dx,dy); });
+  $('edMundo').onchange=e=>edConfig({m:e.target.value});
+  $('edTam').onchange=e=>edConfig({t:e.target.value});
+  $('edJug').onchange=e=>edConfig({j:+e.target.value});
+  $('edLimpiar').onclick=()=>{ const d=edDatos(), [w,h]=ED_TAM[d.t]; d.map=edVacio(w,h); edGuardar(d); stopGame(); toast('🧽 Nivel en blanco: pon el inicio 🤖 y la bandera 🚩'); };
+  $('edEjemplo').onclick=()=>{ const d=edDatos(); d.t='corto'; d.j=1; d.map=ED_EJEMPLO.slice(); edGuardar(d); openLevel(lvCrea,GL().indexOf(lvCrea)); };
   $('edFicha').onclick=abrirFicha;
+  $('edCompartir').onclick=retoCompartir;
+  $('edJugarReto').onclick=retoPedir;
 }
 function edGanado(title){
-  modal(`<h3>${title}</h3><p>¡Ganaste <b>tu propio nivel</b>! 🎉</p><p>Ahora llena tu <b>ficha de habilidades</b> para presentarla al profe: qué programaste, qué inventaste y qué no se pudo hacer.</p>`,
-    [['Seguir editando','pill',()=>{closeModal(); stopGame();}],['📋 Llenar mi ficha','big',()=>{closeModal(); stopGame(); abrirFicha();}]]);
+  store.miNivelOk=retoCodigo(edDatos()); save();   // ya lo ganó: este nivel se puede compartir
+  modal(`<h3>${title}</h3><p>¡Ganaste <b>tu propio nivel</b>! 🎉</p><p>Ya puedes <b>🔗 compartirlo</b> con un código para retar a tus compañeros. Y llena tu <b>ficha de habilidades</b> para presentarla al profe.</p>`,
+    [['Seguir editando','pill',()=>{closeModal(); stopGame();}],['🔗 Compartir','pill',()=>{closeModal(); stopGame(); retoCompartir();}],['📋 Llenar mi ficha','big',()=>{closeModal(); stopGame(); abrirFicha();}]]);
 }
+
+/* --- retos: el nivel se comparte con un código corto (sin internet) ---
+   Formato (versión 1): bytes = [cabecera, …celdas con repetición…, suma]; texto en base 32 (sin I, L, O ni U)
+   con guiones cada 5 letras, empezando con «RM1-». La lista de piezas NO se cambia de orden: si se agregan
+   piezas, van al final (máximo 31). Un código de otro alumno se revisa entero antes de abrirlo. */
+const RETO_PIEZAS='.#12F*EGN^L~ROKDWaA@/\\IM=|%YSTU';
+const RETO_ABC='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const RETO_MUNDOS=ED_MUNDOS.map(x=>x[0]), RETO_TAMS=Object.keys(ED_TAM);
+function retoCodigo(d){
+  const bytes=[RETO_MUNDOS.indexOf(d.m)<<3|RETO_TAMS.indexOf(d.t)<<1|(d.j-1)];
+  const celdas=d.map.join(''); let k=0;
+  while(k<celdas.length){
+    const ch=celdas[k], idx=Math.max(0,RETO_PIEZAS.indexOf(ch)); let n=1; while(k+n<celdas.length&&celdas[k+n]===ch&&n<256) n++;
+    if(n<=8) bytes.push(idx<<3|(n-1)); else bytes.push(255,idx,n-1);
+    k+=n;
+  }
+  bytes.push(bytes.reduce((a,b)=>(a+b)%256,0));
+  let bits='', txt=''; for(const b of bytes) bits+=b.toString(2).padStart(8,'0');
+  while(bits.length%5) bits+='0';
+  for(let i=0;i<bits.length;i+=5) txt+=RETO_ABC[parseInt(bits.slice(i,i+5),2)];
+  return 'RM1-'+txt.match(/.{1,5}/g).join('-');
+}
+// devuelve {d} o {error}; nunca confía en el texto
+function retoLeer(txt){
+  let t=String(txt||'').toUpperCase().replace(/[\s-]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
+  if(!t.startsWith('RM1')) return {error:'El código debe empezar con «RM1-».'};
+  t=t.slice(3); if(!t.length||t.length>2000) return {error:'El código está incompleto o es demasiado largo.'};
+  let bits=''; for(const ch of t){ const v=RETO_ABC.indexOf(ch); if(v<0) return {error:`La letra «${ch}» no va en un código.`}; bits+=v.toString(2).padStart(5,'0'); }
+  const bytes=[]; for(let i=0;i+8<=bits.length;i+=8) bytes.push(parseInt(bits.slice(i,i+8),2));
+  if(bytes.length<3) return {error:'El código está incompleto.'};
+  const suma=bytes.pop(); if(bytes.reduce((a,b)=>(a+b)%256,0)!==suma) return {error:'El código tiene un error: revisa que esté bien copiado.'};
+  const h=bytes[0], m=RETO_MUNDOS[h>>3], tm=RETO_TAMS[h>>1&3], j=(h&1)+1;
+  if(!m||!tm) return {error:'El código tiene un error: revisa que esté bien copiado.'};
+  const [w,hh]=ED_TAM[tm], total=w*hh; let celdas='';
+  for(let i=1;i<bytes.length;i++){
+    const b=bytes[i]; let idx,n;
+    if(b===255){ if(i+2>=bytes.length) return {error:'El código está incompleto.'}; idx=bytes[i+1]; n=bytes[i+2]+1; i+=2; }
+    else { idx=b>>3; n=(b&7)+1; }
+    if(idx==null||n==null||isNaN(n)||idx>=RETO_PIEZAS.length) return {error:'El código tiene un error: revisa que esté bien copiado.'};
+    celdas+=RETO_PIEZAS[idx].repeat(n); if(celdas.length>total) break;
+  }
+  if(celdas.length!==total) return {error:'El código está incompleto: revisa que esté bien copiado.'};
+  const map=[]; for(let r=0;r<hh;r++) map.push(celdas.slice(r*w,(r+1)*w));
+  const c1=edCuenta(map,'1'), c2=edCuenta(map,'2'), cf=edCuenta(map,'F');
+  if(c1!==1||cf!==1||(j===2?c2!==1:c2!==0)) return {error:'Ese nivel no tiene bien puesto el inicio o la bandera.'};
+  return {d:{m,t:tm,j,map}};
+}
+function retoCompartir(){
+  if(!edValido()){ toast('🚩 Tu nivel necesita el inicio 🤖 y la bandera 🚩'); return; }
+  const cod=retoCodigo(edDatos());
+  if(store.miNivelOk!==cod){
+    modal('<h3>🔗 Compartir mi nivel</h3><p>Primero <b>gana tu nivel</b> con ▶ Jugar: así tus compañeros saben que se puede pasar.</p><p class="fnota">Si cambias algo después de ganarlo, tienes que ganarlo otra vez.</p>',[['Entendido','big',closeModal]]);
+    return;
+  }
+  modal(`<h3>🔗 Compartir mi nivel</h3><p>Pasa este código a tus compañeros (por el chat o escrito en la pizarra). Lo abren con <b>🎯 Jugar un reto</b> y juegan con su propio robot.</p>
+    <div class="reto-codigo" id="retoCod">${esc(cod)}</div>`,
+    [['📋 Copiar','pill',()=>{ try{ navigator.clipboard.writeText(cod).then(()=>toast('📋 Código copiado'),()=>toast('Selecciona el código y cópialo')); }catch(e){ toast('Selecciona el código y cópialo'); } }],['Listo','big',closeModal]]);
+}
+function retoPedir(){
+  modal(`<h3>🎯 Jugar un reto</h3><p>Pega o escribe el código del nivel de tu compañero. Lo juegas con <b>tu robot</b> (lo que programaste en «Mi robot»).</p>
+    <textarea id="retoTxt" class="reto-txt" rows="3" maxlength="2400" placeholder="RM1-…" spellcheck="false" autocomplete="off"></textarea><p class="reto-error" id="retoErr"></p>`,
+    [['Cancelar','pill',closeModal],['▶ Jugar el reto','big',()=>{ const r=retoLeer($('retoTxt').value); if(r.error){ $('retoErr').textContent=r.error; return; } closeModal(); retoAbrir(r.d); }]]);
+  setTimeout(()=>{ const t=$('retoTxt'); if(t) t.focus(); },50);
+}
+const RETO={d:null};
+const lvReto=Object.create(lvCrea,{
+  id:{value:'reto'}, editor:{value:false}, reto:{value:true}, title:{value:'Reto de un compañero'},
+  world:{get:()=>RETO.d?RETO.d.m:'npc'}, map:{get:()=>RETO.d?RETO.d.map.slice():edMapa()}, players:{get:()=>RETO.d?RETO.d.j:1},
+  usaRobot:{value:true}, sinMapa:{value:true}, bg:{value:1}, chips:{value:['reto']},
+  goal:{value:'🎯 <b>Reto de un compañero</b>: llega a la bandera 🚩 con tu robot. ¿Puedes superarlo?'},
+  explain:{value:'Este nivel lo hizo un compañero y ya lo ganó, así que sí se puede. Si te falta una habilidad, prográmala en «🤖 Mi robot».'},
+  hint:{value:'Mira bien el nivel antes de jugar: ¿qué habilidades necesitas? ¿Saltar alto, agacharte, trepar?'}});
+function retoAbrir(d){ RETO.d=d; openLevel(lvReto,-1); }
+function retoGanado(title){
+  const seg=Math.round(lt/60);
+  modal(`<h3>${title}</h3><p>🎯 ¡Superaste el reto de tu compañero en <b>${seg} s</b>! 🎉</p><p>Cuéntale tu tiempo, o crea tu propio nivel y rétalo tú.</p>`,
+    [['Jugar otra vez','pill',()=>{closeModal(); stopGame();}],['🛠️ Crear mi nivel','big',()=>{closeModal(); openLevel(lvCrea,GL().indexOf(lvCrea));}]]);
+}
+// abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Robo Misiones el botón 🧪 lleva aquí
+(function(){
+  const abrir=openLevel;
+  openLevel=function(lv,i){ return abrir(lv===lvCrea?lvMio:lv,i); };
+})();
+function edBotonMapa(){
+  const b=$('btnFreeMap'); if(!b||GAME!=='robo') return;
+  b.textContent='🛠️ Crear y retar'; b.title='Crea tu propio nivel, compártelo con un código o juega el reto de un compañero';
+}
+(function(){
+  const b=$('btnFreeMap'); if(!b) return; const antes=b.onclick;
+  b.onclick=e=>{ if(GAME==='robo') return openLevel(lvCrea,GL().indexOf(lvCrea)); return antes&&antes.call(b,e); };
+})();
 
 /* --- ficha de habilidades --- */
 function nombreTecla(k){const x=KEYS.find(q=>q[0]===k); return x?x[1]:k;}

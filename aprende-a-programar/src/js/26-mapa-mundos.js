@@ -407,7 +407,7 @@ renderMap=function(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
-  $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;
+  $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title; if(typeof edBotonMapa==='function') edBotonMapa();
   const g=$('levelGrid'), M=mundosDe();
   if(MAPA.mundo&&!M.some(m=>m.w===MAPA.mundo)) MAPA.mundo=null;
   owIsla.m=null; owIslas.MS=null;

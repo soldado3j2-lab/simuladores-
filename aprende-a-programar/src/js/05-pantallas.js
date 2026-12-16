@@ -65,7 +65,7 @@ function renderMap(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
   $('mapTitle').textContent=GAMES[GAME].name;
-  $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title;
+  $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title; if(typeof edBotonMapa==='function') edBotonMapa();
   const g=$('levelGrid'); g.innerHTML='';
   const WD=GAMES[GAME].worlds, M=mundosDe();
   if(MAPA.mundo&&!M.some(m=>m.w===MAPA.mundo)) MAPA.mundo=null;
@@ -113,7 +113,7 @@ function renderMap(){
 
 function openLevel(lv,i){
   if(typeof estAbrir==='function') estAbrir(lv);
-  if(lv&&!lv.free&&lv.world) MAPA.mundo=lv.world;
+  if(lv&&!lv.free&&!lv.sinMapa&&lv.world) MAPA.mundo=lv.world;
   level=lv; levelIndex=i; curPlayer=0;
   zone=usesRobot(lv)?(lv.zone||'robot'):'nivel';
   if(usesRobot(lv)&&GAME==='robo'&&!lv.free) seedRobot();
@@ -127,7 +127,7 @@ function openLevel(lv,i){
   show('level');
   stopGame();
 }
-function usesRobot(lv){const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false)&&!lv.propio;}   // propio: el nivel tiene su programa (Desafíos), «Mi robot» no se toca
+function usesRobot(lv){if(lv.usaRobot) return true; const w=GAMES[GAME].worlds[lv.world]; return !(w&&w.persist===false)&&!lv.propio;}   // propio: el nivel tiene su programa (Desafíos), «Mi robot» no se toca
 function seedRobot(){
   const R=robotOf(); if(R[0].length||R[1].length) return;
   for(const id of ['b1','pc','p2','p1','m8','m6','m5','m4','m3','m2','m1']){

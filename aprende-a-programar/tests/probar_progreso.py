@@ -377,14 +377,52 @@ prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r""
 """)
 prueba("nivel propio: se dibuja, se guarda y la ficha escapa el texto")(r"""
 () => {
-  GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'crea'); openLevel(L[i], i);
+  GAME = 'robo'; delete store.miNivel2; const L = GL(), i = L.findIndex(l => l.id === 'crea'); openLevel(L[i], i);
   edPieza = 'L'; edPoner(4, 10);
-  const guardado = store.miNivel[10][4] === 'L' && grid[10][4] === 'L';
-  store.miNivel = [...Array(10).fill('....................'), G20, G20]; const sinInicio = !edValido();
+  const guardado = edDatos().map[10][4] === 'L' && grid[10][4] === 'L';
+  const d = edDatos(); d.map = edVacio(20, 12); edGuardar(d); const sinInicio = !edValido();
   edPieza = '1'; edPoner(1, 9); edPieza = 'F'; edPoner(18, 9); edPieza = '1'; edPoner(3, 9);
-  const unSoloInicio = store.miNivel.join('').split('1').length === 2 && edValido();
+  const unSoloInicio = edDatos().map.join('').split('1').length === 2 && edValido();
   store.ficha = {noSePudo: '<b>volar</b>'}; const html = fichaHTML();
   return [guardado && sinInicio && unSoloInicio && html.includes('&lt;b&gt;volar') && !html.includes('<b>volar'), JSON.stringify({guardado, sinInicio, unSoloInicio})];
+}
+""")
+prueba("crear y retar: mundo, tamaño, jugadores, código para compartir y reto")(r"""
+() => {
+  const malo = []; GAME = 'robo'; delete store.miNivel2; delete store.miNivelOk;
+  // el formato viejo (solo el mapa 20×12) se sigue leyendo
+  store.miNivel = ED_EJEMPLO.slice(); if (edDatos().map.join('') !== ED_EJEMPLO.join('') || edDatos().m !== 'npc') malo.push('no leyó el nivel viejo');
+  show('map'); renderMap(); const mundoMapa = MAPA.mundo; $('btnFreeMap').click();
+  if (!level.editor || $('btnFreeMap').textContent.indexOf('Crear y retar') < 0) malo.push('el botón del mapa no abre el editor');
+  edConfig({m: 'cueva'}); if (level.world !== 'cueva' || theme.kind !== 'cueva') malo.push('no cambió el mundo');
+  if (MAPA.mundo !== mundoMapa) malo.push('cambió la isla del mapa');
+  edConfig({t: 'largo'}); if (GW !== 60 || GH !== 12 || !edValido()) malo.push('largo: ' + GW + 'x' + GH);
+  edConfig({j: 2}); if (players.length !== 2 || !edValido()) malo.push('no puso al jugador 2');
+  edConfig({t: 'alto'}); if (GW !== 20 || GH !== 30 || WH <= H) malo.push('vertical: ' + GW + 'x' + GH);
+  edPieza = '='; edPoner(6, 20); if (edDatos().map[20][6] !== '=') malo.push('no puso el resorte');
+  // el código va y vuelve igual, en los 3 tamaños
+  for (const t of ['corto', 'largo', 'alto']) { edConfig({t}); const c = retoCodigo(edDatos()), r = retoLeer(c);
+    if (!r.d || JSON.stringify(r.d) !== JSON.stringify(edDatos())) malo.push('el código no vuelve igual en ' + t);
+    if (!/^RM1-[0-9A-Z-]+$/.test(c)) malo.push('código raro: ' + c); }
+  edConfig({t: 'corto'}); edConfig({j: 1}); const cod = retoCodigo(edDatos());
+  // un código mal copiado, cortado o inventado no se abre
+  const cambia = cod.slice(0, 10) + (cod[10] === 'A' ? 'B' : 'A') + cod.slice(11);
+  for (const [n, x] of [['cambiado', cambia], ['cortado', cod.slice(0, 14)], ['basura', 'hola'], ['vacío', ''], ['largo', 'RM1-' + 'Z'.repeat(3000)]])
+    if (!retoLeer(x).error) malo.push('abrió un código ' + n);
+  if (!retoLeer(cod.toLowerCase().replace(/-/g, ' ')).d) malo.push('no acepta el código en minúsculas y con espacios');
+  // sin inicio o con dos banderas no vale
+  const d2 = JSON.parse(JSON.stringify(edDatos())); d2.map[9] = d2.map[9].replace('1', '.'); if (!retoLeer(retoCodigo(d2)).error) malo.push('aceptó un nivel sin inicio');
+  // compartir: solo después de ganarlo
+  retoCompartir(); if (!$('modalCard').textContent.includes('Primero')) malo.push('dejó compartir sin ganar'); closeModal();
+  startGame(); won = true; finishLevel('ok'); closeModal(); stopGame();
+  if (store.miNivelOk !== cod) malo.push('ganar no habilitó compartir');
+  retoCompartir(); if (!$('retoCod') || $('retoCod').textContent !== cod) malo.push('no mostró el código'); closeModal();
+  // el reto se juega con el robot del alumno y no cuenta como misión
+  const antes = JSON.stringify(store.done); retoAbrir(retoLeer(cod).d);
+  if (!level.reto || zone !== 'robot' || level.world !== 'cueva') malo.push('el reto no abrió bien: ' + [level.reto, zone, level.world]);
+  startGame(); won = true; finishLevel('ok'); if (!$('modalCard').textContent.includes('Superaste')) malo.push('no felicitó el reto'); closeModal(); stopGame();
+  if (JSON.stringify(store.done) !== antes) malo.push('el reto cambió el progreso');
+  delete store.miNivel; return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
 prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
