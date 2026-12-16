@@ -149,7 +149,9 @@ function qDraw(x,y,c,r){
 function estDraw(){
   zonaCarteles();
   for(const s of EST.list){
-    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
+    const x=s.c*T+T/2, y=s.r*T+T;
+    if(x<camX-2*T||x>camX+W+2*T||y<camY-T||y>camY+H+3*T) continue;   // fuera de la pantalla: no se dibuja (lag en niveles largos)
+    const ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
     const nom=ense?((st.blocks||[]).length?'station_block':'station_idea'):(ok?'checkpoint_on':'checkpoint_off');
     if(!ense&&typeof checkIlus==='function'&&checkIlus(x,y,ok)) continue;   // punto de control en acuarela
     if(drawSpr(nom,x-T/2,y-2*T,T,2*T)){
@@ -170,7 +172,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':(z.sinTeclas||z.congela)?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; if(c*T<camX-2*T||c*T>camX+W+T) continue; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }

@@ -109,8 +109,17 @@ const metaIlus=(c,yPiso)=>dibIlus('obj_meta',c*T-6,yPiso-2*T-8,T+12,2*T+12);
 // punto de control: la banderita con pieza de rompecabezas (gris hasta que se activa)
 function checkIlus(x,y,ok){
   const im=imgIlus('obj_checkpoint'); if(!im) return false;
-  ctx.save(); if(!ok){ctx.globalAlpha=.6; ctx.filter='grayscale(1)';} ctx.drawImage(im,x-T/2-6,y-2*T-8,T+12,2*T+12); ctx.restore();
+  ctx.drawImage(ok?im:checkGris(im),x-T/2-6,y-2*T-8,T+12,2*T+12);
   return true;
+}
+// el punto de control apagado (gris y transparente) se pinta una vez: el filtro en cada cuadro daba lag
+function checkGris(im){
+  if(im._gris) return im._gris;
+  try{ const c=document.createElement('canvas'); c.width=2*(T+12); c.height=2*(2*T+12); const g=c.getContext('2d');
+    g.globalAlpha=.6; g.filter='grayscale(1)'; g.drawImage(im,0,0,c.width,c.height);
+    if(g.filter!=='grayscale(1)'){ const d=g.getImageData(0,0,c.width,c.height),p=d.data; for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11; p[i]=p[i+1]=p[i+2]=v;} g.putImageData(d,0,0); }
+    im._gris=c; }catch(e){ im._gris=im; }
+  return im._gris;
 }
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;

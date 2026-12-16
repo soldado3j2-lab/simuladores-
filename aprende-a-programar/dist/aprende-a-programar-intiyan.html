@@ -9269,7 +9269,9 @@ function qDraw(x,y,c,r){
 function estDraw(){
   zonaCarteles();
   for(const s of EST.list){
-    const x=s.c*T+T/2, y=s.r*T+T, ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
+    const x=s.c*T+T/2, y=s.r*T+T;
+    if(x<camX-2*T||x>camX+W+2*T||y<camY-T||y>camY+H+3*T) continue;   // fuera de la pantalla: no se dibuja (lag en niveles largos)
+    const ok=s.k<=EST.run, st=(level.stations||[])[s.k]||{}, ense=(st.blocks||[]).length||st.titulo;
     const nom=ense?((st.blocks||[]).length?'station_block':'station_idea'):(ok?'checkpoint_on':'checkpoint_off');
     if(!ense&&typeof checkIlus==='function'&&checkIlus(x,y,ok)) continue;   // punto de control en acuarela
     if(drawSpr(nom,x-T/2,y-2*T,T,2*T)){
@@ -9290,7 +9292,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':(z.sinTeclas||z.congela)?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; if(c*T<camX-2*T||c*T>camX+W+T) continue; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }
@@ -10599,8 +10601,17 @@ const metaIlus=(c,yPiso)=>dibIlus('obj_meta',c*T-6,yPiso-2*T-8,T+12,2*T+12);
 // punto de control: la banderita con pieza de rompecabezas (gris hasta que se activa)
 function checkIlus(x,y,ok){
   const im=imgIlus('obj_checkpoint'); if(!im) return false;
-  ctx.save(); if(!ok){ctx.globalAlpha=.6; ctx.filter='grayscale(1)';} ctx.drawImage(im,x-T/2-6,y-2*T-8,T+12,2*T+12); ctx.restore();
+  ctx.drawImage(ok?im:checkGris(im),x-T/2-6,y-2*T-8,T+12,2*T+12);
   return true;
+}
+// el punto de control apagado (gris y transparente) se pinta una vez: el filtro en cada cuadro daba lag
+function checkGris(im){
+  if(im._gris) return im._gris;
+  try{ const c=document.createElement('canvas'); c.width=2*(T+12); c.height=2*(2*T+12); const g=c.getContext('2d');
+    g.globalAlpha=.6; g.filter='grayscale(1)'; g.drawImage(im,0,0,c.width,c.height);
+    if(g.filter!=='grayscale(1)'){ const d=g.getImageData(0,0,c.width,c.height),p=d.data; for(let i=0;i<p.length;i+=4){const v=p[i]*.3+p[i+1]*.59+p[i+2]*.11; p[i]=p[i+1]=p[i+2]=v;} g.putImageData(d,0,0); }
+    im._gris=c; }catch(e){ im._gris=im; }
+  return im._gris;
 }
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
