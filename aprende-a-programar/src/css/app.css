@@ -937,3 +937,14 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* tarjetas altas (juegos, niveles, ventanas): su propio corte, para que el borde de arriba no se rasgue de más */
 :root{--m-alto:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 300' preserveAspectRatio='none'><filter id='f' x='-5%25' y='-5%25' width='110%25' height='110%25'><feTurbulence type='fractalNoise' baseFrequency='.05' numOctaves='3' seed='5'/><feDisplacementMap in='SourceGraphic' scale='5' xChannelSelector='R' yChannelSelector='G'/></filter><rect x='3' y='3' width='194' height='294' filter='url(%23f)'/></svg>")}
 .course,.lcard,.modal-card{-webkit-mask-image:var(--m-alto)!important;mask-image:var(--m-alto)!important}
+
+/* === MODO AVENTURA A PANTALLA COMPLETA (diciembre 2026) ===
+   Sin editor, el cuaderno quedaba en una columna angosta y sobraba media pantalla: ahora el juego
+   ocupa todo el alto disponible y se centra. */
+#level.aventura[data-juego] .main{display:flex!important;justify-content:center;align-items:stretch;grid-template-columns:none!important;padding:6px 14px 10px;min-height:0}
+#level.aventura[data-juego] .main::before,#level.aventura[data-juego] .main::after{display:none}
+#level.aventura[data-juego] .gamecol{flex:0 1 auto;width:auto;max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;min-height:0}
+#level.aventura[data-juego] .stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:auto}
+#level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 140px)*800/480))!important;max-width:none!important;height:auto!important;flex:none!important;margin:0 auto!important}
+@media (max-height:500px){ #level.aventura[data-juego] #game{width:min(calc(100vw - 48px),calc((100vh - 104px)*800/480))!important} #level.aventura[data-juego] .legend{display:none} }
+@media (max-width:600px){ #level.aventura[data-juego] .main{padding:6px 6px 10px} #level.aventura[data-juego] #game{width:min(calc(100vw - 28px),calc((100vh - 140px)*800/480))!important} }
