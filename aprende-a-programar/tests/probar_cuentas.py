@@ -631,10 +631,12 @@ def panel_caidas(t):
     p, codigo, tp, ga, gb = con_grupos(t)
     r = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})
     base = srv(p, {"accion": "bajar", "token": r["token"]}).get("actualizado", 0)
-    x = srv(p, {"accion": "subir", "token": r["token"], "estado": {"done": {"p1": True}, "caidas": {"p1": 4, "p2": 7, "x<b>": 2}, "v": 3}, "resumen": {"robo": 1, "puntos": 1}, "base": base})
+    x = srv(p, {"accion": "subir", "token": r["token"], "estado": {"done": {"p1": True}, "caidas": {"p1": 4, "p2": 7, "x<b>": 2}, "v": 3}, "resumen": {"robo": 1, "puntos": 1, "caidas": 11}, "base": base})
     si(x.get("ok"), "subir: %r" % x)
     abrir_curso(p, codigo, ga)
-    p.click(f"tr[data-g={ga}] .p-ver")
+    fila = p.inner_text(f"tr[data-g={ga}]")
+    si("11" in fila and "por nivel" in fila, "columna de caídas en la tabla: %r" % fila)
+    p.click(f"tr[data-g={ga}] .p-ver-caidas")
     esperar(p, "!!document.querySelector('.p-caidas')", "muestra las caídas por nivel")
     txt = p.inner_text(".p-caidas")
     si("total 11" in txt, "total: %r" % txt)
@@ -647,6 +649,7 @@ def panel_caidas(t):
       store.done.p2 = true; pl.inv = 0; killPlayer(pl, 'pinchos'); return [a, store.caidas.p2]; }""")
     si(n == [2, 2], "cuenta en el juego: %r" % n)
     si(p.evaluate("mezclar({caidas:{p1:3}},{caidas:{p1:5,p2:1}}).caidas") == {"p1": 5, "p2": 1}, "al mezclar queda la cuenta más alta")
+    si(p.evaluate("(store.caidas = {p1: 2, p2: 3}, calcResumen().caidas)") == 5, "el resumen lleva el total")
 
 
 @prueba

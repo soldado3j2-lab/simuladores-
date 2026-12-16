@@ -104,7 +104,7 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
-  pCont().innerHTML=`<div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  pCont().innerHTML=`<div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
@@ -113,10 +113,11 @@ async function pintarEquipos(){
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
       <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul></td>
-      ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td><small>${fecha(g.ultimoAcceso)}</small></td>
+      ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
       <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
+    const vc=tr.querySelector('.p-ver-caidas'); if(vc) vc.onclick=()=>verPrograma(g);
     tr.querySelector('.p-editar').onclick=()=>{
       confirmar(`<h3>✏️ Nombre del grupo</h3><form class="cform" onsubmit="return false"><label>Nombre del grupo <input id="pEqNombre" maxlength="40"></label></form><p id="cErr" class="cerr"></p>`,'Guardar',async()=>{
         const x=await pLlamar('profe.renombrar',{grupo:g.grupo,nombre:$('pEqNombre').value}); if(!x.ok) return cErr(x.error); closeModal(); pintarEquipos();});
@@ -159,7 +160,7 @@ function caidasPanel(st){
   const c=st&&st.caidas&&typeof st.caidas==='object'?st.caidas:{}, done=st&&st.done||{}, filas=[]; let total=0;
   for(const g of GAME_ORDER) for(const l of GAMES[g].levels){ const n=Math.max(0,Math.floor(Number(c[l.id])||0)); if(!n&&!done[l.id]) continue; total+=n;
     filas.push(`<tr><td>${esc(GAMES[g].worlds&&GAMES[g].worlds[l.world]?GAMES[g].worlds[l.world].name+' · ':'')}${esc(l.title)}</td><td class="p-num">${n}</td><td>${done[l.id]?'✅ completado':'⏳ todavía no'}</td></tr>`); }
-  if(!filas.length) return '';
+  if(!filas.length) return `<details class="p-caidas" open><summary>💥 Veces que se apagó el robot por nivel</summary><p class="p-nota">Todavía no hay datos. Se cuentan desde la versión del 16 de diciembre de 2026: aparecen cuando el grupo juega con la versión nueva y se sincroniza.</p></details>`;
   return `<details class="p-caidas" open><summary>💥 Veces que se apagó el robot por nivel (total ${total})</summary>
     <div class="scroll"><table class="p-tabla"><thead><tr><th>Nivel</th><th>Veces</th><th>Estado</th></tr></thead><tbody>${filas.join('')}</tbody></table></div>
     <p class="p-nota">Se cuentan hasta que el grupo completa el nivel.</p></details>`;
@@ -172,9 +173,9 @@ async function verPrograma(a){
   for(const k of Object.keys(ROBOT_JUEGO)) if(Array.isArray(st[k])&&st[k].some(x=>Array.isArray(x)&&x.length)) ops.push([k,'🤖 Mi robot · '+GAMES[ROBOT_JUEGO[k]].name,st[k]]);
   for(const id of Object.keys(st.code||{})){const v=st.code[id]; if(!Array.isArray(v)||!v.some(x=>Array.isArray(x)&&x.length)) continue; const m=misionPorId(id); ops.push(['c:'+id,m?`📍 ${m.g.name} · ${m.l.title}`:`📍 ${id}`,v]);}
   const hechas=Object.keys(st.done||{}).length;
-  modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>
+  modal(`<h3>👀 Programas de ${esc(a.nombre)}</h3><p>${hechas} misiones completadas · actualizado ${fecha(r.actualizado)}</p>${caidasPanel(st)}
     ${ops.length?`<select id="pVerMision" class="p-sel" aria-label="Programa">${ops.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('')}</select>`:'<p class="p-vacio">Todavía no tiene programas guardados.</p>'}
-    <div id="pVerProg" class="p-prog"></div>${caidasPanel(st)}${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
+    <div id="pVerProg" class="p-prog"></div>${fichaPanel(st.ficha)}`,[['Cerrar','big',()=>closeModal()]]);
   const pintar=()=>{
     const box=$('pVerProg'); box.innerHTML=''; const o=ops.find(x=>x[0]===$('pVerMision').value); if(!o) return;
     o[2].forEach((pilas,pi)=>{

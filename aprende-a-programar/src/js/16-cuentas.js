@@ -82,7 +82,8 @@ function calcResumen(){
   const r={puntos:0,desafios:[]};
   for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
-    for(const l of L) if(l.desafio) r.desafios.push(l.id);}
+    for(const l of L) if(l.desafio) r.desafios.push(l.id);
+    r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   return r;
 }
 
