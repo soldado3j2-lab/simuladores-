@@ -31,8 +31,10 @@ const NP_INICIO=(...b)=>S(B('inicio'),B('siempre',{},b));
 const NPC_CAMINA=[NP_INICIO(B('n_avanzar',{n:2}))];
 const NPC_PATRULLA=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('smuro')))];
 const NPC_BORDE=[NP_INICIO(B('n_avanzar',{n:2}),B('si',{},[B('n_vuelta')],B('op_or',{},null,null,null,{a:B('smuro'),b:B('n_borde')})))];
-const NPC_SALTA=[NP_INICIO(B('saltar',{n:12}),B('esperar',{n:1}))];
-const NPC_PERSIGUE=[NP_INICIO(B('si',{},[B('n_mirar'),B('n_avanzar',{n:2})],B('n_cerca',{n:7})))];
+const NPC_COBARDE=[NP_INICIO(B('si',{},[B('n_avanzar',{n:2})],B('op_not',{},null,null,null,{a:B('n_borde')})))];
+const LT_DIST=n=>B('op_lt',{a:'',b:n},null,null,null,{a:B('n_dist')});
+const NPC_PERSIGUE=[NP_INICIO(B('si',{},[B('n_mirar'),B('n_avanzar',{n:2})],LT_DIST(7)))];
+const NPC_GUARDIA=[NP_INICIO(B('si',{},[B('n_mirar'),B('n_avanzar',{n:2})],B('op_and',{},null,null,null,{a:LT_DIST(7),b:B('op_not',{},null,null,null,{a:B('n_borde')})})))];
 const NPC_TORRE=[NP_INICIO(B('n_mirar'),B('n_orbe'),B('esperar',{n:1.5}))];
 const FX_GOLPE=S(B('ev_golpe'),B('fx_sonido',{s:'explosion'}),B('fx_efecto',{e:'estrellas'}),B('fx_sacudir',{n:6}));
 
@@ -58,34 +60,34 @@ const NLEVELS=[
   sol:[CTRL_ALL,[],NPC_BORDE], cheat:[CTRL_ALL,[],NPC_PATRULLA],
   demo:[['',260],['ArrowRight',200]],
   map:[E20,E20,E20,E20,E20,'..........N.........','.......#######......',E20,E20,'.1................F.',G20,G20]},
- {world:'npc',id:'n4',title:'El saltarín',chips:['saltar','esperar'],newBlocks:['esperar'],players:1,npc:true,npcGoal:{jumps:3},
-  goal:'🦘 Haz que el enemigo <b>salte cada segundo</b> (al menos 3 saltos). Pasa por debajo cuando esté en el aire.',
-  explain:'Los NPC también pueden usar los bloques de tu robot, como «saltar». Con «esperar 1 segundos» el enemigo salta con un <b>ritmo</b>: obsérvalo y pasa cuando esté arriba.',
-  hint:'En «👾 Enemigos»: «por siempre» → «saltar con fuerza 12» y «esperar 1 segundos». Tú espera a que salte y corre por debajo.',
-  sol:[CTRL_ALL,[],NPC_SALTA], cheat:[CTRL_ALL,[],[NP_INICIO(B('saltar',{n:12}))]],
-  demo:[['',150],['ArrowRight',20],['',50],['ArrowRight',200]],
-  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1........N.......F.',G20,G20]},
- {world:'npc',id:'n5',title:'El perseguidor',chips:['sensor de distancia','perseguir'],newBlocks:['n_cerca','n_mirar','n_dist'],players:1,npc:true,npcGoal:{chase:60},
+ {world:'npc',id:'n4',title:'El cobarde',chips:['no','¿borde delante?'],newBlocks:['op_not'],players:1,npc:true,npcGoal:{walk:3,noFall:true,orilla:90},
+  goal:'🙈 Este enemigo es <b>cobarde</b>: camina hasta la orilla y ahí <b>se queda quieto</b>, sin caerse y sin dar la vuelta.',
+  explain:'Nuevo: «<b>no</b>» da la vuelta a una pregunta: «no ¿borde delante?» es verdadero cuando <b>sí hay suelo</b> adelante. Así el enemigo solo avanza mientras no haya borde y se queda esperando en la orilla.',
+  hint:'En «👾 Enemigos»: «al hacer clic en ▶» → «por siempre» → «si ⟨no ⟨¿borde delante?⟩⟩ entonces avanzar 2 pasos». Arrastra «¿borde delante?» adentro del «no».',
+  sol:[CTRL_ALL,[],NPC_COBARDE], cheat:[CTRL_ALL,[],NPC_BORDE],
+  demo:[['',260],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'........N...........','.......#######......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n5',title:'El perseguidor',chips:['distancia','menor que <','perseguir'],newBlocks:['n_mirar','n_dist','op_lt','op_gt'],players:1,npc:true,npcGoal:{chase:60},
   goal:'🏃 Haz que el enemigo te <b>persiga</b> cuando estés cerca. Cuando venga, ¡congélalo con «pegar» y corre a la bandera!',
-  explain:'Un NPC inteligente reacciona: «si ¿robot a menos de 7 casillas? entonces mirar hacia el robot y avanzar». Así solo te persigue cuando te ve. Un golpe lo apaga unos segundos.',
-  hint:'En «👾 Enemigos»: «por siempre» → «si ¿robot a menos de 7 casillas? entonces» → «mirar hacia el robot» y «avanzar 2 pasos». Tú usa tu tecla de «pegar» cuando llegue.',
-  sol:[CTRL_ALL,[],NPC_PERSIGUE], cheat:[CTRL_ALL,[],[NP_INICIO(B('si',{},[B('n_avanzar',{n:2})],B('n_cerca',{n:7})))]],
+  explain:'Un NPC inteligente reacciona. «distancia al robot» es un <b>número</b> (míralo cambiar) y «<» lo <b>compara</b>: «si distancia al robot <b>&lt;</b> 7 entonces mirar hacia el robot y avanzar». Así solo te persigue cuando estás cerca. Un golpe lo apaga unos segundos.',
+  hint:'En «👾 Enemigos»: «por siempre» → «si ⟨distancia al robot &lt; 7⟩ entonces» → «mirar hacia el robot» y «avanzar 2 pasos». Pon «distancia al robot» en el primer hueco del «&lt;». Tú usa tu tecla de «pegar» cuando llegue.',
+  sol:[CTRL_ALL,[],NPC_PERSIGUE], cheat:[CTRL_ALL,[],[NP_INICIO(B('si',{},[B('n_avanzar',{n:2})],LT_DIST(7)))]],
   demo:[['ArrowRight',50],['',40],['KeyX',4],['',20],['KeyX',4],['',10],['ArrowRight',200]],
   map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1...........N....F.',G20,G20]},
- {world:'npc',id:'n6',title:'Golpes con estilo',chips:['efectos','sonidos','evento nuevo'],newBlocks:['ev_golpe','fx_sonido','fx_efecto','fx_sacudir'],players:1,npc:true,npcGoal:{fx:true,defeat:true},
-  goal:'💥 Apaga a todos los enemigos y haz que cada golpe tenga <b>sonido y efecto</b>.',
-  explain:'Los juegos se sienten mejor con efectos. El evento «al golpear a un enemigo» se activa cada vez que tu robot apaga a uno: ahí programa un sonido, un efecto de partículas y que la pantalla se sacuda.',
-  hint:'En tu robot: «al golpear a un enemigo» → «tocar sonido 💥 explosión», «efecto ⭐ estrellas» y «sacudir pantalla con fuerza 6». Luego camina y pega a los enemigos.',
-  sol:[[...CTRL_ALL,FX_GOLPE],[],NPC_PATRULLA], cheat:[CTRL_ALL,[],NPC_PATRULLA],
-  demo:[['KeyX',400],['ArrowRight',112],['ArrowRight+ArrowUp',3],['ArrowRight',60]],
-  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E....N....#F.',G20,G20]},
- {world:'npc',id:'n7',title:'La torre de orbes',chips:['NPC que dispara','escudo'],newBlocks:['n_orbe'],players:1,npc:true,npcGoal:{orbs:3},
+ {world:'npc',id:'n6',title:'El guardia',chips:['y','dos condiciones'],newBlocks:['op_and'],players:1,npc:true,npcGoal:{chase:60,noFall:true,orilla:60},
+  goal:'💂 Programa un <b>guardia</b> que te persiga cuando estés cerca, pero que <b>nunca se caiga</b>: cuando llegue a la orilla, que se quede vigilando.',
+  explain:'Nuevo: «<b>y</b>» junta dos preguntas y solo es verdadero si <b>las dos</b> lo son. El guardia persigue «si distancia al robot &lt; 7 <b>y</b> no ¿borde delante?». Con una sola condición se tira de la torre detrás de ti.',
+  hint:'En «👾 Enemigos»: «por siempre» → «si ⟨⟨distancia al robot &lt; 7⟩ y ⟨no ⟨¿borde delante?⟩⟩⟩ entonces» → «mirar hacia el robot» y «avanzar 2 pasos». Después pasa por debajo de la torre hasta la bandera.',
+  sol:[CTRL_ALL,[],NPC_GUARDIA], cheat:[CTRL_ALL,[],NPC_PERSIGUE],
+  demo:[['ArrowRight',60],['',90],['ArrowRight',70],['',90],['ArrowRight',200]],
+  map:[E20,E20,E20,E20,E20,'...........N........','....#########.......',E20,E20,'.1................F.',G20,G20]},
+ {world:'npc',id:'n7',title:'La torre de orbes',chips:['NPC que dispara','escudo','efectos'],newBlocks:['n_orbe','ev_golpe','fx_sonido','fx_efecto','fx_sacudir'],players:1,npc:true,npcGoal:{orbs:3},
   goal:'🔮 Programa la torre para que <b>lance orbes</b> hacia ti (al menos 3) y llega a la bandera protegido con tu escudo.',
-  explain:'Un enemigo que dispara usa dos bloques: «mirar hacia el robot» para apuntar y «lanzar orbe de energía». Ponle un «esperar» para que no dispare sin parar. Tu escudo detiene los orbes.',
+  explain:'Un enemigo que dispara usa dos bloques: «mirar hacia el robot» para apuntar y «lanzar orbe de energía». Ponle un «esperar» para que no dispare sin parar. Tu escudo detiene los orbes. <b>Bonus:</b> el evento «al golpear a un enemigo» se activa cuando apagas a uno (como el slime del camino): ponle sonido, efecto y que la pantalla se sacuda.',
   hint:'En «👾 Enemigos»: «por siempre» → «mirar hacia el robot», «lanzar orbe de energía» y «esperar 1.5 segundos». Avanza con el escudo (tecla E) presionado.',
-  sol:[CTRL_ALL,[],NPC_TORRE], cheat:[CTRL_ALL,[],[NP_INICIO(B('n_mirar'),B('esperar',{n:1.5}))]],
+  sol:[[...CTRL_ALL,FX_GOLPE],[],NPC_TORRE], cheat:[CTRL_ALL,[],[NP_INICIO(B('n_mirar'),B('esperar',{n:1.5}))]],
   demo:[['ArrowRight+KeyE+KeyX',420],['ArrowRight',120]],
-  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1..............N.F.',G20,G20]},
+  map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E........N.F.',G20,G20]},
  {world:'npc',boss:'bigbot',id:'b5',title:'Jefe: Robot de pruebas',chips:['jefe','todo junto'],newBlocks:[],players:1,
   goal:'👑 Vence al Robot de pruebas: pégale cuando quede mareado después de su gran salto.',
   explain:'El Robot de pruebas hace todo lo que programaste en el Taller: <b>patrulla</b>, <b>dispara orbes</b> (unos altos y otros bajos) y da un <b>gran salto</b>. Agáchate bajo los orbes altos, salta los bajos o usa el <b>escudo</b>. Cuando aterriza queda mareado: ¡ese es el momento de pegarle!',
@@ -102,8 +104,8 @@ const NLEVELS=[
 (function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of NLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];} LEVELS.push(...NLEVELS);})();
 
 /* --- estado de los NPC (npcs se declara en 10-motor.js) --- */
-const NPS={walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0};
-function npReset(){Object.assign(NPS,{walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0});}
+const NPS={walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0,orilla:0};
+function npReset(){Object.assign(NPS,{walk:0,turns:0,fell:false,jumps:0,chase:0,orbs:0,fxS:0,fxE:0,orilla:0});}
 function mkNpc(c,r){return {i:2,npc:true,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,facing:1,sx:c*T+7,sy:r*T+T-34,held:null,crouch:false,crouchReq:false,shield:false,glide:0,jumpT:-1,djUsed:false,bubble:'',bubbleT:0,walkT:0,moving:false,inv:0,off:0,cdO:0,msgs:new Set(),hitT:0,cdG:0,cdH:0,cdL:0,color:NPC_COL};}
 const nearestPlayer=n=>players.reduce((a,p)=>!a||Math.abs(p.x-n.x)<Math.abs(a.x-n.x)?p:a,null);
 function npDist(n){const p=nearestPlayer(n); return p?Math.hypot(p.x-n.x,p.y-n.y)/T:99;}
@@ -155,6 +157,7 @@ function updateNpcs(){
     n.vy=Math.min(n.vy+0.6,14); moveY(n,n.vy);
     if(n.jumpT===lt){ if(lt-(n.lastJ??-999)>=55) NPS.jumps++; n.lastJ=lt; }   // solo cuentan los saltos con pausa (≈1 s)
     if(n.onGround) n.djUsed=false;
+    if(n.onGround&&!n.moving&&npCond(n,{type:'n_borde'})) NPS.orilla++;   // quieto en la orilla, sin caerse («El cobarde»)
     // peligros: se cae, lava, pinchos o agua → se apaga y vuelve a su lugar
     let fell=n.y>WH+40||n.y>n.sy+T*1.5;
     const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
@@ -169,6 +172,7 @@ function npGoalOk(){
   if(g.turns&&NPS.turns<g.turns) return false;
   if(g.noFall&&NPS.fell) return false;
   if(g.jumps&&NPS.jumps<g.jumps) return false;
+  if(g.orilla&&NPS.orilla<g.orilla) return false;
   if(g.chase&&NPS.chase<g.chase) return false;
   if(g.orbs&&NPS.orbs<g.orbs) return false;
   if(g.fx&&(!NPS.fxS||!NPS.fxE)) return false;
@@ -182,6 +186,7 @@ function npGoalText(){
   if(g.turns) t.push(`vueltas ${Math.min(g.turns,NPS.turns)}/${g.turns}`);
   if(g.noFall) t.push(NPS.fell?'❌ se cayó':'sin caerse ✓');
   if(g.jumps) t.push(`saltos ${Math.min(g.jumps,NPS.jumps)}/${g.jumps}`);
+  if(g.orilla) t.push(NPS.orilla>=g.orilla?'se quedó en la orilla ✓':'¿se queda en la orilla?');
   if(g.chase) t.push(NPS.chase>=g.chase?'te persiguió ✓':'te persigue…');
   if(g.orbs) t.push(`orbes ${Math.min(g.orbs,NPS.orbs)}/${g.orbs}`);
   if(g.fx) t.push((NPS.fxS?'🔊✓':'🔊…')+' '+(NPS.fxE?'✨✓':'✨…'));

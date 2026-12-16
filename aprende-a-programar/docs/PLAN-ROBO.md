@@ -154,9 +154,9 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | n1 Un enemigo que camina ✅ | (bucle ♻️) |
 | n2 Patrulla ✅ | si toco muro |
 | n3 Cuidado con el borde ✅ | **o** (muro **o** borde) |
-| 🆕 n4 «El cobarde» (cambia «El saltarín») | **no** (si **no** me ve → acercarse) |
-| n5 El perseguidor ✅ | **<, >** con la distancia |
-| 🆕 n6 «El guardia» (cambia «Golpes con estilo») | **y** (cerca **y** mirando) + **=** |
+| ✅ n4 «El cobarde» (fase 3, cambia «El saltarín») | **no** («si no ¿borde delante? → avanzar»: se queda en la orilla) |
+| n5 El perseguidor ✅ (fase 3) | **<, >** con la distancia |
+| ✅ n6 «El guardia» (fase 3, cambia «Golpes con estilo»; los efectos pasan de bonus a n7) | **y** (cerca **y** sin borde). El **=** queda para Neón, con variables |
 | n7 La torre de orbes ✅ | todo junto |
 | Jefe Robot de pruebas ✅ | Programar un enemigo que defienda |
 
@@ -172,8 +172,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «Paredes de arena» (cambia) | Repaso + **repetir hasta que** + ¿toco pared? + trepar |
-| N2 «La gran duna» (cambia) | Paredes de alturas distintas + arena movediza |
+| N1 «Paredes de arena» ✅ (fase 3) | Repaso + **repetir hasta que** + ¿toco pared? + trepar |
+| N2 «La gran duna» ✅ (fase 3) | Paredes de alturas distintas + arena movediza |
 | Coop 1 «Escaladores» ✅ · Coop 2 «Puente de cajas» ✅ · Coop 3 «Trepador automático» ✅ | Algoritmos en pareja |
 | Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 🆕 «Templo oscuro»** (+ ♻️ linterna, viento) | Hasta que + mecánicas viejas |
 | Jefe Escarabajo ✅ | Trepar y bajar según dónde está (varios pasos) |
@@ -246,7 +246,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 |---|---|---|
 | 1 ✅ | Hielo solo con bucles; condiciones y sensores pasan a la Fábrica; Cueva con esperar, «al empezar ▶» y batería; textos de estaciones | Mediano |
 | 2 ✅ (Pradera a Fábrica) | Desafíos «todo desde cero» con la tabla del punto 6. Hielo: ↑ de pulso, el salto se arma con `repetir`; Fábrica: sin saltar ni planear, un ↑ con `si`. Los de Desierto, Neón y Cielo suben de concepto en las fases 3, 4 y 5 | Mediano |
-| 3 | Taller con «no», «<», «=»; Desierto con «repetir hasta que» en N1 y N2 | Mediano |
+| 3 ✅ | Taller con «no», «<», «y» («=» pasa a Neón); Desierto con «repetir hasta que» en N1 y N2 (↑ de pulso: un toque trepa toda la pared) | Mediano |
 | 4 | Neón: variables propias y operaciones | Grande |
 | 5 | Cielo: funciones y parámetros | Grande |
 | 6 | Los 7 Solo 3 nuevos y las mecánicas 🆕 que falten | Grande |

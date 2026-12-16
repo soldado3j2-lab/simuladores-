@@ -356,7 +356,7 @@ prueba("NPC: el enemigo corre su propio programa y el robot puede apagarlo")(r""
 """)
 prueba("NPC: el evento «al golpear a un enemigo» corre el sonido y el efecto")(r"""
 () => {
-  cargar('n6');
+  cargar('n7');
   const p = players[0], e = enemies[0]; p.x = e.x - 40; p.y = e.y - 8; p.facing = 1; hit(p);
   for (let f = 0; f < 3; f++) { frame++; update(); }
   return [NPS.fxS > 0 && NPS.fxE > 0, JSON.stringify(NPS)];
