@@ -480,6 +480,20 @@ prueba("mi robot: una sola hoja, N1 y N2 vacíos, después del Nivel 2 se queda 
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
+prueba("estaciones: las indicaciones se pueden volver a leer (botón en la misión y clic en la estación)")(r"""
+() => {
+  const malo = []; GAME = 'robo'; store.teacher = false; delete store.done.p1; store.est = {}; const L = GL(), i = L.findIndex(l => l.id === 'p1'); abrirNivel(L[i], i); closeModal();
+  if (document.querySelectorAll('[data-est]').length) malo.push('hay botones antes de llegar');
+  startGame(); const s = EST.list.find(s => (level.stations[s.k].blocks || []).length); players[0].x = s.c * T; players[0].y = s.r * T; for (let k = 0; k < 3; k++) update();
+  closeModal(); const bt = document.querySelector('[data-est]'); if (!bt) malo.push('no salió el botón'); else { bt.click(); if ($('modal').classList.contains('hidden')) malo.push('el botón no abrió'); closeModal(); }
+  estSeguir(); for (let k = 0; k < 3; k++) update();
+  const rc = canvas.getBoundingClientRect();
+  canvas.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: (s.c * T + T / 2 - camX) / W * rc.width + rc.left, clientY: (s.r * T - camY) / H * rc.height + rc.top}));
+  if ($('modal').classList.contains('hidden') || !EST.pausa) malo.push('clic en la estación no abrió o no pausó');
+  closeModal(); estSeguir(); stopGame();
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
 prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel y la hoja se agranda")(r"""
 async () => {
   const malo = []; cargar('fs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };

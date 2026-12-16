@@ -105,19 +105,43 @@ function estLlegar(s){
   if((store.est[level.id]||0)<s.k+1){store.est[level.id]=s.k+1; save();}
   sfx('power'); fxBrillo(s.c*T+T/2,s.r*T-10); burst(s.c*T+T/2,s.r*T,'#30d158',14,3);
   const nuevos=antes<=s.k?(st.blocks||[]):[];
-  if(!nuevos.length&&st.titulo&&antes<=s.k){ if(!EST.auto&&!AV.on) estPausar(st,[]); return; }   // en la aventura no hay editor: no pausa
+  if(!nuevos.length&&st.titulo&&antes<=s.k){ renderMission(); if(!EST.auto&&!AV.on) estPausar(st,[]); return; }   // en la aventura no hay editor: no pausa
   if(!nuevos.length){ if(!EST.auto) toast('📍 ¡Punto de control! Si pierdes, vuelves aquí.'); return; }
-  EST.nuevos=nuevos; renderPalette(); renderMission();
+  EST.nuevos=nuevos; renderPalette(); renderMission();   // la misión muestra el botón para volver a leer esta estación
   if(!EST.auto&&!AV.on) estPausar(st,nuevos); else if(AV.on) toast('📍 ¡Punto de control!');
 }
 function estPausar(st,nuevos){
-  EST.pausa=true; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();
+  EST.pausa=true; EST.ultima=st; for(const k of [...keysDown]) releaseKey(k); updatePlayBtn();
+  estModal(st,nuevos);
+}
+function estModal(st,nuevos){
   const chips=nuevos.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ');
   const cab=nuevos.length?`<h3>🧩 ¡Bloque nuevo!</h3><p>${chips}</p>`:'<h3>💡 ¡Idea nueva!</h3>';
   const acc=nuevos.length?'Agrega el bloque a tu programa':'Cambia tu programa';
-  modal(`${cab}<p><b>${st.titulo||''}</b> ${st.texto||''}</p><p class="fnota">💡 ${st.pista||''}</p><p class="fnota">El juego está en pausa. ${acc} y pulsa <b>▶ Seguir</b>.</p>`,
-    [['✏️ ¡A programar!','big',()=>closeModal()]]);
+  const fin=EST.pausa?`El juego está en pausa. ${acc} y pulsa <b>▶ Seguir</b>.`:'';
+  modal(`${cab}<p><b>${st.titulo||''}</b> ${st.texto||''}</p>${st.pista?`<p class="fnota">💡 ${st.pista}</p>`:''}<p class="fnota">${fin} 📖 Puedes volver a leer esto cuando quieras: toca la estación en el juego o «📖 Indicaciones» en la misión.</p>`,
+    [[EST.pausa?'✏️ ¡A programar!':'Cerrar','big',()=>closeModal()]]);
 }
+/* volver a leer las indicaciones (pedido del profesor: solo salían una vez) */
+function estLeidas(){ if(!level||!level.stations) return 0; return Math.min(level.stations.length,Math.max(EST.run+1,estAbiertas(level))); }
+function estVer(k){ const st=level&&level.stations&&level.stations[k]; if(!st) return;
+  if(playing&&!won&&!EST.pausa&&!AV.on){ EST.pausa=true; EST.ultima=st; EST.nuevos=st.blocks||[]; for(const q of [...keysDown]) releaseKey(q); updatePlayBtn(); }   // mientras lee, el juego espera
+  estModal(st,st.blocks||[]); }
+function estLista(){
+  const n=estLeidas(), b=[];
+  for(let k=0;k<n;k++){ const st=level.stations[k]; if(!(st.blocks||[]).length&&!st.titulo) continue;
+    const nom=(st.titulo||'').replace(/<[^>]*>/g,'').replace(/\.$/,'')||blockText(st.blocks[0]);
+    b.push(`<button type="button" class="pill est-ver" data-est="${k}">${(st.blocks||[]).length?'🧩':'💡'} ${nom}</button>`); }
+  return b.length?`<div class="m-est">📖 Indicaciones: ${b.join(' ')}</div>`:'';
+}
+// tocar una estación ya alcanzada (o el aviso de pausa) abre otra vez sus indicaciones
+canvas.addEventListener('click',ev=>{
+  if(!level||!level.stations||!EST.list.length||(level.editor&&!playing)) return;
+  const rc=canvas.getBoundingClientRect(), x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY, n=estLeidas();
+  const s=EST.list.find(s=>s.k<n&&Math.abs(x-(s.c*T+T/2))<T*0.9&&y>s.r*T-2*T&&y<s.r*T+T+4&&((level.stations[s.k].blocks||[]).length||level.stations[s.k].titulo));
+  if(s) return estVer(s.k);
+  if(EST.pausa&&EST.ultima) estModal(EST.ultima,EST.nuevos);
+});
 function estSeguir(){ EST.pausa=false; EST.nuevos=[]; startPending=true; /* arranca los «al hacer clic en ▶» que se agregaron en la pausa */ updatePlayBtn(); if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); }
 
 /* --- puerta parlante 'Q' --- */
@@ -182,6 +206,7 @@ function estOverlay(){
   ctx.fillStyle='#fff'; ctx.font='bold 20px system-ui'; ctx.textAlign='center';
   ctx.fillText(EST.nuevos.length?'🧩 Agrega el bloque nuevo a tu programa':'💡 Cambia tu programa',W/2,H/2-8);
   ctx.font='16px system-ui'; ctx.fillText('y pulsa «▶ Seguir»',W/2,H/2+18);
+  ctx.font='14px system-ui'; ctx.fillText('📖 Toca aquí para leer otra vez las indicaciones',W/2,H/2+44);
 }
 // el botón Jugar sirve para seguir cuando está en pausa
 (function(){

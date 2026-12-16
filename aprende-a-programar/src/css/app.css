@@ -1105,3 +1105,6 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .ow-prog{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0;color:#5a4630}
 .ow-prog.ok{color:#2c5fa8;font-weight:700}
 .ow-nodo .ow-prog-marca{pointer-events:none}
+/* volver a leer las indicaciones de las estaciones (25-largos.js estLista) */
+.m-est{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:6px}
+.m-est .est-ver{font-size:12.5px;padding:3px 10px;cursor:pointer}
