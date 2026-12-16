@@ -704,6 +704,21 @@ prueba("desafío del Hielo: ↑ corre una vez por pulsación; el salto se arma c
 }
 """)
 
+prueba("Neón: la puerta que pregunta se abre solo con la cuenta correcta y el monitor muestra la variable")(r"""
+() => {
+  cargar('na'); const p = players[0]; p.energia = 100; frame++; update();
+  const k = level.map[9].indexOf('&') >= 0 ? 0 : 0;
+  PW.lanzados = 3; runVars.orbes = 3;
+  const puerta = []; for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) if (grid[r][c] === '&') puerta.push([c, r]);
+  const [c0] = puerta[0]; p.x = (c0 - 1) * T + 4; p.y = 9 * T + 6;
+  p.bubble = '2'; p.bubbleT = 60; frame++; update(); const malo = !PW.abiertoC;
+  p.bubble = '3'; p.bubbleT = 60; frame++; update(); const bueno = PW.abiertoC;
+  store.code.na = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'KeyC'}), B('decir', {t: ''}, null, null, null, {t: B('v_get', {v: 'orbes'})})].map(buildSpec)}], [], []];
+  const vars = pwVarsUsadas(); playing = false;
+  return [puerta.length > 0 && malo && bueno && vars.includes('orbes'), JSON.stringify({n: puerta.length, malo, bueno, vars})];
+}
+""")
+
 # arte ilustrado del paquete 2 (28-arte-ilus.js): imágenes incrustadas y piezas de piso
 prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundos")(r"""
 () => {

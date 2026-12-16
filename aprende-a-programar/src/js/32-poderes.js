@@ -23,10 +23,17 @@
 const ENERGIA_MAX=100, ORBE_COSTO=25;
 const PW={orbes:[],dianas:[],cargas:[],gemas:[],pistas:[],estrellas:[],gemTot:0,gem:0,codMal:0,abiertoU:false,abiertoC:false};
 const pwConPortal=lv=>!!(lv&&(lv.portal||lv.world==='cielo'));
-const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
+const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||lv.cuenta||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
 
+// lo que la puerta '&' espera oír: el código del nivel o una cuenta (level.cuenta.valor: 'orbes' o 'gemas2')
+const PW_CUENTAS={orbes:()=>PW.lanzados, gemas2:()=>PW.gem*2};
+const pwClave=()=>level.cuenta?String(PW_CUENTAS[level.cuenta.valor]()):String(level.codigo);
+const pwEtiquetaPuerta=()=>level.cuenta?level.cuenta.etiqueta:String(level.codigo||'').length+' cifras';
+// variables propias que usa el programa del robot (para el monitor)
+function pwVarsUsadas(){ const out=new Set(), mira=b=>{ if(!b) return; if(/^v_(get|set|chg)$/.test(b.type)&&b.args&&b.args.v) out.add(b.args.v); mira(b.cond); if(b.argBlocks) for(const k in b.argBlocks) mira(b.argBlocks[k]); (b.body||[]).forEach(mira); (b.body2||[]).forEach(mira); };
+  try{ for(const st of stacksOf(0)) st.blocks.forEach(mira); }catch(e){} return [...out]; }
 function pwCargar(lv){
-  PW.orbes=[];PW.dianas=[];PW.cargas=[];PW.gemas=[];PW.pistas=[];PW.estrellas=[];PW.gem=0;PW.codMal=0;PW.abiertoU=false;PW.abiertoC=false;
+  PW.orbes=[];PW.dianas=[];PW.cargas=[];PW.gemas=[];PW.pistas=[];PW.estrellas=[];PW.gem=0;PW.lanzados=0;PW.codMal=0;PW.abiertoU=false;PW.abiertoC=false;
   for(let r=0;r<GH;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c], x=c*T+T/2, y=r*T+T/2;
     if(ch==='o'){PW.dianas.push({c,r,x,y,on:false,grupo:[]}); grid[r][c]='.';}
@@ -78,10 +85,10 @@ function pwTick(){
     for(const q of PW.pistas) if(!q.got&&overlap(caja,{x:q.x-14,y:q.y-16,w:28,h:32})){q.got=true; burst(q.x,q.y,'#ffd60a',12,3); sfx('star'); p.bubble='Cifra del código: '+q.cifra; p.bubbleT=90;}
     for(const s of PW.estrellas) if(!s.got&&overlap(caja,{x:s.x-14,y:s.y-14,w:28,h:28})){s.got=true; p.poder=420; sfx('power'); burst(s.x,s.y,'#ffd60a',24,4);}
     // puerta con código: el robot está cerca y su globo dice el código
-    if(level.codigo&&!PW.abiertoC&&p.bubbleT>0&&p.bubble){
+    if((level.codigo||level.cuenta)&&!PW.abiertoC&&p.bubbleT>0&&p.bubble){
       const cerca=[]; for(let r=Math.floor(p.y/T)-2;r<=Math.floor((p.y+p.h)/T)+1;r++)for(let c=Math.floor(p.x/T)-2;c<=Math.floor((p.x+p.w)/T)+2;c++) if(at(c,r)==='&') cerca.push([c,r]);
       if(cerca.length){
-        if(String(p.bubble).trim()===String(level.codigo)){ PW.abiertoC=true; pwAbrir(pwGrupo(cerca[0][0],cerca[0][1],'&'),'#30d158'); }
+        if(String(p.bubble).trim()===pwClave()){ PW.abiertoC=true; pwAbrir(pwGrupo(cerca[0][0],cerca[0][1],'&'),'#30d158'); }
         else if(!PW.codMal&&p.bubble!==p.bubMal){ PW.codMal=40; sfx('lose'); }
         p.bubMal=p.bubble;
       }
@@ -122,6 +129,7 @@ function pwDanoJefe(B,x,y){
 function* pwAct(p,b){
   switch(b.type){
     case 'pw_orbe': {
+      PW.lanzados++;   // cuenta cada vez que se ejecuta el bloque (la puerta «¿cuántos orbes lanzaste?»)
       if(p.cdO>0||p.aturdido>0||PW.orbes.some(o=>o.p===p)) break;   // un orbe a la vez por robot
       if(p.energia!=null){
         if(p.energia<ORBE_COSTO){ p.aturdido=90; p.cdO=30; p.bubble='¡Sobrecarga! ⚡ No tengo energía'; p.bubbleT=90; sfx('hurt'); burst(p.x+p.w/2,p.y+p.h/2,'#ffd60a',16,3); break; }
@@ -195,14 +203,15 @@ function pwTile(ch,x,y,c,r){
       dibIlus('obj_puerta_codigo_cerrada',sx-4,y,T+8,n*T);
       if(mal){ ctx.globalAlpha=0.3; ctx.fillStyle='#ff453a'; ctx.fillRect(x,y,T,n*T); ctx.globalAlpha=1; }
       const k=String(level.codigo||'').length; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
-      cajaPapel(x+T/2-28,y-22,56,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(k+' cifras',x+T/2,y-9);
+      const ly=r<2?y+(n-1)*T-30:y-22;   // puerta hasta el techo: la etiqueta va abajo, a la vista
+      cajaPapel(x+T/2-40,ly,80,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(pwEtiquetaPuerta(),x+T/2,ly+13);
       return true;
     }
     ctx.fillStyle=mal?'#a33':'#6b7280'; ctx.fillRect(x+2,y,T-4,T); ctx.fillStyle=mal?'#c55':'#9ca3af'; ctx.fillRect(x+6,y+3,T-12,T-6);
     ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.strokeRect(x+2,y,T-4,T);
     if(at(c,r-1)!=='&'){ ctx.fillStyle='#1f2937'; rr(x+9,y+8,T-18,24,4); ctx.fill(); ctx.fillStyle='#30d158'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
-      ctx.fillText('🔢',x+T/2,y+25); const n=String(level.codigo||'').length;
-      cajaPapel(x+T/2-28,y-22,56,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(n+' cifras',x+T/2,y-9); }
+      ctx.fillText('🔢',x+T/2,y+25); 
+      cajaPapel(x+T/2-40,y-22,80,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(pwEtiquetaPuerta(),x+T/2,y-9); }
     return true;
   }
   return false;
@@ -287,6 +296,7 @@ function pwHUD(){
   for(const p of players) if(p.energia!=null) filas.push(['en',p]);
   if(PW.gemTot) filas.push(['gem']);
   if(level.codigo) filas.push(['cod']);
+  for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
   const w=200, h=12+filas.length*26, x0=W-w-10, y0=level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
@@ -299,6 +309,7 @@ function pwHUD(){
     else if(t==='gem'){ pwGema(x0+20,y-6,8,0); ctx.fillStyle='#3B2618'; ctx.fillText(PW.gem+' / '+PW.gemTot+' gemas',x0+34,y); }
     else if(t==='cod'){ ctx.fillText('🔢',x0+12,y); const cs=PW.pistas.map(q=>q.got?q.cifra:'_');
       cs.forEach((d,i)=>{ const bx=x0+44+i*26; ctx.fillStyle=d==='_'?'rgba(59,38,24,.15)':'#2D7D7B'; rr(bx,y-16,22,20,5); ctx.fill(); ctx.fillStyle=d==='_'?'rgba(59,38,24,.45)':'#fff'; ctx.textAlign='center'; ctx.fillText(d==='_'?'?':d,bx+11,y); ctx.textAlign='left'; }); }
+    else if(t==='var'){ const v=p; ctx.fillText('📦 '+String(v).slice(0,12)+' = '+String(runVars[v]??0).slice(0,8),x0+12,y); }
     else if(t==='por'){ ctx.fillText(J(p)+'🌀 '+(p.portal?'col '+Math.floor((p.portal.x+p.w/2)/T)+', fila '+(GH-1-Math.floor((p.portal.y+p.h-1)/T)):'sin portal'),x0+12,y); }
   });
 }

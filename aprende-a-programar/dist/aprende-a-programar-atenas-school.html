@@ -7378,10 +7378,17 @@ function bordesBloque(x,y,c,r,solido){
 const ENERGIA_MAX=100, ORBE_COSTO=25;
 const PW={orbes:[],dianas:[],cargas:[],gemas:[],pistas:[],estrellas:[],gemTot:0,gem:0,codMal:0,abiertoU:false,abiertoC:false};
 const pwConPortal=lv=>!!(lv&&(lv.portal||lv.world==='cielo'));
-const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
+const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||lv.cuenta||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
 
+// lo que la puerta '&' espera oír: el código del nivel o una cuenta (level.cuenta.valor: 'orbes' o 'gemas2')
+const PW_CUENTAS={orbes:()=>PW.lanzados, gemas2:()=>PW.gem*2};
+const pwClave=()=>level.cuenta?String(PW_CUENTAS[level.cuenta.valor]()):String(level.codigo);
+const pwEtiquetaPuerta=()=>level.cuenta?level.cuenta.etiqueta:String(level.codigo||'').length+' cifras';
+// variables propias que usa el programa del robot (para el monitor)
+function pwVarsUsadas(){ const out=new Set(), mira=b=>{ if(!b) return; if(/^v_(get|set|chg)$/.test(b.type)&&b.args&&b.args.v) out.add(b.args.v); mira(b.cond); if(b.argBlocks) for(const k in b.argBlocks) mira(b.argBlocks[k]); (b.body||[]).forEach(mira); (b.body2||[]).forEach(mira); };
+  try{ for(const st of stacksOf(0)) st.blocks.forEach(mira); }catch(e){} return [...out]; }
 function pwCargar(lv){
-  PW.orbes=[];PW.dianas=[];PW.cargas=[];PW.gemas=[];PW.pistas=[];PW.estrellas=[];PW.gem=0;PW.codMal=0;PW.abiertoU=false;PW.abiertoC=false;
+  PW.orbes=[];PW.dianas=[];PW.cargas=[];PW.gemas=[];PW.pistas=[];PW.estrellas=[];PW.gem=0;PW.lanzados=0;PW.codMal=0;PW.abiertoU=false;PW.abiertoC=false;
   for(let r=0;r<GH;r++)for(let c=0;c<GW;c++){
     const ch=grid[r][c], x=c*T+T/2, y=r*T+T/2;
     if(ch==='o'){PW.dianas.push({c,r,x,y,on:false,grupo:[]}); grid[r][c]='.';}
@@ -7433,10 +7440,10 @@ function pwTick(){
     for(const q of PW.pistas) if(!q.got&&overlap(caja,{x:q.x-14,y:q.y-16,w:28,h:32})){q.got=true; burst(q.x,q.y,'#ffd60a',12,3); sfx('star'); p.bubble='Cifra del código: '+q.cifra; p.bubbleT=90;}
     for(const s of PW.estrellas) if(!s.got&&overlap(caja,{x:s.x-14,y:s.y-14,w:28,h:28})){s.got=true; p.poder=420; sfx('power'); burst(s.x,s.y,'#ffd60a',24,4);}
     // puerta con código: el robot está cerca y su globo dice el código
-    if(level.codigo&&!PW.abiertoC&&p.bubbleT>0&&p.bubble){
+    if((level.codigo||level.cuenta)&&!PW.abiertoC&&p.bubbleT>0&&p.bubble){
       const cerca=[]; for(let r=Math.floor(p.y/T)-2;r<=Math.floor((p.y+p.h)/T)+1;r++)for(let c=Math.floor(p.x/T)-2;c<=Math.floor((p.x+p.w)/T)+2;c++) if(at(c,r)==='&') cerca.push([c,r]);
       if(cerca.length){
-        if(String(p.bubble).trim()===String(level.codigo)){ PW.abiertoC=true; pwAbrir(pwGrupo(cerca[0][0],cerca[0][1],'&'),'#30d158'); }
+        if(String(p.bubble).trim()===pwClave()){ PW.abiertoC=true; pwAbrir(pwGrupo(cerca[0][0],cerca[0][1],'&'),'#30d158'); }
         else if(!PW.codMal&&p.bubble!==p.bubMal){ PW.codMal=40; sfx('lose'); }
         p.bubMal=p.bubble;
       }
@@ -7477,6 +7484,7 @@ function pwDanoJefe(B,x,y){
 function* pwAct(p,b){
   switch(b.type){
     case 'pw_orbe': {
+      PW.lanzados++;   // cuenta cada vez que se ejecuta el bloque (la puerta «¿cuántos orbes lanzaste?»)
       if(p.cdO>0||p.aturdido>0||PW.orbes.some(o=>o.p===p)) break;   // un orbe a la vez por robot
       if(p.energia!=null){
         if(p.energia<ORBE_COSTO){ p.aturdido=90; p.cdO=30; p.bubble='¡Sobrecarga! ⚡ No tengo energía'; p.bubbleT=90; sfx('hurt'); burst(p.x+p.w/2,p.y+p.h/2,'#ffd60a',16,3); break; }
@@ -7550,14 +7558,15 @@ function pwTile(ch,x,y,c,r){
       dibIlus('obj_puerta_codigo_cerrada',sx-4,y,T+8,n*T);
       if(mal){ ctx.globalAlpha=0.3; ctx.fillStyle='#ff453a'; ctx.fillRect(x,y,T,n*T); ctx.globalAlpha=1; }
       const k=String(level.codigo||'').length; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
-      cajaPapel(x+T/2-28,y-22,56,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(k+' cifras',x+T/2,y-9);
+      const ly=r<2?y+(n-1)*T-30:y-22;   // puerta hasta el techo: la etiqueta va abajo, a la vista
+      cajaPapel(x+T/2-40,ly,80,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(pwEtiquetaPuerta(),x+T/2,ly+13);
       return true;
     }
     ctx.fillStyle=mal?'#a33':'#6b7280'; ctx.fillRect(x+2,y,T-4,T); ctx.fillStyle=mal?'#c55':'#9ca3af'; ctx.fillRect(x+6,y+3,T-12,T-6);
     ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.strokeRect(x+2,y,T-4,T);
     if(at(c,r-1)!=='&'){ ctx.fillStyle='#1f2937'; rr(x+9,y+8,T-18,24,4); ctx.fill(); ctx.fillStyle='#30d158'; ctx.font='800 12px '+LETRA_HUD; ctx.textAlign='center';
-      ctx.fillText('🔢',x+T/2,y+25); const n=String(level.codigo||'').length;
-      cajaPapel(x+T/2-28,y-22,56,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(n+' cifras',x+T/2,y-9); }
+      ctx.fillText('🔢',x+T/2,y+25); 
+      cajaPapel(x+T/2-40,y-22,80,18,8); ctx.fillStyle='#3B2618'; ctx.fillText(pwEtiquetaPuerta(),x+T/2,y-9); }
     return true;
   }
   return false;
@@ -7642,6 +7651,7 @@ function pwHUD(){
   for(const p of players) if(p.energia!=null) filas.push(['en',p]);
   if(PW.gemTot) filas.push(['gem']);
   if(level.codigo) filas.push(['cod']);
+  for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
   const w=200, h=12+filas.length*26, x0=W-w-10, y0=level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
@@ -7654,6 +7664,7 @@ function pwHUD(){
     else if(t==='gem'){ pwGema(x0+20,y-6,8,0); ctx.fillStyle='#3B2618'; ctx.fillText(PW.gem+' / '+PW.gemTot+' gemas',x0+34,y); }
     else if(t==='cod'){ ctx.fillText('🔢',x0+12,y); const cs=PW.pistas.map(q=>q.got?q.cifra:'_');
       cs.forEach((d,i)=>{ const bx=x0+44+i*26; ctx.fillStyle=d==='_'?'rgba(59,38,24,.15)':'#2D7D7B'; rr(bx,y-16,22,20,5); ctx.fill(); ctx.fillStyle=d==='_'?'rgba(59,38,24,.45)':'#fff'; ctx.textAlign='center'; ctx.fillText(d==='_'?'?':d,bx+11,y); ctx.textAlign='left'; }); }
+    else if(t==='var'){ const v=p; ctx.fillText('📦 '+String(v).slice(0,12)+' = '+String(runVars[v]??0).slice(0,8),x0+12,y); }
     else if(t==='por'){ ctx.fillText(J(p)+'🌀 '+(p.portal?'col '+Math.floor((p.portal.x+p.w/2)/T)+', fila '+(GH-1-Math.floor((p.portal.y+p.h-1)/T)):'sin portal'),x0+12,y); }
   });
 }
@@ -7690,6 +7701,11 @@ WORLDS.cielo={kind:'pradera',art:'sky',n:8,name:'Reino del Cielo',color:'#5aa3d9
 /* --- controles --- */
 const ORBE_SI=(key)=>S(B('tecla',{key}),B('si',{},[B('pw_orbe')],B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})));
 const CTRL_NEON=[...CTRL_TREPA,ORBE_SI('KeyZ')];
+// Fase 4: variables propias. Z cuenta sus orbes en «orbes» y C le dice a la puerta el valor
+const ORBE_CUENTA=S(B('tecla',{key:'KeyZ'}),B('si',{},[B('pw_orbe'),B('v_chg',{v:'orbes',n:1})],B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})));
+const DECIR=(rep)=>S(B('tecla',{key:'KeyC'}),B('decir',{t:''},null,null,null,{t:rep}));
+const CTRL_NEON_VAR=[...CTRL_TREPA,ORBE_CUENTA,DECIR(B('v_get',{v:'orbes'}))];
+const CTRL_NEON_CUENTA=[...CTRL_NEON,DECIR(B('op_mul',{a:'',b:2},null,null,null,{a:B('pw_gemas')}))];
 const J1N=(salto)=>[...J1(salto),TK('KeyX','pegar'),ORBE_SI('KeyZ')];
 const J2N=(salto)=>[...J2(salto),TK('KeyE','pegar'),ORBE_SI('KeyR')];
 
@@ -7727,39 +7743,39 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
   }};
 
 const NEON_MAP=/*NMAPAS*/{
- na:["..........................W.........#.......####......................#...........#.......#......#..............", "..........................W.........#.......####......................#...........#.......#......#..............", "..........................W.........#.......####......................#...........#.......#......#..............", "..........................W.........#.......####*.....................#...........#.......#......#..............", "..........................W.........#.......####......................#...........#.......#......#..............", "..........................W.........#.......####....##................#...........#.......#......#..............", "...............*..........W.........#.......####....##................J.........o.J.......J......J..............", "..........................W....K....D.......####....##................J...........J.......J...o..J..............", "..........................W...###...D.......####....##................J...........J.......J......J..............", ".1...$..............$.....W.........D...$...nnnn....##....$.....E..o..J...$..z....J..E..o.J...#..J..z..$....F...", "############..##################################################################################################", "############..##################################################################################################"],
- nb:["....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W..........*..#.............................", "....................................#.......................#.....W.............#.............................", "....................................#...............*.......#.....W.............#.............................", ".........q.......................o..J.......................u.....W...........o.J.............................", "........###.........................J.......................u.....W.............J.............................", "....................................J.......................u.....W.......###...J.............................", ".1.z................$.....E.q..E....J.q.z.@..$#.E.qE..E.qE.#u..z..W........$....J.........z....E..E.......F...", "##############..######################################################..#############..#######################", "##############..######################################################~~#############~~#######################"],
+ na:["..........................W.........#.......####......................#...........#.......#......#........&.....", "..........................W.........#.......####......................#...........#.......#......#........&.....", "..........................W.........#.......####......................#...........#.......#......#........&.....", "..........................W.........#.......####*.....................#...........#.......#......#........&.....", "..........................W.........#.......####......................#...........#.......#......#........&.....", "..........................W.........#.......####....##................#...........#.......#......#........&.....", "...............*..........W.........#.......####....##................J.........o.J.......J......J........&.....", "..........................W....K....D.......####....##................J...........J.......J...o..J........&.....", "..........................W...###...D.......####....##................J...........J.......J......J........&.....", ".1...$..............$.....W.........D...$...nnnn....##....$.....E..o..J...$..z....J..E..o.J...#..J..z..$..&.F...", "############..##################################################################################################", "############..##################################################################################################"],
+ nb:["....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W.............#.............................", "....................................#.......................#.....W..........*..#.............................", "....................................#.......................#.....W.............#.............................", "....................................#...............*.......#.....W.............#.............................", ".........q.......................o..J.......................&.....W...........o.J.............................", "........###.........................J.......................&.....W.............J.............................", "....................................J.......................&.....W.......###...J.............................", ".1.z................$.....E.q..E....J.q.z.@..$#.E.qE..E.qE.#&..z..W........$....J.........z....E..E.......F...", "##############..######################################################..#############..#######################", "##############..######################################################~~#############~~#######################"],
  nc1:["......#......#......", "......#......#......", "......#......#......", "......#......#......", "......#......#......", "......#......#......", "....o.J.....oJ..*...", "......J......J......", "......J......J......", ".12...J..E.E.J....F.", "####################", "####################"],
  nc2:["...............#....", "...............#....", "...........*...#....", "...............#....", ".........?..?..#....", "........######.#....", "......#........&....", "...............&....", "....#..........&....", ".12?......E....&..F.", "####################", "####################"],
  nc3:["...............#....", "...............#....", "...............#....", "...............#....", "...............#....", "...............#....", "......*........J....", "...............J....", ".2.............J....", ".z.1....o.E..E.J..F.", "####################", "####################"],
  nj:["....................", "....................", "....................", "....................", "....................", "....................", ".......######.......", "....................", "....................", ".z1...........X...z.", "####################", "####################"],
- nde:["............#...............#......#....", "............#...............#......#....", "............#...............#......#....", "............#...............#......#....", "............#...............#......#....", "............#...............#......#....", "............J...............J......J....", "............J...............J......J....", "............J...............J......J....", ".1....E...o.J..zz...E.*E..o.J..zz.oJ..F.", "########################################", "########################################"],
+ nde:["............#...............#......#.&..", "............#...............#......#.&..", "............#...............#......#.&..", "............#...............#......#.&..", "............#...............#......#.&..", "............#...............#......#.&..", "............J...............J......J.&..", "............J...............J......J.&..", "............J...............J......J.&..", ".1....E...o.J..zz...E.*E..o.J..zz.oJ.&F.", "########################################", "########################################"],
  ns1:["....................", "....................", "....................", "....................", "....................", "....................", "..F.................", "#################..#", "....................", "....z...E....E..*...", "#..#################", "......J.............", "......J...o....*....", "#################..#", "....................", "....z....E...*......", "#..#################", ".......J............", ".......J...o........", "#################..#", "....................", ".1.......E..........", "####################", "####################"],
  ns2:["..........#.........", "..........#.........", "..........#.........", "..........#.........", "..........#.........", "..........&.........", "..........&...*.F...", "#..#################", "....................", ".....?...E..........", "#################..#", "....................", "..........?....*....", "#..#################", "......u.............", "...?..u.....q.......", "#################..#", "....................", "......*.?...E.......", "#..#################", "....................", "..........q.......1.", "####################", "####################"],
 }/*FIN*/;
 
 const NEON_LV=[
- {world:'neon',long:true,energia:true,id:'na',title:'Ciudad de neón',chips:['orbe de energía','variable energía','si … >'],reset:true,inicio:['tecla','mover'],newBlocks:['pw_orbe','pw_energia','op_gt'],players:1,
+ {world:'neon',long:true,energia:true,id:'na',title:'Ciudad de neón',chips:['orbe de energía','crear variable','cambiar en 1','energía'],reset:true,pulso:['KeyZ'],cuenta:{valor:'orbes',etiqueta:'¿orbes?'},inicio:['tecla','mover'],newBlocks:['pw_orbe','v_set','v_chg','v_get','pw_energia','op_gt'],players:1,
   stations:[
    {blocks:['saltar'],titulo:'Repaso: saltar.',texto:'Bienvenido a la Ciudad Neón. En el Nivel 1 tu robot empieza <b>vacío</b>: vuelve a programar lo que ya sabes. Primero, saltar.',pista:'«al presionar tecla ↑» + «saltar con fuerza 12». Mantén → y toca ↑ antes del hueco.'},
    {blocks:['coger','pegar'],titulo:'Repaso: coger y pegar.',texto:'La pared de ladrillos se rompe con un golpe y la llave de la repisa abre la puerta.',pista:'«al presionar tecla X» + «pegar» y «al presionar tecla espacio» + «coger / soltar objeto».'},
    {blocks:['agachar','linterna','repetir','dsalto','ssuelo','sisino','spared','subir','bajar'],titulo:'Repaso de los otros mundos.',texto:'Un túnel bajo y un muro alto. Agáchate para el túnel y usa el doble salto para el muro.',pista:'«↓» + «agacharse». Cambia tu ↑: «si ¿tocando el suelo? entonces saltar 13, si no doble salto 13».'},
-   {blocks:['pw_orbe'],titulo:'Nuevo: orbe de energía ⚡',texto:'Tu robot puede <b>lanzar orbes de energía</b>. Un orbe <b>congela</b> a los slimes (no los lastima: quedan quietos un rato) y activa las <b>dianas</b>. Cada diana abre la <b>puerta de energía</b> más cercana.',pista:'«al presionar tecla Z» + «lanzar orbe de energía». Mira hacia la diana y presiona Z.'},
-   {blocks:['pw_energia','op_gt'],titulo:'Nuevo: la variable «mi energía».',texto:'Mira el <b>monitor</b> de arriba a la derecha: cada orbe gasta <b>25</b> de energía. Si lanzas un orbe sin energía suficiente, tu robot hace <b>sobrecarga</b> y queda mareado. Los <b>cargadores</b> ⚡ te recargan: párate encima.',pista:'Cambia tu Z: «si mi energía > 24 entonces lanzar orbe». Así nunca hace sobrecarga. Si te falta energía, vuelve al cargador.'},
-   {}],
+   {blocks:['pw_orbe','v_set','v_chg','v_get'],titulo:'Nuevo: orbe de energía ⚡ y tu primera variable 📦',texto:'Tu robot puede <b>lanzar orbes de energía</b>: <b>congelan</b> a los slimes (quedan quietos un rato) y activan las <b>dianas</b>, que abren la <b>puerta de energía</b> más cercana. Aquí Z corre <b>una vez por toque</b>. La puerta del final te va a preguntar <b>cuántos orbes lanzaste</b>: tu robot tiene que <b>recordarlo</b> en una <b>variable</b>, una caja con nombre que guarda un número.',pista:'En la paleta de variables, «Crear variable» → «orbes». Luego: «al presionar tecla Z» → «lanzar orbe de energía» y «cambiar orbes en 1». Mira el monitor 📦 arriba a la derecha: sube con cada orbe.'},
+   {blocks:['pw_energia','op_gt'],titulo:'Una variable del juego: «mi energía».',texto:'«mi energía» es una variable que el juego cambia solo: cada orbe gasta <b>25</b>. Si lanzas un orbe sin energía suficiente, tu robot hace <b>sobrecarga</b> y queda mareado. Los <b>cargadores</b> ⚡ te recargan: párate encima.',pista:'Cambia tu Z: «si mi energía > 24 entonces lanzar orbe y cambiar orbes en 1». Así nunca hace sobrecarga y solo cuentas los orbes que lanzas. Si te falta energía, vuelve al cargador.'},
+   {titulo:'La puerta que pregunta.',texto:'Esta puerta solo se abre si tu robot le <b>dice cuántos orbes lanzaste</b> en todo el nivel. Si los contaste con tu variable, ¡ya lo sabe!',pista:'«al presionar tecla C» → «decir (orbes)»: arrastra el bloque redondo «orbes» al hueco de «decir». Párate junto a la puerta y presiona C.'}],
   goal:'🌃 Cruza la Ciudad Neón hasta la bandera. En cada 🧩 aprendes algo nuevo.',
   explain:'Tu robot empieza <b>vacío</b>: en el Nivel 1 de cada mundo vuelves a programar todo, desde moverte. En este mundo aprendes a lanzar <b>orbes de energía</b> y a cuidar tu <b>energía</b>, que es una variable.',
   hint:'Arrastra «al presionar tecla →» y engánchale «mover 5 pasos»; haz otro con ← y «mover -5 pasos». Pulsa ▶ Jugar y camina hasta la primera 🧩.',
-  sol:[CTRL_NEON], cheat:[CTRL_TREPA],
-  demo:[["ArrowRight",72],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",77],["",3],["KeyX",1],["",5],["ArrowRight",32],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",5],["",15],["Space",2],["",6],["ArrowRight",57],["",3],["ArrowRight",40],["",3],["ArrowDown+ArrowRight",95],["",3],["ArrowRight",16],["",3],["ArrowRight+ArrowUp",5],["ArrowRight",14],["ArrowRight+ArrowUp",8],["ArrowRight",44],["",2],["ArrowRight",2],["",3],["ArrowRight",32],["",3],["KeyZ",2],["",22],["KeyZ",2],["",20],["ArrowRight",38],["ArrowRight+KeyX",1],["ArrowRight",49],["",3],["ArrowRight",40],["",19],["ArrowRight",8],["",3],["ArrowUp",12],["KeyZ",2],["",31],["ArrowRight",24],["",3],["KeyZ",2],["",20],["ArrowRight",40],["",3],["KeyZ",2],["",20],["ArrowRight",48],["",3],["ArrowUp",7],["KeyZ",2],["",24],["KeyX",1],["",11],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",71]],
+  sol:[CTRL_NEON_VAR], cheat:[[...CTRL_NEON,DECIR(B('v_get',{v:'orbes'}))]],
+  demo:[["ArrowRight",72],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",77],["",3],["KeyX",1],["",5],["ArrowRight",32],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",5],["",15],["Space",2],["",6],["ArrowRight",57],["",3],["ArrowRight",40],["",3],["ArrowDown+ArrowRight",95],["",3],["ArrowRight",16],["",3],["ArrowRight+ArrowUp",5],["ArrowRight",14],["ArrowRight+ArrowUp",8],["ArrowRight",44],["",2],["ArrowRight",2],["",3],["ArrowRight",32],["",3],["KeyZ",2],["",22],["KeyZ",2],["",20],["ArrowRight",38],["ArrowRight+KeyX",1],["ArrowRight",49],["",3],["ArrowRight",40],["",19],["ArrowRight",8],["",3],["ArrowUp",12],["KeyZ",2],["",31],["ArrowRight",24],["",3],["KeyZ",2],["",20],["ArrowRight",40],["",3],["KeyZ",2],["",20],["ArrowRight",48],["",3],["ArrowUp",7],["KeyZ",2],["",24],["KeyX",1],["",11],["ArrowRight",8],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",71],["KeyC",1],["",10],["ArrowRight",60]],
   map:NEON_MAP.na},
- {world:'neon',long:true,energia:true,id:'nb',reset:true,title:'Avenida de los arcades',chips:['gemas','estrella de poder','energía'],newBlocks:['pw_gemas','pw_poder'],players:1,
-  stations:[{},{},{}],
-  goal:'💎 Recoge las 5 gemas para abrir la puerta de cristal y llega a la bandera.',
-  explain:'Aquí no hay bloques nuevos de movimiento: tu robot empieza <b>vacío</b> otra vez. Hay <b>gemas</b> 💎 para recolectar (la puerta morada pide las 5) y una <b>estrella de poder</b> ⭐: mientras brillas nada te apaga y los slimes que tocas se apagan. Arriba a la derecha ves tu energía y tus gemas.',
+ {world:'neon',long:true,energia:true,id:'nb',reset:true,title:'Avenida de los arcades',chips:['gemas','operaciones','estrella de poder'],cuenta:{valor:'gemas2',etiqueta:'gemas × 2'},newBlocks:['pw_gemas','op_mul','op_add','op_sub','pw_poder'],players:1,
+  stations:[{},{blocks:['op_mul','op_add','op_sub'],titulo:'Operaciones ✖️',texto:'La puerta del arcade no pide las gemas: pide una <b>cuenta</b>, «gemas × 2». «mis gemas» es una variable del juego, y con «×», «+» y «−» tu robot calcula con ella. Si cambia cuántas gemas tienes, la cuenta cambia sola.',pista:'«al presionar tecla C» → «decir ((mis gemas) × 2)». Recoge las gemas, párate junto a la puerta y presiona C.'},{}],
+  goal:'💎 Recoge gemas, dile a la puerta del arcade la cuenta «gemas × 2» y llega a la bandera.',
+  explain:'Aquí no hay bloques nuevos de movimiento: tu robot empieza <b>vacío</b> otra vez. Hay <b>gemas</b> 💎 para recolectar (la puerta del arcade pide una <b>cuenta</b> con ellas) y una <b>estrella de poder</b> ⭐: mientras brillas nada te apaga y los slimes que tocas se apagan. Arriba a la derecha ves tu energía y tus gemas.',
   hint:'Arma tus controles y tu Z: «si mi energía > 24 entonces lanzar orbe». Una gema está detrás de una puerta de energía: busca su diana. Coge la estrella justo antes de la fila de slimes.',
-  sol:[CTRL_NEON], cheat:[CTRL_TREPA],
-  demo:[["ArrowRight",48],["",3],["ArrowUp",12],["ArrowRight+ArrowUp",5],["ArrowRight",12],["",2],["ArrowRight",25],["",3],["ArrowRight",8],["",33],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["KeyZ",1],["ArrowRight",17],["KeyZ",1],["ArrowRight",68],["",3],["ArrowUp",12],["KeyZ",2],["",31],["ArrowRight",62],["ArrowRight+KeyX",1],["ArrowRight",17],["",3],["ArrowRight",8],["",32],["ArrowRight",40],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",56],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",7],["",3],["ArrowRight",5],["ArrowRight+KeyX",1],["ArrowRight",18],["",3],["KeyX",1],["",5],["ArrowRight",32],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",18],["",2],["ArrowRight",29],["",3],["ArrowUp",3],["KeyZ",2],["",45],["ArrowRight",56],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",12],["ArrowRight+KeyX",1],["ArrowRight",64],["KeyZ",1],["ArrowRight",17],["KeyZ",6],["ArrowRight",1],["KeyZ",1],["ArrowRight",17],["KeyZ",6],["ArrowRight",12]],
+  sol:[CTRL_NEON_CUENTA], cheat:[[...CTRL_NEON,DECIR(B('pw_gemas'))]],
+  demo:[["ArrowRight",48],["",3],["ArrowUp",12],["ArrowRight+ArrowUp",5],["ArrowRight",12],["",2],["ArrowRight",25],["",3],["ArrowRight",8],["",33],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["KeyZ",1],["ArrowRight",17],["KeyZ",1],["ArrowRight",68],["",3],["ArrowUp",12],["KeyZ",2],["",31],["ArrowRight",62],["ArrowRight+KeyX",1],["ArrowRight",17],["",3],["ArrowRight",8],["",32],["ArrowRight",40],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",56],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["KeyC",1],["",10],["ArrowRight",18],["",2],["ArrowRight",7],["",3],["ArrowRight",5],["ArrowRight+KeyX",1],["ArrowRight",18],["",3],["KeyX",1],["",5],["ArrowRight",32],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",18],["",2],["ArrowRight",29],["",3],["ArrowUp",3],["KeyZ",2],["",45],["ArrowRight",56],["",3],["ArrowRight+ArrowUp",17],["ArrowRight",26],["",2],["ArrowRight",12],["ArrowRight+KeyX",1],["ArrowRight",64],["KeyZ",1],["ArrowRight",17],["KeyZ",6],["ArrowRight",1],["KeyZ",1],["ArrowRight",17],["KeyZ",6],["ArrowRight",12]],
   map:NEON_MAP.nb},
  {world:'neon',energia:true,energiaIni:50,id:'nc1',title:'Dos cañones',chips:['cooperativo','energía','dianas'],newBlocks:[],players:2,
   goal:'🤝 Lleven a los dos robots a la bandera. Hay 4 blancos y cada robot solo tiene energía para 2 orbes.',
@@ -7788,11 +7804,11 @@ const NEON_LV=[
   hint:'Bolita alta: agáchate. Bolita baja: salta. Guarda energía para cuando salga la diana: «si mi energía > 24 entonces lanzar orbe».',
   sol:[CTRL_NEON],
   map:NEON_MAP.nj},
- {world:'neon',desafio:true,propio:true,noKeys:true,energia:true,quitar:['saltar','dsalto','planear'],extra:['inicio','siempre','si','op_and','pw_delante'],id:'nde',title:'Robot centinela',chips:['desafío','sensor','energía','y'],newBlocks:[],players:1,
-  goal:'🪙 El teclado está apagado: tu robot debe cruzar solo la avenida, coger la estrella y llegar a la bandera. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no recibe teclas</b>. Camina solo y decide cuándo disparar con «¿diana o slime delante?». Ojo con la energía: si dispara sin energía hace sobrecarga y un slime lo alcanza. Los cargadores están en el camino.',
-  hint:'«al hacer clic en 🏁» → «por siempre» → [«mover 3 pasos» y «si ¿diana o slime delante? y mi energía > 24 → lanzar orbe»].',
-  sol:[[S(B('inicio'),B('siempre',{},[B('mover',{n:3}),B('si',{},[B('pw_orbe')],B('op_and',{},null,null,null,{a:B('pw_delante'),b:B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})}))]))]],
+ {world:'neon',desafio:true,propio:true,noKeys:true,energia:true,quitar:['saltar','dsalto','planear'],extra:['inicio','siempre','si','op_and','pw_delante','v_set','v_chg','v_get'],cuenta:{valor:'orbes',etiqueta:'¿orbes?'},id:'nde',title:'Robot centinela',chips:['desafío','sensor','variable','y'],newBlocks:[],players:1,
+  goal:'🪙 El teclado está apagado: tu robot debe cruzar solo la avenida, coger la estrella, decirle a la última puerta <b>cuántos orbes lanzó</b> y llegar a la bandera. Si lo logras, tu grupo gana una moneda.',
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no recibe teclas</b>. Camina solo y decide cuándo disparar con «¿diana o slime delante?». Ojo con la energía: si dispara sin energía hace sobrecarga y un slime lo alcanza. Los cargadores están en el camino. La última puerta pregunta <b>cuántos orbes lanzaste</b>: cuéntalos en una <b>variable</b> y que tu robot la diga todo el tiempo.',
+  hint:'Crea la variable «orbes». «al hacer clic en 🏁» → «por siempre» → [«mover 3 pasos», «si ¿diana o slime delante? y mi energía > 24 → lanzar orbe y cambiar orbes en 1» y «decir (orbes)»].',
+  sol:[[S(B('inicio'),B('siempre',{},[B('mover',{n:3}),B('si',{},[B('pw_orbe'),B('v_chg',{v:'orbes',n:1})],B('op_and',{},null,null,null,{a:B('pw_delante'),b:B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})})),B('decir',{t:''},null,null,null,{t:B('v_get',{v:'orbes'})})]))]],
   map:NEON_MAP.nde},
 ];
 const NEON_SOLO=[

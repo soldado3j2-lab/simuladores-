@@ -183,7 +183,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 |---|---|
 | ✅ Gemas | **Variable propia** «gemas»: cambiar en 1 al coger una (y verla en el monitor) |
 | ✅ Puerta con código | El código se lee en el nivel y se **guarda en una variable** |
-| 🆕 Puerta que pide una cuenta | «gemas × 2» o «gemas + 3» (**operaciones**) |
+| ✅ Puerta que pide una cuenta (fase 4) | El robot **dice** la respuesta: «¿orbes?» (N1, variable propia que cuenta) o «gemas × 2» (N2, **operaciones**). El cartel de la puerta dice qué pide |
 | ✅ Energía, cargadores y orbe | Variable del juego: «si mi energía > 2 → orbe» |
 | 🆕 Ascensor por pisos | «ir al piso = gemas» (variable como parámetro) |
 | ✅ Torreta automática (Coop 3) | Cuenta sus disparos en una variable |
@@ -191,8 +191,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «Ciudad de neón» (cambia) | Repaso + **crear variable** + fijar + cambiar + monitor + orbe y energía |
-| N2 «Avenida de los arcades» (cambia) | Puertas por número de gemas + cuentas |
+| N1 «Ciudad de neón» ✅ (fase 4) | Repaso + orbe + **variable propia «orbes»** (fijar, cambiar, monitor 📦) + «mi energía» + puerta «¿orbes?». Z corre una vez por pulsación |
+| N2 «Avenida de los arcades» ✅ (fase 4) | Estación «Operaciones ✖️» + puerta «gemas × 2» |
 | Coop 1 «Dos cañones» ✅ · Coop 2 «La clave secreta» ✅ (+ variable compartida) · Coop 3 «Torreta automática» ✅ | Variables en pareja |
 | Solo 1 «Torre de neón» ✅ · Solo 2 «El código de la torre» ✅ · **Solo 3 🆕 «El ascensor de los pisos»** | Variable como parámetro |
 | Jefe Máquina Arcade ✅ | Contar golpes y disparar cada 3 |
@@ -247,7 +247,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 1 ✅ | Hielo solo con bucles; condiciones y sensores pasan a la Fábrica; Cueva con esperar, «al empezar ▶» y batería; textos de estaciones | Mediano |
 | 2 ✅ (Pradera a Fábrica) | Desafíos «todo desde cero» con la tabla del punto 6. Hielo: ↑ de pulso, el salto se arma con `repetir`; Fábrica: sin saltar ni planear, un ↑ con `si`. Los de Desierto, Neón y Cielo suben de concepto en las fases 3, 4 y 5 | Mediano |
 | 3 ✅ | Taller con «no», «<», «y» («=» pasa a Neón); Desierto con «repetir hasta que» en N1 y N2 (↑ de pulso: un toque trepa toda la pared) | Mediano |
-| 4 | Neón: variables propias y operaciones | Grande |
+| 4 ✅ | Neón: variable propia «orbes» con monitor 📦, puerta que pide una cuenta (N1 «¿orbes?», N2 «gemas × 2»); Desafío `nde` con contador automático de orbes | Grande |
 | 5 | Cielo: funciones y parámetros | Grande |
 | 6 | Los 7 Solo 3 nuevos y las mecánicas 🆕 que falten | Grande |
 | 7 | Estrella de programador ⭐ y prueba del concepto en cada nivel | Mediano |
