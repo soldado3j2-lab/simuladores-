@@ -17,7 +17,7 @@ const ED_PIEZAS=ED_GRUPOS.flatMap(g=>g[1]);
 const ED_MUNDOS=[['pradera','🌿','Pradera'],['cueva','💎','Cueva'],['hielo','❄️','Hielo'],['fabrica','🌋','Fábrica'],['npc','🛠️','Taller'],['desierto','🏜️','Desierto'],['neon','🌃','Neón'],['cielo','☁️','Cielo']];
 const ED_TAM={corto:[20,12,'Corto · 1 pantalla'],largo:[60,12,'Largo · 3 pantallas'],alto:[20,30,'Vertical · hacia arriba']};
 const ED_EJEMPLO=['....................','....................','....................','..........*.........','.........###........','....................','...*..........N.....','..###......#######..','....................','.1.....^^.....E...F.',G20,G20];
-let edPieza='#', edHover=null, edPintando=false, edGrupo=0;
+let edPieza='#', edHover=null, edPintando=false;
 const lvCrea=LEVELS.find(l=>l.id==='crea');
 const edVacio=(w,h)=>[...Array(h-2).fill('.'.repeat(w)),'#'.repeat(w),'#'.repeat(w)];
 // el nivel del alumno: {m: mundo, t: tamaño, j: jugadores, map}; se pasa del formato viejo (solo el mapa 20×12)
@@ -71,7 +71,7 @@ function edCelda(ev){
   const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY;
   return [Math.floor(x/T),Math.floor(y/T)];
 }
-const edActivo=()=>level&&level.editor&&!playing&&!AV.on;
+const edActivo=()=>level&&level.editor&&!playing&&!AV.on&&edModo==='crear';
 canvas.addEventListener('pointerdown',ev=>{if(!edActivo()) return; edPintando=true; edPoner(...edCelda(ev));});
 canvas.addEventListener('pointermove',ev=>{if(!edActivo()){edHover=null; return;} edHover=edCelda(ev); if(edPintando&&ev.buttons) edPoner(...edHover);});
 window.addEventListener('pointerup',()=>{edPintando=false;});
@@ -92,24 +92,45 @@ function edOverlay(){
   ctx.fillStyle='rgba(20,20,40,.75)'; rr(W/2-tw/2,H-40,tw,28,14); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(txt,W/2,H-21);
 }
-// panel de piezas y opciones debajo de la meta de la misión
+/* Pantalla de «Crear y retar» (pedido del profesor): mientras se CREA, las piezas van a la izquierda,
+   donde están los bloques, y a la derecha queda solo el juego. Con «🧩 Programar mi robot» se pasa a la
+   hoja de bloques; con «🛠️ Crear nivel» se vuelve. Las piezas solo se ponen en modo crear. */
+let edModo='crear';
+// dibujos a crayón de cada pieza (encargo «editor-crayon»): ILUS['ed_<nombre>']; si no hay dibujo, se usa el emoji
+const ED_ARTE={'#':'bloque','.':'borrar','1':'inicio','2':'inicio2','F':'bandera','*':'estrella','E':'slime','G':'enemigo','N':'npc','^':'pinchos','L':'lava','~':'agua','R':'roca',
+  'O':'caja','K':'llave','D':'puerta','W':'muro','a':'boton','A':'reja','@':'poder','/':'rampa_sube','\\':'rampa_baja','I':'hielo','M':'movil','=':'resorte','|':'cuerda','%':'viento','Y':'ascensor','S':'arena','T':'trepar','U':'movediza'};
+function edIcono(ch,ic){
+  const k='ed_'+ED_ARTE[ch], src=typeof ILUS!=='undefined'&&ILUS[k];
+  return src?`<img class="ed-arte" src="${src}" alt="">`:`<span class="ed-emoji">${ic}</span>`;
+}
+function edAplicarModo(){
+  const lvEl=$('level'), crear=!!(level&&level.editor)&&edModo==='crear';
+  lvEl.classList.toggle('ed-crear',crear);
+  let b=$('btnEdCrear');
+  if(!b){ b=document.createElement('button'); b.id='btnEdCrear'; b.className='mini ed-volver'; b.type='button'; b.textContent='🛠️ Crear nivel';
+    b.onclick=()=>{ edModo='crear'; if(playing) stopGame(); edAplicarModo(); };
+    const bar=document.querySelector('#level .ed-bar'); bar.insertBefore(b,bar.firstChild); }
+  b.hidden=!(level&&level.editor);
+  const caja=$('edCrear'); if(caja&&!(level&&level.editor)) caja.innerHTML='';
+}
 function edPanel(){
+  edAplicarModo();
   if(!level||!level.editor) return;
   const d=edDatos(), grande=d.t!=='corto';
+  let box=$('edCrear');
+  if(!box){ box=document.createElement('div'); box.id='edCrear'; box.className='ed-crear-panel'; document.querySelector('#level .panel.editor').appendChild(box); }
   const sel=(id,ops,v)=>`<select id="${id}">${ops.map(([k,ic,n])=>`<option value="${k}"${k===v?' selected':''}>${ic?ic+' ':''}${n}</option>`).join('')}</select>`;
-  const box=document.createElement('div'); box.className='ed-piezas';
-  box.innerHTML=`<div class="ed-config">
+  box.innerHTML=`<div class="ed-cab"><b>🛠️ Crea tu nivel</b><button class="play ed-programar" id="edProgramar" type="button">🧩 Programar mi robot</button></div>
+    <div class="ed-config">
       <label>Mundo ${sel('edMundo',ED_MUNDOS,d.m)}</label>
       <label>Tamaño ${sel('edTam',Object.entries(ED_TAM).map(([k,v])=>[k,'',v[2]]),d.t)}</label>
       <label>Jugadores ${sel('edJug',[['1','👤','1 jugador'],['2','👥','2 jugadores']],String(d.j))}</label>
       ${grande?`<span class="ed-vista">Vista ${d.t==='alto'?'<button class="pill" data-v="0,-320" title="Subir la vista">▲</button><button class="pill" data-v="0,320" title="Bajar la vista">▼</button>':'<button class="pill" data-v="-400,0" title="Mover la vista a la izquierda">◀</button><button class="pill" data-v="400,0" title="Mover la vista a la derecha">▶</button>'}</span>`:''}</div>
-    <div class="ed-tabs">${ED_GRUPOS.map(([g],k)=>`<button class="ed-tab${k===edGrupo?' on':''}" data-g="${k}">${g}</button>`).join('')}</div>
-    ${ED_GRUPOS.map(([g,ps],k)=>`<div class="ed-fila ed-grupo" data-gp="${k}"${k===edGrupo?'':' hidden'}>${ps.filter(([ch])=>ch!=='2'||d.j===2).map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${esc(ch)}" title="${n}">${ic}<small>${n}</small></button>`).join('')}</div>`).join('')}
+    <div class="ed-grupos">${ED_GRUPOS.map(([g,ps])=>`<div class="ed-grupo"><h4>${g}</h4><div class="ed-fila">${ps.filter(([ch])=>ch!=='2'||d.j===2).map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${esc(ch)}" title="${n}">${edIcono(ch,ic)}<small>${n}</small></button>`).join('')}</div></div>`).join('')}</div>
     <div class="ed-fila ed-acciones"><button class="pill" id="edLimpiar">🧽 En blanco</button><button class="pill" id="edEjemplo">↺ Ejemplo</button><button class="pill" id="edFicha">📋 Mi ficha</button><button class="pill big" id="edCompartir">🔗 Compartir</button><button class="pill big" id="edJugarReto">🎯 Jugar un reto</button></div>`;
-  $('mission').appendChild(box);
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{edPieza=b.dataset.p; box.querySelectorAll('.ed-pieza').forEach(x=>x.classList.toggle('on',x===b));});
-  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ edGrupo=+b.dataset.g; box.querySelectorAll('.ed-tab').forEach(x=>x.classList.toggle('on',x===b)); box.querySelectorAll('[data-gp]').forEach(x=>x.hidden=+x.dataset.gp!==edGrupo); });
   box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ const [dx,dy]=b.dataset.v.split(',').map(Number); edMoverVista(dx,dy); });
+  $('edProgramar').onclick=()=>{ edModo='programar'; edAplicarModo(); toast('🧩 Programa tu robot y pruébalo con ▶ Jugar. Para seguir creando: 🛠️ Crear nivel'); };
   $('edMundo').onchange=e=>edConfig({m:e.target.value});
   $('edTam').onchange=e=>edConfig({t:e.target.value});
   $('edJug').onchange=e=>edConfig({j:+e.target.value});

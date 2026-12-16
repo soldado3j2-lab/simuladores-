@@ -1000,6 +1000,26 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .ed-grupo[hidden]{display:none}
 #level[data-juego=robo] .ed-pieza{min-width:62px;padding:3px 6px;font-size:19px}
 #level[data-juego=robo] .ed-pieza small{font-size:10px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- Crear y retar: piezas a la izquierda, solo el juego a la derecha --- */
+.ed-crear-panel{display:none}
+#level.ed-crear .panel.editor>.ed-bar,#level.ed-crear .panel.editor>.ed-body{display:none}
+#level.ed-crear .ed-crear-panel{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;padding:12px 14px;position:relative;z-index:1}
+#level.ed-crear #mission{display:none}
+.ed-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}
+.ed-cab .ed-programar{margin-left:auto;font-size:15px;padding:8px 14px}
+.ed-crear-panel .ed-config{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ed-grupos{display:flex;flex-direction:column;gap:8px}
+.ed-grupo h4{margin:0 0 4px;font-size:14px;color:var(--tinta,#3B2618)}
+.ed-crear-panel .ed-pieza{min-width:68px;padding:4px 6px}
+.ed-crear-panel .ed-pieza .ed-emoji{font-size:24px;line-height:32px}
+.ed-pieza .ed-arte{width:40px;height:40px;object-fit:contain}
+.ed-acciones{margin-top:auto}
+.ed-volver{font-weight:700}
+.ed-volver{background:#ffd60a!important;color:#3B2618!important;border-radius:10px!important;padding:5px 10px!important}
+/* sin la meta arriba, el juego no se estira: mantiene su forma y queda centrado */
+#level.ed-crear[data-juego=robo]:not(.aventura) .gamecol{justify-content:center}
+#level.ed-crear[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:calc((100dvh - 150px)*800/480)}
 </style>
 </head>
 <body>
@@ -2566,6 +2586,15 @@ function renderZone(){
   const z=$('zoneSeg'); z.innerHTML='';
   const on=usesRobot(level); z.style.display=on?'':'none';
   if(!on){$('zoneTip').textContent='Cada misión empieza desde cero: ¡programa de nuevo tu robot!';return;}
+  // Robo Misiones: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
+  if(GAME==='robo'){
+    z.style.display='none'; zone='robot';
+    const C=codeFor(level), R=robotOf(); let movidas=0;
+    for(let pi=0;pi<C.length;pi++) if(C[pi]&&C[pi].length){ while(R.length<=pi) R.push([]); R[pi].push(...C[pi]); movidas+=C[pi].length; C[pi]=[]; }
+    if(movidas) save();
+    $('zoneTip').textContent=level.editor||level.reto?'':level.reset?'Este nivel empieza desde cero':'Lo básico se guarda; lo nuevo de la isla se programa otra vez';
+    return;
+  }
   for(const [k,label,tip] of [['robot','🤖 Mi robot','Se guarda y funciona en todas las misiones'],['nivel','📍 Este nivel','Solo funciona en esta misión']]){
     const b=document.createElement('button'); b.className='segb'+(zone===k?' on':''); b.textContent=label; b.title=tip;
     b.onclick=()=>{zone=k;renderZone();renderWorkspace();};
@@ -2741,7 +2770,7 @@ function renderWorkspace(){
   if(!stacks.length){
     const e=document.createElement('div'); e.className='ws-empty';
     const who=level.players===2?`del <b style="color:${colP(curPlayer)}">Jugador ${curPlayer+1}</b>`:'';
-    e.innerHTML=!usesRobot(level)?`🔄 <b>Misión nueva, programa nuevo</b> ${who}: arma otra vez los controles de tu robot.<br>Arrastra bloques desde la izquierda 👈`:zone==='robot'?`<b>Mi robot</b> ${who}: lo que programes aquí se guarda y funciona en <b>todas</b> las misiones.<br>Arrastra bloques desde la izquierda 👈`:`<b>Este nivel</b> ${who}: lo que programes aquí solo funciona en esta misión.<br>Arrastra bloques desde la izquierda 👈`;
+    e.innerHTML=!usesRobot(level)?`🔄 <b>Misión nueva, programa nuevo</b> ${who}: arma otra vez los controles de tu robot.<br>Arrastra bloques desde la izquierda 👈`:GAME==='robo'&&!level.editor&&!level.reto?(level.reset?`🧹 <b>Mi robot empieza vacío</b> ${who}: programa todo otra vez, lo de antes y lo nuevo de esta isla.`:`<b>Mi robot</b> ${who}: lo básico se guarda entre misiones; lo nuevo de esta isla se programa en cada nivel.`)+`<br>Arrastra bloques desde la izquierda 👈`:zone==='robot'?`<b>Mi robot</b> ${who}: lo que programes aquí se guarda y funciona en <b>todas</b> las misiones.<br>Arrastra bloques desde la izquierda 👈`:`<b>Este nivel</b> ${who}: lo que programes aquí solo funciona en esta misión.<br>Arrastra bloques desde la izquierda 👈`;
     wsInner.appendChild(e);
   }
   for(const st of stacks){
@@ -8258,7 +8287,7 @@ const ED_PIEZAS=ED_GRUPOS.flatMap(g=>g[1]);
 const ED_MUNDOS=[['pradera','🌿','Pradera'],['cueva','💎','Cueva'],['hielo','❄️','Hielo'],['fabrica','🌋','Fábrica'],['npc','🛠️','Taller'],['desierto','🏜️','Desierto'],['neon','🌃','Neón'],['cielo','☁️','Cielo']];
 const ED_TAM={corto:[20,12,'Corto · 1 pantalla'],largo:[60,12,'Largo · 3 pantallas'],alto:[20,30,'Vertical · hacia arriba']};
 const ED_EJEMPLO=['....................','....................','....................','..........*.........','.........###........','....................','...*..........N.....','..###......#######..','....................','.1.....^^.....E...F.',G20,G20];
-let edPieza='#', edHover=null, edPintando=false, edGrupo=0;
+let edPieza='#', edHover=null, edPintando=false;
 const lvCrea=LEVELS.find(l=>l.id==='crea');
 const edVacio=(w,h)=>[...Array(h-2).fill('.'.repeat(w)),'#'.repeat(w),'#'.repeat(w)];
 // el nivel del alumno: {m: mundo, t: tamaño, j: jugadores, map}; se pasa del formato viejo (solo el mapa 20×12)
@@ -8312,7 +8341,7 @@ function edCelda(ev){
   const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY;
   return [Math.floor(x/T),Math.floor(y/T)];
 }
-const edActivo=()=>level&&level.editor&&!playing&&!AV.on;
+const edActivo=()=>level&&level.editor&&!playing&&!AV.on&&edModo==='crear';
 canvas.addEventListener('pointerdown',ev=>{if(!edActivo()) return; edPintando=true; edPoner(...edCelda(ev));});
 canvas.addEventListener('pointermove',ev=>{if(!edActivo()){edHover=null; return;} edHover=edCelda(ev); if(edPintando&&ev.buttons) edPoner(...edHover);});
 window.addEventListener('pointerup',()=>{edPintando=false;});
@@ -8333,24 +8362,45 @@ function edOverlay(){
   ctx.fillStyle='rgba(20,20,40,.75)'; rr(W/2-tw/2,H-40,tw,28,14); ctx.fill();
   ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(txt,W/2,H-21);
 }
-// panel de piezas y opciones debajo de la meta de la misión
+/* Pantalla de «Crear y retar» (pedido del profesor): mientras se CREA, las piezas van a la izquierda,
+   donde están los bloques, y a la derecha queda solo el juego. Con «🧩 Programar mi robot» se pasa a la
+   hoja de bloques; con «🛠️ Crear nivel» se vuelve. Las piezas solo se ponen en modo crear. */
+let edModo='crear';
+// dibujos a crayón de cada pieza (encargo «editor-crayon»): ILUS['ed_<nombre>']; si no hay dibujo, se usa el emoji
+const ED_ARTE={'#':'bloque','.':'borrar','1':'inicio','2':'inicio2','F':'bandera','*':'estrella','E':'slime','G':'enemigo','N':'npc','^':'pinchos','L':'lava','~':'agua','R':'roca',
+  'O':'caja','K':'llave','D':'puerta','W':'muro','a':'boton','A':'reja','@':'poder','/':'rampa_sube','\\':'rampa_baja','I':'hielo','M':'movil','=':'resorte','|':'cuerda','%':'viento','Y':'ascensor','S':'arena','T':'trepar','U':'movediza'};
+function edIcono(ch,ic){
+  const k='ed_'+ED_ARTE[ch], src=typeof ILUS!=='undefined'&&ILUS[k];
+  return src?`<img class="ed-arte" src="${src}" alt="">`:`<span class="ed-emoji">${ic}</span>`;
+}
+function edAplicarModo(){
+  const lvEl=$('level'), crear=!!(level&&level.editor)&&edModo==='crear';
+  lvEl.classList.toggle('ed-crear',crear);
+  let b=$('btnEdCrear');
+  if(!b){ b=document.createElement('button'); b.id='btnEdCrear'; b.className='mini ed-volver'; b.type='button'; b.textContent='🛠️ Crear nivel';
+    b.onclick=()=>{ edModo='crear'; if(playing) stopGame(); edAplicarModo(); };
+    const bar=document.querySelector('#level .ed-bar'); bar.insertBefore(b,bar.firstChild); }
+  b.hidden=!(level&&level.editor);
+  const caja=$('edCrear'); if(caja&&!(level&&level.editor)) caja.innerHTML='';
+}
 function edPanel(){
+  edAplicarModo();
   if(!level||!level.editor) return;
   const d=edDatos(), grande=d.t!=='corto';
+  let box=$('edCrear');
+  if(!box){ box=document.createElement('div'); box.id='edCrear'; box.className='ed-crear-panel'; document.querySelector('#level .panel.editor').appendChild(box); }
   const sel=(id,ops,v)=>`<select id="${id}">${ops.map(([k,ic,n])=>`<option value="${k}"${k===v?' selected':''}>${ic?ic+' ':''}${n}</option>`).join('')}</select>`;
-  const box=document.createElement('div'); box.className='ed-piezas';
-  box.innerHTML=`<div class="ed-config">
+  box.innerHTML=`<div class="ed-cab"><b>🛠️ Crea tu nivel</b><button class="play ed-programar" id="edProgramar" type="button">🧩 Programar mi robot</button></div>
+    <div class="ed-config">
       <label>Mundo ${sel('edMundo',ED_MUNDOS,d.m)}</label>
       <label>Tamaño ${sel('edTam',Object.entries(ED_TAM).map(([k,v])=>[k,'',v[2]]),d.t)}</label>
       <label>Jugadores ${sel('edJug',[['1','👤','1 jugador'],['2','👥','2 jugadores']],String(d.j))}</label>
       ${grande?`<span class="ed-vista">Vista ${d.t==='alto'?'<button class="pill" data-v="0,-320" title="Subir la vista">▲</button><button class="pill" data-v="0,320" title="Bajar la vista">▼</button>':'<button class="pill" data-v="-400,0" title="Mover la vista a la izquierda">◀</button><button class="pill" data-v="400,0" title="Mover la vista a la derecha">▶</button>'}</span>`:''}</div>
-    <div class="ed-tabs">${ED_GRUPOS.map(([g],k)=>`<button class="ed-tab${k===edGrupo?' on':''}" data-g="${k}">${g}</button>`).join('')}</div>
-    ${ED_GRUPOS.map(([g,ps],k)=>`<div class="ed-fila ed-grupo" data-gp="${k}"${k===edGrupo?'':' hidden'}>${ps.filter(([ch])=>ch!=='2'||d.j===2).map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${esc(ch)}" title="${n}">${ic}<small>${n}</small></button>`).join('')}</div>`).join('')}
+    <div class="ed-grupos">${ED_GRUPOS.map(([g,ps])=>`<div class="ed-grupo"><h4>${g}</h4><div class="ed-fila">${ps.filter(([ch])=>ch!=='2'||d.j===2).map(([ch,ic,n])=>`<button class="ed-pieza${ch===edPieza?' on':''}" data-p="${esc(ch)}" title="${n}">${edIcono(ch,ic)}<small>${n}</small></button>`).join('')}</div></div>`).join('')}</div>
     <div class="ed-fila ed-acciones"><button class="pill" id="edLimpiar">🧽 En blanco</button><button class="pill" id="edEjemplo">↺ Ejemplo</button><button class="pill" id="edFicha">📋 Mi ficha</button><button class="pill big" id="edCompartir">🔗 Compartir</button><button class="pill big" id="edJugarReto">🎯 Jugar un reto</button></div>`;
-  $('mission').appendChild(box);
   box.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{edPieza=b.dataset.p; box.querySelectorAll('.ed-pieza').forEach(x=>x.classList.toggle('on',x===b));});
-  box.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ edGrupo=+b.dataset.g; box.querySelectorAll('.ed-tab').forEach(x=>x.classList.toggle('on',x===b)); box.querySelectorAll('[data-gp]').forEach(x=>x.hidden=+x.dataset.gp!==edGrupo); });
   box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ const [dx,dy]=b.dataset.v.split(',').map(Number); edMoverVista(dx,dy); });
+  $('edProgramar').onclick=()=>{ edModo='programar'; edAplicarModo(); toast('🧩 Programa tu robot y pruébalo con ▶ Jugar. Para seguir creando: 🛠️ Crear nivel'); };
   $('edMundo').onchange=e=>edConfig({m:e.target.value});
   $('edTam').onchange=e=>edConfig({t:e.target.value});
   $('edJug').onchange=e=>edConfig({j:+e.target.value});
@@ -8920,9 +8970,29 @@ function estOverlay(){
 // para que de tanto repetirlo se lo aprendan (pedido del profesor).
 // Solo al abrirlo desde el mapa o con «Siguiente» (las pruebas cargan la solución antes de openLevel).
 function robotVacio(lv){ const R=robotOf(); R[0]=[]; if(store.code) store.code[lv.id]=[[],[],[]]; save(); }
+/* Qué se guarda en «Mi robot» (pedido del profesor, diciembre 2026):
+   - Nivel 1 y Nivel 2 de cada isla (reset:true): el robot empieza vacío y se programa todo.
+   - Desde el primer cooperativo o el primer Solo (y jefe): el robot trae «lo básico» guardado,
+     pero las teclas que usan lo NUEVO de esa isla se borran al abrir cada nivel: lo que se está
+     aprendiendo se programa en todos los niveles de la isla.
+   - Lo nuevo de una isla = los bloques de las estaciones de su Nivel 1 que no son «Repaso». */
+function bloquesNuevosIsla(w){
+  const n1=GL().find(l=>l.world===w&&l.reset&&l.stations); if(!n1) return new Set();
+  return new Set(n1.stations.filter(s=>!/^repaso/i.test(s.titulo||'')).flatMap(s=>s.blocks||[]));
+}
+function robotSinLoNuevo(lv){
+  if(!lv||GAME!=='robo'||lv.reset||lv.long||lv.propio||lv.free||lv.editor||lv.reto||!usesRobot(lv)) return 0;
+  const nuevos=bloquesNuevosIsla(lv.world); if(!nuevos.size) return 0;
+  const R=robotOf(); let n=0;
+  for(const pi of [0,1]) if(R[pi]) R[pi]=R[pi].filter(st=>{ const usa=[...tiposDe([st])].some(t=>nuevos.has(t)); if(usa) n++; return !usa; });
+  if(n) save(); return n;
+}
 function abrirNivel(lv,i){
-  if(lv&&lv.reset&&!(typeof PROFE!=='undefined'&&PROFE)){ robotVacio(lv); openLevel(lv,i); toast('🧹 '+etiquetaNivel(lv)+': tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
+  const profe=typeof PROFE!=='undefined'&&PROFE;
+  if(lv&&lv.reset&&!profe){ robotVacio(lv); openLevel(lv,i); toast('🧹 '+etiquetaNivel(lv)+': tu robot empieza vacío. ¡Vuelve a programarlo!'); return; }
+  const n=profe?0:robotSinLoNuevo(lv);
   openLevel(lv,i);
+  if(n){ const wd=GAMES.robo.worlds[lv.world]; setTimeout(()=>toast(`🧩 Tu robot guarda lo básico. Lo nuevo de ${wd?wd.name:'esta isla'} prográmalo otra vez en este nivel.`),300); }
 }
 // al abrir un nivel desde el mapa se empieza desde el principio
 function estAbrir(lv){ if(lv) EST.cp[lv.id]=null; EST.pausa=false; EST.nuevos=[]; }

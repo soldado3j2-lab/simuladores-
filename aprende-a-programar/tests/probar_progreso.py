@@ -425,6 +425,41 @@ prueba("crear y retar: mundo, tamaño, jugadores, código para compartir y reto"
   delete store.miNivel; return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
+prueba("crear y retar: piezas a la izquierda, solo el juego a la derecha, botón para programar")(r"""
+() => {
+  const malo = []; GAME = 'robo'; show('map'); renderMap(); $('btnFreeMap').click();
+  const vis = el => !!el && getComputedStyle(el).display !== 'none' && el.offsetParent !== null;
+  if (!$('level').classList.contains('ed-crear')) malo.push('no abrió en modo crear');
+  if (!vis($('edCrear')) || vis($('mission')) || vis($('palette'))) malo.push('crear: piezas, meta o bloques mal');
+  if (document.querySelectorAll('#edCrear .ed-pieza').length < 30) malo.push('faltan piezas en el panel');
+  $('edProgramar').click();
+  if (vis($('edCrear')) || !vis($('palette')) || !vis($('btnEdCrear'))) malo.push('programar: no se ve la hoja de bloques');
+  if (edActivo()) malo.push('se pueden poner piezas mientras programa');
+  $('btnEdCrear').click(); if (!edActivo()) malo.push('no volvió a crear');
+  const L = GL(), i = L.findIndex(l => l.id === 'hb'); openLevel(L[i], i);
+  if ($('level').classList.contains('ed-crear') || !$('btnEdCrear').hidden) malo.push('el modo crear quedó en otra misión');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("mi robot: una sola hoja, N1 y N2 vacíos, lo nuevo de la isla se programa en cada nivel")(r"""
+() => {
+  const malo = []; GAME = 'robo'; const L = GL(), R = robotOf(), ir = id => { const i = L.findIndex(l => l.id === id); abrirNivel(L[i], i); };
+  const pila = t => ({x: 0, y: 0, blocks: [{type: 'tecla', args: {key: 'ArrowUp'}}, {type: t, args: {}}]});
+  if (![...bloquesNuevosIsla('hielo')].includes('repetir') || bloquesNuevosIsla('hielo').has('saltar')) malo.push('nuevos de hielo: ' + [...bloquesNuevosIsla('hielo')]);
+  R[0] = [pila('saltar'), pila('repetir')]; save(); ir('hc1');
+  const t0 = R[0].map(s => [...tiposDe([s])].join(','));
+  if (R[0].length !== 1 || t0.join().includes('repetir')) malo.push('cooperativo de hielo: ' + t0.join(' / '));
+  if ($('zoneSeg').style.display !== 'none' || zone !== 'robot') malo.push('se ven las pestañas');
+  // lo que quedó en «Este nivel» pasa a la hoja
+  codeFor(L[L.findIndex(l => l.id === 'hc')])[0] = [pila('saltar')]; R[0] = [pila('saltar')]; save(); ir('hc');
+  if (R[0].length !== 2 || codeFor(level)[0].length) malo.push('no pasó «Este nivel» a la hoja');
+  // Pradera no guarda; N1 y N2 empiezan vacíos
+  R[0] = [pila('saltar')]; ir('hb'); if (robotOf()[0].length) malo.push('N2 no empezó vacío');
+  R[0] = [pila('saltar'), pila('agachar')]; ir('cs1'); if (robotOf()[0].length !== 1) malo.push('solo de cueva no quitó agachar');
+  R[0] = [pila('saltar'), pila('agachar')]; ir('hc1'); if (robotOf()[0].length !== 2) malo.push('en hielo quitó lo de la cueva');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
 prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
 () => {
   GAME = 'robo'; const L = GL(), i = L.findIndex(l => l.id === 'n2');

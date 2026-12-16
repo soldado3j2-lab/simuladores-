@@ -140,6 +140,15 @@ function renderZone(){
   const z=$('zoneSeg'); z.innerHTML='';
   const on=usesRobot(level); z.style.display=on?'':'none';
   if(!on){$('zoneTip').textContent='Cada misión empieza desde cero: ¡programa de nuevo tu robot!';return;}
+  // Robo Misiones: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
+  if(GAME==='robo'){
+    z.style.display='none'; zone='robot';
+    const C=codeFor(level), R=robotOf(); let movidas=0;
+    for(let pi=0;pi<C.length;pi++) if(C[pi]&&C[pi].length){ while(R.length<=pi) R.push([]); R[pi].push(...C[pi]); movidas+=C[pi].length; C[pi]=[]; }
+    if(movidas) save();
+    $('zoneTip').textContent=level.editor||level.reto?'':level.reset?'Este nivel empieza desde cero':'Lo básico se guarda; lo nuevo de la isla se programa otra vez';
+    return;
+  }
   for(const [k,label,tip] of [['robot','🤖 Mi robot','Se guarda y funciona en todas las misiones'],['nivel','📍 Este nivel','Solo funciona en esta misión']]){
     const b=document.createElement('button'); b.className='segb'+(zone===k?' on':''); b.textContent=label; b.title=tip;
     b.onclick=()=>{zone=k;renderZone();renderWorkspace();};

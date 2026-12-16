@@ -142,7 +142,7 @@ function renderWorkspace(){
   if(!stacks.length){
     const e=document.createElement('div'); e.className='ws-empty';
     const who=level.players===2?`del <b style="color:${colP(curPlayer)}">Jugador ${curPlayer+1}</b>`:'';
-    e.innerHTML=!usesRobot(level)?`🔄 <b>Misión nueva, programa nuevo</b> ${who}: arma otra vez los controles de tu robot.<br>Arrastra bloques desde la izquierda 👈`:zone==='robot'?`<b>Mi robot</b> ${who}: lo que programes aquí se guarda y funciona en <b>todas</b> las misiones.<br>Arrastra bloques desde la izquierda 👈`:`<b>Este nivel</b> ${who}: lo que programes aquí solo funciona en esta misión.<br>Arrastra bloques desde la izquierda 👈`;
+    e.innerHTML=!usesRobot(level)?`🔄 <b>Misión nueva, programa nuevo</b> ${who}: arma otra vez los controles de tu robot.<br>Arrastra bloques desde la izquierda 👈`:GAME==='robo'&&!level.editor&&!level.reto?(level.reset?`🧹 <b>Mi robot empieza vacío</b> ${who}: programa todo otra vez, lo de antes y lo nuevo de esta isla.`:`<b>Mi robot</b> ${who}: lo básico se guarda entre misiones; lo nuevo de esta isla se programa en cada nivel.`)+`<br>Arrastra bloques desde la izquierda 👈`:zone==='robot'?`<b>Mi robot</b> ${who}: lo que programes aquí se guarda y funciona en <b>todas</b> las misiones.<br>Arrastra bloques desde la izquierda 👈`:`<b>Este nivel</b> ${who}: lo que programes aquí solo funciona en esta misión.<br>Arrastra bloques desde la izquierda 👈`;
     wsInner.appendChild(e);
   }
   for(const st of stacks){

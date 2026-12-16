@@ -987,3 +987,23 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .ed-grupo[hidden]{display:none}
 #level[data-juego=robo] .ed-pieza{min-width:62px;padding:3px 6px;font-size:19px}
 #level[data-juego=robo] .ed-pieza small{font-size:10px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- Crear y retar: piezas a la izquierda, solo el juego a la derecha --- */
+.ed-crear-panel{display:none}
+#level.ed-crear .panel.editor>.ed-bar,#level.ed-crear .panel.editor>.ed-body{display:none}
+#level.ed-crear .ed-crear-panel{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:auto;padding:12px 14px;position:relative;z-index:1}
+#level.ed-crear #mission{display:none}
+.ed-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:18px}
+.ed-cab .ed-programar{margin-left:auto;font-size:15px;padding:8px 14px}
+.ed-crear-panel .ed-config{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.ed-grupos{display:flex;flex-direction:column;gap:8px}
+.ed-grupo h4{margin:0 0 4px;font-size:14px;color:var(--tinta,#3B2618)}
+.ed-crear-panel .ed-pieza{min-width:68px;padding:4px 6px}
+.ed-crear-panel .ed-pieza .ed-emoji{font-size:24px;line-height:32px}
+.ed-pieza .ed-arte{width:40px;height:40px;object-fit:contain}
+.ed-acciones{margin-top:auto}
+.ed-volver{font-weight:700}
+.ed-volver{background:#ffd60a!important;color:#3B2618!important;border-radius:10px!important;padding:5px 10px!important}
+/* sin la meta arriba, el juego no se estira: mantiene su forma y queda centrado */
+#level.ed-crear[data-juego=robo]:not(.aventura) .gamecol{justify-content:center}
+#level.ed-crear[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:calc((100dvh - 150px)*800/480)}
