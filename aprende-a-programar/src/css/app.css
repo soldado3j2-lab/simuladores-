@@ -1025,6 +1025,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 }
 @media (max-width:1100px){ #level.hoja-grande[data-juego=robo]:not(.aventura) .editor{height:82vh!important} }
 #level.hoja-grande[data-juego=robo] .mission .m-exp{display:none}
+#level.hoja-grande[data-juego=robo]:not(.aventura) .mission .m-goal{font-size:14px;line-height:1.3}
+#level.hoja-grande[data-juego=robo]:not(.aventura) .mission .m-new{display:none}
 #level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
 
 /* =========================================================
@@ -1094,3 +1096,11 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.rm-isla,.rm-jugar{transition:none}}
 .rm-isla img{border-radius:10px;border:3px solid #fff;box-shadow:0 3px 6px rgba(59,38,24,.25);filter:none;aspect-ratio:4/3;object-fit:cover}
 .rm-isla.ganada img{border-color:#9bd27f}
+
+/* estrella de programador ⭐ (40-estrella.js) */
+.gana-prog{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px auto 2px;padding:6px 12px;border:2px dashed #b8a47e;border-radius:12px;max-width:460px;font-size:15px;color:#5a4630}
+.gana-prog.ok{border:2px solid #3b7bd9;background:rgba(59,123,217,.08);color:#3B2618}
+.gana-prog .prog-ico,.ow-prog .prog-ico{width:34px;height:34px;flex:none}
+.ow-prog{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0;color:#5a4630}
+.ow-prog.ok{color:#2c5fa8;font-weight:700}
+.ow-nodo .ow-prog-marca{pointer-events:none}

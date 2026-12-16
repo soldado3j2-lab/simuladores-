@@ -32,6 +32,7 @@ const INSIGNIAS=[
   {id:'escalador',n:'Escalador nato',ico:'🧗',premio:()=>avCuenta(lv=>lv.solo)>=4,como:'Gana 4 niveles Solo'},
   {id:'cazajefes',n:'Cazajefes',ico:'⚔️',premio:()=>lookJefes()>=2,como:'Vence a 2 jefes'},
   {id:'cazamonedas',n:'Cazamonedas',ico:'🪙',premio:()=>lookDesafios()>=2,como:'Gana 2 Desafíos'},
+  {id:'programador',n:'Programador',ico:'⭐',premio:()=>typeof progCuenta==='function'&&progCuenta()>=10,como:'Gana 10 estrellas de programador'},
   {id:'mente',n:'Mente maestra',ico:'🧠',premio:()=>lookGanadas()>=40,como:'Gana 40 misiones'},
   {id:'leyenda',n:'Leyenda',ico:'🏆',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||store.done[lv.id]),como:'Termina todo el juego'},
 ];

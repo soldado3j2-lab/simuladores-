@@ -226,6 +226,7 @@ const numOrStr=v=>{const n=parseFloat(String(v).replace(',','.')); return isNaN(
 function evalArg(p,b,k){const ab=b.argBlocks&&b.argBlocks[k]; return ab?evalRep(p,ab):b.args[k];}
 function N(p,b,k){const v=parseFloat(String(evalArg(p,b,k)).replace(',','.')); return isNaN(v)?0:v;}
 function evalRep(p,r){
+  PROG_USO.add(r.type);
   switch(r.type){
     case 'op_add': return N(p,r,'a')+N(p,r,'b');
     case 'op_sub': return N(p,r,'a')-N(p,r,'b');
@@ -246,6 +247,7 @@ function evalRep(p,r){
 }
 function cond(p,c){
   if(!c) return false;
+  PROG_USO.add(c.type);
   switch(c.type){
     case 'op_gt': return N(p,c,'a')>N(p,c,'b');
     case 'op_lt': return N(p,c,'a')<N(p,c,'b');
@@ -290,8 +292,9 @@ function subirRobot(p,n){
   p.subeH+=d; p.dy-=d;
 }
 function* execList(p,list){for(let i=0;i<list.length;i++) yield* execBlock(p,list[i]);}
-function* execStack(p,st){for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
+function* execStack(p,st){progAnota(st.blocks[0]); for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
 function* execBlock(p,b){
+  PROG_USO.add(b.type);   // 40-estrella.js: bloques que corrieron
   switch(b.type){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
@@ -618,15 +621,16 @@ function finishLevel(title){
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
+  const prog=progRevisar(level);
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
-  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
+  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${prog}${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
-  runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
+  PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();

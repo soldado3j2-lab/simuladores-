@@ -70,15 +70,17 @@ function mezclar(local,otro){
   const m=normalizar(JSON.parse(JSON.stringify(Object.assign({v:3},viejo,nuevo))));
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
+  m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
 }
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
-// misiones por juego y puntos (misión 1, jefe 3) para la tabla del profesor y el ranking
+// misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
 function calcResumen(){
   const r={puntos:0,desafios:[]};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0);
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
+    r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
     for(const l of L) if(l.desafio) r.desafios.push(l.id);}
   return r;
 }
@@ -190,7 +192,7 @@ function rankingHTML(grupos,mio,curso){
   if(!grupos.length) return `<h3>🏆 Ranking de grupos</h3><p>Todavía no hay grupos${curso?' en '+esc(curso):''}.</p>`;
   const medalla=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
   return `<h3>🏆 Ranking de grupos${curso?' · '+esc(curso):''}</h3>
-  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1 y cada jefe 3.</p>
+  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1, cada jefe 3, cada Desafío 5 y cada estrella de programador ⭐ 1 más.</p>
   <ol class="rk">${grupos.map((e,i)=>`<li class="${mio&&e.grupo===mio?'rk-mio':''}"><span class="rk-pos">${medalla(i)}</span><span class="rk-eq"><b>${esc(e.nombre)}</b>${mio&&e.grupo===mio?' <em>(tu grupo)</em>':''}<small>${(e.integrantes||[]).map(esc).join(' · ')}</small></span><span class="rk-pts"><b>${Number(e.puntos)||0}</b><small>puntos</small></span></li>`).join('')}</ol>`;
 }
 if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();

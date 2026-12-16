@@ -186,8 +186,8 @@ const DLEVELS=[
  {world:'desierto',desafio:true,propio:true,noKeys:true,trepar:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar','inicio','siempre'],id:'dde',title:'El explorador solo',chips:['desafío','sensor','programa automático'],newBlocks:[],players:1,
   goal:'🪙 El teclado está apagado: tu robot debe cruzar solo el desierto, coger la estrella y llegar a la bandera. Si lo logras, tu grupo gana una moneda.',
   explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no recibe teclas</b>. Tiene que decidir solo con el sensor «¿toco pared?»: caminar cuando no toca pared y trepar cuando sí. Hay una arena movediza al pie de una pared: si se queda quieto, se hunde.',
-  hint:'«al hacer clic en 🏁» → «por siempre» → «si ¿toco pared? entonces subir 4, si no mover 3». Prueba otros números: ¿qué pasa si camina muy lento en la arena?',
-  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('subir',{n:4})],B('spared'),[B('mover',{n:3})])]))]],
+  hint:'«al hacer clic en 🏁» → «por siempre» → «repetir hasta que ¿toco pared?: mover 3» y después «repetir hasta que no ¿toco pared?: subir 4». (También sirve con «si… si no», pero con «repetir hasta que» ganas la ⭐). Prueba otros números: ¿qué pasa si camina muy lento en la arena?',
+  sol:[[S(B('inicio'),B('siempre',{},[B('hasta',{},[B('mover',{n:3})],B('spared')),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('spared')}))]))]],
   map:DMAP.dd},
 ];
 (function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of DLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];

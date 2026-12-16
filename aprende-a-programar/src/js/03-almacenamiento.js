@@ -14,6 +14,7 @@ function normalizar(s){
   if(!st.code||typeof st.code!=='object') st.code={};
   for(const k of ROBOTS) if(!Array.isArray(st[k])||st[k].length<2) st[k]=[[],[]];
   if(!Array.isArray(st.vars)) st.vars=[];
+  if(!st.prog||typeof st.prog!=='object'||Array.isArray(st.prog)) st.prog={};
   if(st.v!==3){
     if(!st.robot[0].length&&!st.robot[1].length){
       for(const id of ['m8','m7','m6','m5','m4','m3','m2','m1']){const c=st.code[id]; if(c&&((c[0]||[]).length||(c[1]||[]).length)){st.robot=JSON.parse(JSON.stringify(c)); break;}}

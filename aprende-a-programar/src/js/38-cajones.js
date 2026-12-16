@@ -101,15 +101,20 @@ function hojaGrande(v){
 (function(){
   const bar=document.querySelector('#level .ed-bar'); if(!bar) return;
   const b=document.createElement('button'); b.id='btnHojaGrande'; b.type='button'; b.className='mini hoja-btn'; b.textContent='🔍 Hoja grande';
-  b.title='Agranda la hoja para programar con más espacio (o haz clic en tu robot)';
+  b.title='Agranda la hoja para programar con más espacio (también se agranda sola cuando haces clic en los bloques)';
   b.onclick=()=>hojaGrande();
   bar.insertBefore(b,$('btnClear'));
 })();
-canvas.addEventListener('click',ev=>{
-  if(GAME!=='robo'||playing||AV.on||!level||(level.editor&&typeof edModo!=='undefined'&&edModo==='crear')) return;
-  const p=players&&players[0]; if(!p) return;
-  const rc=canvas.getBoundingClientRect();
-  const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY;
-  const pw=p.w||30, ph=p.h||36, m=14;
-  if(x>=p.x-m&&x<=p.x+pw+m&&y>=p.y-m&&y<=p.y+ph+m) hojaGrande();
-});
+// pedido del profesor (diciembre 2026): el lado donde se hace clic se agranda solo.
+// Clic en los bloques → hoja grande (el juego se achica); clic en el juego o ▶ Jugar / ▶ Seguir → juego grande y misión plegada.
+const hojaAuto=()=>GAME==='robo'&&!(typeof AV!=='undefined'&&AV.on)&&!!level&&!(level.editor&&typeof edModo!=='undefined'&&edModo==='crear');
+function hojaPoner(on){ const el=$('level'); if(el&&el.classList.contains('hoja-grande')!==!!on) hojaGrande(on); }
+(function(){
+  const ed=document.querySelector('#level .panel.editor'), st=document.querySelector('#level .panel.stage'), mi=$('mission');
+  let enHoja=false;
+  // se agranda al soltar (pointerup), después de que termine el arrastre, para no rehacer la hoja a mitad de un arrastre
+  if(ed) ed.addEventListener('pointerdown',e=>{ enHoja=hojaAuto()&&!(e.target.closest&&e.target.closest('#btnHojaGrande')); });
+  document.addEventListener('pointerup',()=>{ if(!enHoja) return; enHoja=false; setTimeout(()=>{ try{ hojaPoner(true); }catch(e){} },0); });
+  for(const el of [st,mi]) if(el) el.addEventListener('pointerdown',e=>{ if(hojaAuto()&&!(e.target.closest&&e.target.closest('#mFold'))) hojaPoner(false); });
+  const bp=$('btnPlay'); if(bp) bp.addEventListener('click',()=>setTimeout(()=>{ try{ if(playing&&hojaAuto()){ hojaPoner(false); if(typeof pnPlegar==='function') pnPlegar(true); } }catch(e){} },0));
+})();

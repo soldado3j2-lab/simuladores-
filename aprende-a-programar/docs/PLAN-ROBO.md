@@ -250,7 +250,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 4 ✅ | Neón: variable propia «orbes» con monitor 📦, puerta que pide una cuenta (N1 «¿orbes?», N2 «gemas × 2»); Desafío `nde` con contador automático de orbes | Grande |
 | 5 ✅ | Cielo: bloque propio en el N1 («usar portal»), bloque con valor en el N2 («salto (valor)»), Desafío `kde` ordenado en «buscar la llave» y «volver a casa». **Sin obligar** (decisión del profesor): se puede ganar sin funciones; la estrella ⭐ de la fase 7 premiará usarlas | Grande |
 | 6 ✅ | Los 7 Solo 3 nuevos (`ps3`, `cs3`, `hs3`, `fs3`, `ds3`, `ns3`, `ks3`) con mecánicas 🆕: caja de color al azar y barreras roja/azul (sensor «¿llevo caja roja?»), zonas por altura (`r0`/`r1`) y ascensor de pisos («ascensor: ir al piso» con la variable «piso»). Falta que el profesor los juegue a mano | Grande |
-| 7 | Estrella de programador ⭐ y prueba del concepto en cada nivel | Mediano |
+| 7 ✅ | Estrella de programador ⭐ (`40-estrella.js`): se gana si el programa **usa de verdad** el concepto de la isla; sale en la victoria y en el mapa, suma 1 punto en el ranking y da la insignia «Programador» (10). Prueba del concepto: `probar_soluciones.py` dice ⭐ o «sin ⭐» por nivel y **exige** la ⭐ en el Nivel 1, el Nivel 2 y el Desafío (se ajustaron `ca`, `cb` y `dcu`: linterna que se apaga sola con «esperar»; y `dde`: «repetir hasta que»). En cooperativos, Solo y jefes solo se informa (decisión «sin obligar») | Mediano |
 
 Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los niveles cambiados.
 

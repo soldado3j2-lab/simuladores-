@@ -1038,6 +1038,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 }
 @media (max-width:1100px){ #level.hoja-grande[data-juego=robo]:not(.aventura) .editor{height:82vh!important} }
 #level.hoja-grande[data-juego=robo] .mission .m-exp{display:none}
+#level.hoja-grande[data-juego=robo]:not(.aventura) .mission .m-goal{font-size:14px;line-height:1.3}
+#level.hoja-grande[data-juego=robo]:not(.aventura) .mission .m-new{display:none}
 #level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
 
 /* =========================================================
@@ -1107,6 +1109,14 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 @media (prefers-reduced-motion:reduce){.rm-isla,.rm-jugar{transition:none}}
 .rm-isla img{border-radius:10px;border:3px solid #fff;box-shadow:0 3px 6px rgba(59,38,24,.25);filter:none;aspect-ratio:4/3;object-fit:cover}
 .rm-isla.ganada img{border-color:#9bd27f}
+
+/* estrella de programador ⭐ (40-estrella.js) */
+.gana-prog{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px auto 2px;padding:6px 12px;border:2px dashed #b8a47e;border-radius:12px;max-width:460px;font-size:15px;color:#5a4630}
+.gana-prog.ok{border:2px solid #3b7bd9;background:rgba(59,123,217,.08);color:#3B2618}
+.gana-prog .prog-ico,.ow-prog .prog-ico{width:34px;height:34px;flex:none}
+.ow-prog{display:flex;align-items:center;gap:6px;font-size:14px;margin:6px 0;color:#5a4630}
+.ow-prog.ok{color:#2c5fa8;font-weight:700}
+.ow-nodo .ow-prog-marca{pointer-events:none}
 </style>
 </head>
 <body>
@@ -2243,6 +2253,8 @@ const CTRL_ALL_SI=()=>[...CTRL_ALL.filter(st=>!(st[0][0]==='tecla'&&st[0][1].key
 const CTRL_ALL=[...CTRL_ESC,S(B('tecla',{key:'KeyP'}),B('planear'))];
 // Desafíos «desde cero»: el salto se arma con «subir» (mientras ↑ está presionada sube recto; al soltarla, cae)
 const esTecla=k=>st=>st[0][0]==='tecla'&&st[0][1].key===k;
+// linterna con tiempo (Cueva, fase 7): L la enciende, espera 3 segundos y la apaga sola → ahorra batería y gana la ⭐
+const CTRL_RUN_T=[...CTRL_RUN.filter(st=>!esTecla('KeyL')(st)),S(B('tecla',{key:'KeyL'}),B('linterna'),B('esperar',{n:3}),B('linterna'))];
 const UP_MANO=S(B('tecla',{key:'ArrowUp'}),B('subir',{n:8}));
 const aMano=ctrl=>[...ctrl.filter(st=>!esTecla('ArrowUp')(st)),UP_MANO];
 const UP_REP=S(B('tecla',{key:'ArrowUp'}),B('repetir',{n:20},[B('subir',{n:8})]));   // Hielo: «↑» corre una vez por pulsación → el salto se arma con repetir
@@ -2329,7 +2341,7 @@ const LEVELS=[
   goal:'⛏️ Cruza la cueva hasta la bandera. En cada 🧩 o 💡 aprendes algo nuevo.',
   explain:'Tu robot empieza <b>vacío</b>: en el Nivel 1 de cada mundo vuelves a programar todo, desde moverte. La cueva está oscura: solo ves cerca de tu robot y de los cristales. Las vagonetas te llevan sobre los pinchos y las rocas del techo <b>tiemblan</b> antes de caer.',
   hint:'Arrastra «al presionar tecla →» y engánchale «mover 5 pasos»; haz otro con ← y «mover -5 pasos». Pulsa ▶ Jugar y camina hasta la primera 🧩.',
-  sol:[CTRL_RUN], cheat:[CTRL],
+  sol:[CTRL_RUN_T], cheat:[CTRL],
   demo:[["ArrowRight",48],["ArrowRight+ArrowUp",3],["ArrowRight",40],["ArrowRight+ArrowUp",3],["ArrowRight",35],["KeyX",1],["",9],["KeyX",1],["",9],["KeyX",1],["",9],["KeyX",1],["ArrowRight",21],["Space",1],["ArrowRight",141],["",99],["ArrowRight",7],["",103],["ArrowRight",6],["",208],["ArrowRight",85],["ArrowDown+ArrowRight",112],["ArrowRight",16],["ArrowDown+ArrowRight",96],["ArrowRight",16],["",41],["ArrowUp",3],["",24],["ArrowRight",48],["ArrowRight+KeyL",1],["ArrowRight",30],["ArrowRight+ArrowUp",3],["ArrowRight",37],["ArrowRight+ArrowUp",3],["ArrowRight",37],["ArrowRight+ArrowUp",3],["ArrowRight",37],["ArrowRight+ArrowUp",3],["ArrowRight",37],["ArrowRight+ArrowUp",3],["ArrowRight",45],["ShiftLeft",36],["ArrowUp+ShiftLeft",3],["ShiftLeft",40],["ArrowUp+ShiftLeft",3],["ShiftLeft",49],["ArrowUp+ShiftLeft",3],["ShiftLeft",22]],
   map:["#############################################################################################################################################","#..........................#...........................#####....####...R.....................................................................","#..........................#...........................#####....####.........................................................................","#..........................#...........................#####....####.........................................................................","#..........................#...........................#####....####.........................................................................","#..........................#...........................#####....####.........................................................................","#..........................#.............*.............#####....####.......................*................................*................","#..........................#...........................#####....####.........................................................................","#..........................D...........................#####....####...........................#.............................................","#1..$...#.........$.K..E...D.....!...........!.....$...nnnnn.!..nnnn.!......$.........#........#........$........#........#..........#....F.#","#############..#######################M.....#####################################..#######...######..###########################..###########","#############^^#######################^^^^^^#####################################^^#######^^^######^^###########################^^###########"]},
  {world:'cueva',long:true,id:'cb',reset:true,bateria:600,title:'Las profundidades',chips:['todo junto','elegir habilidad'],newBlocks:[],players:1,
@@ -2338,7 +2350,7 @@ const LEVELS=[
   goal:'🕳️ Baja a lo más profundo: vagonetas, rocas que caen, túneles, un slime, una llave a oscuras y otra roca gigante.',
   explain:'Ya tienes todas las habilidades de la cueva: <b>tú eliges</b> cuáles usar en cada tramo. Cuida la <b>batería</b> 🔋 de tu linterna: apágala donde no la necesites. Los 📍 son puntos de control: si pierdes, vuelves al último.',
   hint:'Túnel bajo: agáchate. Oscuridad sin cristales: linterna. Roca gigante: corre. La llave está arriba, en las plataformas.',
-  sol:[CTRL_RUN], cheat:[CTRL_LUZ],
+  sol:[CTRL_RUN_T], cheat:[CTRL_LUZ],
   demo:[["ArrowRight",32],["",176],["ArrowRight",7],["",103],["ArrowRight",6],["",208],["ArrowRight",28],["",76],["ArrowRight",7],["",103],["ArrowRight",6],["",208],["ArrowRight",46],["",41],["ArrowUp",3],["",24],["ArrowRight",32],["",41],["ArrowUp",3],["",24],["ArrowRight",16],["ArrowDown+ArrowRight",110],["ArrowDown+KeyX",1],["ArrowDown",9],["ArrowDown+KeyX",1],["ArrowDown",9],["ArrowDown+KeyX",1],["ArrowDown",9],["ArrowDown+KeyX",1],["ArrowDown+ArrowRight",2],["ArrowRight",24],["ArrowDown+ArrowRight",96],["ArrowRight",16],["ArrowRight+KeyL",1],["ArrowRight",30],["ArrowRight+ArrowUp",3],["ArrowRight",23],["",5],["ArrowRight",6],["ArrowRight+ArrowUp",3],["ArrowRight",25],["Space",1],["ArrowRight",33],["ArrowRight+ArrowUp",3],["ArrowRight",72],["ArrowRight+ArrowUp",3],["ArrowRight",69],["ShiftLeft",31],["ArrowUp+ShiftLeft",3],["ShiftLeft",54],["ArrowUp+ShiftLeft",3],["ShiftLeft",54],["ArrowUp+ShiftLeft",3],["ShiftLeft",46]],
   map:["################################################################################################################################","#.........................R...R..#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......................#.........................................................","#................................#####.....####............K..........#.........................................................","#.......*........................#####.....####........*..###.........#......................................*..................","#................................#####.....####.......................#.........................................................","#................................#####.....####.......###.............D...............................#.........................","#1.!.........!.........$....!....nnnnn!.E..nnnn..$....................D...........$.......#...........#.....#...............F..#","######M.....###M.....###########################################..########..####################..###############..#############","######^^^^^^###^^^^^^###########################################^^########^^####################^^###############^^#############"]},
  {world:'cueva',dark:true,id:'cc1',title:'Dos pisos',chips:['cooperativo','agacharse'],newBlocks:[],players:2,
@@ -2373,7 +2385,7 @@ const LEVELS=[
   goal:'🪙 Cruza el lago subterráneo, baja por la mina a oscuras y abre la puerta del fondo. Si lo logras, tu grupo gana una moneda.',
   explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existe «saltar»</b>: el salto lo armas con «subir» (sube recto mientras mantienes la tecla; al soltarla, cae). El lago es muy ancho: caminando no llegas. En el piso del medio no se ven los pinchos si no enciendes la <b>linterna</b>, y el túnel es bajito.',
   hint:'1) Programa moverte, correr (Shift + «mover 9»), coger, linterna y agacharte. 2) El salto: «al presionar tecla ↑» + «subir 8 pasos». 3) Para cruzar el agua salta <b>mientras corres</b>: suelta ↑ pronto para no quedarte en el aire. 4) Abajo cae una roca cada cierto tiempo: espera tu momento. 5) Enciende la linterna (L), salta los pinchos y pasa el túnel agachado. 6) Coge la llave antes de bajar.',
-  sol:[aMano(CTRL_RUN)], cheat:[sinTecla(CTRL_RUN,'ArrowUp')],
+  sol:[aMano(CTRL_RUN_T)], cheat:[sinTecla(CTRL_RUN,'ArrowUp')],
   demo:[['KeyL',2],['ArrowRight+ShiftLeft',17],['',3],['ArrowRight+ArrowUp+ShiftLeft',10],['ArrowRight+ShiftLeft',17],['',2],['ArrowRight+ShiftLeft',8],['ArrowLeft+ShiftLeft',592],['',6],['ArrowLeft',9],['',3],['ArrowLeft+ArrowUp',10],['ArrowLeft',17],['',2],['ArrowDown+ArrowLeft',77],['',3],['ArrowLeft',24],['',3],['ArrowLeft+ArrowUp',10],['ArrowLeft',17],['',2],['ArrowRight',3],['',3],['Space',2],['',6],['ArrowLeft',24],['',12],['ArrowRight',127],['',3]],
   map:['....................','..........*.........','.1..................','########~~~~~~#####.','........######.r....','..........#####.....','....K.^....nnn..^...','...#################','...............D....','..........*....D..F.','####################','####################']},
  {world:'hielo',long:true,id:'ha',title:'Ruta helada',chips:['repetir','por siempre','doble salto','bucles'],reset:true,inicio:['tecla','mover'],newBlocks:['repetir','dsalto','siempre'],players:1,
@@ -2548,6 +2560,7 @@ function normalizar(s){
   if(!st.code||typeof st.code!=='object') st.code={};
   for(const k of ROBOTS) if(!Array.isArray(st[k])||st[k].length<2) st[k]=[[],[]];
   if(!Array.isArray(st.vars)) st.vars=[];
+  if(!st.prog||typeof st.prog!=='object'||Array.isArray(st.prog)) st.prog={};
   if(st.v!==3){
     if(!st.robot[0].length&&!st.robot[1].length){
       for(const id of ['m8','m7','m6','m5','m4','m3','m2','m1']){const c=st.code[id]; if(c&&((c[0]||[]).length||(c[1]||[]).length)){st.robot=JSON.parse(JSON.stringify(c)); break;}}
@@ -3504,6 +3517,7 @@ const numOrStr=v=>{const n=parseFloat(String(v).replace(',','.')); return isNaN(
 function evalArg(p,b,k){const ab=b.argBlocks&&b.argBlocks[k]; return ab?evalRep(p,ab):b.args[k];}
 function N(p,b,k){const v=parseFloat(String(evalArg(p,b,k)).replace(',','.')); return isNaN(v)?0:v;}
 function evalRep(p,r){
+  PROG_USO.add(r.type);
   switch(r.type){
     case 'op_add': return N(p,r,'a')+N(p,r,'b');
     case 'op_sub': return N(p,r,'a')-N(p,r,'b');
@@ -3524,6 +3538,7 @@ function evalRep(p,r){
 }
 function cond(p,c){
   if(!c) return false;
+  PROG_USO.add(c.type);
   switch(c.type){
     case 'op_gt': return N(p,c,'a')>N(p,c,'b');
     case 'op_lt': return N(p,c,'a')<N(p,c,'b');
@@ -3568,8 +3583,9 @@ function subirRobot(p,n){
   p.subeH+=d; p.dy-=d;
 }
 function* execList(p,list){for(let i=0;i<list.length;i++) yield* execBlock(p,list[i]);}
-function* execStack(p,st){for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
+function* execStack(p,st){progAnota(st.blocks[0]); for(let i=1;i<st.blocks.length;i++) yield* execBlock(p,st.blocks[i]);}
 function* execBlock(p,b){
+  PROG_USO.add(b.type);   // 40-estrella.js: bloques que corrieron
   switch(b.type){
     case 'mover': p.dx+=num(evalArg(p,b,'n'),-20,20); break;
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
@@ -3896,15 +3912,16 @@ function finishLevel(title){
     +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
   const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
+  const prog=progRevisar(level);
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
-  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${cuenta}${extra}</div>`,
+  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${prog}${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
 const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
-  runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
+  PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
@@ -7019,8 +7036,8 @@ const DLEVELS=[
  {world:'desierto',desafio:true,propio:true,noKeys:true,trepar:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar','inicio','siempre'],id:'dde',title:'El explorador solo',chips:['desafío','sensor','programa automático'],newBlocks:[],players:1,
   goal:'🪙 El teclado está apagado: tu robot debe cruzar solo el desierto, coger la estrella y llegar a la bandera. Si lo logras, tu grupo gana una moneda.',
   explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no recibe teclas</b>. Tiene que decidir solo con el sensor «¿toco pared?»: caminar cuando no toca pared y trepar cuando sí. Hay una arena movediza al pie de una pared: si se queda quieto, se hunde.',
-  hint:'«al hacer clic en 🏁» → «por siempre» → «si ¿toco pared? entonces subir 4, si no mover 3». Prueba otros números: ¿qué pasa si camina muy lento en la arena?',
-  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('subir',{n:4})],B('spared'),[B('mover',{n:3})])]))]],
+  hint:'«al hacer clic en 🏁» → «por siempre» → «repetir hasta que ¿toco pared?: mover 3» y después «repetir hasta que no ¿toco pared?: subir 4». (También sirve con «si… si no», pero con «repetir hasta que» ganas la ⭐). Prueba otros números: ¿qué pasa si camina muy lento en la arena?',
+  sol:[[S(B('inicio'),B('siempre',{},[B('hasta',{},[B('mover',{n:3})],B('spared')),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('spared')}))]))]],
   map:DMAP.dd},
 ];
 (function(){const learned=new Set(LEVELS.flatMap(l=>l.newBlocks)); for(const lv of DLEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];
@@ -9595,7 +9612,7 @@ function owIsla(g,m){
       <circle class="ow-anillo" r="${r+9}" fill="none" stroke="#e0a23b" stroke-width="4"/>
       <circle r="${r}" fill="${fill}" stroke="${TINTA}" stroke-width="3"/>
       <text y="${lv.boss?9:8}" text-anchor="middle" font-size="${lv.boss?28:24}" font-weight="800" fill="${color}">${locked?'🔒':done&&!lv.boss?'✓':inf.ico}</text>
-      ${done?`<g transform="translate(${r*.55},${-r-4})"><line x1="0" y1="0" x2="0" y2="22" stroke="${TINTA}" stroke-width="2.5"/><path d="M0 0 L16 5 L0 10Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.2"/></g>`:''}
+      ${done?`<g transform="translate(${r*.55},${-r-4})"><line x1="0" y1="0" x2="0" y2="22" stroke="${TINTA}" stroke-width="2.5"/><path d="M0 0 L16 5 L0 10Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.2"/></g>`:''}${owProgMarca(lv,r)}
     </g>`;}).join('');
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   const arte=typeof ASSETS!=='undefined'&&ASSETS['map_isla_'+tema];
@@ -9636,7 +9653,7 @@ function owIslaIlus(g,m){
       <ellipse cy="${r*.62}" rx="${r*1.05}" ry="${r*.42}" fill="rgba(59,38,24,.28)"/>
       <circle class="ow-anillo" r="${r+9}" fill="none" stroke="#D99B26" stroke-width="5"/>
       <circle class="ow-boton" r="${r}" fill="${fill}" stroke="#3B2618" stroke-width="3.5"/>
-      ${ico}
+      ${ico}${owProgMarca(lv,r)}
     </g>`;}).join('');
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   g.className='ow-wrap isla ilus';
@@ -9669,6 +9686,7 @@ function owFichaNivel(x){
   f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
+    ${typeof progFicha==='function'?progFicha(lv):''}
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
     <div class="chips">${(lv.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
     <button class="big ow-jugar" id="owJugar" type="button">${locked?icoHTML('candado','🔒')+' Bloqueado':(done?'▶ Jugar otra vez':'▶ Jugar')}</button>`;
@@ -9742,6 +9760,13 @@ renderMap=function(){
   pon('btnHint','pista','💡',' Pista');
   pon('btnAvSolo','vida','🎮',' Con vidas');
 })();
+
+// estrellita de programador ⭐ en el nodo del nivel (40-estrella.js)
+function owProgMarca(lv,r){
+  if(typeof progTiene!=='function'||!progTiene(lv.id)) return '';
+  const n='ico_estrella_programador', x=r*.45, y=-r*1.55, s=r*1.45;
+  return typeof ILUS!=='undefined'&&ILUS[n]?`<image class="ow-prog-marca" href="${ILUS[n]}" x="${x}" y="${y}" width="${s}" height="${s}"/>`:`<text class="ow-prog-marca" x="${x+s/2}" y="${y+s*.8}" text-anchor="middle" font-size="${s*.8}">⭐</text>`;
+}
 /* =========================================================
    CUENTAS DE GRUPO
    Un alumno crea su grupo con el código del curso y registra a sus
@@ -9813,15 +9838,17 @@ function mezclar(local,otro){
   const m=normalizar(JSON.parse(JSON.stringify(Object.assign({v:3},viejo,nuevo))));
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
+  m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
 }
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
-// misiones por juego y puntos (misión 1, jefe 3) para la tabla del profesor y el ranking
+// misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
 function calcResumen(){
   const r={puntos:0,desafios:[]};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0);
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
+    r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
     for(const l of L) if(l.desafio) r.desafios.push(l.id);}
   return r;
 }
@@ -9933,7 +9960,7 @@ function rankingHTML(grupos,mio,curso){
   if(!grupos.length) return `<h3>🏆 Ranking de grupos</h3><p>Todavía no hay grupos${curso?' en '+esc(curso):''}.</p>`;
   const medalla=i=>['🥇','🥈','🥉'][i]||`${i+1}.`;
   return `<h3>🏆 Ranking de grupos${curso?' · '+esc(curso):''}</h3>
-  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1 y cada jefe 3.</p>
+  <p style="font-size:14px;color:#6e6e73">Puntos: cada misión vale 1, cada jefe 3, cada Desafío 5 y cada estrella de programador ⭐ 1 más.</p>
   <ol class="rk">${grupos.map((e,i)=>`<li class="${mio&&e.grupo===mio?'rk-mio':''}"><span class="rk-pos">${medalla(i)}</span><span class="rk-eq"><b>${esc(e.nombre)}</b>${mio&&e.grupo===mio?' <em>(tu grupo)</em>':''}<small>${(e.integrantes||[]).map(esc).join(' · ')}</small></span><span class="rk-pts"><b>${Number(e.puntos)||0}</b><small>puntos</small></span></li>`).join('')}</ol>`;
 }
 if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();
@@ -10827,6 +10854,7 @@ const INSIGNIAS=[
   {id:'escalador',n:'Escalador nato',ico:'🧗',premio:()=>avCuenta(lv=>lv.solo)>=4,como:'Gana 4 niveles Solo'},
   {id:'cazajefes',n:'Cazajefes',ico:'⚔️',premio:()=>lookJefes()>=2,como:'Vence a 2 jefes'},
   {id:'cazamonedas',n:'Cazamonedas',ico:'🪙',premio:()=>lookDesafios()>=2,como:'Gana 2 Desafíos'},
+  {id:'programador',n:'Programador',ico:'⭐',premio:()=>typeof progCuenta==='function'&&progCuenta()>=10,como:'Gana 10 estrellas de programador'},
   {id:'mente',n:'Mente maestra',ico:'🧠',premio:()=>lookGanadas()>=40,como:'Gana 40 misiones'},
   {id:'leyenda',n:'Leyenda',ico:'🏆',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||store.done[lv.id]),como:'Termina todo el juego'},
 ];
@@ -11171,18 +11199,23 @@ function hojaGrande(v){
 (function(){
   const bar=document.querySelector('#level .ed-bar'); if(!bar) return;
   const b=document.createElement('button'); b.id='btnHojaGrande'; b.type='button'; b.className='mini hoja-btn'; b.textContent='🔍 Hoja grande';
-  b.title='Agranda la hoja para programar con más espacio (o haz clic en tu robot)';
+  b.title='Agranda la hoja para programar con más espacio (también se agranda sola cuando haces clic en los bloques)';
   b.onclick=()=>hojaGrande();
   bar.insertBefore(b,$('btnClear'));
 })();
-canvas.addEventListener('click',ev=>{
-  if(GAME!=='robo'||playing||AV.on||!level||(level.editor&&typeof edModo!=='undefined'&&edModo==='crear')) return;
-  const p=players&&players[0]; if(!p) return;
-  const rc=canvas.getBoundingClientRect();
-  const x=(ev.clientX-rc.left)/rc.width*W+camX, y=(ev.clientY-rc.top)/rc.height*H+camY;
-  const pw=p.w||30, ph=p.h||36, m=14;
-  if(x>=p.x-m&&x<=p.x+pw+m&&y>=p.y-m&&y<=p.y+ph+m) hojaGrande();
-});
+// pedido del profesor (diciembre 2026): el lado donde se hace clic se agranda solo.
+// Clic en los bloques → hoja grande (el juego se achica); clic en el juego o ▶ Jugar / ▶ Seguir → juego grande y misión plegada.
+const hojaAuto=()=>GAME==='robo'&&!(typeof AV!=='undefined'&&AV.on)&&!!level&&!(level.editor&&typeof edModo!=='undefined'&&edModo==='crear');
+function hojaPoner(on){ const el=$('level'); if(el&&el.classList.contains('hoja-grande')!==!!on) hojaGrande(on); }
+(function(){
+  const ed=document.querySelector('#level .panel.editor'), st=document.querySelector('#level .panel.stage'), mi=$('mission');
+  let enHoja=false;
+  // se agranda al soltar (pointerup), después de que termine el arrastre, para no rehacer la hoja a mitad de un arrastre
+  if(ed) ed.addEventListener('pointerdown',e=>{ enHoja=hojaAuto()&&!(e.target.closest&&e.target.closest('#btnHojaGrande')); });
+  document.addEventListener('pointerup',()=>{ if(!enHoja) return; enHoja=false; setTimeout(()=>{ try{ hojaPoner(true); }catch(e){} },0); });
+  for(const el of [st,mi]) if(el) el.addEventListener('pointerdown',e=>{ if(hojaAuto()&&!(e.target.closest&&e.target.closest('#mFold'))) hojaPoner(false); });
+  const bp=$('btnPlay'); if(bp) bp.addEventListener('click',()=>setTimeout(()=>{ try{ if(playing&&hojaAuto()){ hojaPoner(false); if(typeof pnPlegar==='function') pnPlegar(true); } }catch(e){} },0));
+})();
 /* =========================================================
    BIENVENIDA DE ROBO MISIONES (diciembre 2026)
    La app es solo Robo Misiones: la portada es un libro de aventuras abierto sobre el
@@ -11226,6 +11259,48 @@ $('rmJugar').onclick=()=>rmAlMapa(null);
 $('rmAventura').onclick=()=>{ rmAlMapa(null); const b=$('btnAventura'); if(b) b.click(); };
 $('rmCrear').onclick=()=>{ rmAlMapa(null); const b=$('btnFreeMap'); if(b) b.click(); };
 $('rmRobot').onclick=()=>{ rmAlMapa(null); const b=$('btnMiRobot'); if(b) b.click(); };
+/* Estrella de programador ⭐ (fase 7 de docs/PLAN-ROBO.md).
+   Es una estrella extra por nivel: se gana si el programa USÓ (los bloques corrieron de verdad) el concepto de su isla.
+   No hace falta para ganar el nivel; premia programar bien.
+   10-motor.js anota en PROG_USO cada bloque que corre (execStack, execBlock, cond y evalRep),
+   y finishLevel llama a progRevisar. Se guarda en store.prog[id] y cuenta en el avatar y en el ranking. */
+const PROG_USO=new Set();
+const PROG_CONCEPTO={
+  pradera:{que:'eventos',como:'programa y usa al menos 3 teclas distintas',ok:u=>[...u].filter(t=>t.startsWith('tecla:')).length>=3},
+  cueva:{que:'tiempo y mensajes',como:'usa «esperar», «al hacer clic en ▶» o un mensaje',tipos:['esperar','inicio','msg_send']},
+  hielo:{que:'bucles',como:'usa un bucle: «repetir» o «por siempre»',tipos:['repetir','siempre']},
+  fabrica:{que:'condiciones',como:'usa una condición: «si» o «si… si no»',tipos:['si','sisino']},
+  npc:{que:'lógica',como:'usa «y», «o», «no», «<», «>» o «=»',tipos:['op_and','op_or','op_not','op_lt','op_gt','op_eq']},
+  desierto:{que:'repetir hasta que',como:'usa «repetir hasta que»',tipos:['hasta']},
+  neon:{que:'variables y operaciones',como:'usa tu propia variable («fijar» o «cambiar») o una operación (+ − ×)',tipos:['v_set','v_chg','op_add','op_sub','op_mul','op_rand']},
+  cielo:{que:'bloques propios',como:'usa un bloque propio (definido por ti)',tipos:['f_call','f_callp']},
+};
+function progAnota(b){ if(b&&b.type){ PROG_USO.add(b.type); if(b.type==='tecla'&&b.args) PROG_USO.add('tecla:'+b.args.key); } }
+const progConcepto=lv=>GAME==='robo'&&lv&&!lv.free&&!lv.editor&&!lv.reto?PROG_CONCEPTO[lv.world]||null:null;
+function progUsado(lv,uso){
+  const c=progConcepto(lv); if(!c) return false; uso=uso||PROG_USO;
+  return c.ok?c.ok(uso):c.tipos.some(t=>uso.has(t));
+}
+const progTiene=id=>!!(store.prog&&store.prog[id]);
+const progCuenta=()=>store.prog?Object.keys(store.prog).filter(id=>store.prog[id]).length:0;
+function progIco(gris,cls){
+  const n=gris?'ico_estrella_programador_gris':'ico_estrella_programador';
+  return typeof ILUS!=='undefined'&&ILUS[n]&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<img class="${cls||'prog-ico'}" src="${ILUS[n]}" alt="">`:(gris?'☆':'⭐');
+}
+// al ganar: la guarda y devuelve el párrafo para la ventana de victoria
+function progRevisar(lv){
+  const c=progConcepto(lv); if(!c) return '';
+  const ya=progTiene(lv.id), ahora=progUsado(lv);
+  if(ahora&&!ya){ if(!store.prog||typeof store.prog!=='object') store.prog={}; store.prog[lv.id]=true; save(); }
+  if(ahora) return `<p class="gana-prog ok">${progIco(false)}<span><b>${ya?'Estrella de programador (ya la tenían)':'¡Estrella de programador!'}</b> Usaron ${esc(c.que)}.</span></p>`;
+  if(ya) return `<p class="gana-prog ok">${progIco(false)}<span>La estrella de programador ya la tenían.</span></p>`;
+  return `<p class="gana-prog">${progIco(true)}<span><b>Estrella de programador:</b> para ganarla, ${esc(c.como)}.</span></p>`;
+}
+// línea para la ficha del nivel en el mapa de la isla
+function progFicha(lv){
+  const c=progConcepto(lv); if(!c) return '';
+  return progTiene(lv.id)?`<p class="ow-prog ok">${progIco(false)}<span>Estrella de programador ganada</span></p>`:`<p class="ow-prog">${progIco(true)}<span>Estrella de programador: ${esc(c.como)}</span></p>`;
+}
 const GAMES={
   robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
   robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},

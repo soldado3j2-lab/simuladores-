@@ -56,6 +56,9 @@ JS = r"""
     }));
     openLevel(lv, idx); closeModal(); startGame();
   };
+  // estrella de programador ⭐ (40-estrella.js): ¿la solución usó el concepto de su isla?
+  // en el Nivel 1, el Nivel 2 y el Desafío la solución de ejemplo DEBE ganarla (enseña el concepto); en los demás solo se informa
+  const estrella = () => !(typeof progConcepto === 'function' && progConcepto(lv)) ? '' : progUsado(lv) ? ' · ⭐' : (lv.long || lv.desafio) ? ' · ERROR: la solución no gana la ⭐' : ' · sin ⭐';
   // reproduce una grabación de teclas: [['ArrowRight+ArrowUp', cuadros], ...]
   const jugarDemo = (sol, demo) => {
     cargar(sol);
@@ -74,6 +77,7 @@ JS = r"""
   };
   if (lv.demo && !lv.boss) {
     let res = jugarDemo(lv.sol, lv.demo) ? 'GANA (demo)' : 'NO gana (demo)';
+    res += estrella();
     const segundos = Math.round(lt / 60);
     if (lv.cheat) res += jugarDemo(lv.cheat, lv.demo) ? ' · ERROR: gana sin la habilidad' : ' · sin habilidad: no gana ✓';
     if (lv.demoHold) res += jugarDemo(lv.sol, lv.demoHold) ? ' · ERROR: mantener la tecla también gana' : ' · mantener no sirve ✓';
@@ -85,7 +89,8 @@ JS = r"""
   if (lv.free && !lv.goal2) return {id: lv.id, res: 'modo libre sin meta'};
   cargar(lv.sol);
   for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
-  const ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
+  let ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
+  if (won) ok += estrella();
   playing = false;
   return {id: lv.id, res: ok, segundos: Math.round(lt / 60)};
 }

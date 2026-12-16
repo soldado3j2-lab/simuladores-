@@ -278,7 +278,7 @@ function owIsla(g,m){
       <circle class="ow-anillo" r="${r+9}" fill="none" stroke="#e0a23b" stroke-width="4"/>
       <circle r="${r}" fill="${fill}" stroke="${TINTA}" stroke-width="3"/>
       <text y="${lv.boss?9:8}" text-anchor="middle" font-size="${lv.boss?28:24}" font-weight="800" fill="${color}">${locked?'🔒':done&&!lv.boss?'✓':inf.ico}</text>
-      ${done?`<g transform="translate(${r*.55},${-r-4})"><line x1="0" y1="0" x2="0" y2="22" stroke="${TINTA}" stroke-width="2.5"/><path d="M0 0 L16 5 L0 10Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.2"/></g>`:''}
+      ${done?`<g transform="translate(${r*.55},${-r-4})"><line x1="0" y1="0" x2="0" y2="22" stroke="${TINTA}" stroke-width="2.5"/><path d="M0 0 L16 5 L0 10Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.2"/></g>`:''}${owProgMarca(lv,r)}
     </g>`;}).join('');
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   const arte=typeof ASSETS!=='undefined'&&ASSETS['map_isla_'+tema];
@@ -319,7 +319,7 @@ function owIslaIlus(g,m){
       <ellipse cy="${r*.62}" rx="${r*1.05}" ry="${r*.42}" fill="rgba(59,38,24,.28)"/>
       <circle class="ow-anillo" r="${r+9}" fill="none" stroke="#D99B26" stroke-width="5"/>
       <circle class="ow-boton" r="${r}" fill="${fill}" stroke="#3B2618" stroke-width="3.5"/>
-      ${ico}
+      ${ico}${owProgMarca(lv,r)}
     </g>`;}).join('');
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   g.className='ow-wrap isla ilus';
@@ -352,6 +352,7 @@ function owFichaNivel(x){
   f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
+    ${typeof progFicha==='function'?progFicha(lv):''}
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
     <div class="chips">${(lv.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
     <button class="big ow-jugar" id="owJugar" type="button">${locked?icoHTML('candado','🔒')+' Bloqueado':(done?'▶ Jugar otra vez':'▶ Jugar')}</button>`;
@@ -425,3 +426,10 @@ renderMap=function(){
   pon('btnHint','pista','💡',' Pista');
   pon('btnAvSolo','vida','🎮',' Con vidas');
 })();
+
+// estrellita de programador ⭐ en el nodo del nivel (40-estrella.js)
+function owProgMarca(lv,r){
+  if(typeof progTiene!=='function'||!progTiene(lv.id)) return '';
+  const n='ico_estrella_programador', x=r*.45, y=-r*1.55, s=r*1.45;
+  return typeof ILUS!=='undefined'&&ILUS[n]?`<image class="ow-prog-marca" href="${ILUS[n]}" x="${x}" y="${y}" width="${s}" height="${s}"/>`:`<text class="ow-prog-marca" x="${x+s/2}" y="${y+s*.8}" text-anchor="middle" font-size="${s*.8}">⭐</text>`;
+}

@@ -223,6 +223,25 @@ prueba("pantalla temática: el mundo pinta la pantalla del nivel y de la isla; l
   return [enNivel === 'cueva' && fondo && enIsla === 'hielo' && !enIslas && !enPortada, `nivel=${enNivel} fondo=${fondo} isla=${enIsla} islas=${enIslas} portada=${enPortada}`];
 }
 """)
+prueba("estrella de programador: se gana si corre el concepto de la isla, se guarda y suma un punto")(r"""
+() => {
+  const L = GAMES.robo.levels, hb = L.find(l => l.id === 'hb'), pa = L.find(l => l.id === 'p1');
+  const antes = JSON.stringify(store.prog || {}), doneAntes = JSON.stringify(store.done); store.prog = {};
+  const res = [];
+  PROG_USO.clear(); ['tecla', 'tecla:ArrowRight', 'mover'].forEach(x => PROG_USO.add(x));
+  res.push(!progUsado(hb));                                  // sin bucle: no
+  const sin = progRevisar(hb); res.push(sin.includes('para ganarla') && !progTiene('hb'));
+  PROG_USO.add('repetir'); const con = progRevisar(hb); res.push(con.includes('¡Estrella de programador!') && progTiene('hb'));
+  PROG_USO.clear(); ['tecla:ArrowRight', 'tecla:ArrowLeft'].forEach(x => PROG_USO.add(x)); res.push(!progUsado(pa));
+  PROG_USO.add('tecla:ArrowUp'); res.push(progUsado(pa));    // Pradera: 3 teclas distintas
+  store.done = Object.assign({}, store.done, {hb: true}); const p1 = calcResumen().puntos; store.prog = {}; const p0 = calcResumen().puntos;
+  res.push(p1 === p0 + 1);
+  res.push(INSIGNIAS.some(i => i.id === 'programador'));
+  res.push(!progConcepto(L.find(l => l.editor)));            // el nivel propio no tiene estrella
+  store.prog = JSON.parse(antes); store.done = JSON.parse(doneAntes); PROG_USO.clear();
+  return [res.every(x => x), `res=${res}`];
+}
+""")
 prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cuentan como moneda en el resumen")(r"""
 () => {
   const L = GAMES.robo.levels, i = L.findIndex(l => l.id === 'dpr'), sig = L.findIndex(l => l.id === 'ca');
@@ -463,7 +482,7 @@ prueba("mi robot: una sola hoja, N1 y N2 vacíos, lo nuevo de la isla se program
 }
 """)
 prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel y la hoja se agranda")(r"""
-() => {
+async () => {
   const malo = []; cargar('fs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };
   ir('fs2'); const D = store.cajones['fs2#0'];
   if (!D || D.c.length !== 3 || D.c.reduce((a, c) => a + c.ids.length, 0) !== curStacks().length) malo.push('no ordenó todas las teclas');
@@ -492,11 +511,17 @@ prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel
   // otro nivel tiene su propio orden; al volver, se mantiene el del primero
   ir('fs1'); if (store.cajones['fs1#0'].c.length !== 3) malo.push('el otro nivel no empezó con sus cajones');
   ir('fs2'); if (store.cajones['fs2#0'].c.length !== 4) malo.push('no se guardó el orden del nivel');
-  // hoja grande: botón y clic en el robot
+  // hoja grande: botón; clic en los bloques la agranda sola; clic en el juego o ▶ Jugar agranda el juego (pedido del profesor)
   hojaGrande(false); $('btnHojaGrande').click(); if (!$('level').classList.contains('hoja-grande')) malo.push('no se agrandó la hoja');
-  const p = players[0], rc = canvas.getBoundingClientRect();
-  canvas.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: rc.left + (p.x - camX + p.w / 2) / W * rc.width, clientY: rc.top + (p.y - camY + p.h / 2) / H * rc.height}));
-  if ($('level').classList.contains('hoja-grande')) malo.push('clic en el robot no volvió a la hoja normal');
+  stopGame(); hojaGrande(false);
+  const ws = $('workspace'); ws.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); document.dispatchEvent(new PointerEvent('pointerup', {bubbles: true}));
+  await new Promise(r => setTimeout(r, 30));
+  if (!$('level').classList.contains('hoja-grande')) malo.push('clic en los bloques no agrandó la hoja');
+  canvas.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+  if ($('level').classList.contains('hoja-grande')) malo.push('clic en el juego no lo agrandó');
+  hojaGrande(true); $('btnPlay').click(); await new Promise(r => setTimeout(r, 30));
+  if ($('level').classList.contains('hoja-grande') || !$('mission').classList.contains('plegada')) malo.push('▶ Jugar no agrandó el juego ni plegó la misión');
+  stopGame();
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
