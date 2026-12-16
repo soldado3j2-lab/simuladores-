@@ -166,7 +166,7 @@ function renderMission(){
   if(typeof difPanel==='function') difPanel();
   if(typeof avBotonMision==='function') avBotonMision();
 }
-function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
+function blockText(t){return DEFS[t].parts.map(p=>typeof p==='string'?p:p.type==='flag'?'▶':p.type==='key'?'(tecla)':p.type==='cond'?'⟨ ⟩':p.type==='fname'||p.type==='fnamep'?'(mi bloque)':p.type==='text'&&p.k==='name'?'(nombre)':'( )').join(' ')+(DEFS[t].mid?' / si no':'');}
 
 function renderTabs(){
   const t=$('tabs'); t.innerHTML='';

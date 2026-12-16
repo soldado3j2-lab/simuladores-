@@ -208,8 +208,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «Puertas del cielo» (cambia) | Repaso + **definir bloque** + usarlo + **parámetro** + portal |
-| N2 «Islas flotantes» (cambia) | La misma habilidad en 3 lugares: con función se escribe una vez |
+| N1 «Puertas del cielo» ✅ (fase 5) | Repaso + portal + estación «bloque propio 🧩»: el si/si no del portal pasa a «definir usar portal» y V solo dice «usar portal» |
+| N2 «Islas flotantes» ✅ (fase 5) | Estación «bloque con valor 🎚️»: «definir salto con valor» (saltar / doble salto con fuerza (valor)); ↑ usa «salto con 13» |
 | Coop 1 «Botón en el pozo» ✅ · Coop 2 «Código entre nubes» ✅ · Coop 3 «El portero automático» ✅ | Funciones en pareja |
 | Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 🆕 «La gran tormenta»** (todas las mecánicas) | Funciones + todo lo anterior |
 | Jefe Nube Tormenta ✅ (examen final) | Bucles, condiciones, una variable y una función |
@@ -248,7 +248,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 2 ✅ (Pradera a Fábrica) | Desafíos «todo desde cero» con la tabla del punto 6. Hielo: ↑ de pulso, el salto se arma con `repetir`; Fábrica: sin saltar ni planear, un ↑ con `si`. Los de Desierto, Neón y Cielo suben de concepto en las fases 3, 4 y 5 | Mediano |
 | 3 ✅ | Taller con «no», «<», «y» («=» pasa a Neón); Desierto con «repetir hasta que» en N1 y N2 (↑ de pulso: un toque trepa toda la pared) | Mediano |
 | 4 ✅ | Neón: variable propia «orbes» con monitor 📦, puerta que pide una cuenta (N1 «¿orbes?», N2 «gemas × 2»); Desafío `nde` con contador automático de orbes | Grande |
-| 5 | Cielo: funciones y parámetros | Grande |
+| 5 ✅ | Cielo: bloque propio en el N1 («usar portal»), bloque con valor en el N2 («salto (valor)»), Desafío `kde` ordenado en «buscar la llave» y «volver a casa». **Sin obligar** (decisión del profesor): se puede ganar sin funciones; la estrella ⭐ de la fase 7 premiará usarlas | Grande |
 | 6 | Los 7 Solo 3 nuevos y las mecánicas 🆕 que falten | Grande |
 | 7 | Estrella de programador ⭐ y prueba del concepto en cada nivel | Mediano |
 
@@ -256,7 +256,7 @@ Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los ni
 
 ## 8. Decisiones del profesor
 - ✅ Aprobó la escalera de conceptos (diciembre 2026).
-- ✅ Funciones en el Cielo.
+- ✅ Funciones en el Cielo, **sin obligar** (diciembre 2026): las estaciones las enseñan y la estrella ⭐ las premia, pero no hay memoria limitada ni puertas que las exijan.
 - ✅ Desafíos: todo desde cero, menos lo que no se puede armar.
 - ✅ Se pueden usar habilidades de islas anteriores para que las mecánicas no sean monótonas.
 - ✅ Confirmado: agregar el Solo 3 en cada isla (punto 3, fase 6).
