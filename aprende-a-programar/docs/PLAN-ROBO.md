@@ -86,7 +86,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Aprende a moverte» ✅ | Estaciones: mover, saltar, coger, pegar, decir |
 | N2 «El gran recorrido» ✅ | Saltos con fuerzas distintas + llave + muro |
 | Coop 1 «Turnos» ✅ · Coop 2 «Torre de robots» ✅ · Coop 3 «Dos botones» ✅ | Eventos de dos robots |
-| Solo 1 «Resortes» ✅ · Solo 2 «La torre del roble» ✅ · **Solo 3 🆕 «El camino de las cajas»** | Secuencia larga: caja → botón → reja → llave → puerta, con resortes |
+| Solo 1 «Resortes» ✅ · Solo 2 «La torre del roble» ✅ · **Solo 3 ✅ «El camino de las cajas»** | Secuencia larga: caja → botón → reja → llave → puerta, con resortes |
 | Jefe Rey Slime ✅ | Moverse + pegar en el momento justo |
 
 ### Isla 2 · Cueva — tiempo, estados y mensajes
@@ -106,7 +106,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Bajo tierra» ✅ (fase 1) | Repaso + agacharse + linterna on/off + **esperar** + «al empezar ▶» |
 | N2 «Las profundidades» ✅ (cambia) | Oscuridad con batería + puertas con temporizador + rocas |
 | Coop 1 «Dos pisos» ✅ · Coop 2 «Una sola linterna» ✅ · Coop 3 «Control remoto» ✅ | Estados y mensajes entre robots |
-| Solo 1 «El pozo profundo» ✅ · Solo 2 «Cuerdas» ✅ (+ ♻️ resortes) · **Solo 3 🆕 «La mina a oscuras»** | Cuerdas + linterna con batería + temporizador |
+| Solo 1 «El pozo profundo» ✅ · Solo 2 «Cuerdas» ✅ (+ ♻️ resortes) · **Solo 3 ✅ «La mina a oscuras»** | Cuerdas + linterna con batería + temporizador |
 | Jefe Murciélago ✅ | Agacharse a tiempo y alumbrarlo |
 
 ### Isla 3 · Hielo — bucles
@@ -126,7 +126,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Ruta helada» ✅ (fase 1) | Repaso + **repetir** + **por siempre** + doble salto (**se quitan** si/si no y sensores: van a la Fábrica) |
 | N2 «Cumbre nevada» (cambia) | Escaleras de hielo y patrones: sin `repetir` no da el tiempo |
 | Coop 1 «Pista resbalosa» ✅ · Coop 2 «Botones con reloj» ✅ (+ ♻️ mensajes) · Coop 3 «Pase largo» ✅ | Bucles en pareja |
-| Solo 1 «Corrientes de aire» ✅ · Solo 2 «La grieta» ✅ (+ ♻️ cuerdas) · **Solo 3 🆕 «Cueva de hielo»** (+ ♻️ linterna) | Bucles + mecánicas viejas |
+| Solo 1 «Corrientes de aire» ✅ · Solo 2 «La grieta» ✅ (+ ♻️ cuerdas) · **Solo 3 ✅ «Cueva de hielo»** (+ ♻️ linterna) | Bucles + mecánicas viejas |
 | Jefe Yeti ✅ | Esquivar las bolas con un bucle de movimiento |
 
 ### Isla 4 · Fábrica — condicionales y sensores
@@ -145,7 +145,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «La línea de montaje» ✅ (fase 1) | Repaso + **si** + **si/no** + sensores + escudo + planear |
 | N2 «La prueba final» (cambia) | Láseres al azar y cintas que cambian: sin `si` no se pasa |
 | Coop 1 «Cinta en contra» ✅ · Coop 2 «Constructores» ✅ (+ ♻️ hielo) · Coop 3 «Robot ayudante» ✅ | Decisiones en pareja |
-| Solo 1 «Ascensores» ✅ · Solo 2 «Bajada al volcán» ✅ (+ ♻️ cuerdas) · **Solo 3 🆕 «Fábrica de colores»** | Condiciones + cajas de colores |
+| Solo 1 «Ascensores» ✅ · Solo 2 «Bajada al volcán» ✅ (+ ♻️ cuerdas) · **Solo 3 ✅ «Fábrica de colores»** | Condiciones + cajas de colores |
 | Jefe Mecha X ✅ | Bombas al azar: escudo automático con `si` |
 
 ### Isla 5 · Taller de NPC — lógica y comparaciones
@@ -175,7 +175,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Paredes de arena» ✅ (fase 3) | Repaso + **repetir hasta que** + ¿toco pared? + trepar |
 | N2 «La gran duna» ✅ (fase 3) | Paredes de alturas distintas + arena movediza |
 | Coop 1 «Escaladores» ✅ · Coop 2 «Puente de cajas» ✅ · Coop 3 «Trepador automático» ✅ | Algoritmos en pareja |
-| Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 🆕 «Templo oscuro»** (+ ♻️ linterna, viento) | Hasta que + mecánicas viejas |
+| Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 ✅ «Templo oscuro»** (+ ♻️ linterna, viento) | Hasta que + mecánicas viejas |
 | Jefe Escarabajo ✅ | Trepar y bajar según dónde está (varios pasos) |
 
 ### Isla 7 · Neón — variables y operaciones
@@ -194,7 +194,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Ciudad de neón» ✅ (fase 4) | Repaso + orbe + **variable propia «orbes»** (fijar, cambiar, monitor 📦) + «mi energía» + puerta «¿orbes?». Z corre una vez por pulsación |
 | N2 «Avenida de los arcades» ✅ (fase 4) | Estación «Operaciones ✖️» + puerta «gemas × 2» |
 | Coop 1 «Dos cañones» ✅ · Coop 2 «La clave secreta» ✅ (+ variable compartida) · Coop 3 «Torreta automática» ✅ | Variables en pareja |
-| Solo 1 «Torre de neón» ✅ · Solo 2 «El código de la torre» ✅ · **Solo 3 🆕 «El ascensor de los pisos»** | Variable como parámetro |
+| Solo 1 «Torre de neón» ✅ · Solo 2 «El código de la torre» ✅ · **Solo 3 ✅ «El ascensor de los pisos»** | Variable como parámetro |
 | Jefe Máquina Arcade ✅ | Contar golpes y disparar cada 3 |
 
 ### Isla 8 · Cielo — funciones (bloques propios)
@@ -211,7 +211,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Puertas del cielo» ✅ (fase 5) | Repaso + portal + estación «bloque propio 🧩»: el si/si no del portal pasa a «definir usar portal» y V solo dice «usar portal» |
 | N2 «Islas flotantes» ✅ (fase 5) | Estación «bloque con valor 🎚️»: «definir salto con valor» (saltar / doble salto con fuerza (valor)); ↑ usa «salto con 13» |
 | Coop 1 «Botón en el pozo» ✅ · Coop 2 «Código entre nubes» ✅ · Coop 3 «El portero automático» ✅ | Funciones en pareja |
-| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 🆕 «La gran tormenta»** (todas las mecánicas) | Funciones + todo lo anterior |
+| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 ✅ «La gran tormenta»** (todas las mecánicas) | Funciones + todo lo anterior |
 | Jefe Nube Tormenta ✅ (examen final) | Bucles, condiciones, una variable y una función |
 
 ## 5. Herramientas para que el concepto sea necesario
@@ -249,7 +249,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 3 ✅ | Taller con «no», «<», «y» («=» pasa a Neón); Desierto con «repetir hasta que» en N1 y N2 (↑ de pulso: un toque trepa toda la pared) | Mediano |
 | 4 ✅ | Neón: variable propia «orbes» con monitor 📦, puerta que pide una cuenta (N1 «¿orbes?», N2 «gemas × 2»); Desafío `nde` con contador automático de orbes | Grande |
 | 5 ✅ | Cielo: bloque propio en el N1 («usar portal»), bloque con valor en el N2 («salto (valor)»), Desafío `kde` ordenado en «buscar la llave» y «volver a casa». **Sin obligar** (decisión del profesor): se puede ganar sin funciones; la estrella ⭐ de la fase 7 premiará usarlas | Grande |
-| 6 | Los 7 Solo 3 nuevos y las mecánicas 🆕 que falten | Grande |
+| 6 ✅ | Los 7 Solo 3 nuevos (`ps3`, `cs3`, `hs3`, `fs3`, `ds3`, `ns3`, `ks3`) con mecánicas 🆕: caja de color al azar y barreras roja/azul (sensor «¿llevo caja roja?»), zonas por altura (`r0`/`r1`) y ascensor de pisos («ascensor: ir al piso» con la variable «piso»). Falta que el profesor los juegue a mano | Grande |
 | 7 | Estrella de programador ⭐ y prueba del concepto en cada nivel | Mediano |
 
 Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los niveles cambiados.

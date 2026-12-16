@@ -81,6 +81,12 @@ function ascensorMando(p,n){
 }
 function ascensorMover(pl){
   let dy;
+  // ascensor por pisos (Neón, level.pisos: filas de cada piso, de abajo hacia arriba): espera quieto en su piso
+  // y el bloque «ascensor: ir al piso (n)» le da el destino (32-poderes.js)
+  if(level&&level.pisos){ if(pl.target==null){ pl.piso=1; pl.y=level.pisos[0]*T; pl.target=pl.y; }
+    const d=pl.target-pl.y; pl.dx=0; pl.dy=0; if(!d) return; dy=Math.max(-2.5,Math.min(2.5,d));
+    const jin=[...players,...items].filter(e=>e.onPlat===pl&&!e.heldBy);
+    pl.y+=dy; pl.dy=dy; for(const e of jin){ e.y=pl.y-e.h-0.01; e.vy=0; } return; }
   if(mecProg()){ dy=pl.mando; pl.mando=0; }
   else if(pl.pausa>0){ pl.pausa--; dy=0; }
   else dy=pl.vy;
@@ -225,7 +231,8 @@ const SMAP=/*MAPAS*/{
  ps3:['....................','....................','....................','.F..*...............','###############.....','....................','..........D.........','..........D......*..','....#############=##','....................','....................','..K.....E...*.......','#=###############...','...............A....','...............A....','.1..O.....a....A....','##################=#','####################'],
  cs3:['....................','.1..*...............','#####...............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.....*.......','......|...a.........','^^^^^^|^^#######AA##','############........','...........#........','...........#........','...........#........','...........#........','...........#........','...........#|.......','...........#|....*..','...........#|.......','...........#|.......','............|.......','.F..........|.......','############|.......','############|.......','############|.......','####################'],
  hs3:['....................','.........*..........','.%%.................','.%%.................','.%%..............*.F','.%%IIII^^III^^IIIIII','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.................','.%%.......*.......1.','IIIIIIIIIIIIIIIIIIII','####################'],
- fs3:['....................','.1\u00f1..*.*............','#########*.#########','#########..#########','#########..#########','....h..........k....','....h..........k....','....h..........k....','...#############....','....................','....................','....................','..................F.','####################','####################']}/*FIN*/;
+ fs3:['....................','.1\u00f1..*.*............','#########*.#########','#########..#########','#########..#########','....h..........k....','....h..........k....','....h..........k....','...#############....','....................','....................','....................','..................F.','####################','####################'],
+ ds3:['....................','.........%%...*..F..','.........%%#########','.........%%.........','.........%%.........','.........%%.........','.........%%.........','.........%%.........','.........%%.........','.........%%.........','.........%%.........','.........%%...*.....','......T#############','......T#############','......T#############','......T#############','.....*T#############','......T#############','......T#############','......T#############','......T#############','.1....T#############','####################','####################']}/*FIN*/;
 const SOLO_EXPLICA='Camino <b>Solo</b>: para jugar sin compañero (en casa, por ejemplo). Ganar este camino o el de los cooperativos abre el jefe. El nivel es <b>vertical</b>: la cámara te sigue hacia arriba o hacia abajo.';
 const SLEVELS=[
  {world:'pradera',solo:true,id:'ps1',title:'Resortes del jardín',chips:['solo','vertical','resorte'],newBlocks:[],players:1,
@@ -322,6 +329,14 @@ const SLEVELS=[
   demo:[["ArrowRight",8],["",4],["Space",2],["",4],["ArrowRight",30],["",4],["ArrowRight",28],["",2],["KeyM",2],["",100],["ShiftLeft",200]],
   map:SMAP.fs3},
  //FIN_fs3
+ {world:'desierto',solo:true,trepar:true,mecProg:true,dark:true,lamp:true,pulso:['ArrowUp','KeyW'],monitor:['spared','sviento'],id:'ds3',title:'Templo oscuro',chips:['solo','vertical','repetir hasta que','viento','linterna'],newBlocks:[],extra:['sviento','hasta','op_not'],players:1,
+  goal:'⭐ Sube por el templo a oscuras: trepa la pared y sube por la corriente de aire hasta la bandera. Recoge las 3 estrellas.',
+  explain:SOLO_EXPLICA+' El templo está <b>oscuro</b>: prende tu linterna. En el Desierto el <b>viento no te sube solo</b>: dentro de él, «subir» funciona sin límite. ↑ y W corren <b>una vez por pulsación</b>: un toque tiene que bastar. Usa <b>«repetir hasta que»</b> con el sensor de la pared y con el sensor <b>«¿hay viento?»</b>.',
+  hint:'↑: «si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4». W: «repetir hasta que no ¿hay viento?: subir 4». Arriba, muévete hacia la plataforma.',
+  sol:[[...CTRL_HASTA,S(B('tecla',{key:'KeyW'}),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('sviento')})))]], cheat:[[...CTRL_TREPA,S(B('tecla',{key:'KeyW'}),B('subir',{n:4}))]],
+  demo:[["KeyL",2],["ArrowRight",40],["",2],["ArrowUp",2],["",80],["ArrowRight",30],["",4],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",8],["",2],["KeyW",2],["",106],["ArrowRight",30],["",2],["ArrowRight",30],["",2]],
+  map:SMAP.ds3},
+ //FIN_ds3
  //FIN_SOLO
 ];
 (function(){

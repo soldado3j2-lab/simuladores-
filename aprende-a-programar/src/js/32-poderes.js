@@ -128,6 +128,11 @@ function pwDanoJefe(B,x,y){
 /* --- bloques --- */
 function* pwAct(p,b){
   switch(b.type){
+    case 'pw_piso': {   // ascensor por pisos (level.pisos, 30-solo.js): solo si el robot está encima
+      const pl=p.onPlat; if(!(pl&&pl.vert&&level.pisos)){ p.bubble='🛗 Primero súbete al ascensor'; p.bubbleT=60; break; }
+      const k=Math.max(1,Math.min(level.pisos.length,Math.round(num(evalArg(p,b,'n'),1,99))));
+      pl.target=level.pisos[k-1]*T; pl.piso=k; p.bubble='🛗 Piso '+k; p.bubbleT=50; break;
+    }
     case 'pw_orbe': {
       PW.lanzados++;   // cuenta cada vez que se ejecuta el bloque (la puerta «¿cuántos orbes lanzaste?»)
       if(p.cdO>0||p.aturdido>0||PW.orbes.some(o=>o.p===p)) break;   // un orbe a la vez por robot

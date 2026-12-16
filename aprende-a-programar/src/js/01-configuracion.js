@@ -119,6 +119,7 @@ const DEFS={
   escudo:{cat:'ac',parts:['escudo 🛡️']},
   pw_orbe:{cat:'ac',parts:['lanzar orbe de energía ⚡']},
   pw_portal:{cat:'ac',parts:['poner portal aquí 🌀']},
+  pw_piso:{cat:'ac',parts:['ascensor: ir al piso 🛗',{k:'n',type:'num',def:2}]},
   pw_viajar:{cat:'ac',parts:['viajar al portal 🌀']},
   decir :{cat:'lo',parts:['decir',{k:'t',type:'text',def:'¡Hola!'}]},
 };

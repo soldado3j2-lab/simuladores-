@@ -167,13 +167,13 @@ prueba("murciélago: la picada pega de pie y no agachado; solo se le pega con la
   return [dePie && !agachado && !aOscuras && conLuz, `de pie=${dePie} agachado=${agachado} vuln a oscuras=${aOscuras} con luz=${conLuz}`];
 }
 """)
-prueba("cada mundo de aprender: Nivel 1, Nivel 2, 3 coop, 2 Solo, jefe y desafío")(r"""
+prueba("cada mundo de aprender: Nivel 1, Nivel 2, 3 coop, 3 Solo, jefe y desafío")(r"""
 () => {
   const L = GAMES.robo.levels, mal = [];
   for (const w of ['pradera', 'cueva', 'hielo', 'fabrica']) {
     const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.solo ? 'solo' : l.players === 2 ? 'coop' : '?';
     const t = ls.map(tipo).join(',');
-    if (t !== 'largo,largo,coop,coop,coop,solo,solo,jefe,desafío') mal.push(w + ': ' + t);
+    if (t !== 'largo,largo,coop,coop,coop,solo,solo,solo,jefe,desafío') mal.push(w + ': ' + t);
   }
   return [!mal.length, mal.join(' | ')];
 }
@@ -188,7 +188,7 @@ prueba("bifurcación: después del Nivel 2 se elige Solo o Con compañero, y cua
   store.done = {}; for (const l of L.slice(0, ix('p2') + 1)) store.done[l.id] = true;
   res.push(isUnlocked(ix('pc1')), isUnlocked(ix('ps1')), !isUnlocked(ix('ps2')), !isUnlocked(ix('b1')));
   // camino Solo completo, sin cooperativos: abre el jefe
-  store.done['ps1'] = true; store.done['ps2'] = true;
+  store.done['ps1'] = true; store.done['ps2'] = true; store.done['ps3'] = true;
   res.push(isUnlocked(ix('ps2')), isUnlocked(ix('b1')));
   // camino con compañero completo, sin Solo: abre el jefe
   store.done = {}; for (const l of L.slice(0, ix('pc3') + 1)) store.done[l.id] = true;
@@ -209,7 +209,7 @@ prueba("niveles Solo: verticales (cámara que sube y baja) y con su mecánica nu
   }
   const L2 = L.find(l => l.id === 'ps1'); openLevel(L2, L.indexOf(L2)); closeModal(); startGame();
   const p = players[0]; p.y = (GH - 3) * T; updateCam(true); const cy = camY; playing = false;
-  return [ss.length === 14 && !mal.length && cy > 0, `solos=${ss.length} ${mal.join(', ')} camY=${cy}`];
+  return [ss.length === 21 && !mal.length && cy > 0, `solos=${ss.length} ${mal.join(', ')} camY=${cy}`];
 }
 """)
 prueba("pantalla temática: el mundo pinta la pantalla del nivel y de la isla; la portada sigue de papel")(r"""
