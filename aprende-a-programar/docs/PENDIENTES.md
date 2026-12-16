@@ -16,7 +16,8 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 10. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
 11. **Avatar de cada alumno (nuevo):** que cada alumno arme el suyo, elegir el jugador 2 en el menú de la cuenta y ver si los premios (marcos e insignias) motivan.
 12. **Modo aventura (nuevo):** probar que 5 estrellas den una vida, el panel «🎮 Tus teclas» al lado del juego, la pausa (botón o Esc) y si todavía hay lag en la PC (el juego se achica solo si va lento). Las ventanas ahora dejan sus botones fijos abajo: revisar en la laptop que todas se puedan cerrar. En la versión profe, el botón «🛡️ Invencible» para pasar rápido.
-13. **Crear y retar (nuevo):** que dos grupos hagan un nivel cada uno, lo ganen, se pasen el código y jueguen el del otro. Ver si las piezas y los tamaños se entienden. Desde diciembre 2026 las piezas van a la izquierda y se pasa a programar con «🧩 Programar mi robot». **Falta el encargo 20** (31 piezas a crayón, `docs/graficos/prompt-editor-crayon.md`).
+13. **Crear y retar (nuevo):** que dos grupos hagan un nivel cada uno, lo ganen, se pasen el código y jueguen el del otro. Ver si las piezas y los tamaños se entienden. Desde diciembre 2026 las piezas van a la izquierda y se pasa a programar con «🧩 Programar mi robot». El encargo 20 (31 piezas a crayón) ya está conectado.
+13c. **Cajones:** ver con los alumnos si usan los cajones y la hoja grande; en la hoja normal, el tercer cajón queda a la derecha (hay que moverse o usar la hoja grande).
 13b. **Mi robot en una sola hoja:** revisar con los alumnos si se entiende que lo nuevo de cada isla se borra al abrir cada nivel (desde el primer cooperativo o Solo).
 14. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
 

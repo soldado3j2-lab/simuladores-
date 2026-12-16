@@ -27,6 +27,10 @@ Pedido del profesor (diciembre 2026): las piezas del editor de niveles pasan al 
 
 El zip `encargo20-editor-crayon.zip` trae `REFERENCIA_ed_<nombre>.png` de cada pieza tal como se ve en el juego (no hay referencia de «Borrar»).
 
+## Conectado (diciembre 2026)
+
+Llegaron los 31 dibujos (128×128, fondo transparente) y se revisaron: pasan a `src/assets/ilustraciones/ed_*.webp` (146 KB en total). Prueba: «crear y retar: piezas a la izquierda…» en `probar_progreso.py`.
+
 ## Código
 
 Ya está listo: `edIcono` en `21-editor-nivel.js` usa `ILUS['ed_<nombre>']` si existe y, si no, el emoji. Para conectarlos: pasar los PNG a WebP en `src/assets/ilustraciones/` con el nombre `ed_<nombre>.webp` y correr `python build.py`.

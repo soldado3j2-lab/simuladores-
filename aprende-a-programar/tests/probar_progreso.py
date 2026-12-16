@@ -432,6 +432,7 @@ prueba("crear y retar: piezas a la izquierda, solo el juego a la derecha, botón
   if (!$('level').classList.contains('ed-crear')) malo.push('no abrió en modo crear');
   if (!vis($('edCrear')) || vis($('mission')) || vis($('palette'))) malo.push('crear: piezas, meta o bloques mal');
   if (document.querySelectorAll('#edCrear .ed-pieza').length < 30) malo.push('faltan piezas en el panel');
+  if (document.querySelectorAll('#edCrear .ed-pieza .ed-arte').length < 30) malo.push('faltan dibujos a crayón: ' + document.querySelectorAll('#edCrear .ed-arte').length);
   $('edProgramar').click();
   if (vis($('edCrear')) || !vis($('palette')) || !vis($('btnEdCrear'))) malo.push('programar: no se ve la hoja de bloques');
   if (edActivo()) malo.push('se pueden poner piezas mientras programa');
@@ -457,6 +458,44 @@ prueba("mi robot: una sola hoja, N1 y N2 vacíos, lo nuevo de la isla se program
   R[0] = [pila('saltar')]; ir('hb'); if (robotOf()[0].length) malo.push('N2 no empezó vacío');
   R[0] = [pila('saltar'), pila('agachar')]; ir('cs1'); if (robotOf()[0].length !== 1) malo.push('solo de cueva no quitó agachar');
   R[0] = [pila('saltar'), pila('agachar')]; ir('hc1'); if (robotOf()[0].length !== 2) malo.push('en hielo quitó lo de la cueva');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel y la hoja se agranda")(r"""
+() => {
+  const malo = []; cargar('fs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };
+  ir('fs2'); const D = store.cajones['fs2#0'];
+  if (!D || D.c.length !== 3 || D.c.reduce((a, c) => a + c.ids.length, 0) !== curStacks().length) malo.push('no ordenó todas las teclas');
+  const pegar = curStacks().find(st => tiposDe([st]).has('pegar'));
+  if (!D.c[1].ids.includes(pegar.id)) malo.push('pegar no fue a Ataques');
+  if (!document.querySelector('.stack.de-antes')) malo.push('falta «📦 de antes»');
+  // arrastrar una tecla entera a Especiales: conserva su id y cambia de cajón
+  hojaGrande(true);
+  const el = wsInner.querySelector(`.stack[data-id="${pegar.id}"] .blk, .stack[data-id="${pegar.id}"] .hat`) || wsInner.querySelector(`.stack[data-id="${pegar.id}"] > *`);
+  const r = el.getBoundingClientRect(), col = document.querySelectorAll('.caj-col')[0].getBoundingClientRect();
+  const destino = [...document.querySelectorAll('.caj-col')].find(c => c.querySelector('.caj-n').textContent === '✨ Especiales').getBoundingClientRect();
+  const ev = (t, x, y) => el.dispatchEvent(new PointerEvent(t, {bubbles: true, button: 0, clientX: x, clientY: y}));
+  ev('pointerdown', r.left + 5, r.top + 5);
+  window.dispatchEvent(new PointerEvent('pointermove', {clientX: r.left + 30, clientY: r.top + 30}));
+  window.dispatchEvent(new PointerEvent('pointermove', {clientX: destino.left + 30, clientY: destino.bottom - 20}));
+  window.dispatchEvent(new PointerEvent('pointerup', {clientX: destino.left + 30, clientY: destino.bottom - 20}));
+  const D2 = store.cajones['fs2#0'], esp = D2.c.find(c => c.n === '✨ Especiales');
+  if (!esp.ids.includes(pegar.id) || D2.c[1].ids.includes(pegar.id)) malo.push('no se movió a Especiales: ' + JSON.stringify(D2.c.map(c => c.ids.length)));
+  if (!curStacks().some(st => st.id === pegar.id)) malo.push('la tecla movida cambió de id');
+  // cambiar nombre y agregar cajón (el nombre se limpia)
+  const pr = window.prompt; window.prompt = () => '<b>⚔️ Combate</b>'; document.querySelector('[data-ren="1"]').click();
+  document.querySelector('.caj-mas').click(); window.prompt = pr;
+  const D3 = store.cajones['fs2#0'];
+  if (D3.c[1].n.includes('<') || !D3.c[1].n.includes('Combate') || D3.c.length !== 4) malo.push('nombre o cajón nuevo: ' + D3.c.map(c => c.n));
+  if (document.querySelector('.caj-n b')) malo.push('el nombre se dibujó como HTML');
+  // otro nivel tiene su propio orden; al volver, se mantiene el del primero
+  ir('fs1'); if (store.cajones['fs1#0'].c.length !== 3) malo.push('el otro nivel no empezó con sus cajones');
+  ir('fs2'); if (store.cajones['fs2#0'].c.length !== 4) malo.push('no se guardó el orden del nivel');
+  // hoja grande: botón y clic en el robot
+  hojaGrande(false); $('btnHojaGrande').click(); if (!$('level').classList.contains('hoja-grande')) malo.push('no se agrandó la hoja');
+  const p = players[0], rc = canvas.getBoundingClientRect();
+  canvas.dispatchEvent(new MouseEvent('click', {bubbles: true, clientX: rc.left + (p.x - camX + p.w / 2) / W * rc.width, clientY: rc.top + (p.y - camY + p.h / 2) / H * rc.height}));
+  if ($('level').classList.contains('hoja-grande')) malo.push('clic en el robot no volvió a la hoja normal');
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)

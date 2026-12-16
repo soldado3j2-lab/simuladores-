@@ -63,19 +63,19 @@ window.addEventListener('pointermove',e=>{
       const loc=locate(pending.bid);
       const r=pending.el.getBoundingClientRect(); pending=null;
       if(!loc) return;
-      let blocks;
+      let blocks, mismaId=null;
       if(loc.owner){ if(loc.key==null){blocks=[loc.owner.cond]; loc.owner.cond=null;} else {blocks=[loc.owner.argBlocks[loc.key]]; delete loc.owner.argBlocks[loc.key];} }
-      else if(loc.list===loc.stack.blocks&&loc.idx===0){const stacks=curStacks(); stacks.splice(stacks.indexOf(loc.stack),1); blocks=loc.stack.blocks;}
+      else if(loc.list===loc.stack.blocks&&loc.idx===0){const stacks=curStacks(); stacks.splice(stacks.indexOf(loc.stack),1); blocks=loc.stack.blocks; mismaId=loc.stack.id;}
       else blocks=loc.list.splice(loc.idx);
       renderWorkspace();
-      startDrag(e,blocks,r);
+      startDrag(e,blocks,r,mismaId);
     }
   } else if(drag) moveDrag(e);
 });
 window.addEventListener('pointerup',e=>{pending=null; if(drag) endDrag(e);});
 
-function startDrag(e,blocks,rect){
-  const st={id:uid(),x:0,y:0,blocks};
+function startDrag(e,blocks,rect,id){
+  const st={id:id||uid(),x:0,y:0,blocks};   // una tecla entera que se mueve conserva su id (cajones y «📦 de antes»)
   const el=stackEl(st,'drag');
   dragLayer.innerHTML=''; dragLayer.appendChild(el);
   drag={st,el,offX:e.clientX-rect.left,offY:e.clientY-rect.top,cand:null};

@@ -1007,3 +1007,22 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* sin la meta arriba, el juego no se estira: mantiene su forma y queda centrado */
 #level.ed-crear[data-juego=robo]:not(.aventura) .gamecol{justify-content:center}
 #level.ed-crear[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:calc((100dvh - 150px)*800/480)}
+
+/* --- cajones de la hoja de bloques (Robo Misiones) --- */
+.caj-col{position:absolute;top:6px;border:2px dashed rgba(59,38,24,.28);border-radius:14px;background:rgba(255,253,246,.55);pointer-events:none;z-index:0}
+.caj-cab{display:flex;align-items:center;gap:4px;padding:6px 10px;font-weight:800;color:#3B2618;border-bottom:2px dashed rgba(59,38,24,.2);pointer-events:auto;white-space:nowrap;overflow:hidden}
+.caj-n{flex:1;overflow:hidden;text-overflow:ellipsis}
+.caj-b{border:0;background:transparent;cursor:pointer;font-size:14px;padding:2px 4px;border-radius:6px}
+.caj-b:hover{background:rgba(59,38,24,.1)}
+.caj-mas{position:absolute;top:8px;border:2px dashed rgba(59,38,24,.35);background:#fffdf6;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;color:#3B2618;cursor:pointer;white-space:nowrap}
+.con-cajones>.stack{z-index:1}
+.con-cajones>.ws-empty{margin-top:56px}
+.stack.de-antes::before{content:"📦 de antes";position:absolute;top:-17px;left:2px;font-size:11px;font-weight:700;color:#7a5a3a;background:#f3e6c4;border-radius:6px;padding:0 6px;line-height:15px;pointer-events:none}
+/* hoja grande: los bloques ocupan casi todo y el juego queda pequeño */
+.hoja-btn.on{background:#ffd60a!important;color:#3B2618!important}
+@media (min-width:1101px){
+  #level.hoja-grande[data-juego=robo]:not(.aventura) .main{grid-template-columns:minmax(600px,1.75fr) 30px minmax(300px,.55fr)}
+}
+@media (max-width:1100px){ #level.hoja-grande[data-juego=robo]:not(.aventura) .editor{height:82vh!important} }
+#level.hoja-grande[data-juego=robo] .mission .m-exp{display:none}
+#level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
