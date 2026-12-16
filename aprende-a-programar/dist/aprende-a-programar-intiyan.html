@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aprende a programar</title>
+<title>Robo Misiones · Aprende a programar</title>
 <meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Robo Misiones para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
 
 <style>
@@ -1039,6 +1039,74 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 @media (max-width:1100px){ #level.hoja-grande[data-juego=robo]:not(.aventura) .editor{height:82vh!important} }
 #level.hoja-grande[data-juego=robo] .mission .m-exp{display:none}
 #level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
+
+/* =========================================================
+   BIENVENIDA DE ROBO MISIONES: libro de aventuras abierto sobre el pupitre
+   ========================================================= */
+.cua-arte #home{background:var(--cua-mesa) 0 0/512px 512px,#c99a5b!important}
+#home{gap:18px}
+.rm-libro{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(1120px,95vw);min-height:min(620px,80vh);
+  border-radius:10px;padding:14px;background:#7a4f2c;box-shadow:0 18px 40px rgba(40,20,5,.5),inset 0 0 0 2px rgba(255,255,255,.12)}
+.rm-pag{position:relative;background:#fffdf6;padding:30px 34px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.cua-arte .rm-pag{background:var(--cua-papel) 0 0/256px 256px,#fffdf6}
+.rm-izq{border-radius:6px 0 0 6px;box-shadow:inset -22px 0 26px -18px rgba(59,38,24,.35);align-items:center;justify-content:center}
+.rm-der{border-radius:0 6px 6px 0;box-shadow:inset 22px 0 26px -18px rgba(59,38,24,.35);justify-content:center;
+  background-image:linear-gradient(transparent 31px,rgba(110,150,200,.28) 31px,rgba(110,150,200,.28) 32px,transparent 32px);background-size:100% 32px}
+.cua-arte .rm-der{background:linear-gradient(transparent 31px,rgba(110,150,200,.28) 31px,rgba(110,150,200,.28) 32px,transparent 32px) 0 0/100% 32px,var(--cua-papel) 0 0/256px 256px,#fffdf6}
+/* la espiral del medio */
+.rm-libro::after{content:"";position:absolute;top:22px;bottom:22px;left:50%;width:34px;margin-left:-17px;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(circle at 8px 15px,#3B2618 0 4px,transparent 4.6px) 0 0/100% 30px repeat-y,
+    radial-gradient(circle at calc(100% - 8px) 15px,#3B2618 0 4px,transparent 4.6px) 0 0/100% 30px repeat-y,
+    linear-gradient(to bottom,transparent 0 11px,#8d877c 11px,#f6f3ec 13.5px,#c9c3b6 16px,#6f695e 19px,transparent 19px) 8px 0/calc(100% - 16px) 30px repeat-y}
+/* la foto pegada con cinta */
+.rm-foto{position:relative;width:100%;max-width:480px;padding:10px 10px 12px;background:#fff;transform:rotate(-2deg);
+  box-shadow:0 10px 20px rgba(59,38,24,.3)}
+.rm-foto img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#e9f2e3}
+.rm-foto::before{content:"";position:absolute;top:-16px;left:50%;width:130px;height:34px;margin-left:-65px;transform:rotate(3deg);
+  background:var(--cua-cinta-1,rgba(240,215,140,.75));background-size:100% 100%;opacity:.95}
+.rm-islas-t{margin:10px 0 0;font-weight:800;color:#3B2618;font-size:17px;align-self:flex-start}
+.rm-islas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.rm-isla{position:relative;border:0;background:transparent;cursor:pointer;padding:2px;display:flex;flex-direction:column;align-items:center;gap:0;font:inherit;border-radius:12px;transition:transform .15s}
+.rm-isla img{width:100%;max-width:92px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(59,38,24,.25))}
+.rm-isla small{font-size:12.5px;font-weight:700;color:#3B2618}
+.rm-isla:hover,.rm-isla:focus-visible{transform:translateY(-3px) rotate(-2deg)}
+.rm-isla.cerrada{cursor:not-allowed}
+.rm-isla.cerrada img{filter:grayscale(1) opacity(.45)}
+.rm-isla.cerrada small{opacity:.55}
+.rm-isla em{position:absolute;top:2px;right:8px;font-style:normal;font-size:13px;font-weight:900;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#fffdf6;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.rm-isla.ganada em{background:#5aa63b;color:#fff}
+.rm-isla-e{font-size:42px}
+/* página derecha */
+.rm-antes{margin:0;font-size:18px;font-weight:700;color:#7a5a3a;transform:rotate(-2deg);align-self:flex-start}
+#home .rm-titulo{font-size:clamp(46px,6.4vw,84px);line-height:.95;text-align:left;margin:0}
+#home .rm-titulo span{color:#3B2618;text-shadow:4px 4px 0 #f3cf7e}
+#home .rm-sub{text-align:left;margin:0;font-size:19px;color:#5a4330;max-width:34ch}
+.rm-prog{display:flex;flex-direction:column;gap:6px;max-width:420px}
+.rm-barra{height:16px;border-radius:10px;background:#efe2c2;border:2px solid #3B2618;overflow:hidden}
+.rm-barra i{display:block;height:100%;background:repeating-linear-gradient(135deg,#7ac05c 0 10px,#68ae4b 10px 20px)}
+.rm-datos{display:flex;gap:18px;flex-wrap:wrap;font-size:15px;color:#5a4330}
+.rm-datos b{color:#3B2618;font-size:17px}
+.rm-jugar{align-self:flex-start;margin-top:6px;border:3px solid #3B2618;border-radius:16px;padding:14px 34px;font:inherit;font-size:26px;font-weight:800;
+  color:#3B2618;background:#ffd23f;box-shadow:0 6px 0 #3B2618;cursor:pointer;transform:rotate(-1deg);transition:transform .12s,box-shadow .12s}
+.rm-jugar:hover{transform:rotate(-1deg) translateY(-2px);box-shadow:0 8px 0 #3B2618}
+.rm-jugar:active{transform:rotate(-1deg) translateY(4px);box-shadow:0 2px 0 #3B2618}
+.rm-mas{display:flex;flex-wrap:wrap;gap:10px}
+.rm-b{border:2px solid #3B2618;border-radius:12px;padding:8px 14px;font:inherit;font-size:16px;font-weight:700;color:#3B2618;background:#fffdf6;box-shadow:0 3px 0 #3B2618;cursor:pointer}
+.rm-b:hover{background:#fff3cf}
+.rm-b:active{transform:translateY(2px);box-shadow:0 1px 0 #3B2618}
+:is(.rm-jugar,.rm-b,.rm-isla):focus-visible{outline:3px solid #0a84ff;outline-offset:3px}
+@media (max-width:820px){
+  .rm-libro{grid-template-columns:1fr;padding:10px}
+  .rm-libro::after{display:none}
+  .rm-izq{border-radius:6px 6px 0 0;box-shadow:inset 0 -22px 26px -18px rgba(59,38,24,.35);order:2}
+  .rm-der{border-radius:6px 6px 0 0;order:1}
+  .rm-izq{border-radius:0 0 6px 6px}
+  .rm-pag{padding:22px 18px}
+}
+@media (prefers-reduced-motion:reduce){.rm-isla,.rm-jugar{transition:none}}
+.rm-isla img{border-radius:10px;border:3px solid #fff;box-shadow:0 3px 6px rgba(59,38,24,.25);filter:none;aspect-ratio:4/3;object-fit:cover}
+.rm-isla.ganada img{border-color:#9bd27f}
 </style>
 </head>
 <body>
@@ -1051,10 +1119,28 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 <!-- HOME -->
 <section id="home" class="screen active">
   <button id="cuentaChip" class="cuenta-chip oculto" type="button"></button>
-  <h1 class="logo"><span>Aprende a programar</span></h1>
-  <p class="sub">Elige tu juego y programa con bloques</p>
-  <canvas id="homeCanvas" width="640" height="240"></canvas>
-  <div class="courses" id="courses"></div>
+  <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
+  <div class="rm-libro" id="rmLibro">
+    <div class="rm-pag rm-izq">
+      <div class="rm-foto"><img id="rmPortada" alt="Dos robots y un slime en la pradera, con islas flotantes"></div>
+      <p class="rm-islas-t">Tus islas</p>
+      <div class="rm-islas" id="rmIslas"></div>
+    </div>
+    <div class="rm-pag rm-der">
+      <p class="rm-antes">Aprende a programar con</p>
+      <h1 class="logo rm-titulo"><span>Robo Misiones</span></h1>
+      <p class="sub rm-sub">Programa tu robot con bloques, ayúdalo a cruzar 8 islas y vence a sus jefes.</p>
+      <div class="rm-prog" id="rmProg"></div>
+      <button class="rm-jugar" id="rmJugar" type="button">▶ Jugar</button>
+      <div class="rm-mas">
+        <button class="rm-b" id="rmAventura" type="button">🎮 Aventura</button>
+        <button class="rm-b" id="rmCrear" type="button">🛠️ Crear y retar</button>
+        <button class="rm-b" id="rmRobot" type="button">🎨 Mi robot</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="homeCanvas" width="640" height="240" hidden></canvas>
+  <div class="courses" id="courses" hidden></div>
   <button id="btnPanel" class="panel-link oculto" type="button">🧑‍🏫 Panel del profe</button>
 </section>
 
@@ -1086,7 +1172,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 </section>
 <section id="map" class="screen">
   <div class="map-head">
-    <button class="ghost" id="mapBack">← Juegos</button>
+    <button class="ghost" id="mapBack">← Inicio</button>
     <h2 id="mapTitle">Misiones</h2>
     <button class="ghost oculto" id="btnRanking" type="button">🏆 Ranking</button>
     <button class="ghost" id="btnMiRobot" type="button">🎨 Mi robot</button>
@@ -10911,6 +10997,49 @@ canvas.addEventListener('click',ev=>{
   const pw=p.w||30, ph=p.h||36, m=14;
   if(x>=p.x-m&&x<=p.x+pw+m&&y>=p.y-m&&y<=p.y+ph+m) hojaGrande();
 });
+/* =========================================================
+   BIENVENIDA DE ROBO MISIONES (diciembre 2026)
+   La app es solo Robo Misiones: la portada es un libro de aventuras abierto sobre el
+   pupitre. Página izquierda: la ilustración de la portada y las 8 islas (abiertas,
+   ganadas o con candado). Página derecha: título, progreso del grupo, «▶ Jugar» y los
+   atajos a Aventura, Crear y retar y Mi robot.
+   ========================================================= */
+const RM_ISLA_ARTE={npc:'taller'};
+const RM_CORTO={pradera:'Pradera',cueva:'Cueva',hielo:'Hielo',fabrica:'Fábrica',npc:'Taller',desierto:'Desierto',neon:'Neón',cielo:'Cielo'};
+function rmIslas(){
+  const L=GAMES.robo.levels, W=GAMES.robo.worlds;
+  return Object.entries(W).filter(([k,w])=>w&&w.n&&L.some(l=>l.world===k)).sort((a,b)=>a[1].n-b[1].n).map(([k,w])=>{
+    const idx=L.map((l,i)=>({l,i})).filter(x=>x.l.world===k&&!x.l.desafio&&!x.l.editor);
+    const abierta=idx.some(x=>isUnlocked(x.i)), hechas=idx.filter(x=>store.done[x.l.id]).length;
+    const jefe=idx.find(x=>x.l.boss), ganada=jefe?!!store.done[jefe.l.id]:hechas===idx.length;
+    return {k,w,abierta,hechas,total:idx.length,ganada};
+  });
+}
+function renderBienvenida(){
+  const img=$('rmPortada'), ilus=n=>(typeof ILUS!=='undefined'&&ILUS[n])||'';
+  if(img&&!img.getAttribute('src')&&ilus('portada_robo')) img.src=ilus('portada_robo');
+  const L=GAMES.robo.levels, cuenta=L.filter(l=>!l.editor), hechas=cuenta.filter(l=>store.done[l.id]).length;
+  const islas=rmIslas(), ganadas=islas.filter(x=>x.ganada).length, pct=Math.round(100*hechas/Math.max(1,cuenta.length));
+  $('rmProg').innerHTML=`<div class="rm-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${cuenta.length}" aria-valuenow="${hechas}"><i style="width:${pct}%"></i></div>
+    <div class="rm-datos"><span><b>${hechas}</b> de ${cuenta.length} misiones</span><span><b>${ganadas}</b> de ${islas.length} islas</span></div>`;
+  $('rmJugar').textContent=hechas?'▶ Seguir jugando':'▶ Empezar a jugar';
+  const box=$('rmIslas'); box.innerHTML='';
+  for(const x of islas){
+    const b=document.createElement('button'); b.type='button';
+    b.className='rm-isla'+(x.ganada?' ganada':x.abierta?' abierta':' cerrada');
+    const src=ilus('isla_'+(RM_ISLA_ARTE[x.k]||x.k));
+    b.innerHTML=`${src?`<img src="${src}" alt="">`:'<span class="rm-isla-e">🏝️</span>'}<small></small>${x.ganada?'<em>✓</em>':x.abierta?'':'<em>🔒</em>'}`;
+    b.querySelector('small').textContent=RM_CORTO[x.k]||x.w.name;
+    b.title=x.w.name+(x.abierta?` · ${x.hechas}/${x.total} misiones`:' · todavía con candado');
+    b.onclick=()=>{ if(!x.abierta) return toast('🔒 Gana las islas anteriores para abrir '+x.w.name); rmAlMapa(x.k); };
+    box.appendChild(b);
+  }
+}
+function rmAlMapa(mundo){ GAME='robo'; MAPA.mundo=mundo||null; renderMap(); show('map'); }
+$('rmJugar').onclick=()=>rmAlMapa(null);
+$('rmAventura').onclick=()=>{ rmAlMapa(null); const b=$('btnAventura'); if(b) b.click(); };
+$('rmCrear').onclick=()=>{ rmAlMapa(null); const b=$('btnFreeMap'); if(b) b.click(); };
+$('rmRobot').onclick=()=>{ rmAlMapa(null); const b=$('btnMiRobot'); if(b) b.click(); };
 const GAMES={
   robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
   robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
@@ -10922,12 +11051,18 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-const GAME_ORDER=['robo','robo2','mina','huerto','brawl','futbol','ciudad'];
+/* Diciembre 2026 (pedido del profesor): la app es SOLO Robo Misiones. Los demás juegos siguen en el código
+   y en las pruebas, pero no salen en la portada (ver docs/JUEGOS-PAUSADOS.md). Para volver a mostrarlos,
+   pásalos de JUEGOS_PAUSADOS a GAME_ORDER y pon SOLO_ROBO en false. */
+const SOLO_ROBO=true;
+const JUEGOS_PAUSADOS=['robo2','mina','huerto','brawl','futbol','ciudad'];
+const GAME_ORDER=SOLO_ROBO?['robo']:['robo','robo2','mina','huerto','brawl','futbol','ciudad'];
 // portada: una tarjeta por juego con su imagen (una escena del propio juego) y su nombre
 const SOON_DESPUES='futbol';   // Robo Royale va después de Fútbol Bots
 const PORTADA={robo:{id:'p2',cam:0,robot:4},robo2:{i:0},mina:{i:3},huerto:{i:4},brawl:{i:3},futbol:{i:4},ciudad:{i:6}};
 const DIBUJO={huerto:()=>hbDraw(),brawl:()=>brDraw(),futbol:()=>fuDraw(),ciudad:()=>ctDraw(),mina:()=>mnDraw()};
 function renderCourses(){
+  if(SOLO_ROBO&&typeof renderBienvenida==='function'){ GAME='robo'; renderBienvenida(); return; }
   const c=$('courses'); c.innerHTML='';
   const tarjeta=g=>{
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
@@ -10962,8 +11097,8 @@ function pintarPortadas(){
   }
   ({GAME,level,levelIndex,camX,camY,playing,won,ctx,theme}=antes);
 }
-setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },700);
-setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },2000);
+setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },700);
+setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },2000);
 renderCourses();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
@@ -11017,7 +11152,7 @@ function loop(t){
   if(pasos){   // sin paso nuevo, el dibujo sería igual: no se repite
     if($('level').classList.contains('active')){
       ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
-    } else if($('home').classList.contains('active')) drawHome();
+    } else if($('home').classList.contains('active')&&!hc.hidden) drawHome();
   }
   requestAnimationFrame(loop);
 }

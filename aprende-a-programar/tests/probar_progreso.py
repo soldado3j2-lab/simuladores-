@@ -66,15 +66,16 @@ prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
   return [ok && !mapa1 && ids.join() === 'm9,c3,m11,f3', 'juego2=' + ids.join() + ' juego1 tiene automáticas=' + mapa1];
 }
 """)
-prueba("juego 2: su propio «Mi robot» y tarjeta «Piloto automático» después del juego 1")(r"""
+prueba("portada: solo Robo Misiones (los demás juegos pausados) y el juego 2 guarda su propio «Mi robot»")(r"""
 () => {
   if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
   GAME = 'robo2'; const r2 = robotOf(); GAME = 'robo'; const r1 = robotOf();
   renderCourses();
-  const cards = [...document.querySelectorAll('#courses .course')].map(c => c.textContent);
-  const i1 = cards.findIndex(t => t.includes('Robo Misiones') && !t.includes('Piloto'));
-  const i2 = cards.findIndex(t => t.includes('Piloto automático'));
-  return [r1 !== r2 && r2 === store.robot2 && i1 >= 0 && i2 === i1 + 1, `i1=${i1} i2=${i2}`];
+  const libro = $('rmLibro').offsetParent !== null, tarjetas = document.querySelectorAll('#courses .course').length;
+  const islas = document.querySelectorAll('#rmIslas .rm-isla').length, abiertas = document.querySelectorAll('#rmIslas .rm-isla:not(.cerrada)').length;
+  $('rmJugar').click(); const mapa = $('map').classList.contains('active') && GAME === 'robo';
+  return [r1 !== r2 && r2 === store.robot2 && libro && tarjetas === 0 && islas === 8 && abiertas === 1 && mapa && JUEGOS_PAUSADOS.length === 6,
+    `libro=${libro} tarjetas=${tarjetas} islas=${islas} abiertas=${abiertas} mapa=${mapa}`];
 }
 """)
 prueba("techo bajo: al soltar ↓ dentro del túnel sigue agachado y no atraviesa el techo")(r"""

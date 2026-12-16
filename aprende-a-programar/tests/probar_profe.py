@@ -31,8 +31,8 @@ def main():
             let f=0; while(!won && f<4000){ frame++; mnUpdate(); f++; } const g=won; stopGame(); return {g, f}; }""")
         prueba("«Verla jugar» también funciona en Mina Bot", r["g"], r)
         r = pg.evaluate("""() => { profeSoluciones(); const t=$('profeSol').innerText; $('psCerrar').click();
-            return {n: (t.match(/al presionar tecla/g)||[]).length, juegos: ['Robo Misiones','Mina Bot','Huerto Bot','Brawl Bots','Fútbol Bots','Ciudad Tycoon'].every(x=>t.includes(x))}; }""")
-        prueba("«Todas las soluciones» lista todos los juegos", r["n"] > 50 and r["juegos"], r)
+            return {n: (t.match(/al presionar tecla/g)||[]).length, juegos: t.includes('Robo Misiones') && (SOLO_ROBO ? !t.includes('Mina Bot') : t.includes('Mina Bot'))}; }""")
+        prueba("«Todas las soluciones» lista los juegos de la portada (hoy solo Robo Misiones)", r["n"] > 50 and r["juegos"], r)
         r = pg.evaluate("""() => { GAME='robo'; const L=GL(), i=L.findIndex(l=>l.id==='p1'); avIniciar([{lv:L[i],i}],'dificil',true);
             const b=$('btnInvencible'), visible=!!b&&b.offsetParent!==null; b.click();
             const P=players[0]; const v0=AV.lives; P.inv=0; killPlayer(P,'slime'); P.inv=0; killPlayer(P,'jefe');

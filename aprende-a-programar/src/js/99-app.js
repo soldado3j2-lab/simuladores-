@@ -10,12 +10,18 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-const GAME_ORDER=['robo','robo2','mina','huerto','brawl','futbol','ciudad'];
+/* Diciembre 2026 (pedido del profesor): la app es SOLO Robo Misiones. Los demás juegos siguen en el código
+   y en las pruebas, pero no salen en la portada (ver docs/JUEGOS-PAUSADOS.md). Para volver a mostrarlos,
+   pásalos de JUEGOS_PAUSADOS a GAME_ORDER y pon SOLO_ROBO en false. */
+const SOLO_ROBO=true;
+const JUEGOS_PAUSADOS=['robo2','mina','huerto','brawl','futbol','ciudad'];
+const GAME_ORDER=SOLO_ROBO?['robo']:['robo','robo2','mina','huerto','brawl','futbol','ciudad'];
 // portada: una tarjeta por juego con su imagen (una escena del propio juego) y su nombre
 const SOON_DESPUES='futbol';   // Robo Royale va después de Fútbol Bots
 const PORTADA={robo:{id:'p2',cam:0,robot:4},robo2:{i:0},mina:{i:3},huerto:{i:4},brawl:{i:3},futbol:{i:4},ciudad:{i:6}};
 const DIBUJO={huerto:()=>hbDraw(),brawl:()=>brDraw(),futbol:()=>fuDraw(),ciudad:()=>ctDraw(),mina:()=>mnDraw()};
 function renderCourses(){
+  if(SOLO_ROBO&&typeof renderBienvenida==='function'){ GAME='robo'; renderBienvenida(); return; }
   const c=$('courses'); c.innerHTML='';
   const tarjeta=g=>{
     const b=document.createElement('button'); b.className='course'; b.style.setProperty('--cc',g.color);
@@ -50,8 +56,8 @@ function pintarPortadas(){
   }
   ({GAME,level,levelIndex,camX,camY,playing,won,ctx,theme}=antes);
 }
-setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },700);
-setTimeout(()=>{ if($('home').classList.contains('active')) pintarPortadas(); },2000);
+setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },700);
+setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },2000);
 renderCourses();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
@@ -105,7 +111,7 @@ function loop(t){
   if(pasos){   // sin paso nuevo, el dibujo sería igual: no se repite
     if($('level').classList.contains('active')){
       ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
-    } else if($('home').classList.contains('active')) drawHome();
+    } else if($('home').classList.contains('active')&&!hc.hidden) drawHome();
   }
   requestAnimationFrame(loop);
 }

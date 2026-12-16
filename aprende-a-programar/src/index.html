@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aprende a programar</title>
+<title>Robo Misiones · Aprende a programar</title>
 <meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Robo Misiones para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
 
 <link rel="stylesheet" href="css/letra.css">
@@ -19,10 +19,28 @@
 <!-- HOME -->
 <section id="home" class="screen active">
   <button id="cuentaChip" class="cuenta-chip oculto" type="button"></button>
-  <h1 class="logo"><span>Aprende a programar</span></h1>
-  <p class="sub">Elige tu juego y programa con bloques</p>
-  <canvas id="homeCanvas" width="640" height="240"></canvas>
-  <div class="courses" id="courses"></div>
+  <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
+  <div class="rm-libro" id="rmLibro">
+    <div class="rm-pag rm-izq">
+      <div class="rm-foto"><img id="rmPortada" alt="Dos robots y un slime en la pradera, con islas flotantes"></div>
+      <p class="rm-islas-t">Tus islas</p>
+      <div class="rm-islas" id="rmIslas"></div>
+    </div>
+    <div class="rm-pag rm-der">
+      <p class="rm-antes">Aprende a programar con</p>
+      <h1 class="logo rm-titulo"><span>Robo Misiones</span></h1>
+      <p class="sub rm-sub">Programa tu robot con bloques, ayúdalo a cruzar 8 islas y vence a sus jefes.</p>
+      <div class="rm-prog" id="rmProg"></div>
+      <button class="rm-jugar" id="rmJugar" type="button">▶ Jugar</button>
+      <div class="rm-mas">
+        <button class="rm-b" id="rmAventura" type="button">🎮 Aventura</button>
+        <button class="rm-b" id="rmCrear" type="button">🛠️ Crear y retar</button>
+        <button class="rm-b" id="rmRobot" type="button">🎨 Mi robot</button>
+      </div>
+    </div>
+  </div>
+  <canvas id="homeCanvas" width="640" height="240" hidden></canvas>
+  <div class="courses" id="courses" hidden></div>
   <button id="btnPanel" class="panel-link oculto" type="button">🧑‍🏫 Panel del profe</button>
 </section>
 
@@ -54,7 +72,7 @@
 </section>
 <section id="map" class="screen">
   <div class="map-head">
-    <button class="ghost" id="mapBack">← Juegos</button>
+    <button class="ghost" id="mapBack">← Inicio</button>
     <h2 id="mapTitle">Misiones</h2>
     <button class="ghost oculto" id="btnRanking" type="button">🏆 Ranking</button>
     <button class="ghost" id="btnMiRobot" type="button">🎨 Mi robot</button>
@@ -148,6 +166,7 @@
 <script src="js/36-avatar.js"></script>
 <script src="js/37-capa-pisos.js"></script>
 <script src="js/38-cajones.js"></script>
+<script src="js/39-bienvenida.js"></script>
 <script src="js/99-app.js"></script>
 </body>
 </html>

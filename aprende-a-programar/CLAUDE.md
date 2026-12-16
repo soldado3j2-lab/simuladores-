@@ -22,6 +22,10 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 8. `localStorage` siempre va dentro de `try/catch`. La clave del invitado es `robomisiones_v1`; no la cambies sin migrar los datos. El progreso de cada grupo usa `robomisiones_g_<grupo>`; las cuentas que entraron en la PC, `robomisiones_cuentas`. La sesión va en `sessionStorage` (se cierra con la pestaña).
 9. **Datos de alumnos (menores):** cada alumno tiene **su usuario y su contraseña**, y pertenece a un **grupo** de su curso (máximo 6). Un alumno crea el grupo con el código del curso; él registra a sus compañeros (nombre e inicial del apellido, usuario y contraseña temporal, que cambian al entrar). Todo el grupo comparte el progreso. Nunca correo ni foto. Las contraseñas nunca se guardan (solo hash con sal). Todo texto que viene del servidor pasa por `esc()` o `textContent`.
 
+## Foco actual (diciembre 2026)
+
+**La app es solo Robo Misiones.** Los demás juegos están pausados: no salen en la portada (`SOLO_ROBO` en `99-app.js`), pero su código y sus pruebas siguen (ver `docs/JUEGOS-PAUSADOS.md`). La portada es la bienvenida de Robo Misiones (`39-bienvenida.js`: libro abierto con la ilustración, las 8 islas, el progreso y «▶ Jugar»). **El plan pedagógico (qué concepto enseña cada isla y cada nivel) está en `docs/PLAN-ROBO.md`**: léelo antes de cambiar niveles.
+
 ## Estado actual (diciembre 2026)
 
 | Curso | Juego | Mundos y misiones | Conceptos |
@@ -77,7 +81,7 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor. La lista de lo q
 
 ## Portada y versión profe
 
-- **Portada (`99-app.js`, `renderCourses`/`pintarPortadas`):** no muestra el curso. Cada juego es una tarjeta con un dibujo de su escena (`PORTADA`), el nombre, una frase y la barra de progreso. Robo Royale sale como «Próximamente».
+- **Portada (`99-app.js`, `renderCourses`/`pintarPortadas`):** con `SOLO_ROBO` (hoy) se ve la bienvenida de Robo Misiones (`39-bienvenida.js`). Con todos los juegos, no muestra el curso. Cada juego es una tarjeta con un dibujo de su escena (`PORTADA`), el nombre, una frase y la barra de progreso. Robo Royale sale como «Próximamente».
 - **Versión profe:** `python build.py` también genera `dist/aprende-a-programar-profe.html` (está en `.gitignore`). Usa su propia clave (`robomisiones_profe`), tiene todo desbloqueado, carga la solución al abrir cada misión y trae los botones «🔑 Solución», «🎬 Verla jugar» y «📄 Todas las soluciones» (para imprimir). Nunca se publica: tiene todas las respuestas.
 
 ## Pendientes priorizados
