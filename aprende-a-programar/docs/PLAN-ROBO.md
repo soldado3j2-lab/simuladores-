@@ -245,7 +245,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | Fase | Qué se hace | Tamaño |
 |---|---|---|
 | 1 ✅ | Hielo solo con bucles; condiciones y sensores pasan a la Fábrica; Cueva con esperar, «al empezar ▶» y batería; textos de estaciones | Mediano |
-| 2 | Desafíos «todo desde cero» con la tabla del punto 6 | Mediano |
+| 2 ✅ (Pradera a Fábrica) | Desafíos «todo desde cero» con la tabla del punto 6. Hielo: ↑ de pulso, el salto se arma con `repetir`; Fábrica: sin saltar ni planear, un ↑ con `si`. Los de Desierto, Neón y Cielo suben de concepto en las fases 3, 4 y 5 | Mediano |
 | 3 | Taller con «no», «<», «=»; Desierto con «repetir hasta que» en N1 y N2 | Mediano |
 | 4 | Neón: variables propias y operaciones | Grande |
 | 5 | Cielo: funciones y parámetros | Grande |

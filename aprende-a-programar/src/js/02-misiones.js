@@ -25,6 +25,10 @@ const CTRL_ALL=[...CTRL_ESC,S(B('tecla',{key:'KeyP'}),B('planear'))];
 const esTecla=k=>st=>st[0][0]==='tecla'&&st[0][1].key===k;
 const UP_MANO=S(B('tecla',{key:'ArrowUp'}),B('subir',{n:8}));
 const aMano=ctrl=>[...ctrl.filter(st=>!esTecla('ArrowUp')(st)),UP_MANO];
+const UP_REP=S(B('tecla',{key:'ArrowUp'}),B('repetir',{n:20},[B('subir',{n:8})]));   // Hielo: «↑» corre una vez por pulsación → el salto se arma con repetir
+const aManoRep=ctrl=>[...ctrl.filter(st=>!esTecla('ArrowUp')(st)),UP_REP];
+// Fábrica: un solo ↑ que decide: en el suelo salta y en el aire planea
+const UP_SI=S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('repetir',{n:14},[B('subir',{n:8})])],B('ssuelo'),[B('bajar',{n:2})]));
 const sinTecla=(ctrl,k)=>ctrl.filter(st=>!esTecla(k)(st));
 // cooperativos: controles del robot 1 (flechas, espacio coge) y del robot 2 (W A D, Q coge); TK = tecla → un bloque
 const TK=(key,tipo,args)=>S(B('tecla',{key}),B(tipo,args||{}));
@@ -203,11 +207,11 @@ const LEVELS=[
   hint:'Espéralo cerca de una pared. Cuando ruja y embista, salta por encima de él con doble salto y bájate a pegarle mientras está aturdido.',
   sol:[CTRL_DJ],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...###......###...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',13)+'X...#',G20,G20]},
- {world:'hielo',desafio:true,propio:true,quitar:['saltar','dsalto'],extra:['subir','bajar'],vuelos:2,id:'dhi',title:'El glaciar',chips:['desafío','doble salto a mano','impulso','hielo'],newBlocks:[],players:1,
+ {world:'hielo',desafio:true,propio:true,quitar:['saltar','dsalto'],extra:['subir','bajar'],vuelos:2,pulso:['ArrowUp'],id:'dhi',title:'El glaciar',chips:['desafío','salto con repetir','doble salto a mano','impulso'],newBlocks:[],players:1,
   goal:'🪙 Lleva la llave por el hielo, cruza el agua helada y sube al glaciar hasta la puerta. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existen «saltar» ni «doble salto»</b>. Con «subir» armas los dos: cada vez que presionas ↑ el robot puede subir hasta 4 bloques, y aquí puede subir <b>2 veces</b> antes de tocar el suelo (suelta ↑ y vuelve a presionarla en el aire). El suelo resbala, el agua es ancha y la pared del final es muy alta. Arriba caen carámbanos.',
-  hint:'1) Programa moverte, coger y el impulso (D + «repetir 6: mover 20»). 2) El salto: «al presionar tecla ↑» + «subir 8 pasos». 3) Cruza el agua con un salto y un impulso en el aire. 4) Para la pared: sube, suelta ↑ un momento y vuelve a presionarla. 5) Arriba no te detengas debajo de los carámbanos.',
-  sol:[aMano(CTRL_DASH)], cheat:[sinTecla(CTRL_DASH,'ArrowUp')],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existen «saltar» ni «doble salto»</b>. En el glaciar la tecla ↑ está <b>congelada</b>: aunque la mantengas, su programa corre <b>una sola vez</b> por pulsación. «subir 8» solo sube un poquito… ¡usa un <b>bucle</b>! El robot puede subir hasta 4 bloques por salto, y aquí puede subir <b>2 veces</b> antes de tocar el suelo (presiona ↑ otra vez en el aire). El suelo resbala, el agua es ancha y la pared del final es muy alta. Arriba caen carámbanos.',
+  hint:'1) Programa moverte, coger y el impulso (D + «repetir 6: mover 20»). 2) El salto: «al presionar tecla ↑» + «repetir 20 veces: subir 8 pasos» (prueba otros números de vueltas). 3) Cruza el agua con un salto y un impulso en el aire. 4) Para la pared: presiona ↑, y cuando ya no suba, presiónala otra vez. 5) Arriba no te detengas debajo de los carámbanos.',
+  sol:[aManoRep(CTRL_DASH)], cheat:[aMano(CTRL_DASH)],
   demo:[['ArrowRight',32],['',3],['Space',2],['',6],['ArrowLeft',46],['',3],['ArrowRight',73],['ArrowRight+ArrowUp',20],['ArrowRight',8],['ArrowRight+KeyD',2],['ArrowRight',11],['',2],['ArrowRight',17],['',3],['ArrowUp',20],['',4],['ArrowUp',20],['',2],['ArrowLeft',19],['',2],['ArrowLeft',85],['',13],['ArrowLeft',15],['',3]],
   map:['####################','...D.....v..v.......','...D................','...D................','.F.D....*...........','################....','............*.......','....................','....................','.1...K..............','###IIIIIII~~~~~#####','####################']},
  {world:'fabrica',long:true,id:'fa',title:'La línea de montaje',chips:['si… si no','sensores','escudo','planear'],reset:true,inicio:['tecla','mover'],newBlocks:['sisino','ssuelo','escudo','planear','si','stecla'],players:1,
@@ -262,12 +266,12 @@ const LEVELS=[
   hint:'Aléjate de las sombras de las bombas, mantén el escudo cuando llegue el barrido y ataca solo cuando el núcleo brille.',
   sol:[CTRL_ALL],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
- {world:'fabrica',desafio:true,propio:true,quitar:['planear'],extra:['subir','bajar'],laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','planear a mano','escudo','caja y botón'],newBlocks:[],players:1,
+ {world:'fabrica',desafio:true,propio:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar'],laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','saltar y planear con si','escudo','caja y botón'],newBlocks:[],players:1,
   goal:'🪙 Abre la reja, cruza todo el río de lava y pasa el láser hasta la bandera. Si lo logras, tu grupo gana una moneda.',
-  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existe «planear»</b>. «bajar» mueve al robot <b>recto hacia abajo</b> y, mientras lo usas, la gravedad no lo jala: si bajas <b>poquito</b> en cada momento, caes despacio. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
-  hint:'1) Programa moverte, saltar, coger y el escudo. 2) El planeo: «al presionar tecla P» + «bajar 2 pasos». Prueba otros números: con 10 caes rápido y con 1 casi flotas. 3) Pon la caja sobre el botón para abrir la reja. 4) Salta y, cuando el robot empiece a caer, mantén P y → para cruzar la lava. 5) Aterriza antes del láser y crúzalo con el escudo (E).',
-  sol:[[...sinTecla(CTRL_ESC,'KeyP'),S(B('tecla',{key:'KeyP'}),B('bajar',{n:2}))]], cheat:[sinTecla(CTRL_ESC,'KeyP')],
-  demo:[['ArrowRight',8],['',3],['Space',2],['',6],['ArrowRight',1],['Space',2],['',6],['ArrowRight',23],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',2],['ArrowRight+KeyP',138],['KeyP',25],['',2],['ArrowRight+KeyE',54],['',3]],
+  explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existen «saltar» ni «planear»</b>: los armas con «subir» y «bajar». «bajar» mueve al robot <b>recto hacia abajo</b> y, mientras lo usas, la gravedad no lo jala: si bajas <b>poquito</b> en cada momento, caes despacio. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
+  hint:'1) Programa moverte, coger y el escudo. 2) Un solo ↑ que <b>decide</b>: «al presionar tecla ↑» → «si ¿tocando el suelo? entonces repetir 14: subir 8, si no bajar 2». En el suelo salta; en el aire, si mantienes ↑, planea. Prueba otros números: con «bajar 10» caes rápido y con 1 casi flotas. 3) Pon la caja sobre el botón para abrir la reja. 4) Salta en la orilla y mantén ↑ y → para cruzar la lava planeando. 5) Aterriza antes del láser y crúzalo con el escudo (E).',
+  sol:[[...sinTecla(CTRL_ESC,'ArrowUp'),UP_SI]], cheat:[aMano(CTRL_ESC)],
+  demo:[["ArrowRight",8],["",3],["Space",2],["",6],["ArrowRight",1],["Space",2],["",6],["ArrowRight",23],["",3],["ArrowRight+ArrowUp",3],["ArrowRight",2],["ArrowRight+ArrowUp",138],["ArrowUp",25],["",2],["ArrowRight+KeyE",54],["",3]],
   map:['########################Z#','....A.....................','1.OaA.....................','#####.....................','..........................','..............*...........','..........................','..........................','..........................','.........................F','#####LLLLLLLLLLLLLLLLL####','##########################']}
 ];
 (function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}

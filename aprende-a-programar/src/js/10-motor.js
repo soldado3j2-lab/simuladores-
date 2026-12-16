@@ -55,7 +55,7 @@ function loadWorld(lv){
   players=players.filter(Boolean);
   if(lv.boss) boss=mkBoss(lv.boss,bossAt||{c:15,r:9});
   COOP.puestos=0; COOP.gateT={};
-  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
+  introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1; PULSO=new WeakMap();   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
   if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
 }
@@ -324,6 +324,9 @@ function* execBlock(p,b){
   }
 }
 const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+// lv.pulso: teclas que NO se repiten solas al mantenerlas: su programa corre una vez por pulsación (Desafío del Hielo: el salto se arma con «repetir»)
+let PULSO=new WeakMap();
+const teclaPulso=(st,k)=>{ if(!level.pulso||!level.pulso.includes(k)) return true; if(PULSO.get(st)===keyPressT[k]) return false; PULSO.set(st,keyPressT[k]); return true; };
 function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
   for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
@@ -335,7 +338,7 @@ function runPrograms(){
       const top=st.blocks[0]; if(!top||hatOff(top,p.i)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
-      if(top.type==='tecla'&&!p.npc&&!level.sinTeclasNuevas&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='tecla'&&!p.npc&&!level.sinTeclasNuevas&&keysDown.has(top.args.key)){keyStarted=true; if(!running&&teclaPulso(st,top.args.key)) threads.push({p,st,gen:execStack(p,st)});}
       if(top.type==='inicio'&&(startPending||p.restart)&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
     }

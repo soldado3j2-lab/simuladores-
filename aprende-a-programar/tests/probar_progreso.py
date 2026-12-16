@@ -673,7 +673,7 @@ prueba("arte del encargo 3: estaciones, rejas de color, roca y jefe del Taller")
 prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se toca; subir tiene tope")(r"""
 () => {
   GAME = 'robo'; const L = GL(), malo = [];
-  const q = {dpr:['saltar'], dcu:['saltar'], dhi:['saltar','dsalto'], dfa:['planear']};
+  const q = {dpr:['saltar'], dcu:['saltar'], dhi:['saltar','dsalto'], dfa:['saltar','dsalto','planear']};
   for (const [id, fuera] of Object.entries(q)) {
     const lv = L.find(l => l.id === id);
     if (!lv.propio || usesRobot(lv)) malo.push(id + ' debía tener programa propio');
@@ -692,6 +692,15 @@ prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se t
   lt += 3; const y1 = p.y; p.dy = 0; subirRobot(p, 8); if (p.dy !== 0 || p.y !== y1) malo.push('una segunda subida en el aire no debía funcionar');
   playing = false; store.robot[0] = [];
   return [!malo.length, malo.join(' | ')];
+}
+""")
+
+prueba("desafío del Hielo: ↑ corre una vez por pulsación; el salto se arma con repetir")(r"""
+() => {
+  const alto = (sol) => { cargar('dhi', 'robo', sol); const p = players[0]; for (let f = 0; f < 20; f++) { frame++; update(); }
+    const y0 = p.y; let min = p.y; pressKey('ArrowUp'); for (let f = 0; f < 30; f++) { frame++; update(); min = Math.min(min, p.y); } releaseKey('ArrowUp'); playing = false; return Math.round(y0 - min); };
+  const sinBucle = alto('cheat'), conBucle = alto('sol');
+  return [sinBucle < 30 && conBucle > 120, JSON.stringify({sinBucle, conBucle})];
 }
 """)
 
