@@ -39,6 +39,10 @@ def main():
             P.x+=200; P.y=WH+60; P.inv=0; killPlayer(P,'caida'); const vuelve=P.x===P.sx&&P.y===P.sy, v1=AV.lives;
             b.click(); P.inv=0; killPlayer(P,'slime'); const v2=AV.lives; avSalir(); return {visible, v0, v1, v2, vuelve}; }""")
         prueba("«🛡️ Invencible» se ve en la aventura: no pierde vidas y si cae vuelve a su punto", r["visible"] and r["v0"] == r["v1"] and r["v2"] == r["v0"] - 1 and r["vuelve"], r)
+        r = pg.evaluate("""() => { GAME='robo'; const L=GL(), i=L.findIndex(l=>l.id==='p2'); avIniciar([{lv:L[i],i}],'facil',true);
+            avPausa(true); $('btnProfeSol').click(); const sigue=playing&&!won, pausa=AV.pausa;
+            stopGame(); $('btnAvPausa').click(); const vuelve=playing&&!AV.pausa; avSalir(); return {sigue, pausa, vuelve}; }""")
+        prueba("«🔑 Solución» en la aventura no la deja trabada (y ▶ Seguir siempre retoma)", r["sigue"] and not r["pausa"] and r["vuelve"], r)
         r = pg.evaluate("localStorage.getItem('robomisiones_v1')")
         prueba("no toca el progreso de los alumnos (robomisiones_v1)", r is None, r)
         prueba("sin errores en la página", not errores, errores[:2])

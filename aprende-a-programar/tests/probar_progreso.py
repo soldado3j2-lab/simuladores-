@@ -823,7 +823,7 @@ async () => {
 """)
 
 # Aventura: cada 5 estrellas +1 vida (hasta 2 más) y una estrella de poder en cada misión que no es jefe.
-prueba("aventura: estrellas dan vidas y hay estrella de poder en todos los mundos")(r"""
+prueba("aventura: estrellas dan vidas, pausa y estaciones")(r"""
 () => {
   const malo = [];
   GAME = 'robo'; const L = GL();
@@ -831,14 +831,8 @@ prueba("aventura: estrellas dan vidas y hay estrella de poder en todos los mundo
   const v0 = AV.lives; for (let k = 0; k < 4; k++) avEstrella(); if (AV.lives !== v0) malo.push('dio vida antes de 5 estrellas');
   avEstrella(); if (AV.lives !== v0 + 1) malo.push('5 estrellas no dieron vida');
   for (let k = 0; k < 20; k++) avEstrella(); if (AV.lives !== DIFS.dificil.vidas + 2) malo.push('el máximo de vidas debía ser ' + (DIFS.dificil.vidas + 2) + ': ' + AV.lives);
-  // estrella de poder: en cada misión que no es jefe, sobre un piso con aire encima
-  const sin = [];
-  for (let j = 0; j < L.length; j++) { const lv = L[j]; if (lv.editor || lv.free) continue; avIniciar([{lv, i:j}], 'facil', true);
-    const e = PW.estrellas;
-    if (lv.boss) { if (e.some(s => s.aventura)) malo.push('estrella de poder en el jefe ' + lv.id); continue; }
-    if (!e.length) { sin.push(lv.id); continue; }
-    const s = e[0], c = Math.floor(s.x / T), r = Math.floor(s.y / T);
-    if (solidAt(c, r) || !solidAt(c, r + 1)) malo.push('estrella de poder mal puesta en ' + lv.id); }
+  // estrella de poder: solo donde la pone el nivel (Neón y Cielo); en los mundos de antes no se agrega
+  for (const id of ['p1', 'p2', 'ca']) { const j = L.findIndex(l => l.id === id); avIniciar([{lv:L[j], i:j}], 'facil', true); if (PW.estrellas.length) malo.push('estrella de poder agregada en ' + id); }
   // pausa: el juego no avanza; y una estación de bloque nuevo no traba la aventura (no hay editor ni ▶ Seguir)
   const j = L.findIndex(l => l.id === 'p1'); avIniciar([{lv:L[j], i:j}], 'facil', true);
   avPausa(true); const l0 = lt; update(); update(); if (lt !== l0) malo.push('la pausa no detuvo el juego');
@@ -847,24 +841,28 @@ prueba("aventura: estrellas dan vidas y hay estrella de poder en todos los mundo
   if (level.stations && level.stations.length) { EST.auto = false; const s0 = {k:0, c:Math.floor(players[0].x/T), r:Math.floor(players[0].y/T)}; estLlegar(s0); if (EST.pausa) malo.push('una estación pausó la aventura'); }
   else malo.push('p1 no tiene estaciones para probar');
   avEnd(); stopGame();
-  if (sin.length) malo.push('sin estrella de poder: ' + sin.join(','));
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)
 
 # Estrella de poder también en la práctica normal, y ventanas con los botones siempre a la vista en pantallas bajas.
-prueba("estrella de poder en la práctica y botones de las ventanas a la vista")(r"""
+prueba("sin estrella de poder agregada, botones de ventanas a la vista y panel de teclas")(r"""
 async () => {
   const malo = [];
   GAME = 'robo'; const L = GL();
-  for (const id of ['p2', 'ca', 'ps1']) { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); closeModal(); if (!PW.estrellas.length) malo.push('sin estrella de poder al practicar ' + id); }
-  const i = L.findIndex(l => l.id === 'b1'); openLevel(L[i], i); closeModal(); if (PW.estrellas.length) malo.push('estrella de poder en el jefe b1');
+  for (const id of ['p1', 'p2', 'ca', 'ps1']) { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); closeModal(); if (PW.estrellas.length) malo.push('estrella de poder agregada al practicar ' + id); }
   // ventana alta en una pantalla baja: «Mi robot» con todos los personajes
   modal('<h3>Prueba</h3>' + '<p>línea larga</p>'.repeat(60), [['Listo', 'big', closeModal]]);
   await new Promise(r => setTimeout(r, 400));
   const b = document.querySelector('#modalCard>.modal-btns').getBoundingClientRect();
   if (b.bottom > innerHeight + 1 || b.top < 0) malo.push('los botones de la ventana quedan fuera de la pantalla: ' + Math.round(b.top) + '-' + Math.round(b.bottom) + ' de ' + innerHeight);
   closeModal();
+  // panel de teclas en la aventura: muestra cada tecla programada y lo que hace
+  const j = L.findIndex(l => l.id === 'p2'); const R = robotOf(), R0 = R[0]; R[0] = L[j].sol[0].map((b, k) => ({id: uid(), x: 0, y: k * 100, blocks: b.map(buildSpec)})); avIniciar([{lv:L[j], i:j}], 'facil', true);
+  const box = $('avTeclas'), kb = box ? box.querySelectorAll('kbd').length : 0, nt = avTeclasDe(0).length;
+  if (!box || !nt || kb !== nt) malo.push('panel de teclas: ' + kb + ' teclas en pantalla, ' + nt + ' programadas');
+  if (box && getComputedStyle(box).display === 'none') malo.push('el panel de teclas no se ve');
+  avEnd(); stopGame(); avTeclas(); R[0] = R0;
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)

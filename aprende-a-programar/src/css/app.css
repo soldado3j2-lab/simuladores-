@@ -953,3 +953,17 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* ventanas que no caben en pantallas bajas (laptop): los botones quedan siempre a la vista, abajo */
 .modal-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
 .modal-card>.modal-btns{position:sticky;bottom:-28px;z-index:3;margin:18px -30px -28px;padding:12px 30px 18px;background:var(--papel-2);border-top:2px dashed rgba(59,38,24,.22)}
+
+/* panel «🎮 Tus teclas» de la aventura (20-aventura.js, avTeclas) */
+.av-teclas{display:none}
+#level.aventura .av-teclas{display:block;flex:0 0 210px;align-self:center;max-height:100%;overflow:auto;margin-right:14px;padding:12px 12px 10px;background:var(--papel-2);border:2px solid var(--lapiz);border-radius:14px;box-shadow:0 3px 0 var(--lapiz);font-size:14px;color:var(--tinta)}
+.av-teclas h4{margin:0 0 8px;font-size:17px;color:var(--lapiz-osc)}
+.av-teclas ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.av-teclas li{display:flex;gap:8px;align-items:flex-start;line-height:1.25}
+.av-teclas kbd{flex:none;min-width:30px;text-align:center;padding:2px 6px;background:#fff;border:2px solid var(--lapiz);border-bottom-width:3px;border-radius:7px;font:700 13px inherit;font-family:inherit}
+.av-teclas .avt-j{display:flex;align-items:center;gap:6px;font-weight:700;margin:6px 0 4px}
+.av-teclas .dot{width:10px;height:10px;border-radius:50%}
+.av-teclas .avt-nada{margin:0 0 6px;font-size:13px;opacity:.75}
+#level.aventura[data-juego] #game{--av-lado:0px}
+@media (min-width:901px){ #level.aventura[data-juego] .main:has(.av-teclas) #game{max-width:calc(100vw - 48px - 224px)!important} }
+@media (max-width:900px){ #level.aventura .av-teclas{display:none} }

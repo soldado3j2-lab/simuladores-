@@ -58,7 +58,9 @@ function profeBotones(){
   if(!sol){
     sol=document.createElement('button'); sol.className='pill'; sol.id='btnProfeSol'; sol.type='button'; sol.textContent='🔑 Solución';
     sol.title='Vuelve a cargar la solución en el editor';
-    sol.onclick=()=>{ if(playing) stopGame(); profeCargarSol(level); renderWorkspace(); toast('🔑 Solución cargada'); };
+    sol.onclick=()=>{ profeCargarSol(level); renderWorkspace();
+      if(AV.on){ avPlay(AV.k); toast('🔑 Solución cargada: la misión empieza de nuevo'); return; }   // en la aventura no hay ▶ Jugar: reinicia la misión
+      if(playing) stopGame(); toast('🔑 Solución cargada'); };
     dem=document.createElement('button'); dem.className='pill'; dem.id='btnProfeDemo'; dem.type='button'; dem.textContent='🎬 Verla jugar';
     dem.title='El juego se juega solo con la grabación de la solución';
     dem.onclick=demoIniciar;

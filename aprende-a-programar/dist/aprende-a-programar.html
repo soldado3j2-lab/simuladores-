@@ -966,6 +966,20 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* ventanas que no caben en pantallas bajas (laptop): los botones quedan siempre a la vista, abajo */
 .modal-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px)}
 .modal-card>.modal-btns{position:sticky;bottom:-28px;z-index:3;margin:18px -30px -28px;padding:12px 30px 18px;background:var(--papel-2);border-top:2px dashed rgba(59,38,24,.22)}
+
+/* panel «🎮 Tus teclas» de la aventura (20-aventura.js, avTeclas) */
+.av-teclas{display:none}
+#level.aventura .av-teclas{display:block;flex:0 0 210px;align-self:center;max-height:100%;overflow:auto;margin-right:14px;padding:12px 12px 10px;background:var(--papel-2);border:2px solid var(--lapiz);border-radius:14px;box-shadow:0 3px 0 var(--lapiz);font-size:14px;color:var(--tinta)}
+.av-teclas h4{margin:0 0 8px;font-size:17px;color:var(--lapiz-osc)}
+.av-teclas ul{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:6px}
+.av-teclas li{display:flex;gap:8px;align-items:flex-start;line-height:1.25}
+.av-teclas kbd{flex:none;min-width:30px;text-align:center;padding:2px 6px;background:#fff;border:2px solid var(--lapiz);border-bottom-width:3px;border-radius:7px;font:700 13px inherit;font-family:inherit}
+.av-teclas .avt-j{display:flex;align-items:center;gap:6px;font-weight:700;margin:6px 0 4px}
+.av-teclas .dot{width:10px;height:10px;border-radius:50%}
+.av-teclas .avt-nada{margin:0 0 6px;font-size:13px;opacity:.75}
+#level.aventura[data-juego] #game{--av-lado:0px}
+@media (min-width:901px){ #level.aventura[data-juego] .main:has(.av-teclas) #game{max-width:calc(100vw - 48px - 224px)!important} }
+@media (max-width:900px){ #level.aventura .av-teclas{display:none} }
 </style>
 </head>
 <body>
@@ -3120,7 +3134,6 @@ function loadWorld(lv){
   introT=lv.boss?110:0; lt=0; for(const k in keyPressT) keyPressT[k]=-1;   /* lt vuelve a 0: olvida pulsaciones del intento anterior */ shakeAmt=0; camX=0; camY=0; updateCam(true);
   estCargar(lv);
   if(typeof pwCargar==='function') pwCargar(lv);   // poderes, gemas, código y portal (32-poderes.js)
-  if(GAME==='robo'&&typeof avPoder==='function') avPoder(lv);   // estrella de poder en todos los mundos, en práctica y aventura (20-aventura.js)
 }
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
@@ -8026,18 +8039,6 @@ document.documentElement.style.setProperty('--av-esc',avEsc);
     requestAnimationFrame(f); };
   requestAnimationFrame(f);
 })();
-function avPoder(lv){
-  if(!lv||lv.boss||lv.free||PW.estrellas.length) return;
-  const cand=[];
-  for(let r=2;r<GH;r++) for(let c=1;c<GW-1;c++)
-    if(solidAt(c,r)&&at(c,r-1)==='.'&&at(c,r-2)==='.'&&!solidAt(c,r-1)&&!solidAt(c,r-2)) cand.push({c,r});
-  if(!cand.length) return;
-  const vertical=GH>12, mid=vertical?GH/2:GW/2, lejos=q=>Math.abs((vertical?q.r:q.c)-mid)+(vertical?Math.abs(q.c-GW/2)*0.1:0);
-  const sx=players[0]?Math.floor(players[0].x/T):0, sy=players[0]?Math.floor(players[0].y/T):0;
-  const ok=cand.filter(q=>Math.abs(q.c-sx)+Math.abs(q.r-sy)>4&&!stars.some(s=>Math.abs(s.x-(q.c*T+T/2))<T*1.5&&Math.abs(s.y-(q.r-1)*T)<T*1.5));
-  const q=(ok.length?ok:cand).sort((a,b)=>lejos(a)-lejos(b))[0];
-  PW.estrellas.push({x:q.c*T+T/2,y:(q.r-1)*T+T/2-4,got:false,aventura:true});
-}
 const SKILLS={saltar:'saltar',coger:'coger / soltar',pegar:'pegar',agachar:'agacharse',linterna:'linterna',dsalto:'doble salto',escudo:'escudo',planear:'planear'};
 function avStacks(pi){
   const R=robotOf()[pi]||[], own=codeFor(level)[pi]||[];
@@ -8089,7 +8090,7 @@ function avPlay(k){
   openLevel(lv,i);
   $('level').classList.add('aventura');
   $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
-  startGame(); if(k===0) sfx('start');
+  startGame(); avTeclas(); if(k===0) sfx('start');
   // ¿le falta una habilidad que la misión usa?
   const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
   const falta=Object.keys(SKILLS).filter(t=>usa.has(t)&&!tiene.has(t));
@@ -8097,9 +8098,39 @@ function avPlay(k){
   else if(lv.npc&&!avStacks(2).length) setTimeout(()=>toast('👾 Tus enemigos no tienen programa: prográmalos en la misión.'),400);
 }
 function avEnd(){AV.on=false; AV.pausa=false; $('level').classList.remove('aventura');}
+// panel «🎮 Tus teclas» junto al juego: qué tecla hace qué, sacado del programa del robot
+function avTxt(b){
+  const d=DEFS[b.type]; if(!d) return b.type;
+  return d.parts.map(p=>{ if(typeof p==='string') return p; if(p.type==='flag') return '▶';
+    if(p.type==='cond') return b.cond?avTxt(b.cond):'…';
+    if(b.argBlocks&&b.argBlocks[p.k]) return '('+avTxt(b.argBlocks[p.k])+')';
+    const v=b.args?b.args[p.k]:''; return p.type==='key'?(KEYNAME[v]||v):String(v); }).join(' ').replace(/\s+/g,' ').trim();
+}
+const avTxtCon=b=>{ let t=avTxt(b); if(b.body&&b.body.length) t+=': '+b.body.map(avTxtCon).join(', '); if(b.body2&&b.body2.length) t+='; si no: '+b.body2.map(avTxtCon).join(', '); return t.length>90?t.slice(0,88)+'…':t; };
+function avTeclasDe(pi){
+  const out=[];
+  for(const st of avStacks(pi)){ const h=st.blocks&&st.blocks[0]; if(!h||h.type!=='tecla') continue;
+    const k=h.args&&h.args.key, hace=st.blocks.slice(1).map(avTxtCon);
+    out.push({k:KEYNAME[k]||k||'?', hace:hace.length?hace.join(' · '):'(nada)'}); }
+  return out;
+}
+function avTeclas(){
+  let box=$('avTeclas');
+  if(!box){ box=document.createElement('aside'); box.id='avTeclas'; box.className='av-teclas'; const m=document.querySelector('#level .main'); if(!m) return; m.insertBefore(box,m.firstChild); }
+  if(!AV.on||!level){ box.innerHTML=''; return; }
+  const n=level.players===2?2:1; let h='<h4>🎮 Tus teclas</h4>';
+  for(let pi=0;pi<n;pi++){
+    const t=avTeclasDe(pi);
+    if(n===2) h+=`<div class="avt-j"><span class="dot" style="background:${colP(pi)}"></span>Jugador ${pi+1}</div>`;
+    h+=t.length?'<ul>'+t.map(x=>`<li><kbd>${esc(x.k)}</kbd><span>${esc(x.hace)}</span></li>`).join('')+'</ul>':'<p class="avt-nada">Sin teclas programadas</p>';
+  }
+  box.innerHTML=h;
+}
 // pausa de la aventura (botón ⏸ o tecla Esc): el juego se detiene y las teclas se sueltan
 function avPausa(v){
-  if(!AV.on) return; AV.pausa=v==null?!AV.pausa:!!v;
+  if(!AV.on) return;
+  if(v==null&&!playing&&!won&&AV.lives>0&&AV.list[AV.k]){ avPlay(AV.k); return; }   // botón o Esc con el juego detenido (p. ej. por «Solución»): vuelve a empezar la misión
+  AV.pausa=v==null?!AV.pausa:!!v;
   if(AV.pausa) for(const k of [...keysDown]) releaseKey(k);
   const b=$('btnAvPausa'); if(b) b.textContent=AV.pausa?'▶ Seguir':'⏸ Pausa';
 }
@@ -8168,7 +8199,7 @@ function avBotonMision(){
   const s=$('btnAvSolo'); if(s) s.onclick=avSolo;
   const pz=document.createElement('button'); pz.type='button'; pz.className='pill'; pz.id='btnAvPausa'; pz.textContent='⏸ Pausa'; pz.onclick=()=>avPausa();
   const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',pz);
-  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&playing&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
+  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&(playing||(!won&&AV.lives>0))&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
   const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();
 /* =========================================================

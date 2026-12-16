@@ -41,18 +41,6 @@ document.documentElement.style.setProperty('--av-esc',avEsc);
     requestAnimationFrame(f); };
   requestAnimationFrame(f);
 })();
-function avPoder(lv){
-  if(!lv||lv.boss||lv.free||PW.estrellas.length) return;
-  const cand=[];
-  for(let r=2;r<GH;r++) for(let c=1;c<GW-1;c++)
-    if(solidAt(c,r)&&at(c,r-1)==='.'&&at(c,r-2)==='.'&&!solidAt(c,r-1)&&!solidAt(c,r-2)) cand.push({c,r});
-  if(!cand.length) return;
-  const vertical=GH>12, mid=vertical?GH/2:GW/2, lejos=q=>Math.abs((vertical?q.r:q.c)-mid)+(vertical?Math.abs(q.c-GW/2)*0.1:0);
-  const sx=players[0]?Math.floor(players[0].x/T):0, sy=players[0]?Math.floor(players[0].y/T):0;
-  const ok=cand.filter(q=>Math.abs(q.c-sx)+Math.abs(q.r-sy)>4&&!stars.some(s=>Math.abs(s.x-(q.c*T+T/2))<T*1.5&&Math.abs(s.y-(q.r-1)*T)<T*1.5));
-  const q=(ok.length?ok:cand).sort((a,b)=>lejos(a)-lejos(b))[0];
-  PW.estrellas.push({x:q.c*T+T/2,y:(q.r-1)*T+T/2-4,got:false,aventura:true});
-}
 const SKILLS={saltar:'saltar',coger:'coger / soltar',pegar:'pegar',agachar:'agacharse',linterna:'linterna',dsalto:'doble salto',escudo:'escudo',planear:'planear'};
 function avStacks(pi){
   const R=robotOf()[pi]||[], own=codeFor(level)[pi]||[];
@@ -104,7 +92,7 @@ function avPlay(k){
   openLevel(lv,i);
   $('level').classList.add('aventura');
   $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
-  startGame(); if(k===0) sfx('start');
+  startGame(); avTeclas(); if(k===0) sfx('start');
   // ¿le falta una habilidad que la misión usa?
   const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
   const falta=Object.keys(SKILLS).filter(t=>usa.has(t)&&!tiene.has(t));
@@ -112,9 +100,39 @@ function avPlay(k){
   else if(lv.npc&&!avStacks(2).length) setTimeout(()=>toast('👾 Tus enemigos no tienen programa: prográmalos en la misión.'),400);
 }
 function avEnd(){AV.on=false; AV.pausa=false; $('level').classList.remove('aventura');}
+// panel «🎮 Tus teclas» junto al juego: qué tecla hace qué, sacado del programa del robot
+function avTxt(b){
+  const d=DEFS[b.type]; if(!d) return b.type;
+  return d.parts.map(p=>{ if(typeof p==='string') return p; if(p.type==='flag') return '▶';
+    if(p.type==='cond') return b.cond?avTxt(b.cond):'…';
+    if(b.argBlocks&&b.argBlocks[p.k]) return '('+avTxt(b.argBlocks[p.k])+')';
+    const v=b.args?b.args[p.k]:''; return p.type==='key'?(KEYNAME[v]||v):String(v); }).join(' ').replace(/\s+/g,' ').trim();
+}
+const avTxtCon=b=>{ let t=avTxt(b); if(b.body&&b.body.length) t+=': '+b.body.map(avTxtCon).join(', '); if(b.body2&&b.body2.length) t+='; si no: '+b.body2.map(avTxtCon).join(', '); return t.length>90?t.slice(0,88)+'…':t; };
+function avTeclasDe(pi){
+  const out=[];
+  for(const st of avStacks(pi)){ const h=st.blocks&&st.blocks[0]; if(!h||h.type!=='tecla') continue;
+    const k=h.args&&h.args.key, hace=st.blocks.slice(1).map(avTxtCon);
+    out.push({k:KEYNAME[k]||k||'?', hace:hace.length?hace.join(' · '):'(nada)'}); }
+  return out;
+}
+function avTeclas(){
+  let box=$('avTeclas');
+  if(!box){ box=document.createElement('aside'); box.id='avTeclas'; box.className='av-teclas'; const m=document.querySelector('#level .main'); if(!m) return; m.insertBefore(box,m.firstChild); }
+  if(!AV.on||!level){ box.innerHTML=''; return; }
+  const n=level.players===2?2:1; let h='<h4>🎮 Tus teclas</h4>';
+  for(let pi=0;pi<n;pi++){
+    const t=avTeclasDe(pi);
+    if(n===2) h+=`<div class="avt-j"><span class="dot" style="background:${colP(pi)}"></span>Jugador ${pi+1}</div>`;
+    h+=t.length?'<ul>'+t.map(x=>`<li><kbd>${esc(x.k)}</kbd><span>${esc(x.hace)}</span></li>`).join('')+'</ul>':'<p class="avt-nada">Sin teclas programadas</p>';
+  }
+  box.innerHTML=h;
+}
 // pausa de la aventura (botón ⏸ o tecla Esc): el juego se detiene y las teclas se sueltan
 function avPausa(v){
-  if(!AV.on) return; AV.pausa=v==null?!AV.pausa:!!v;
+  if(!AV.on) return;
+  if(v==null&&!playing&&!won&&AV.lives>0&&AV.list[AV.k]){ avPlay(AV.k); return; }   // botón o Esc con el juego detenido (p. ej. por «Solución»): vuelve a empezar la misión
+  AV.pausa=v==null?!AV.pausa:!!v;
   if(AV.pausa) for(const k of [...keysDown]) releaseKey(k);
   const b=$('btnAvPausa'); if(b) b.textContent=AV.pausa?'▶ Seguir':'⏸ Pausa';
 }
@@ -183,6 +201,6 @@ function avBotonMision(){
   const s=$('btnAvSolo'); if(s) s.onclick=avSolo;
   const pz=document.createElement('button'); pz.type='button'; pz.className='pill'; pz.id='btnAvPausa'; pz.textContent='⏸ Pausa'; pz.onclick=()=>avPausa();
   const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',pz);
-  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&playing&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
+  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&(playing||(!won&&AV.lives>0))&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
   const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();
