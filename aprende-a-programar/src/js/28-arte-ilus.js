@@ -11,7 +11,7 @@ const ARTE_ILUS={on:true, cache:{}};
 function imgIlus(n){
   if(!ARTE_ILUS.on||typeof ILUS==='undefined'||!ILUS[n]) return null;
   let im=ARTE_ILUS.cache[n];
-  if(!im){ im=new Image(); im.src=ILUS[n]; ARTE_ILUS.cache[n]=im; }
+  if(!im){ im=imgEpoca(new Image()); im.src=ILUS[n]; ARTE_ILUS.cache[n]=im; }
   return sprReady(im)?im:null;
 }
 function dibIlus(n,x,y,w,h,flip){

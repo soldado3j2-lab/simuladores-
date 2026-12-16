@@ -86,6 +86,17 @@ const INVENCIBLE={on:false};
   pinta(); const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',b);
 })();
 
+/* --- medidor de fluidez: cuadros por segundo que pinta esta PC (y tamaño del juego en la aventura) --- */
+(function(){
+  const m=document.createElement('span'); m.id='profeFps'; m.className='pill profe-fps'; m.title='Cuadros por segundo que pinta esta PC (60 = fluido)';
+  const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',m);
+  let t0=0,n=0;
+  const f=t=>{ n++; if(!t0) t0=t; if(t-t0>=1000){ const fps=Math.round(n*1000/(t-t0)); t0=t; n=0;
+      m.textContent=(fps>=55?'🟢':fps>=40?'🟡':'🔴')+' '+fps+' fps'+(AV.on&&typeof avEsc==='number'&&avEsc<1?' · '+Math.round(avEsc*100)+' %':''); }
+    requestAnimationFrame(f); };
+  requestAnimationFrame(f);
+})();
+
 /* --- todas las soluciones en texto --- */
 function txtArg(b,p){
   const v=b.argBlocks&&b.argBlocks[p.k]?'('+txtBloque(b.argBlocks[p.k])+')':b.args[p.k];

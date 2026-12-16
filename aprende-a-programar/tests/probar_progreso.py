@@ -867,6 +867,35 @@ async () => {
 }
 """)
 
+# Capa de pisos ya pintada (37-capa-pisos.js): se ve igual que dibujar casilla por casilla y se repinta si cambia un piso.
+prueba("capa de pisos: se ve igual, se repinta si cambia un piso, y la aventura crece y se achica")(r"""
+async () => {
+  const malo = [], espera = ms => new Promise(r => setTimeout(r, ms));
+  GAME = 'robo'; const L = GL();
+  const cv = $('game'), g = cv.getContext('2d');
+  for (const id of ['p1', 'ha', 'da', 'ka', 'ps1']) {
+    const i = L.findIndex(l => l.id === id); openLevel(L[i], i); closeModal(); camX = Math.min(GW * T - W, 600);
+    for (let k = 0; k < 15; k++) { frame = 500; drawWorld(); await espera(80); }   // que carguen las imágenes
+    const foto = on => { CAPA.on = on; frame = 500; drawWorld(); return g.getImageData(0, 0, cv.width, cv.height).data; };
+    const a = foto(false), b = foto(true); let n = 0;
+    for (let q = 0; q < a.length; q += 4) if (Math.abs(a[q] - b[q]) + Math.abs(a[q+1] - b[q+1]) + Math.abs(a[q+2] - b[q+2]) > 120) n++;
+    const pct = n / (a.length / 4) * 100;
+    if (pct > 0.3) malo.push(id + ': ' + pct.toFixed(2) + ' % de píxeles distintos con la capa');
+  }
+  // si un piso cambia (pared rota, bloque puesto), el trozo se vuelve a pintar
+  const i = L.findIndex(l => l.id === 'p1'); openLevel(L[i], i); closeModal(); camX = 0; CAPA.on = true; drawWorld();
+  let c0 = -1, r0 = -1; for (let r = 0; r < GH && c0 < 0; r++) for (let c = 0; c < 16; c++) if (grid[r][c] === '#') { c0 = c; r0 = r; break; }
+  const t = CAPA.trozos.get('0,0'), k0 = t && t.k; grid[r0][c0] = '.'; drawWorld(); const k1 = CAPA.trozos.get('0,0').k; grid[r0][c0] = '#';
+  if (!t || k0 === k1) malo.push('el trozo no se repintó al cambiar un piso');
+  // la aventura se achica con 2 ventanas lentas y vuelve a crecer
+  const e0 = avEsc; avEscala(0.8); if (avEsc !== 0.8 || getComputedStyle(document.documentElement).getPropertyValue('--av-esc').trim() !== '0.8') malo.push('avEscala no aplicó 0.8');
+  avEscala(0.5); if (avEsc !== 0.7) malo.push('debía quedarse en 70 %: ' + avEsc);
+  avEscala(2); if (avEsc !== 1) malo.push('debía volver a 100 %: ' + avEsc);
+  avEscala(e0);
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
 prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
 () => {

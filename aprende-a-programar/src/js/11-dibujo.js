@@ -61,6 +61,8 @@ function colorLibro(hex,vivo){
 }
 // los peligros y los premios (lava, pinchos, láser, llaves, estrellas…) solo cambian el borde: su color fuerte avisa
 const estiloLibro=(svg,nombre)=>{if(!ESTILO_LIBRO.on||!svg) return svg; const vivo=!!nombre&&ESTILO_LIBRO.vivos.test(nombre); return svg.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,h=>colorLibro(h,vivo));};
+let IMG_EPOCA=0;   // sube cada vez que termina de cargar una imagen: la capa de pisos (37-capa-pisos.js) se vuelve a pintar
+const imgEpoca=im=>{ im.addEventListener('load',()=>{IMG_EPOCA++;}); return im; };
 function spr(name,tint){
   const il=!tint&&typeof sustIlus==='function'&&sustIlus(name); if(il) return il;   // dibujo en acuarela (28-arte-ilus.js)
   const src=(typeof ASSETS!=='undefined')&&ASSETS[name]; if(!src) return null;
@@ -68,7 +70,7 @@ function spr(name,tint){
   let svg=src; const tc=typeof coloresDeTint==='function'&&coloresDeTint(tint);   // color del robot (27-personaje.js; 'p2' = naranja)
   if(tc) svg=svg.replace(/#0A84FF/gi,tc.c).replace(/#0062CC/gi,tc.s);
   svg=estiloLibro(svg,name);
-  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
+  const img=imgEpoca(new Image()); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
 }
 const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
 // dibuja la imagen (volteada si flip) y devuelve true; si no está lista devuelve false
@@ -238,10 +240,18 @@ const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<1
 function drawTiles(){
   const cA=Math.max(0,Math.floor(camX/T)-1), cB=Math.min(GW-1,Math.floor((camX+W)/T)+1);
   const rA=Math.max(0,Math.floor(camY/T)-1), rB=Math.min(GH-1,Math.floor((camY+H)/T)+1);
+  const capa=typeof capaPisos==='function'&&capaPisos();   // pisos fijos ya pintados (37-capa-pisos.js)
   for(let r=rA;r<=rB;r++)for(let c=cA;c<=cB;c++){
     const ch=grid[r][c], x=c*T, y=r*T;
+    if(capa&&esFija(ch)) continue;
     if(ch==='^'&&level&&level.lamp&&!litAt(x+T/2,y+T/2)) continue;   // a oscuras no se ven los pinchos
-    if(tileSprite(ch,x,y,c,r)) continue;
+    dibujaCasilla(ch,x,y,c,r);
+  }
+}
+// una casilla del mapa (también la usa la capa de pisos ya pintada)
+function dibujaCasilla(ch,x,y,c,r){
+  {
+    if(tileSprite(ch,x,y,c,r)) return;
     if(ch==='#'){ if(isGroundRow(r)) drawGround(x,y,c,r); else drawBlock(x,y,c,r); }
     else if(ch==='I'){
       ctx.fillStyle='#a9def7'; ctx.fillRect(x,y,T,T); ctx.fillStyle='#d9f3ff'; ctx.fillRect(x,y,T,7);

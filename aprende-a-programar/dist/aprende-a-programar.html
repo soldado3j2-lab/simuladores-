@@ -980,6 +980,9 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.aventura[data-juego] #game{--av-lado:0px}
 @media (min-width:901px){ #level.aventura[data-juego] .main:has(.av-teclas) #game{max-width:calc(100vw - 48px - 224px)!important} }
 @media (max-width:900px){ #level.aventura .av-teclas{display:none} }
+
+/* medidor de fluidez (solo versión profe) */
+.profe-fps{font-variant-numeric:tabular-nums;cursor:default;min-width:84px;justify-content:center}
 </style>
 </head>
 <body>
@@ -3778,6 +3781,8 @@ function colorLibro(hex,vivo){
 }
 // los peligros y los premios (lava, pinchos, láser, llaves, estrellas…) solo cambian el borde: su color fuerte avisa
 const estiloLibro=(svg,nombre)=>{if(!ESTILO_LIBRO.on||!svg) return svg; const vivo=!!nombre&&ESTILO_LIBRO.vivos.test(nombre); return svg.replace(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\b/gi,h=>colorLibro(h,vivo));};
+let IMG_EPOCA=0;   // sube cada vez que termina de cargar una imagen: la capa de pisos (37-capa-pisos.js) se vuelve a pintar
+const imgEpoca=im=>{ im.addEventListener('load',()=>{IMG_EPOCA++;}); return im; };
 function spr(name,tint){
   const il=!tint&&typeof sustIlus==='function'&&sustIlus(name); if(il) return il;   // dibujo en acuarela (28-arte-ilus.js)
   const src=(typeof ASSETS!=='undefined')&&ASSETS[name]; if(!src) return null;
@@ -3785,7 +3790,7 @@ function spr(name,tint){
   let svg=src; const tc=typeof coloresDeTint==='function'&&coloresDeTint(tint);   // color del robot (27-personaje.js; 'p2' = naranja)
   if(tc) svg=svg.replace(/#0A84FF/gi,tc.c).replace(/#0062CC/gi,tc.s);
   svg=estiloLibro(svg,name);
-  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
+  const img=imgEpoca(new Image()); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); SPR[key]=img; return img;
 }
 const sprReady=im=>!!(im&&im.complete&&im.naturalWidth);
 // dibuja la imagen (volteada si flip) y devuelve true; si no está lista devuelve false
@@ -3955,10 +3960,18 @@ const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<1
 function drawTiles(){
   const cA=Math.max(0,Math.floor(camX/T)-1), cB=Math.min(GW-1,Math.floor((camX+W)/T)+1);
   const rA=Math.max(0,Math.floor(camY/T)-1), rB=Math.min(GH-1,Math.floor((camY+H)/T)+1);
+  const capa=typeof capaPisos==='function'&&capaPisos();   // pisos fijos ya pintados (37-capa-pisos.js)
   for(let r=rA;r<=rB;r++)for(let c=cA;c<=cB;c++){
     const ch=grid[r][c], x=c*T, y=r*T;
+    if(capa&&esFija(ch)) continue;
     if(ch==='^'&&level&&level.lamp&&!litAt(x+T/2,y+T/2)) continue;   // a oscuras no se ven los pinchos
-    if(tileSprite(ch,x,y,c,r)) continue;
+    dibujaCasilla(ch,x,y,c,r);
+  }
+}
+// una casilla del mapa (también la usa la capa de pisos ya pintada)
+function dibujaCasilla(ch,x,y,c,r){
+  {
+    if(tileSprite(ch,x,y,c,r)) return;
     if(ch==='#'){ if(isGroundRow(r)) drawGround(x,y,c,r); else drawBlock(x,y,c,r); }
     else if(ch==='I'){
       ctx.fillStyle='#a9def7'; ctx.fillRect(x,y,T,T); ctx.fillStyle='#d9f3ff'; ctx.fillRect(x,y,T,7);
@@ -8020,22 +8033,29 @@ function avEstrella(){
 }
 /* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
    en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
-// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda.
+// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda;
+// cuando vuelve a ir fluido (10 s seguidos a 56 cuadros o más) crece otra vez de a 10 %.
 const AV_ESC_CLAVE='robomisiones_avEscala';
 let avEsc=1; try{ avEsc=Math.min(1,Math.max(.7,+localStorage.getItem(AV_ESC_CLAVE)||1)); }catch(e){}
 document.documentElement.style.setProperty('--av-esc',avEsc);
+const AV_FPS={ultimo:0};
+function avEscala(v){
+  avEsc=Math.min(1,Math.max(.7,Math.round(v*10)/10));
+  document.documentElement.style.setProperty('--av-esc',avEsc);
+  try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
+}
 (function avVigilarFluidez(){
-  let t0=0,n=0,malas=0;
+  let t0=0,n=0,malas=0,buenas=0;
   const f=t=>{
     const activo=AV.on&&playing&&!won&&!AV.pausa&&!document.hidden&&$('level').classList.contains('active');
-    if(!activo){ t0=0; n=0; malas=0; }
+    if(!activo){ t0=0; n=0; malas=0; buenas=Math.min(buenas,0); }
     else if(!t0){ t0=t; n=0; }
     else { n++; if(t-t0>=2000){ const fps=n*1000/(t-t0); t0=t; n=0;
-      malas=fps<45?malas+1:0;
-      if(malas>=2&&avEsc>.7){ malas=0; avEsc=Math.round((avEsc-.1)*10)/10;
-        document.documentElement.style.setProperty('--av-esc',avEsc);
-        try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
-        toast('🐢 Achiqué un poco el juego para que vaya más fluido'); } } }
+      AV_FPS.ultimo=Math.round(fps);
+      malas=fps<45?malas+1:0; buenas=fps>=56?buenas+1:0;
+      if(malas>=2&&avEsc>.7){ malas=0; buenas=-8; avEscala(avEsc-.1); toast('🐢 Achiqué un poco el juego para que vaya más fluido'); }
+      else if(buenas>=5&&avEsc<1){ buenas=0; avEscala(avEsc+.1); }   // 10 s fluido: vuelve a crecer (después de achicarse espera más: buenas=-8)
+    } }
     requestAnimationFrame(f); };
   requestAnimationFrame(f);
 })();
@@ -9887,7 +9907,7 @@ const ARTE_ILUS={on:true, cache:{}};
 function imgIlus(n){
   if(!ARTE_ILUS.on||typeof ILUS==='undefined'||!ILUS[n]) return null;
   let im=ARTE_ILUS.cache[n];
-  if(!im){ im=new Image(); im.src=ILUS[n]; ARTE_ILUS.cache[n]=im; }
+  if(!im){ im=imgEpoca(new Image()); im.src=ILUS[n]; ARTE_ILUS.cache[n]=im; }
   return sprReady(im)?im:null;
 }
 function dibIlus(n,x,y,w,h,flip){
@@ -10428,6 +10448,63 @@ if(typeof cerrarSesion==='function'){
   cerrarSesion=async function(){ elegirJugador2(null); const r=await csBase.apply(this,arguments); avBoton(); return r; };
 }
 avBoton();
+/* =========================================================
+   CAPA DE PISOS YA PINTADA (fluidez en PC sin tarjeta de video)
+   Los pisos que no se mueven (#, rampas, hielo, techo bajo, pinchos, puertas, paredes, cajas puestas…)
+   se pintan UNA vez por trozo de 16×12 casillas; en cada cuadro solo se copia el trozo.
+   Lo que se mueve o cambia de aspecto (agua, lava, cintas, puertas, pinchos, nubes,
+   mecánicas) se sigue dibujando en cada cuadro en drawTiles (11-dibujo.js).
+   Un trozo se vuelve a pintar si cambia una casilla suya (o de sus vecinas: los dibujos
+   se salen un poco de la casilla) o si termina de cargar una imagen (IMG_EPOCA).
+   ========================================================= */
+const CAPA={on:true,cw:16,ch:12,trozos:new Map(),nivel:null,max:16,margen:2};
+const CAPA_FIJA_SET=new Set(['#','/','\\','I','n','W','P','T','U','Z','D']);
+// los pinchos también son fijos, salvo en los niveles con linterna (a oscuras solo se ven cerca de la luz)
+const esFija=ch=>CAPA_FIJA_SET.has(ch)||(ch==='^'&&!(level&&level.lamp));
+// ¿se puede usar la capa en este nivel? (no en el editor de niveles: ahí se pinta casilla por casilla)
+const capaUsable=()=>CAPA.on&&!!level&&!level.editor&&grid.length>0;
+function capaClave(i,j){
+  const m=CAPA.margen, c0=Math.max(0,i*CAPA.cw-m), c1=Math.min(GW,(i+1)*CAPA.cw+m), r0=Math.max(0,j*CAPA.ch-m), r1=Math.min(GH,(j+1)*CAPA.ch+m);
+  let k=IMG_EPOCA+'|';
+  for(let r=r0;r<r1;r++){ const fila=grid[r]; for(let c=c0;c<c1;c++){ const x=fila[c]; k+=esFija(x)?x:'.'; } }
+  return k;
+}
+function capaPintar(t,i,j){
+  const c0=i*CAPA.cw, r0=j*CAPA.ch, c1=Math.min(GW,c0+CAPA.cw), r1=Math.min(GH,r0+CAPA.ch);
+  const w=(c1-c0)*T, h=(r1-r0)*T;
+  if(!t.cv){ t.cv=document.createElement('canvas'); }
+  if(t.cv.width!==Math.round(w*DPR)||t.cv.height!==Math.round(h*DPR)){ t.cv.width=Math.round(w*DPR); t.cv.height=Math.round(h*DPR); }
+  const g=t.cv.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,t.cv.width,t.cv.height);
+  g.setTransform(DPR,0,0,DPR,-c0*T*DPR,-r0*T*DPR);
+  g.beginPath(); g.rect(c0*T,r0*T,w,h); g.clip();
+  const antes=ctx; ctx=g;
+  try{
+    const m=CAPA.margen;
+    for(let r=Math.max(0,r0-m);r<Math.min(GH,r1+m);r++) for(let c=Math.max(0,c0-m);c<Math.min(GW,c1+m);c++){
+      const ch=grid[r][c]; if(!esFija(ch)) continue;
+      dibujaCasilla(ch,c*T,r*T,c,r);
+    }
+  } finally { ctx=antes; }
+  t.w=w; t.h=h; t.x=c0*T; t.y=r0*T;
+}
+function capaTrozo(i,j){
+  const id=i+','+j, k=capaClave(i,j); let t=CAPA.trozos.get(id);
+  if(!t){ t={}; CAPA.trozos.set(id,t); }
+  else { CAPA.trozos.delete(id); CAPA.trozos.set(id,t); }   // el más usado queda al final
+  if(t.k!==k){ capaPintar(t,i,j); t.k=k; }
+  while(CAPA.trozos.size>CAPA.max){ const viejo=CAPA.trozos.keys().next().value; CAPA.trozos.delete(viejo); }
+  return t;
+}
+// dibuja los trozos que se ven; devuelve true si la capa está en uso (drawTiles salta los pisos fijos)
+function capaPisos(){
+  if(!capaUsable()) return false;
+  const nv=level.id+'|'+GW+'x'+GH+'|'+(typeof artW==='function'?artW():'')+'|'+(typeof artVar==='function'?artVar():'');
+  if(CAPA.nivel!==nv){ CAPA.nivel=nv; CAPA.trozos.clear(); }
+  const iA=Math.max(0,Math.floor(camX/(CAPA.cw*T))), iB=Math.floor(Math.min(GW*T-1,camX+W)/(CAPA.cw*T));
+  const jA=Math.max(0,Math.floor(camY/(CAPA.ch*T))), jB=Math.floor(Math.min(GH*T-1,camY+H)/(CAPA.ch*T));
+  for(let j=jA;j<=jB;j++) for(let i=iA;i<=iB;i++){ const t=capaTrozo(i,j); ctx.drawImage(t.cv,t.x,t.y,t.w,t.h); }
+  return true;
+}
 const GAMES={
   robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
   robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},

@@ -967,3 +967,6 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.aventura[data-juego] #game{--av-lado:0px}
 @media (min-width:901px){ #level.aventura[data-juego] .main:has(.av-teclas) #game{max-width:calc(100vw - 48px - 224px)!important} }
 @media (max-width:900px){ #level.aventura .av-teclas{display:none} }
+
+/* medidor de fluidez (solo versión profe) */
+.profe-fps{font-variant-numeric:tabular-nums;cursor:default;min-width:84px;justify-content:center}

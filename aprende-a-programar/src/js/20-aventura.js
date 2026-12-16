@@ -22,22 +22,29 @@ function avEstrella(){
 }
 /* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
    en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
-// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda.
+// Si la PC no da abasto con el juego grande, se achica solo (de a 10 %, hasta 70 %) y lo recuerda;
+// cuando vuelve a ir fluido (10 s seguidos a 56 cuadros o más) crece otra vez de a 10 %.
 const AV_ESC_CLAVE='robomisiones_avEscala';
 let avEsc=1; try{ avEsc=Math.min(1,Math.max(.7,+localStorage.getItem(AV_ESC_CLAVE)||1)); }catch(e){}
 document.documentElement.style.setProperty('--av-esc',avEsc);
+const AV_FPS={ultimo:0};
+function avEscala(v){
+  avEsc=Math.min(1,Math.max(.7,Math.round(v*10)/10));
+  document.documentElement.style.setProperty('--av-esc',avEsc);
+  try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
+}
 (function avVigilarFluidez(){
-  let t0=0,n=0,malas=0;
+  let t0=0,n=0,malas=0,buenas=0;
   const f=t=>{
     const activo=AV.on&&playing&&!won&&!AV.pausa&&!document.hidden&&$('level').classList.contains('active');
-    if(!activo){ t0=0; n=0; malas=0; }
+    if(!activo){ t0=0; n=0; malas=0; buenas=Math.min(buenas,0); }
     else if(!t0){ t0=t; n=0; }
     else { n++; if(t-t0>=2000){ const fps=n*1000/(t-t0); t0=t; n=0;
-      malas=fps<45?malas+1:0;
-      if(malas>=2&&avEsc>.7){ malas=0; avEsc=Math.round((avEsc-.1)*10)/10;
-        document.documentElement.style.setProperty('--av-esc',avEsc);
-        try{ localStorage.setItem(AV_ESC_CLAVE,String(avEsc)); }catch(e){}
-        toast('🐢 Achiqué un poco el juego para que vaya más fluido'); } } }
+      AV_FPS.ultimo=Math.round(fps);
+      malas=fps<45?malas+1:0; buenas=fps>=56?buenas+1:0;
+      if(malas>=2&&avEsc>.7){ malas=0; buenas=-8; avEscala(avEsc-.1); toast('🐢 Achiqué un poco el juego para que vaya más fluido'); }
+      else if(buenas>=5&&avEsc<1){ buenas=0; avEscala(avEsc+.1); }   // 10 s fluido: vuelve a crecer (después de achicarse espera más: buenas=-8)
+    } }
     requestAnimationFrame(f); };
   requestAnimationFrame(f);
 })();
