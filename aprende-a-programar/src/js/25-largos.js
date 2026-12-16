@@ -17,6 +17,8 @@
    - lv.zonas: tramos por columnas [de,a) con reglas propias:
        dark (oscuro), lamp (oscuro sin cristales: linterna), laser (láseres
        siempre encendidos), sinTeclas (los «al presionar tecla» se apagan),
+       congela (tormenta: ninguna tecla arranca algo nuevo; un «por siempre»
+       que ya estaba corriendo sigue),
        roca:{speed,delay} (una roca gigante rueda desde 'de' hasta 'a'),
        aviso: texto que sale al entrar.
    - EST.auto=true (pruebas): las estaciones no pausan.
@@ -55,6 +57,7 @@ function zonaUpdate(){
   lv.laserAlways=z&&z.laser?true:b.laserAlways;
   const antes=JSON.stringify(lv.disabled||null);
   lv.disabled=z&&z.sinTeclas?['tecla']:b.disabled;
+  lv.sinTeclasNuevas=!!(z&&z.congela);   // tormenta: las teclas no arrancan nada nuevo, pero lo que ya corre sigue
   if(JSON.stringify(lv.disabled||null)!==antes&&typeof renderWorkspace==='function'&&!EST.auto) renderWorkspace();
   if(z!==ZONA.actual){ ZONA.actual=z; if(z&&z.aviso&&!EST.auto) toast(z.aviso); }
   // roca que rueda: aparece al entrar a su zona (una vez que la cruzas, ya no vuelve)
@@ -163,7 +166,7 @@ function estDraw(){
 function zonaCarteles(){
   if(!level||!level.zonas) return;
   for(const z of level.zonas){
-    const nom=z.roca?'sign_boulder':z.sinTeclas?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
+    const nom=z.roca?'sign_boulder':(z.sinTeclas||z.congela)?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
     const c=z.de-1; let r=0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);

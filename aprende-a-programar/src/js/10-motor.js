@@ -335,7 +335,7 @@ function runPrograms(){
       const top=st.blocks[0]; if(!top||hatOff(top,p.i)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
-      if(top.type==='tecla'&&!p.npc&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='tecla'&&!p.npc&&!level.sinTeclasNuevas&&keysDown.has(top.args.key)){keyStarted=true; if(!running) threads.push({p,st,gen:execStack(p,st)});}
       if(top.type==='inicio'&&(startPending||p.restart)&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
     }
@@ -475,6 +475,8 @@ function update(){
 
   for(const p of players){
     p.cdG--;p.cdH--;p.cdL--;p.cdP=(p.cdP||0)-1;if(p.hitT>0)p.hitT--;if(p.inv>0)p.inv--;if(p.bubbleT>0)p.bubbleT--;
+    // linterna con batería (Cueva): se gasta prendida y se recarga apagada
+    if(level.bateria&&!p.npc){ if(p.bat==null) p.bat=level.bateria; if(p.lamp){ if(--p.bat<=0){p.bat=0; p.lamp=false; p.bubble='🔋 ¡Sin batería! Apágala un rato'; p.bubbleT=90; sfx('hurt');} } else p.bat=Math.min(level.bateria,p.bat+1); }
     // agacharse: mide 20 px (los pies no se mueven) y camina lento; se levanta solo si hay espacio
     if(p.crouchReq&&!p.crouch){p.crouch=true; p.y+=34-20; p.h=20;}
     else if(!p.crouchReq&&p.crouch&&!rectSolid(p.x,p.y+p.h-34,p.w,34)){p.crouch=false; p.y-=34-20; p.h=34;}

@@ -49,7 +49,7 @@ cajón puede ser una función con nombre.
 **Problemas:** el que juega solo practica 2 niveles y el que juega en pareja 3; los cooperativos y los Solo
 no siguen un orden de dificultad del concepto (cada uno trae su propia mecánica suelta).
 
-**Propuesta (aprobada la idea general; el profe confirma el Solo 3):**
+**Propuesta (aprobada, con el Solo 3):**
 
 | Nivel | Para qué sirve | Programa |
 |---|---|---|
@@ -93,7 +93,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Mecánica | Cómo obliga al concepto |
 |---|---|
 | ✅ Linterna en zonas oscuras | **Estado**: encender y apagar (♻️ se reutiliza en Neón y Cielo) |
-| 🆕 Batería de la linterna | Si queda prendida se acaba: hay que **apagarla** (estado) |
+| ✅ Batería de la linterna (fase 1) | Si queda prendida se acaba: hay que **apagarla** (estado) |
 | 🆕 Puerta con temporizador | «abrir → **esperar** 2 → pasar»: el tiempo importa |
 | ✅ Estalactitas y rocas que caen | **Esperar** a que caigan antes de pasar |
 | ✅ Techo bajo | Agacharse (estado: mientras la tecla está apretada) |
@@ -103,7 +103,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «Bajo tierra» ✅ (cambia) | Repaso + agacharse + linterna on/off + **esperar** + «al empezar ▶» |
+| N1 «Bajo tierra» ✅ (fase 1) | Repaso + agacharse + linterna on/off + **esperar** + «al empezar ▶» |
 | N2 «Las profundidades» ✅ (cambia) | Oscuridad con batería + puertas con temporizador + rocas |
 | Coop 1 «Dos pisos» ✅ · Coop 2 «Una sola linterna» ✅ · Coop 3 «Control remoto» ✅ | Estados y mensajes entre robots |
 | Solo 1 «El pozo profundo» ✅ · Solo 2 «Cuerdas» ✅ (+ ♻️ resortes) · **Solo 3 🆕 «La mina a oscuras»** | Cuerdas + linterna con batería + temporizador |
@@ -123,7 +123,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «Ruta helada» (cambia) | Repaso + **repetir** + **por siempre** + doble salto (**se quitan** si/si no y sensores: van a la Fábrica) |
+| N1 «Ruta helada» ✅ (fase 1) | Repaso + **repetir** + **por siempre** + doble salto (**se quitan** si/si no y sensores: van a la Fábrica) |
 | N2 «Cumbre nevada» (cambia) | Escaleras de hielo y patrones: sin `repetir` no da el tiempo |
 | Coop 1 «Pista resbalosa» ✅ · Coop 2 «Botones con reloj» ✅ (+ ♻️ mensajes) · Coop 3 «Pase largo» ✅ | Bucles en pareja |
 | Solo 1 «Corrientes de aire» ✅ · Solo 2 «La grieta» ✅ (+ ♻️ cuerdas) · **Solo 3 🆕 «Cueva de hielo»** (+ ♻️ linterna) | Bucles + mecánicas viejas |
@@ -142,7 +142,7 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 
 | Nivel | Qué pide |
 |---|---|
-| N1 «La línea de montaje» (cambia) | Repaso + **si** + **si/no** + sensores + escudo + planear |
+| N1 «La línea de montaje» ✅ (fase 1) | Repaso + **si** + **si/no** + sensores + escudo + planear |
 | N2 «La prueba final» (cambia) | Láseres al azar y cintas que cambian: sin `si` no se pasa |
 | Coop 1 «Cinta en contra» ✅ · Coop 2 «Constructores» ✅ (+ ♻️ hielo) · Coop 3 «Robot ayudante» ✅ | Decisiones en pareja |
 | Solo 1 «Ascensores» ✅ · Solo 2 «Bajada al volcán» ✅ (+ ♻️ cuerdas) · **Solo 3 🆕 «Fábrica de colores»** | Condiciones + cajas de colores |
@@ -244,7 +244,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 
 | Fase | Qué se hace | Tamaño |
 |---|---|---|
-| 1 | Hielo solo con bucles; condiciones y sensores pasan a la Fábrica; Cueva con esperar, «al empezar ▶» y batería; textos de estaciones | Mediano |
+| 1 ✅ | Hielo solo con bucles; condiciones y sensores pasan a la Fábrica; Cueva con esperar, «al empezar ▶» y batería; textos de estaciones | Mediano |
 | 2 | Desafíos «todo desde cero» con la tabla del punto 6 | Mediano |
 | 3 | Taller con «no», «<», «=»; Desierto con «repetir hasta que» en N1 y N2 | Mediano |
 | 4 | Neón: variables propias y operaciones | Grande |
@@ -259,4 +259,4 @@ Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los ni
 - ✅ Funciones en el Cielo.
 - ✅ Desafíos: todo desde cero, menos lo que no se puede armar.
 - ✅ Se pueden usar habilidades de islas anteriores para que las mecánicas no sean monótonas.
-- ❓ Por confirmar: agregar el Solo 3 en cada isla (punto 3).
+- ✅ Confirmado: agregar el Solo 3 en cada isla (punto 3, fase 6).

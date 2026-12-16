@@ -596,16 +596,43 @@ prueba("zonas: la roca rueda en su tramo y se rompe al final; la oscuridad y el 
   return [ok, JSON.stringify({oscuroIni, rueda, rota, laser, despues: level.laserAlways})];
 }
 """)
-prueba("zona sin teclas: los «al presionar tecla» se apagan y el bucle del juego sí mueve")(r"""
+prueba("zona sin teclas (Fábrica): los «al presionar tecla» se apagan y el bucle del juego con «si ¿tecla?» sí mueve")(r"""
 () => {
-  cargar('ha'); const p = players[0]; p.inv = 999; p.x = p.sx = 124 * T; p.y = p.sy = 9 * T + 5;
+  cargar('fa'); const p = players[0]; p.inv = 999; p.x = p.sx = 145 * T; p.y = p.sy = 9 * T + 5;
   for (let f = 0; f < 5; f++) { frame++; update(); }
-  const apagado = hatOff(B('tecla', {key: 'ArrowRight'}).map ? buildSpec(B('tecla', {key: 'ArrowRight'})) : null);
+  const apagado = hatOff(buildSpec(B('tecla', {key: 'ArrowRight'})));
   let x0 = p.x; pressKey('ArrowRight'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('ArrowRight');
   const conFlecha = p.x - x0; x0 = p.x;
   pressKey('KeyM'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('KeyM');
   const conBucle = p.x - x0; playing = false;
   return [apagado && Math.abs(conFlecha) < 15 && conBucle > 25, JSON.stringify({apagado, conFlecha, conBucle})];
+}
+""")
+prueba("tormenta del Hielo: ninguna tecla arranca algo nuevo, pero el «por siempre» que ya corría sigue")(r"""
+() => {
+  cargar('ha'); const p = players[0]; p.inv = 999; p.x = p.sx = 124 * T; p.y = p.sy = 9 * T + 5;
+  for (let f = 0; f < 5; f++) { frame++; update(); }
+  let x0 = p.x; pressKey('ArrowRight'); for (let f = 0; f < 20; f++) { frame++; update(); } releaseKey('ArrowRight');
+  const conFlecha = p.x - x0;
+  pressKey('KeyG'); frame++; update(); releaseKey('KeyG'); for (let f = 0; f < 60; f++) { frame++; update(); }
+  const gDentro = p.x - x0 - conFlecha; stopGame();
+  cargar('ha'); const q = players[0]; q.inv = 999; q.x = q.sx = 116 * T; q.y = q.sy = 9 * T + 5;
+  for (let f = 0; f < 5; f++) { frame++; update(); }
+  pressKey('KeyG'); frame++; update(); releaseKey('KeyG');
+  for (let f = 0; f < 240 && !won; f++) { frame++; update(); }
+  const col = (q.x + q.w / 2) / T; playing = false;
+  return [Math.abs(conFlecha) < 15 && Math.abs(gDentro) < 15 && col > 128, JSON.stringify({conFlecha, gDentro, col})];
+}
+""")
+prueba("batería de la linterna (Cueva): prendida se gasta, se apaga sola y apagada se recarga")(r"""
+() => {
+  cargar('ca'); const p = players[0]; p.inv = 999; frame++; update();
+  const max = level.bateria; p.lamp = true;
+  for (let f = 0; f < max + 5; f++) { frame++; update(); }
+  const seApago = !p.lamp && p.bat <= 10;
+  for (let f = 0; f < 100; f++) { frame++; update(); }
+  const recarga = p.bat >= 95; playing = false;
+  return [max > 0 && seApago && recarga, JSON.stringify({max, seApago, bat: p.bat})];
 }
 """)
 prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de escalón")(r"""

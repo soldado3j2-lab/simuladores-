@@ -657,6 +657,12 @@ function drawCoop(){
 function drawHUD(){
   if(typeof hudIslas==='function') hudIslas();
   if(typeof pwHUD==='function') pwHUD();
+  if(level&&level.bateria&&players[0]&&players[0].bat!=null){   // 🔋 batería de la linterna
+    const p=players[0], x0=W-200, y0=level.bloques?48:10, f=p.bat/level.bateria;
+    cajaPapel(x0,y0,190,34,12); ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🔋',x0+10,y0+23);
+    ctx.fillStyle='rgba(59,38,24,.18)'; rr(x0+40,y0+11,136,13,6); ctx.fill();
+    ctx.fillStyle=f>0.3?'#2D7D7B':'#ff453a'; rr(x0+40,y0+11,136*f,13,6); ctx.fill();
+  }
   if(level&&level.bloques){   // «poner bloque»: cuántos quedan
     cajaPapel(W-118,10,108,32,14);
     ctx.fillStyle='#3B2618'; ctx.font='800 16px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText('🧱 '+(level.bloques-COOP.puestos)+' / '+level.bloques,W-106,32);
