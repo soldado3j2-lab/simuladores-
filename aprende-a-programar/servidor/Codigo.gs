@@ -358,6 +358,19 @@ function crearAPI(env) {
       anotar(a.fila.usuario, 'profe.resetPass');
       return {temporal: temporal};
     },
+    // el profesor agrega un alumno a un grupo (aunque el registro del curso esté cerrado); le da una contraseña temporal
+    'profe.agregarAlumno': function (p) {
+      sesion(p, 'profe');
+      var gr = grupoDe(p.grupo); if (!gr) falla('Ese grupo no existe.');
+      if (miembros(gr.fila.grupo).length >= MAX_INTEGRANTES) falla('Un grupo puede tener como máximo ' + MAX_INTEGRANTES + ' integrantes.');
+      var nombre = validarNombre(p.nombre, 'El nombre del alumno'), usuario = normUsuario(p.usuario);
+      validarUsuario(usuario);
+      if (alumnoDe(usuario)) falla('Ese usuario ya existe. Elige otro.');
+      var temporal = legible(6).toLowerCase();
+      nuevoAlumno(usuario, nombre, gr.fila.grupo, temporal, true);
+      anotar(usuario, 'profe.agregarAlumno', gr.fila.grupo);
+      return {temporal: temporal};
+    },
     'profe.quitarAlumno': function (p) {
       sesion(p, 'profe');
       var a = alumnoDe(p.usuario); if (!a) falla('Ese alumno no existe.');
@@ -500,7 +513,7 @@ function envGoogle() {
     },
     azar: function (n) { var s = ''; while (s.length < n) s += Utilities.getUuid().replace(/-/g, ''); return s.slice(0, n); },
     ahora: function () { return Date.now(); },
-    lock: function (fn) { var l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } },
+    lock: function (fn) { var l = LockService.getScriptLock(); l.waitLock(30000); try { return fn(); } finally { l.releaseLock(); } },
     prop: function (k) { return props.getProperty(k); },
     fijarProp: function (k, v) { props.setProperty(k, v); },
   };

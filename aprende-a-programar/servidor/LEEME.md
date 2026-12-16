@@ -61,6 +61,10 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
 
 En **Panel del profe → 🪙 Monedas** ves qué grupos ganaron cada Desafío y cuáles monedas ya entregaste (toca la moneda para marcarla). Necesita el `Codigo.gs` de diciembre 2026 o más nuevo: si al tocar una moneda sale «Tu servidor tiene el código anterior», pega el código nuevo y publica una **Nueva versión** (abajo). La columna `monedas` de la pestaña Grupos se agrega sola.
 
+## Agregar alumnos desde el panel
+
+En **Panel del profe → Grupos**, cada grupo tiene el botón **«＋ Agregar alumno»** (hasta 6 por grupo). Escribes el nombre y el usuario, y el panel te da una contraseña temporal para entregarle; al entrar, el alumno elige la suya. Funciona aunque el registro del curso esté cerrado. Necesita el `Codigo.gs` del 16 de diciembre de 2026 o más nuevo: si sale «Tu servidor todavía no tiene esta función», pega el código nuevo y publica una **Nueva versión** (abajo).
+
 ## Si cambias el código del servidor
 
 Cuando el repositorio traiga un `Codigo.gs` nuevo, pégalo otra vez y luego:

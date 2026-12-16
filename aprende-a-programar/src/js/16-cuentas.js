@@ -52,15 +52,22 @@ const nombresGrupo=c=>(c&&c.integrantes||[]).map(a=>a.nombre).join(', ');
 /* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
 async function llamar(accion,datos){
   if(!SERVIDOR) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{if(ctl) ctl.abort();},15000);
+  // el servidor de Google atiende un pedido a la vez: con toda la clase guardando, puede tardar (antes se cortaba a los 15 s y decía «necesitas internet»)
+  let tarde=false; const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{tarde=true; if(ctl) ctl.abort();},45000);
   try{
     const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
     const j=await r.json();
     return j&&typeof j==='object'?j:{ok:false,codigo:'red',error:'El servidor respondió algo raro.'};
-  }catch(e){return {ok:false,codigo:'red',error:'Sin conexión con el servidor.'};}
+  }catch(e){return {ok:false,codigo:'red',lento:tarde,error:tarde?'El servidor tardó demasiado.':'Sin conexión con el servidor.'};}
   finally{clearTimeout(to);}
 }
 
+// mensaje cuando falla la conexión: no decir «sin internet» si en realidad el servidor está ocupado o hay internet
+function msgRed(r,sinInternet){
+  if(r.lento) return '⏳ El servidor del colegio está ocupado y no respondió a tiempo. Espera unos segundos e intenta otra vez.';
+  if(typeof navigator!=='undefined'&&navigator.onLine===false) return sinInternet;
+  return 'No se pudo conectar con el servidor del colegio. Revisa el internet o espera unos segundos e intenta otra vez; si sigue igual, avisa a tu profesor.';
+}
 /* --- mezcla: dos versiones del progreso de la misma cuenta (otra PC, el invitado, el servidor) ---
    misiones hechas: se suman · código de cada misión: el de la versión más nueva (si solo una lo tiene, ese)
    «Mi robot» y lo demás: de la versión más nueva · teacher: siempre el de esta PC */
@@ -184,7 +191,7 @@ async function verRanking(){
   modal('<h3>🏆 Ranking de grupos</h3><p>Cargando…</p>',[['Cerrar','big',()=>closeModal()]]);
   const r=cuenta.token?await llamar('ranking',{token:cuenta.token}):{ok:false,codigo:'sesion'};
   if(!r.ok){
-    const msg=r.codigo==='red'?'Necesitas internet para ver el ranking.':r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
+    const msg=r.codigo==='red'?msgRed(r,'Necesitas internet para ver el ranking.'):r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
     if(r.codigo==='sesion'){cuenta.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
     return modal(`<h3>🏆 Ranking de grupos</h3><p>${esc(msg)}</p>`,[['Cerrar','big',()=>closeModal()]]);
   }
@@ -203,6 +210,7 @@ if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();
 const colegioHTML=()=>typeof COLEGIO!=='undefined'&&COLEGIO?`<p class="cnota c-colegio">🏫 ${esc(COLEGIO)}</p>`:'';
 function pintarCuenta(){
   const b=$('cuentaChip'); if(!b) return;
+  const sal=$('salirChip'); if(sal) sal.classList.toggle('oculto',!SERVIDOR||!cuenta);
   b.classList.toggle('oculto',!SERVIDOR); if(!SERVIDOR) return;
   if(!cuenta){b.textContent='👥 Entrar'; b.title='Entra con tu usuario para guardar el progreso de tu grupo en la nube'; return;}
   const ic=estadoRed==='reauth'?'🔑':estadoRed==='sinred'?'📴':cuenta.pendiente?'⏳':'☁️';
@@ -260,7 +268,7 @@ async function enviarCrear(){
   if(!v('cCodigo').trim()||!v('cGrupo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
   if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
   cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
-  if(!r.ok) return cErr(r.codigo==='red'?'Para crear el grupo necesitas internet.':(r.error||'No se pudo crear el grupo.'));
+  if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Para crear el grupo necesitas internet.'):(r.error||'No se pudo crear el grupo.'));
   entrarCon(u,pw,r);
   // recién creado: invita a registrar a los compañeros (si no está preguntando por el progreso de invitado)
   if($('modal').classList.contains('hidden'))
@@ -284,7 +292,7 @@ function pedirNuevaPass(u,r){
     const b=$('cBtnCambiar'); b.disabled=true; b.textContent='Guardando…';
     const x=await llamar('cambiarPass',{token:r.token,nueva:n});
     b.disabled=false; b.textContent='Guardar y entrar';
-    if(!x.ok) return cErr(x.codigo==='red'?'Necesitas internet para cambiar la contraseña.':(x.error||'No se pudo cambiar.'));
+    if(!x.ok) return cErr(x.codigo==='red'?msgRed(x,'Necesitas internet para cambiar la contraseña.'):(x.error||'No se pudo cambiar.'));
     entrarCon(u,n,Object.assign({},r,{debeCambiar:false}));
   };
 }
@@ -331,7 +339,7 @@ function agregarCompanero(){
     const r=await llamar('agregar',{token:c.token,nombre,usuario:u,temporal:tmp});
     b.disabled=false; b.textContent='Agregar';
     if(!r.ok){if(r.codigo==='sesion'){c.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
-      return cErr(r.codigo==='red'?'Necesitas internet para agregar compañeros.':(r.error||'No se pudo agregar.'));}
+      return cErr(r.codigo==='red'?msgRed(r,'Necesitas internet para agregar compañeros.')+(r.lento?' Antes, revisa en «Tu cuenta» si ya aparece (puede que sí se haya agregado).':''):(r.error||'No se pudo agregar.'));}
     if(r.perfil) Object.assign(c,perfilLocal(r.perfil));
     guardarCuentas();
     modal(`<h3>✅ ${esc(nombre)} ya está en el grupo</h3><p>Dale estos datos (escríbelos en un papel):</p>
@@ -345,12 +353,13 @@ function quitarCompanero(u){
   modal(`<h3>Quitar del grupo</h3><p>¿Quitar a <b>${esc(a.nombre)}</b> (${esc(a.usuario)}) del grupo <b>${esc(c.grupoNombre)}</b>? Ya no podrá entrar con ese usuario. El progreso del grupo no se pierde.</p><p id="cErr" class="cerr" role="alert"></p>`,
     [['Cancelar','pill',()=>menuCuenta()],['Quitar','big',async()=>{
       const r=await llamar('quitar',{token:c.token,usuario:u});
-      if(!r.ok) return cErr(r.codigo==='red'?'Necesitas internet para quitar compañeros.':(r.error||'No se pudo quitar.'));
+      if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Necesitas internet para quitar compañeros.'):(r.error||'No se pudo quitar.'));
       if(r.perfil) Object.assign(c,perfilLocal(r.perfil));
       guardarCuentas(); menuCuenta();
     }]]);
   const bs=document.querySelectorAll('#modalCard .modal-btns button'); bs[bs.length-1].id='cQuitarSi';
 }
+if($('salirChip')) $('salirChip').onclick=()=>{ if(!cuenta) return; modal(`<h3>🚪 Cerrar sesión</h3><p>¿Salir de la cuenta de <b>${esc(cuenta.nombre||cuenta.usuario)}</b>? El progreso del grupo queda guardado.</p>`,[['Cancelar','pill',()=>closeModal()],['🚪 Cerrar sesión','big',()=>{closeModal(); cerrarSesion();}]]); };
 if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar'); else if(estadoRed==='reauth') abrirCuenta('reauth'); else menuCuenta();};
 
 restaurarSesion();

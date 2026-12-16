@@ -279,7 +279,7 @@ prueba('ranking de grupos del curso por puntos, con los nombres de los integrant
 prueba('un alumno no puede usar acciones de profesor', () => {
   const {alta, pedir, codigo} = montar();
   const {token, perfil} = alta('ana');
-  for (const accion of ['profe.cursos', 'profe.grupos', 'profe.grupo', 'profe.resetPass', 'profe.borrarGrupo', 'profe.renombrar', 'profe.quitarAlumno', 'profe.mover']) {
+  for (const accion of ['profe.cursos', 'profe.grupos', 'profe.grupo', 'profe.resetPass', 'profe.borrarGrupo', 'profe.renombrar', 'profe.quitarAlumno', 'profe.mover', 'profe.agregarAlumno']) {
     const r = pedir({accion, token, curso: codigo, usuario: 'ana', grupo: perfil.grupo, nombre: 'X'});
     si(!r.ok && r.codigo === 'permiso', accion + ': ' + JSON.stringify(r));
   }
@@ -328,6 +328,16 @@ prueba('profe: cursos, grupos con integrantes, renombrar, editar alumno, quitar,
   si(pedir({accion: 'profe.editarAlumno', token: tp, usuario: 'luis', nombre: 'Luis Q.'}).ok, 'editar alumno');
   const g2 = pedir({accion: 'profe.grupos', token: tp, curso: codigo}).grupos[0];
   igual([g2.nombre, g2.integrantes[1].nombre], ['Cometas', 'Luis Q.']);
+  // el profesor agrega un alumno: contraseña temporal, debe cambiarla al entrar; no repite usuario; máximo 6
+  const ag = pedir({accion: 'profe.agregarAlumno', token: tp, grupo: pa.grupo, nombre: 'Mia R.', usuario: 'mia'});
+  si(ag.ok && /^[a-z0-9]{6}$/.test(ag.temporal), 'profe agrega a mia: ' + JSON.stringify(ag));
+  const em = pedir({accion: 'entrar', usuario: 'mia', pass: ag.temporal});
+  si(em.ok && em.debeCambiar && em.perfil.grupo === pa.grupo, 'mia entra con la temporal y queda en el grupo');
+  si(!pedir({accion: 'profe.agregarAlumno', token: tp, grupo: pa.grupo, nombre: 'Otra', usuario: 'mia'}).ok, 'no repite usuario');
+  si(!pedir({accion: 'profe.agregarAlumno', token: tp, grupo: 'GNOEXISTE', nombre: 'Otra', usuario: 'otra'}).ok, 'grupo inexistente');
+  for (const u of ['m2', 'm3', 'm4']) pedir({accion: 'profe.agregarAlumno', token: tp, grupo: pa.grupo, nombre: 'X ' + u, usuario: u + 'xx'});
+  si(!pedir({accion: 'profe.agregarAlumno', token: tp, grupo: pa.grupo, nombre: 'Siete', usuario: 'siete'}).ok, 'máximo 6 integrantes');
+  for (const u of ['mia', 'm2xx', 'm3xx', 'm4xx']) pedir({accion: 'profe.quitarAlumno', token: tp, usuario: u});
   // quitar al creador: el grupo pasa a luis
   si(pedir({accion: 'profe.quitarAlumno', token: tp, usuario: 'ana'}).ok, 'quitar a ana');
   igual(pedir({accion: 'profe.grupos', token: tp, curso: codigo}).grupos[0].creador, 'luis', 'luis queda a cargo');

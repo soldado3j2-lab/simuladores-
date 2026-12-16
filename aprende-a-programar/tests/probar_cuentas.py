@@ -313,7 +313,12 @@ def pasar_progreso_de_invitado(t):
     si(p.evaluate("JSON.parse(localStorage.getItem('robomisiones_v1')).done.m1"), "el invitado no se borra")
     esperar(p, "!cuenta.pendiente", "se sube")
     si(estado_srv(p, "ana")["estado"]["done"].get("m2"), "el servidor tiene m2")
-    p.evaluate("cerrarSesion()")
+    # botón visible «Cerrar sesión» (pedido del profesor)
+    p.evaluate("closeModal()")
+    si(p.is_visible("#salirChip"), "se ve «Cerrar sesión»")
+    p.click("#salirChip"); p.click("#modalCard .big")
+    esperar(p, "!cuenta && /Entrar/.test(document.getElementById('cuentaChip').innerText)", "cerró la sesión")
+    si(not p.is_visible("#salirChip"), "sin sesión no se ve «Cerrar sesión»")
     entrar_por_ui(p)
     esperar(p, dentro("ana"), "vuelve a entrar")
     p.wait_for_timeout(200)
@@ -650,6 +655,22 @@ def panel_caidas(t):
     si(n == [2, 2], "cuenta en el juego: %r" % n)
     si(p.evaluate("mezclar({caidas:{p1:3}},{caidas:{p1:5,p2:1}}).caidas") == {"p1": 5, "p2": 1}, "al mezclar queda la cuenta más alta")
     si(p.evaluate("(store.caidas = {p1: 2, p2: 3}, calcResumen().caidas)") == 5, "el resumen lleva el total")
+
+
+@prueba
+def panel_agregar_alumno(t):
+    p, codigo, tp, ga, gb = con_grupos(t)
+    abrir_curso(p, codigo, ga)
+    p.click(f"tr[data-g={gb}] .p-al-agregar")
+    p.fill("#pAgNombre", "Mia R."); p.fill("#pAgUsuario", "luis"); p.click("#pConfirmar")
+    esperar(p, "/existe/i.test(document.getElementById('cErr').innerText)", "no repite usuario")
+    p.fill("#pAgUsuario", "Mia"); p.click("#pConfirmar")
+    esperar(p, "!!document.getElementById('pTemporal')", "muestra la contraseña temporal")
+    tmp = p.inner_text("#pTemporal").strip()
+    e = srv(p, {"accion": "entrar", "usuario": "mia", "pass": tmp})
+    si(e["ok"] and e["debeCambiar"] and e["perfil"]["grupo"] == gb, "mia entra al grupo Rayos: %r" % e)
+    p.click("text=Listo")
+    esperar(p, f"!!document.querySelector('tr[data-g={gb}] li[data-u=mia]')", "aparece en la tabla")
 
 
 @prueba

@@ -1108,3 +1108,6 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* volver a leer las indicaciones de las estaciones (25-largos.js estLista) */
 .m-est{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:6px}
 .m-est .est-ver{font-size:12.5px;padding:3px 10px;cursor:pointer}
+/* botón de cuenta + «Cerrar sesión» visible (pedido del profesor) */
+.cuenta-barra{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5;max-width:min(640px,92vw)}
+.cuenta-barra .cuenta-chip{position:relative;top:auto;right:auto}

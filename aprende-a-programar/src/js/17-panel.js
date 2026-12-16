@@ -16,7 +16,7 @@ function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
 async function pLlamar(accion,datos){
   const r=await llamar(accion,Object.assign({token:pToken},datos||{}));
   if(!r.ok&&r.codigo==='sesion'){pToken=null; try{sessionStorage.removeItem(PKEY);}catch(e){} abrirPanel();}
-  if(!r.ok&&r.codigo==='red') r.error='Sin conexión con el servidor. El panel necesita internet.';
+  if(!r.ok&&r.codigo==='red') r.error=msgRed(r,'Sin conexión con el servidor. El panel necesita internet.');
   return r;
 }
 function confirmar(html,etiqueta,fn){
@@ -112,11 +112,21 @@ async function pintarEquipos(){
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
-      <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul></td>
+      <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul>${(g.integrantes||[]).length<6?'<button type="button" class="pill p-al-agregar" title="Agregar un alumno a este grupo">＋ Agregar alumno</button>':'<small>Grupo completo (6)</small>'}</td>
       ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
       <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
+    const ag=tr.querySelector('.p-al-agregar'); if(ag) ag.onclick=()=>{
+      confirmar(`<h3>＋ Agregar alumno a ${esc(g.nombre)}</h3><form class="cform" onsubmit="return false"><label>Nombre e inicial del apellido <input id="pAgNombre" maxlength="40" placeholder="Por ejemplo Luis M."></label><label>Usuario <input id="pAgUsuario" maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Letras y números, sin espacios"></label></form><p id="cErr" class="cerr"></p>`,'Agregar',async()=>{
+        const nombre=$('pAgNombre').value.trim(), usuario=$('pAgUsuario').value.trim().toLowerCase();
+        if(!nombre||!usuario) return cErr('Escribe el nombre y el usuario.');
+        const x=await pLlamar('profe.agregarAlumno',{grupo:g.grupo,nombre,usuario});
+        if(!x.ok) return cErr(/acci[oó]n/i.test(x.error||'')?'Tu servidor todavía no tiene esta función: copia otra vez servidor/Codigo.gs en Apps Script (ver LEEME).':x.error);
+        modal(`<h3>✅ ${esc(nombre)} ya está en ${esc(g.nombre)}</h3><p>Entrégale estos datos:</p><div class="c-datos"><span>Usuario</span><b>${esc(usuario)}</b><span>Contraseña temporal</span><b id="pTemporal">${esc(x.temporal)}</b></div><p style="font-size:14px;color:#6e6e73">Al entrar, la app le pide elegir su propia contraseña.</p>`,[['Listo','big',()=>{closeModal(); pintarEquipos();}]]);
+      });
+      $('pAgNombre').focus();
+    };
     const vc=tr.querySelector('.p-ver-caidas'); if(vc) vc.onclick=()=>verPrograma(g);
     tr.querySelector('.p-editar').onclick=()=>{
       confirmar(`<h3>✏️ Nombre del grupo</h3><form class="cform" onsubmit="return false"><label>Nombre del grupo <input id="pEqNombre" maxlength="40"></label></form><p id="cErr" class="cerr"></p>`,'Guardar',async()=>{

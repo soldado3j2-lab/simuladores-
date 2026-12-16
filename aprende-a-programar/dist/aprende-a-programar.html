@@ -1121,6 +1121,9 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* volver a leer las indicaciones de las estaciones (25-largos.js estLista) */
 .m-est{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:6px}
 .m-est .est-ver{font-size:12.5px;padding:3px 10px;cursor:pointer}
+/* botón de cuenta + «Cerrar sesión» visible (pedido del profesor) */
+.cuenta-barra{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5;max-width:min(640px,92vw)}
+.cuenta-barra .cuenta-chip{position:relative;top:auto;right:auto}
 </style>
 </head>
 <body>
@@ -1132,7 +1135,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 
 <!-- HOME -->
 <section id="home" class="screen active">
-  <button id="cuentaChip" class="cuenta-chip oculto" type="button"></button>
+  <div class="cuenta-barra"><button id="cuentaChip" class="cuenta-chip oculto" type="button"></button><button id="salirChip" class="cuenta-chip cuenta-salir oculto" type="button" title="Cerrar la sesión de esta cuenta">🚪 Cerrar sesión</button></div>
   <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
   <div class="rm-libro" id="rmLibro">
     <div class="rm-pag rm-izq">
@@ -9849,15 +9852,22 @@ const nombresGrupo=c=>(c&&c.integrantes||[]).map(a=>a.nombre).join(', ');
 /* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
 async function llamar(accion,datos){
   if(!SERVIDOR) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
-  const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{if(ctl) ctl.abort();},15000);
+  // el servidor de Google atiende un pedido a la vez: con toda la clase guardando, puede tardar (antes se cortaba a los 15 s y decía «necesitas internet»)
+  let tarde=false; const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{tarde=true; if(ctl) ctl.abort();},45000);
   try{
     const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
     const j=await r.json();
     return j&&typeof j==='object'?j:{ok:false,codigo:'red',error:'El servidor respondió algo raro.'};
-  }catch(e){return {ok:false,codigo:'red',error:'Sin conexión con el servidor.'};}
+  }catch(e){return {ok:false,codigo:'red',lento:tarde,error:tarde?'El servidor tardó demasiado.':'Sin conexión con el servidor.'};}
   finally{clearTimeout(to);}
 }
 
+// mensaje cuando falla la conexión: no decir «sin internet» si en realidad el servidor está ocupado o hay internet
+function msgRed(r,sinInternet){
+  if(r.lento) return '⏳ El servidor del colegio está ocupado y no respondió a tiempo. Espera unos segundos e intenta otra vez.';
+  if(typeof navigator!=='undefined'&&navigator.onLine===false) return sinInternet;
+  return 'No se pudo conectar con el servidor del colegio. Revisa el internet o espera unos segundos e intenta otra vez; si sigue igual, avisa a tu profesor.';
+}
 /* --- mezcla: dos versiones del progreso de la misma cuenta (otra PC, el invitado, el servidor) ---
    misiones hechas: se suman · código de cada misión: el de la versión más nueva (si solo una lo tiene, ese)
    «Mi robot» y lo demás: de la versión más nueva · teacher: siempre el de esta PC */
@@ -9981,7 +9991,7 @@ async function verRanking(){
   modal('<h3>🏆 Ranking de grupos</h3><p>Cargando…</p>',[['Cerrar','big',()=>closeModal()]]);
   const r=cuenta.token?await llamar('ranking',{token:cuenta.token}):{ok:false,codigo:'sesion'};
   if(!r.ok){
-    const msg=r.codigo==='red'?'Necesitas internet para ver el ranking.':r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
+    const msg=r.codigo==='red'?msgRed(r,'Necesitas internet para ver el ranking.'):r.codigo==='sesion'?'Vuelve a entrar con tu contraseña para ver el ranking.':(r.error||'No se pudo cargar el ranking.');
     if(r.codigo==='sesion'){cuenta.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
     return modal(`<h3>🏆 Ranking de grupos</h3><p>${esc(msg)}</p>`,[['Cerrar','big',()=>closeModal()]]);
   }
@@ -10000,6 +10010,7 @@ if($('btnRanking')) $('btnRanking').onclick=()=>verRanking();
 const colegioHTML=()=>typeof COLEGIO!=='undefined'&&COLEGIO?`<p class="cnota c-colegio">🏫 ${esc(COLEGIO)}</p>`:'';
 function pintarCuenta(){
   const b=$('cuentaChip'); if(!b) return;
+  const sal=$('salirChip'); if(sal) sal.classList.toggle('oculto',!SERVIDOR||!cuenta);
   b.classList.toggle('oculto',!SERVIDOR); if(!SERVIDOR) return;
   if(!cuenta){b.textContent='👥 Entrar'; b.title='Entra con tu usuario para guardar el progreso de tu grupo en la nube'; return;}
   const ic=estadoRed==='reauth'?'🔑':estadoRed==='sinred'?'📴':cuenta.pendiente?'⏳':'☁️';
@@ -10057,7 +10068,7 @@ async function enviarCrear(){
   if(!v('cCodigo').trim()||!v('cGrupo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
   if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
   cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
-  if(!r.ok) return cErr(r.codigo==='red'?'Para crear el grupo necesitas internet.':(r.error||'No se pudo crear el grupo.'));
+  if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Para crear el grupo necesitas internet.'):(r.error||'No se pudo crear el grupo.'));
   entrarCon(u,pw,r);
   // recién creado: invita a registrar a los compañeros (si no está preguntando por el progreso de invitado)
   if($('modal').classList.contains('hidden'))
@@ -10081,7 +10092,7 @@ function pedirNuevaPass(u,r){
     const b=$('cBtnCambiar'); b.disabled=true; b.textContent='Guardando…';
     const x=await llamar('cambiarPass',{token:r.token,nueva:n});
     b.disabled=false; b.textContent='Guardar y entrar';
-    if(!x.ok) return cErr(x.codigo==='red'?'Necesitas internet para cambiar la contraseña.':(x.error||'No se pudo cambiar.'));
+    if(!x.ok) return cErr(x.codigo==='red'?msgRed(x,'Necesitas internet para cambiar la contraseña.'):(x.error||'No se pudo cambiar.'));
     entrarCon(u,n,Object.assign({},r,{debeCambiar:false}));
   };
 }
@@ -10128,7 +10139,7 @@ function agregarCompanero(){
     const r=await llamar('agregar',{token:c.token,nombre,usuario:u,temporal:tmp});
     b.disabled=false; b.textContent='Agregar';
     if(!r.ok){if(r.codigo==='sesion'){c.token=null; estadoRed='reauth'; guardarCuentas(); pintarCuenta();}
-      return cErr(r.codigo==='red'?'Necesitas internet para agregar compañeros.':(r.error||'No se pudo agregar.'));}
+      return cErr(r.codigo==='red'?msgRed(r,'Necesitas internet para agregar compañeros.')+(r.lento?' Antes, revisa en «Tu cuenta» si ya aparece (puede que sí se haya agregado).':''):(r.error||'No se pudo agregar.'));}
     if(r.perfil) Object.assign(c,perfilLocal(r.perfil));
     guardarCuentas();
     modal(`<h3>✅ ${esc(nombre)} ya está en el grupo</h3><p>Dale estos datos (escríbelos en un papel):</p>
@@ -10142,12 +10153,13 @@ function quitarCompanero(u){
   modal(`<h3>Quitar del grupo</h3><p>¿Quitar a <b>${esc(a.nombre)}</b> (${esc(a.usuario)}) del grupo <b>${esc(c.grupoNombre)}</b>? Ya no podrá entrar con ese usuario. El progreso del grupo no se pierde.</p><p id="cErr" class="cerr" role="alert"></p>`,
     [['Cancelar','pill',()=>menuCuenta()],['Quitar','big',async()=>{
       const r=await llamar('quitar',{token:c.token,usuario:u});
-      if(!r.ok) return cErr(r.codigo==='red'?'Necesitas internet para quitar compañeros.':(r.error||'No se pudo quitar.'));
+      if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Necesitas internet para quitar compañeros.'):(r.error||'No se pudo quitar.'));
       if(r.perfil) Object.assign(c,perfilLocal(r.perfil));
       guardarCuentas(); menuCuenta();
     }]]);
   const bs=document.querySelectorAll('#modalCard .modal-btns button'); bs[bs.length-1].id='cQuitarSi';
 }
+if($('salirChip')) $('salirChip').onclick=()=>{ if(!cuenta) return; modal(`<h3>🚪 Cerrar sesión</h3><p>¿Salir de la cuenta de <b>${esc(cuenta.nombre||cuenta.usuario)}</b>? El progreso del grupo queda guardado.</p>`,[['Cancelar','pill',()=>closeModal()],['🚪 Cerrar sesión','big',()=>{closeModal(); cerrarSesion();}]]); };
 if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar'); else if(estadoRed==='reauth') abrirCuenta('reauth'); else menuCuenta();};
 
 restaurarSesion();
@@ -10179,7 +10191,7 @@ function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
 async function pLlamar(accion,datos){
   const r=await llamar(accion,Object.assign({token:pToken},datos||{}));
   if(!r.ok&&r.codigo==='sesion'){pToken=null; try{sessionStorage.removeItem(PKEY);}catch(e){} abrirPanel();}
-  if(!r.ok&&r.codigo==='red') r.error='Sin conexión con el servidor. El panel necesita internet.';
+  if(!r.ok&&r.codigo==='red') r.error=msgRed(r,'Sin conexión con el servidor. El panel necesita internet.');
   return r;
 }
 function confirmar(html,etiqueta,fn){
@@ -10275,11 +10287,21 @@ async function pintarEquipos(){
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
-      <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul></td>
+      <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul>${(g.integrantes||[]).length<6?'<button type="button" class="pill p-al-agregar" title="Agregar un alumno a este grupo">＋ Agregar alumno</button>':'<small>Grupo completo (6)</small>'}</td>
       ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
       <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
+    const ag=tr.querySelector('.p-al-agregar'); if(ag) ag.onclick=()=>{
+      confirmar(`<h3>＋ Agregar alumno a ${esc(g.nombre)}</h3><form class="cform" onsubmit="return false"><label>Nombre e inicial del apellido <input id="pAgNombre" maxlength="40" placeholder="Por ejemplo Luis M."></label><label>Usuario <input id="pAgUsuario" maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="Letras y números, sin espacios"></label></form><p id="cErr" class="cerr"></p>`,'Agregar',async()=>{
+        const nombre=$('pAgNombre').value.trim(), usuario=$('pAgUsuario').value.trim().toLowerCase();
+        if(!nombre||!usuario) return cErr('Escribe el nombre y el usuario.');
+        const x=await pLlamar('profe.agregarAlumno',{grupo:g.grupo,nombre,usuario});
+        if(!x.ok) return cErr(/acci[oó]n/i.test(x.error||'')?'Tu servidor todavía no tiene esta función: copia otra vez servidor/Codigo.gs en Apps Script (ver LEEME).':x.error);
+        modal(`<h3>✅ ${esc(nombre)} ya está en ${esc(g.nombre)}</h3><p>Entrégale estos datos:</p><div class="c-datos"><span>Usuario</span><b>${esc(usuario)}</b><span>Contraseña temporal</span><b id="pTemporal">${esc(x.temporal)}</b></div><p style="font-size:14px;color:#6e6e73">Al entrar, la app le pide elegir su propia contraseña.</p>`,[['Listo','big',()=>{closeModal(); pintarEquipos();}]]);
+      });
+      $('pAgNombre').focus();
+    };
     const vc=tr.querySelector('.p-ver-caidas'); if(vc) vc.onclick=()=>verPrograma(g);
     tr.querySelector('.p-editar').onclick=()=>{
       confirmar(`<h3>✏️ Nombre del grupo</h3><form class="cform" onsubmit="return false"><label>Nombre del grupo <input id="pEqNombre" maxlength="40"></label></form><p id="cErr" class="cerr"></p>`,'Guardar',async()=>{
