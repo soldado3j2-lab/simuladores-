@@ -148,7 +148,7 @@ function renderWorkspace(){
   for(const st of stacks){
     const el=stackEl(st,'ws');
     el.style.left=st.x+'px'; el.style.top=st.y+'px';
-    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':'Apagado en esta misión';}
+    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':st.blocks[0].type==='tecla'&&fueraDeMando(st.blocks[0].args.key)?'🎮 Esta tecla no está en el mando de este nivel: usa una de sus teclas y haz que decida con «si»':'Apagado en esta misión';}
     wsInner.appendChild(el);
   }
 }

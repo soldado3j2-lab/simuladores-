@@ -178,6 +178,7 @@ function grab(p){
   }
 }
 function hit(p){
+  if(p.shield&&level&&level.escudoSinPegar){ p.bubble='¡Con el escudo no puedo pegar!'; p.bubbleT=50; return; }   // Mecha X: o te proteges o pegas
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
   for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');fxChispa(e.x+e.w/2,e.y+e.h/2);fxHumo(e.x+e.w/2,e.y+e.h/2);npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
@@ -205,6 +206,7 @@ function killPlayer(p,cause){
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
+  if(level&&level.jefeCura&&boss&&boss.hp>0&&boss.hp<boss.max){ boss.hp++; p.bubble='¡'+(boss.name||'El jefe')+' se repara!'; p.bubbleT=70; }   // Mecha X: si te apaga, recupera 1 de energía
   if(AV.on) avHurt();
 }
 /* --- mecánicas cooperativas (B3 poner bloque, B6 lanzar) --- */
@@ -271,19 +273,21 @@ function cond(p,c){
     case 'ct_puerta': case 'ct_cliente': return ctCond(p,c);
     case 'mi_hay': return mnCond(p,c);
     case 'n_borde': case 'n_cerca': return npCond(p,c);
-    case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
+    case 'stecla': return !level.noKeys&&!fueraDeMando(c.args.key,p.i)&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'spared': return tocaPared(p);
     case 'sresorte': case 'scuerda': case 'sviento': case 'sascensor': case 'ssuelta': return soloSensor(p,c.type);
     case 'sobjeto': return !!p.held;
     case 'scajaroja': return !!(p.held&&p.held.col==='a');   // Fábrica de colores (30-solo.js)
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
+    case 'shueco': {const hc=Math.floor((p.facing>0?p.x+p.w+T/2:p.x-T/2)/T), hr=Math.floor((p.y+p.h-2)/T)+1; return hc>=0&&hc<GW&&!solidAt(hc,hr);}   // el mismo lugar donde «poner bloque» haría puente
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
         const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
     case 'pw_poder': case 'pw_delante': case 'pw_hayportal': return pwCond(p,c);
     case 'speligro': {
-      const zoneR={x:p.facing>0?p.x+p.w:p.x-30,y:p.y,w:30,h:p.h};
+      const zoneR={x:p.facing>0?p.x:p.x-30,y:p.y,w:p.w+30,h:p.h};   // delante o encima: mientras cruza un láser sigue diciendo que sí
       if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
+      if(boss&&boss.kind==='mecha'&&(boss.laserOn||boss.laserWarn)&&boss.sweepX!=null&&Math.abs(boss.sweepX-(p.x+p.w/2))<90) return true;   // barrido de Mecha X (cruza toda la sala)
       const c2=Math.floor((p.facing>0?p.x+p.w+12:p.x-12)/T), hz=ch=>ch==='^'||ch==='~'||ch==='L';
       return hz(at(c2,Math.floor((p.y+p.h-4)/T)))||hz(at(c2,Math.floor((p.y+p.h+4)/T)));
     }
@@ -297,6 +301,7 @@ function subirRobot(p,n){
   if(ascensorMando(p,-n)) return;   // en un ascensor programable (30-solo.js) mueve el ascensor
   if(tocaPared(p)||soloAgarra(p,'subir')){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
   if(level.trepar) return;   // en el Desierto «subir» solo sirve pegado a una pared
+  if(level.soloAscensor) return;   // Fábrica (fs1, fs2): «subir» y «bajar» solo mueven ascensores
   if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
   const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
   p.subeH+=d; p.dy-=d;
@@ -310,7 +315,7 @@ function* execBlock(p,b){
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
     // como mucho a SUBE.max px y en el aire solo caben level.vuelos subidas (1 si no dice nada): así no vuela
     case 'subir': subirRobot(p,num(evalArg(p,b,'n'),0,20)); break;
-    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)) p.dy+=n; } break;
+    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)&&!level.soloAscensor) p.dy+=n; } break;
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
@@ -642,7 +647,7 @@ const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GA
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
+  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast(level.mando?'🎮 Este nivel tiene un mando con pocos botones: las otras teclas están apagadas':'⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
 }
 function stopGame(){

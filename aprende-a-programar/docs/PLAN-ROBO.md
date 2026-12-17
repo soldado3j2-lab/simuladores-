@@ -144,9 +144,16 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 |---|---|
 | N1 «La línea de montaje» ✅ (fase 1) | Repaso + **si** + **si/no** + sensores + escudo + planear |
 | N2 «La prueba final» (cambia) | Láseres al azar y cintas que cambian: sin `si` no se pasa |
-| Coop 1 «Cinta en contra» ✅ · Coop 2 «Constructores» ✅ (+ ♻️ hielo) · Coop 3 «Robot ayudante» ✅ | Decisiones en pareja |
-| Solo 1 «Ascensores» ✅ · Solo 2 «Bajada al volcán» ✅ (+ ♻️ cuerdas) · **Solo 3 ✅ «Fábrica de colores»** | Condiciones + cajas de colores |
-| Jefe Mecha X ✅ | Bombas al azar: escudo automático con `si` |
+| Coop 1 «Cinta en contra» ✅ (fase 2) | 🎮 **Mando de 3 botones** (→ ← ↑): el **→ decide** «si ¿peligro delante? → escudo y mover, si no mover». Cintas en contra (con escudo siempre, la cinta gana) y láser fijo (sin escudo, te apaga) |
+| Coop 2 «Constructores» ✅ (fase 2) | Mando de 4 botones: **un solo botón de acción** «si ¿hueco delante? → poner bloque, si no coger» (🆕 sensor «¿hueco delante?»): puente sobre la lava y llave para la puerta |
+| Coop 3 «Robot ayudante» ✅ (fase 2) | El robot 2 es automático y usa **varios `si`**: «si ¿muro delante? → saltar», «si ¿peligro delante? → escudo» (🆕 sensor «¿muro delante?»); muro, láser fijo y cinta en contra |
+| Solo 1 «Ascensores» ✅ (fase 2) | Ascensores **programables** (`mecProg`, `soloAscensor`): mando → ← ↑ y el **↑ decide** «si ¿estoy en un ascensor? → subir 6, si no saltar» |
+| Solo 2 «Bajada al volcán» ✅ (fase 2) | Mando → ← ↓ y el **↓ decide** «si ¿estoy en un ascensor? → bajar 6, si no agacharse» (túnel bajo) |
+| **Solo 3 ✅ «Fábrica de colores»** | Condiciones + cajas de colores |
+| Jefe Mecha X ✅ (fase 2) | Mando → ← ↑ X, **con el escudo puesto no se puede pegar** y si te apaga **se repara**: hace falta un **escudo automático** «al hacer clic en ▶ → por siempre → si ¿peligro delante? → escudo» |
+| Desafío «El río de lava» ✅ (fase 2) | Mando → ← ↑ espacio E: un muro antes del río obliga a que el mismo ↑ **salte en el suelo y planee en el aire** («si ¿tocando el suelo?») |
+
+> **Fase 2 terminada (diciembre 2026):** los 10 niveles de la Fábrica (menos el jefe, que se prueba con un robot de prueba en `probar_progreso.py`) ganan con su solución y **no ganan sin `si`** (prueba «sin concepto» de `probar_soluciones.py`).
 
 ### Isla 5 · Taller de NPC — lógica y comparaciones
 | Lección | Operador nuevo |

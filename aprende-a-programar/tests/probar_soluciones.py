@@ -13,6 +13,12 @@ grabación de teclas (level.demo): entonces se reproduce la grabación. Si la
 misión trae level.cheat (una solución sin la habilidad nueva), con la misma
 grabación NO debe ganar.
 
+Además, en Robo Misiones se quita de la solución el concepto de la isla
+(PROG_CONCEPTO: «si», bucles, variables…; los bloques con cuerpo se
+reemplazan por su contenido) y se vuelve a jugar: si igual gana, el nivel no
+obliga a usar el concepto. En las islas de NECESITA es un error; en las
+demás solo se informa («aviso»).
+
 Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
@@ -37,9 +43,12 @@ else:
     build.main()
     HTML = build.SALIDA
 
+# islas cuyos niveles ya están diseñados para OBLIGAR a usar su concepto
+NECESITA = ["fabrica"]
+
 JS = r"""
 (args)=>{
-  const [game, idx, maxFrames] = args;
+  const [game, idx, maxFrames, necesita] = args;
   GAME = game;
   if (typeof EST !== 'undefined') EST.auto = true;   // las estaciones de los niveles largos no pausan
   const L = GAMES[GAME].levels;
@@ -75,12 +84,44 @@ JS = r"""
     for (let f = 0; f < 120 && !won; f++) { frame++; upd(); }
     const w = won; playing = false; return w;
   };
+  // la solución sin el concepto de la isla: los bloques con cuerpo se cambian por su contenido
+  // (variante 1: el cuerpo del «si»; variante 2: el del «si no»), los demás se quitan
+  const quitar = (spec, tipos, v) => {
+    if (!Array.isArray(spec)) return [spec];
+    const [t, a, body, cond, body2, ab] = spec;
+    const lista = xs => xs ? xs.flatMap(x => quitar(x, tipos, v)) : xs;
+    if (tipos.includes(t)) return (body || body2) ? lista((v === 2 && body2) ? body2 : (body || [])) : [];
+    const c = cond ? quitar(cond, tipos, v)[0] || null : cond;
+    let ab2 = ab; if (ab) { ab2 = {}; for (const k in ab) { const r = quitar(ab[k], tipos, v)[0]; if (r) ab2[k] = r; } }
+    return [[t, a, lista(body), c, lista(body2), ab2]];
+  };
+  const sinConcepto = (v) => {
+    const c = typeof progConcepto === 'function' && progConcepto(lv);
+    if (!c || !c.tipos || lv.boss) return null;
+    const sol = lv.sol.map(pl => pl.map(s => s.flatMap(b => quitar(b, c.tipos, v))).filter(s => s.length));
+    return JSON.stringify(sol) === JSON.stringify(lv.sol) ? null : sol;
+  };
+  const ganaSinConcepto = () => {
+    for (const v of [1, 2]) {
+      const sol = sinConcepto(v); if (!sol) continue;
+      let w;
+      if (lv.demo) w = jugarDemo(sol, lv.demo);
+      else { cargar(sol); for (let f = 0; f < maxFrames && !won; f++) { frame++; upd(); } w = won; playing = false; }
+      if (w) return true;
+    }
+    return false;
+  };
+  const conceptoInfo = () => {
+    if (!sinConcepto(1) && !sinConcepto(2)) return '';
+    return ganaSinConcepto() ? (necesita.includes(lv.world) && !lv.free ? ' · ERROR: gana sin el concepto' : ' · aviso: gana sin el concepto') : ' · sin concepto: no gana ✓';
+  };
   if (lv.demo && !lv.boss) {
     let res = jugarDemo(lv.sol, lv.demo) ? 'GANA (demo)' : 'NO gana (demo)';
     res += estrella();
     const segundos = Math.round(lt / 60);
     if (lv.cheat) res += jugarDemo(lv.cheat, lv.demo) ? ' · ERROR: gana sin la habilidad' : ' · sin habilidad: no gana ✓';
     if (lv.demoHold) res += jugarDemo(lv.sol, lv.demoHold) ? ' · ERROR: mantener la tecla también gana' : ' · mantener no sirve ✓';
+    res += conceptoInfo();
     return {id: lv.id, res, segundos};
   }
   const tops = lv.sol.flat().map(s => s[0] && s[0][0]);
@@ -92,7 +133,9 @@ JS = r"""
   let ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');
   if (won) ok += estrella();
   playing = false;
-  return {id: lv.id, res: ok, segundos: Math.round(lt / 60)};
+  const segundos = Math.round(lt / 60);
+  if (won) ok += conceptoInfo();
+  return {id: lv.id, res: ok, segundos};
 }
 """
 
@@ -116,7 +159,7 @@ def main():
             for i in list(range(n)) + [-1]:
                 # hay azar (clima, IA rival): se dan hasta 3 intentos
                 for intento in range(3):
-                    r = page.evaluate(JS, [g, i, 60 * 300])
+                    r = page.evaluate(JS, [g, i, 60 * 300, NECESITA])
                     if (r["res"].startswith("GANA") or r["res"] in ("manual", "jefe (jugar a mano)", "modo libre sin meta")) and "ERROR" not in r["res"]:
                         break
                 if intento:

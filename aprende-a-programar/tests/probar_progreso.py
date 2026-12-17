@@ -269,19 +269,27 @@ prueba("yeti: solo queda aturdido si el robot lo saltó; si huye por el suelo, f
   return [suelo !== 'stunned' && aire === 'stunned', `suelo=${suelo} aire=${aire}`];
 }
 """)
-prueba("mecha: el barrido no tiene huecos; con escudo no te apaga, sin escudo sí")(r"""
+prueba("mecha: el barrido no tiene huecos; el escudo automático («si ¿peligro delante?») lo aguanta, sin escudo te apaga; con escudo no se pega y si te apaga se repara")(r"""
 () => {
+  const lvB = GL().find(l => l.id === 'b4'), sol0 = lvB.sol;
   const run = (escudo) => {
+    // con escudo: la solución (escudo automático); sin escudo: la misma sin el «al hacer clic en ▶»
+    lvB.sol = escudo ? sol0 : [sol0[0].filter(st => st[0][0] !== 'inicio')];
     cargar('b4'); introT = 0; const B = boss, p = players[0]; p.inv = 0;
     p.x = 6 * T; p.y = 400 - p.h - 0.01;
-    B.state = 'laser'; B.t = 0;
-    if (escudo) pressKey('KeyE');
+    B.state = 'laser'; B.t = 0; const hp0 = B.hp = B.max - 1;
     let golpe = false;
     for (let f = 0; f < 260 && B.state === 'laser'; f++) { update(); if (p.inv > 0) golpe = true; }
-    releaseKey('KeyE'); const fin = B.state; playing = false; return [golpe, fin];
+    const fin = B.state, cura = B.hp > hp0; playing = false; return [golpe, fin, cura];
   };
-  const [g1, e1] = run(true), [g2] = run(false);
-  return [!g1 && g2 && e1 === 'open', `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1}`];
+  const [g1, e1, c1] = run(true), [g2, , c2] = run(false);
+  lvB.sol = sol0;
+  // con el escudo puesto, X no le pega al núcleo abierto
+  cargar('b4'); introT = 0; const B = boss, p = players[0]; B.state = 'open'; B.t = 0; B.vuln = true;
+  p.x = B.x - p.w - 4; p.y = B.y + B.h - p.h; p.facing = 1; const hp1 = B.hp;
+  p.shield = true; hit(p); const conEscudo = B.hp; p.shield = false; playing = false;
+  return [!g1 && g2 && e1 === 'open' && !c1 && c2 && conEscudo === hp1 && !!lvB.mando && !lvB.mando.includes('KeyE'),
+    `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1} se repara=${c1}/${c2} pega con escudo=${conEscudo !== hp1} mando=${lvB.mando}`];
 }
 """)
 prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; soltar y volver a tocar ↑ sí")(r"""
@@ -508,8 +516,8 @@ async () => {
 """)
 prueba("cajones: se ordenan solos, se mueven, se renombran, se guardan por nivel y la hoja se agranda")(r"""
 async () => {
-  const malo = []; cargar('fs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };
-  ir('fs2'); const D = store.cajones['fs2#0'];
+  const malo = []; cargar('cs2'); stopGame(); delete store.cajones; const L = GL(), ir = id => { const i = L.findIndex(l => l.id === id); openLevel(L[i], i); };
+  ir('cs2'); const D = store.cajones['cs2#0'];
   if (!D || D.c.length !== 3 || D.c.reduce((a, c) => a + c.ids.length, 0) !== curStacks().length) malo.push('no ordenó todas las teclas');
   const pegar = curStacks().find(st => tiposDe([st]).has('pegar'));
   if (!D.c[1].ids.includes(pegar.id)) malo.push('pegar no fue a Ataques');
@@ -524,18 +532,18 @@ async () => {
   window.dispatchEvent(new PointerEvent('pointermove', {clientX: r.left + 30, clientY: r.top + 30}));
   window.dispatchEvent(new PointerEvent('pointermove', {clientX: destino.left + 30, clientY: destino.bottom - 20}));
   window.dispatchEvent(new PointerEvent('pointerup', {clientX: destino.left + 30, clientY: destino.bottom - 20}));
-  const D2 = store.cajones['fs2#0'], esp = D2.c.find(c => c.n === '✨ Especiales');
+  const D2 = store.cajones['cs2#0'], esp = D2.c.find(c => c.n === '✨ Especiales');
   if (!esp.ids.includes(pegar.id) || D2.c[1].ids.includes(pegar.id)) malo.push('no se movió a Especiales: ' + JSON.stringify(D2.c.map(c => c.ids.length)));
   if (!curStacks().some(st => st.id === pegar.id)) malo.push('la tecla movida cambió de id');
   // cambiar nombre y agregar cajón (el nombre se limpia)
   const pr = window.prompt; window.prompt = () => '<b>⚔️ Combate</b>'; document.querySelector('[data-ren="1"]').click();
   document.querySelector('.caj-mas').click(); window.prompt = pr;
-  const D3 = store.cajones['fs2#0'];
+  const D3 = store.cajones['cs2#0'];
   if (D3.c[1].n.includes('<') || !D3.c[1].n.includes('Combate') || D3.c.length !== 4) malo.push('nombre o cajón nuevo: ' + D3.c.map(c => c.n));
   if (document.querySelector('.caj-n b')) malo.push('el nombre se dibujó como HTML');
   // otro nivel tiene su propio orden; al volver, se mantiene el del primero
   ir('fs1'); if (store.cajones['fs1#0'].c.length !== 3) malo.push('el otro nivel no empezó con sus cajones');
-  ir('fs2'); if (store.cajones['fs2#0'].c.length !== 4) malo.push('no se guardó el orden del nivel');
+  ir('cs2'); if (store.cajones['cs2#0'].c.length !== 4) malo.push('no se guardó el orden del nivel');
   // hoja grande: botón; clic en los bloques la agranda sola; clic en el juego o ▶ Jugar agranda el juego (pedido del profesor)
   hojaGrande(false); $('btnHojaGrande').click(); if (!$('level').classList.contains('hoja-grande')) malo.push('no se agrandó la hoja');
   stopGame(); hojaGrande(false);
@@ -730,7 +738,7 @@ prueba("desafíos: programa propio con subir/bajar, sin saltar; Mi robot no se t
     for (const b of fuera) if (lv.blocks.includes(b)) malo.push(id + ' no debía tener ' + b);
     if (!lv.blocks.includes('subir') || !lv.blocks.includes('bajar')) malo.push(id + ' sin subir/bajar');
   }
-  if (L.filter(l => !l.desafio && !l.trepar).some(l => l.blocks.includes('subir'))) malo.push('subir se coló en otro nivel');   // en el Desierto se trepa con «subir»
+  if (L.filter(l => !l.desafio && !l.trepar && !l.soloAscensor).some(l => l.blocks.includes('subir'))) malo.push('subir se coló en otro nivel');   // fs1: «subir» solo mueve ascensores   // en el Desierto se trepa con «subir»
   // Mi robot sigue igual al abrir un Desafío
   const i = L.findIndex(l => l.id === 'dpr'); store.robot[0] = [{id: uid(), x: 20, y: 20, blocks: [buildSpec(['tecla', {key:'ArrowUp'}]), buildSpec(['saltar', {n:12}])]}];
   openLevel(L[i], i); closeModal();
@@ -834,8 +842,8 @@ prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bl
   for (let f = 0; f < 200; f++) update();
   if (gateOpen.B) malo.push('no se cierra al acabar el tiempo');
   // poner (fc): solo 3 bloques
-  cargar('fc'); [a] = players; enCol(a, 5); a.facing = 1;
-  for (let k = 0; k < 5; k++) { pressKey('KeyM'); for (let f = 0; f < 3; f++) update(); releaseKey('KeyM'); for (let f = 0; f < 20; f++) update(); enCol(a, 5 + Math.min(k + 1, 2)); }
+  cargar('fc'); [a] = players; enCol(a, 5); a.facing = 1;   // botón de acción que decide: con hueco delante, pone bloque
+  for (let k = 0; k < 5; k++) { pressKey('Space'); for (let f = 0; f < 3; f++) update(); releaseKey('Space'); for (let f = 0; f < 20; f++) update(); enCol(a, 5 + Math.min(k + 1, 2)); }
   const P = grid.flat().filter(c => c === 'P').length;
   if (P !== 3 || COOP.puestos !== 3) malo.push('bloques puestos: ' + P);
   // lanzar (hc3): la llave sale volando hacia delante
@@ -850,6 +858,51 @@ prueba("cooperativos: apilarse, dos botones a la vez, botón con reloj, poner bl
 """)
 
 # Desierto (29-islas.js): sensor «¿toco pared?», trepar sin límite y arena movediza
+prueba("fábrica: mando con pocos botones, ¿hueco delante?, ¿peligro delante? encima del láser y ascensor que solo se mueve con «subir»")(r"""
+() => {
+  const malo = [];
+  cargar('fc1'); const p = players[0];
+  const tE = {type: 'tecla', args: {key: 'KeyE'}}, tR = {type: 'tecla', args: {key: 'ArrowRight'}}, tD = {type: 'tecla', args: {key: 'KeyD'}};
+  if (!hatOff(tE, 0) || hatOff(tR, 0)) malo.push('mando del jugador 1');
+  if (hatOff(tD, 1) || !hatOff(tR, 1)) malo.push('mando del jugador 2');
+  pressKey('KeyE'); if (cond(p, {type: 'stecla', args: {key: 'KeyE'}})) malo.push('¿tecla E? dice que sí fuera del mando'); releaseKey('KeyE');
+  if (!mandoHtml().includes('<kbd>')) malo.push('la misión no muestra el mando');
+  // ¿peligro delante? sigue en sí mientras el láser está encima del robot
+  const L0 = lasers[0]; p.x = L0.x - p.w / 2; p.facing = 1; p.y = 400 - p.h - 0.01;
+  if (!cond(p, {type: 'speligro'})) malo.push('peligro encima no cuenta');
+  p.x = L0.x + 60; if (cond(p, {type: 'speligro'})) malo.push('peligro detrás cuenta');
+  playing = false;
+  // ¿hueco delante? en la orilla de la lava (fc)
+  cargar('fc'); const a = players[0]; a.facing = 1; a.x = 5 * T + T / 2 - a.w / 2; a.y = 400 - a.h - 0.01;
+  if (!cond(a, {type: 'shueco'})) malo.push('no ve el hueco');
+  a.x = 2 * T; if (cond(a, {type: 'shueco'})) malo.push('ve hueco en suelo firme');
+  playing = false;
+  // fs1: «subir» fuera del ascensor no hace nada
+  cargar('fs1'); const r = players[0]; for (let f = 0; f < 10; f++) update(); const y0 = r.y;
+  subirRobot(r, 8); r.dy && (r.y += r.dy); if (r.dy) malo.push('subir funciona fuera del ascensor');
+  playing = false;
+  return [malo.length === 0, malo.join(' · ')];
+}
+""")
+prueba("jefe Mecha X: un robot de prueba gana con el escudo automático; con escudo siempre o sin escudo, no")(r"""
+() => {
+  const lvB = GL().find(l => l.id === 'b4'), sol0 = lvB.sol, base = sol0[0].filter(st => st[0][0] !== 'inicio');
+  const jugar = (sol) => {
+    lvB.sol = sol; cargar('b4'); lvB.sol = sol0;
+    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
+    let f = 0;
+    for (; f < 60 * 240 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
+      const bomba = warns.find(x => x.kind === 'bomb' && Math.abs(x.x - pc) < 60);
+      if (B.state === 'open') { if (bc - pc > 50) w.push('ArrowRight'); else if (f % 6 < 2) w.push('KeyX'); }
+      else if (bomba) w.push(bomba.x > pc ? 'ArrowLeft' : 'ArrowRight');
+      else if (pc > 6 * T) w.push('ArrowLeft');
+      set(w); frame++; update(); }
+    set([]); const g = won; playing = false; won = false; return g;
+  };
+  const conSi = jugar(sol0), siempre = jugar([[...base, [['inicio', {}], ['siempre', {}, [['escudo', {}]]]]]]), nada = jugar([base]);
+  return [conSi && !siempre && !nada, `con si=${conSi} escudo siempre=${siempre} sin escudo=${nada}`];
+}
+""")
 prueba("desierto: el sensor ¿toco pared?, trepar una pared alta, «subir» lejos de la pared no hace nada y la arena movediza hunde")(r"""
 () => {
   const malo = [];

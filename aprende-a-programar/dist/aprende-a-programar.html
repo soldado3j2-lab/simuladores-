@@ -1124,6 +1124,11 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* botón de cuenta + «Cerrar sesión» visible (pedido del profesor) */
 .cuenta-barra{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5;max-width:min(640px,92vw)}
 .cuenta-barra .cuenta-chip{position:relative;top:auto;right:auto}
+
+/* mando con pocos botones (Fábrica) */
+.m-mando{margin:8px 0;padding:6px 10px;border:2px dashed #b08968;border-radius:10px;background:rgba(255,248,230,.7);font-size:.92em;line-height:1.7}
+.m-mando kbd{display:inline-block;min-width:1.6em;margin:0 2px;padding:0 6px;border:2px solid #3B2618;border-bottom-width:3px;border-radius:6px;background:#fffdf6;font:inherit;font-weight:800;text-align:center}
+.m-mando-fila{white-space:nowrap;margin-right:8px}
 </style>
 </head>
 <body>
@@ -2141,6 +2146,7 @@ const DEFS={
   sslime:{cat:'se',bool:true,parts:['¿slime cerca?']},
   sobjeto:{cat:'se',bool:true,parts:['¿llevo un objeto?']},
   speligro:{cat:'se',bool:true,parts:['¿peligro delante?']},
+  shueco:{cat:'se',bool:true,parts:['¿hueco delante?']},
   hasta :{cat:'co',c:1,parts:['repetir hasta que',{type:'cond'}]},
   msg_hat:{cat:'ev',hat:true,parts:['al recibir',{k:'m',type:'msg',def:'ayuda'}]},
   msg_send:{cat:'ev',parts:['enviar mensaje',{k:'m',type:'msg',def:'ayuda'}]},
@@ -2274,6 +2280,11 @@ const sinTecla=(ctrl,k)=>ctrl.filter(st=>!esTecla(k)(st));
 const TK=(key,tipo,args)=>S(B('tecla',{key}),B(tipo,args||{}));
 const J1=(salto,mas)=>[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:salto}),TK('Space','coger'),...(mas||[])];
 const J2=(salto,mas)=>[TK('KeyD','mover',{n:5}),TK('KeyA','mover',{n:-5}),TK('KeyW','saltar',{n:salto}),TK('KeyQ','coger'),...(mas||[])];
+// Fábrica (fase 2): «→ que decide»: si hay peligro delante, escudo y avanza; si no, solo avanza
+const DER_SI=(k,n)=>S(B('tecla',{key:k}),B('sisino',{},[B('escudo'),B('mover',{n:n||5})],B('speligro'),[B('mover',{n:n||5})]));
+const MANDO_J=[['ArrowRight','ArrowLeft','ArrowUp'],['KeyD','KeyA','KeyW']];
+// botón de acción que decide: si hay hueco delante pone un bloque (puente); si no, coge o suelta
+const ACC_SI=k=>S(B('tecla',{key:k}),B('sisino',{},[B('poner')],B('shueco'),[B('coger')]));
 const MSGS_ROBO=[['derecha','derecha'],['izquierda','izquierda'],['salta','salta'],['abrir','abrir'],['vamos','vamos']];
 const WORLDS={
   pradera:{kind:'pradera',n:1,persist:false,name:'Pradera',color:'#30d158',desc:'Eventos y acciones: programa los controles de tu robot',slime:'#af52de',dirt:'#b0773f',dot:'#9a6534',top:'#5ac83a',top2:'#7ee05c',blk:'#55627d',blk2:'#6d7b99',blk3:'#8592b0'},
@@ -2479,40 +2490,44 @@ const LEVELS=[
   sol:[[...CTRL_ALL_SI(),S(B('tecla',{key:'KeyC'}),B('sisino',{},[B('decir',{t:'¡La tengo!'})],B('sobjeto'),[B('decir',{t:'Me falta la llave'})]))]], cheat:[CTRL_ESC],
   demo:[["ArrowRight",49],["ArrowRight+ArrowUp",3],["ArrowRight",31],["ArrowDown+ArrowRight",111],["ArrowRight",53],["KeyD",8],["ArrowRight",72],["ArrowRight+ArrowUp",3],["ArrowRight",17],["ArrowRight+ArrowUp",1],["ArrowRight",13],["ArrowRight+KeyX",1],["ArrowRight",19],["ArrowRight+ArrowUp",1],["ArrowRight",44],["ArrowRight+KeyE",37],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["ArrowRight+KeyE",29],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["KeyE",9],["KeyE+KeyX",1],["ArrowRight+KeyE",333],["ArrowRight",88],["ShiftLeft",4],["ShiftLeft+KeyX",1],["ShiftLeft",6],["ArrowUp+ShiftLeft",3],["ShiftLeft",19],["KeyP+ShiftLeft",52],["ArrowRight",131],["ArrowRight+ArrowUp",3],["ArrowRight",29],["",3],["ArrowRight+ArrowUp",3],["ArrowRight",30],["Space",1],["ArrowRight",69],["",11],["ArrowRight",33],["ArrowRight+ArrowUp",3],["ArrowRight",40],["ArrowRight+ArrowUp",3],["ArrowRight",43]],
   map:["############################################################################################################################################","#..............#####................................Z....Z....Z.......................................................#...Z.................","#..............#####.....................*............................................................................#.....................","#..............#####..................................................................................................#.....................","#..............#####.....................##...........................................................................#.....................","#..............#####.....................##..........................................*..........................K.....#.....................","#..............#####.....................##....................................................................###....#.....................","#..............#####.....................##...........................................................................#.....................","#..............#####......###########....##...............................................................###.........D............#........","#1.............nnnnn...$.................##....$...................E..E...$.....................$.....................D............#....F..#","####>>>>>>LL#################...##############################################LLLLLLLLLLLLLLL######<<<<<######################LL############","#############################LLL############################################################################################################"]},
- {world:'fabrica',id:'fc1',title:'Cinta en contra',chips:['cooperativo','láser','escudo'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. La cinta de arriba los empuja hacia atrás y el láser se prende y se apaga.',
-  explain:'Puzzle para dos en la Fábrica. Programen al naranja en «Jugador 2» (W A D, Q coger y S escudo). Suban a la cinta: el láser se apaga un momento, crucen entonces, o pasen con <b>escudo</b>. Al final salten la lava.',
-  hint:'1) Turnos en los botones rojos. 2) Suban por el escalón a la cinta. 3) Esperen a que el láser se apague y crucen. 4) Salten la lava desde el final de la cinta. ⭐ La estrella está sobre la cinta.',
-  sol:[[S(B('tecla',{key:'ArrowRight'}),B('mover',{n:5})),S(B('tecla',{key:'ArrowLeft'}),B('mover',{n:-5})),S(B('tecla',{key:'ArrowUp'}),B('saltar',{n:13})),S(B('tecla',{key:'Space'}),B('coger')),S(B('tecla',{key:'ArrowDown'}),B('escudo'))],[S(B('tecla',{key:'KeyD'}),B('mover',{n:5})),S(B('tecla',{key:'KeyA'}),B('mover',{n:-5})),S(B('tecla',{key:'KeyW'}),B('saltar',{n:13})),S(B('tecla',{key:'KeyQ'}),B('coger')),S(B('tecla',{key:'KeyS'}),B('escudo'))]],
-  demo:[['ArrowRight',16],['',3],['KeyD',32],['',3],['ArrowRight',24],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',11],['',23],['ArrowRight+ArrowUp',3],['ArrowRight',11],['',23],['ArrowRight',35],['',70],['ArrowRight',103],['',3],['ArrowUp',3],['',42],['ArrowRight',21],['',3],['ArrowRight+ArrowUp',3],['ArrowRight',22],['',31],['ArrowRight',9],['',3],['KeyD+KeyW',3],['KeyD',11],['',23],['KeyD+KeyW',3],['KeyD',11],['',23],['KeyD',35],['',8],['KeyD',88],['',3],['KeyD+KeyW',3],['KeyD',22],['',31]],
-  map:['###########Z########','....................','....................','..............*.....','....................','....................','.....A..<<<<<<<<....','.....A..########....','.....A.#########....','.12a.Aa#########...F','################LL##','####################']},
- {world:'fabrica',bloques:3,extra:['poner'],id:'fc',title:'Constructores',chips:['cooperativo','poner bloque','planificar'],newBlocks:[],players:2,
-  goal:'🤝 Lleven a los dos robots a la bandera. Entre los dos tienen solo 3 bloques para cruzar la lava y subir el muro.',
-  explain:'Nuevo: <b>poner bloque 🧱</b>. Pone un bloque delante: si delante hay un hueco, lo pone abajo (puente); si no, a la altura de los pies (escalón). Comparten 3 bloques (arriba a la derecha ven cuántos quedan). ¡Piensen antes de ponerlos!',
-  hint:'1) En la orilla de la lava pongan 2 bloques de puente y salten el resto (fuerza 13). 2) Junto al muro, dejen un paso de distancia y pongan 1 bloque de escalón. 3) Súbanse al escalón y salten al muro.',
-  sol:[[...J1(13),TK('KeyM','poner')],J2(13,[TK('KeyE','poner')])],
-  demo:[['ArrowRight',32],['',3],['KeyM',2],['',5],['ArrowRight',8],['',3],['KeyM',2],['',5],['ArrowRight',8],['',3],['ArrowRight+ArrowUp',17],['ArrowRight',23],['',5],['ArrowRight',16],['',3],['KeyM',2],['',5],['ArrowRight+ArrowUp',10],['ArrowUp',7],['',24],['ArrowRight+ArrowUp',17],['ArrowRight',12],['',2],['ArrowRight',17],['',3],['KeyD',40],['',3],['KeyD+KeyW',17],['KeyD',23],['',5],['KeyD',16],['',3],['KeyD+KeyW',10],['KeyW',7],['',24],['KeyD+KeyW',17],['KeyD',12],['',2],['KeyD',8],['',3]],
-  map:['......................','......................','......................','......................','......................','...................F..','................######','................######','................######','.12.............######','######......##########','######LLLLLL##########']},
- {world:'fabrica',ayudante:1,sinTeclasJ:[1],extra:['inicio','siempre','repetir','esperar'],id:'fc3',title:'Robot ayudante',chips:['cooperativo','programa automático','por siempre'],newBlocks:[],players:2,
-  goal:'🤝 Lleva al robot 1 a la bandera. El robot 2 se queda arriba y trabaja solo: no recibe teclas.',
-  explain:'Nuevo: <b>robot ayudante</b>. El robot 2 no recibe teclas: su programa empieza con <b>al hacer clic en 🏁</b> y se repite <b>por siempre</b>. Debe ir y volver entre el botón rojo y el azul, esperando en cada uno. Tú llevas al robot 1 con el teclado y pasas cada reja cuando se abre. ¡Ojo con el láser!',
-  hint:'Robot 2: al hacer clic en 🏁 → por siempre [repetir 40 veces (mover 5) · esperar 2 segundos · repetir 40 veces (mover -5) · esperar 2 segundos]. Robot 1: espera junto a la reja roja y pasa cuando se abra; después, igual con la azul.',
-  sol:[J1(13),[S(B('inicio'),B('siempre',{},[B('repetir',{n:40},[B('mover',{n:5})]),B('esperar',{n:2}),B('repetir',{n:40},[B('mover',{n:-5})]),B('esperar',{n:2})]))]],
-  demo:[['ArrowRight',64],['',3],['ArrowRight',16],['',3],['ArrowRight',16],['',95],['ArrowRight',24],['',3]],
-  map:['...........#.Z.#....','...........#...#....','...........#...#....','...........#...#....','.#b2...a#..#...#....','.########..#...#....','...........#...#....','...........A...B....','...........A...B....','..1........A...B..F.','####################','####################']},
- {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','todo junto'],newBlocks:[],players:1,
+ {world:'fabrica',id:'fc1',title:'Cinta en contra',chips:['cooperativo','mando de 3 botones','si… si no','¿peligro delante?'],newBlocks:['speligro'],laserAlways:true,mando:MANDO_J,players:2,monitor:['speligro'],
+  goal:'🤝 Lleven a los dos robots a la bandera. El mando de esta fábrica tiene <b>solo 3 botones</b> por robot.',
+  explain:'Puzzle para dos. Cada robot tiene un <b>mando de 3 botones</b>: → ← ↑ (y D A W el naranja); las demás teclas no existen aquí. Las <b>cintas</b> los empujan hacia atrás y el <b>láser</b> no se apaga nunca. Con el escudo avanzan tan lento que la cinta les gana… y sin escudo, el láser los apaga. Sensor nuevo: <b>«¿peligro delante?»</b> (láser, lava o pinchos delante o encima). Tu → tiene que <b>decidir</b>.',
+  hint:'1) Turnos en los botones rojos: uno pisa el botón y el otro pasa la reja. 2) Tu → que decide: «al presionar →» → «si ¿peligro delante? entonces escudo y mover 5, si no mover 5». Lo mismo con D para el naranja. 3) Mantén → todo el camino: el robot solo se protege cuando hace falta.',
+  sol:[[DER_SI('ArrowRight'),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:13})],[DER_SI('KeyD'),TK('KeyA','mover',{n:-5}),TK('KeyW','saltar',{n:13})]],
+  cheat:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:13}),TK('KeyE','escudo')],[TK('KeyD','mover',{n:5}),TK('KeyA','mover',{n:-5}),TK('KeyW','saltar',{n:13}),TK('KeyQ','escudo')]],
+  demo:[["ArrowRight",14],["",3],["KeyD",40],["",3],["ArrowRight",150],["ArrowRight+ArrowUp",3],["ArrowRight",80],["",3],["KeyD",300],["",3]],
+  map:['#############Z######','....................','....................','....................','....................','....................','................*...','.....A..............','.....A..............','.12a.Aa............F','#######<<<<####<<<##','####################']},
+{world:'fabrica',bloques:3,extra:['poner'],mando:[['ArrowRight','ArrowLeft','ArrowUp','Space'],['KeyD','KeyA','KeyW','KeyQ']],id:'fc',title:'Constructores',chips:['cooperativo','botón que decide','poner bloque','¿hueco delante?'],newBlocks:['shueco'],players:2,monitor:['shueco'],
+  goal:'🤝 Lleven a los dos robots a la bandera: crucen la lava y abran la puerta con la llave. Entre los dos tienen solo 3 bloques.',
+  explain:'Nuevo: <b>poner bloque 🧱</b>: si delante hay un hueco, lo pone abajo (puente). Comparten 3 bloques (arriba a la derecha ven cuántos quedan). El mando tiene <b>4 botones</b>: → ← ↑ y <b>un solo botón de acción</b> (espacio, y Q el naranja) que tiene que servir para <b>coger la llave</b> y para <b>poner bloques</b>. Sensor nuevo: <b>«¿hueco delante?»</b>. Como en los videojuegos, el botón de acción <b>decide</b> según lo que tiene delante.',
+  hint:'1) Botón de acción: «al presionar espacio» → «si ¿hueco delante? entonces poner bloque, si no coger / soltar». Igual con Q para el naranja. 2) Uno coge la llave. 3) En la orilla, pongan 2 bloques de puente y salten el resto (fuerza 13). 4) Con la llave, la puerta se abre.',
+  sol:[[...J1(13).filter(st=>!esTecla('Space')(st)),ACC_SI('Space')],[...J2(13).filter(st=>!esTecla('KeyQ')(st)),ACC_SI('KeyQ')]],
+  cheat:[[...J1(13),TK('KeyM','poner')],[...J2(13),TK('KeyE','poner')]],
+  demo:[["ArrowRight",8],["",3],["Space",2],["",3],["ArrowRight",20],["",3],["Space",2],["",20],["ArrowRight",8],["",3],["Space",2],["",20],["ArrowRight",8],["ArrowRight+ArrowUp",3],["ArrowRight",40],["",3],["ArrowRight",60],["",3],["KeyD",20],["KeyD+KeyW",3],["KeyD",40],["",3],["KeyD",80],["",3]],
+  map:['......................','......................','......................','......................','......................','......................','......................','.................D....','.................D....','.1.K2............D..F.','######......##########','######LLLLLL##########']},
+ {world:'fabrica',ayudante:1,sinTeclasJ:[1],laserAlways:true,extra:['inicio','siempre'],id:'fc3',title:'Robot ayudante',chips:['cooperativo','programa automático','sensores','varios «si»'],newBlocks:['smuro'],players:2,monitor:['smuro','speligro'],
+  goal:'🤝 Lleva al robot 1 a la bandera. El robot 2 trabaja solo arriba: tiene que llegar al botón rojo para abrirte la reja.',
+  explain:'El robot 2 <b>no recibe teclas</b>: su programa empieza con <b>al hacer clic en 🏁</b> y se repite <b>por siempre</b>. Por su camino hay un muro, un láser que no se apaga y una cinta en contra. Si siempre salta o siempre usa el escudo, no llega: tiene que <b>mirar con sus sensores</b> y decidir con <b>varios «si»</b>. Sensor nuevo: <b>«¿muro delante?»</b>.',
+  hint:'Robot 2: al hacer clic en 🏁 → por siempre [mover 4 · si ¿muro delante? entonces saltar 13 · si ¿peligro delante? entonces escudo]. Robot 1: espera junto a la reja y pasa cuando el robot 2 pise el botón.',
+  sol:[J1(13),[S(B('inicio'),B('siempre',{},[B('mover',{n:4}),B('si',{},[B('saltar',{n:13})],B('smuro')),B('si',{},[B('escudo')],B('speligro'))]))]],
+  cheat:[J1(13),[S(B('inicio'),B('siempre',{},[B('mover',{n:4}),B('saltar',{n:13})]))]],
+  demo:[["",250],["ArrowRight",140],["",3]],
+  map:['############Z#######','....................','...............#####','.2..#.............a#','######<<<###########','....................','....................','..........A.........','..........A.........','......1...A.......F.','####################','####################']},
+ {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','escudo automático','si'],newBlocks:[],players:1,
+  mando:['ArrowRight','ArrowLeft','ArrowUp','KeyX'],escudoSinPegar:true,jefeCura:true,extra:['inicio','siempre'],monitor:['speligro'],
   goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
-  explain:'Mecha X lanza bombas (mira su sombra) y luego dispara un <b>barrido de láser</b> que cruza toda la sala sin huecos: solo lo aguantas con el <b>escudo</b>. Después del barrido abre su <b>núcleo</b> brillante: corre y pégale. Cuando le queda poca energía se vuelve más rápido.',
-  hint:'Aléjate de las sombras de las bombas, mantén el escudo cuando llegue el barrido y ataca solo cuando el núcleo brille.',
-  sol:[CTRL_ALL],
+  explain:'Mecha X lanza bombas (mira su sombra) y luego dispara un <b>barrido de láser</b> que cruza toda la sala sin huecos: solo lo aguantas con el <b>escudo</b>. Pero tu mando tiene solo <b>4 botones</b> (→ ← ↑ X) y <b>con el escudo puesto no puedes pegar</b>. Programa un <b>escudo automático</b>: que tu robot se proteja solo cuando ve el peligro. Después del barrido, Mecha X abre su <b>núcleo</b> brillante: corre y pégale. ¡Ojo! Cada vez que te apaga, <b>se repara</b> un poco.',
+  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces escudo». Con X le pegas al núcleo cuando brilla. Aléjate de las sombras de las bombas.',
+  sol:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:13}),TK('KeyX','pegar'),S(B('inicio'),B('siempre',{},[B('si',{},[B('escudo')],B('speligro'))]))]],
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
- {world:'fabrica',desafio:true,propio:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar'],laserAlways:true,id:'dfa',title:'El río de lava',chips:['desafío','saltar y planear con si','escudo','caja y botón'],newBlocks:[],players:1,
+ {world:'fabrica',desafio:true,propio:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar'],laserAlways:true,mando:['ArrowRight','ArrowLeft','ArrowUp','Space','KeyE'],id:'dfa',title:'El río de lava',chips:['desafío','saltar y planear con si','escudo','caja y botón'],newBlocks:[],players:1,
   goal:'🪙 Abre la reja, cruza todo el río de lava y pasa el láser hasta la bandera. Si lo logras, tu grupo gana una moneda.',
   explain:'Un <b>desafío desde cero</b>: tu robot empieza <b>vacío</b> y <b>no existen «saltar» ni «planear»</b>: los armas con «subir» y «bajar». «bajar» mueve al robot <b>recto hacia abajo</b> y, mientras lo usas, la gravedad no lo jala: si bajas <b>poquito</b> en cada momento, caes despacio. El río de lava es tan ancho que ni corriendo llegas al otro lado, y el láser del final nunca se apaga.',
   hint:'1) Programa moverte, coger y el escudo. 2) Un solo ↑ que <b>decide</b>: «al presionar tecla ↑» → «si ¿tocando el suelo? entonces repetir 14: subir 8, si no bajar 2». En el suelo salta; en el aire, si mantienes ↑, planea. Prueba otros números: con «bajar 10» caes rápido y con 1 casi flotas. 3) Pon la caja sobre el botón para abrir la reja. 4) Salta en la orilla y mantén ↑ y → para cruzar la lava planeando. 5) Aterriza antes del láser y crúzalo con el escudo (E).',
   sol:[[...sinTecla(CTRL_ESC,'ArrowUp'),UP_SI]], cheat:[aMano(CTRL_ESC)],
-  demo:[["ArrowRight",8],["",3],["Space",2],["",6],["ArrowRight",1],["Space",2],["",6],["ArrowRight",23],["",3],["ArrowRight+ArrowUp",3],["ArrowRight",2],["ArrowRight+ArrowUp",138],["ArrowUp",25],["",2],["ArrowRight+KeyE",54],["",3]],
-  map:['########################Z#','....A.....................','1.OaA.....................','#####.....................','..........................','..............*...........','..........................','..........................','..........................','.........................F','#####LLLLLLLLLLLLLLLLL####','##########################']}
+  demo:[["ArrowRight",8],["",3],["Space",2],["",6],["ArrowRight",1],["Space",2],["",6],["ArrowRight",20],["",3],["ArrowRight+ArrowUp",140],["ArrowRight+ArrowUp+KeyE",80],["ArrowRight+KeyE",40],["ArrowRight",20]],
+  map:['########################Z#','....A.....................','1.OaA.#...................','#######.......*...........','..........................','..........................','..........................','..........................','..........................','.........................F','#####LLLLLLLLLLLLLLLLL####','##########################']}
 ];
 (function(){const learned=new Set(); for(const lv of LEVELS){for(const b of lv.newBlocks) learned.add(b); lv.blocks=[...learned];}
   // Desafíos: «quitar» saca bloques que el alumno debe armar a mano y «extra» agrega los bloques básicos solo para ese nivel
@@ -2618,7 +2633,11 @@ function codeFor(lv){
 let GAME='robo';
 const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:GAME==='mina'?store.robotM:store.robot;
 const curStacks=()=>zone==='robot'?robotOf()[curPlayer]:codeFor(level)[curPlayer];
-const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type)||(top.type==='tecla'&&(level.sinTeclasJ||[]).includes(pi)));
+// mando con pocos botones (Fábrica, fase 2): level.mando = teclas que existen (o una lista por jugador);
+// las demás «al presionar tecla» se apagan y «¿tecla … presionada?» dice que no → una tecla tiene que DECIDIR con «si»
+const mandoDe=(pi=curPlayer)=>!level||!level.mando?null:Array.isArray(level.mando[0])?(level.mando[pi]||[]):level.mando;
+const fueraDeMando=(key,pi=curPlayer)=>{const m=mandoDe(pi); return !!m&&!m.includes(key);};
+const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type)||(top.type==='tecla'&&((level.sinTeclasJ||[]).includes(pi)||fueraDeMando(top.args&&top.args.key,pi))));
 
 /* =========================================================
    PANTALLAS
@@ -2777,11 +2796,19 @@ function renderZone(){
   }
   $('zoneTip').textContent=zone==='robot'?'Se guarda en todas las misiones':'Solo para esta misión';
 }
+// mando con pocos botones (level.mando, 04-estado.js): las teclas que existen en este nivel
+function mandoHtml(){
+  if(!level||!level.mando) return '';
+  const nom=k=>{const e=KEYS.find(x=>x[0]===k); return e?e[1]:k;};
+  const fila=(ks,et)=>`<span class="m-mando-fila">${et?`<b>${et}</b> `:''}${ks.map(k=>`<kbd>${esc(nom(k))}</kbd>`).join('')}</span>`;
+  const m=level.mando, porJ=Array.isArray(m[0]);
+  return `<div class="m-mando">🎮 <b>Mando de este nivel:</b> ${porJ?m.map((ks,i)=>fila(ks,'Jugador '+(i+1)+':')).join(' '):fila(m)}<br><small>Las otras teclas no existen aquí: una tecla tiene que <b>decidir</b> con «si».</small></div>`;
+}
 function renderMission(){
   const nb=level.newBlocks.length?`<div class="m-new">✨ Bloque nuevo: ${level.newBlocks.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ')}</div>`:'';
   const RV=GAME==='futbol'?FRIVALS:RIVALS, rk=GAME==='futbol'?'frival':'rival';
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
-  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
+  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
   $('mission').querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>estVer(+b.dataset.est));
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();
@@ -2952,7 +2979,7 @@ function renderWorkspace(){
   for(const st of stacks){
     const el=stackEl(st,'ws');
     el.style.left=st.x+'px'; el.style.top=st.y+'px';
-    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':'Apagado en esta misión';}
+    if(hatOff(st.blocks[0])){el.classList.add('off');el.title=(level.sinTeclasJ||[]).includes(curPlayer)&&st.blocks[0].type==='tecla'?'Este robot no recibe teclas: usa mensajes o «al hacer clic en 🏁»':st.blocks[0].type==='tecla'&&fueraDeMando(st.blocks[0].args.key)?'🎮 Esta tecla no está en el mando de este nivel: usa una de sus teclas y haz que decida con «si»':'Apagado en esta misión';}
     wsInner.appendChild(el);
   }
 }
@@ -3479,6 +3506,7 @@ function grab(p){
   }
 }
 function hit(p){
+  if(p.shield&&level&&level.escudoSinPegar){ p.bubble='¡Con el escudo no puedo pegar!'; p.bubbleT=50; return; }   // Mecha X: o te proteges o pegas
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
   for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');fxChispa(e.x+e.w/2,e.y+e.h/2);fxHumo(e.x+e.w/2,e.y+e.h/2);npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
@@ -3506,6 +3534,7 @@ function killPlayer(p,cause){
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
+  if(level&&level.jefeCura&&boss&&boss.hp>0&&boss.hp<boss.max){ boss.hp++; p.bubble='¡'+(boss.name||'El jefe')+' se repara!'; p.bubbleT=70; }   // Mecha X: si te apaga, recupera 1 de energía
   if(AV.on) avHurt();
 }
 /* --- mecánicas cooperativas (B3 poner bloque, B6 lanzar) --- */
@@ -3572,19 +3601,21 @@ function cond(p,c){
     case 'ct_puerta': case 'ct_cliente': return ctCond(p,c);
     case 'mi_hay': return mnCond(p,c);
     case 'n_borde': case 'n_cerca': return npCond(p,c);
-    case 'stecla': return !level.noKeys&&keysDown.has(c.args.key);
+    case 'stecla': return !level.noKeys&&!fueraDeMando(c.args.key,p.i)&&keysDown.has(c.args.key);
     case 'ssuelo': return p.onGround;
     case 'spared': return tocaPared(p);
     case 'sresorte': case 'scuerda': case 'sviento': case 'sascensor': case 'ssuelta': return soloSensor(p,c.type);
     case 'sobjeto': return !!p.held;
     case 'scajaroja': return !!(p.held&&p.held.col==='a');   // Fábrica de colores (30-solo.js)
     case 'smuro': {const fx=Math.floor((p.facing>0?p.x+p.w+4:p.x-4)/T); return solidAt(fx,Math.floor((p.y+p.h-8)/T))||solidAt(fx,Math.floor((p.y+6)/T));}
+    case 'shueco': {const hc=Math.floor((p.facing>0?p.x+p.w+T/2:p.x-T/2)/T), hr=Math.floor((p.y+p.h-2)/T)+1; return hc>=0&&hc<GW&&!solidAt(hc,hr);}   // el mismo lugar donde «poner bloque» haría puente
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
         const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
     case 'pw_poder': case 'pw_delante': case 'pw_hayportal': return pwCond(p,c);
     case 'speligro': {
-      const zoneR={x:p.facing>0?p.x+p.w:p.x-30,y:p.y,w:30,h:p.h};
+      const zoneR={x:p.facing>0?p.x:p.x-30,y:p.y,w:p.w+30,h:p.h};   // delante o encima: mientras cruza un láser sigue diciendo que sí
       if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
+      if(boss&&boss.kind==='mecha'&&(boss.laserOn||boss.laserWarn)&&boss.sweepX!=null&&Math.abs(boss.sweepX-(p.x+p.w/2))<90) return true;   // barrido de Mecha X (cruza toda la sala)
       const c2=Math.floor((p.facing>0?p.x+p.w+12:p.x-12)/T), hz=ch=>ch==='^'||ch==='~'||ch==='L';
       return hz(at(c2,Math.floor((p.y+p.h-4)/T)))||hz(at(c2,Math.floor((p.y+p.h+4)/T)));
     }
@@ -3598,6 +3629,7 @@ function subirRobot(p,n){
   if(ascensorMando(p,-n)) return;   // en un ascensor programable (30-solo.js) mueve el ascensor
   if(tocaPared(p)||soloAgarra(p,'subir')){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
   if(level.trepar) return;   // en el Desierto «subir» solo sirve pegado a una pared
+  if(level.soloAscensor) return;   // Fábrica (fs1, fs2): «subir» y «bajar» solo mueven ascensores
   if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
   const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
   p.subeH+=d; p.dy-=d;
@@ -3611,7 +3643,7 @@ function* execBlock(p,b){
     // subir / bajar (Desafíos): mueven al robot recto; mientras se usan no hay gravedad. Cada «subida» llega
     // como mucho a SUBE.max px y en el aire solo caben level.vuelos subidas (1 si no dice nada): así no vuela
     case 'subir': subirRobot(p,num(evalArg(p,b,'n'),0,20)); break;
-    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)) p.dy+=n; } break;
+    case 'bajar': { const n=num(evalArg(p,b,'n'),0,20); if(!ascensorMando(p,n)&&!level.soloAscensor) p.dy+=n; } break;
     case 'agachar': p.crouchReq=true; break;
     case 'escudo': p.shield=true; break;
     case 'planear': if(!p.onGround&&p.vy>1.5){p.vy=1.5;} p.glide=2; break;
@@ -3943,7 +3975,7 @@ const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GA
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast('⌨️ Tus programas con teclas están apagados en esta misión');
+  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast(level.mando?'🎮 Este nivel tiene un mando con pocos botones: las otras teclas están apagadas':'⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
 }
 function stopGame(){
@@ -7302,11 +7334,11 @@ const SMAP=/*MAPAS*/{
  ps1:['....................','..................F.','.............#######','....................','....................','....................','.....######=........','....................','....................','......*.............','...=#####...........','....................','....................','.............*......','..........=#####....','....................','....................','....................','................###=','....................','....................','...........*........','..........####=.....','....................','....................','.1./#\\.....^^^^^^^^.','########=###########','####################'],
  cs1:['....................','....................','.1..................','#####...............','......|.............','......|.............','......|.............','......|.............','......|.............','......|.............','......|....*........','......|..#####.|....','...............|....','.....^^^^......|....','.....####......|....','...............|....','...............|....','...............|....','...............|....','........*......|....','...|.########..|....','...|................','...|.........^^^^^^.','...|.........######.','...|................','...|................','...|................','*F.^^^^^^^..........','####################','####################'],
  hs1:['....................','..F.*......%%.......','..IIIIIIII.%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%.......','...........%%%%..*..','...........%%%%IIIII','...........%%%%.....','...........%%%%.....','...........%%%%.....','.............%%.....','.............%%.....','.....%...*...%%.....','.....%.IIIII........','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','.....%..............','1/\\..%..^^^^^.......','####################','####################'],
- fs1:['............##......','....................','................*F..','..............######','....................','....................','....................','....................','....................','....##..............','........*...........','......######Y.......','............##......','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.1..Y..LLLLL........','####################','####################'],
+ fs1:['............##......','....................','................*F..','..............######','....................','....................','....................','....................','....................','....##....*.........','..........#.........','......######Y.......','............##......','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.1..Y..LLLLL........','####################','####################'],
  ps2:['....................','....................','....................','....................','.................*F.','................####','.........D..........','.........D..........','...##########=......','....................','....................','..*.................','=####...............','....................','....................','..........*.........','.......=#######.....','....................','....................','................K...','.............#####=.','....................','....................','..........E.........','.......####=........','....................','....................','.1......^^^^^^......','#####=##############','####################'],
  cs2:['....................','....................','.F.nnnn..*..........','.##########.........','............|.......','............|.......','............|.......','............|.......','............|.......','............|....*..','............|..#####','............|.......','............|.......','....|...*...|.......','....|.#####.|.......','....|.......|.......','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','....|...............','.1..|..^^^^^^^^^^^^^','####################','####################'],
  hs2:['....................','....................','....................','.1..................','IIIIIII..%%.........','.........%%.....*...','.........%%..IIIIII.','.........%%.........','.......^^^^^^.......','.......######.......','......%%............','......%%........*...','......%%..IIIIIIIIII','......%%............','.III..%%............','......%%............','......%%............','...^^^^^^^..........','...#######..........','....*......%%.......','IIIIIIIII..%%.......','...........%%.....F.','...........%%..IIIII','...........%%.......','...........%%.......','...........%%.......','...........%%.......','.........^^^^^^.....','####################','####################'],
- fs2:['....................','....................','.1....++............','######Y.............','....................','....................','....................','....................','...........Z........','....................','....................','....................','....................','..........*...++....','......++######Y.....','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.................*.F','..............++####','LLLLLLLLLLLLLLLL....','####################','####################'],
+ fs2:['....................','....................','.1....++............','######Y.............','....................','....................','....................','....................','.............Z......','....................','....................','....................','....................','.........nnn*.++....','......++######Y.....','....................','....................','....................','....................','....................','....................','....................','....................','....................','....................','.................*.F','..............++####','LLLLLLLLLLLLLLLL....','####################','####################'],
  ds1:['....................','....................','....................','.F.*................','######T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T.............','......T###SSSSSSS.T#','..................T.','..................T.','..................T.','..................T.','..................T.','..................T.','.......*........*.T.','.....T###SSSSSS###T.','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.....T..............','.1...T^^^^^^^^^^^^^^','####################','####################'],
  ds2:['....................','....................','....................','.1..............*...','########SSSS########','....................','....................','....................','....................','........*...........','SSS###########......','....................','....................','....................','....................','...........*........','###SSSSSSS###.......','....................','....................','....................','....................','..................F.','######TSSSSSS#######','......T.............','......T.............','......T.............','......T.............','UUUUUUUUUUUUUUUUUUUU','####################','####################'],
  ps3:['....................','....................','....................','.F..*...............','###############.....','....................','..........D.........','..........D......*..','....#############=##','....................','....................','..K.....E...*.......','#=###############...','...............A....','...............A....','.1..O.....a....A....','##################=#','####################'],
@@ -7334,12 +7366,13 @@ const SLEVELS=[
   hint:'Entra en la corriente y no hagas nada: sube sola. Cuando estés arriba, camina hacia la plataforma.',
   sol:[CTRL_DJ],
   demo:[["ArrowRight",40],["",117],["ArrowRight",19],["",2],["ArrowRight",44],["",71],["ArrowRight",24],["",2],["ArrowLeft",44],["",3],["ArrowLeft",28],["",50],["ArrowLeft",25],["",2],["ArrowLeft",46],["",3]], map:SMAP.hs1},
- {world:'fabrica',solo:true,id:'fs1',title:'Ascensores',chips:['solo','vertical','ascensor'],newBlocks:[],players:1,
+ {world:'fabrica',solo:true,mecProg:true,soloAscensor:true,mando:['ArrowRight','ArrowLeft','ArrowUp'],extra:['subir'],id:'fs1',title:'Ascensores',chips:['solo','vertical','ascensor programable','↑ que decide'],newBlocks:['sascensor'],players:1,monitor:['sascensor'],
   goal:'⭐ Sube en los ascensores hasta la bandera de arriba. Recoge las 2 estrellas.',
-  explain:SOLO_EXPLICA+' Los <b>ascensores</b> suben y bajan solos y se detienen un momento en cada punta. Súbete, espera y bájate en la plataforma.',
-  hint:'Espera a que el ascensor llegue abajo, súbete y quédate quieto. Arriba, salta hacia la plataforma.',
-  sol:[CTRL_ALL],
-  demo:[["",750],["ArrowRight",24],["",355],["ArrowRight",32],["",337],["ArrowRight",32],["",207],["ArrowRight",32],["",3]], map:SMAP.fs1},
+  explain:SOLO_EXPLICA+' Estos <b>ascensores</b> no se mueven solos: <b>«subir»</b> mueve el ascensor en el que estás parado (fuera de un ascensor, «subir» no hace nada). Tu mando tiene <b>3 botones</b>: → ← ↑. El ↑ tiene que servir para <b>dos cosas</b>: mover el ascensor y saltar. Sensor nuevo: <b>«¿estoy en un ascensor?»</b> (míralo en el monitor de abajo).',
+  hint:'Cambia tu ↑: «al presionar tecla ↑» → «si ¿estoy en un ascensor? entonces subir 6, si no saltar 13». Mantén ↑ en el ascensor para subir y, arriba, salta el muro hacia la estrella.',
+  sol:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),S(B('tecla',{key:'ArrowUp'}),B('sisino',{},[B('subir',{n:6})],B('sascensor'),[B('saltar',{n:13})]))]],
+  cheat:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowUp','saltar',{n:13}),TK('KeyW','subir',{n:6})]],
+  demo:[["ArrowRight",20],["",10],["ArrowUp",120],["",5],["ArrowRight",44],["ArrowRight+ArrowUp",3],["ArrowRight",20],["",10],["ArrowRight",12],["",10],["ArrowUp",130],["",5],["ArrowRight",40],["",10]], map:SMAP.fs1},
  {world:'pradera',solo:true,id:'ps2',title:'La torre del roble',chips:['solo','vertical','resorte','llave'],newBlocks:[],players:1,
   goal:'⭐ Sube por los resortes, apaga al slime, lleva la llave a la puerta y llega a la bandera. Recoge las 2 estrellas.',
   explain:SOLO_EXPLICA+' Esta vez hay un <b>slime</b> en el camino y una <b>puerta</b> arriba: lleva la llave contigo mientras rebotas.',
@@ -7358,12 +7391,13 @@ const SLEVELS=[
   hint:'Déjate caer en el viento y, cuando estés arriba, camina hacia la plataforma de enfrente. En el hielo frena antes del borde.',
   sol:[CTRL_DJ],
   demo:[["ArrowRight",63],["",19],["ArrowRight",32],["",2],["ArrowRight",49],["",3],["ArrowLeft",24],["",2],["ArrowLeft",83],["",26],["ArrowLeft",38],["",8],["ArrowLeft",32],["",3],["ArrowRight",24],["",2],["ArrowRight",73],["",19],["ArrowRight",41],["",8]], map:SMAP.hs2},
- {world:'fabrica',solo:true,id:'fs2',title:'Bajada al volcán',chips:['solo','vertical','ascensor','láser'],newBlocks:[],players:1,
+ {world:'fabrica',solo:true,mecProg:true,soloAscensor:true,mando:['ArrowRight','ArrowLeft','ArrowDown'],extra:['bajar','sascensor'],id:'fs2',title:'Bajada al volcán',chips:['solo','vertical','ascensor programable','↓ que decide','túnel'],newBlocks:[],players:1,monitor:['sascensor'],
   goal:'⭐ Baja en los ascensores hasta el fondo del volcán sin tocar la lava. Recoge las 2 estrellas.',
-  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. Espera el ascensor arriba, súbete y bájate en la plataforma de abajo. Cuidado con el láser.',
-  hint:'Sube al ascensor cuando esté a tu altura. Abajo, espera a que el láser se apague para pasar.',
-  sol:[CTRL_ALL],
-  demo:[["",13],["ArrowRight",48],["",209],["ArrowRight",24],["",3],["ArrowRight",24],["",246],["ArrowRight",16],["",261],["ArrowRight",16],["",3],["ArrowRight",8],["",3]], map:SMAP.fs2},
+  explain:SOLO_EXPLICA+' Aquí <b>bajas</b>. «bajar» mueve el ascensor en el que estás parado. El mando tiene <b>3 botones</b>: → ← ↓. El ↓ tiene que servir para <b>bajar el ascensor</b> y para <b>agacharte</b> en el túnel. Cuidado con el láser: espera a que se apague.',
+  hint:'Cambia tu ↓: «al presionar tecla ↓» → «si ¿estoy en un ascensor? entonces bajar 6, si no agacharse». En el túnel mantén ↓ y → a la vez.',
+  sol:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),S(B('tecla',{key:'ArrowDown'}),B('sisino',{},[B('bajar',{n:6})],B('sascensor'),[B('agachar')]))]],
+  cheat:[[TK('ArrowRight','mover',{n:5}),TK('ArrowLeft','mover',{n:-5}),TK('ArrowDown','agachar'),TK('KeyS','bajar',{n:6})]],
+  demo:[["ArrowRight",40],["",10],["ArrowDown",120],["",5],["ArrowRight",14],["ArrowRight+ArrowDown",40],["",5],["ArrowRight+ArrowDown",60],["",2],["ArrowRight",3],["",2],["ArrowDown",60],["",2],["ArrowRight",30],["",2]], map:SMAP.fs2},
  {world:'desierto',solo:true,trepar:true,mecProg:true,monitor:['spared','ssuelta'],id:'ds1',title:'La torre que se desmorona',chips:['solo','vertical','sensor','¿piso arena suelta?'],newBlocks:['ssuelta'],extra:['inicio','siempre','si'],players:1,
   goal:'⭐ Trepa la torre y cruza los puentes de <b>arena suelta</b> sin caer. Recoge las 3 estrellas.',
   explain:SOLO_EXPLICA+' La <b>arena suelta</b> se desmorona apenas la pisas: si caminas, te caes. Sensor nuevo: <b>«¿piso arena suelta?»</b>. Programa un reflejo que funcione solo: «al hacer clic en ▶» + «por siempre» + «si ¿piso arena suelta? → saltar». Mira el monitor de abajo.',

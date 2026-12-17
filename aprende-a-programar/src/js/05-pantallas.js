@@ -156,11 +156,19 @@ function renderZone(){
   }
   $('zoneTip').textContent=zone==='robot'?'Se guarda en todas las misiones':'Solo para esta misión';
 }
+// mando con pocos botones (level.mando, 04-estado.js): las teclas que existen en este nivel
+function mandoHtml(){
+  if(!level||!level.mando) return '';
+  const nom=k=>{const e=KEYS.find(x=>x[0]===k); return e?e[1]:k;};
+  const fila=(ks,et)=>`<span class="m-mando-fila">${et?`<b>${et}</b> `:''}${ks.map(k=>`<kbd>${esc(nom(k))}</kbd>`).join('')}</span>`;
+  const m=level.mando, porJ=Array.isArray(m[0]);
+  return `<div class="m-mando">🎮 <b>Mando de este nivel:</b> ${porJ?m.map((ks,i)=>fila(ks,'Jugador '+(i+1)+':')).join(' '):fila(m)}<br><small>Las otras teclas no existen aquí: una tecla tiene que <b>decidir</b> con «si».</small></div>`;
+}
 function renderMission(){
   const nb=level.newBlocks.length?`<div class="m-new">✨ Bloque nuevo: ${level.newBlocks.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ')}</div>`:'';
   const RV=GAME==='futbol'?FRIVALS:RIVALS, rk=GAME==='futbol'?'frival':'rival';
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
-  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
+  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
   $('mission').querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>estVer(+b.dataset.est));
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();

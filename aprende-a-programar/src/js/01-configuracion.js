@@ -39,6 +39,7 @@ const DEFS={
   sslime:{cat:'se',bool:true,parts:['¿slime cerca?']},
   sobjeto:{cat:'se',bool:true,parts:['¿llevo un objeto?']},
   speligro:{cat:'se',bool:true,parts:['¿peligro delante?']},
+  shueco:{cat:'se',bool:true,parts:['¿hueco delante?']},
   hasta :{cat:'co',c:1,parts:['repetir hasta que',{type:'cond'}]},
   msg_hat:{cat:'ev',hat:true,parts:['al recibir',{k:'m',type:'msg',def:'ayuda'}]},
   msg_send:{cat:'ev',parts:['enviar mensaje',{k:'m',type:'msg',def:'ayuda'}]},
