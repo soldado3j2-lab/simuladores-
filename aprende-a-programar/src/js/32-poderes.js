@@ -13,7 +13,7 @@
      pw_orbe «lanzar orbe de energía»: congela slimes, rompe paredes 'W', activa dianas y daña al jefe
        mareado. Con level.energia cuesta ORBE_COSTO; sin energía suficiente → SOBRECARGA (el robot
        queda aturdido). Por eso en Neón se programa «si mi energía > 24 entonces lanzar orbe».
-     pw_energia · pw_gemas · pw_codigo (reporteros), pw_poder · pw_delante (sensores)
+     pw_energia · pw_gemas · pw_codigo · pw_numa · pw_numb (reporteros), pw_poder · pw_delante (sensores)
      pw_portal «poner portal aquí» · pw_viajar «viajar al portal» · pw_hayportal (Cielo):
        el portal es como una variable que recuerda un LUGAR; el monitor muestra su columna y fila.
        Se usa una vez: al viajar desaparece («si ¿hay portal? viajar, si no poner portal» en una tecla).
@@ -26,7 +26,8 @@ const pwConPortal=lv=>!!(lv&&(lv.portal||lv.world==='cielo'));
 const pwHay=lv=>!!(lv&&(lv.energia||lv.codigo||lv.cuenta||pwConPortal(lv)||PW.gemTot||PW.dianas.length||PW.estrellas.length));
 
 // lo que la puerta '&' espera oír: el código del nivel o una cuenta (level.cuenta.valor: 'orbes' o 'gemas2')
-const PW_CUENTAS={orbes:()=>PW.lanzados, gemas2:()=>PW.gem*2};
+const PW_CUENTAS={orbes:()=>PW.lanzados, gemas2:()=>PW.gem*2,
+  cod2:()=>Number(level.codigo)*2, codgem:()=>Number(level.codigo)+PW.gem};   // Fase 3: la puerta pide una operación con el código
 const pwClave=()=>level.cuenta?String(PW_CUENTAS[level.cuenta.valor]()):String(level.codigo);
 const pwEtiquetaPuerta=()=>level.cuenta?level.cuenta.etiqueta:String(level.codigo||'').length+' cifras';
 // variables propias que usa el programa del robot (para el monitor)
@@ -162,6 +163,8 @@ function pwRep(p,r){
     case 'pw_energia': return p.energia!=null?p.energia:0;
     case 'pw_gemas': return PW.gem;
     case 'pw_codigo': return pwCodigo();
+    case 'pw_numa': return boss&&boss.state==='pantalla'?boss.numA:0;   // jefe Arcade: la suma de su pantalla
+    case 'pw_numb': return boss&&boss.state==='pantalla'?boss.numB:0;
   }
   return 0;
 }

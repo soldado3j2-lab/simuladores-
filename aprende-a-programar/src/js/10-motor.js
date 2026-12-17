@@ -350,12 +350,12 @@ const teclaPulso=(st,k)=>{ if(!level.pulso||!level.pulso.includes(k)) return tru
 function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
   for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
-  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0],t.p.i));
+  threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0],t.p.i)&&!teclaLarga(t.st));
   let keyStarted=false;
   threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
   for(const p of agents){
     for(const st of stacksOf(p.i)){
-      const top=st.blocks[0]; if(!top||hatOff(top,p.i)) continue;
+      const top=st.blocks[0]; if(!top||hatOff(top,p.i)||teclaLarga(st)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='tecla'&&!p.npc&&!level.sinTeclasNuevas&&keysDown.has(top.args.key)){keyStarted=true; if(!running&&teclaPulso(st,top.args.key)) threads.push({p,st,gen:execStack(p,st)});}
@@ -647,7 +647,8 @@ const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GA
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
-  if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast(level.mando?'🎮 Este nivel tiene un mando con pocos botones: las otras teclas están apagadas':'⌨️ Tus programas con teclas están apagados en esta misión');
+  if(usesRobot(level)&&level.teclaCorta&&players.some(p=>(robotOf()[p.i]||[]).some(teclaLarga))) toast('🧩 Control pequeño: un «al …» con más de un bloque no funciona. Guárdalos en un bloque propio');
+  else if(usesRobot(level)&&players.some(p=>(robotOf()[p.i]||[]).some(st=>hatOff(st.blocks[0],p.i)))) toast(level.mando?'🎮 Este nivel tiene un mando con pocos botones: las otras teclas están apagadas':'⌨️ Tus programas con teclas están apagados en esta misión');
   updatePlayBtn();
 }
 function stopGame(){

@@ -292,6 +292,33 @@ prueba("mecha: el barrido no tiene huecos; el escudo automático («si ¿peligro
     `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1} se repara=${c1}/${c2} pega con escudo=${conEscudo !== hp1} mando=${lvB.mando}`];
 }
 """)
+prueba("jefe Arcade: la pantalla muestra A + B al azar; solo se marea si el robot DICE la suma (el orbe ya no basta)")(r"""
+() => {
+  const prep = () => { cargar('nj'); introT = 0; const B = boss, p = players[0]; p.inv = 999;
+    B.state = 'shoot'; B.t = 200; B.shots = 0; update(); return [B, p]; };
+  let [B, p] = prep(); const enPantalla = B.state === 'pantalla', a = B.numA, b = B.numB;
+  const repA = pwRep(p, {type: 'pw_numa'}), repB = pwRep(p, {type: 'pw_numb'});
+  p.bubble = String(a + b + 1); p.bubbleT = 60; update(); const conMal = B.state;
+  p.bubble = String(a + b); p.bubbleT = 60; update(); const conBien = B.state;
+  [B, p] = prep(); JEFES_EXTRA.arcade.orbeGolpe(B); const conOrbe = B.state; playing = false;
+  const lv = GL().find(l => l.id === 'nj');
+  return [enPantalla && a >= 2 && b >= 2 && repA === a && repB === b && conMal === 'pantalla' && conBien === 'dizzy' && conOrbe === 'pantalla' && lv.blocks.includes('pw_numa'),
+    `pantalla=${enPantalla} ${a}+${b} reporteros=${repA},${repB} mal=${conMal} bien=${conBien} orbe=${conOrbe}`];
+}
+""")
+prueba("Cielo, control pequeño: un evento con más de un bloque (o con si/repetir) no corre; llamando a un bloque propio sí")(r"""
+() => {
+  const portal = (cual) => { cargar('kc1', 'robo', cual); const p = players[0]; p.inv = 999;
+    for (let f = 0; f < 20; f++) { frame++; update(); }
+    const largos = (robotOf()[0] || []).filter(teclaLarga).length;
+    pressKey('KeyV'); for (let f = 0; f < 6; f++) { frame++; update(); } releaseKey('KeyV');
+    const r = [largos, !!p.portal]; playing = false; return r; };
+  const [lSol, pSol] = portal('sol'), [lCheat, pCheat] = portal('cheat');
+  const cielo = GL().filter(l => l.teclaCorta).map(l => l.id).sort().join(',');
+  return [lSol === 0 && pSol && lCheat > 0 && !pCheat && cielo === 'kc1,kc2,kc3,kj,ks1,ks2,ks3',
+    `solución: largos=${lSol} portal=${pSol} · sin bloques propios: largos=${lCheat} portal=${pCheat} · niveles=${cielo}`];
+}
+""")
 prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; soltar y volver a tocar ↑ sí")(r"""
 () => {
   const run = (segunda) => {

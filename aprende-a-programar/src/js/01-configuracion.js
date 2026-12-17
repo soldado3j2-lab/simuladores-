@@ -32,6 +32,8 @@ const DEFS={
   pw_energia:{cat:'se',rep:true,parts:['mi energía ⚡']},
   pw_gemas:{cat:'se',rep:true,parts:['gemas recogidas 💎']},
   pw_codigo:{cat:'se',rep:true,parts:['código encontrado 🔢']},
+  pw_numa:{cat:'se',rep:true,parts:['número A de la pantalla 🅰️']},
+  pw_numb:{cat:'se',rep:true,parts:['número B de la pantalla 🅱️']},
   pw_poder:{cat:'se',bool:true,parts:['¿tengo poder? ⭐']},
   pw_delante:{cat:'se',bool:true,parts:['¿diana o slime delante?']},
   pw_hayportal:{cat:'se',bool:true,parts:['¿hay portal? 🌀']},

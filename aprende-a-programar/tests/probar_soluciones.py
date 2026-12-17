@@ -44,7 +44,7 @@ else:
     HTML = build.SALIDA
 
 # islas cuyos niveles ya están diseñados para OBLIGAR a usar su concepto
-NECESITA = ["fabrica"]
+NECESITA = ["fabrica", "neon", "cielo"]
 
 JS = r"""
 (args)=>{
@@ -104,9 +104,13 @@ JS = r"""
   const ganaSinConcepto = () => {
     for (const v of [1, 2]) {
       const sol = sinConcepto(v); if (!sol) continue;
-      let w;
-      if (lv.demo) w = jugarDemo(sol, lv.demo);
-      else { cargar(sol); for (let f = 0; f < maxFrames && !won; f++) { frame++; upd(); } w = won; playing = false; }
+      // con azar (p. ej. la caja roja o azul de fs3) un programa sin el concepto puede ganar por suerte:
+      // solo cuenta como «gana» si gana las 6 veces seguidas
+      let w = true;
+      for (let vez = 0; vez < 6 && w; vez++) {
+        if (lv.demo) w = jugarDemo(sol, lv.demo);
+        else { cargar(sol); for (let f = 0; f < maxFrames && !won; f++) { frame++; upd(); } w = won; playing = false; }
+      }
       if (w) return true;
     }
     return false;

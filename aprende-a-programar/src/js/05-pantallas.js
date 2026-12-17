@@ -158,6 +158,7 @@ function renderZone(){
 }
 // mando con pocos botones (level.mando, 04-estado.js): las teclas que existen en este nivel
 function mandoHtml(){
+  if(level&&level.teclaCorta&&!level.mando) return `<div class="m-mando">🧩 <b>Control pequeño:</b> cada «al presionar tecla», «al hacer clic en 🏁» o «al recibir» lleva <b>un solo bloque</b>, sin «si» ni «repetir» adentro.<br><small>¿Necesitas más? Guárdalos en un <b>bloque propio</b> («definir») y pon en el evento solo su nombre.</small></div>`;
   if(!level||!level.mando) return '';
   const nom=k=>{const e=KEYS.find(x=>x[0]===k); return e?e[1]:k;};
   const fila=(ks,et)=>`<span class="m-mando-fila">${et?`<b>${et}</b> `:''}${ks.map(k=>`<kbd>${esc(nom(k))}</kbd>`).join('')}</span>`;

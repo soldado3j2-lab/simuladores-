@@ -200,9 +200,13 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 |---|---|
 | N1 «Ciudad de neón» ✅ (fase 4) | Repaso + orbe + **variable propia «orbes»** (fijar, cambiar, monitor 📦) + «mi energía» + puerta «¿orbes?». Z corre una vez por pulsación |
 | N2 «Avenida de los arcades» ✅ (fase 4) | Estación «Operaciones ✖️» + puerta «gemas × 2» |
-| Coop 1 «Dos cañones» ✅ · Coop 2 «La clave secreta» ✅ (+ variable compartida) · Coop 3 «Torreta automática» ✅ | Variables en pareja |
-| Solo 1 «Torre de neón» ✅ · Solo 2 «El código de la torre» ✅ · **Solo 3 ✅ «El ascensor de los pisos»** | Variable como parámetro |
-| Jefe Máquina Arcade ✅ | Contar golpes y disparar cada 3 |
+| Coop 1 «Dos cañones» ✅ (fase 3) | La puerta final pide «¿orbes?»: el total de los **dos** robots. Las variables son del equipo: los dos cambian «orbes» en 1 al disparar |
+| Coop 2 «La clave secreta» ✅ (fase 3) | La puerta pide **código × 2** (bloque ×) |
+| Coop 3 «Torreta automática» ✅ (fase 3) | La torreta cuenta sus disparos en «orbes» y el robot 1 lo dice en la puerta «¿orbes?» |
+| Solo 1 «Torre de neón» ✅ (fase 3) | El reflejo automático cuenta sus orbes; la puerta de arriba pide «¿orbes?» |
+| Solo 2 «El código de la torre» ✅ (fase 3) | La puerta pide **código + gemas** (bloque +) |
+| **Solo 3 ✅ «El ascensor de los pisos»** | Variable como parámetro |
+| Jefe Máquina Arcade ✅ (fase 3) | Su pantalla muestra **A + B con números al azar**: solo se marea si el robot **dice la suma** («decir (número A + número B)»). Como cambian cada vez, no se puede memorizar |
 
 ### Isla 8 · Cielo — funciones (bloques propios)
 | Mecánica | Cómo obliga al concepto |
@@ -217,9 +221,13 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 |---|---|
 | N1 «Puertas del cielo» ✅ (fase 5) | Repaso + portal + estación «bloque propio 🧩»: el si/si no del portal pasa a «definir usar portal» y V solo dice «usar portal» |
 | N2 «Islas flotantes» ✅ (fase 5) | Estación «bloque con valor 🎚️»: «definir salto con valor» (saltar / doble salto con fuerza (valor)); ↑ usa «salto con 13» |
-| Coop 1 «Botón en el pozo» ✅ · Coop 2 «Código entre nubes» ✅ · Coop 3 «El portero automático» ✅ | Funciones en pareja |
-| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 ✅ «La gran tormenta»** (todas las mecánicas) | Funciones + todo lo anterior |
-| Jefe Nube Tormenta ✅ (examen final) | Bucles, condiciones, una variable y una función |
+| Coop 1 «Botón en el pozo» ✅ (fase 3) | **Control pequeño**: el portal va en «usar portal» y V solo lo llama |
+| Coop 2 «Código entre nubes» ✅ (fase 3) | Control pequeño + la última cifra está en el fondo de un **pozo** (portal en bloque propio) |
+| Coop 3 «El portero automático» ✅ (fase 3) | Control pequeño también en «al hacer clic en 🏁» y «al recibir»: el robot 2 usa «preparar» y «bajar al botón» |
+| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 ✅ «La gran tormenta»** (todas las mecánicas) — fase 3 | Control pequeño: «trepar o saltar», «usar portal», «lanzar si hay energía» como bloques propios |
+| Jefe Nube Tormenta ✅ (examen final, fase 3) | Control pequeño: todas las habilidades como bloques propios |
+
+> **Fase 3 terminada (diciembre 2026):** Neón y Cielo están en `NECESITA`. Todos sus niveles (menos los jefes, que tienen pruebas propias en `probar_progreso.py`) ganan con su solución y **no ganan sin variables/operaciones (Neón) ni sin bloques propios (Cielo)**. **Control pequeño** (`teclaCorta`): en los coops, Solo y jefe del Cielo, cada «al presionar tecla», «al hacer clic en 🏁» o «al recibir» lleva un solo bloque, sin «si» ni «repetir» adentro; lo demás va en un bloque propio.
 
 ## 5. Herramientas para que el concepto sea necesario
 
@@ -263,7 +271,7 @@ Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los ni
 
 ## 8. Decisiones del profesor
 - ✅ Aprobó la escalera de conceptos (diciembre 2026).
-- ✅ Funciones en el Cielo, **sin obligar** (diciembre 2026): las estaciones las enseñan y la estrella ⭐ las premia, pero no hay memoria limitada ni puertas que las exijan.
+- ✅ Funciones en el Cielo: al principio **sin obligar**; después el profesor aprobó la fase 3 («los niveles deben necesitar el concepto»): desde ahí los coops, Solo y jefe del Cielo usan el **control pequeño** (los N1 y N2 siguen enseñando con estaciones, sin obligar).
 - ✅ Desafíos: todo desde cero, menos lo que no se puede armar.
 - ✅ Se pueden usar habilidades de islas anteriores para que las mecánicas no sean monótonas.
 - ✅ Confirmado: agregar el Solo 3 en cada isla (punto 3, fase 6).

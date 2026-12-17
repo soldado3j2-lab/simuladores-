@@ -411,4 +411,11 @@ Otros campos nuevos: `soloAscensor` («subir»/«bajar» solo mueven ascensores)
 
 **Prueba «sin concepto»** (`tests/probar_soluciones.py`): a cada solución de Robo Misiones se le quitan los bloques del concepto de su isla (los que tienen cuerpo se cambian por su contenido; en un «si… si no», una vez por cada rama) y se vuelve a jugar. En las islas de la lista `NECESITA` (hoy, la Fábrica) ganar así es un **error**; en las demás sale como «aviso» hasta que se rediseñen (fases 3 y 4).
 
+### Neón y Cielo necesitan su concepto (fase 3 del plan, diciembre 2026)
+
+- **Puertas que piden una cuenta** (`cuenta:{valor,etiqueta}` en el nivel; valores en `PW_CUENTAS` de `32-poderes.js`): `orbes` (orbes lanzados; las variables son del equipo, así que en un coop se suma lo de los dos), `gemas2`, `cod2` (código × 2) y `codgem` (código + gemas). Con `codigo` y `cuenta` a la vez, las tablillas ? dan las cifras y la puerta pide la cuenta.
+- **Jefe Máquina Arcade:** en su pantalla salen dos números al azar «A + B». Se marea solo si un robot **dice la suma**; el orbe ya no lo marea (solo le pega cuando está mareado). Reporteros nuevos «número A de la pantalla» (`pw_numa`) y «número B» (`pw_numb`), solo en ese nivel (`extra`).
+- **Control pequeño** (`teclaCorta:true`, Cielo): un evento («al presionar tecla», «al hacer clic en 🏁», «al recibir»…) con más de un bloque, o con un bloque que tiene otros adentro (si, repetir, por siempre), queda apagado (`teclaLarga` en `04-estado.js`; aviso en el editor y al jugar). Los «definir» no tienen límite. `CORTO(programa)` en `33-neon-cielo.js` convierte un programa normal en uno con bloques propios (lo usan las soluciones).
+- La prueba «sin concepto» ahora vuelve a jugar 6 veces cuando la solución sin el concepto gana: si hay azar (la caja roja o azul de `fs3`), ganar por suerte no cuenta.
+
 **Guía «Qué enseña cada nivel»** (PDF para el profesor): `python tools/guia_niveles.py` la arma leyendo los niveles del juego y la deja en `entregas/` (no se sube a git ni a Pages).
