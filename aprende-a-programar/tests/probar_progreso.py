@@ -319,6 +319,27 @@ prueba("Cielo, control pequeño: un evento con más de un bloque (o con si/repet
     `solución: largos=${lSol} portal=${pSol} · sin bloques propios: largos=${lCheat} portal=${pCheat} · niveles=${cielo}`];
 }
 """)
+prueba("Cueva, puente de cristal: solo es sólido mientras una linterna encendida lo alumbra")(r"""
+() => {
+  cargar('cs3'); const p = players[0]; p.inv = 999;
+  let c = -1, r = -1; for (let rr = 0; rr < GH && c < 0; rr++) { const k = grid[rr].indexOf('y'); if (k >= 0) { c = k; r = rr; } }
+  p.x = c * T; p.y = (r - 1) * T; p.lamp = false; const apagada = solidAt(c, r);
+  p.lamp = true; const prendida = solidAt(c, r);
+  p.x = (c + 8) * T; const lejos = solidAt(c, r); playing = false;
+  const cueva = GL().filter(l => l.world === 'cueva' && (l.map || []).some(f => f.includes('y'))).map(l => l.id).sort().join(',');
+  return [c >= 0 && !apagada && prendida && !lejos && cueva === 'ca,cb,cc,cc1,cs1,cs2,cs3,dcu',
+    `tile=${c},${r} apagada=${apagada} prendida=${prendida} lejos=${lejos} · niveles=${cueva}`];
+}
+""")
+prueba("Hielo, tormenta por robot: congela solo al robot que está dentro de la zona")(r"""
+() => {
+  cargar('hc1'); const [a, b] = players; a.inv = b.inv = 999;
+  const z = level.zonas.find(z => z.congela);
+  a.x = ((z.de + z.a) / 2) * T; b.x = (z.de - 4) * T;
+  frame++; update(); const r = [!!a.congela, !!b.congela]; playing = false;
+  return [r[0] && !r[1], `dentro=${r[0]} fuera=${r[1]}`];
+}
+""")
 prueba("doble salto: mantener ↑ y tocar → en el aire NO hace doble salto; soltar y volver a tocar ↑ sí")(r"""
 () => {
   const run = (segunda) => {
@@ -725,7 +746,7 @@ prueba("estación de idea (correr): pausa sin bloque nuevo y la caja sirve de es
   GAME = 'robo'; store.done = {}; store.est = {ca: 4}; store.teacher = false; EST.auto = false;
   const L = GL(), i = L.findIndex(l => l.id === 'ca'); openLevel(L[i], i);
   store.code.ca = [[], []]; const R = robotOf(); R[0] = [{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}];
-  startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 102 * T; p.y = p.sy = 9 * T + 5;
+  startGame(); const p = players[0]; p.inv = 999; p.x = p.sx = 104 * T; p.y = p.sy = 9 * T + 5;
   pressKey('ArrowRight'); for (let f = 0; f < 80 && !EST.pausa; f++) { frame++; update(); } releaseKey('ArrowRight');
   const pausa = EST.pausa && EST.nuevos.length === 0 && $('modal').textContent.includes('Idea nueva'); closeModal(); estSeguir(); stopGame();
   cargar('pc'); const q = players[0], caja = items.find(t => t.type === 'box'); q.inv = 999;

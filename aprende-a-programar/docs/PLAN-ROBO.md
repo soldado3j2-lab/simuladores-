@@ -109,6 +109,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Solo 1 «El pozo profundo» ✅ · Solo 2 «Cuerdas» ✅ (+ ♻️ resortes) · **Solo 3 ✅ «La mina a oscuras»** | Cuerdas + linterna con batería + temporizador |
 | Jefe Murciélago ✅ | Agacharse a tiempo y alumbrarlo |
 
+> **Fase 4 terminada (diciembre 2026), Cueva:** 🆕 **puente de cristal** (casilla `y`): solo es sólido mientras una linterna encendida lo alumbra (radio 150 px, `puenteLuz` en `10-motor.js`). Todos los niveles (N1, N2, los 3 coops, los 3 Solo y el Desafío) tienen puentes que piden la **linterna con temporizador** «L → linterna → esperar 3 → linterna»: se toca al empezar y otra vez antes del puente siguiente. Sin «esperar», la linterna queda prendida (la batería se gasta) y el segundo toque la **apaga** encima del puente. `cs1`, `cs2` y `cc1` pasaron a ser oscuros; en `cc1` el robot 2 tiene linterna con **E**; en `cc` la luz del robot 1 sostiene el puente del robot 2. Se puede hacer a mano (tocar L dos veces), pero el temporizador es lo cómodo.
+
 ### Isla 3 · Hielo — bucles
 | Mecánica | Cómo obliga al concepto |
 |---|---|
@@ -128,6 +130,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Coop 1 «Pista resbalosa» ✅ · Coop 2 «Botones con reloj» ✅ (+ ♻️ mensajes) · Coop 3 «Pase largo» ✅ | Bucles en pareja |
 | Solo 1 «Corrientes de aire» ✅ · Solo 2 «La grieta» ✅ (+ ♻️ cuerdas) · **Solo 3 ✅ «Cueva de hielo»** (+ ♻️ linterna) | Bucles + mecánicas viejas |
 | Jefe Yeti ✅ | Esquivar las bolas con un bucle de movimiento |
+
+> **Fase 4 terminada (diciembre 2026), Hielo:** 🆕 **tormenta de nieve** (zona `congela`, ahora **por robot**: `q.congela` en `zonaUpdate`): dentro, las teclas no arrancan nada nuevo y solo sigue lo que ya corre. Los 3 coops tienen la tormenta al final (robot 1 «G → por siempre: mover 5», robot 2 lo mismo con F; se tocan antes de entrar) y los Solo 1 y 2 también (`hs1` cruza hacia la izquierda con «mover -5»). Esto **sí obliga** el bucle: en la tormenta no se puede tocar nada.
 
 ### Isla 4 · Fábrica — condicionales y sensores
 | Mecánica | Cómo obliga al concepto |
@@ -184,6 +188,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Coop 1 «Escaladores» ✅ · Coop 2 «Puente de cajas» ✅ · Coop 3 «Trepador automático» ✅ | Algoritmos en pareja |
 | Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 ✅ «Templo oscuro»** (+ ♻️ linterna, viento) | Hasta que + mecánicas viejas |
 | Jefe Escarabajo ✅ | Trepar y bajar según dónde está (varios pasos) |
+
+> **Fase 4 terminada (diciembre 2026), Desierto:** en los coops y los Solo 1 y 2, ↑ (y W del robot 2) es **de un toque** (`pulso`): cada toque corre el programa una vez, así que para trepar toda la pared hace falta «si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4; si no → saltar». En `ds2` la última estrella está al fondo del pozo y se sale trepando; la bandera pasó a la izquierda. El Desafío `dde` es ahora un recorrido de **3 pisos** (derecha, trepar, izquierda, trepar, derecha): un «por siempre» con «si… si no» no sirve porque hay que cambiar de dirección.
 
 ### Isla 7 · Neón — variables y operaciones
 | Mecánica | Cómo obliga al concepto |
@@ -265,6 +271,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 4 ✅ | Neón: variable propia «orbes» con monitor 📦, puerta que pide una cuenta (N1 «¿orbes?», N2 «gemas × 2»); Desafío `nde` con contador automático de orbes | Grande |
 | 5 ✅ | Cielo: bloque propio en el N1 («usar portal»), bloque con valor en el N2 («salto (valor)»), Desafío `kde` ordenado en «buscar la llave» y «volver a casa». **Sin obligar** (decisión del profesor): se puede ganar sin funciones; la estrella ⭐ de la fase 7 premiará usarlas | Grande |
 | 6 ✅ | Los 7 Solo 3 nuevos (`ps3`, `cs3`, `hs3`, `fs3`, `ds3`, `ns3`, `ks3`) con mecánicas 🆕: caja de color al azar y barreras roja/azul (sensor «¿llevo caja roja?»), zonas por altura (`r0`/`r1`) y ascensor de pisos («ascensor: ir al piso» con la variable «piso»). Falta que el profesor los juegue a mano | Grande |
+| 4b ✅ (plan «necesitar el concepto», diciembre 2026) | Cueva (puente de cristal + linterna con temporizador), Hielo (tormenta por robot) y Desierto (↑ de un toque, `dde` de 3 pisos) entran a `NECESITA`: todos sus niveles menos los jefes **no ganan sin el concepto** | Grande |
 | 7 ✅ | Estrella de programador ⭐ (`40-estrella.js`): se gana si el programa **usa de verdad** el concepto de la isla; sale en la victoria y en el mapa, suma 1 punto en el ranking y da la insignia «Programador» (10). Prueba del concepto: `probar_soluciones.py` dice ⭐ o «sin ⭐» por nivel y **exige** la ⭐ en el Nivel 1, el Nivel 2 y el Desafío (se ajustaron `ca`, `cb` y `dcu`: linterna que se apaga sola con «esperar»; y `dde`: «repetir hasta que»). En cooperativos, Solo y jefes solo se informa (decisión «sin obligar») | Mediano |
 
 Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los niveles cambiados.

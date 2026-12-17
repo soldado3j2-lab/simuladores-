@@ -191,6 +191,7 @@ function tileSprite(ch,x,y,c,r){
   if(ch==='S'&&level&&level.world==='cielo'&&typeof pwNube==='function') return pwNube(x,y,c,r);   // nube que se esfuma
   if('=|%Shk'.includes(ch)&&typeof tileSolo==='function') return tileSolo(ch,x,y,c,r);   // mecánicas del camino Solo (30-solo.js)   // pared trepable y arena movediza (29-islas.js)
   if('Ju&'.includes(ch)&&typeof pwTile==='function') return pwTile(ch,x,y,c,r);   // puertas de poderes (32-poderes.js)
+  if(ch==='y') return puenteDraw(x,y,c,r);
   if(ch==='I') return drawSpr('ice_floor',x,y,T,T);
   if(ch==='^') return drawSpr('spikes',x,y,T,T);
   if(ch==='~') return drawSpr('water_'+f2,x,y,T,T);
@@ -234,6 +235,15 @@ function drawBlock(x,y,c,r){
   if(th.kind==='hielo'){ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+10,y+30);ctx.lineTo(x+24,y+12);ctx.stroke();}
   else if(th.kind==='fabrica'){ctx.fillStyle='#ffd60a';for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(x+4+k*9,y+T-5);ctx.lineTo(x+9+k*9,y+T-5);ctx.lineTo(x+5+k*9,y+T-11);ctx.lineTo(x+k*9,y+T-11);ctx.closePath();ctx.fill();}}
   else {ctx.fillStyle='rgba(0,0,0,.28)'; for(const [a,b] of [[7,T-8],[T-7,T-8]]){circ(x+a,y+b,2);ctx.fill();}}
+}
+// puente de cristal 'y': con luz es una losa celeste brillante; sin luz, solo un contorno punteado
+function puenteDraw(x,y,c,r){
+  const on=puenteLuz(c,r);
+  ctx.save();
+  if(on){ ctx.shadowColor='#7fe3ff'; ctx.shadowBlur=14; ctx.fillStyle='rgba(140,225,255,.9)'; rr(x+2,y+2,T-4,T*0.45,6); ctx.fill();
+    ctx.shadowBlur=0; ctx.fillStyle='rgba(255,255,255,.75)'; ctx.fillRect(x+7,y+6,T-20,3); ctx.fillStyle='rgba(60,150,200,.8)'; ctx.fillRect(x+4,y+T*0.45-2,T-8,2); }
+  else { ctx.strokeStyle='rgba(140,225,255,.45)'; ctx.setLineDash([4,4]); ctx.lineWidth=2; rr(x+3,y+3,T-6,T*0.42,6); ctx.stroke(); }
+  ctx.restore(); return true;
 }
 // ¿algún robot con la linterna encendida alumbra este punto?
 const litAt=(x,y)=>players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<150);

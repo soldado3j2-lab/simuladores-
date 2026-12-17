@@ -44,7 +44,7 @@ else:
     HTML = build.SALIDA
 
 # islas cuyos niveles ya están diseñados para OBLIGAR a usar su concepto
-NECESITA = ["fabrica", "neon", "cielo"]
+NECESITA = ["fabrica", "neon", "cielo", "cueva", "hielo", "desierto"]
 
 JS = r"""
 (args)=>{

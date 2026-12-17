@@ -199,7 +199,7 @@ function zonaCarteles(){
   for(const z of level.zonas){
     const nom=z.roca?'sign_boulder':(z.sinTeclas||z.congela)?'sign_magnet':z.laser?'sign_laser':z.lamp?'sign_dark':null;
     if(!nom||z.de<2) continue;
-    const c=z.de-1; if(c*T<camX-2*T||c*T>camX+W+T) continue; let r=z.r0||0; while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
+    const c=z.de-1; if(c*T<camX-2*T||c*T>camX+W+T) continue; let r=Math.floor(z.r0||0); while(r<GH-1&&!solidAt(c,r+1)) r++; if(solidAt(c,r)) continue;
     drawSpr(nom,c*T,(r+1)*T-2*T,T,2*T);
   }
 }

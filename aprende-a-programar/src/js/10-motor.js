@@ -80,8 +80,12 @@ function solidAt(c,r){
   const ch=grid[r][c];
   if(SOLID.includes(ch)) return true;
   if(ch==='A'||ch==='B'||ch==='C') return !gateOpen[ch];
+  if(ch==='y') return puenteLuz(c,r);
   return false;
 }
+// puente de cristal 'y' (Cueva): solo es sólido mientras una linterna encendida lo alumbra
+const LUZ_PUENTE=150;
+function puenteLuz(c,r){ const x=c*T+T/2, y=r*T+T/2; return players.some(p=>p.lamp&&Math.hypot(p.x+p.w/2-x,p.y+p.h/2-y)<LUZ_PUENTE); }
 // pared trepable 'T' (Desierto): ¿el robot la toca por un costado? (sensor «¿toco pared?» y «subir» sin límite)
 // cuenta también 4 px por debajo de los pies, para que al llegar arriba pueda pasar al borde
 function tocaPared(p){
