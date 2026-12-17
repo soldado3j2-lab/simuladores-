@@ -358,7 +358,7 @@ function runPrograms(){
       const top=st.blocks[0]; if(!top||hatOff(top,p.i)||teclaLarga(st)) continue;
       const running=threads.some(t=>t.st===st&&t.p===p);
       if(top.type==='ev_golpe'&&p.golpe&&!running) threads.push({p,st,gen:execStack(p,st)});
-      if(top.type==='tecla'&&!p.npc&&!level.sinTeclasNuevas&&keysDown.has(top.args.key)){keyStarted=true; if(!running&&teclaPulso(st,top.args.key)) threads.push({p,st,gen:execStack(p,st)});}
+      if(top.type==='tecla'&&!p.npc&&!p.congela&&keysDown.has(top.args.key)){keyStarted=true; if(!running&&teclaPulso(st,top.args.key)) threads.push({p,st,gen:execStack(p,st)});}
       if(top.type==='inicio'&&(startPending||p.restart)&&!running) threads.push({p,st,gen:execStack(p,st)});
       if(top.type==='msg_hat'&&p.msgs&&p.msgs.has(top.args.m)&&!running) threads.push({p,st,gen:execStack(p,st)});
     }

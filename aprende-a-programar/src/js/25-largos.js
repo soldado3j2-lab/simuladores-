@@ -60,6 +60,9 @@ function zonaUpdate(){
   const antes=JSON.stringify(lv.disabled||null);
   lv.disabled=z&&z.sinTeclas?['tecla']:b.disabled;
   lv.sinTeclasNuevas=!!(z&&z.congela);   // tormenta: las teclas no arrancan nada nuevo, pero lo que ya corre sigue
+  // la tormenta es de cada robot: en un cooperativo cuenta dónde está cada uno (fase 4)
+  for(const q of players){ const cq=(q.x+q.w/2)/T, rq=(q.y+q.h)/T;
+    const zq=lv.zonas.find(z=>z.congela&&cq>=z.de&&cq<z.a&&(z.r0==null||(rq>=z.r0&&rq<z.r1))); q.congela=!!zq; }
   if(JSON.stringify(lv.disabled||null)!==antes&&typeof renderWorkspace==='function'&&!EST.auto) renderWorkspace();
   if(z!==ZONA.actual){ ZONA.actual=z; if(z&&z.aviso&&!EST.auto) toast(z.aviso); }
   // roca que rueda: aparece al entrar a su zona (una vez que la cruzas, ya no vuelve)
