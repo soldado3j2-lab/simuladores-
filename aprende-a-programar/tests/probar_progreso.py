@@ -1306,6 +1306,27 @@ async () => {
 """)
 
 # Paso fijo: el juego da 60 pasos por segundo aunque la pantalla pinte 30, 60 o 144 cuadros (antes, a 30 iba en cámara lenta).
+prueba("deshacer y rehacer: botones, Ctrl+Z/Ctrl+Y, un paso por número escrito y la historia se borra al abrir otro nivel")(r"""
+() => {
+  const malo = [], n = () => curStacks().length;
+  GAME = 'robo'; store.teacher = false; const L = GL(); abrirNivel(L[0], 0); closeModal();
+  if (!$('btnDeshacer') || !$('btnDeshacer').disabled) malo.push('al abrir, Deshacer debe estar apagado');
+  for (const k of ['ArrowRight', 'ArrowLeft']) { curStacks().push({id: uid(), x: 30, y: 60, blocks: [B('tecla', {key: k}), B('mover', {n: 5})].map(buildSpec)}); renderWorkspace(); save(); }
+  const inp = wsInner.querySelector('.stack input'); inp.focus(); inp.value = '9'; inp.dispatchEvent(new Event('input', {bubbles: true})); inp.dispatchEvent(new Event('change', {bubbles: true})); inp.blur();
+  curStacks().length = 0; renderWorkspace(); save();
+  const tecla = (code, shift) => window.dispatchEvent(new KeyboardEvent('keydown', {code, ctrlKey: true, shiftKey: !!shift, bubbles: true}));
+  tecla('KeyZ'); if (n() !== 2) malo.push('Ctrl+Z tras Borrar todo: ' + n() + ' pilas');
+  deshacer(); if (n() !== 2 || Number(curStacks()[0].blocks[1].args.n) !== 5) malo.push('deshacer el número: ' + JSON.stringify(curStacks().map(s => s.blocks[1].args.n)));
+  deshacer(); if (n() !== 1) malo.push('deshacer la 2.ª pila: ' + n());
+  deshacer(); if (n() !== 0 || !$('btnDeshacer').disabled) malo.push('deshacer la 1.ª pila: ' + n());
+  tecla('KeyY'); tecla('KeyZ', true); if (n() !== 2) malo.push('rehacer dos veces: ' + n());
+  const guardado = JSON.parse(localStorage.getItem(SKEY_ACTUAL)); if (JSON.stringify(curStacks()) !== JSON.stringify(zone === 'robot' ? guardado.robot[0] : guardado.code[level.id][0])) malo.push('lo deshecho no quedó guardado');
+  startGame(); tecla('KeyZ'); if (n() !== 2) malo.push('jugando, Ctrl+Z no debe tocar el programa'); stopGame();
+  abrirNivel(L[1], 1); closeModal(); if (!$('btnDeshacer').disabled) malo.push('al abrir otro nivel la historia debe borrarse');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 prueba("paso fijo: misma velocidad del juego a 30, 60 y 144 cuadros por segundo")(r"""
 () => {
   const malo = [], raf = requestAnimationFrame; requestAnimationFrame = () => 0;

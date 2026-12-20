@@ -56,7 +56,7 @@ Se midió y se dejó como está (no vale el riesgo): los juegos en pausa pesan ~
 ## D. Ideas que el profesor pidió (hay que diseñarlas con él antes)
 
 1. **Torneo en línea:** ranking del curso donde cada grupo sube su programa (reutiliza las cuentas).
-2. **Mejoras del editor:** deshacer (Ctrl+Z), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión y un tutorial animado en la misión 1.
+2. **Mejoras del editor:** ~~deshacer (Ctrl+Z)~~ ✅ (`41-deshacer.js`: botones ↶ Deshacer y ↷, Ctrl+Z y Ctrl+Y; falta que el profesor lo pruebe con los alumnos), guardar y abrir el proyecto en `.json`, ejecución paso a paso, 3 estrellas por misión y un tutorial animado en la misión 1.
 
 ## Recordatorio para empezar
 
