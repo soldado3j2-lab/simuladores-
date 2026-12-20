@@ -36,12 +36,32 @@
         <button class="rm-b" id="rmAventura" type="button">🎮 Aventura</button>
         <button class="rm-b" id="rmCrear" type="button">🛠️ Crear y retar</button>
         <button class="rm-b" id="rmRobot" type="button">🎨 Mi robot</button>
+        <button class="rm-b" id="rmAprende" type="button">📘 Aprende</button>
       </div>
     </div>
   </div>
   <canvas id="homeCanvas" width="640" height="240" hidden></canvas>
   <div class="courses" id="courses" hidden></div>
   <button id="btnPanel" class="panel-link oculto" type="button">🧑‍🏫 Panel del profe</button>
+</section>
+
+<div id="aprPrint" aria-hidden="true"></div>
+<!-- APRENDE (43-aprende.js): una lección por isla, para la clase -->
+<section id="aprende" class="screen">
+  <div class="map-head">
+    <button class="ghost" id="aprBack" type="button">← Inicio</button>
+    <h2>📘 Aprende</h2>
+    <button class="ghost" id="aprImprimir" type="button">🖨️ Imprimir esta ficha</button>
+    <button class="ghost" id="aprImprimirTodas" type="button">🖨️ Las 8 fichas</button>
+  </div>
+  <div class="apr-libro">
+    <nav class="apr-lista" id="aprLista" aria-label="Lecciones"></nav>
+    <div class="apr-pagina">
+      <div class="apr-cab" id="aprCab"></div>
+      <div class="apr-pags" id="aprPags" role="tablist"></div>
+      <div class="apr-cuerpo" id="aprCuerpo"></div>
+    </div>
+  </div>
 </section>
 
 <!-- MAP -->
@@ -76,6 +96,7 @@
     <h2 id="mapTitle">Misiones</h2>
     <button class="ghost oculto" id="btnRanking" type="button">🏆 Ranking</button>
     <button class="ghost" id="btnMiRobot" type="button">🎨 Mi robot</button>
+    <button class="ghost" id="btnAprende" type="button">📘 Aprende</button>
     <button class="ghost aventura-btn" id="btnAventura" type="button">🎮 Jugar aventura</button>
     <button class="ghost" id="btnFreeMap">🧪 Modo libre</button>
   </div>
@@ -171,6 +192,7 @@
 <script src="js/40-estrella.js"></script>
 <script src="js/41-deshacer.js"></script>
 <script src="js/42-movimiento.js"></script>
+<script src="js/43-aprende.js"></script>
 <script src="js/99-app.js"></script>
 </body>
 </html>

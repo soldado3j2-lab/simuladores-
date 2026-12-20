@@ -1264,6 +1264,49 @@ async () => {
 }
 """)
 
+# Aprende (43-aprende.js): 8 lecciones, una por isla; simuladores, ejercicios, niveles y fichas para imprimir.
+prueba("aprende: 8 lecciones con simulador, ejercicios, niveles y fichas")(r"""
+() => {
+  const malo = [];
+  const L = GAMES.robo.levels;
+  if (LECCIONES.length !== 8) malo.push('lecciones: ' + LECCIONES.length);
+  try { localStorage.removeItem(APR_KEY); } catch (e) {}
+  abrirAprende('pradera');
+  if (!$('aprende').classList.contains('active')) malo.push('no abre la pantalla');
+  for (const lec of LECCIONES) {
+    if (!GAMES.robo.worlds[lec.id]) malo.push('isla ' + lec.id);
+    for (const id of lec.practica) if (!L.some(l => l.id === id)) malo.push(lec.id + ': nivel ' + id + ' no existe');
+    APR.lec = lec;
+    for (let p = 0; p < 4; p++) { APR.pag = p; try { renderAprende(); } catch (e) { malo.push(lec.id + ' pág ' + p + ': ' + e.message); } }
+    APR.pag = 0; renderAprende();
+    if (!$('aprCuerpo').querySelector('.blk, .apr-tarjeta')) malo.push(lec.id + ': sin explicación');
+    APR.pag = 1; renderAprende();
+    if (!$('aprCuerpo').querySelector('.apr-sim-c').children.length) malo.push(lec.id + ': simulador vacío');
+    // ejercicios de opción: la buena marca el ejercicio como hecho
+    APR.pag = 2; renderAprende();
+    lec.ejercicios.forEach((ej, i) => { if (ej.t !== 'opc') return;
+      const caja = $('aprCuerpo').querySelectorAll('.apr-ej')[i], ops = [...caja.querySelectorAll('.apr-op')];
+      const buena = ops.find(b => b.innerHTML === ej.ops[ej.ok]); if (!buena) { malo.push(lec.id + ' ej ' + (i + 1) + ': sin la opción buena'); return; }
+      buena.click(); if (!APR.hechos[lec.id + ':' + (i + 1)]) malo.push(lec.id + ' ej ' + (i + 1) + ' no se marcó'); });
+    for (const ej of lec.ejercicios) if (ej.t === 'tabla' && ej.ok.length !== ej.filas.length) malo.push(lec.id + ': tabla mal armada');
+  }
+  // la tabla del «y»: una mala no cuenta, la buena sí
+  APR.lec = LECCIONES.find(l => l.id === 'npc'); APR.pag = 2; renderAprende();
+  const t = $('aprCuerpo').querySelector('.apr-ej'); const elige = ok => { ok.forEach((k, r) => t.querySelector(`[data-r="${r}"][data-k="${k}"]`).click()); t.querySelector('.rm-b').click(); };
+  delete APR.hechos['npc:1']; elige([0, 1, 1, 0]); if (APR.hechos['npc:1']) malo.push('tabla mala dio por buena');
+  elige([1, 1, 1, 0]); if (!APR.hechos['npc:1']) malo.push('tabla buena no cuenta');
+  let guardado = {}; try { guardado = JSON.parse(localStorage.getItem(APR_KEY) || '{}'); } catch (e) {}
+  if (!guardado['npc:1']) malo.push('no se guardó el avance');
+  // fichas para imprimir: 8, sin botones de respuesta
+  const n = aprFichasTodas(); const fichas = $('aprPrint').querySelectorAll('.apr-ficha');
+  if (n !== 8 || fichas.length !== 8) malo.push('fichas: ' + fichas.length);
+  if ($('aprPrint').querySelector('button')) malo.push('la ficha trae botones');
+  if (!$('aprPrint').querySelector('.blk')) malo.push('la ficha no trae bloques');
+  document.body.classList.remove('apr-imprime'); $('aprPrint').innerHTML = ''; aprPara(); show('home');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Aventura: cada 5 estrellas +1 vida (hasta 2 más) y una estrella de poder en cada misión que no es jefe.
 prueba("aventura: estrellas dan vidas, pausa y estaciones")(r"""
 () => {
