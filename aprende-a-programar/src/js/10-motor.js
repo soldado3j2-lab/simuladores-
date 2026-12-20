@@ -306,7 +306,7 @@ function subirRobot(p,n){
   if(tocaPared(p)||soloAgarra(p,'subir')){ p.dy-=n; p.subeT=lt; p.subeH=SUBE.max; p.subeN=level.vuelos||1; return; }
   if(level.trepar) return;   // en el Desierto «subir» solo sirve pegado a una pared
   if(level.soloAscensor) return;   // Fábrica (fs1, fs2): «subir» y «bajar» solo mueven ascensores
-  if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=0; }   // empieza una subida nueva
+  if(p.subeT!==lt-1&&p.subeT!==lt){ if((p.subeN||0)>=(level.vuelos||1)) return; p.subeN=(p.subeN||0)+1; p.subeH=(mecProg()&&pisa(p,'='))?-SUBE.max*1.5:0; }   // empieza una subida nueva (sobre un resorte programable sube 2,5 veces más)
   const d=Math.min(n,SUBE.max-p.subeH); p.subeT=lt; if(d<=0) return;
   p.subeH+=d; p.dy-=d;
 }

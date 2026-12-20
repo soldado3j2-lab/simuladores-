@@ -1026,6 +1026,25 @@ prueba("apagón (fase 5): en la zona se corta el programa que arrancó una tecla
   return [!malo.length, malo.join(' | ')];
 }
 """)
+prueba("Desafíos viejos: cada uno trae su mecánica programable; el resorte de dpr solo impulsa con «subir» encima")(r"""
+() => {
+  const malo = [], lvs = GL();
+  const mec = {dpr: '=', dcu: '|', dhi: '%', dfa: 'Y'};
+  for (const id in mec) { const lv = lvs.find(l => l.id === id);
+    if (!lv.mecProg) malo.push(id + ' sin mecProg');
+    if (!lv.map.some(f => f.includes(mec[id]))) malo.push(id + ' sin su mecánica ' + mec[id]); }
+  // con la solución cargada (↑ = «subir 8» mientras se mantiene): ¿cuánto sube desde un punto?
+  const sube = (enResorte) => { cargar('dpr'); const p = players[0];
+    let c = 6, r = 13; if (enResorte) for (let rr = 0; rr < GH; rr++) { const k = grid[rr].indexOf('='); if (k >= 0) { c = k; r = rr; break; } }
+    p.x = c * T + T / 2 - p.w / 2; p.y = r * T - p.h - 1; p.vy = 0; for (let f = 0; f < 10; f++) update();
+    const y0 = p.y; let yMin = y0; pressKey('ArrowUp'); for (let f = 0; f < 70; f++) { update(); yMin = Math.min(yMin, p.y); } releaseKey('ArrowUp');
+    playing = false; return (y0 - yMin) / T; };
+  const conResorte = sube(true), sinResorte = sube(false);
+  if (conResorte < 8) malo.push('sobre el resorte subió solo ' + conResorte.toFixed(1));
+  if (sinResorte > 4.2) malo.push('en el suelo subió ' + sinResorte.toFixed(1));
+  return [!malo.length, malo.join(' | ') + ` resorte=${conResorte.toFixed(1)} suelo=${sinResorte.toFixed(1)}`];
+}
+""")
 prueba("desierto: el sensor ¿toco pared?, trepar una pared alta, «subir» lejos de la pared no hace nada y la arena movediza hunde")(r"""
 () => {
   const malo = [];

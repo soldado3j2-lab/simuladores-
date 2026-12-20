@@ -23,7 +23,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 
-1. **Desafíos de los mundos viejos con las mecánicas nuevas:** que en el Desafío de Pradera, Cueva, Hielo y Fábrica se programe el resorte, la cuerda, el viento o el ascensor (`mecProg` y sus sensores, como en el Desierto).
+1. ~~**Desafíos de los mundos viejos con las mecánicas nuevas**~~ ✅ (diciembre 2026): `dpr` resorte (solo impulsa con «subir» encima: 2,5 veces más), `dcu` cuerda hasta la bandera, `dhi` viento en la pared altísima (con ↑ de un toque hace falta el bucle) y `dfa` ascensor hasta la bandera de abajo (el ↑ decide «si ¿estoy en un ascensor? → bajar»). Falta que el profesor los juegue a mano.
 2. ~~Islas Neón y Cielo~~ ✅ (diciembre 2026, `33-neon-cielo.js`): 9 niveles cada una, con jefe, Solo y Desafío.
 3. ~~Poderes y objetos especiales~~ ✅ (`32-poderes.js`): orbe de energía, energía y cargadores, gemas, puertas con código, estrella de poder y portal propio. Idea para después: llevar orbes, gemas y códigos a los Desafíos de los mundos viejos.
 4. Las carpetas vacías `src/assets/ilustraciones-pendientes/neon` y `cielo` se pueden borrar.
