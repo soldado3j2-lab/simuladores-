@@ -83,9 +83,11 @@ function robotIlus(p,pose){
   const agach=pose==='crouch'&&usada!=='agachado', hh=agach?RILUS*.62:RILUS, ww=RILUS*(agach?1.12:1);
   const x=p.x+p.w/2-ww/2, y=p.y+p.h-hh+2;
   ctx.fillStyle='rgba(59,38,24,.18)'; ctx.beginPath(); ctx.ellipse(p.x+p.w/2,p.y+p.h,14,3.5,0,0,Math.PI*2); ctx.fill();   // sombra
+  ctx.save(); if(typeof movJugador==='function'){ movJugador(p,pose,p.x+p.w/2,p.y+p.h); movEstela(p,pose,im,x,y,ww,hh); }   // movimiento vivo (42-movimiento.js)
   if(!agach&&!pj) accesoriosIlus(p,usada,x,y,RILUS,'atras');
   if(p.facing<0){ctx.save();ctx.translate(x+ww,y);ctx.scale(-1,1);ctx.drawImage(im,0,0,ww,hh);ctx.restore();} else ctx.drawImage(im,x,y,ww,hh);
   if(!agach&&!pj) accesoriosIlus(p,usada,x,y,RILUS,'delante');
+  ctx.restore();
   return usada;
 }
 // vista de «🎨 Mi robot» con el robot ilustrado (null si no hay dibujo)
@@ -102,7 +104,8 @@ function lookVistaIlus(){
 function slimeIlus(e){
   if(!e.alive){ ctx.globalAlpha=e.deadT/24; const ok=dibIlus('ene_slime_deslizar',e.x+e.w/2-26,e.y+e.h-30,52,32); ctx.globalAlpha=1; return ok; }
   const sq=1+Math.sin(frame*0.2+e.x*0.05)*0.06, w=50/sq, h=42*sq;
-  return dibIlus(e.vy<-1?'ene_slime_saltar':'ene_slime_idle',e.x+e.w/2-w/2,e.y+e.h-h+3,w,h,e.dir<0);   // el dibujo mira a la derecha
+  ctx.save(); if(typeof movEnemigo==='function') movEnemigo(e,e.x+e.w/2,e.y+e.h,false);
+  try{ return dibIlus(e.vy<-1?'ene_slime_saltar':'ene_slime_idle',e.x+e.w/2-w/2,e.y+e.h-h+3,w,h,e.dir<0); } finally { ctx.restore(); }   // el dibujo mira a la derecha
 }
 const estrellaIlus=(x,y)=>dibIlus('obj_estrella',x-20,y-20,40,40);
 const metaIlus=(c,yPiso)=>dibIlus('obj_meta',c*T-6,yPiso-2*T-8,T+12,2*T+12);

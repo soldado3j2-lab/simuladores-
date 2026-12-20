@@ -20,6 +20,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 13c. **Cajones:** ver con los alumnos si usan los cajones y la hoja grande; en la hoja normal, el tercer cajón queda a la derecha (hay que moverse o usar la hoja grande).
 13b. **Mi robot en una sola hoja:** revisar con los alumnos si se entiende que lo nuevo de cada isla se borra al abrir cada nivel (desde el primer cooperativo o Solo).
 14. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN. **Antes, pega el `Codigo.gs` de la entrega final** en las dos hojas y publica una Nueva versión (ver `servidor/LEEME.md`). Probar el botón «📥 Descargar notas (Excel)» y el menú «3. Hacer una copia de seguridad».
+- **Movimiento vivo** (`42-movimiento.js`): juega los 8 jefes y un par de niveles con enemigos y di si algún efecto se ve exagerado o falta algo (sobre todo el aviso antes del salto del Rey Slime y la embestida del Yeti).
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 

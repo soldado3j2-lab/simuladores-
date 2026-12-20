@@ -459,6 +459,7 @@ function drawBoss(){
   ctx.save();
   if((B.inv>0&&B.inv%6<3)||(B.state==='dead'&&frame%6<3)) ctx.globalAlpha=0.45;
   const bcx=B.x+B.w/2;
+  if(typeof movJefe==='function') movJefe(B,bcx,B.y+B.h);   // movimiento vivo (42-movimiento.js)
   if(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[B.kind]){ JEFES_EXTRA[B.kind].draw(B,bcx); ctx.restore(); ctx.globalAlpha=1;
     if(B.ruidoT>0){ ctx.save(); ctx.globalAlpha=Math.min(1,B.ruidoT/30); ctx.font='800 20px '+LETRA_HUD; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#fff'; const ty=B.y-20-(90-B.ruidoT)*0.4; ctx.strokeText('🔊 ¡Ruido! +1',bcx,ty); ctx.fillStyle='#c0392b'; ctx.fillText('🔊 ¡Ruido! +1',bcx,ty); ctx.restore(); }
     return; }

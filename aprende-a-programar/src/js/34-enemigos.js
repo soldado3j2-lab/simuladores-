@@ -119,6 +119,7 @@ function eneIlus(e){
   else y=e.y+e.h-H*0.97+2;                                                              // camina: pies en el piso
   ctx.save();
   if(!e.alive) ctx.globalAlpha=Math.max(0,e.deadT/24);
+  if(typeof movEnemigo==='function'&&!(k==='escorpion'&&(e.st==='sale'||e.st==='entra'))) movEnemigo(e,cx,e.y+e.h,k==='abeja'||k==='dron'||k==='pajaro'||k==='murcielago');
   if(k==='escorpion'&&(e.st==='sale'||e.st==='entra')){ const s=e.st==='sale'?e.t/18:1-e.t/18; ctx.translate(0,(e.y+e.h)*(1-s)); ctx.scale(1,Math.max(0.05,s)); }
   if(k==='abeja'&&e.alive) y+=Math.sin(f*0.3)*1.5;
   if(d<0){ ctx.translate(cx,0); ctx.scale(-1,1); ctx.translate(-cx,0); }
