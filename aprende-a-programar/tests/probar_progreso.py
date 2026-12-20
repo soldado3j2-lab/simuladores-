@@ -294,7 +294,7 @@ prueba("mecha: el barrido no tiene huecos; el escudo automático («si ¿peligro
 """)
 prueba("jefe Arcade: la pantalla muestra A + B al azar; solo se marea si el robot DICE la suma (el orbe ya no basta)")(r"""
 () => {
-  const prep = () => { cargar('nj'); introT = 0; const B = boss, p = players[0]; p.inv = 999;
+  const prep = () => { cargar('nj'); update(); threads = []; introT = 0; const B = boss, p = players[0]; p.inv = 999;   // sin el programa automático de la solución
     B.state = 'shoot'; B.t = 200; B.shots = 0; update(); return [B, p]; };
   let [B, p] = prep(); const enPantalla = B.state === 'pantalla', a = B.numA, b = B.numB;
   const repA = pwRep(p, {type: 'pw_numa'}), repB = pwRep(p, {type: 'pw_numb'});
@@ -949,6 +949,81 @@ prueba("jefe Mecha X: un robot de prueba gana con el escudo automático; con esc
   };
   const conSi = jugar(sol0), siempre = jugar([[...base, [['inicio', {}], ['siempre', {}, [['escudo', {}]]]]]]), nada = jugar([base]);
   return [conSi && !siempre && !nada, `con si=${conSi} escudo siempre=${siempre} sin escudo=${nada}`];
+}
+""")
+prueba("jefe Escarabajo (fase 5): sin ↑ en el mando, gana con el trepar automático; con el trepar de tecla, no (cada vez que lo apaga, se repara)")(r"""
+() => {
+  const lv = GL().find(l => l.id === 'b6');
+  const jugar = (cual) => {
+    cargar('b6','robo',cual); let muertes=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
+    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
+    let f = 0, golpes=0;
+    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
+      const pil = bc > 10*T ? 3 : 16;   // pilar lejos del jefe... el del lado contrario
+      if (B.state === 'dizzy') { const d=bc-pc; if (Math.abs(d) > 60) w.push(d>0?'ArrowRight':'ArrowLeft'); else { if(p.facing!==Math.sign(d)) w.push(d>0?'ArrowRight':'ArrowLeft'); if (f % 6 < 2) w.push('KeyX'); } }
+      else { const tx = (pil + (pil===3? 0.5:0.5)) * T, d = tx - pc; if (Math.abs(d) > 6 || B.state==='prep'||B.state==='roll') w.push(d>0?'ArrowRight':'ArrowLeft'); }
+      set(w); frame++; update(); }
+    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp};
+  };
+  const a = jugar('sol'), b = jugar('cheat');
+  return [a.g && !b.g, `automático: gana=${a.g} apagado ${a.muertes} veces · con tecla: gana=${b.g} energía del jefe ${b.hp}`];
+}
+""")
+prueba("jefe Arcade (fase 5): sin la tecla C, gana con «si número A > 0 → decir A + B»; si habla siempre, el ruido lo repara")(r"""
+() => {
+  const jugar = (cual) => {
+    cargar('nj','robo',cual); let muertes=0, cura=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
+    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
+    let f = 0, hp0=boss.hp;
+    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
+      const d = bc - pc, s = Math.sign(d)||1;
+      const tiro = shots.find(x => x.kind==='orb' && Math.sign(pc - x.x)===Math.sign(x.vx) && Math.abs(x.x-pc) < 90);
+      if (B.state === 'dizzy') { if (Math.abs(d) > 55) w.push(d>0?'ArrowRight':'ArrowLeft'); else { if(p.facing!==s) w.push(d>0?'ArrowRight':'ArrowLeft'); else if (f % 6 < 2) w.push('KeyX'); } }
+      else if (tiro) w.push(tiro.y < B.y+B.h-20 ? 'ArrowDown' : 'ArrowUp');
+      else if (Math.abs(d) < 160) w.push(d>0 ? 'ArrowLeft':'ArrowRight');
+      if (B.hp > hp0) cura++; hp0 = B.hp;
+      set(w); frame++; update(); }
+    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp,cura};
+  };
+  const a = jugar('sol'), b = jugar('cheat');
+  return [a.g && !b.g, `con si: gana=${a.g} · habla siempre: gana=${b.g} energía ${b.hp}`];
+}
+""")
+prueba("jefe Nube Tormenta (fase 5): el trueno congela las teclas; gana con «por siempre: si ¿la nube descansa? → viajar y pegar»")(r"""
+() => {
+  const jugar = (cual) => {
+    cargar('kj','robo',cual); let muertes=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
+    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
+    let f = 0, poner = 0, viajes=0;
+    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, w = [];
+      const arriba = p.y < 5 * T;
+      if (!p.portal && B.state !== 'descansa' && B.state !== 'baja' && !poner) { p.x = 310; p.y = 3*T - p.h; p.vy = 0; p.facing = 1; poner = 12; }
+      if (poner) { poner--; if (poner > 4 && poner < 10) w.push('KeyV'); if (poner === 0 && p.portal) { p.x = 3*T; p.y = 9*T; p.vy = 0; } }
+      else if (arriba && B.state !== 'descansa') { w.push('ArrowLeft'); }
+      else { const r = warns.find(x => x.kind === 'rock' && Math.abs(x.x - pc) < 60); if (r) w.push(r.x > pc ? 'ArrowLeft' : 'ArrowRight'); }
+      set(w); frame++; update(); }
+    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp};
+  };
+  const a = jugar('sol'), b = jugar('cheat');
+  return [a.g && !b.g, `automático: gana=${a.g} · solo teclas: gana=${b.g} energía ${b.hp}`];
+}
+""")
+prueba("apagón (fase 5): en la zona se corta el programa que arrancó una tecla y sigue el de ▶; el ascensor de ns3 no obedece teclas")(r"""
+() => {
+  const malo = [];
+  cargar('ds3'); const p = players[0]; update();
+  const deTecla = {p, st: {id: 'x', blocks: [{type: 'tecla', args: {key: 'KeyQ'}}]}, gen: (function*(){ while (true) yield; })()};
+  threads.push(deTecla); p.x = 5 * T + T / 2 - p.w / 2; p.y = 17 * T - p.h; p.vy = 0; update(); update();
+  if (!p.apagon) malo.push('en la pared de ds3 no hay apagón');
+  if (threads.includes(deTecla)) malo.push('el programa de tecla sigue corriendo');
+  if (!threads.some(t => t.st.blocks[0].type === 'inicio')) malo.push('se cortó el programa de ▶');
+  playing = false;
+  cargar('ns3', 'robo', 'cheat'); const q = players[0]; q.onPlat = {vert: true}; curHatKey = 'KeyI';
+  const g = pwAct(q, {type: 'pw_piso', args: {n: 2}}); g.next(); curHatKey = null;
+  if (q.onPlat.target != null) malo.push('el ascensor obedeció a una tecla');
+  if (!cond(q, {type: 'pw_ascensor'})) malo.push('¿estoy en el ascensor? dice no');
+  playing = false;
+  return [!malo.length, malo.join(' | ')];
 }
 """)
 prueba("desierto: el sensor ¿toco pared?, trepar una pared alta, «subir» lejos de la pared no hace nada y la arena movediza hunde")(r"""

@@ -287,7 +287,7 @@ function cond(p,c){
     case 'shueco': {const hc=Math.floor((p.facing>0?p.x+p.w+T/2:p.x-T/2)/T), hr=Math.floor((p.y+p.h-2)/T)+1; return hc>=0&&hc<GW&&!solidAt(hc,hr);}   // el mismo lugar donde «poner bloque» haría puente
     case 'sslime': return enemies.some(e=>{ if(!e.alive||e.y>p.y+p.h||e.y+e.h<p.y) return false;
         const gap=p.facing>0?e.x-(p.x+p.w):p.x-(e.x+e.w); return gap>-6&&gap<34;});
-    case 'pw_poder': case 'pw_delante': case 'pw_hayportal': return pwCond(p,c);
+    case 'pw_poder': case 'pw_delante': case 'pw_hayportal': case 'pw_descansa': case 'pw_ascensor': case 'pw_nube': return pwCond(p,c);
     case 'speligro': {
       const zoneR={x:p.facing>0?p.x:p.x-30,y:p.y,w:p.w+30,h:p.h};   // delante o encima: mientras cruza un láser sigue diciendo que sí
       if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
@@ -332,7 +332,7 @@ function* execBlock(p,b){
     case 'lanzar': if(p.held&&p.cdG<=0){lanzar(p,num(evalArg(p,b,'n'),0,16)); p.cdG=18;} break;
     case 'poner': if(p.cdP<=0){ponerBloque(p); p.cdP=18;} break;
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
-    case 'decir': {const v=evalArg(p,b,'t'); p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
+    case 'decir': {const v=evalArg(p,b,'t'); p.dijoLt=lt; p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
     case 'esperar': {let f=Math.round(num(evalArg(p,b,'n'),0,30)*60); while(f-->0) yield;} break;
     case 'v_set': runVars[b.args.v]=numOrStr(evalArg(p,b,'n')); break;
     case 'v_chg': runVars[b.args.v]=(parseFloat(runVars[b.args.v])||0)+num(evalArg(p,b,'n'),-1e9,1e9); break;
@@ -355,6 +355,8 @@ function runPrograms(){
   const alive=new Set(), agents=[...players,...npcs.filter(n=>n.off<=0)];
   for(const p of agents){p.dx=0; p.dy=0; p.crouchReq=false; p.shield=false; if(p.glide>0) p.glide--; for(const st of stacksOf(p.i)) alive.add(st.id);}
   threads=threads.filter(t=>alive.has(t.st.id)&&t.st.blocks[0]&&DEFS[t.st.blocks[0].type].hat&&!hatOff(t.st.blocks[0],t.p.i)&&!teclaLarga(t.st));
+  // zona de apagón (fase 5): los programas que arrancó una tecla se cortan; solo sigue lo que arrancó con ▶
+  threads=threads.filter(t=>{ const corta=t.p.apagon&&t.st.blocks[0].type==='tecla'; if(corta&&!(t.p.bubbleT>0)){t.p.bubble='⚡ ¡Apagón! Se cortó mi programa de tecla';t.p.bubbleT=70;} return !corta; });
   let keyStarted=false;
   threads=threads.filter(t=>!t.p.npc||t.p.off<=0);   // un NPC apagado deja de correr su programa
   for(const p of agents){

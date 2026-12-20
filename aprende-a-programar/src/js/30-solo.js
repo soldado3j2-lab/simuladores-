@@ -348,12 +348,13 @@ const SLEVELS=[
   demo:[["ArrowRight",8],["",4],["Space",2],["",4],["ArrowRight",30],["",4],["ArrowRight",28],["",2],["KeyM",2],["",100],["ShiftLeft",200]],
   map:SMAP.fs3},
  //FIN_fs3
- {world:'desierto',solo:true,trepar:true,mecProg:true,dark:true,lamp:true,pulso:['ArrowUp','KeyW'],monitor:['spared','sviento'],id:'ds3',title:'Templo oscuro',chips:['solo','vertical','repetir hasta que','viento','linterna'],newBlocks:[],extra:['sviento','hasta','op_not'],players:1,
+ {world:'desierto',solo:true,trepar:true,mecProg:true,dark:true,lamp:true,pulso:['ArrowUp','KeyW'],monitor:['spared','sviento'],id:'ds3',title:'Templo oscuro',chips:['solo','vertical','repetir hasta que','apagón','trepar automático'],newBlocks:[],extra:['sviento','hasta','op_not','inicio','siempre','si'],players:1,
+  zonas:[{de:0,a:8,r0:12.6,r1:21.9,apagon:true,aviso:'⚡ Apagón en la pared del templo: aquí se cortan los programas que arrancó una tecla. ¡Solo sigue lo que arrancó con ▶!'}],
   goal:'⭐ Sube por el templo a oscuras: trepa la pared y sube por la corriente de aire hasta la bandera. Recoge las 3 estrellas.',
-  explain:SOLO_EXPLICA+' El templo está <b>oscuro</b>: prende tu linterna. En el Desierto el <b>viento no te sube solo</b>: dentro de él, «subir» funciona sin límite. ↑ y W corren <b>una vez por pulsación</b>: un toque tiene que bastar. Usa <b>«repetir hasta que»</b> con el sensor de la pared y con el sensor <b>«¿hay viento?»</b>.',
-  hint:'↑: «si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4». W: «repetir hasta que no ¿hay viento?: subir 4». Arriba, muévete hacia la plataforma.',
-  sol:[[...CTRL_HASTA,S(B('tecla',{key:'KeyW'}),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('sviento')})))]], cheat:[[...CTRL_TREPA,S(B('tecla',{key:'KeyW'}),B('subir',{n:4}))]],
-  demo:[["KeyL",2],["ArrowRight",40],["",2],["ArrowUp",2],["",80],["ArrowRight",30],["",4],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",8],["",2],["KeyW",2],["",106],["ArrowRight",30],["",2],["ArrowRight",30],["",2]],
+  explain:SOLO_EXPLICA+' El templo está <b>oscuro</b>: prende tu linterna. ⚡ En la pared trepable hay un <b>apagón</b>: apenas te despegas del suelo se corta todo programa que arrancó una <b>tecla</b>, así que tu ↑ no sirve ahí. Solo sigue lo que arrancó con <b>«al hacer clic en ▶»</b>: programa un <b>trepar automático</b>. En el Desierto el <b>viento no te sube solo</b>: dentro de él, «subir» funciona sin límite, y W corre <b>una vez por pulsación</b>. Usa <b>«repetir hasta que»</b> con el sensor de la pared y con el sensor <b>«¿hay viento?»</b>.',
+  hint:'«al hacer clic en ▶» → «por siempre» → «si ¿toco pared? entonces repetir hasta que no ¿toco pared?: subir 4». Camina hasta la pared: tu robot sube solo. Arriba, muévete hacia la plataforma. W: «repetir hasta que no ¿hay viento?: subir 4».',
+  sol:[[...CTRL_HASTA,S(B('tecla',{key:'KeyW'}),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('sviento')}))),S(B('inicio'),B('siempre',{},[B('si',{},[B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('spared')}))],B('spared'))]))]], cheat:[[...CTRL_HASTA,S(B('tecla',{key:'KeyW'}),B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('sviento')})))]],
+  demo:[["KeyL",2],["ArrowRight",40],["",2],["ArrowUp",2],["",80],["ArrowRight",30],["",4],["ArrowRight",30],["",2],["ArrowRight",30],["",2],["ArrowLeft",30],["",2],["ArrowLeft",16],["",2],["KeyW",2],["",106],["ArrowRight",30],["",2],["ArrowRight",30],["",2]],
   map:SMAP.ds3},
  //FIN_ds3
  //FIN_SOLO

@@ -131,6 +131,7 @@ function* pwAct(p,b){
   switch(b.type){
     case 'pw_piso': {   // ascensor por pisos (level.pisos, 30-solo.js): solo si el robot está encima
       const pl=p.onPlat; if(!(pl&&pl.vert&&level.pisos)){ p.bubble='🛗 Primero súbete al ascensor'; p.bubbleT=60; break; }
+      if(level.ascAuto&&curHatKey){ p.bubble='🛗 Este ascensor no tiene botones: lo maneja un programa que arranca con ▶'; p.bubbleT=80; break; }   // ns3 (fase 5)
       const k=Math.max(1,Math.min(level.pisos.length,Math.round(num(evalArg(p,b,'n'),1,99))));
       pl.target=level.pisos[k-1]*T; pl.piso=k; p.bubble='🛗 Piso '+k; p.bubbleT=50; break;
     }
@@ -172,6 +173,10 @@ function pwCond(p,c){
   switch(c.type){
     case 'pw_poder': return p.poder>0;
     case 'pw_hayportal': return !!p.portal;
+    case 'pw_descansa': return !!(boss&&boss.state==='descansa');   // jefe Nube Tormenta (fase 5)
+    case 'pw_ascensor': return !!(p.onPlat&&p.onPlat.vert&&level.pisos);   // ns3 (fase 5)
+    case 'pw_nube': { if(!p.onGround) return false; const r=Math.floor((p.y+p.h+2)/T);   // ks3 (fase 5): parado sobre una nube que se esfuma
+      for(let c=Math.floor((p.x+2)/T);c<=Math.floor((p.x+p.w-3)/T);c++) if(at(c,r)==='S') return true; return false; }
     case 'pw_delante': {   // diana sin activar o slime sin congelar, a menos de 7 casillas, sin pared en medio
       const y0=p.y-10, y1=p.y+p.h+4, f=p.facing, cx=p.x+p.w/2;
       const blancos=[...PW.dianas.filter(d=>!d.on).map(d=>({x:d.x,y:d.y})),...enemies.filter(e=>e.alive&&!(e.frozen>0)).map(e=>({x:e.x+e.w/2,y:e.y+e.h/2}))];

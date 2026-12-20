@@ -459,7 +459,9 @@ function drawBoss(){
   ctx.save();
   if((B.inv>0&&B.inv%6<3)||(B.state==='dead'&&frame%6<3)) ctx.globalAlpha=0.45;
   const bcx=B.x+B.w/2;
-  if(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[B.kind]){ JEFES_EXTRA[B.kind].draw(B,bcx); ctx.restore(); ctx.globalAlpha=1; return; }
+  if(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[B.kind]){ JEFES_EXTRA[B.kind].draw(B,bcx); ctx.restore(); ctx.globalAlpha=1;
+    if(B.ruidoT>0){ ctx.save(); ctx.globalAlpha=Math.min(1,B.ruidoT/30); ctx.font='800 20px '+LETRA_HUD; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='#fff'; const ty=B.y-20-(90-B.ruidoT)*0.4; ctx.strokeText('🔊 ¡Ruido! +1',bcx,ty); ctx.fillStyle='#c0392b'; ctx.fillText('🔊 ¡Ruido! +1',bcx,ty); ctx.restore(); }
+    return; }
   const bs=bossSprite(B), S=Math.max(B.w,B.h)*1.3;
   if(typeof bossIlus==='function'&&bossIlus(B,S,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y-6,36); ctx.globalAlpha=1; return; }   // Rey Slime en acuarela
   if(B.kind==='murcielago'&&typeof murcielagoIlus==='function'&&murcielagoIlus(B,bs,bcx)){ ctx.restore(); if(B.state==='dizzy') dizzyStars(bcx,B.y,36); ctx.globalAlpha=1; return; }

@@ -186,8 +186,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | N1 «Paredes de arena» ✅ (fase 3) | Repaso + **repetir hasta que** + ¿toco pared? + trepar |
 | N2 «La gran duna» ✅ (fase 3) | Paredes de alturas distintas + arena movediza |
 | Coop 1 «Escaladores» ✅ · Coop 2 «Puente de cajas» ✅ · Coop 3 «Trepador automático» ✅ | Algoritmos en pareja |
-| Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 ✅ «Templo oscuro»** (+ ♻️ linterna, viento) | Hasta que + mecánicas viejas |
-| Jefe Escarabajo ✅ | Trepar y bajar según dónde está (varios pasos) |
+| Solo 1 «La torre que se desmorona» ✅ · Solo 2 «El pozo de arena» ✅ · **Solo 3 ✅ «Templo oscuro»** (+ ♻️ linterna, viento; fase 5: ⚡ **apagón** en la pared, se trepa con un programa de ▶) | Hasta que + mecánicas viejas + programa automático |
+| Jefe Escarabajo ✅ (fase 5) | Mando de 3 botones **→ ← X (sin ↑)** y, si te apaga, **se repara**: hace falta un **trepar automático** «al hacer clic en ▶ → por siempre → si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4» para esquivar la rodada en un pilar |
 
 > **Fase 4 terminada (diciembre 2026), Desierto:** en los coops y los Solo 1 y 2, ↑ (y W del robot 2) es **de un toque** (`pulso`): cada toque corre el programa una vez, así que para trepar toda la pared hace falta «si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4; si no → saltar». En `ds2` la última estrella está al fondo del pozo y se sale trepando; la bandera pasó a la izquierda. El Desafío `dde` es ahora un recorrido de **3 pisos** (derecha, trepar, izquierda, trepar, derecha): un «por siempre» con «si… si no» no sirve porque hay que cambiar de dirección.
 
@@ -211,8 +211,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Coop 3 «Torreta automática» ✅ (fase 3) | La torreta cuenta sus disparos en «orbes» y el robot 1 lo dice en la puerta «¿orbes?» |
 | Solo 1 «Torre de neón» ✅ (fase 3) | El reflejo automático cuenta sus orbes; la puerta de arriba pide «¿orbes?» |
 | Solo 2 «El código de la torre» ✅ (fase 3) | La puerta pide **código + gemas** (bloque +) |
-| **Solo 3 ✅ «El ascensor de los pisos»** | Variable como parámetro |
-| Jefe Máquina Arcade ✅ (fase 3) | Su pantalla muestra **A + B con números al azar**: solo se marea si el robot **dice la suma** («decir (número A + número B)»). Como cambian cada vez, no se puede memorizar |
+| **Solo 3 ✅ «El ascensor de los pisos»** (fase 5) | Variable como parámetro. El ascensor **no tiene botones** (`ascAuto`): lo maneja «al hacer clic en ▶ → fijar piso a 1 → por siempre → si ¿estoy en el ascensor? → ir al piso (piso)»; W y S cambian la variable |
+| Jefe Máquina Arcade ✅ (fase 3) | Su pantalla muestra **A + B con números al azar**: solo se marea si el robot **dice la suma** («decir (número A + número B)»). Como cambian cada vez, no se puede memorizar. **Fase 5:** el mando no tiene C (suma automática con «si número A > 0») y si el robot habla con la pantalla apagada, el **ruido 🔊 la repara** |
 
 ### Isla 8 · Cielo — funciones (bloques propios)
 | Mecánica | Cómo obliga al concepto |
@@ -230,8 +230,8 @@ La idea (como en los cursos de MakeCode y May's Journey): **cada mecánica oblig
 | Coop 1 «Botón en el pozo» ✅ (fase 3) | **Control pequeño**: el portal va en «usar portal» y V solo lo llama |
 | Coop 2 «Código entre nubes» ✅ (fase 3) | Control pequeño + la última cifra está en el fondo de un **pozo** (portal en bloque propio) |
 | Coop 3 «El portero automático» ✅ (fase 3) | Control pequeño también en «al hacer clic en 🏁» y «al recibir»: el robot 2 usa «preparar» y «bajar al botón» |
-| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 ✅ «La gran tormenta»** (todas las mecánicas) — fase 3 | Control pequeño: «trepar o saltar», «usar portal», «lanzar si hay energía» como bloques propios |
-| Jefe Nube Tormenta ✅ (examen final, fase 3) | Control pequeño: todas las habilidades como bloques propios |
+| Solo 1 «Torre de nubes» ✅ · Solo 2 «El pozo del cielo» ✅ · **Solo 3 ✅ «La gran tormenta»** (todas las mecánicas) — fase 3; fase 5: ⚡ **apagón** sobre las nubes, se cruzan con «por siempre: si ¿piso una nube? → mover -4» desde ▶ | Control pequeño: «trepar o saltar», «usar portal», «lanzar si hay energía» como bloques propios |
+| Jefe Nube Tormenta ✅ (examen final, fase 3 y 5) | Control pequeño: todas las habilidades como bloques propios. **Fase 5:** al descansar suelta un **trueno ⚡** que congela las teclas: hay que dejar el portal en la plataforma y un bloque propio «por siempre: si ¿la nube descansa? → viajar y pegar» que arranca con ▶ |
 
 > **Fase 3 terminada (diciembre 2026):** Neón y Cielo están en `NECESITA`. Todos sus niveles (menos los jefes, que tienen pruebas propias en `probar_progreso.py`) ganan con su solución y **no ganan sin variables/operaciones (Neón) ni sin bloques propios (Cielo)**. **Control pequeño** (`teclaCorta`): en los coops, Solo y jefe del Cielo, cada «al presionar tecla», «al hacer clic en 🏁» o «al recibir» lleva un solo bloque, sin «si» ni «repetir» adentro; lo demás va en un bloque propio.
 
@@ -272,6 +272,7 @@ Fábrica el planeo con `si`; en el Desierto, «hasta que»; en Neón, un doble s
 | 5 ✅ | Cielo: bloque propio en el N1 («usar portal»), bloque con valor en el N2 («salto (valor)»), Desafío `kde` ordenado en «buscar la llave» y «volver a casa». **Sin obligar** (decisión del profesor): se puede ganar sin funciones; la estrella ⭐ de la fase 7 premiará usarlas | Grande |
 | 6 ✅ | Los 7 Solo 3 nuevos (`ps3`, `cs3`, `hs3`, `fs3`, `ds3`, `ns3`, `ks3`) con mecánicas 🆕: caja de color al azar y barreras roja/azul (sensor «¿llevo caja roja?»), zonas por altura (`r0`/`r1`) y ascensor de pisos («ascensor: ir al piso» con la variable «piso»). Falta que el profesor los juegue a mano | Grande |
 | 4b ✅ (plan «necesitar el concepto», diciembre 2026) | Cueva (puente de cristal + linterna con temporizador), Hielo (tormenta por robot) y Desierto (↑ de un toque, `dde` de 3 pisos) entran a `NECESITA`: todos sus niveles menos los jefes **no ganan sin el concepto** | Grande |
+| 5b ✅ (plan «necesitar el concepto», diciembre 2026) | **Programa automático** en el Solo 3 y el jefe desde el Desierto: `b6` (mando sin ↑ + se repara), `nj` (sin C + ruido 🔊), `kj` (trueno ⚡), y en `ds3` y `ks3` una zona de **apagón** (`apagon:true`: se cortan los programas que arrancó una tecla; solo sigue lo de ▶); `ns3` con ascensor sin botones. Los jefes tienen robots de prueba en `probar_progreso.py` | Grande |
 | 7 ✅ | Estrella de programador ⭐ (`40-estrella.js`): se gana si el programa **usa de verdad** el concepto de la isla; sale en la victoria y en el mapa, suma 1 punto en el ranking y da la insignia «Programador» (10). Prueba del concepto: `probar_soluciones.py` dice ⭐ o «sin ⭐» por nivel y **exige** la ⭐ en el Nivel 1, el Nivel 2 y el Desafío (se ajustaron `ca`, `cb` y `dcu`: linterna que se apaga sola con «esperar»; y `dde`: «repetir hasta que»). En cooperativos, Solo y jefes solo se informa (decisión «sin obligar») | Mediano |
 
 Cada fase termina con las 6 pruebas en 0 fallos y con el profesor jugando los niveles cambiados.
