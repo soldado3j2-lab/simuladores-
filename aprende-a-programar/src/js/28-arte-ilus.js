@@ -164,7 +164,7 @@ function poseNuevaJefe(B,k){
   else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep';
   else if(B.kind==='murcielago') prep=B.state==='warn';
   else if(B.kind==='mecha') prep=B.state==='laser'&&!!B.laserWarn;
-  else if(B.kind==='bigbot') prep=(B.state==='walk'&&t>(f?60:85)-16)||(B.state==='shoot'&&t>(f?115:100)-18);
+  else if(B.kind==='bigbot') prep=(B.state==='walk'&&t>(f?60:85)-16)||(B.state==='shoot'&&!(B.shots>0)&&t>(f?115:100)-18);   // ya disparó todo: se agacha para el gran salto
   else if(B.kind==='arcade') prep=B.state==='walk'&&t>(B.hp<=2?50:70)-18;
   else if(B.kind==='tormenta') prep=B.state==='vuela'&&t%66>=52;
   return prep?ok('prepara'):null;
@@ -172,6 +172,7 @@ function poseNuevaJefe(B,k){
 function bossPaso(B,n){
   const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k) return n;
   const nv=poseNuevaJefe(B,k); if(nv==='golpe') return base+'_hurt';
+  if(nv&&B.state==='shoot') return base+'_prep';   // al final de los disparos, «prepara» le gana a «dispara»
   const mov=seMueve(B), act=accionJefe(B,k); if(act) return base+'_'+act;
   if(nv) return base+'_prep';
   if(!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;

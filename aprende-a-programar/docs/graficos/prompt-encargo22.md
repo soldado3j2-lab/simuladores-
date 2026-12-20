@@ -106,3 +106,10 @@ Pon los PNG en un zip. Yo:
 3. los paso a WebP en `src/assets/ilustraciones/`;
 4. corro `python build.py`;
 5. te mando capturas de cada jefe preparándose y recibiendo el golpe.
+
+## Conectado (diciembre 2026)
+
+Llegaron los 16 dibujos (PNG con transparencia, 192×192 y el slime 160×160). Se pasaron a WebP en `src/assets/ilustraciones/` (unos 140 KB en total) y se probaron en el juego con cada jefe en reposo, «prepara» y «golpe». Detalles:
+- El Arcade «prepara» no trae el «!» en la pantalla (no importa: el movimiento ya avisa).
+- Las figuras nuevas salen un poco más pequeñas en su cuadro que las de reposo.
+- Robot de pruebas: «prepara» sale al final de la caminata y al final de los disparos (antes del gran salto).
