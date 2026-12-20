@@ -1017,7 +1017,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .caj-b:hover{background:rgba(59,38,24,.1)}
 .caj-mas{position:absolute;top:8px;border:2px dashed rgba(59,38,24,.35);background:#fffdf6;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;color:#3B2618;cursor:pointer;white-space:nowrap}
 .con-cajones>.stack{z-index:1}
-.con-cajones>.ws-empty{margin-top:56px}
+.con-cajones>.ws-empty{margin-top:56px;font-size:14px;line-height:1.45}
 .stack.de-antes::before{content:"📦 de antes";position:absolute;top:-17px;left:2px;font-size:11px;font-weight:700;color:#7a5a3a;background:#f3e6c4;border-radius:6px;padding:0 6px;line-height:15px;pointer-events:none}
 /* hoja grande: los bloques ocupan casi todo y el juego queda pequeño */
 .hoja-btn.on{background:#ffd60a!important;color:#3B2618!important}

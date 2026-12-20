@@ -11,7 +11,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 5. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
 6. **Los 8 cooperativos con mecánicas** y el Murciélago Gigante (jefe de la Cueva).
 7. **Mundo 5 · Taller de NPC** y las fichas de «Tu propio nivel» de los alumnos.
-8. **Los 4 jefes** de Robo Misiones (solo se probaron con un bot).
+8. **Los 8 jefes** de Robo Misiones (solo se probaron con un bot), los **7 Solo 3** y los **4 Desafíos viejos** con su mecánica programable.
 9. **Mina Bot (9.º):** los 3 jefes.
 10. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
 11. **Avatar de cada alumno (nuevo):** que cada alumno arme el suyo, elegir el jugador 2 en el menú de la cuenta y ver si los premios (marcos e insignias) motivan.
@@ -19,15 +19,15 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 13. **Crear y retar (nuevo):** que dos grupos hagan un nivel cada uno, lo ganen, se pasen el código y jueguen el del otro. Ver si las piezas y los tamaños se entienden. Desde diciembre 2026 las piezas van a la izquierda y se pasa a programar con «🧩 Programar mi robot». El encargo 20 (31 piezas a crayón) ya está conectado.
 13c. **Cajones:** ver con los alumnos si usan los cajones y la hoja grande; en la hoja normal, el tercer cajón queda a la derecha (hay que moverse o usar la hoja grande).
 13b. **Mi robot en una sola hoja:** revisar con los alumnos si se entiende que lo nuevo de cada isla se borra al abrir cada nivel (desde el primer cooperativo o Solo).
-14. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN.
+14. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN. **Antes, pega el `Codigo.gs` de la entrega final** en las dos hojas y publica una Nueva versión (ver `servidor/LEEME.md`). Probar el botón «📥 Descargar notas (Excel)» y el menú «3. Hacer una copia de seguridad».
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 
 1. ~~**Desafíos de los mundos viejos con las mecánicas nuevas**~~ ✅ (diciembre 2026): `dpr` resorte (solo impulsa con «subir» encima: 2,5 veces más), `dcu` cuerda hasta la bandera, `dhi` viento en la pared altísima (con ↑ de un toque hace falta el bucle) y `dfa` ascensor hasta la bandera de abajo (el ↑ decide «si ¿estoy en un ascensor? → bajar»). Falta que el profesor los juegue a mano.
 2. ~~Islas Neón y Cielo~~ ✅ (diciembre 2026, `33-neon-cielo.js`): 9 niveles cada una, con jefe, Solo y Desafío.
 3. ~~Poderes y objetos especiales~~ ✅ (`32-poderes.js`): orbe de energía, energía y cargadores, gemas, puertas con código, estrella de poder y portal propio. Idea para después: llevar orbes, gemas y códigos a los Desafíos de los mundos viejos.
-4. Las carpetas vacías `src/assets/ilustraciones-pendientes/neon` y `cielo` se pueden borrar.
-5. ~~Personajes nuevos~~ ✅ los 6 están en el juego (encargo 10). También entró el Futbolista. Falta: redibujar el Capitán con el chaleco de otro color (hoy trae la ropa completa de Luffy) y, si el profesor quiere, un guerrero original (el que llegó copia a Goku).
+4. ~~Las carpetas vacías `src/assets/ilustraciones-pendientes/neon` y `cielo`~~ ✅ borradas (entrega final).
+5. ~~Personajes nuevos~~ ✅ los 6 están en el juego (encargo 10). También entró el Futbolista. El Capitán y el Guerrero andino ya se redibujaron como personajes originales (encargo 16).
 6. Arte de los 7 enemigos nuevos (`docs/graficos/prompt-enemigos.md`); hoy se dibujan con código.
 7. Opcional: usar las piezas `plat_<mundo>_lado` del encargo 9 (hoy el borde se dibuja con código).
 8. Terreno de Fábrica, Taller y Neón: siguen con su relleno viejo (ladrillo, madera y metal combinan mejor); Neón no tiene rampas. Si el profesor quiere, pedir rampas dibujadas para esos mundos.
@@ -47,6 +47,11 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 4. **Desafíos y monedas** en los demás juegos.
 5. **Gráficos** de los demás cursos (Mina Bot incluido).
 6. **Ajustes:** el rival «Profe» de Brawl Bots es muy fácil; la misión 7 de Fútbol a veces se pierde por azar.
+
+## E. Revisión de la entrega final (diciembre 2026)
+
+Hecho: se quitó la casilla «Modo profesor» de la versión de los alumnos; el aviso de hoja vacía ya no se sale del primer cajón; servidor sin fila para las consultas, Registro con tope, sesiones vencidas en un solo borrado, copia de seguridad desde el menú y notas en CSV desde el panel.
+Se midió y se dejó como está (no vale el riesgo): los juegos en pausa pesan ~170 KB (2 % del archivo) y las pruebas los usan; las imágenes ya están bien comprimidas (recomprimir baja solo ~5 %); el progreso de un grupo con todo hecho pesa ~130 KB y solo se sube cuando cambia; los ~88 SVG viejos sin usar pesan ~150 KB y sirven de respaldo.
 
 ## D. Ideas que el profesor pidió (hay que diseñarlas con él antes)
 

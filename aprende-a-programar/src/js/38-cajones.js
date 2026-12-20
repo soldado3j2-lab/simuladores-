@@ -59,6 +59,8 @@ function cajOrdenar(){
   CAJ.soltado=null;
   // dibuja las columnas y acomoda las teclas
   const antes=new Set(D.antes), CAB=46, GAP=24; let x=6, alto=0; CAJ.cols=[];
+  const vacio=wsInner.querySelector(':scope > .ws-empty');   // el aviso de hoja vacía va dentro del primer cajón, sin salirse
+  if(vacio){ vacio.style.left='20px'; vacio.style.maxWidth='174px'; vacio.style.fontSize='14px'; }
   D.c.forEach((c,k)=>{
     const els=c.ids.map(elDe).filter(Boolean);
     const w=Math.max(200,...els.map(e=>e.offsetWidth+16));
@@ -68,7 +70,7 @@ function cajOrdenar(){
     wsInner.insertBefore(col,wsInner.firstChild);
     let y=CAB+12;
     for(const e of els){ e.style.left=(x+8)+'px'; e.style.top=y+'px'; e.classList.toggle('de-antes',antes.has(e.dataset.id)); y+=e.offsetHeight+GAP; }
-    col.style.minHeight=Math.max(y,200)+'px'; alto=Math.max(alto,y);
+    col.style.minHeight=Math.max(y,200,k===0&&vacio?vacio.offsetHeight+CAB+40:0)+'px'; alto=Math.max(alto,y);
     CAJ.cols.push([x,x+w]); x+=w+12;
   });
   const mas=document.createElement('button'); mas.type='button'; mas.className='caj-mas'; mas.style.left=x+'px'; mas.textContent='➕ Cajón';

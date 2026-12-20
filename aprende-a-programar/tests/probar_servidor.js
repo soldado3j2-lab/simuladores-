@@ -378,7 +378,9 @@ function googleFalso() {
       getMaxRows: () => Math.max(1000, filas.length),
       setFrozenRows: () => h,
       appendRow: v => { filas.push(v.map(x => String(x))); return h; },
-      deleteRow: r => { filas.splice(r - 1, 1); return h; },
+      deleteRow: r => { filas.splice(r - 1, 1); h.borrados++; return h; },
+      deleteRows: (r, n) => { filas.splice(r - 1, n); h.borrados++; return h; },
+      borrados: 0,
       getRange: (r, c, nr, nc) => ({
         getValues: () => filas.slice(r - 1, r - 1 + nr).map(f => { const o = []; for (let j = 0; j < nc; j++) { const v = f[c - 1 + j] === undefined ? '' : f[c - 1 + j]; leido.n += String(v).length; o.push(v); } return o; }),
         setValues: vs => { vs.forEach((v, k) => { while (filas.length < r + k) filas.push([]); v.forEach((x, j) => { filas[r - 1 + k][c - 1 + j] = String(x); }); }); },
@@ -509,6 +511,52 @@ prueba('adaptador de Google: subir no lee el progreso completo de toda la clase'
   si(g.leido.n < 100000, `el ranking leyó ${g.leido.n} caracteres: no necesita los programas`);
   igual(post({accion: 'bajar', token: tk.alumno5}).estado.code.x, 'y'.repeat(60000), 'el estado sigue bien');
   igual(post({accion: 'bajar', token: tk.alumno6}).estado.code.x, 'z'.repeat(60000), 'y el de los demás también');
+});
+
+prueba('candado: las consultas que solo leen no esperan; las que guardan sí', () => {
+  const {alta, pedir, env, tp} = montar();
+  const {token} = alta('ana');
+  let veces = 0; env.lock = fn => { veces++; return fn(); };
+  for (const acc of ['bajar', 'ranking']) si(pedir({accion: acc, token}).ok, acc);
+  si(pedir({accion: 'profe.grupos', token: tp, curso: 'X'}).ok && pedir({accion: 'profe.cursos', token: tp}).ok, 'profe lee');
+  igual(veces, 0, 'leer no usa el candado');
+  si(pedir({accion: 'subir', token, estado: {done: {p1: true}}, resumen: {}, base: 0}).ok, 'subir');
+  igual(veces, 1, 'guardar sí usa el candado');
+  // si el progreso se lee a medio guardar (JSON roto), bajar se repite con el candado
+  const T = tablas(env).Progreso[0], bueno = T.estado; T.estado = bueno.slice(0, 5);
+  let arreglo = false; env.lock = fn => { veces++; T.estado = bueno; arreglo = true; return fn(); };
+  const r = pedir({accion: 'bajar', token});
+  si(r.ok && arreglo && r.estado && r.estado.done.p1, 'bajar se repite con candado: ' + JSON.stringify(r).slice(0, 120));
+  si(pedir({accion: 'bajar', token, _sinCandado: false}).ok, 'el cliente no puede cambiar la bandera');
+});
+
+prueba('Registro con tope: al pasar de 5000 filas se borran las 1000 más viejas de una vez', () => {
+  const g = googleFalso();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
+  ctx.instalar(true);
+  const R = g.hojas.Registro;
+  for (let i = 0; i < 5000; i++) R.filas.push([String(i), 'u', 'viejo', '']);
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra (y anota 2 filas)');
+  const n = R.filas.length - 1;
+  si(n <= 4002 && n >= 4000, 'quedan unas 4000 filas: ' + n);
+  igual(R.borrados, 1, 'una sola llamada para borrar');
+  si(R.filas[R.filas.length - 1][2] === 'profe.entrar', 'lo nuevo se queda');
+});
+
+prueba('Sesiones vencidas se borran juntas al entrar', () => {
+  const g = googleFalso();
+  const ctx = vm.createContext(Object.assign({console}, g.globales));
+  vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
+  ctx.instalar(true);
+  const S = g.hojas.Sesiones;
+  for (let i = 0; i < 300; i++) S.filas.push(['t' + i, 'u' + i, 'alumno', '1']);
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
+  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra');
+  igual(S.filas.length, 2, 'encabezado + la sesión nueva');
+  igual(S.borrados, 1, 'una sola llamada para 300 filas');
+  si(typeof ctx.copiaSeguridad === 'function', 'menú: copia de seguridad');
 });
 
 let malos = 0;

@@ -27,6 +27,10 @@ var DIA = 24 * 3600 * 1000;
 var VUELTAS = 1000;                      // vueltas de SHA-256 para las contraseñas
 var LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sin 0/O ni 1/I/L para que no se confundan
 var MAX_INTEGRANTES = 6;
+var MAX_REGISTRO = 5000;                 // filas que guarda la pestaña Registro (al pasarlas, se borran las 1000 más viejas)
+var RECORTE = 1000;
+// acciones que solo leen: no esperan el candado (ScriptLock), así no hacen fila cuando todo el curso entra a la vez
+var SOLO_LEEN = {bajar: true, ranking: true, 'profe.cursos': true, 'profe.grupos': true, 'profe.ranking': true};
 
 function hashPassCon(env, sal, pass) {
   var h = sal + '|' + pass;
@@ -49,7 +53,20 @@ function crearAPI(env) {
   function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
   function texto(v) { return v === undefined || v === null ? '' : String(v); }
   function buscar(tabla, fn) { var f = db.filas(tabla); for (var i = 0; i < f.length; i++) if (fn(f[i])) return {i: i, fila: f[i]}; return null; }
-  function anotar(usuario, accion, detalle) { db.agregar('Registro', {fecha: env.ahora(), usuario: usuario || '', accion: accion, detalle: detalle || ''}); }
+  // el Registro guarda lo último: al pasar de MAX_REGISTRO filas se borran las más viejas de una vez
+  function anotar(usuario, accion, detalle) {
+    db.agregar('Registro', {fecha: env.ahora(), usuario: usuario || '', accion: accion, detalle: detalle || ''});
+    var n = db.cuantas ? db.cuantas('Registro') : db.filas('Registro').length;
+    if (n > MAX_REGISTRO) borrarFilas('Registro', function (r, i) { return i < n - MAX_REGISTRO + RECORTE; });
+  }
+  // borra todas las filas que cumplen fn, en tramos seguidos (una sola llamada por tramo en Google)
+  function borrarFilas(tabla, fn) {
+    var f = db.filas(tabla), idx = [];
+    for (var i = 0; i < f.length; i++) if (fn(f[i], i)) idx.push(i);
+    if (!idx.length) return;
+    if (db.borrarVarias) { db.borrarVarias(tabla, idx); return; }
+    for (var j = idx.length - 1; j >= 0; j--) db.borrar(tabla, idx[j]);
+  }
   function legible(n) { var hex = env.azar(n * 2), s = ''; for (var i = 0; i < n; i++) s += LETRAS[parseInt(hex.substr(i * 2, 2), 16) % LETRAS.length]; return s; }
 
   function normUsuario(u) { return texto(u).trim().toLowerCase(); }
@@ -134,12 +151,11 @@ function crearAPI(env) {
     return token;
   }
   function limpiarSesiones() {
-    var f = db.filas('Sesiones'), t = env.ahora();
-    for (var i = f.length - 1; i >= 0; i--) if (num(f[i].vence) < t) db.borrar('Sesiones', i);
+    var t = env.ahora();
+    borrarFilas('Sesiones', function (r) { return num(r.vence) < t; });
   }
   function cerrarSesionesDe(usuario) {
-    var f = db.filas('Sesiones');
-    for (var i = f.length - 1; i >= 0; i--) if (f[i].usuario === usuario && f[i].rol === 'alumno') db.borrar('Sesiones', i);
+    borrarFilas('Sesiones', function (r) { return r.usuario === usuario && r.rol === 'alumno'; });
   }
   // rol 'alumno' devuelve {al, gr} (filas de Alumnos y Grupos)
   function sesion(p, rol) {
@@ -257,8 +273,9 @@ function crearAPI(env) {
     },
 
     bajar: function (p) {
-      var s = sesion(p, 'alumno');
-      return datosEntrada(s.al.fila, s.gr.fila);
+      var s = sesion(p, 'alumno'), d = datosEntrada(s.al.fila, s.gr.fila);
+      if (!d.estado && d.actualizado && p._sinCandado) falla('reintentar', 'reintentar');   // se leyó a medio guardar
+      return d;
     },
 
     subir: function (p) {
@@ -416,14 +433,17 @@ function crearAPI(env) {
   return {
     atender: function (p) {
       p = p && typeof p === 'object' ? p : {};
+      p._sinCandado = !!SOLO_LEEN[p.accion];
       var fn = Object.prototype.hasOwnProperty.call(ACCIONES, p.accion) ? ACCIONES[p.accion] : null;
       if (!fn) return {ok: false, error: 'Acción desconocida.', codigo: 'datos'};
+      function correr() { var r = fn(p) || {}; if (r.ok === false) return r; r.ok = true; return r; }
       try {
-        return env.lock(function () {
-          var r = fn(p) || {};
-          if (r.ok === false) return r;
-          r.ok = true; return r;
-        });
+        // las consultas que solo leen no hacen fila: así un curso entero puede abrir el mapa a la vez
+        if (SOLO_LEEN[p.accion]) {
+          try { return correr(); } catch (e) { if (!(e instanceof Err) || e.codigo !== 'reintentar') throw e; }
+        }
+        p._sinCandado = false;
+        return env.lock(correr);
       } catch (e) {
         if (e instanceof Err) return {ok: false, error: e.error, codigo: e.codigo};
         return {ok: false, error: 'Error del servidor: ' + (e && e.message || e), codigo: 'error'};
@@ -500,6 +520,16 @@ function dbGoogle() {
       }
     },
     borrar: function (t, i) { hojaDe(t).deleteRow(i + 2); leer(t).splice(i, 1); },
+    cuantas: function (t) { return leer(t).length; },
+    // idx en orden creciente: borra de abajo hacia arriba, un deleteRows por tramo seguido
+    borrarVarias: function (t, idx) {
+      var h = hojaDe(t), L = leer(t);
+      for (var b = idx.length - 1; b >= 0;) {
+        var a = b; while (a > 0 && idx[a - 1] === idx[a] - 1) a--;
+        h.deleteRows(idx[a] + 2, b - a + 1); L.splice(idx[a], b - a + 1);
+        b = a - 1;
+      }
+    },
   };
 }
 
@@ -540,7 +570,19 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('Aprende a programar')
     .addItem('1. Instalar (crear las pestañas)', 'instalar')
     .addItem('2. Fijar o cambiar la contraseña de profesor', 'menuPassProfe')
+    .addItem('3. Hacer una copia de seguridad', 'copiaSeguridad')
     .addToUi();
+}
+
+// copia completa de la hoja (cursos, grupos, alumnos y progreso) en la misma carpeta de Drive, con la fecha
+function copiaSeguridad() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var fecha = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd HH.mm');
+  var copia = ss.copy('Copia de seguridad ' + fecha + ' · ' + ss.getName());
+  var ui;
+  try { ui = SpreadsheetApp.getUi(); } catch (e) { console.log('✔ Copia: ' + copia.getUrl()); return; }
+  ui.alert('Listo: se guardó la copia «' + copia.getName() + '» en tu Google Drive.\n\n' +
+    'Si algún día se borra algo por error, abre esa copia: tiene todo como estaba hoy.');
 }
 
 function instalar(silencioso) {

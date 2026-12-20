@@ -72,7 +72,7 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor. La lista de lo q
 ## Cómo probar
 
 - **Después de cada cambio:** `python build.py` para regenerar `dist/aprende-a-programar.html` (las pruebas lo hacen solas).
-- **A mano:** abre `src/index.html` o `dist/aprende-a-programar.html` en Chrome. En el mapa, el **Modo profesor** desbloquea todas las misiones.
+- **A mano:** abre `src/index.html` o `dist/aprende-a-programar.html` en Chrome. Para tener todo abierto usa la **versión profe** (`dist/aprende-a-programar-profe.html`): desde la entrega final (diciembre 2026) la casilla «Modo profesor» ya no está en la versión de los alumnos y `store.teacher` solo se enciende con `PROFE` (`normalizar` en `03-almacenamiento.js`).
 - **Automático:** `pip install playwright && python -m playwright install chromium`, y luego `python tests/probar_soluciones.py [robo|huerto|brawl|futbol] [--src]`. Sin `--src` construye y prueba el `dist`; con `--src` prueba los archivos separados. El script simula los juegos sin dibujarlos y prueba cada misión hasta 3 veces porque la IA rival y el clima tienen azar. Las misiones con teclado se prueban con su grabación `demo` (y `cheat`: sin la habilidad nueva no debe ganar). Los jefes salen como «jefe (jugar a mano)».
 - `python tests/probar_progreso.py`, `python tests/test_assets.py`, `node tests/probar_servidor.js`, `python tests/probar_cuentas.py` y `python tests/probar_profe.py` también deben quedar en 0 fallos. Las pruebas de cuentas no usan internet: cargan `servidor/Codigo.gs` en la página y reemplazan `fetch`.
 - **Cuentas en la vida real:** no se pueden probar contra Google desde el contenedor de Claude (no tiene acceso a `script.google.com`). La instalación se hace con `servidor/LEEME.md`.

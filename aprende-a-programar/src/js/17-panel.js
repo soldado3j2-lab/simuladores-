@@ -104,7 +104,8 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
-  pCont().innerHTML=`<div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
@@ -152,6 +153,24 @@ async function pintarEquipos(){
     tr.querySelector('.p-borrar').onclick=()=>confirmar(`<h3>🗑 Borrar grupo</h3><p>¿Borrar el grupo <b>${esc(g.nombre)}</b>, los usuarios de sus ${(g.integrantes||[]).length} integrantes y todo su progreso en la nube? No se puede deshacer.</p>`,'Borrar',async()=>{closeModal(); const x=await pLlamar('profe.borrarGrupo',{grupo:g.grupo}); if(!x.ok) return pError(x.error); await pintarCursos(); pintarEquipos();});
     tb.appendChild(tr);
   }
+}
+
+/* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
+function notasCSV(gs){
+  const juegos=GAME_ORDER.map(id=>GAMES[id]);
+  const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados','Puntos del grupo','Caídas','Último acceso del alumno']];
+  for(const g of gs){ const r=g.resumen||{};
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+  }
+  return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
+}
+function exportarNotas(gs){
+  try{
+    const url=URL.createObjectURL(new Blob([notasCSV(gs)],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+    a.href=url; a.download=`notas-${String(nombreCurso(pCurso)||pCurso).replace(/[^\wáéíóúñº.-]+/gi,'-')}-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){ pError('No se pudo crear el archivo: '+e.message); }
 }
 
 /* --- ver los programas de un grupo (solo lectura) --- */

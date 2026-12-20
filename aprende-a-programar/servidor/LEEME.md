@@ -65,6 +65,15 @@ En **Panel del profe → 🪙 Monedas** ves qué grupos ganaron cada Desafío y 
 
 En **Panel del profe → Grupos**, cada grupo tiene el botón **«＋ Agregar alumno»** (hasta 6 por grupo). Escribes el nombre y el usuario, y el panel te da una contraseña temporal para entregarle; al entrar, el alumno elige la suya. Funciona aunque el registro del curso esté cerrado. Necesita el `Codigo.gs` del 16 de diciembre de 2026 o más nuevo: si sale «Tu servidor todavía no tiene esta función», pega el código nuevo y publica una **Nueva versión** (abajo).
 
+## Entrega final (diciembre 2026): pega el código nuevo
+
+El `Codigo.gs` de la entrega final trae mejoras para cuando **todo el curso juega a la vez**. Pégalo y publica una **Nueva versión** (abajo):
+
+- **Menos espera:** abrir el mapa, el ranking y las tablas del panel ya no hacen fila; solo esperan turno las acciones que guardan algo.
+- **Hojas que no crecen sin fin:** la pestaña **Registro** guarda las últimas 5000 acciones (borra solas las más viejas) y las sesiones vencidas se borran juntas.
+- **Copia de seguridad en un clic:** menú **Aprende a programar → 3. Hacer una copia de seguridad** (queda en tu Drive con la fecha). Hazla al terminar cada parcial.
+- **Notas en Excel:** en **Panel del profe → Grupos**, el botón **«📥 Descargar notas (Excel)»** baja un archivo con una fila por alumno (misiones de cada isla, estrellas, desafíos, puntos y último acceso). Este botón funciona con cualquier versión del servidor.
+
 ## Si cambias el código del servidor
 
 Cuando el repositorio traiga un `Codigo.gs` nuevo, pégalo otra vez y luego:
@@ -77,7 +86,7 @@ Cuando el repositorio traiga un `Codigo.gs` nuevo, pégalo otra vez y luego:
 
 - **No edites a mano** las columnas `sal`, `hash`, `estado…` ni la pestaña Sesiones. Puedes mirar, filtrar y copiar todo lo que quieras.
 - **No cambies el formato de las celdas.** Están como «texto sin formato» a propósito.
-- **Copia de seguridad:** Archivo → Hacer una copia, cuando quieras.
+- **Copia de seguridad:** menú **Aprende a programar → 3. Hacer una copia de seguridad** (o Archivo → Hacer una copia), cuando quieras.
 - **Sin internet:** la app funciona igual. Un alumno que ya entró antes en esa computadora puede entrar, y el progreso del grupo se sube cuando vuelve la conexión.
 - **Contraseña olvidada:** Panel del profe → fila del grupo → 🔑 junto al nombre del alumno → le das la contraseña temporal y la app le pide una nueva. En el panel, «clave temporal» marca a quien todavía no elige la suya.
 - **Integrantes y nombres:** Panel del profe → ✏️ (nombre del grupo o de un alumno) o ✕ (quitar a un alumno). Quien creó el grupo también agrega y quita compañeros desde su botón de cuenta. Si el profe quita a quien creó el grupo, el grupo pasa al integrante más antiguo.

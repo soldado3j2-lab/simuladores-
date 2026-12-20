@@ -1030,7 +1030,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .caj-b:hover{background:rgba(59,38,24,.1)}
 .caj-mas{position:absolute;top:8px;border:2px dashed rgba(59,38,24,.35);background:#fffdf6;border-radius:12px;padding:8px 12px;font:inherit;font-weight:700;color:#3B2618;cursor:pointer;white-space:nowrap}
 .con-cajones>.stack{z-index:1}
-.con-cajones>.ws-empty{margin-top:56px}
+.con-cajones>.ws-empty{margin-top:56px;font-size:14px;line-height:1.45}
 .stack.de-antes::before{content:"📦 de antes";position:absolute;top:-17px;left:2px;font-size:11px;font-weight:700;color:#7a5a3a;background:#f3e6c4;border-radius:6px;padding:0 6px;line-height:15px;pointer-events:none}
 /* hoja grande: los bloques ocupan casi todo y el juego queda pequeño */
 .hoja-btn.on{background:#ffd60a!important;color:#3B2618!important}
@@ -1202,7 +1202,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
     <button class="ghost" id="btnFreeMap">🧪 Modo libre</button>
   </div>
   <div class="grid" id="levelGrid"></div>
-  <label class="teacher"><input type="checkbox" id="teacherMode"> Modo profesor: desbloquear todas las misiones</label>
+  <!-- «Modo profesor» quitado de la versión de alumnos (entrega final): todo abierto solo en la versión profe -->
+  <input type="checkbox" id="teacherMode" hidden>
 </section>
 
 <!-- LEVEL -->
@@ -2613,6 +2614,7 @@ function normalizar(s){
     if(D[fin]||D[{ca:'b2',ha:'b3',fa:'b4'}[n1]]) for(const k of [n1,...resto]) D[k]=true;
   }
   if(!st.est||typeof st.est!=='object') st.est={};
+  st.teacher=typeof PROFE!=='undefined'&&PROFE===true;   // un alumno no puede abrir todo: solo la versión profe (profe.js)
   return st;
 }
 function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}
@@ -10393,7 +10395,8 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
-  pCont().innerHTML=`<div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
@@ -10441,6 +10444,24 @@ async function pintarEquipos(){
     tr.querySelector('.p-borrar').onclick=()=>confirmar(`<h3>🗑 Borrar grupo</h3><p>¿Borrar el grupo <b>${esc(g.nombre)}</b>, los usuarios de sus ${(g.integrantes||[]).length} integrantes y todo su progreso en la nube? No se puede deshacer.</p>`,'Borrar',async()=>{closeModal(); const x=await pLlamar('profe.borrarGrupo',{grupo:g.grupo}); if(!x.ok) return pError(x.error); await pintarCursos(); pintarEquipos();});
     tb.appendChild(tr);
   }
+}
+
+/* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
+function notasCSV(gs){
+  const juegos=GAME_ORDER.map(id=>GAMES[id]);
+  const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados','Puntos del grupo','Caídas','Último acceso del alumno']];
+  for(const g of gs){ const r=g.resumen||{};
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+  }
+  return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
+}
+function exportarNotas(gs){
+  try{
+    const url=URL.createObjectURL(new Blob([notasCSV(gs)],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+    a.href=url; a.download=`notas-${String(nombreCurso(pCurso)||pCurso).replace(/[^\wáéíóúñº.-]+/gi,'-')}-${new Date().toISOString().slice(0,10)}.csv`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }catch(e){ pError('No se pudo crear el archivo: '+e.message); }
 }
 
 /* --- ver los programas de un grupo (solo lectura) --- */
@@ -11344,6 +11365,8 @@ function cajOrdenar(){
   CAJ.soltado=null;
   // dibuja las columnas y acomoda las teclas
   const antes=new Set(D.antes), CAB=46, GAP=24; let x=6, alto=0; CAJ.cols=[];
+  const vacio=wsInner.querySelector(':scope > .ws-empty');   // el aviso de hoja vacía va dentro del primer cajón, sin salirse
+  if(vacio){ vacio.style.left='20px'; vacio.style.maxWidth='174px'; vacio.style.fontSize='14px'; }
   D.c.forEach((c,k)=>{
     const els=c.ids.map(elDe).filter(Boolean);
     const w=Math.max(200,...els.map(e=>e.offsetWidth+16));
@@ -11353,7 +11376,7 @@ function cajOrdenar(){
     wsInner.insertBefore(col,wsInner.firstChild);
     let y=CAB+12;
     for(const e of els){ e.style.left=(x+8)+'px'; e.style.top=y+'px'; e.classList.toggle('de-antes',antes.has(e.dataset.id)); y+=e.offsetHeight+GAP; }
-    col.style.minHeight=Math.max(y,200)+'px'; alto=Math.max(alto,y);
+    col.style.minHeight=Math.max(y,200,k===0&&vacio?vacio.offsetHeight+CAB+40:0)+'px'; alto=Math.max(alto,y);
     CAJ.cols.push([x,x+w]); x+=w+12;
   });
   const mas=document.createElement('button'); mas.type='button'; mas.className='caj-mas'; mas.style.left=x+'px'; mas.textContent='➕ Cajón';

@@ -33,6 +33,7 @@ function normalizar(s){
     if(D[fin]||D[{ca:'b2',ha:'b3',fa:'b4'}[n1]]) for(const k of [n1,...resto]) D[k]=true;
   }
   if(!st.est||typeof st.est!=='object') st.est={};
+  st.teacher=typeof PROFE!=='undefined'&&PROFE===true;   // un alumno no puede abrir todo: solo la versión profe (profe.js)
   return st;
 }
 function leerStore(clave){try{return JSON.parse(localStorage.getItem(clave)||'null');}catch(e){return null;}}

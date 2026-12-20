@@ -689,6 +689,22 @@ def panel_editar_grupo_y_alumno(t):
 
 
 @prueba
+def panel_descargar_notas(t):
+    p, codigo, _, ga, gb = con_grupos(t)
+    abrir_curso(p, codigo, ga)
+    si(p.is_visible("#pExportar"), "botón «Descargar notas»")
+    with p.expect_download() as d:
+        p.click("#pExportar")
+    csv = open(d.value.path(), encoding="utf-8-sig").read().splitlines()
+    si(csv[0].startswith("Grupo;Alumno;Usuario"), "encabezados: %r" % csv[0])
+    filas = {f.split(";")[2]: f.split(";") for f in csv[1:]}
+    si(set(filas) == {"ana", "luis", "beto"}, "una fila por alumno: %r" % list(filas))
+    si(filas["ana"][0] == "Cohetes" and filas["ana"][3] == "3", "misiones del grupo: %r" % filas["ana"])
+    x = p.evaluate("notasCSV([{nombre: '=HYPERLINK(1)', puntos: 0, resumen: {}, integrantes: [{nombre: 'A; \"b\"', usuario: 'u'}]}])")
+    si("'=HYPERLINK" in x and '"A; ""b"""' in x, "sin fórmulas y con comillas: %r" % x[-80:])
+
+
+@prueba
 def panel_reset_ver_quitar_mover_borrar(t):
     p, codigo, tp, ga, gb = con_grupos(t)
     otro = srv(p, {"accion": "profe.crearCurso", "token": tp, "nombre": "8.º B"})["codigo"]
