@@ -36,6 +36,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 10. Avatar ✅ (`36-avatar.js`). Idea para después: mostrar los retratos en el ranking y en el panel del profe.
 11. ✅ **Encargo de arte 17 conectado (`docs/graficos/prompt-pasos.md`, 21 dibujos):** pasos para los que hoy se deslizan (Yeti, Robot de pruebas, Escarabajo, Arcade, pingüino, escorpión), aleteo (Murciélago Gigante, murciélago y pájaro), salto y mareado del Rey Slime, el Escarabajo hecho bola, bola de nieve, bola de arena, bomba y humo. Conectados y revisados en capturas (los pasos no saltan de lugar). El encargo 18 corrigió el Robot de pruebas al caminar (ya no se ve delgado) y la bomba (gris).
 11b. ✅ **Encargo de arte 19 conectado (`docs/graficos/prompt-acciones.md`, 38 dibujos):** acciones de jefes, enemigos y personajes (lanzar, bombas, disparar, salto, picada, trepar, cuerda). Revisados en el juego; cada jefe carga todos sus dibujos al aparecer (`precargaJefe`).
+11c. **Encargo de arte 22 (`docs/graficos/prompt-encargo22.md`, 16 dibujos, pendiente):** `prepara` y `golpe` de los 8 jefes. El código ya está listo (`poseNuevaJefe`); cuando lleguen, se conectan solos.
 12. Llevar el «cuaderno abierto» a la pantalla de los demás juegos (hoy solo Robo Misiones).
 
 ## C. Otros juegos (en pausa indefinida: el profesor quiere terminar bien Robo Misiones primero)

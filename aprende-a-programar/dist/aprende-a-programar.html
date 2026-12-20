@@ -7049,6 +7049,7 @@ const JEFES_EXTRA={
       if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128; let n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
         if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'escarabajo',n);
         if(B.state==='throw'&&B.throws>0&&B.t%26<13&&typeof listoIl==='function'&&listoIl('jefe_escarabajo_lanza')) n='lanza';   // encargo 19: toma la bola antes de lanzarla
+        if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'escarabajo'); if(nv) n=nv; }   // encargo 22
         if(dibIlus('jefe_escarabajo_'+n,bcx-S/2+sx,suelo-S+10,S,S,d>0)){ if(B.state==='dizzy') dizzyStars(bcx,B.y-4,40); return; } }
       ctx.save(); ctx.translate(bcx,suelo-B.h/2);
       if(B.state==='roll'&&typeof imgIlus==='function'&&imgIlus('jefe_escarabajo_bola')){ const D=B.h+14; ctx.rotate(B.x/22*d); ctx.drawImage(imgIlus('jefe_escarabajo_bola'),-D/2,-D/2,D,D); ctx.restore(); return; }   // encargo 17
@@ -7983,6 +7984,7 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
     let n=B.state==='dizzy'?'mareado':(B.state==='shoot'||B.state==='pantalla')?'ataque':'idle';
     if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'arcade',n);
     if(B.state==='shoot'&&typeof listoIl==='function'&&listoIl('jefe_arcade_dispara')) n='dispara';   // encargo 19
+    if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'arcade'); if(nv) n=nv; }   // encargo 22
     if(!dibIlus('jefe_arcade_'+n,bcx-S/2,suelo-S+6,S,S,false)){
       ctx.fillStyle='#6a5acd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3; rr(B.x,B.y,B.w,B.h,10); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }
@@ -8147,7 +8149,8 @@ JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
   },
   draw(B,bcx){
     {   // acuarela (encargo 14): mira a la izquierda; descansa = mareado, baja o vuela soltando rayos = ataque
-      const n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      let n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'tormenta'); if(nv) n=nv; }   // encargo 22
       const flip=!!(players[0]&&players[0].x>bcx);
       if(dibIlus('jefe_tormenta_'+n,bcx-S/2,B.y+B.h/2-S*0.53,S,S,flip)){ if(B.state==='descansa') dizzyStars(bcx,B.y-4,34); return; }
     }
@@ -10818,7 +10821,8 @@ function checkGris(im){
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
   const sq=B.state==='jump'?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
-  const n=B.state==='jump'&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
+  const nv=poseNuevaJefe(B,'slime_rey');
+  const n=nv?'jefe_slime_rey_'+nv:B.state==='jump'&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
   return dibIlus(n,bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
 }
 
@@ -10843,9 +10847,27 @@ function accionJefe(B,k){
   if(B.kind==='bigbot'&&B.state==='jump'&&!B.onGround) return L('jumpup');
   return null;
 }
+/* encargo 22: «prepara» (aviso justo antes del ataque) y «golpe» (acaba de recibir un golpe).
+   Solo si el dibujo ya llegó y cargó; si no, null y se ve como antes. k = nombre del jefe en los dibujos */
+function poseNuevaJefe(B,k){
+  if(!B||B.state==='dead') return null;
+  const ok=n=>listoIl(`jefe_${k}_${n}`)?n:null, t=B.t||0, f=B.hp<=2;
+  if((B.inv||0)>12) return ok('golpe');
+  let prep=false;
+  if(B.kind==='slime') prep=B.state==='idle'&&t>(f?35:55)-20;
+  else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep';
+  else if(B.kind==='murcielago') prep=B.state==='warn';
+  else if(B.kind==='mecha') prep=B.state==='laser'&&!!B.laserWarn;
+  else if(B.kind==='bigbot') prep=(B.state==='walk'&&t>(f?60:85)-16)||(B.state==='shoot'&&t>(f?115:100)-18);
+  else if(B.kind==='arcade') prep=B.state==='walk'&&t>(B.hp<=2?50:70)-18;
+  else if(B.kind==='tormenta') prep=B.state==='vuela'&&t%66>=52;
+  return prep?ok('prepara'):null;
+}
 function bossPaso(B,n){
   const base=n.replace(/_(idle|attack|dizzy)$/,''), k=JEFE_ILUS[base.slice(5)]; if(!k) return n;
+  const nv=poseNuevaJefe(B,k); if(nv==='golpe') return base+'_hurt';
   const mov=seMueve(B), act=accionJefe(B,k); if(act) return base+'_'+act;
+  if(nv) return base+'_prep';
   if(!n.endsWith('_idle')&&!(B.kind==='yeti'&&B.state==='charge')) return n;
   if(B.kind==='yeti'&&B.state==='charge') return listoIl('jefe_yeti_embiste')?base+'_run':n;
   if(B.state==='walk'&&mov&&listoIl(`jefe_${k}_caminar`)&&listoIl(`jefe_${k}_caminar2`)) return base+(Math.floor(frame/9)%2?'_walk2':'_walk1');
@@ -10978,11 +11000,11 @@ const SUST_ILUS={
 const TRAMP={_r:[33,0,62,42],_h:.5};
 const SUST_EXTRA={pel_cinta_1:{_r:[6,0,82,54],_h:.66,_rel:true}, pel_cinta_2:{_r:[6,0,82,54],_h:.66,_rel:true}, obj_trampilla_roja:TRAMP, obj_trampilla_azul:TRAMP, obj_trampilla_verde:TRAMP, pel_vagoneta:{_r:[0,20,96,76]}};
 const JEFE_ILUS={bat:'murcielago',yeti:'yeti',mecha:'mecha',bigbot:'robot_pruebas'}, EST_JEFE={idle:'idle',attack:'ataque',dizzy:'mareado',walk1:'caminar',walk2:'caminar2',run:'embiste',flap:'aleteo',
-  throw1:'lanza',throw2:'lanza2',bombs:'bombas',shoot:'dispara',jumpup:'salto'};   // los 5 últimos: encargo 19
+  throw1:'lanza',throw2:'lanza2',bombs:'bombas',shoot:'dispara',jumpup:'salto',prep:'prepara',hurt:'golpe'};   // prep y hurt: encargo 22   // los 5 últimos: encargo 19
 function nombreIlus(name){
   if(SUST_ILUS[name]) return SUST_ILUS[name];
   let m=/^deco_([a-z]+)_(\d+)$/.exec(name); if(m&&FONDO_DE[m[1]]) return `ado_${FONDO_DE[m[1]]}_${m[2]}`;
-  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap|throw1|throw2|bombs|shoot|jumpup)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
+  m=/^boss_([a-z]+)_(idle|attack|dizzy|walk1|walk2|run|flap|throw1|throw2|bombs|shoot|jumpup|prep|hurt)$/.exec(name); if(m&&JEFE_ILUS[m[1]]) return `jefe_${JEFE_ILUS[m[1]]}_${EST_JEFE[m[2]]}`;
   return null;
 }
 const hayIlus=name=>{const n=nombreIlus(name); return ARTE_ILUS.on&&typeof ILUS!=='undefined'&&!!n&&!!ILUS[n];};

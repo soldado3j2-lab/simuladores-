@@ -65,6 +65,7 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
     let n=B.state==='dizzy'?'mareado':(B.state==='shoot'||B.state==='pantalla')?'ataque':'idle';
     if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'arcade',n);
     if(B.state==='shoot'&&typeof listoIl==='function'&&listoIl('jefe_arcade_dispara')) n='dispara';   // encargo 19
+    if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'arcade'); if(nv) n=nv; }   // encargo 22
     if(!dibIlus('jefe_arcade_'+n,bcx-S/2,suelo-S+6,S,S,false)){
       ctx.fillStyle='#6a5acd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3; rr(B.x,B.y,B.w,B.h,10); ctx.fill(); ctx.stroke();
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }
@@ -229,7 +230,8 @@ JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
   },
   draw(B,bcx){
     {   // acuarela (encargo 14): mira a la izquierda; descansa = mareado, baja o vuela soltando rayos = ataque
-      const n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      let n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'tormenta'); if(nv) n=nv; }   // encargo 22
       const flip=!!(players[0]&&players[0].x>bcx);
       if(dibIlus('jefe_tormenta_'+n,bcx-S/2,B.y+B.h/2-S*0.53,S,S,flip)){ if(B.state==='descansa') dizzyStars(bcx,B.y-4,34); return; }
     }

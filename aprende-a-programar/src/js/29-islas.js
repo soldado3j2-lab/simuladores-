@@ -103,6 +103,7 @@ const JEFES_EXTRA={
       if(B.state!=='roll'&&typeof dibIlus==='function'){ const S=128; let n=B.state==='dizzy'?'mareado':(B.state==='throw'||B.state==='prep')?'ataque':'idle', sx=B.state==='prep'?Math.sin(frame*1.3)*2:0;
         if(typeof pasoJefeExtra==='function') n=pasoJefeExtra(B,'escarabajo',n);
         if(B.state==='throw'&&B.throws>0&&B.t%26<13&&typeof listoIl==='function'&&listoIl('jefe_escarabajo_lanza')) n='lanza';   // encargo 19: toma la bola antes de lanzarla
+        if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'escarabajo'); if(nv) n=nv; }   // encargo 22
         if(dibIlus('jefe_escarabajo_'+n,bcx-S/2+sx,suelo-S+10,S,S,d>0)){ if(B.state==='dizzy') dizzyStars(bcx,B.y-4,40); return; } }
       ctx.save(); ctx.translate(bcx,suelo-B.h/2);
       if(B.state==='roll'&&typeof imgIlus==='function'&&imgIlus('jefe_escarabajo_bola')){ const D=B.h+14; ctx.rotate(B.x/22*d); ctx.drawImage(imgIlus('jefe_escarabajo_bola'),-D/2,-D/2,D,D); ctx.restore(); return; }   // encargo 17

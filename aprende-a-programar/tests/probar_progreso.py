@@ -1231,6 +1231,39 @@ async () => {
 }
 """)
 
+# Encargo 22: «prepara» y «golpe» de los 8 jefes. Sin los dibujos nada cambia; con ellos, se usan en su momento.
+prueba("jefes: prepara y golpe del encargo 22")(r"""
+async () => {
+  const malo = [];
+  const casos = () => ({
+    slime_rey: {kind:'slime', state:'idle', t:50, hp:5},
+    yeti: {kind:'yeti', state:'prep', t:5, hp:5},
+    escarabajo: {kind:'escarabajo', state:'prep', t:5, hp:5},
+    murcielago: {kind:'murcielago', state:'warn', t:5, hp:5},
+    mecha: {kind:'mecha', state:'laser', t:5, hp:5, laserWarn:true},
+    robot_pruebas: {kind:'bigbot', state:'shoot', t:95, hp:5},
+    arcade: {kind:'arcade', state:'walk', t:60, hp:5},
+    tormenta: {kind:'tormenta', state:'vuela', t:60, hp:4},
+  });
+  const ks = Object.keys(casos()), nuevos = [];
+  for (const k of ks) for (const e of ['prepara','golpe']) nuevos.push('jefe_'+k+'_'+e);
+  const guardo = {}; for (const n of nuevos) { guardo[n] = ILUS[n]; delete ILUS[n]; delete ARTE_ILUS.cache[n]; }
+  for (const [k, B] of Object.entries(casos())) { if (poseNuevaJefe(B, k) !== null) malo.push('sin dibujo ' + k + ' cambió'); B.inv = 25; if (poseNuevaJefe(B, k) !== null) malo.push('sin dibujo golpe ' + k); }
+  for (const k of ks) { ILUS['jefe_'+k+'_prepara'] = guardo['jefe_'+k+'_prepara'] || ILUS['jefe_'+k+'_mareado'] || ILUS['jefe_slime_rey']; ILUS['jefe_'+k+'_golpe'] = guardo['jefe_'+k+'_golpe'] || ILUS['jefe_'+k+'_mareado'] || ILUS['jefe_slime_rey']; }
+  for (const n of nuevos) imgIlus(n); await new Promise(res => setTimeout(res, 600));
+  for (const [k, B] of Object.entries(casos())) {
+    if (poseNuevaJefe(B, k) !== 'prepara') malo.push(k + ' no prepara');
+    B.inv = 25; if (poseNuevaJefe(B, k) !== 'golpe') malo.push(k + ' sin golpe');
+    B.inv = 5; B.state = 'dizzy'; B.laserWarn = false; if (poseNuevaJefe(B, k) !== null) malo.push(k + ' prepara cuando no toca');
+  }
+  if (bossSprite({kind:'yeti', state:'prep', t:5, hp:5, x:100, dir:1}) !== 'boss_yeti_prep') malo.push('yeti prep: ' + bossSprite({kind:'yeti', state:'prep', t:5, hp:5, x:100, dir:1}));
+  if (bossSprite({kind:'murcielago', state:'dizzy', t:5, hp:5, x:100, inv:25}) !== 'boss_bat_hurt') malo.push('murciélago golpe: ' + bossSprite({kind:'murcielago', state:'dizzy', t:5, hp:5, x:100, inv:25}));
+  if (nombreIlus('boss_bigbot_prep') !== 'jefe_robot_pruebas_prepara' || nombreIlus('boss_bat_hurt') !== 'jefe_murcielago_golpe') malo.push('nombres de los dibujos');
+  for (const n of nuevos) { if (guardo[n]) ILUS[n] = guardo[n]; else delete ILUS[n]; delete ARTE_ILUS.cache[n]; }
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
 # Aventura: cada 5 estrellas +1 vida (hasta 2 más) y una estrella de poder en cada misión que no es jefe.
 prueba("aventura: estrellas dan vidas, pausa y estaciones")(r"""
 () => {
