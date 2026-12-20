@@ -78,6 +78,10 @@ function mezclar(local,otro){
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
   m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
+  // Aprende (43-aprende.js): respuesta al primer intento → si dos PCs del grupo la tienen, gana la más baja (la primera que falló); resueltas: todas
+  { const a=viejo.apr&&typeof viejo.apr==='object'?viejo.apr:{}, b=nuevo.apr&&typeof nuevo.apr==='object'?nuevo.apr:{}, t={};
+    for(const o of [a.t,b.t]) if(o&&typeof o==='object') for(const k in o){ const v=o[k]===1?1:0; t[k]=k in t?Math.min(t[k],v):v; }
+    m.apr={t,ok:Object.assign({},a.ok||{},b.ok||{})}; }
   m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
@@ -91,6 +95,8 @@ function calcResumen(){
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
     for(const l of L) if(l.desafio) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
+  // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
+  if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of LECCIONES){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
   return r;
 }
 

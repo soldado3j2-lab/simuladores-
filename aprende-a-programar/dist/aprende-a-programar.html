@@ -1134,25 +1134,49 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .desh .mini:disabled{opacity:.4;cursor:default}
 
 /* ===== APRENDE (43-aprende.js): una lección por isla ===== */
-#aprende{flex-direction:column;align-items:center;gap:14px;padding:18px 16px 30px;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.55),transparent 38%),radial-gradient(circle at 50% 40%,#f8eed6,#ead6a8);color:var(--tinta)}
-#aprende .map-head h2{color:var(--lapiz-osc)}
-.apr-libro{width:min(1180px,100%);display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
-.apr-lista{display:flex;flex-direction:column;gap:8px;position:sticky;top:10px}
-.apr-lec{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border:2px solid #c9a96b;border-radius:14px;background:#fffdf6;color:var(--tinta);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
-.apr-lec b{display:block;font-size:15px}
-.apr-lec small{display:block;color:var(--tinta-suave);margin-top:2px}
-.apr-lec.activa{border-color:#3B2618;box-shadow:0 3px 0 #3B2618;background:#fff3cf}
-.apr-lec.lista small{color:var(--verde);font-weight:700}
-.apr-isla{width:52px;height:40px;object-fit:contain;flex:none}
-.apr-pagina{background:#fffdf6;border:2px solid #3B2618;border-radius:18px;box-shadow:0 6px 0 rgba(59,38,24,.25);padding:18px 22px;min-width:0}
-.apr-cab small{color:var(--tinta-suave);font-weight:700}
-.apr-cab h2{margin:2px 0;font-size:30px;color:var(--lapiz-osc);line-height:1.1}
-.apr-cab p{margin:0;font-size:18px;font-style:italic}
-.apr-pags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px;border-bottom:2px dashed #dcc79a;padding-bottom:10px}
-.apr-pag{font:inherit;font-weight:700;font-size:16px;padding:6px 14px;border-radius:12px;border:2px solid #c9a96b;background:var(--papel-2);color:var(--tinta);cursor:pointer}
-.apr-pag.activa{background:#3B2618;color:#fff7e6;border-color:#3B2618}
-.apr-tarjeta,.apr-sim,.apr-ej,.apr-juego{background:var(--papel-2);border:1.5px solid #dcc79a;border-radius:14px;padding:12px 16px;margin-bottom:12px}
-.apr-tarjeta h3,.apr-sim h3{margin:0 0 6px;font-size:20px;color:var(--lapiz-osc)}
+#aprende{flex-direction:column;align-items:center;gap:12px;padding:16px 14px 30px;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.35),transparent 38%),radial-gradient(circle at 50% 40%,#d9ae72,#b8864c);color:var(--tinta)}
+.cua-arte #aprende{background:var(--cua-mesa) 0 0/512px 512px,#c99a5b}
+/* barra de arriba, sobre el pupitre */
+.apr-barra{width:min(1260px,97vw);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.apr-titulo{font-weight:800;font-size:30px;color:#fffdf6;text-shadow:2px 2px 0 #3B2618,-1px -1px 0 #3B2618;transform:rotate(-1.5deg);margin-left:6px}
+.apr-barra-sp{flex:1}
+/* el cuaderno: índice (izquierda) y lección (derecha); la espiral queda entre las dos hojas */
+#aprende .apr-libro{width:min(1260px,97vw);grid-template-columns:290px 1fr;min-height:min(640px,82vh);align-items:stretch}
+#aprende .apr-libro::after{left:calc(14px + 290px)}
+#aprende .rm-pag{justify-content:flex-start;padding:24px 22px 26px 26px}
+#aprende .apr-pagina{padding-left:38px}
+.apr-izq{align-items:stretch!important}
+.apr-izq .rm-islas-t{margin:0 0 4px;font-size:22px;transform:rotate(-1.5deg)}
+.apr-lista{display:flex;flex-direction:column;gap:2px}
+.apr-lec{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 8px;border:0;border-bottom:1.5px dashed rgba(59,38,24,.25);border-radius:6px;background:transparent;color:var(--tinta);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;transition:transform .12s}
+.apr-lec:hover{transform:translateX(3px)}
+.apr-lec b{display:block;font-size:15.5px}
+.apr-lec small{display:block;color:var(--tinta-suave);margin-top:2px;font-weight:700}
+.apr-lec.activa{background:linear-gradient(transparent 8%,rgba(255,214,64,.55) 8%,rgba(255,214,64,.55) 92%,transparent 92%);border-bottom-color:transparent}
+.apr-lec.lista small{color:var(--verde)}
+.apr-isla{width:58px;height:44px;object-fit:cover;flex:none;border-radius:6px;border:3px solid #fff;box-shadow:0 2px 4px rgba(59,38,24,.3);transform:rotate(-2deg)}
+.apr-lec:nth-child(even) .apr-isla{transform:rotate(2deg)}
+.apr-pagina{min-width:0}
+.apr-cab{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.apr-cab small{color:#7a5a3a;font-weight:700}
+.apr-cab h2{margin:2px 0;font-size:34px;color:#3B2618;line-height:1.05;text-shadow:3px 3px 0 #f3cf7e}
+.apr-cab p{margin:2px 0 0;font-size:18px;font-style:italic;color:#5a4330}
+/* nota del grupo: sello de profe en tinta roja */
+.apr-nota{flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 14px;border:3px solid #c0392b;border-radius:16px;color:#c0392b;transform:rotate(3deg);background:rgba(255,255,255,.55);text-align:center}
+.apr-nota small{grid-column:1/-1;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#c0392b}
+.apr-nota b{font-size:34px;line-height:1;font-weight:800}
+.apr-nota b.vacia{font-size:18px;opacity:.8}
+.apr-nota span{font-weight:800}
+.apr-nota em{grid-column:1/-1;font-style:normal;font-size:12px;font-weight:700;color:#8a4a3a}
+/* pestañas de colores, como separadores del cuaderno */
+.apr-pags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px;padding-bottom:8px;border-bottom:3px solid #3B2618}
+.apr-pag{font:inherit;font-weight:800;font-size:15.5px;padding:7px 14px 6px;border-radius:12px 12px 4px 4px;border:2px solid #3B2618;color:#3B2618;cursor:pointer;box-shadow:0 3px 0 rgba(59,38,24,.35);transform:translateY(2px)}
+.apr-pag:nth-child(1){background:#ffe8a3}.apr-pag:nth-child(2){background:#cfe8ff}.apr-pag:nth-child(3){background:#d6f0c2}.apr-pag:nth-child(4){background:#ffd2c7}.apr-pag:nth-child(5){background:#e6d8ff}
+.apr-pag:hover{transform:translateY(0)}
+.apr-pag.activa{transform:translateY(-3px) rotate(-1deg);box-shadow:0 5px 0 #3B2618;outline:3px solid #3B2618;outline-offset:-1px}
+.apr-tarjeta,.apr-sim,.apr-ej,.apr-juego,.apr-taller-lista{background:#fffaf0;border:2px solid #3B2618;border-radius:12px;padding:12px 16px;margin-bottom:14px;box-shadow:3px 4px 0 rgba(59,38,24,.18)}
+.apr-tarjeta:nth-child(odd){transform:rotate(-.3deg)}.apr-tarjeta:nth-child(even){transform:rotate(.3deg)}
+.apr-tarjeta h3,.apr-sim h3{margin:0 0 6px;font-size:21px;color:#3B2618}
 .apr-tarjeta p{margin:0;font-size:17px;line-height:1.5}
 .apr-blq{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding:10px;background:#fff;border-radius:10px;border:1px dashed #dcc79a}
 .apr-blq .stack{position:relative}
@@ -1252,7 +1276,33 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .apr-nivel.cerrado{opacity:.6;box-shadow:none}
 .apr-nivel.cerrado small{color:var(--tinta-suave)}
 :is(.apr-lec,.apr-pag,.apr-op,.apr-boton,.apr-nivel,.apr-gema):focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
-@media (max-width:800px){ .apr-libro{grid-template-columns:1fr} .apr-lista{position:static;flex-direction:row;overflow-x:auto} .apr-lec{min-width:200px} .apr-dos{grid-template-columns:1fr} }
+/* ejercicios con bloques (44-aprende-taller.js) */
+.apr-tej{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;margin:10px 0;padding:12px 14px;border:2px solid #3B2618;border-radius:14px;background:#fff;color:var(--tinta);box-shadow:0 4px 0 #3B2618;cursor:pointer;transition:transform .12s}
+.apr-tej:hover{transform:translateY(-2px)}
+.apr-tej:active{transform:translateY(3px);box-shadow:0 1px 0 #3B2618}
+.apr-tej-n{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;background:#d6f0c2;border:2px solid #3B2618}
+.apr-tej-t{flex:1;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.apr-tej-t b{font-size:18px}
+.apr-chips{display:flex;flex-wrap:wrap;gap:4px}
+.apr-chips i{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:#efe2c2}
+.apr-tej-ir{flex:none;font-weight:800;font-size:16px;padding:8px 14px;border-radius:12px;background:#ffd23f;border:2px solid #3B2618;text-align:center}
+.apr-tej.hecho .apr-tej-n{background:#5aa63b;color:#fff}
+.apr-tej.hecho .apr-tej-ir{background:#e9f6ef;color:var(--verde)}
+.apr-tej-ir small{font-weight:700;color:var(--tinta-suave)}
+.apr-aviso{background:#fff3cf;border:2px dashed #e0a23b;border-radius:10px;padding:8px 12px}
+:is(.apr-tej,#aprende .rm-b):focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+/* panel del profe: notas de Aprende por lección */
+.p-apr{display:grid;grid-template-columns:repeat(4,auto);gap:3px}
+.p-apr span{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:1px 3px;border-radius:6px;background:#fff3cf;font-weight:800;font-size:13px;line-height:1.1}
+.p-apr span small{font-weight:600;font-size:10px;opacity:.75}
+.p-apr span.p-lleno{background:#dff3d4}
+.p-apr span.p-cero{background:#f1ece2;color:#9a8a75}
+/* modo proyector: letra grande y solo la lección */
+body.apr-proy #aprende .apr-izq,body.apr-proy #aprImprimir,body.apr-proy #aprImprimirTodas{display:none}
+body.apr-proy #aprende .apr-libro{grid-template-columns:1fr;width:min(1500px,99vw)}
+body.apr-proy #aprende .apr-libro::after{display:none}
+body.apr-proy #aprende .apr-pagina{zoom:1.3;border-radius:6px}
+@media (max-width:820px){ #aprende .apr-libro{grid-template-columns:1fr} #aprende .apr-libro::after{display:none} .apr-izq{order:1!important} .apr-lista{flex-direction:row;overflow-x:auto} .apr-lec{min-width:190px} .apr-dos{grid-template-columns:1fr} .apr-cab{flex-direction:column} #aprende .apr-pagina{padding-left:18px} }
 /* ficha impresa */
 #aprPrint{display:none}
 body.apr-imprime>*:not(#aprPrint){display:none!important}
@@ -1322,15 +1372,21 @@ body.apr-imprime #aprPrint{display:block}
 <div id="aprPrint" aria-hidden="true"></div>
 <!-- APRENDE (43-aprende.js): una lección por isla, para la clase -->
 <section id="aprende" class="screen">
-  <div class="map-head">
-    <button class="ghost" id="aprBack" type="button">← Inicio</button>
-    <h2>📘 Aprende</h2>
-    <button class="ghost" id="aprImprimir" type="button">🖨️ Imprimir esta ficha</button>
-    <button class="ghost" id="aprImprimirTodas" type="button">🖨️ Las 8 fichas</button>
+  <!-- el mismo cuaderno abierto sobre el pupitre que la bienvenida (39-bienvenida.js): índice a la izquierda, lección a la derecha -->
+  <div class="apr-barra">
+    <button class="rm-b" id="aprBack" type="button">← Inicio</button>
+    <span class="apr-titulo">📘 Aprende</span>
+    <span class="apr-barra-sp"></span>
+    <button class="rm-b" id="aprProyectar" type="button" aria-pressed="false" title="Letra grande para explicar en clase (Esc para salir)">📽️ Proyectar</button>
+    <button class="rm-b" id="aprImprimir" type="button">🖨️ Imprimir esta ficha</button>
+    <button class="rm-b" id="aprImprimirTodas" type="button">🖨️ Las 8 fichas</button>
   </div>
-  <div class="apr-libro">
-    <nav class="apr-lista" id="aprLista" aria-label="Lecciones"></nav>
-    <div class="apr-pagina">
+  <div class="rm-libro apr-libro">
+    <div class="rm-pag rm-izq apr-izq">
+      <p class="rm-islas-t">Lecciones</p>
+      <nav class="apr-lista" id="aprLista" aria-label="Lecciones"></nav>
+    </div>
+    <div class="rm-pag rm-der apr-pagina">
       <div class="apr-cab" id="aprCab"></div>
       <div class="apr-pags" id="aprPags" role="tablist"></div>
       <div class="apr-cuerpo" id="aprCuerpo"></div>
@@ -2833,7 +2889,7 @@ function codeFor(lv){
   return store.code[lv.id];
 }
 let GAME='robo';
-const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:GAME==='mina'?store.robotM:store.robot;
+const robotOf=()=>GAME==='huerto'?store.robotH:GAME==='brawl'?store.robotB:GAME==='futbol'?store.robotF:GAME==='ciudad'?store.robotC:GAME==='robo2'?store.robot2:GAME==='mina'?store.robotM:GAME==='apr'?AP_ROBOT:store.robot;
 const curStacks=()=>zone==='robot'?robotOf()[curPlayer]:codeFor(level)[curPlayer];
 // mando con pocos botones (Fábrica, fase 2): level.mando = teclas que existen (o una lista por jugador);
 // las demás «al presionar tecla» se apagan y «¿tecla … presionada?» dice que no → una tecla tiene que DECIDIR con «si»
@@ -2858,7 +2914,7 @@ function temaMundo(id){
   const act=id||(document.querySelector('.screen.active')||{}).id;
   let w='';
   try{
-    if(GAME==='robo'){
+    if(GAME==='robo'||GAME==='apr'){
       if(act==='level'&&level&&!level.free) w=level.world||'';
       else if(act==='map') w=MAPA.mundo||'';
     }
@@ -2903,6 +2959,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 // «Nivel 2», «Cooperativo», «Jefe»… según el tipo y su orden dentro del mundo
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
+  if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio;   // taller de Aprende (44-aprende-taller.js)
   if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
@@ -3033,7 +3090,7 @@ function renderTabs(){
   for(const p of quien){
     const b=document.createElement('button');
     b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
-    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }
@@ -3050,7 +3107,8 @@ function optsFor(type){
   if(type==='dir') return DIRS;
   if(type==='crop') return CROPOPTS;
   if(type==='target') return BTARGETS;
-  if(type==='msg') return GAME==='robo'&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
+  if(type==='apboton') return AP_BOTONES;
+  if(type==='msg') return (GAME==='robo'||GAME==='apr')&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;
@@ -3072,12 +3130,13 @@ function partsInto(el,b,d,mode){
       else{const s=document.createElement('span');s.className='slot';if(mode==='ws')slotOwner.set(s,{b,k:p.type==='cond'?null:p.k});el.appendChild(s);}
       continue;
     }
-    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir','snd','fx'].includes(p.type)){
+    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir','snd','fx','apboton'].includes(p.type)){
       const s=document.createElement('select');
       for(const [c,l] of optsFor(p.type)){const o=document.createElement('option');o.value=c;o.textContent=l;s.appendChild(o);}
       if((p.type==='var'||p.type==='fname'||p.type==='fnamep')&&b.args[p.k]&&![...s.options].some(o=>o.value===b.args[p.k])){const o=document.createElement('option');o.value=b.args[p.k];o.textContent=b.args[p.k];s.appendChild(o);}
       s.value=b.args[p.k]||(p.type==='var'?(s.options[0]&&s.options[0].value):p.def);
       if(p.type==='var'&&!b.args[p.k]) b.args[p.k]=s.value;
+      if(p.type==='msg'&&!s.value&&s.options[0]){ s.value=s.options[0].value; b.args[p.k]=s.value; }   // mensaje que no está en la lista de este juego: el primero
       s.onchange=()=>{b.args[p.k]=s.value;save();};
       el.appendChild(s);continue;
     }
@@ -3796,12 +3855,14 @@ function evalRep(p,r){
   if(r.type.startsWith('mi_')) return mnRep(p,r);
   if(r.type.startsWith('n_')) return npRep(p,r);
   if(r.type.startsWith('pw_')) return pwRep(p,r);
+  if(r.type.startsWith('ap_')) return apRep(p,r);   // taller de Aprende (44-aprende-taller.js)
   if(r.type==='f_param'){const ps=p.params||[]; const v=ps[ps.length-1]; return v===undefined?0:v;}
   return 0;
 }
 function cond(p,c){
   if(!c) return false;
   PROG_USO.add(c.type);
+  if(c.type.startsWith('ap_')) return apCond(p,c);
   switch(c.type){
     case 'op_gt': return N(p,c,'a')>N(p,c,'b');
     case 'op_lt': return N(p,c,'a')<N(p,c,'b');
@@ -3882,7 +3943,7 @@ function* execBlock(p,b){
     case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b); else if(b.type.startsWith('ap_')) yield* apAct(p,b);
   }
 }
 const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
@@ -4163,6 +4224,7 @@ const SELLO_GANA=`<svg class="sello" viewBox="0 0 120 120" aria-hidden="true"><d
 <path d="M60 56l5.5 11 12.1 1.8-8.8 8.6 2.1 12L60 83.7l-10.9 5.7 2.1-12-8.8-8.6 12.1-1.8z" fill="#e0a23b" stroke="#a8731f" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
 function finishLevel(title){
   if(AV.on) return avWin();
+  if(GAME==='apr') return apFin(title);   // ejercicio del taller de Aprende: vuelve a la lección
   playing=false; updatePlayBtn(); setGlow(new Set());
   if(level.free){modal(`<h3>${title}</h3><p>Sigue experimentando en el modo libre.</p>`,[['Seguir jugando','big',()=>{closeModal();stopGame();}]]);return;}
   if(level.reto) return retoGanado(title);           // 21-editor-nivel.js: reto de un compañero (no cuenta como misión)
@@ -4186,7 +4248,7 @@ function finishLevel(title){
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
-const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):loadWorld(lv);
+const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):GAME==='apr'?apLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();
@@ -8680,8 +8742,8 @@ function pnAplicar(){
   pnPlegar(m.classList.contains('plegada'));
   const cap=$('stCap');
   if(cap){
-    const w=GAME==='robo'&&!level.free&&WORLDS[level.world];
-    cap.textContent=w?w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title):'';
+    const w=(GAME==='robo'||GAME==='apr')&&!level.free&&WORLDS[level.world];
+    cap.textContent=w?(GAME==='apr'?'📘 Aprende · '+w.name+' · Ejercicio '+(apEjerciciosDe(level.world).indexOf(level)+1):w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title)):'';
     cap.hidden=!w;
   }
 }
@@ -8710,7 +8772,7 @@ function cuaUrl(n){ return typeof ILUS!=='undefined'&&ILUS[n]?`url("${ILUS[n]}")
 })();
 // garabatos del mundo en los márgenes de las hojas
 function pnGarabatos(){
-  const b=document.body.style, w=GAME==='robo'&&level&&!level.free&&level.world, n=w&&typeof TEMA_FONDO!=='undefined'&&TEMA_FONDO[w];
+  const b=document.body.style, w=(GAME==='robo'||GAME==='apr')&&level&&!level.free&&level.world, n=w&&typeof TEMA_FONDO!=='undefined'&&TEMA_FONDO[w];
   for(const k of [1,2]){ const u=n&&cuaUrl(`cua_garabato_${n}_${k}`); if(u) b.setProperty('--cua-garabato-'+k,u); else b.removeProperty('--cua-garabato-'+k); }
 }
 (function(){ const pa=pnAplicar; pnAplicar=function(){ pa.apply(this,arguments); try{ pnGarabatos(); }catch(e){} }; })();
@@ -10188,6 +10250,10 @@ function mezclar(local,otro){
   m.done=Object.assign({},viejo.done||{},nuevo.done||{});
   m.code=JSON.parse(JSON.stringify(Object.assign({},viejo.code||{},nuevo.code||{})));
   m.prog=Object.assign({},viejo.prog||{},nuevo.prog||{});
+  // Aprende (43-aprende.js): respuesta al primer intento → si dos PCs del grupo la tienen, gana la más baja (la primera que falló); resueltas: todas
+  { const a=viejo.apr&&typeof viejo.apr==='object'?viejo.apr:{}, b=nuevo.apr&&typeof nuevo.apr==='object'?nuevo.apr:{}, t={};
+    for(const o of [a.t,b.t]) if(o&&typeof o==='object') for(const k in o){ const v=o[k]===1?1:0; t[k]=k in t?Math.min(t[k],v):v; }
+    m.apr={t,ok:Object.assign({},a.ok||{},b.ok||{})}; }
   m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
@@ -10201,6 +10267,8 @@ function calcResumen(){
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
     for(const l of L) if(l.desafio) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
+  // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
+  if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of LECCIONES){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
   return r;
 }
 
@@ -10589,7 +10657,7 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
-  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
@@ -10599,7 +10667,7 @@ async function pintarEquipos(){
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
       <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul>${(g.integrantes||[]).length<6?'<button type="button" class="pill p-al-agregar" title="Agregar un alumno a este grupo">＋ Agregar alumno</button>':'<small>Grupo completo (6)</small>'}</td>
-      ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
+      ${celdas}<td>${pAprende(g)}</td><td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
       <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
@@ -10640,13 +10708,17 @@ async function pintarEquipos(){
   }
 }
 
+// notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
+function pAprende(g){ const a=(g.resumen&&g.resumen.apr)||{}; if(typeof LECCIONES==='undefined') return '';
+  return `<div class="p-apr">${LECCIONES.map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(RM_CORTO[l.id]||l.isla)}: ${esc(l.titulo)}"><small>${esc((RM_CORTO[l.id]||l.isla).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
 /* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
 function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados','Puntos del grupo','Caídas','Último acceso del alumno']];
+  const lecs=typeof LECCIONES!=='undefined'?LECCIONES:[];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...lecs.map(l=>`Aprende ${RM_CORTO[l.id]||l.isla} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
-    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
   return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
 }
@@ -11967,12 +12039,26 @@ function movEnemigo(e,cx,fy,vuela){
    trae un simulador para probarlo («Pruébalo»), ejercicios que se corrigen solos y los niveles
    del juego donde se practica. La misma lección se imprime como ficha (aprFicha → #aprPrint,
    window.print); tools/fichas.py hace el PDF de las 8 fichas.
-   Solo dibujo y DOM: no toca el motor. El avance (ejercicios bien) va en su propia clave.
+   Pestañas: Entiende, Pruébalo, 🧩 Ejercicios (con bloques, 44-aprende-taller.js), 📝 Test y Al juego.
+   NOTA de la lección (del grupo, sobre 10): preguntas del test bien AL PRIMER INTENTO + ejercicios con
+   bloques ganados, sobre el total. Va en store.apr (se sube con el progreso del grupo) y el profesor la ve
+   en su panel y en «Descargar notas».
    ========================================================= */
-const APR_KEY='robomisiones_aprende';
-const APR={lec:null,pag:0,hechos:{},t:[],tecla:null};
-function aprCargar(){ try{ APR.hechos=JSON.parse(localStorage.getItem(APR_KEY)||'{}')||{}; }catch(e){ APR.hechos={}; } }
-function aprGuardar(){ try{ localStorage.setItem(APR_KEY,JSON.stringify(APR.hechos)); }catch(e){} }
+const APR_KEY='robomisiones_aprende';   // clave vieja (antes de las notas): se pasa a store.apr una vez
+const APR={lec:null,pag:0,t:[],tecla:null};
+// store.apr = {t:{'pradera:1':1|0} primer intento de cada pregunta, ok:{'pradera:1':1} ya resuelta}
+function aprDatos(){ if(!store.apr||typeof store.apr!=='object'||Array.isArray(store.apr)) store.apr={}; const a=store.apr;
+  for(const k of ['t','ok']) if(!a[k]||typeof a[k]!=='object'||Array.isArray(a[k])) a[k]={}; return a; }
+function aprCargar(){ try{ const v=JSON.parse(localStorage.getItem(APR_KEY)||'null'); if(v&&typeof v==='object'){ const a=aprDatos(); for(const k in v) if(v[k]) a.ok[k]=1; localStorage.removeItem(APR_KEY); save(); } }catch(e){} aprDatos(); }
+function aprGuardar(){ save(); }
+// nota de una lección: test (primer intento) + ejercicios con bloques
+function aprNota(lec){
+  const D=aprDatos(), nt=lec.ejercicios.length, ej=typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[];
+  const k=i=>lec.id+':'+(i+1), bien=lec.ejercicios.filter((_,i)=>D.t[k(i)]===1).length, resp=lec.ejercicios.filter((_,i)=>k(i) in D.t).length;
+  const prog=ej.filter(l=>store.done[l.id]).length, total=nt+ej.length;
+  return {bien,resp,nt,prog,np:ej.length,nota:Math.round(100*(bien+prog)/Math.max(1,total))/10,empezada:resp+prog>0,completa:resp===nt&&prog===ej.length};
+}
+const aprNotaTxt=n=>String(n).replace('.',',');
 
 /* --- ayudas --- */
 const aprIl=n=>(typeof ILUS!=='undefined'&&ILUS[n])||'';
@@ -12363,19 +12449,19 @@ function aprEjercicio(ej,n,lec){
   const box=document.createElement('div'); box.className='apr-ej';
   box.innerHTML=`<p class="apr-q"><b>${n}.</b> ${ej.q}</p><div class="apr-cuerpo"></div><div class="apr-res"></div>`;
   const cu=box.querySelector('.apr-cuerpo'), res=box.querySelector('.apr-res'), clave=lec.id+':'+n;
-  const bien=()=>{ aprMsg(res,'✓ ¡Correcto! '+(ej.porque||''),true); APR.hechos[clave]=1; aprGuardar(); aprMarca(); };
-  const malo=t=>aprMsg(res,'✗ '+(t||'Todavía no. Vuelve a leer «Entiende» y prueba otra vez.'),false);
+  const bien=()=>{ aprMsg(res,'✓ ¡Correcto! '+(ej.porque||''),true); const D=aprDatos(), pri=!(clave in D.t); if(pri) D.t[clave]=1; D.ok[clave]=1; aprGuardar(); aprMarca(); if(pri) aprMsg(res,'✓ ¡Correcto a la primera! Suma a la nota. '+(ej.porque||''),true); };
+  const malo=(t,valida)=>{ if(!valida){ const D=aprDatos(); if(!(clave in D.t)){ D.t[clave]=0; aprGuardar(); aprMarca(); } } aprMsg(res,'✗ '+(t||'Todavía no. Vuelve a leer «Entiende» y prueba otra vez.')+(!valida&&aprDatos().t[clave]===0&&!aprDatos().ok[clave]?' <small>(Ya no suma a la nota, pero resuélvelo para aprender.)</small>':''),false); };
   if(ej.t==='opc'){
     aprMezcla(ej.ops,n).forEach(({v,i})=>{ const b=document.createElement('button'); b.className='apr-op'; b.innerHTML=v; b.onclick=()=>{ cu.querySelectorAll('.apr-op').forEach(x=>x.classList.remove('elegida')); b.classList.add('elegida'); i===ej.ok?bien():malo(); }; cu.appendChild(b); });
   } else if(ej.t==='num'){
     cu.innerHTML='<input type="number" class="apr-num" aria-label="tu respuesta"> <button class="rm-b">Revisar</button>';
-    const inp=cu.querySelector('input'), go=()=>{ const v=parseFloat(String(inp.value).replace(',','.')); if(isNaN(v)) return malo('Escribe un número.'); v===ej.ok?bien():malo(); };
+    const inp=cu.querySelector('input'), go=()=>{ const v=parseFloat(String(inp.value).replace(',','.')); if(isNaN(v)) return malo('Escribe un número.',true); v===ej.ok?bien():malo(); };
     cu.querySelector('button').onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
   } else if(ej.t==='tabla'){
     const sel=ej.filas.map(()=>-1);
     cu.innerHTML=`<table class="apr-tv"><thead><tr>${ej.cols.map(c=>`<th>${c}</th>`).join('')}<th>Resultado</th></tr></thead><tbody>${ej.filas.map((f,r)=>`<tr>${f.map(v=>`<td>${v}</td>`).join('')}<td>${ej.salidas.map((s,k)=>`<button class="apr-op mini" data-r="${r}" data-k="${k}">${s}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table><button class="rm-b">Revisar</button>`;
     cu.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const r=+b.dataset.r; sel[r]=+b.dataset.k; cu.querySelectorAll(`[data-r="${r}"]`).forEach(x=>x.classList.toggle('elegida',x===b)); });
-    cu.querySelector('.rm-b').onclick=()=>{ if(sel.includes(-1)) return malo('Elige un resultado en cada fila.'); const mal=sel.map((v,i)=>v!==ej.ok[i]?i+1:0).filter(Boolean); mal.length?malo(`Revisa la fila ${mal.join(' y ')}.`):bien(); };
+    cu.querySelector('.rm-b').onclick=()=>{ if(sel.includes(-1)) return malo('Elige un resultado en cada fila.',true); const mal=sel.map((v,i)=>v!==ej.ok[i]?i+1:0).filter(Boolean); mal.length?malo(`Revisa la fila ${mal.join(' y ')}.`):bien(); };
   } else if(ej.t==='orden'){
     const elegidos=[];
     cu.innerHTML='<div class="apr-orden"></div><ol class="apr-ord-res"></ol><button class="ghost">↺ Borrar</button>';
@@ -12384,30 +12470,32 @@ function aprEjercicio(ej,n,lec){
       if(elegidos.length===ej.pasos.length) elegidos.every((v2,k)=>v2===k)?bien():malo('El orden no es correcto. Borra y prueba otra vez.'); }; caja.appendChild(b); });
     cu.querySelector('.ghost').onclick=()=>{ elegidos.length=0; ol.innerHTML=''; caja.querySelectorAll('button').forEach(b=>b.disabled=false); aprMsg(res,''); };
   }
-  if(APR.hechos[clave]) aprMsg(res,'✓ Ya lo resolviste antes.',true);
+  { const D=aprDatos(); if(D.ok[clave]) aprMsg(res,'✓ Ya lo resolviste'+(D.t[clave]===1?' a la primera (suma a la nota).':' (no fue a la primera: no suma a la nota).'),true); else if(D.t[clave]===0) aprMsg(res,'Ya respondiste mal la primera vez: no suma a la nota, pero resuélvelo para aprender.',false); }
   return box;
 }
-const aprHechosDe=lec=>lec.ejercicios.filter((_,i)=>APR.hechos[lec.id+':'+(i+1)]).length;
 
 /* =========================================================
    PANTALLA
    ========================================================= */
-const APR_PAGS=[['entiende','📖 Entiende'],['prueba','🕹️ Pruébalo'],['ejercicios','✏️ Ejercicios'],['juego','🎮 Al juego']];
+const APR_PAGS=[['entiende','📖 Entiende'],['prueba','🕹️ Pruébalo'],['ejercicios','🧩 Ejercicios'],['test','📝 Test'],['juego','🎮 Al juego']];
+function aprIrA(k){ const i=APR_PAGS.findIndex(p=>p[0]===k); if(i>=0){ APR.pag=i; renderAprende(); } }
 function abrirAprende(id){
   aprCargar(); APR.lec=LECCIONES.find(l=>l.id===id)||APR.lec||LECCIONES[0]; APR.pag=0;
   renderAprende(); show('aprende');
 }
 function aprMarca(){
-  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=LECCIONES.find(x=>x.id===b.dataset.lec), h=aprHechosDe(l); b.querySelector('small').textContent=h===l.ejercicios.length?'✓ completa':`${h}/${l.ejercicios.length} ejercicios`; b.classList.toggle('lista',h===l.ejercicios.length); });
+  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=LECCIONES.find(x=>x.id===b.dataset.lec), n=aprNota(l);
+    b.querySelector('small').textContent=n.empezada?`Nota ${aprNotaTxt(n.nota)} / 10${n.completa?' ✓':''}`:'sin empezar'; b.classList.toggle('lista',n.completa); });
+  const nb=$('aprNota'); if(nb&&APR.lec){ const n=aprNota(APR.lec); nb.innerHTML=`<small>Nota del grupo</small><div>${n.empezada?`<b>${aprNotaTxt(n.nota)}</b>`:'<b class="vacia">sin nota</b>'}<span> / 10</span></div><em>📝 test ${n.bien}/${n.nt} · 🧩 bloques ${n.prog}/${n.np}</em>`; }
 }
 function renderAprende(){
   aprPara();
   const lista=$('aprLista'), lec=APR.lec;
   lista.innerHTML=LECCIONES.map((l,i)=>`<button class="apr-lec${l===lec?' activa':''}" data-lec="${l.id}" type="button">${aprImg('isla_'+l.isla,'🏝️','apr-isla')}<span><b>${i+1}. ${RM_CORTO[l.id]||l.isla}</b>${l.titulo}<small></small></span></button>`).join('');
   lista.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>{ APR.lec=LECCIONES.find(l=>l.id===b.dataset.lec); APR.pag=0; renderAprende(); });
-  aprMarca();
   const w=GAMES.robo.worlds[lec.id]||{};
-  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>Isla ${w.n||''} · ${w.name||''}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div>`;
+  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>Isla ${w.n||''} · ${w.name||''}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div><div class="apr-nota" id="aprNota"></div>`;
+  aprMarca();
   $('aprPags').innerHTML=APR_PAGS.map(([k,t],i)=>`<button class="apr-pag${i===APR.pag?' activa':''}" data-p="${i}" type="button" role="tab" aria-selected="${i===APR.pag}">${t}</button>`).join('');
   $('aprPags').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ APR.pag=+b.dataset.p; renderAprende(); });
   const cu=$('aprCuerpo'); cu.innerHTML=''; cu.scrollTop=0;
@@ -12417,10 +12505,19 @@ function renderAprende(){
     cu.appendChild(aprSigue('Ahora pruébalo →',1));
   } else if(pag==='prueba'){
     const d=document.createElement('div'); d.className='apr-sim'; d.innerHTML=`<h3>${lec.sim.titulo}</h3><p class="apr-ayuda">${lec.sim.ayuda}</p><div class="apr-sim-c"></div>`; cu.appendChild(d);
-    lec.sim.crear(d.querySelector('.apr-sim-c')); cu.appendChild(aprSigue('Ir a los ejercicios →',2));
+    lec.sim.crear(d.querySelector('.apr-sim-c')); cu.appendChild(aprSigue('Ir a los ejercicios con bloques →',2));
   } else if(pag==='ejercicios'){
+    const L=typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[];
+    const d=document.createElement('div'); d.className='apr-taller-lista';
+    d.innerHTML=`<p class="apr-ayuda">Programa con <b>bloques</b>, como en el juego. Pulsa ▶ y mira si tu robot lo logra. Cada ejercicio ganado suma a la nota.</p>`;
+    L.forEach((lv,i)=>{ const ok=!!store.done[lv.id], b=document.createElement('button'); b.type='button'; b.className='apr-tej'+(ok?' hecho':'');
+      b.innerHTML=`<span class="apr-tej-n">${i+1}</span><span class="apr-tej-t"><b>${lv.title}</b><span>${lv.goal}</span><span class="apr-chips">${lv.chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="apr-tej-ir">${ok?'✓ Logrado<br><small>Volver a hacerlo</small>':'▶ Programar'}</span>`;
+      b.onclick=()=>apAbrir(lv.id); d.appendChild(b); });
+    cu.appendChild(d); cu.appendChild(aprSigue('Ir al test →',3));
+  } else if(pag==='test'){
+    const t=document.createElement('p'); t.className='apr-ayuda apr-aviso'; t.innerHTML='📝 Para la nota cuenta <b>tu primera respuesta</b> de cada pregunta. Piénsala bien antes de elegir.'; cu.appendChild(t);
     lec.ejercicios.forEach((ej,i)=>cu.appendChild(aprEjercicio(ej,i+1,lec)));
-    cu.appendChild(aprSigue('Practícalo en el juego →',3));
+    cu.appendChild(aprSigue('Practícalo en el juego →',4));
   } else {
     const L=GAMES.robo.levels, d=document.createElement('div'); d.className='apr-juego';
     d.innerHTML=`<p>Ya entiendes <b>${lec.titulo.toLowerCase()}</b>. Estos niveles lo piden:</p>`;
@@ -12467,7 +12564,8 @@ function aprFicha(lec){
       <div class="apr-nombre">Nombre: ______________________<br>Curso: ________ Fecha: ________</div></header>
     <h2>📖 Entiende</h2>${lec.entiende.map(c=>`<div class="apr-tarjeta"><h3>${c.h}</h3><p>${c.html}</p>${c.blq?aprBlqH(c.blq):''}</div>`).join('')}
     <h2>🕹️ Pruébalo</h2>${aprFichaSim(lec)}
-    <h2>✏️ Ejercicios</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
+    <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li><b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
+    <h2>📝 Test</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
     <h2>🎮 Al juego</h2><p>Practica lo que aprendiste en estos niveles de Robo Misiones:</p><ul>${niveles}</ul>
   </article>`;
 }
@@ -12485,11 +12583,420 @@ function aprFichasTodas(){ aprCargar(); $('aprPrint').innerHTML=LECCIONES.map(ap
 (function(){
   const b=$('rmAprende'); if(b) b.onclick=()=>abrirAprende();
   const m=$('btnAprende'); if(m) m.onclick=()=>abrirAprende(MAPA&&MAPA.mundo);
-  $('aprBack').onclick=()=>{ aprPara(); show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
+  $('aprBack').onclick=()=>{ aprPara(); aprProyector(false); show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
   $('aprImprimir').onclick=()=>aprImprimir([APR.lec]);
   $('aprImprimirTodas').onclick=()=>aprImprimir(LECCIONES);
-  window.addEventListener('keydown',e=>{ if(!APR.tecla) return; const s=document.getElementById('aprende'); if(!s||!s.classList.contains('active')) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return; APR.tecla(e); },true);
+  const pr=$('aprProyectar'); if(pr) pr.onclick=()=>aprProyector(!document.body.classList.contains('apr-proy'));
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('apr-proy')) return aprProyector(false); if(!APR.tecla) return; const s=document.getElementById('aprende'); if(!s||!s.classList.contains('active')) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return; APR.tecla(e); },true);
 })();
+
+// modo proyector: para explicar en clase (letra grande, sin la lista de lecciones; Esc para salir)
+function aprProyector(si){
+  const antes=document.body.classList.contains('apr-proy'); document.body.classList.toggle('apr-proy',!!si);
+  const b=$('aprProyectar'); if(b){ b.textContent=si?'✕ Salir del proyector':'📽️ Proyectar'; b.setAttribute('aria-pressed',si?'true':'false'); }
+  if(si){ try{ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }
+  else if(antes){ try{ document.fullscreenElement&&document.exitFullscreen(); }catch(e){} }
+}
+/* =========================================================
+   APRENDE · TALLER DE EJERCICIOS CON BLOQUES (pedido del profesor, diciembre 2026)
+   Cada lección de Aprende (43-aprende.js) tiene 2 ejercicios que se PROGRAMAN con
+   el mismo editor de bloques del juego y se ven en una pantallita: una pista de
+   casillas numeradas con el robot, rocas, la ⭐, puertas, botones, gemas o un faro.
+   Es un «juego» más del motor (GAME='apr'), oculto en la portada: se abre desde
+   la pestaña «🧩 Ejercicios» de cada lección y al ganar vuelve a la lección.
+   Ganar un ejercicio cuenta en la nota de la lección (store.done[id], se sube con el grupo).
+   ========================================================= */
+
+/* --- bloques del taller --- */
+const AP_BOTONES=[['A','🔴 A'],['B','🔵 B']];
+Object.assign(DEFS,{
+  ap_paso:{cat:'mo',parts:['dar un paso ➡']},
+  ap_saltar:{cat:'mo',parts:['saltar una casilla 🦘']},
+  ap_avanzar:{cat:'mo',parts:['avanzar',{k:'n',type:'num',def:2},'pasos']},
+  ap_luz_on:{cat:'ac',parts:['encender la luz 💡']},
+  ap_luz_off:{cat:'ac',parts:['apagar la luz']},
+  ap_abrir:{cat:'ac',parts:['abrir la puerta 🚪']},
+  ap_cerrar:{cat:'ac',parts:['cerrar la puerta']},
+  ap_recoger:{cat:'ac',parts:['recoger la gema 💎']},
+  ap_codigo:{cat:'ac',parts:['escribir el código',{k:'n',type:'num',def:0}]},
+  ap_roca:{cat:'se',bool:true,parts:['¿roca delante?']},
+  ap_pared:{cat:'se',bool:true,parts:['¿pared delante?']},
+  ap_meta:{cat:'se',bool:true,parts:['¿llegué a la ⭐?']},
+  ap_gema:{cat:'se',bool:true,parts:['¿hay gema aquí?']},
+  ap_boton:{cat:'se',bool:true,parts:['¿botón',{k:'b',type:'apboton',def:'A'},'pisado?']},
+  ap_oscuro:{cat:'se',bool:true,parts:['¿está oscuro?']},
+  ap_numa:{cat:'se',rep:true,parts:['número 🅰️']},
+  ap_numb:{cat:'se',rep:true,parts:['número 🅱️']},
+});
+for(const k of ['ap_paso','ap_saltar','ap_avanzar','ap_luz_on','ap_luz_off','ap_abrir','ap_cerrar','ap_recoger','ap_codigo','ap_roca','ap_pared','ap_meta','ap_gema','ap_boton','ap_oscuro','ap_numa','ap_numb']) ORDER.push(k);
+
+/* --- los 16 ejercicios (2 por lección; world = id de la lección = id del mundo de Robo Misiones) --- */
+const AP_COMUN=['inicio'];
+const AP_DEF={players:1,noKeys:true,zone:'nivel',chips:[],sinMapa:true};
+const apRocas=(desde,hasta,n)=>{ // n rocas al azar entre dos casillas, separadas por 3 o más (así cabe saltar y dar un paso)
+  for(let vez=0;vez<200;vez++){ const r=[]; for(let c=desde;c<=hasta;c++) if(!r.length||c-r[r.length-1]>=3) if(Math.random()<0.45) r.push(c);
+    if(r.length===n) return r; }
+  const r=[]; for(let k=0;k<n;k++) r.push(desde+k*3); return r;
+};
+const APLEVELS=[
+ /* 1. Pradera · eventos, secuencia y parámetros */
+ {world:'pradera',id:'ap_pr1',title:'Una roca en el camino',chips:['evento ▶','secuencia'],newBlocks:['inicio','ap_paso','ap_saltar'],blocks:['inicio','ap_paso','ap_saltar'],pide:['ap_saltar'],
+  goal:'⭐ Lleva al robot hasta la estrella sin chocar con la roca.',
+  explain:'Un programa es una <b>secuencia</b>: el robot hace los bloques <b>en orden</b>, de arriba hacia abajo, cuando pulsas ▶. Cuenta las casillas: ¿cuántos pasos antes de la roca?',
+  hint:'«al hacer clic en ▶» + dar un paso, dar un paso, saltar una casilla, dar un paso, dar un paso.',
+  arma:A=>{A.n=7; A.obj[3]='roca'; A.meta=6;}, metaGana:true,
+  sol:[[S(B('inicio'),B('ap_paso'),B('ap_paso'),B('ap_saltar'),B('ap_paso'),B('ap_paso'))]]},
+ {world:'pradera',id:'ap_pr2',title:'Un solo bloque',chips:['parámetro'],newBlocks:['ap_avanzar'],blocks:['inicio','ap_avanzar'],pide:['ap_avanzar'],max:1,
+  goal:'⭐ Llega a la estrella usando UN solo bloque de movimiento.',
+  explain:'El número blanco de un bloque es su <b>parámetro</b>: el mismo bloque hace cosas distintas según el número que le pongas. Cuenta las casillas hasta la ⭐ y escríbelo.',
+  hint:'«al hacer clic en ▶» + «avanzar (8) pasos».',
+  arma:A=>{A.n=10; A.meta=8;}, metaGana:true,
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:8}))]]},
+ /* 2. Cueva · tiempo, estados y mensajes */
+ {world:'cueva',id:'ap_cu1',title:'La puerta del túnel',chips:['esperar','tiempo'],newBlocks:['esperar'],blocks:['inicio','ap_paso','ap_avanzar','esperar'],pide:['esperar'],
+  goal:'⏱ La puerta se abre sola a los 3 segundos. Espérala y llega a la ⭐.',
+  explain:'«esperar» detiene el programa unos segundos y después sigue con el bloque de abajo. Si el robot sale enseguida, choca con la puerta cerrada.',
+  hint:'«al hacer clic en ▶» + «esperar 3 segundos» + «avanzar 5 pasos».',
+  arma:A=>{A.n=7; A.obj[2]='puerta'; A.puerta=false; A.abreEn=180; A.meta=5;}, metaGana:true,
+  sol:[[S(B('inicio'),B('esperar',{n:3}),B('ap_avanzar',{n:5}))]]},
+ {world:'cueva',id:'ap_cu2',title:'El mensaje «abrir»',chips:['mensajes'],newBlocks:['msg_send','msg_hat','ap_abrir'],blocks:['inicio','ap_paso','ap_avanzar','esperar','msg_send','msg_hat','ap_abrir'],pide:['msg_send','msg_hat'],
+  players:2,tabs:['🤖 Robot','🚪 Puerta'],
+  goal:'📨 El robot pisa el botón y le envía el mensaje «abrir» a la puerta. La puerta lo recibe y se abre.',
+  explain:'Hay <b>dos programas</b>: el del robot y el de la puerta (pestañas de arriba). El robot no puede abrir la puerta: le <b>envía un mensaje</b>. La puerta tiene su programa «al recibir abrir». La puerta solo obedece si el robot está sobre el botón 🟢.',
+  hint:'Robot: «al hacer clic en ▶» + avanzar 2 pasos + enviar mensaje abrir + esperar 1 segundos + avanzar 4 pasos. Puerta: «al recibir abrir» + abrir la puerta.',
+  arma:A=>{A.n=8; A.obj[2]='boton'; A.obj[4]='puerta'; A.puerta=false; A.meta=6;}, metaGana:true,
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:2}),B('msg_send',{m:'abrir'}),B('esperar',{n:1}),B('ap_avanzar',{n:4}))],[S(B('msg_hat',{m:'abrir'}),B('ap_abrir'))]]},
+ /* 3. Hielo · bucles */
+ {world:'hielo',id:'ap_hi1',title:'Diez pasos con dos bloques',chips:['repetir'],newBlocks:['repetir'],blocks:['inicio','ap_paso','repetir'],pide:['repetir'],max:2,
+  goal:'⭐ Llega a la estrella usando solo 2 bloques: «repetir» y «dar un paso».',
+  explain:'«repetir» hace <b>varias veces</b> los bloques que tiene adentro. En vez de poner el mismo bloque muchas veces, lo pones una vez dentro de «repetir» y escribes cuántas veces.',
+  hint:'«al hacer clic en ▶» + «repetir 9 veces» con «dar un paso» adentro.',
+  arma:A=>{A.n=10; A.meta=9;}, metaGana:true,
+  sol:[[S(B('inicio'),B('repetir',{n:9},[B('ap_paso')]))]]},
+ {world:'hielo',id:'ap_hi2',title:'El faro que no se cansa',chips:['por siempre'],newBlocks:['siempre','ap_luz_on','ap_luz_off'],blocks:['inicio','esperar','repetir','siempre','ap_luz_on','ap_luz_off'],pide:['siempre'],faro:true,
+  goal:'💡 Haz que el faro parpadee (encender, esperar, apagar, esperar) sin parar durante 8 segundos.',
+  explain:'«por siempre» repite lo de adentro <b>sin fin</b>, mientras dure el juego. Sirve para lo que nunca termina: un faro, una alarma, un robot que vigila.',
+  hint:'«al hacer clic en ▶» + «por siempre» con: encender la luz, esperar 0.5, apagar la luz, esperar 0.5.',
+  arma:A=>{A.n=0;}, tick:A=>{ if(lt>=480){ if(A.cambios>=8&&lt-A.ultCambio<90) apGanar(); else apPerder(A.cambios<8?`El faro cambió solo ${A.cambios} veces en 8 segundos. ¡Tiene que parpadear sin parar!`:'El faro dejó de parpadear antes de tiempo. ¿Qué bloque repite sin fin?'); } },
+  sol:[[S(B('inicio'),B('siempre',{},[B('ap_luz_on'),B('esperar',{n:0.5}),B('ap_luz_off'),B('esperar',{n:0.5})]))]]},
+ /* 4. Fábrica · condicionales y sensores */
+ {world:'fabrica',id:'ap_fa1',title:'Rocas sorpresa',chips:['si… entonces','sensor'],newBlocks:['si','ap_roca'],blocks:['inicio','ap_paso','ap_saltar','repetir','siempre','si','ap_roca'],pide:['si','ap_roca'],
+  goal:'⭐ Las rocas cambian de lugar cada vez que pulsas ▶. Llega a la estrella sin chocar.',
+  explain:'Como las rocas cambian, no puedes saber la secuencia de antes. El robot tiene un <b>sensor</b> «¿roca delante?»: con «si … entonces» decide <b>solo</b> cuándo saltar.',
+  hint:'«al hacer clic en ▶» + «por siempre» con: «si ¿roca delante? entonces saltar una casilla» y después «dar un paso».',
+  arma:A=>{A.n=10; A.meta=9; for(const c of apRocas(2,7,2)) A.obj[c]='roca';}, metaGana:true,
+  sol:[[S(B('inicio'),B('siempre',{},[B('si',{},[B('ap_saltar')],B('ap_roca')),B('ap_paso')]))]]},
+ {world:'fabrica',id:'ap_fa2',title:'La lámpara automática',chips:['si / si no','sensor de luz'],newBlocks:['sisino','ap_oscuro'],blocks:['inicio','siempre','si','sisino','ap_oscuro','ap_luz_on','ap_luz_off'],pide:['sisino'],faro:true,
+  goal:'🌙 La lámpara debe estar encendida cuando está oscuro y apagada cuando hay luz, durante 10 segundos.',
+  explain:'«si … si no» elige <b>uno de dos caminos</b>: si la condición es sí, hace lo de arriba; si es no, lo de abajo. Pruébalo con el sensor «¿está oscuro?».',
+  hint:'«al hacer clic en ▶» + «por siempre» con «si ¿está oscuro? entonces encender la luz, si no apagar la luz».',
+  arma:A=>{A.n=0; A.ciclo=true;}, tick:A=>{ const osc=apOscuro(), gracia=lt%150<20; if(lt>20&&!gracia){ A.tot++; if(A.luz===osc) A.ok++; }
+    if(lt>=600){ const p=A.tot?A.ok/A.tot:0; if(p>=0.9) apGanar(); else apPerder(`La lámpara estuvo bien solo el ${Math.round(p*100)} % del tiempo. Debe seguir a la noche y al día.`); } },
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_luz_on')],B('ap_oscuro'),[B('ap_luz_off')])]))]]},
+ /* 5. Taller · y, o, no */
+ {world:'npc',id:'ap_ta1',title:'Puerta de dos botones (y)',chips:['y','tabla de verdad'],newBlocks:['op_and','ap_boton'],blocks:['inicio','siempre','si','sisino','op_and','op_or','op_not','ap_boton','ap_abrir','ap_cerrar'],pide:['op_and'],regla:(a,b)=>a&&b,reglaTxt:'A y B',
+  goal:'🚪 La puerta se abre solo si están pisados <b>A y B</b> a la vez. Una máquina prueba las 4 combinaciones.',
+  explain:'«y» es sí solo cuando <b>las dos</b> condiciones son sí. Al pulsar ▶, la máquina pisa los botones: ninguno, solo A, solo B y los dos. Tu programa debe abrir o cerrar la puerta en cada caso. Mira la tabla.',
+  hint:'«al hacer clic en ▶» + «por siempre» con «si ⟨¿botón A pisado?⟩ y ⟨¿botón B pisado?⟩ entonces abrir la puerta, si no cerrar la puerta».',
+  arma:A=>{A.n=0; A.probador=true;},
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_abrir')],B('op_and',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'B'})}),[B('ap_cerrar')])]))]]},
+ {world:'npc',id:'ap_ta2',title:'Puerta de dos botones (o)',chips:['o','tabla de verdad'],newBlocks:['op_or'],blocks:['inicio','siempre','si','sisino','op_and','op_or','op_not','ap_boton','ap_abrir','ap_cerrar'],pide:['op_or'],regla:(a,b)=>a||b,reglaTxt:'A o B',
+  goal:'🚪 Ahora la puerta se abre si está pisado <b>A o B</b> (o los dos).',
+  explain:'«o» es sí cuando <b>al menos una</b> condición es sí. Solo es no cuando las dos son no. La máquina vuelve a probar las 4 combinaciones.',
+  hint:'«por siempre» con «si ⟨¿botón A pisado?⟩ o ⟨¿botón B pisado?⟩ entonces abrir la puerta, si no cerrar la puerta».',
+  arma:A=>{A.n=0; A.probador=true;},
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_abrir')],B('op_or',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'B'})}),[B('ap_cerrar')])]))]]},
+ /* 6. Desierto · repetir hasta que */
+ {world:'desierto',id:'ap_de1',title:'Hasta la pared',chips:['repetir hasta que'],newBlocks:['hasta','ap_pared'],blocks:['inicio','ap_paso','repetir','hasta','ap_pared'],pide:['hasta'],
+  goal:'🧱 La pared cambia de lugar cada vez. Camina hasta quedar junto a ella, sin chocar, y que tu programa termine.',
+  explain:'«repetir hasta que» repite <b>mientras la condición sea no</b>, y se detiene apenas sea sí. No hace falta saber cuántas veces: el sensor avisa cuándo parar.',
+  hint:'«al hacer clic en ▶» + «repetir hasta que ¿pared delante?» con «dar un paso» adentro.',
+  arma:A=>{A.n=10; A.pared=4+Math.floor(Math.random()*6); A.obj[A.pared]='pared';},
+  fin:A=>A.x===A.pared-1?true:`El robot se detuvo en la casilla ${A.x}. Tenía que quedar junto a la pared (casilla ${A.pared-1}).`,
+  sol:[[S(B('inicio'),B('hasta',{},[B('ap_paso')],B('ap_pared')))]]},
+ {world:'desierto',id:'ap_de2',title:'Hasta la estrella',chips:['repetir hasta que','si / si no'],newBlocks:['ap_meta'],blocks:['inicio','ap_paso','ap_saltar','repetir','hasta','si','sisino','ap_roca','ap_meta'],pide:['hasta'],
+  goal:'⭐ La estrella y las rocas cambian de lugar. Avanza HASTA llegar a la estrella y que tu programa termine ahí.',
+  explain:'Junta lo que sabes: «repetir hasta que ¿llegué a la ⭐?» y adentro decide con «si … si no» si saltas o das un paso.',
+  hint:'«repetir hasta que ¿llegué a la ⭐?» con «si ¿roca delante? entonces saltar una casilla, si no dar un paso».',
+  arma:A=>{A.n=10; A.meta=7+Math.floor(Math.random()*3); for(const c of apRocas(2,A.meta-2,2)) A.obj[c]='roca';},
+  fin:A=>A.x===A.meta?true:'El programa terminó, pero el robot no está en la ⭐.',
+  sol:[[S(B('inicio'),B('hasta',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('ap_paso')])],B('ap_meta')))]]},
+ /* 7. Neón · variables y operaciones */
+ {world:'neon',id:'ap_ne1',title:'Cuenta las gemas',chips:['variables'],newBlocks:['v_set','v_chg','v_get','decir','ap_gema','ap_recoger'],blocks:['inicio','ap_paso','repetir','si','ap_gema','ap_recoger','v_set','v_chg','v_get','decir'],pide:['v_chg'],vars:['gemas'],
+  goal:'💎 Las gemas cambian cada vez. Recorre las 9 casillas, recoge las gemas, cuéntalas en la variable «gemas» y al final di cuántas son.',
+  explain:'Una <b>variable</b> es una caja con un nombre que guarda un número. «fijar gemas a 0» la vacía; «cambiar gemas en 1» le suma 1. Arriba a la derecha ves cuánto vale.',
+  hint:'fijar gemas a 0 · repetir 9 veces: { dar un paso · si ¿hay gema aquí? entonces: cambiar gemas en 1, recoger la gema } · decir (gemas).',
+  arma:A=>{A.n=10; let k=0; for(let c=1;c<=9;c++) if(Math.random()<0.45){ A.obj[c]='gema'; k++; } if(k<2){ A.obj[3]='gema'; A.obj[7]='gema'; } A.total=A.obj.filter(o=>o==='gema').length;},
+  fin:A=>{ const d=String(A.dijo||'').trim(); if(A.got<A.total) return `Quedaron gemas sin recoger (${A.got} de ${A.total}).`; return Number(d)===A.total&&d!==''?true:d?`El robot dijo «${d}», pero había ${A.total} gemas.`:'Al final, el robot tiene que DECIR cuántas gemas recogió.'; },
+  sol:[[S(B('inicio'),B('v_set',{v:'gemas',n:'0'}),B('repetir',{n:9},[B('ap_paso'),B('si',{},[B('v_chg',{v:'gemas',n:1}),B('ap_recoger')],B('ap_gema'))]),B('decir',{t:''},null,null,null,{t:B('v_get',{v:'gemas'})}))]]},
+ {world:'neon',id:'ap_ne2',title:'El código de la puerta',chips:['operaciones'],newBlocks:['ap_codigo','op_add','ap_numa','ap_numb'],blocks:['inicio','ap_paso','ap_avanzar','ap_codigo','op_add','op_sub','op_mul','ap_numa','ap_numb'],pide:['op_add'],
+  goal:'🔢 El código de la puerta es 🅰️ + 🅱️ (cambian cada vez). Escríbelo y llega a la ⭐.',
+  explain:'Los bloques redondos dan un número. Puedes meterlos en un <b>operador</b> (+, −, ×) y el operador dentro de «escribir el código». Así el robot calcula solo.',
+  hint:'«al hacer clic en ▶» + «escribir el código (🅰️ + 🅱️)» + «avanzar 4 pasos».',
+  arma:A=>{A.n=6; A.obj[2]='puerta'; A.puerta=false; A.meta=4; A.na=2+Math.floor(Math.random()*8); A.nb=2+Math.floor(Math.random()*8);}, metaGana:true,
+  sol:[[S(B('inicio'),B('ap_codigo',{n:''},null,null,null,{n:B('op_add',{a:'',b:''},null,null,null,{a:B('ap_numa'),b:B('ap_numb')})}),B('ap_avanzar',{n:4}))]]},
+ /* 8. Cielo · bloques propios con parámetros */
+ {world:'cielo',id:'ap_ci1',title:'Mi bloque «esquivar»',chips:['bloques propios'],newBlocks:['f_def','f_call'],blocks:['inicio','ap_paso','ap_saltar','repetir','f_def','f_call'],pide:['f_def','f_call'],
+  goal:'⭐ Crea tu bloque «esquivar» (saltar y dar un paso) y úsalo para llegar a la estrella.',
+  explain:'Con «definir» inventas un <b>bloque nuevo</b> con tu nombre. Lo que pongas debajo es lo que hace. Después lo usas como cualquier bloque, las veces que quieras.',
+  hint:'«definir esquivar» + saltar una casilla + dar un paso. Luego: «al hacer clic en ▶» + esquivar, esquivar, esquivar.',
+  arma:A=>{A.n=10; A.obj[1]='roca'; A.obj[4]='roca'; A.obj[7]='roca'; A.meta=9;}, metaGana:true,
+  sol:[[S(B('f_def',{name:'esquivar'}),B('ap_saltar'),B('ap_paso')),S(B('inicio'),B('f_call',{name:'esquivar'}),B('f_call',{name:'esquivar'}),B('f_call',{name:'esquivar'}))]]},
+ {world:'cielo',id:'ap_ci2',title:'Mi bloque con valor',chips:['parámetros'],newBlocks:['f_defp','f_callp','f_param'],blocks:['inicio','ap_paso','repetir','ap_recoger','f_def','f_call','f_defp','f_callp','f_param'],pide:['f_callp','f_param'],
+  goal:'💎 Recoge las 3 gemas (en las casillas 3, 5 y 9) con tu bloque «caminar con valor».',
+  explain:'Un bloque propio puede tener un <b>valor</b> (parámetro): «caminar con 3» camina 3 pasos y «caminar con 2», 2 pasos. Adentro, el bloque redondo «valor» es el número que le diste.',
+  hint:'«definir caminar con valor» + «repetir (valor) veces: dar un paso». Luego: caminar con 3, recoger, caminar con 2, recoger, caminar con 4, recoger.',
+  arma:A=>{A.n=10; A.obj[3]='gema'; A.obj[5]='gema'; A.obj[9]='gema'; A.total=3;},
+  fin:A=>A.got===3?true:`Recogiste ${A.got} de 3 gemas.`,
+  sol:[[S(B('f_defp',{name:'caminar'}),B('repetir',{n:''},[B('ap_paso')],null,null,{n:B('f_param')})),
+        S(B('inicio'),B('f_callp',{name:'caminar',n:3}),B('ap_recoger'),B('f_callp',{name:'caminar',n:2}),B('ap_recoger'),B('f_callp',{name:'caminar',n:4}),B('ap_recoger'))]]},
+].map(l=>Object.assign({},AP_DEF,l));
+APLEVELS.forEach(l=>{ l.ejercicio=APLEVELS.filter(x=>x.world===l.world).indexOf(l)+1; });
+const APWORLDS={};
+for(const l of APLEVELS) if(!APWORLDS[l.world]){ const w=(typeof WORLDS!=='undefined'&&WORLDS[l.world])||{}; APWORLDS[l.world]={n:w.n||0,name:w.name||l.world,color:w.color||'#2f7d6d',persist:false}; }
+const APFREE=Object.assign({},AP_DEF,{world:'pradera',id:'ap_libre',title:'Taller libre',free:true,blocks:[...new Set(APLEVELS.flatMap(l=>l.blocks))],newBlocks:[],goal:'🧪 Prueba los bloques que quieras.',explain:'',hint:'',arma:A=>{A.n=10;A.meta=9;},sol:[[]]});
+const apEjerciciosDe=lec=>APLEVELS.filter(l=>l.world===lec);
+
+/* --- estado --- */
+const AP={n:10,x:0,y:0,obj:[],meta:-1,puerta:true,luz:false,got:0,total:0,anim:false,choque:null,cambios:0,ultCambio:0,ok:0,tot:0,
+  btn:{A:false,B:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,lec:null,pose:'idle',poseT:0,perdio:false};
+const AP_ROBOT=[[],[],[]];   // robotOf() en el taller: no se usa «Mi robot» (cada ejercicio tiene su programa)
+const AP_FASES=[[0,0],[1,0],[0,1],[1,1],[1,1],[0,1],[1,0],[0,0]], AP_FASE=90;
+const apOscuro=()=>Math.floor(lt/150)%2===1;
+
+function apLoad(lv){
+  players=[]; parts=[]; enemies=[]; stars=[]; boss=null; plats=[]; flag=null; lt=0; camX=0; camY=0; GW=COLS;
+  Object.assign(AP,{n:10,x:0,y:0,obj:[],meta:-1,puerta:true,luz:false,got:0,total:0,anim:false,choque:null,cambios:0,ultCambio:0,ok:0,tot:0,
+    btn:{A:false,B:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,pared:-1,abreEn:0,ciclo:false,probador:false,pose:'idle',poseT:0,perdio:false});
+  if(lv.arma) lv.arma(AP);
+  players=[{i:0,x:0,y:0,w:40,h:60,dx:0,dy:0,bubble:'',bubbleT:0,facing:1,held:null,msgs:new Set()}];
+  if((lv.players||1)>1) players.push({i:1,x:0,y:0,w:40,h:60,dx:0,dy:0,bubble:'',bubbleT:0,facing:1,held:null,msgs:new Set(),puerta:true});
+}
+/* --- geometría de la pista --- */
+const AP_SUELO=360;
+const apCw=()=>Math.min(76,740/Math.max(1,AP.n));
+const apCx=c=>(W-AP.n*apCw())/2+(c+0.5)*apCw();
+
+/* --- acciones --- */
+function apBloquea(c){ const o=AP.obj[c]; return o==='roca'||o==='pared'||(o==='puerta'&&!AP.puerta)||c>=AP.n; }
+function apChoca(c){
+  const o=c>=AP.n?'borde':AP.obj[c];
+  AP.choque={c,t:lt}; AP.pose='mareado'; sfx('hurt');
+  const que={roca:'¡Choqué con una roca!',pared:'¡Choqué con la pared!',puerta:'¡La puerta estaba cerrada!',borde:'¡Me salí del camino!'}[o]||'¡Choqué!';
+  apPerder(que+' Revisa tu programa y vuelve a intentar.',500);
+}
+function* apMover(dc){
+  if(AP.choque) return;
+  const ini=AP.x, fin=ini+dc;
+  if(dc===1&&apBloquea(fin)){ AP.x=ini+0.3; for(let f=0;f<8;f++) yield; AP.x=ini; apChoca(fin); while(true) yield; }
+  if(dc===2&&(fin>=AP.n||apBloquea(fin))){ apChoca(fin); while(true) yield; }
+  AP.anim=true; const F=dc===2?28:18; AP.pose=dc===2?'saltar':'caminar';
+  for(let f=1;f<=F;f++){ AP.x=ini+dc*f/F; AP.y=dc===2?-Math.sin(Math.PI*f/F)*70:0; if(dc===1) AP.pose=(f>>2)%2?'caminar2':'caminar'; yield; }
+  AP.x=fin; AP.y=0; AP.anim=false; AP.pose='idle'; sfx(dc===2?'jump':'step');
+}
+function* apAct(p,b){
+  const robot=p.i===0;
+  switch(b.type){
+    case 'ap_paso': if(robot) yield* apMover(1); break;
+    case 'ap_saltar': if(robot) yield* apMover(2); break;
+    case 'ap_avanzar': { const n=Math.floor(num(evalArg(p,b,'n'),0,30)); for(let k=0;k<n&&robot;k++) yield* apMover(1); break; }
+    case 'ap_luz_on': case 'ap_luz_off': { const v=b.type==='ap_luz_on'; if(AP.luz!==v){ AP.luz=v; AP.cambios++; AP.ultCambio=lt; sfx('pick'); } break; }
+    case 'ap_abrir': case 'ap_cerrar': {
+      const v=b.type==='ap_abrir';
+      if(v&&level.id==='ap_cu2'&&AP.obj[Math.round(AP.x)]!=='boton'){ p.bubble='Pisa el botón 🟢 y vuelve a enviarme el mensaje'; p.bubbleT=110; break; }
+      if(AP.puerta!==v){ AP.puerta=v; sfx('door'); } break; }
+    case 'ap_recoger': { const c=Math.round(AP.x); if(AP.obj[c]==='gema'){ AP.obj[c]=null; AP.got++; sfx('pick'); burst(apCx(c),AP_SUELO-40,'#bf5af2',12,3); } else { p.bubble='Aquí no hay gema'; p.bubbleT=60; } break; }
+    case 'ap_codigo': { const v=Math.round(num(evalArg(p,b,'n'),-999,999)); if(v===AP.na+AP.nb){ AP.puerta=true; sfx('door'); p.bubble=`Código ${v} ✓`; } else { p.bubble=`Código ${v} ✗`; sfx('hurt'); } p.bubbleT=90; for(let f=0;f<20;f++) yield; break; }
+  }
+}
+function apCond(p,c){
+  const x=Math.round(AP.x);
+  switch(c.type){
+    case 'ap_roca': return AP.obj[x+1]==='roca';
+    case 'ap_pared': return AP.obj[x+1]==='pared';
+    case 'ap_meta': return x===AP.meta;
+    case 'ap_gema': return AP.obj[x]==='gema';
+    case 'ap_boton': return !!AP.btn[c.args.b==='B'?'B':'A'];
+    case 'ap_oscuro': return apOscuro();
+  }
+  return false;
+}
+function apRep(p,r){ return r.type==='ap_numa'?AP.na:r.type==='ap_numb'?AP.nb:0; }
+
+/* --- un cuadro --- */
+function apContar(pilas){ let n=0; const va=l=>{ for(const b of l||[]){ n++; va(b.body); va(b.body2); } }; for(const st of pilas||[]) va(st.blocks.slice(1)); return n; }
+function apUpdate(){
+  if(!level) return;
+  lt++;
+  // la puerta del túnel se abre sola; el probador pisa los botones
+  if(AP.abreEn&&lt===AP.abreEn&&!AP.puerta){ AP.puerta=true; sfx('door'); }
+  if(AP.probador){
+    const f=Math.floor((lt-1)/AP_FASE);
+    if(f<AP_FASES.length){ AP.fase=f; AP.btn.A=!!AP_FASES[f][0]; AP.btn.B=!!AP_FASES[f][1];
+      if((lt-1)%AP_FASE===AP_FASE-10){ const quiere=!!level.regla(AP.btn.A,AP.btn.B); AP.tabla[f]={a:AP.btn.A,b:AP.btn.B,quiere,ok:AP.puerta===quiere}; sfx(AP.puerta===quiere?'pick':'hurt'); } }
+  }
+  runPrograms();
+  for(const p of players) if(p.bubbleT>0) p.bubbleT--;
+  for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.12;q.life--;}
+  parts=parts.filter(q=>q.life>0);
+  if(won||AP.perdio||AP.choque) return;
+  if(level.tick) level.tick(AP);
+  if(won||AP.perdio) return;
+  if(AP.probador&&lt>=AP_FASES.length*AP_FASE){
+    const mal=AP.tabla.findIndex(r=>!r||!r.ok);
+    if(mal<0) apGanar();
+    else { const r=AP.tabla[mal]; apPerder(`En la prueba ${mal+1} (A ${r.a?'pisado':'suelto'}, B ${r.b?'pisado':'suelto'}) la puerta debía estar <b>${r.quiere?'abierta':'cerrada'}</b>. Regla: ${level.reglaTxt}.`); }
+    return;
+  }
+  if(level.metaGana&&!AP.anim&&Math.round(AP.x)===AP.meta&&AP.x===AP.meta) return apGanar();
+  // el programa terminó y el robot está quieto: se revisa
+  if(lt>3&&!threads.length&&!AP.anim){
+    if(++AP.quieto<30) return;
+    if(level.fin){ const r=level.fin(Object.assign(AP,{dijo:players[0].bubble})); if(r===true) apGanar(); else apPerder(r); }
+    else if(level.metaGana) apPerder(`El programa terminó con el robot en la casilla ${Math.round(AP.x)}, pero la ⭐ está en la ${AP.meta}.`);
+    else if(!level.tick) apPerder('El programa terminó sin cumplir la meta.');
+  } else AP.quieto=0;
+}
+function apGanar(){
+  if(won) return;
+  const falta=(level.pide||[]).filter(t=>!PROG_USO.has(t));
+  if(falta.length&&!level.free) return apPerder(`¡Casi! Lo lograste, pero este ejercicio pide usar ${falta.map(t=>'«'+blockText(t).replace(/\s*\(\s*\)\s*/g,' ').trim()+'»').join(' y ')}. Inténtalo con ${falta.length>1?'esos bloques':'ese bloque'}.`);
+  if(level.max&&apContar(codeFor(level)[0])>level.max) return apPerder(`¡Llegaste! Pero usaste ${apContar(codeFor(level)[0])} bloques y el reto es usar como máximo ${level.max}.`);
+  won=true; AP.pose='victoria'; sfx('win');
+  for(let i=0;i<90;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
+  setTimeout(()=>finishLevel('🎉 ¡Ejercicio logrado!'),900);
+}
+// perder no marca «won» (así las pruebas no lo cuentan como ganado); el aviso sale después de un momento si hubo choque
+function apPerder(msg,ms){
+  if(won||AP.perdio) return;
+  AP.perdio=true; playing=false; updatePlayBtn(); setGlow(new Set());
+  const ver=()=>{ if(GAME==='apr'&&AP.perdio) modal(`<h3>Inténtalo otra vez</h3><p>${msg}</p>`,[['Volver a intentar','big',()=>{closeModal();stopGame();}]]); };
+  if(ms) setTimeout(ver,ms); else ver();
+}
+// al ganar: se anota (cuenta en la nota de la lección) y se vuelve a la lección
+function apFin(title){
+  playing=false; updatePlayBtn(); setGlow(new Set());
+  if(level.free) return modal(`<h3>${title}</h3>`,[['Seguir','big',()=>{closeModal();stopGame();}]]);
+  const ya=!!store.done[level.id]; store.done[level.id]=true; save();
+  if(typeof alGanar==='function') alGanar(level);
+  const L=apEjerciciosDe(level.world), k=L.indexOf(level), sig=L[k+1];
+  modal(`<div class="gana">${SELLO_GANA}<h3>${title}</h3><p class="gana-sub">Usaste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${ya?'<p class="gana-cuenta">Este ejercicio ya lo tenían.</p>':'<p class="gana-cuenta">✓ Cuenta para la nota de la lección.</p>'}</div>`,
+    [['📘 Volver a la lección','pill',()=>{closeModal();apVolver('ejercicios');}], sig?['Siguiente ejercicio →','big',()=>{closeModal();apAbrir(sig.id);}]:['📝 Ir al test','big',()=>{closeModal();apVolver('test');}]]);
+}
+function apAbrir(id){
+  const L=APLEVELS, i=L.findIndex(l=>l.id===id); if(i<0) return;
+  if(typeof aprPara==='function') aprPara();
+  GAME='apr'; AP.lec=L[i].world; openLevel(L[i],i);
+  $('lvBack').textContent='← Lección'; $('zoneTip').textContent='Arma aquí tu programa y pulsa ▶ Jugar';
+}
+function apVolver(pag){
+  stopGame(); const lec=AP.lec; GAME='robo'; $('lvBack').textContent='← Misiones';
+  if(typeof abrirAprende==='function'){ abrirAprende(lec); if(pag&&typeof aprIrA==='function') aprIrA(pag); }
+  else show('home');
+}
+(function(){ const b=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(GAME==='apr') return apVolver('ejercicios'); b(); }; })();
+
+/* --- dibujo --- */
+function apRobot(cx,base,s){
+  const n=AP.choque?'pj_robot1_mareado':'pj_robot1_'+AP.pose;
+  const im=imgIlus(n)||imgIlus('pj_robot1_idle');
+  if(im){ const w=s, h=s*im.height/im.width; ctx.drawImage(im,cx-w/2,base-h,w,h); return h; }
+  ctx.fillStyle='#4C97FF'; rr(cx-20,base-56,40,56,10); ctx.fill(); return 56;
+}
+function apObj(n,cx,base,s,emoji){
+  const im=imgIlus(n);
+  if(im){ const h=s*im.height/im.width; ctx.drawImage(im,cx-s/2,base-h,s,h); return; }
+  ctx.font=`${Math.round(s*0.7)}px system-ui`; ctx.textAlign='center'; ctx.fillText(emoji,cx,base-6);
+}
+function apTexto(t,x,y,tam,col,al){ ctx.font=`800 ${tam||16}px ${LETRA_HUD}`; ctx.textAlign=al||'left'; ctx.fillStyle=col||'#3B2618'; ctx.fillText(t,x,y); }
+function apGlobo(p,cx,y){
+  if(!(p.bubbleT>0)||!p.bubble) return;
+  ctx.font=`700 15px ${LETRA_HUD}`; const tw=Math.min(300,ctx.measureText(p.bubble).width+22), x=Math.max(8,Math.min(W-tw-8,cx-tw/2));
+  ctx.save(); ctx.globalAlpha=Math.min(1,p.bubbleT/10); cajaPapel(x,y-34,tw,30,12); apTexto(p.bubble,x+tw/2,y-14,15,'#3B2618','center'); ctx.restore();
+}
+function apDraw(){
+  if(!level) return;
+  const isla=(typeof TEMA_FONDO!=='undefined'&&TEMA_FONDO[level.world])||'pradera';
+  const fondo=imgIlus('fondo_'+isla);
+  if(fondo){ ctx.drawImage(fondo,0,0,W,H); ctx.fillStyle='rgba(251,243,221,.55)'; ctx.fillRect(0,0,W,H); }
+  else { ctx.fillStyle='#e9dcc0'; ctx.fillRect(0,0,W,H); }
+  if(level.faro) apDrawFaro(); else if(AP.probador) apDrawPuertaAB(); else apDrawPista(isla);
+  // meta arriba
+  cajaPapel(12,10,W-24,40,12,0.96);
+  ctx.save(); ctx.beginPath(); ctx.rect(14,10,W-28,40); ctx.clip();
+  { const t=String(level.goal).replace(/<[^>]+>/g,''); let f=15; ctx.font=`800 ${f}px ${LETRA_HUD}`; while(f>11&&ctx.measureText(t).width>W-56){ f--; ctx.font=`800 ${f}px ${LETRA_HUD}`; } apTexto(t,28,36,f); } ctx.restore();
+  // variables
+  const vs=level.vars||[];
+  vs.forEach((v,k)=>{ const x=W-150, y=60+k*42; cajaPapel(x,y,136,34,10); apTexto(v,x+12,y+23,14,'#a85a00'); apTexto(fmtNum(runVars[v]??0),x+124,y+24,18,'#3B2618','right'); });
+  if(AP.na){ cajaPapel(20,60,190,40,12); apTexto(`🅰️ ${AP.na}    🅱️ ${AP.nb}`,36,88,20); }
+  for(const q of parts){ ctx.globalAlpha=Math.max(0,Math.min(1,q.life/30)); ctx.fillStyle=q.color; ctx.fillRect(q.x,q.y,q.size||4,q.size||4); }
+  ctx.globalAlpha=1;
+  if(!playing&&!won&&!AP.perdio){ ctx.fillStyle='rgba(59,38,24,.28)'; ctx.fillRect(0,0,W,H); cajaPapel(W/2-130,H/2-30,260,56,16); apTexto('▶ Pulsa Jugar',W/2,H/2+6,24,'#3B2618','center'); }
+}
+function apDrawPista(isla){
+  const cw=apCw(), base=AP_SUELO;
+  // suelo con las piezas del mundo
+  const pi=imgIlus('plat_'+isla+'_centro'), re=imgIlus('plat_'+isla+'_relleno');
+  for(let c=-1;c<=AP.n;c++){ const x=apCx(c)-cw/2; if(pi) ctx.drawImage(pi,x,base,cw+1,cw*0.6); else { ctx.fillStyle='#8a6a43'; ctx.fillRect(x,base,cw+1,24); }
+    if(re) ctx.drawImage(re,x,base+cw*0.6-2,cw+1,H-base); }
+  // casillas numeradas
+  for(let c=0;c<AP.n;c++){ const x=apCx(c);
+    ctx.strokeStyle='rgba(59,38,24,.35)'; ctx.setLineDash([4,4]); ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x-cw/2,base-6); ctx.lineTo(x-cw/2,base-30); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='#fbf3dd'; circ(x,base+18,12); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; ctx.stroke(); apTexto(String(c),x,base+23,14,'#3B2618','center'); }
+  // objetos
+  for(let c=0;c<AP.n;c++){ const o=AP.obj[c], x=apCx(c); if(!o) continue;
+    if(o==='roca') apObj('obj_roca',x,base+4,cw*0.8,'🪨');
+    else if(o==='gema') apObj('obj_gema',x,base-8+Math.sin(frame/12+c)*3,cw*0.45,'💎');
+    else if(o==='boton') apObj('obj_boton_verde_'+(Math.round(AP.x)===c?'abajo':'arriba'),x,base+6,cw*0.95,'🟢');
+    else if(o==='pared'){ const im=imgIlus('plat_'+isla+'_lado')||imgIlus('obj_pared_rompible'); if(im) ctx.drawImage(im,x-cw/2,base-150,cw,150); else { ctx.fillStyle='#a0703c'; ctx.fillRect(x-cw/2,base-150,cw,150); } }
+    else if(o==='puerta') apObj(AP.puerta?'obj_puerta_abierta':(AP.na?'obj_puerta_codigo_cerrada':'obj_puerta_cerrada'),x,base+4,cw*0.95,AP.puerta?'🚪':'🔒');
+  }
+  if(AP.meta>=0) apObj('obj_estrella',apCx(AP.meta),base-12+Math.sin(frame/15)*4,cw*0.6,'⭐');
+  // reloj de la puerta del túnel
+  if(AP.abreEn&&!AP.puerta){ const s=Math.max(0,Math.ceil((AP.abreEn-lt)/60)), x=apCx(AP.obj.indexOf('puerta')); cajaPapel(x-26,base-170,52,30,10); apTexto(playing?`⏱ ${s}`:'⏱ 3',x,base-149,16,'#3B2618','center'); }
+  // robot
+  const cx=apCx(0)+AP.x*cw+(AP.choque?Math.sin(lt*1.7)*3:0);
+  const h=apRobot(cx,base+2+AP.y,cw*0.95);
+  players[0].x=cx; apGlobo(players[0],cx,base+AP.y-h-4);
+  if(players[1]){ const d=apCx(AP.obj.indexOf('puerta')); apGlobo(players[1],d,base-140); }
+}
+function apDrawFaro(){
+  const x=W/2, base=AP_SUELO+40, osc=AP.ciclo&&playing?apOscuro():false;
+  if(osc){ ctx.fillStyle='rgba(20,24,60,.55)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff6c2'; circ(110,110,26); ctx.fill(); }
+  else if(AP.ciclo){ ctx.fillStyle='#ffd60a'; circ(110,110,30); ctx.fill(); }
+  // torre del faro
+  ctx.fillStyle='#fbf3dd'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(x-46,base); ctx.lineTo(x-30,base-210); ctx.lineTo(x+30,base-210); ctx.lineTo(x+46,base); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#d0483c'; for(const y of [base-60,base-140]){ ctx.fillRect(x-40+((base-y)/210)*14,y-24,80-((base-y)/210)*28,24); }
+  ctx.fillStyle='#3B2618'; ctx.fillRect(x-36,base-236,72,26);
+  if(AP.luz){ const g=ctx.createRadialGradient(x,base-250,4,x,base-250,150); g.addColorStop(0,'rgba(255,230,120,.95)'); g.addColorStop(1,'rgba(255,230,120,0)'); ctx.fillStyle=g; ctx.fillRect(x-160,base-400,320,300); }
+  ctx.fillStyle=AP.luz?'#ffe27a':'#8e8e93'; circ(x,base-250,20); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='#3B2618'; ctx.beginPath(); ctx.moveTo(x-30,base-268); ctx.lineTo(x,base-292); ctx.lineTo(x+30,base-268); ctx.fill();
+  ctx.fillStyle='#6d8fb5'; ctx.fillRect(0,base,W,H-base);
+  // marcador
+  cajaPapel(W-230,70,210,AP.ciclo?92:64,12);
+  apTexto(AP.ciclo?(osc?'🌙 Está oscuro':'☀️ Hay luz'):`💡 Cambios: ${AP.cambios}`,W-216,98,17);
+  apTexto(`⏱ ${Math.min(AP.ciclo?10:8,Math.floor(lt/60))} de ${AP.ciclo?10:8} s`,W-216,124,15,'#6b5a45');
+  if(AP.ciclo) apTexto(`Bien: ${AP.tot?Math.round(100*AP.ok/AP.tot):0} %`,W-216,148,15,'#2f7d6d');
+}
+function apDrawPuertaAB(){
+  const base=AP_SUELO+20;
+  // botones
+  for(const [k,x,col] of [['A',150,'rojo'],['B',300,'azul']]){
+    apObj(`obj_boton_${col}_${AP.btn[k]?'abajo':'arriba'}`,x,base,90,k==='A'?'🔴':'🔵');
+    cajaPapel(x-58,base+12,116,58,12); apTexto(k,x,base+38,24,'#3B2618','center'); apTexto(AP.btn[k]?'pisado (sí)':'suelto (no)',x,base+60,14,AP.btn[k]?'#2f7d6d':'#6b5a45','center');
+  }
+  apObj(AP.puerta?'obj_puerta_abierta':'obj_puerta_cerrada',470,base,110,AP.puerta?'🚪':'🔒');
+  cajaPapel(470-58,base+12,116,40,12); apTexto(AP.puerta?'abierta':'cerrada',470,base+38,18,AP.puerta?'#2f7d6d':'#a33','center');
+  // tabla de verdad que se llena sola
+  const x0=560, y0=70, fw=[44,44,90]; cajaPapel(x0-10,y0-8,218,40+AP_FASES.length*28,12);
+  apTexto('A',x0+22,y0+18,15,'#3B2618','center'); apTexto('B',x0+66,y0+18,15,'#3B2618','center'); apTexto('Puerta',x0+134,y0+18,15,'#3B2618','center');
+  AP_FASES.forEach(([a,b],i)=>{ const y=y0+44+i*28, r=AP.tabla[i];
+    if(i===AP.fase&&playing){ ctx.fillStyle='rgba(224,162,59,.3)'; ctx.fillRect(x0-6,y-19,210,26); }
+    apTexto(a?'sí':'no',x0+22,y,14,'#3B2618','center'); apTexto(b?'sí':'no',x0+66,y,14,'#3B2618','center');
+    if(r) apTexto(`${r.quiere?'abierta':'cerrada'} ${r.ok?'✓':'✗'}`,x0+134,y,14,r.ok?'#2f7d6d':'#c0392b','center'); else apTexto('…',x0+134,y,14,'#9a8a75','center'); });
+  cajaPapel(28,78,420,40,12); apTexto(`Regla: la puerta se abre si ${level.reglaTxt}`,44,104,17);
+}
 const GAMES={
   robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
   robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
@@ -12497,6 +13004,8 @@ const GAMES={
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
   mina:{id:'mina',name:'Mina Bot',grade:'9.º EGB',tag:'Juego 1',color:'#a2845e',desc:'Mina en cuadrícula para 1 o 2 jugadores: pica, construye y fabrica con el teclado; variables y operadores.',levels:MLEVELS,worlds:MWORLDS,free:MFREE},
+  // taller de Aprende (44-aprende-taller.js): no sale en la portada ni en GAME_ORDER; se abre desde cada lección
+  apr:{id:'apr',name:'Taller de Aprende',grade:'8.º EGB',color:'#2f7d6d',desc:'Ejercicios con bloques de cada lección.',levels:APLEVELS,worlds:APWORLDS,free:APFREE},
   huerto:{id:'huerto',name:'Huerto Bot',grade:'9.º EGB',tag:'Juego 2',color:'#30b94d',desc:'Automatiza una granja con un dron: bucles, variables y operadores.',levels:HLEVELS,worlds:HWORLDS,free:HFREE},
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
@@ -12588,7 +13097,7 @@ let relojAnt=-1, acumulado=0;
 function pasoJuego(){
   frame++;
   if(!$('level').classList.contains('active')) return;
-  if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:update)();
+  if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:GAME==='apr'?apUpdate:update)();
   else if(won){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.05;q.life--;}parts=parts.filter(q=>q.life>0);}
 }
 function loop(t){
@@ -12601,7 +13110,7 @@ function loop(t){
   if(acumulado<0) acumulado=0;
   if(pasos){   // sin paso nuevo, el dibujo sería igual: no se repite
     if($('level').classList.contains('active')){
-      ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
+      ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:GAME==='apr'?apDraw:drawWorld)();
     } else if($('home').classList.contains('active')&&!hc.hidden) drawHome();
   }
   requestAnimationFrame(loop);

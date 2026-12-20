@@ -22,7 +22,7 @@ demás solo se informa («aviso»).
 Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
-    python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad)
+    python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad, apr)
     python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
 Variables opcionales:
@@ -53,7 +53,7 @@ JS = r"""
   if (typeof EST !== 'undefined') EST.auto = true;   // las estaciones de los niveles largos no pausan
   const L = GAMES[GAME].levels;
   const lv = idx < 0 ? GAMES[GAME].free : L[idx];
-  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : update;
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : GAME === 'apr' ? apUpdate : update;
   // carga una solución (lista de pilas por jugador) y arranca la misión
   const cargar = (sol) => {
     const R = robotOf(); R[0] = []; R[1] = []; R[2] = [];
@@ -96,7 +96,7 @@ JS = r"""
     return [[t, a, lista(body), c, lista(body2), ab2]];
   };
   const sinConcepto = (v) => {
-    const c = typeof progConcepto === 'function' && progConcepto(lv);
+    const c = GAME === 'apr' ? (lv.free ? null : {tipos: lv.pide || []}) : typeof progConcepto === 'function' && progConcepto(lv);
     if (!c || !c.tipos || lv.boss) return null;
     const sol = lv.sol.map(pl => pl.map(s => s.flatMap(b => quitar(b, c.tipos, v))).filter(s => s.length));
     return JSON.stringify(sol) === JSON.stringify(lv.sol) ? null : sol;
@@ -117,7 +117,7 @@ JS = r"""
   };
   const conceptoInfo = () => {
     if (!sinConcepto(1) && !sinConcepto(2)) return '';
-    return ganaSinConcepto() ? (necesita.includes(lv.world) && !lv.free ? ' · ERROR: gana sin el concepto' : ' · aviso: gana sin el concepto') : ' · sin concepto: no gana ✓';
+    return ganaSinConcepto() ? ((necesita.includes(lv.world) || GAME === 'apr') && !lv.free ? ' · ERROR: gana sin el concepto' : ' · aviso: gana sin el concepto') : ' · sin concepto: no gana ✓';
   };
   if (lv.demo && !lv.boss) {
     let res = jugarDemo(lv.sol, lv.demo) ? 'GANA (demo)' : 'NO gana (demo)';
@@ -153,7 +153,7 @@ def main():
         print("Probando", HTML.relative_to(RAIZ))
         page.goto(HTML.as_uri())
         page.wait_for_timeout(500)
-        juegos = page.evaluate("GAME_ORDER")
+        juegos = page.evaluate("[...GAME_ORDER, ...(GAMES.apr ? ['apr'] : [])]")   # apr: taller de Aprende (oculto en la portada)
         malos = 0
         for g in juegos:
             if SOLO and g != SOLO:

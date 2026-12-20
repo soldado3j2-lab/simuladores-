@@ -104,7 +104,7 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
-  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
@@ -114,7 +114,7 @@ async function pintarEquipos(){
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
       <td><ul class="p-ints">${(g.integrantes||[]).map(alumno).join('')}</ul>${(g.integrantes||[]).length<6?'<button type="button" class="pill p-al-agregar" title="Agregar un alumno a este grupo">＋ Agregar alumno</button>':'<small>Grupo completo (6)</small>'}</td>
-      ${celdas}<td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
+      ${celdas}<td>${pAprende(g)}</td><td><b>${Number(g.puntos)||0}</b></td><td class="p-num">${g.resumen&&g.resumen.caidas!=null?(Number(g.resumen.caidas)||0)+'<br><button type="button" class="pill p-ver-caidas" title="Ver por nivel">por nivel</button>':'<small>—</small>'}</td><td><small>${fecha(g.ultimoAcceso)}</small></td>
       <td><div class="p-acc"><button type="button" class="pill p-ver" title="Ver sus programas y cuántas veces se apagó el robot en cada nivel">👀</button><button type="button" class="pill p-editar" title="Cambiar el nombre del grupo">✏️</button><button type="button" class="pill p-borrar" title="Borrar el grupo">🗑</button>
       <select class="p-mover" aria-label="Mover a otro curso"><option value="">Mover a…</option>${pCursos.filter(c=>c.codigo!==pCurso).map(c=>`<option value="${esc(c.codigo)}">${esc(c.nombre)}</option>`).join('')}</select></div></td>`;
     tr.querySelector('.p-ver').onclick=()=>verPrograma(g);
@@ -155,13 +155,17 @@ async function pintarEquipos(){
   }
 }
 
+// notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
+function pAprende(g){ const a=(g.resumen&&g.resumen.apr)||{}; if(typeof LECCIONES==='undefined') return '';
+  return `<div class="p-apr">${LECCIONES.map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(RM_CORTO[l.id]||l.isla)}: ${esc(l.titulo)}"><small>${esc((RM_CORTO[l.id]||l.isla).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
 /* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
 function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados','Puntos del grupo','Caídas','Último acceso del alumno']];
+  const lecs=typeof LECCIONES!=='undefined'?LECCIONES:[];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...lecs.map(l=>`Aprende ${RM_CORTO[l.id]||l.isla} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
-    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
   return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
 }

@@ -6,6 +6,8 @@ const GAMES={
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
   mina:{id:'mina',name:'Mina Bot',grade:'9.º EGB',tag:'Juego 1',color:'#a2845e',desc:'Mina en cuadrícula para 1 o 2 jugadores: pica, construye y fabrica con el teclado; variables y operadores.',levels:MLEVELS,worlds:MWORLDS,free:MFREE},
+  // taller de Aprende (44-aprende-taller.js): no sale en la portada ni en GAME_ORDER; se abre desde cada lección
+  apr:{id:'apr',name:'Taller de Aprende',grade:'8.º EGB',color:'#2f7d6d',desc:'Ejercicios con bloques de cada lección.',levels:APLEVELS,worlds:APWORLDS,free:APFREE},
   huerto:{id:'huerto',name:'Huerto Bot',grade:'9.º EGB',tag:'Juego 2',color:'#30b94d',desc:'Automatiza una granja con un dron: bucles, variables y operadores.',levels:HLEVELS,worlds:HWORLDS,free:HFREE},
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
@@ -97,7 +99,7 @@ let relojAnt=-1, acumulado=0;
 function pasoJuego(){
   frame++;
   if(!$('level').classList.contains('active')) return;
-  if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:update)();
+  if(playing&&!won) (GAME==='huerto'?hbUpdate:GAME==='brawl'?brUpdate:GAME==='futbol'?fuUpdate:GAME==='ciudad'?ctUpdate:GAME==='mina'?mnUpdate:GAME==='apr'?apUpdate:update)();
   else if(won){for(const q of parts){q.x+=q.vx;q.y+=q.vy;q.vy+=0.05;q.life--;}parts=parts.filter(q=>q.life>0);}
 }
 function loop(t){
@@ -110,7 +112,7 @@ function loop(t){
   if(acumulado<0) acumulado=0;
   if(pasos){   // sin paso nuevo, el dibujo sería igual: no se repite
     if($('level').classList.contains('active')){
-      ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:drawWorld)();
+      ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); (GAME==='huerto'?hbDraw:GAME==='brawl'?brDraw:GAME==='futbol'?fuDraw:GAME==='ciudad'?ctDraw:GAME==='mina'?mnDraw:GAME==='apr'?apDraw:drawWorld)();
     } else if($('home').classList.contains('active')&&!hc.hidden) drawHome();
   }
   requestAnimationFrame(loop);

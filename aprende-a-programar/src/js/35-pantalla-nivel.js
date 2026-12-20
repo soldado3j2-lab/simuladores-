@@ -14,8 +14,8 @@ function pnAplicar(){
   pnPlegar(m.classList.contains('plegada'));
   const cap=$('stCap');
   if(cap){
-    const w=GAME==='robo'&&!level.free&&WORLDS[level.world];
-    cap.textContent=w?w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title):'';
+    const w=(GAME==='robo'||GAME==='apr')&&!level.free&&WORLDS[level.world];
+    cap.textContent=w?(GAME==='apr'?'📘 Aprende · '+w.name+' · Ejercicio '+(apEjerciciosDe(level.world).indexOf(level)+1):w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title)):'';
     cap.hidden=!w;
   }
 }
@@ -44,7 +44,7 @@ function cuaUrl(n){ return typeof ILUS!=='undefined'&&ILUS[n]?`url("${ILUS[n]}")
 })();
 // garabatos del mundo en los márgenes de las hojas
 function pnGarabatos(){
-  const b=document.body.style, w=GAME==='robo'&&level&&!level.free&&level.world, n=w&&typeof TEMA_FONDO!=='undefined'&&TEMA_FONDO[w];
+  const b=document.body.style, w=(GAME==='robo'||GAME==='apr')&&level&&!level.free&&level.world, n=w&&typeof TEMA_FONDO!=='undefined'&&TEMA_FONDO[w];
   for(const k of [1,2]){ const u=n&&cuaUrl(`cua_garabato_${n}_${k}`); if(u) b.setProperty('--cua-garabato-'+k,u); else b.removeProperty('--cua-garabato-'+k); }
 }
 (function(){ const pa=pnAplicar; pnAplicar=function(){ pa.apply(this,arguments); try{ pnGarabatos(); }catch(e){} }; })();

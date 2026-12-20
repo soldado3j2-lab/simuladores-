@@ -5,12 +5,26 @@
    trae un simulador para probarlo («Pruébalo»), ejercicios que se corrigen solos y los niveles
    del juego donde se practica. La misma lección se imprime como ficha (aprFicha → #aprPrint,
    window.print); tools/fichas.py hace el PDF de las 8 fichas.
-   Solo dibujo y DOM: no toca el motor. El avance (ejercicios bien) va en su propia clave.
+   Pestañas: Entiende, Pruébalo, 🧩 Ejercicios (con bloques, 44-aprende-taller.js), 📝 Test y Al juego.
+   NOTA de la lección (del grupo, sobre 10): preguntas del test bien AL PRIMER INTENTO + ejercicios con
+   bloques ganados, sobre el total. Va en store.apr (se sube con el progreso del grupo) y el profesor la ve
+   en su panel y en «Descargar notas».
    ========================================================= */
-const APR_KEY='robomisiones_aprende';
-const APR={lec:null,pag:0,hechos:{},t:[],tecla:null};
-function aprCargar(){ try{ APR.hechos=JSON.parse(localStorage.getItem(APR_KEY)||'{}')||{}; }catch(e){ APR.hechos={}; } }
-function aprGuardar(){ try{ localStorage.setItem(APR_KEY,JSON.stringify(APR.hechos)); }catch(e){} }
+const APR_KEY='robomisiones_aprende';   // clave vieja (antes de las notas): se pasa a store.apr una vez
+const APR={lec:null,pag:0,t:[],tecla:null};
+// store.apr = {t:{'pradera:1':1|0} primer intento de cada pregunta, ok:{'pradera:1':1} ya resuelta}
+function aprDatos(){ if(!store.apr||typeof store.apr!=='object'||Array.isArray(store.apr)) store.apr={}; const a=store.apr;
+  for(const k of ['t','ok']) if(!a[k]||typeof a[k]!=='object'||Array.isArray(a[k])) a[k]={}; return a; }
+function aprCargar(){ try{ const v=JSON.parse(localStorage.getItem(APR_KEY)||'null'); if(v&&typeof v==='object'){ const a=aprDatos(); for(const k in v) if(v[k]) a.ok[k]=1; localStorage.removeItem(APR_KEY); save(); } }catch(e){} aprDatos(); }
+function aprGuardar(){ save(); }
+// nota de una lección: test (primer intento) + ejercicios con bloques
+function aprNota(lec){
+  const D=aprDatos(), nt=lec.ejercicios.length, ej=typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[];
+  const k=i=>lec.id+':'+(i+1), bien=lec.ejercicios.filter((_,i)=>D.t[k(i)]===1).length, resp=lec.ejercicios.filter((_,i)=>k(i) in D.t).length;
+  const prog=ej.filter(l=>store.done[l.id]).length, total=nt+ej.length;
+  return {bien,resp,nt,prog,np:ej.length,nota:Math.round(100*(bien+prog)/Math.max(1,total))/10,empezada:resp+prog>0,completa:resp===nt&&prog===ej.length};
+}
+const aprNotaTxt=n=>String(n).replace('.',',');
 
 /* --- ayudas --- */
 const aprIl=n=>(typeof ILUS!=='undefined'&&ILUS[n])||'';
@@ -401,19 +415,19 @@ function aprEjercicio(ej,n,lec){
   const box=document.createElement('div'); box.className='apr-ej';
   box.innerHTML=`<p class="apr-q"><b>${n}.</b> ${ej.q}</p><div class="apr-cuerpo"></div><div class="apr-res"></div>`;
   const cu=box.querySelector('.apr-cuerpo'), res=box.querySelector('.apr-res'), clave=lec.id+':'+n;
-  const bien=()=>{ aprMsg(res,'✓ ¡Correcto! '+(ej.porque||''),true); APR.hechos[clave]=1; aprGuardar(); aprMarca(); };
-  const malo=t=>aprMsg(res,'✗ '+(t||'Todavía no. Vuelve a leer «Entiende» y prueba otra vez.'),false);
+  const bien=()=>{ aprMsg(res,'✓ ¡Correcto! '+(ej.porque||''),true); const D=aprDatos(), pri=!(clave in D.t); if(pri) D.t[clave]=1; D.ok[clave]=1; aprGuardar(); aprMarca(); if(pri) aprMsg(res,'✓ ¡Correcto a la primera! Suma a la nota. '+(ej.porque||''),true); };
+  const malo=(t,valida)=>{ if(!valida){ const D=aprDatos(); if(!(clave in D.t)){ D.t[clave]=0; aprGuardar(); aprMarca(); } } aprMsg(res,'✗ '+(t||'Todavía no. Vuelve a leer «Entiende» y prueba otra vez.')+(!valida&&aprDatos().t[clave]===0&&!aprDatos().ok[clave]?' <small>(Ya no suma a la nota, pero resuélvelo para aprender.)</small>':''),false); };
   if(ej.t==='opc'){
     aprMezcla(ej.ops,n).forEach(({v,i})=>{ const b=document.createElement('button'); b.className='apr-op'; b.innerHTML=v; b.onclick=()=>{ cu.querySelectorAll('.apr-op').forEach(x=>x.classList.remove('elegida')); b.classList.add('elegida'); i===ej.ok?bien():malo(); }; cu.appendChild(b); });
   } else if(ej.t==='num'){
     cu.innerHTML='<input type="number" class="apr-num" aria-label="tu respuesta"> <button class="rm-b">Revisar</button>';
-    const inp=cu.querySelector('input'), go=()=>{ const v=parseFloat(String(inp.value).replace(',','.')); if(isNaN(v)) return malo('Escribe un número.'); v===ej.ok?bien():malo(); };
+    const inp=cu.querySelector('input'), go=()=>{ const v=parseFloat(String(inp.value).replace(',','.')); if(isNaN(v)) return malo('Escribe un número.',true); v===ej.ok?bien():malo(); };
     cu.querySelector('button').onclick=go; inp.onkeydown=e=>{ if(e.key==='Enter') go(); };
   } else if(ej.t==='tabla'){
     const sel=ej.filas.map(()=>-1);
     cu.innerHTML=`<table class="apr-tv"><thead><tr>${ej.cols.map(c=>`<th>${c}</th>`).join('')}<th>Resultado</th></tr></thead><tbody>${ej.filas.map((f,r)=>`<tr>${f.map(v=>`<td>${v}</td>`).join('')}<td>${ej.salidas.map((s,k)=>`<button class="apr-op mini" data-r="${r}" data-k="${k}">${s}</button>`).join(' ')}</td></tr>`).join('')}</tbody></table><button class="rm-b">Revisar</button>`;
     cu.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ const r=+b.dataset.r; sel[r]=+b.dataset.k; cu.querySelectorAll(`[data-r="${r}"]`).forEach(x=>x.classList.toggle('elegida',x===b)); });
-    cu.querySelector('.rm-b').onclick=()=>{ if(sel.includes(-1)) return malo('Elige un resultado en cada fila.'); const mal=sel.map((v,i)=>v!==ej.ok[i]?i+1:0).filter(Boolean); mal.length?malo(`Revisa la fila ${mal.join(' y ')}.`):bien(); };
+    cu.querySelector('.rm-b').onclick=()=>{ if(sel.includes(-1)) return malo('Elige un resultado en cada fila.',true); const mal=sel.map((v,i)=>v!==ej.ok[i]?i+1:0).filter(Boolean); mal.length?malo(`Revisa la fila ${mal.join(' y ')}.`):bien(); };
   } else if(ej.t==='orden'){
     const elegidos=[];
     cu.innerHTML='<div class="apr-orden"></div><ol class="apr-ord-res"></ol><button class="ghost">↺ Borrar</button>';
@@ -422,30 +436,32 @@ function aprEjercicio(ej,n,lec){
       if(elegidos.length===ej.pasos.length) elegidos.every((v2,k)=>v2===k)?bien():malo('El orden no es correcto. Borra y prueba otra vez.'); }; caja.appendChild(b); });
     cu.querySelector('.ghost').onclick=()=>{ elegidos.length=0; ol.innerHTML=''; caja.querySelectorAll('button').forEach(b=>b.disabled=false); aprMsg(res,''); };
   }
-  if(APR.hechos[clave]) aprMsg(res,'✓ Ya lo resolviste antes.',true);
+  { const D=aprDatos(); if(D.ok[clave]) aprMsg(res,'✓ Ya lo resolviste'+(D.t[clave]===1?' a la primera (suma a la nota).':' (no fue a la primera: no suma a la nota).'),true); else if(D.t[clave]===0) aprMsg(res,'Ya respondiste mal la primera vez: no suma a la nota, pero resuélvelo para aprender.',false); }
   return box;
 }
-const aprHechosDe=lec=>lec.ejercicios.filter((_,i)=>APR.hechos[lec.id+':'+(i+1)]).length;
 
 /* =========================================================
    PANTALLA
    ========================================================= */
-const APR_PAGS=[['entiende','📖 Entiende'],['prueba','🕹️ Pruébalo'],['ejercicios','✏️ Ejercicios'],['juego','🎮 Al juego']];
+const APR_PAGS=[['entiende','📖 Entiende'],['prueba','🕹️ Pruébalo'],['ejercicios','🧩 Ejercicios'],['test','📝 Test'],['juego','🎮 Al juego']];
+function aprIrA(k){ const i=APR_PAGS.findIndex(p=>p[0]===k); if(i>=0){ APR.pag=i; renderAprende(); } }
 function abrirAprende(id){
   aprCargar(); APR.lec=LECCIONES.find(l=>l.id===id)||APR.lec||LECCIONES[0]; APR.pag=0;
   renderAprende(); show('aprende');
 }
 function aprMarca(){
-  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=LECCIONES.find(x=>x.id===b.dataset.lec), h=aprHechosDe(l); b.querySelector('small').textContent=h===l.ejercicios.length?'✓ completa':`${h}/${l.ejercicios.length} ejercicios`; b.classList.toggle('lista',h===l.ejercicios.length); });
+  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=LECCIONES.find(x=>x.id===b.dataset.lec), n=aprNota(l);
+    b.querySelector('small').textContent=n.empezada?`Nota ${aprNotaTxt(n.nota)} / 10${n.completa?' ✓':''}`:'sin empezar'; b.classList.toggle('lista',n.completa); });
+  const nb=$('aprNota'); if(nb&&APR.lec){ const n=aprNota(APR.lec); nb.innerHTML=`<small>Nota del grupo</small><div>${n.empezada?`<b>${aprNotaTxt(n.nota)}</b>`:'<b class="vacia">sin nota</b>'}<span> / 10</span></div><em>📝 test ${n.bien}/${n.nt} · 🧩 bloques ${n.prog}/${n.np}</em>`; }
 }
 function renderAprende(){
   aprPara();
   const lista=$('aprLista'), lec=APR.lec;
   lista.innerHTML=LECCIONES.map((l,i)=>`<button class="apr-lec${l===lec?' activa':''}" data-lec="${l.id}" type="button">${aprImg('isla_'+l.isla,'🏝️','apr-isla')}<span><b>${i+1}. ${RM_CORTO[l.id]||l.isla}</b>${l.titulo}<small></small></span></button>`).join('');
   lista.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>{ APR.lec=LECCIONES.find(l=>l.id===b.dataset.lec); APR.pag=0; renderAprende(); });
-  aprMarca();
   const w=GAMES.robo.worlds[lec.id]||{};
-  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>Isla ${w.n||''} · ${w.name||''}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div>`;
+  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>Isla ${w.n||''} · ${w.name||''}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div><div class="apr-nota" id="aprNota"></div>`;
+  aprMarca();
   $('aprPags').innerHTML=APR_PAGS.map(([k,t],i)=>`<button class="apr-pag${i===APR.pag?' activa':''}" data-p="${i}" type="button" role="tab" aria-selected="${i===APR.pag}">${t}</button>`).join('');
   $('aprPags').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ APR.pag=+b.dataset.p; renderAprende(); });
   const cu=$('aprCuerpo'); cu.innerHTML=''; cu.scrollTop=0;
@@ -455,10 +471,19 @@ function renderAprende(){
     cu.appendChild(aprSigue('Ahora pruébalo →',1));
   } else if(pag==='prueba'){
     const d=document.createElement('div'); d.className='apr-sim'; d.innerHTML=`<h3>${lec.sim.titulo}</h3><p class="apr-ayuda">${lec.sim.ayuda}</p><div class="apr-sim-c"></div>`; cu.appendChild(d);
-    lec.sim.crear(d.querySelector('.apr-sim-c')); cu.appendChild(aprSigue('Ir a los ejercicios →',2));
+    lec.sim.crear(d.querySelector('.apr-sim-c')); cu.appendChild(aprSigue('Ir a los ejercicios con bloques →',2));
   } else if(pag==='ejercicios'){
+    const L=typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[];
+    const d=document.createElement('div'); d.className='apr-taller-lista';
+    d.innerHTML=`<p class="apr-ayuda">Programa con <b>bloques</b>, como en el juego. Pulsa ▶ y mira si tu robot lo logra. Cada ejercicio ganado suma a la nota.</p>`;
+    L.forEach((lv,i)=>{ const ok=!!store.done[lv.id], b=document.createElement('button'); b.type='button'; b.className='apr-tej'+(ok?' hecho':'');
+      b.innerHTML=`<span class="apr-tej-n">${i+1}</span><span class="apr-tej-t"><b>${lv.title}</b><span>${lv.goal}</span><span class="apr-chips">${lv.chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="apr-tej-ir">${ok?'✓ Logrado<br><small>Volver a hacerlo</small>':'▶ Programar'}</span>`;
+      b.onclick=()=>apAbrir(lv.id); d.appendChild(b); });
+    cu.appendChild(d); cu.appendChild(aprSigue('Ir al test →',3));
+  } else if(pag==='test'){
+    const t=document.createElement('p'); t.className='apr-ayuda apr-aviso'; t.innerHTML='📝 Para la nota cuenta <b>tu primera respuesta</b> de cada pregunta. Piénsala bien antes de elegir.'; cu.appendChild(t);
     lec.ejercicios.forEach((ej,i)=>cu.appendChild(aprEjercicio(ej,i+1,lec)));
-    cu.appendChild(aprSigue('Practícalo en el juego →',3));
+    cu.appendChild(aprSigue('Practícalo en el juego →',4));
   } else {
     const L=GAMES.robo.levels, d=document.createElement('div'); d.className='apr-juego';
     d.innerHTML=`<p>Ya entiendes <b>${lec.titulo.toLowerCase()}</b>. Estos niveles lo piden:</p>`;
@@ -505,7 +530,8 @@ function aprFicha(lec){
       <div class="apr-nombre">Nombre: ______________________<br>Curso: ________ Fecha: ________</div></header>
     <h2>📖 Entiende</h2>${lec.entiende.map(c=>`<div class="apr-tarjeta"><h3>${c.h}</h3><p>${c.html}</p>${c.blq?aprBlqH(c.blq):''}</div>`).join('')}
     <h2>🕹️ Pruébalo</h2>${aprFichaSim(lec)}
-    <h2>✏️ Ejercicios</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
+    <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li><b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
+    <h2>📝 Test</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
     <h2>🎮 Al juego</h2><p>Practica lo que aprendiste en estos niveles de Robo Misiones:</p><ul>${niveles}</ul>
   </article>`;
 }
@@ -523,8 +549,17 @@ function aprFichasTodas(){ aprCargar(); $('aprPrint').innerHTML=LECCIONES.map(ap
 (function(){
   const b=$('rmAprende'); if(b) b.onclick=()=>abrirAprende();
   const m=$('btnAprende'); if(m) m.onclick=()=>abrirAprende(MAPA&&MAPA.mundo);
-  $('aprBack').onclick=()=>{ aprPara(); show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
+  $('aprBack').onclick=()=>{ aprPara(); aprProyector(false); show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
   $('aprImprimir').onclick=()=>aprImprimir([APR.lec]);
   $('aprImprimirTodas').onclick=()=>aprImprimir(LECCIONES);
-  window.addEventListener('keydown',e=>{ if(!APR.tecla) return; const s=document.getElementById('aprende'); if(!s||!s.classList.contains('active')) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return; APR.tecla(e); },true);
+  const pr=$('aprProyectar'); if(pr) pr.onclick=()=>aprProyector(!document.body.classList.contains('apr-proy'));
+  window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('apr-proy')) return aprProyector(false); if(!APR.tecla) return; const s=document.getElementById('aprende'); if(!s||!s.classList.contains('active')) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return; APR.tecla(e); },true);
 })();
+
+// modo proyector: para explicar en clase (letra grande, sin la lista de lecciones; Esc para salir)
+function aprProyector(si){
+  const antes=document.body.classList.contains('apr-proy'); document.body.classList.toggle('apr-proy',!!si);
+  const b=$('aprProyectar'); if(b){ b.textContent=si?'✕ Salir del proyector':'📽️ Proyectar'; b.setAttribute('aria-pressed',si?'true':'false'); }
+  if(si){ try{ document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} }
+  else if(antes){ try{ document.fullscreenElement&&document.exitFullscreen(); }catch(e){} }
+}

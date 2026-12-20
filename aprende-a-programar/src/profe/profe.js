@@ -116,7 +116,7 @@ function txtPila(bl,ind,out){
 }
 function profeSoluciones(){
   const antes=GAME, h=[];
-  for(const k of GAME_ORDER){
+  for(const k of [...GAME_ORDER,...(GAMES.apr?['apr']:[])]){   // apr: ejercicios con bloques de Aprende
     const g=GAMES[k]; GAME=k; h.push(`<h2>${esc(g.name)}</h2>`);
     for(const lv of g.levels){
       if(!lv.sol) continue;

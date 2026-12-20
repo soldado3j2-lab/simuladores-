@@ -21,7 +21,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 13b. **Mi robot en una sola hoja:** revisar con los alumnos si se entiende que lo nuevo de cada isla se borra al abrir cada nivel (desde el primer cooperativo o Solo).
 14. **Cuentas de grupo:** probarlas con 2 o 3 grupos reales en Atenas School e INTIYAN. **Antes, pega el `Codigo.gs` de la entrega final** en las dos hojas y publica una Nueva versión (ver `servidor/LEEME.md`). Probar el botón «📥 Descargar notas (Excel)» y el menú «3. Hacer una copia de seguridad».
 - **Movimiento vivo** (`42-movimiento.js`): juega los 8 jefes y un par de niveles con enemigos y di si algún efecto se ve exagerado o falta algo (sobre todo el aviso antes del salto del Rey Slime y la embestida del Yeti).
-- **Aprende** (`43-aprende.js`, fichas en `tools/fichas.py`): usar las 8 lecciones en clase, revisar los textos y los ejercicios, y decir si falta alguna actividad.
+- **Aprende** (`43-aprende.js`, `44-aprende-taller.js`, fichas en `tools/fichas.py`): usar las 8 lecciones en clase, revisar los textos, el test y los 16 ejercicios con bloques, y mirar las notas en el panel. Pulir detalles que el profesor pida.
 
 ## B. Lo que sigue en Robo Misiones (8.º)
 

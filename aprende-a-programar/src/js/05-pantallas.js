@@ -10,7 +10,7 @@ function temaMundo(id){
   const act=id||(document.querySelector('.screen.active')||{}).id;
   let w='';
   try{
-    if(GAME==='robo'){
+    if(GAME==='robo'||GAME==='apr'){
       if(act==='level'&&level&&!level.free) w=level.world||'';
       else if(act==='map') w=MAPA.mundo||'';
     }
@@ -55,6 +55,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 // «Nivel 2», «Cooperativo», «Jefe»… según el tipo y su orden dentro del mundo
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
+  if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio;   // taller de Aprende (44-aprende-taller.js)
   if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
@@ -185,7 +186,7 @@ function renderTabs(){
   for(const p of quien){
     const b=document.createElement('button');
     b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
-    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }

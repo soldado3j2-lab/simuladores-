@@ -48,15 +48,21 @@
 <div id="aprPrint" aria-hidden="true"></div>
 <!-- APRENDE (43-aprende.js): una lección por isla, para la clase -->
 <section id="aprende" class="screen">
-  <div class="map-head">
-    <button class="ghost" id="aprBack" type="button">← Inicio</button>
-    <h2>📘 Aprende</h2>
-    <button class="ghost" id="aprImprimir" type="button">🖨️ Imprimir esta ficha</button>
-    <button class="ghost" id="aprImprimirTodas" type="button">🖨️ Las 8 fichas</button>
+  <!-- el mismo cuaderno abierto sobre el pupitre que la bienvenida (39-bienvenida.js): índice a la izquierda, lección a la derecha -->
+  <div class="apr-barra">
+    <button class="rm-b" id="aprBack" type="button">← Inicio</button>
+    <span class="apr-titulo">📘 Aprende</span>
+    <span class="apr-barra-sp"></span>
+    <button class="rm-b" id="aprProyectar" type="button" aria-pressed="false" title="Letra grande para explicar en clase (Esc para salir)">📽️ Proyectar</button>
+    <button class="rm-b" id="aprImprimir" type="button">🖨️ Imprimir esta ficha</button>
+    <button class="rm-b" id="aprImprimirTodas" type="button">🖨️ Las 8 fichas</button>
   </div>
-  <div class="apr-libro">
-    <nav class="apr-lista" id="aprLista" aria-label="Lecciones"></nav>
-    <div class="apr-pagina">
+  <div class="rm-libro apr-libro">
+    <div class="rm-pag rm-izq apr-izq">
+      <p class="rm-islas-t">Lecciones</p>
+      <nav class="apr-lista" id="aprLista" aria-label="Lecciones"></nav>
+    </div>
+    <div class="rm-pag rm-der apr-pagina">
       <div class="apr-cab" id="aprCab"></div>
       <div class="apr-pags" id="aprPags" role="tablist"></div>
       <div class="apr-cuerpo" id="aprCuerpo"></div>
@@ -193,6 +199,7 @@
 <script src="js/41-deshacer.js"></script>
 <script src="js/42-movimiento.js"></script>
 <script src="js/43-aprende.js"></script>
+<script src="js/44-aprende-taller.js"></script>
 <script src="js/99-app.js"></script>
 </body>
 </html>

@@ -1264,45 +1264,95 @@ async () => {
 }
 """)
 
-# Aprende (43-aprende.js): 8 lecciones, una por isla; simuladores, ejercicios, niveles y fichas para imprimir.
-prueba("aprende: 8 lecciones con simulador, ejercicios, niveles y fichas")(r"""
+# Aprende (43-aprende.js): 8 lecciones, una por isla; simuladores, ejercicios con bloques (44-aprende-taller.js),
+# test con nota al primer intento (store.apr, viaja con el grupo), panel del profe y fichas para imprimir.
+prueba("aprende: 8 lecciones con simulador, ejercicios con bloques, test, nota y fichas")(r"""
 () => {
   const malo = [];
   const L = GAMES.robo.levels;
   if (LECCIONES.length !== 8) malo.push('lecciones: ' + LECCIONES.length);
-  try { localStorage.removeItem(APR_KEY); } catch (e) {}
+  store.apr = {}; for (const l of APLEVELS) delete store.done[l.id];
+  // la clave vieja (antes de las notas) pasa a store.apr como «resuelta»
+  try { localStorage.setItem(APR_KEY, JSON.stringify({'cueva:2': 1})); } catch (e) {}
   abrirAprende('pradera');
   if (!$('aprende').classList.contains('active')) malo.push('no abre la pantalla');
+  if (!(store.apr.ok && store.apr.ok['cueva:2'])) malo.push('no migró la clave vieja');
+  try { if (localStorage.getItem(APR_KEY)) malo.push('la clave vieja quedó'); } catch (e) {}
+  const pag = k => APR_PAGS.findIndex(p => p[0] === k);
   for (const lec of LECCIONES) {
     if (!GAMES.robo.worlds[lec.id]) malo.push('isla ' + lec.id);
     for (const id of lec.practica) if (!L.some(l => l.id === id)) malo.push(lec.id + ': nivel ' + id + ' no existe');
+    if (apEjerciciosDe(lec.id).length !== 2) malo.push(lec.id + ': ejercicios con bloques ' + apEjerciciosDe(lec.id).length);
     APR.lec = lec;
-    for (let p = 0; p < 4; p++) { APR.pag = p; try { renderAprende(); } catch (e) { malo.push(lec.id + ' pág ' + p + ': ' + e.message); } }
+    for (let p = 0; p < APR_PAGS.length; p++) { APR.pag = p; try { renderAprende(); } catch (e) { malo.push(lec.id + ' pág ' + p + ': ' + e.message); } }
     APR.pag = 0; renderAprende();
     if (!$('aprCuerpo').querySelector('.blk, .apr-tarjeta')) malo.push(lec.id + ': sin explicación');
     APR.pag = 1; renderAprende();
     if (!$('aprCuerpo').querySelector('.apr-sim-c').children.length) malo.push(lec.id + ': simulador vacío');
-    // ejercicios de opción: la buena marca el ejercicio como hecho
-    APR.pag = 2; renderAprende();
+    APR.pag = pag('ejercicios'); renderAprende();
+    if ($('aprCuerpo').querySelectorAll('.apr-tej').length !== 2) malo.push(lec.id + ': la pestaña Ejercicios no trae los 2 de bloques');
+    // test: la opción buena a la primera suma a la nota
+    APR.pag = pag('test'); renderAprende();
     lec.ejercicios.forEach((ej, i) => { if (ej.t !== 'opc') return;
       const caja = $('aprCuerpo').querySelectorAll('.apr-ej')[i], ops = [...caja.querySelectorAll('.apr-op')];
       const buena = ops.find(b => b.innerHTML === ej.ops[ej.ok]); if (!buena) { malo.push(lec.id + ' ej ' + (i + 1) + ': sin la opción buena'); return; }
-      buena.click(); if (!APR.hechos[lec.id + ':' + (i + 1)]) malo.push(lec.id + ' ej ' + (i + 1) + ' no se marcó'); });
+      buena.click(); const k = lec.id + ':' + (i + 1); if (store.apr.t[k] !== 1 || !store.apr.ok[k]) malo.push(lec.id + ' ej ' + (i + 1) + ' no se marcó'); });
     for (const ej of lec.ejercicios) if (ej.t === 'tabla' && ej.ok.length !== ej.filas.length) malo.push(lec.id + ': tabla mal armada');
   }
-  // la tabla del «y»: una mala no cuenta, la buena sí
-  APR.lec = LECCIONES.find(l => l.id === 'npc'); APR.pag = 2; renderAprende();
+  // la tabla del «y»: si la primera respuesta es mala, ya no suma (aunque después la resuelva)
+  APR.lec = LECCIONES.find(l => l.id === 'npc'); APR.pag = pag('test'); renderAprende();
   const t = $('aprCuerpo').querySelector('.apr-ej'); const elige = ok => { ok.forEach((k, r) => t.querySelector(`[data-r="${r}"][data-k="${k}"]`).click()); t.querySelector('.rm-b').click(); };
-  delete APR.hechos['npc:1']; elige([0, 1, 1, 0]); if (APR.hechos['npc:1']) malo.push('tabla mala dio por buena');
-  elige([1, 1, 1, 0]); if (!APR.hechos['npc:1']) malo.push('tabla buena no cuenta');
-  let guardado = {}; try { guardado = JSON.parse(localStorage.getItem(APR_KEY) || '{}'); } catch (e) {}
-  if (!guardado['npc:1']) malo.push('no se guardó el avance');
-  // fichas para imprimir: 8, sin botones de respuesta
+  delete store.apr.t['npc:1']; delete store.apr.ok['npc:1'];
+  t.querySelector('.rm-b').click(); if ('npc:1' in store.apr.t) malo.push('«elige en cada fila» contó como intento');
+  elige([0, 1, 1, 0]); if (store.apr.t['npc:1'] !== 0 || store.apr.ok['npc:1']) malo.push('tabla mala dio por buena');
+  elige([1, 1, 1, 0]); if (!store.apr.ok['npc:1'] || store.apr.t['npc:1'] !== 0) malo.push('la segunda vez debía quedar resuelta pero sin nota');
+  // nota: test al primer intento + ejercicios con bloques ganados, sobre 10
+  const npc = LECCIONES.find(l => l.id === 'npc'), n0 = aprNota(npc);
+  store.done.ap_ta1 = true; const n1 = aprNota(npc);
+  const esperado = Math.round(100 * (n0.bien + 1) / (npc.ejercicios.length + 2)) / 10;
+  if (n1.prog !== 1 || n1.nota !== esperado) malo.push('nota: ' + n1.nota + ' (esperaba ' + esperado + ')');
+  const r = calcResumen(); if (!r.apr || r.apr.npc !== n1.nota || r.apr.pradera == null) malo.push('el resumen del grupo no trae las notas: ' + JSON.stringify(r.apr));
+  // dos PCs del grupo: el primer intento que vale es el más bajo; resueltas, todas
+  const m = mezclar({_t: 1, done: {}, apr: {t: {'a:1': 1, 'a:2': 0}, ok: {'a:1': 1}}}, {_t: 2, done: {}, apr: {t: {'a:1': 0, 'a:3': 1}, ok: {'a:3': 1}}});
+  if (m.apr.t['a:1'] !== 0 || m.apr.t['a:2'] !== 0 || m.apr.t['a:3'] !== 1 || !m.apr.ok['a:1'] || !m.apr.ok['a:3']) malo.push('mezclar apr: ' + JSON.stringify(m.apr));
+  // panel del profe y «Descargar notas»
+  const g = {nombre: 'G1', integrantes: [{nombre: 'Ana', usuario: 'ana'}], resumen: r, puntos: 0};
+  if ((pAprende(g).match(/<span/g) || []).length !== 8) malo.push('el panel no muestra las 8 notas');
+  const csv = notasCSV([g]); if (!/Aprende Taller \(nota \/10\)/.test(csv) || !csv.includes(String(n1.nota).replace('.', ','))) malo.push('el CSV no trae las notas de Aprende');
+  // fichas para imprimir: 8, sin botones de respuesta, con el test y los ejercicios con bloques
   const n = aprFichasTodas(); const fichas = $('aprPrint').querySelectorAll('.apr-ficha');
   if (n !== 8 || fichas.length !== 8) malo.push('fichas: ' + fichas.length);
   if ($('aprPrint').querySelector('button')) malo.push('la ficha trae botones');
   if (!$('aprPrint').querySelector('.blk')) malo.push('la ficha no trae bloques');
+  if (!$('aprPrint').textContent.includes('Ejercicios con bloques')) malo.push('la ficha no trae los ejercicios con bloques');
   document.body.classList.remove('apr-imprime'); $('aprPrint').innerHTML = ''; aprPara(); show('home');
+  store.apr = {}; delete store.done.ap_ta1;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+
+# Taller de Aprende: abrir un ejercicio, ganarlo con su solución y volver a la lección (pestaña Ejercicios).
+prueba("aprende: ejercicio con bloques se abre, se gana y vuelve a la lección")(r"""
+() => {
+  const malo = [];
+  apAbrir('ap_hi1');
+  if (GAME !== 'apr' || !$('level').classList.contains('active') || level.id !== 'ap_hi1') malo.push('no abrió el ejercicio');
+  if ($('lvBack').textContent.indexOf('Lección') < 0) malo.push('el botón de volver no dice Lección');
+  if (etiquetaNivel(level) !== '🧩 Ejercicio 1') malo.push('etiqueta: ' + etiquetaNivel(level));
+  store.code[level.id] = [[], [], []]; level.sol[0].forEach(s => store.code[level.id][0].push({id: uid(), x: 20, y: 20, blocks: s.map(buildSpec)}));
+  startGame(); for (let f = 0; f < 1200 && !won; f++) { frame++; apUpdate(); }
+  if (!won) malo.push('la solución no ganó');
+  // con 9 «dar un paso» también llega, pero el reto es usar 2 bloques
+  stopGame(); store.code[level.id] = [[{id: uid(), x: 20, y: 20, blocks: [buildSpec(B('inicio')), ...Array(9).fill(0).map(() => buildSpec(B('ap_paso')))]}], [], []];
+  startGame(); for (let f = 0; f < 1200 && !won && !AP.perdio; f++) { frame++; apUpdate(); }
+  if (won || !AP.perdio) malo.push('9 pasos sueltos no debían ganar'); closeModal();
+  // ganar anota el ejercicio y vuelve a la pestaña Ejercicios de la lección
+  stopGame(); delete store.done.ap_hi1; finishLevel('🎉'); if (!store.done.ap_hi1) malo.push('no se anotó');
+  const bs = [...document.querySelectorAll('#modalCard button')]; const vol = bs.find(b => /Volver a la lección/.test(b.textContent));
+  if (!vol) malo.push('sin «Volver a la lección»'); else vol.click();
+  if (GAME !== 'robo' || !$('aprende').classList.contains('active') || APR_PAGS[APR.pag][0] !== 'ejercicios' || APR.lec.id !== 'hielo') malo.push('no volvió a la lección: ' + GAME + ' ' + APR_PAGS[APR.pag][0]);
+  if ($('lvBack').textContent.indexOf('Misiones') < 0) malo.push('el botón de volver quedó como Lección');
+  delete store.done.ap_hi1; show('home');
   return [!malo.length, malo.join(' | ') || 'ok'];
 }
 """)

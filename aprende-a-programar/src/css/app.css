@@ -1121,25 +1121,49 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .desh .mini:disabled{opacity:.4;cursor:default}
 
 /* ===== APRENDE (43-aprende.js): una lección por isla ===== */
-#aprende{flex-direction:column;align-items:center;gap:14px;padding:18px 16px 30px;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.55),transparent 38%),radial-gradient(circle at 50% 40%,#f8eed6,#ead6a8);color:var(--tinta)}
-#aprende .map-head h2{color:var(--lapiz-osc)}
-.apr-libro{width:min(1180px,100%);display:grid;grid-template-columns:260px 1fr;gap:16px;align-items:start}
-.apr-lista{display:flex;flex-direction:column;gap:8px;position:sticky;top:10px}
-.apr-lec{display:flex;align-items:center;gap:10px;text-align:left;padding:8px 10px;border:2px solid #c9a96b;border-radius:14px;background:#fffdf6;color:var(--tinta);font:inherit;font-size:13px;line-height:1.2;cursor:pointer}
-.apr-lec b{display:block;font-size:15px}
-.apr-lec small{display:block;color:var(--tinta-suave);margin-top:2px}
-.apr-lec.activa{border-color:#3B2618;box-shadow:0 3px 0 #3B2618;background:#fff3cf}
-.apr-lec.lista small{color:var(--verde);font-weight:700}
-.apr-isla{width:52px;height:40px;object-fit:contain;flex:none}
-.apr-pagina{background:#fffdf6;border:2px solid #3B2618;border-radius:18px;box-shadow:0 6px 0 rgba(59,38,24,.25);padding:18px 22px;min-width:0}
-.apr-cab small{color:var(--tinta-suave);font-weight:700}
-.apr-cab h2{margin:2px 0;font-size:30px;color:var(--lapiz-osc);line-height:1.1}
-.apr-cab p{margin:0;font-size:18px;font-style:italic}
-.apr-pags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px;border-bottom:2px dashed #dcc79a;padding-bottom:10px}
-.apr-pag{font:inherit;font-weight:700;font-size:16px;padding:6px 14px;border-radius:12px;border:2px solid #c9a96b;background:var(--papel-2);color:var(--tinta);cursor:pointer}
-.apr-pag.activa{background:#3B2618;color:#fff7e6;border-color:#3B2618}
-.apr-tarjeta,.apr-sim,.apr-ej,.apr-juego{background:var(--papel-2);border:1.5px solid #dcc79a;border-radius:14px;padding:12px 16px;margin-bottom:12px}
-.apr-tarjeta h3,.apr-sim h3{margin:0 0 6px;font-size:20px;color:var(--lapiz-osc)}
+#aprende{flex-direction:column;align-items:center;gap:12px;padding:16px 14px 30px;background:radial-gradient(circle at 18% 12%,rgba(255,255,255,.35),transparent 38%),radial-gradient(circle at 50% 40%,#d9ae72,#b8864c);color:var(--tinta)}
+.cua-arte #aprende{background:var(--cua-mesa) 0 0/512px 512px,#c99a5b}
+/* barra de arriba, sobre el pupitre */
+.apr-barra{width:min(1260px,97vw);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.apr-titulo{font-weight:800;font-size:30px;color:#fffdf6;text-shadow:2px 2px 0 #3B2618,-1px -1px 0 #3B2618;transform:rotate(-1.5deg);margin-left:6px}
+.apr-barra-sp{flex:1}
+/* el cuaderno: índice (izquierda) y lección (derecha); la espiral queda entre las dos hojas */
+#aprende .apr-libro{width:min(1260px,97vw);grid-template-columns:290px 1fr;min-height:min(640px,82vh);align-items:stretch}
+#aprende .apr-libro::after{left:calc(14px + 290px)}
+#aprende .rm-pag{justify-content:flex-start;padding:24px 22px 26px 26px}
+#aprende .apr-pagina{padding-left:38px}
+.apr-izq{align-items:stretch!important}
+.apr-izq .rm-islas-t{margin:0 0 4px;font-size:22px;transform:rotate(-1.5deg)}
+.apr-lista{display:flex;flex-direction:column;gap:2px}
+.apr-lec{display:flex;align-items:center;gap:10px;text-align:left;padding:7px 8px;border:0;border-bottom:1.5px dashed rgba(59,38,24,.25);border-radius:6px;background:transparent;color:var(--tinta);font:inherit;font-size:13px;line-height:1.2;cursor:pointer;transition:transform .12s}
+.apr-lec:hover{transform:translateX(3px)}
+.apr-lec b{display:block;font-size:15.5px}
+.apr-lec small{display:block;color:var(--tinta-suave);margin-top:2px;font-weight:700}
+.apr-lec.activa{background:linear-gradient(transparent 8%,rgba(255,214,64,.55) 8%,rgba(255,214,64,.55) 92%,transparent 92%);border-bottom-color:transparent}
+.apr-lec.lista small{color:var(--verde)}
+.apr-isla{width:58px;height:44px;object-fit:cover;flex:none;border-radius:6px;border:3px solid #fff;box-shadow:0 2px 4px rgba(59,38,24,.3);transform:rotate(-2deg)}
+.apr-lec:nth-child(even) .apr-isla{transform:rotate(2deg)}
+.apr-pagina{min-width:0}
+.apr-cab{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+.apr-cab small{color:#7a5a3a;font-weight:700}
+.apr-cab h2{margin:2px 0;font-size:34px;color:#3B2618;line-height:1.05;text-shadow:3px 3px 0 #f3cf7e}
+.apr-cab p{margin:2px 0 0;font-size:18px;font-style:italic;color:#5a4330}
+/* nota del grupo: sello de profe en tinta roja */
+.apr-nota{flex:none;display:flex;flex-direction:column;align-items:center;padding:8px 14px;border:3px solid #c0392b;border-radius:16px;color:#c0392b;transform:rotate(3deg);background:rgba(255,255,255,.55);text-align:center}
+.apr-nota small{grid-column:1/-1;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:#c0392b}
+.apr-nota b{font-size:34px;line-height:1;font-weight:800}
+.apr-nota b.vacia{font-size:18px;opacity:.8}
+.apr-nota span{font-weight:800}
+.apr-nota em{grid-column:1/-1;font-style:normal;font-size:12px;font-weight:700;color:#8a4a3a}
+/* pestañas de colores, como separadores del cuaderno */
+.apr-pags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 12px;padding-bottom:8px;border-bottom:3px solid #3B2618}
+.apr-pag{font:inherit;font-weight:800;font-size:15.5px;padding:7px 14px 6px;border-radius:12px 12px 4px 4px;border:2px solid #3B2618;color:#3B2618;cursor:pointer;box-shadow:0 3px 0 rgba(59,38,24,.35);transform:translateY(2px)}
+.apr-pag:nth-child(1){background:#ffe8a3}.apr-pag:nth-child(2){background:#cfe8ff}.apr-pag:nth-child(3){background:#d6f0c2}.apr-pag:nth-child(4){background:#ffd2c7}.apr-pag:nth-child(5){background:#e6d8ff}
+.apr-pag:hover{transform:translateY(0)}
+.apr-pag.activa{transform:translateY(-3px) rotate(-1deg);box-shadow:0 5px 0 #3B2618;outline:3px solid #3B2618;outline-offset:-1px}
+.apr-tarjeta,.apr-sim,.apr-ej,.apr-juego,.apr-taller-lista{background:#fffaf0;border:2px solid #3B2618;border-radius:12px;padding:12px 16px;margin-bottom:14px;box-shadow:3px 4px 0 rgba(59,38,24,.18)}
+.apr-tarjeta:nth-child(odd){transform:rotate(-.3deg)}.apr-tarjeta:nth-child(even){transform:rotate(.3deg)}
+.apr-tarjeta h3,.apr-sim h3{margin:0 0 6px;font-size:21px;color:#3B2618}
 .apr-tarjeta p{margin:0;font-size:17px;line-height:1.5}
 .apr-blq{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding:10px;background:#fff;border-radius:10px;border:1px dashed #dcc79a}
 .apr-blq .stack{position:relative}
@@ -1239,7 +1263,33 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .apr-nivel.cerrado{opacity:.6;box-shadow:none}
 .apr-nivel.cerrado small{color:var(--tinta-suave)}
 :is(.apr-lec,.apr-pag,.apr-op,.apr-boton,.apr-nivel,.apr-gema):focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
-@media (max-width:800px){ .apr-libro{grid-template-columns:1fr} .apr-lista{position:static;flex-direction:row;overflow-x:auto} .apr-lec{min-width:200px} .apr-dos{grid-template-columns:1fr} }
+/* ejercicios con bloques (44-aprende-taller.js) */
+.apr-tej{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;margin:10px 0;padding:12px 14px;border:2px solid #3B2618;border-radius:14px;background:#fff;color:var(--tinta);box-shadow:0 4px 0 #3B2618;cursor:pointer;transition:transform .12s}
+.apr-tej:hover{transform:translateY(-2px)}
+.apr-tej:active{transform:translateY(3px);box-shadow:0 1px 0 #3B2618}
+.apr-tej-n{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:22px;font-weight:800;background:#d6f0c2;border:2px solid #3B2618}
+.apr-tej-t{flex:1;display:flex;flex-direction:column;gap:3px;font-size:15px}
+.apr-tej-t b{font-size:18px}
+.apr-chips{display:flex;flex-wrap:wrap;gap:4px}
+.apr-chips i{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:#efe2c2}
+.apr-tej-ir{flex:none;font-weight:800;font-size:16px;padding:8px 14px;border-radius:12px;background:#ffd23f;border:2px solid #3B2618;text-align:center}
+.apr-tej.hecho .apr-tej-n{background:#5aa63b;color:#fff}
+.apr-tej.hecho .apr-tej-ir{background:#e9f6ef;color:var(--verde)}
+.apr-tej-ir small{font-weight:700;color:var(--tinta-suave)}
+.apr-aviso{background:#fff3cf;border:2px dashed #e0a23b;border-radius:10px;padding:8px 12px}
+:is(.apr-tej,#aprende .rm-b):focus-visible{outline:3px solid #0a84ff;outline-offset:2px}
+/* panel del profe: notas de Aprende por lección */
+.p-apr{display:grid;grid-template-columns:repeat(4,auto);gap:3px}
+.p-apr span{display:flex;flex-direction:column;align-items:center;min-width:34px;padding:1px 3px;border-radius:6px;background:#fff3cf;font-weight:800;font-size:13px;line-height:1.1}
+.p-apr span small{font-weight:600;font-size:10px;opacity:.75}
+.p-apr span.p-lleno{background:#dff3d4}
+.p-apr span.p-cero{background:#f1ece2;color:#9a8a75}
+/* modo proyector: letra grande y solo la lección */
+body.apr-proy #aprende .apr-izq,body.apr-proy #aprImprimir,body.apr-proy #aprImprimirTodas{display:none}
+body.apr-proy #aprende .apr-libro{grid-template-columns:1fr;width:min(1500px,99vw)}
+body.apr-proy #aprende .apr-libro::after{display:none}
+body.apr-proy #aprende .apr-pagina{zoom:1.3;border-radius:6px}
+@media (max-width:820px){ #aprende .apr-libro{grid-template-columns:1fr} #aprende .apr-libro::after{display:none} .apr-izq{order:1!important} .apr-lista{flex-direction:row;overflow-x:auto} .apr-lec{min-width:190px} .apr-dos{grid-template-columns:1fr} .apr-cab{flex-direction:column} #aprende .apr-pagina{padding-left:18px} }
 /* ficha impresa */
 #aprPrint{display:none}
 body.apr-imprime>*:not(#aprPrint){display:none!important}
