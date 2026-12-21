@@ -492,7 +492,7 @@ function renderAprende(){
     const d=document.createElement('div'); d.className='apr-taller-lista';
     d.innerHTML=`<p class="apr-ayuda">Programa con <b>bloques</b>, como en el juego. Pulsa ▶ y mira si tu robot lo logra. Cada ejercicio ganado suma a la nota.</p>`;
     L.forEach((lv,i)=>{ const ok=!!store.done[lv.id], b=document.createElement('button'); b.type='button'; b.className='apr-tej'+(ok?' hecho':'');
-      b.innerHTML=`<span class="apr-tej-n">${i+1}</span><span class="apr-tej-t"><b>${lv.title}</b><span>${lv.goal}</span><span class="apr-chips">${lv.chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="apr-tej-ir">${ok?'✓ Logrado<br><small>Volver a hacerlo</small>':'▶ Programar'}</span>`;
+      b.innerHTML=`<span class="apr-tej-n">${i+1}</span><span class="apr-tej-t"><span class="apr-dif d${lv.ejercicio||i+1}">${lv.dif||''}</span><b>${lv.title}</b><span>${lv.goal}</span><span class="apr-chips">${lv.chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="apr-tej-ir">${ok?'✓ Logrado<br><small>Volver a hacerlo</small>':'▶ Programar'}</span>`;
       b.onclick=()=>apAbrir(lv.id); d.appendChild(b); });
     cu.appendChild(d); cu.appendChild(aprSigue('Ir al test →',3));
   } else if(pag==='test'){
@@ -546,7 +546,7 @@ function aprFicha(lec){
       <div class="apr-nombre">Nombre: ______________________<br>Curso: ________ Fecha: ________</div></header>
     <h2>📖 Entiende</h2>${lec.antes?`<div class="apr-enlace apr-antes">${aprAntesH(lec)}</div>`:''}${lec.entiende.map(c=>`<div class="apr-tarjeta">${aprTarjetaH(c)}${c.blq?'<div class="apr-asi">🧩 Así se programa:</div>'+aprBlqH(c.blq):''}</div>`).join('')}${lec.luego?`<div class="apr-enlace apr-luego">${aprLuegoH(lec)}</div>`:''}
     <h2>🕹️ Pruébalo</h2>${aprFichaSim(lec)}
-    <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li><b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
+    <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li>${lv.dif||''} · <b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
     <h2>📝 Test</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
     <h2>🎮 Al juego</h2><p>Practica lo que aprendiste en estos niveles de Robo Misiones:</p><ul>${niveles}</ul>
   </article>`;

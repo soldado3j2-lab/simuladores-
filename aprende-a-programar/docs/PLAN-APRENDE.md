@@ -12,7 +12,19 @@ que los alumnos van aprendiendo.
    - **🎮 En el juego:** de 1 a 2 ejemplos con una mecánica real de esa isla;
    - **🧩 Así se programa:** los bloques del ejemplo, cuando hace falta.
 3. **➡️ Lo que viene:** anuncia la isla siguiente.
-4. Después siguen igual las pestañas Pruébalo, Ejercicios con bloques, Test y Al juego.
+4. Después siguen las pestañas Pruébalo, Ejercicios con bloques, Test y Al juego.
+
+## Ejercicios con bloques: 5 por lección, de fácil a extremo
+
+| Nivel | Qué pide |
+|---|---|
+| 🟢 Fácil | el concepto solo, con un ejemplo directo |
+| 🟡 Medio | el concepto en un caso nuevo |
+| 🟠 Difícil | el concepto con un límite (máximo de bloques, tiempo justo) o con algo al azar |
+| 🔴 Muy difícil | el concepto doble (un bucle dentro de otro, un si dentro de otro, y/o/no juntos) |
+| 🔥 Extremo | todo lo de la isla junto, al azar o con el mínimo de bloques |
+
+Los ejercicios con azar (rocas, puertas, gemas o la pared cambian cada vez) obligan a usar sensores en lugar de memorizar.
 
 **Regla de coherencia:** los bloques y ejemplos de una lección solo usan conceptos de esa lección o de las anteriores.
 Por ejemplo, la Fábrica no usa «no», porque «no» se aprende en el Taller.

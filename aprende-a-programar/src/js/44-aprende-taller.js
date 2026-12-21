@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================
    APRENDE · TALLER DE EJERCICIOS CON BLOQUES (pedido del profesor, diciembre 2026)
-   Cada lección de Aprende (43-aprende.js) tiene 2 ejercicios que se PROGRAMAN con
+   Cada lección de Aprende (43-aprende.js) tiene 5 ejercicios (🟢 fácil → 🔥 extremo) que se PROGRAMAN con
    el mismo editor de bloques del juego y se ven en una pantallita: una pista de
    casillas numeradas con el robot, rocas, la ⭐, puertas, botones, gemas o un faro.
    Es un «juego» más del motor (GAME='apr'), oculto en la portada: se abre desde
@@ -10,7 +10,7 @@
    ========================================================= */
 
 /* --- bloques del taller --- */
-const AP_BOTONES=[['A','🔴 A'],['B','🔵 B']];
+const AP_BOTONES=[['A','🔴 A'],['B','🔵 B'],['C','🟢 C']];
 Object.assign(DEFS,{
   ap_paso:{cat:'mo',parts:['dar un paso ➡']},
   ap_saltar:{cat:'mo',parts:['saltar una casilla 🦘']},
@@ -27,12 +27,13 @@ Object.assign(DEFS,{
   ap_gema:{cat:'se',bool:true,parts:['¿hay gema aquí?']},
   ap_boton:{cat:'se',bool:true,parts:['¿botón',{k:'b',type:'apboton',def:'A'},'pisado?']},
   ap_oscuro:{cat:'se',bool:true,parts:['¿está oscuro?']},
+  ap_puerta:{cat:'se',bool:true,parts:['¿puerta cerrada delante?']},
   ap_numa:{cat:'se',rep:true,parts:['número 🅰️']},
   ap_numb:{cat:'se',rep:true,parts:['número 🅱️']},
 });
-for(const k of ['ap_paso','ap_saltar','ap_avanzar','ap_luz_on','ap_luz_off','ap_abrir','ap_cerrar','ap_recoger','ap_codigo','ap_roca','ap_pared','ap_meta','ap_gema','ap_boton','ap_oscuro','ap_numa','ap_numb']) ORDER.push(k);
+for(const k of ['ap_paso','ap_saltar','ap_avanzar','ap_luz_on','ap_luz_off','ap_abrir','ap_cerrar','ap_recoger','ap_codigo','ap_roca','ap_pared','ap_meta','ap_gema','ap_boton','ap_oscuro','ap_puerta','ap_numa','ap_numb']) ORDER.push(k);
 
-/* --- los 16 ejercicios (2 por lección; world = id de la lección = id del mundo de Robo Misiones) --- */
+/* --- los 40 ejercicios (5 por lección, de fácil a extremo; world = id de la lección = id del mundo de Robo Misiones) --- */
 const AP_COMUN=['inicio'];
 const AP_DEF={players:1,noKeys:true,zone:'nivel',chips:[],sinMapa:true};
 const apRocas=(desde,hasta,n)=>{ // n rocas al azar entre dos casillas, separadas por 3 o más (así cabe saltar y dar un paso)
@@ -40,6 +41,17 @@ const apRocas=(desde,hasta,n)=>{ // n rocas al azar entre dos casillas, separada
     if(r.length===n) return r; }
   const r=[]; for(let k=0;k<n;k++) r.push(desde+k*3); return r;
 };
+const AP_DIF=['','🟢 Fácil','🟡 Medio','🟠 Difícil','🔴 Muy difícil','🔥 Extremo'];
+// gemas al azar entre dos casillas (sin pisar rocas, puertas ni paredes); al menos «min»
+const apPonGemas=(A,desde,hasta,prob,min)=>{ min=min==null?2:min; const libres=[]; for(let c=desde;c<=hasta;c++) if(!A.obj[c]) libres.push(c);
+  let k=0; for(const c of libres) if(Math.random()<prob){ A.obj[c]='gema'; k++; }
+  for(const c of libres.slice().sort(()=>Math.random()-.5)){ if(k>=min) break; if(!A.obj[c]){ A.obj[c]='gema'; k++; } }
+  A.total=A.obj.filter(o=>o==='gema').length; };
+// una puerta cerrada al azar: no encima de una roca ni justo después (ahí cae el salto)
+const apPonPuerta=(A,desde,hasta)=>{ const ok=[]; for(let c=desde;c<=hasta;c++) if(!A.obj[c]&&A.obj[c-1]!=='roca'&&c!==A.meta) ok.push(c);
+  const c=ok[Math.floor(Math.random()*ok.length)]; if(c!=null){ A.obj[c]='puerta'; A.puerta=false; } };
+// llegar a la ⭐ con todas las gemas
+const apMetaGemas=A=>{ if(A.anim||A.x!==A.meta) return; if(A.got>=A.total) apGanar(); else apPerder(`Llegaste a la ⭐, pero te faltaron gemas (${A.got} de ${A.total}).`); };
 const APLEVELS=[
  /* 1. Pradera · eventos, secuencia y parámetros */
  {world:'pradera',id:'ap_pr1',title:'Una roca en el camino',chips:['evento ▶','secuencia'],newBlocks:['inicio','ap_paso','ap_saltar'],blocks:['inicio','ap_paso','ap_saltar'],pide:['ap_saltar'],
@@ -152,8 +164,183 @@ const APLEVELS=[
   fin:A=>A.got===3?true:`Recogiste ${A.got} de 3 gemas.`,
   sol:[[S(B('f_defp',{name:'caminar'}),B('repetir',{n:''},[B('ap_paso')],null,null,{n:B('f_param')})),
         S(B('inicio'),B('f_callp',{name:'caminar',n:3}),B('ap_recoger'),B('f_callp',{name:'caminar',n:2}),B('ap_recoger'),B('f_callp',{name:'caminar',n:4}),B('ap_recoger'))]]},
+ /* ===== Ejercicios 3, 4 y 5 de cada lección: 🟠 difícil, 🔴 muy difícil y 🔥 extremo (pedido del profesor) ===== */
+ /* Pradera */
+ {world:'pradera',id:'ap_pr3',title:'Tres rocas, pocos bloques',chips:['secuencia','parámetro'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','ap_avanzar'],pide:['ap_saltar','ap_avanzar'],max:7,
+  goal:'⭐ Esquiva las 3 rocas y llega a la estrella usando como máximo 7 bloques.',
+  explain:'Con «dar un paso» necesitas muchos bloques. Usa el <b>parámetro</b> de «avanzar ( ) pasos» para juntar varios pasos en un solo bloque. Cuenta las casillas entre roca y roca.',
+  hint:'avanzar 1 · saltar · avanzar 1 · saltar · avanzar 2 · saltar · dar un paso.',
+  arma:A=>{A.n=12; A.obj[2]='roca'; A.obj[5]='roca'; A.obj[9]='roca'; A.meta=11;}, metaGana:true,
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:1}),B('ap_saltar'),B('ap_avanzar',{n:1}),B('ap_saltar'),B('ap_avanzar',{n:2}),B('ap_saltar'),B('ap_paso'))]]},
+ {world:'pradera',id:'ap_pr4',title:'Gemas en orden',chips:['secuencia'],newBlocks:['ap_recoger'],blocks:['inicio','ap_paso','ap_saltar','ap_avanzar','ap_recoger'],pide:['ap_recoger','ap_saltar'],
+  goal:'💎 Recoge las 3 gemas y termina en la ⭐. ¡Cuidado con las rocas!',
+  explain:'Ahora la <b>secuencia</b> es más larga: llegar a la gema, recogerla, esquivar la roca… Si un bloque va en otro orden, el robot choca o deja una gema.',
+  hint:'avanzar 3 · recoger · paso · saltar · paso · recoger · saltar · paso · recoger · paso.',
+  arma:A=>{A.n=12; A.obj[3]='gema'; A.obj[7]='gema'; A.obj[10]='gema'; A.obj[5]='roca'; A.obj[8]='roca'; A.meta=11; A.total=3;}, tick:A=>apMetaGemas(A),
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:3}),B('ap_recoger'),B('ap_paso'),B('ap_saltar'),B('ap_paso'),B('ap_recoger'),B('ap_saltar'),B('ap_paso'),B('ap_recoger'),B('ap_paso'))]]},
+ {world:'pradera',id:'ap_pr5',title:'El gran recorrido',chips:['secuencia','parámetro','extremo'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','ap_avanzar','ap_recoger'],pide:['ap_recoger','ap_saltar'],max:12,
+  goal:'🔥 4 rocas y 2 gemas: recoge las gemas y llega a la ⭐ con 12 bloques como máximo.',
+  explain:'Este es el reto más largo de la Pradera. Planéalo antes: escribe en tu cuaderno qué hace el robot en cada casilla y después ármalo. Si sobra un bloque, busca dónde juntar pasos.',
+  hint:'paso · saltar · paso · recoger · saltar · paso · recoger · paso · saltar · paso · saltar · paso.',
+  arma:A=>{A.n=15; for(const c of [2,5,9,12]) A.obj[c]='roca'; A.obj[4]='gema'; A.obj[7]='gema'; A.meta=14; A.total=2;}, tick:A=>apMetaGemas(A),
+  sol:[[S(B('inicio'),B('ap_paso'),B('ap_saltar'),B('ap_paso'),B('ap_recoger'),B('ap_saltar'),B('ap_paso'),B('ap_recoger'),B('ap_paso'),B('ap_saltar'),B('ap_paso'),B('ap_saltar'),B('ap_paso'))]]},
+ /* Cueva */
+ {world:'cueva',id:'ap_cu3',title:'La puerta que se cierra',chips:['esperar','tiempo'],newBlocks:[],blocks:['inicio','ap_paso','ap_avanzar','esperar'],pide:['esperar'],
+  goal:'⏱ La puerta se abre a los 2 segundos y se cierra a los 5. Pasa justo en ese momento.',
+  explain:'El <b>tiempo</b> importa: si sales muy pronto, la puerta sigue cerrada; si esperas demasiado, ya se cerró. Calcula cuánto esperar.',
+  hint:'«al hacer clic en ▶» + esperar 2 segundos + avanzar 7 pasos.',
+  arma:A=>{A.n=8; A.obj[3]='puerta'; A.puerta=false; A.abreEn=110; A.cierraEn=300; A.meta=7;}, metaGana:true,
+  sol:[[S(B('inicio'),B('esperar',{n:2}),B('ap_avanzar',{n:7}))]]},
+ {world:'cueva',id:'ap_cu4',title:'El túnel oscuro',chips:['estados','encender / apagar'],newBlocks:['ap_luz_on','ap_luz_off'],blocks:['inicio','ap_paso','ap_avanzar','esperar','ap_luz_on','ap_luz_off'],pide:['ap_luz_on','ap_luz_off'],
+  goal:'🔦 Cruza el túnel con la luz ENCENDIDA y apágala al salir, para no gastar la batería.',
+  explain:'La luz tiene dos <b>estados</b> y se queda así hasta que la cambias. Adentro del túnel (casillas 3 a 6) debe estar encendida. Afuera gasta batería: enciéndela justo antes y apágala justo después.',
+  hint:'avanzar 2 · encender la luz · avanzar 5 · apagar la luz · avanzar 2.',
+  arma:A=>{A.n=10; A.zonaOsc=[3,6]; A.meta=9;}, metaGana:true,
+  tick:A=>{ const x=Math.round(A.x), dentro=x>=A.zonaOsc[0]&&x<=A.zonaOsc[1];
+    if(dentro&&!A.luz) return apPerder('¡Entraste al túnel a oscuras! Enciende la luz antes de entrar.');
+    if(!dentro&&A.luz&&++A.bat>45) apPerder('La luz quedó encendida fuera del túnel y se acabó la batería. Apágala apenas salgas.'); },
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:2}),B('ap_luz_on'),B('ap_avanzar',{n:5}),B('ap_luz_off'),B('ap_avanzar',{n:2}))]]},
+ {world:'cueva',id:'ap_cu5',title:'Dos puertas, dos mensajes',chips:['mensajes','tiempo','estados','extremo'],newBlocks:['ap_cerrar'],blocks:['inicio','ap_paso','ap_avanzar','esperar','msg_send','msg_hat','ap_abrir','ap_cerrar'],pide:['msg_send','msg_hat','ap_cerrar'],
+  players:2,tabs:['🤖 Robot','🚪 Puertas'],botonAbre:true,
+  goal:'🔥 Cada botón 🟢 llama a las puertas con «abrir». Las puertas no pueden quedar abiertas más de 2 segundos.',
+  explain:'Junta todo lo de la Cueva. Las puertas reciben «abrir», se abren, <b>esperan</b> y se <b>cierran</b> solas. El robot pisa el primer botón, envía el mensaje y cruza rápido. Ojo: mientras las puertas están esperando, no escuchan un mensaje nuevo, así que antes de llamarlas otra vez espera a que se cierren.',
+  hint:'Puertas: al recibir abrir → abrir · esperar 2 · cerrar. Robot: avanzar 2 · enviar abrir · esperar 0.5 · avanzar 4 · esperar 0.5 · enviar abrir · esperar 0.5 · avanzar 4.',
+  arma:A=>{A.n=11; A.obj[2]='boton'; A.obj[6]='boton'; A.obj[4]='puerta'; A.obj[8]='puerta'; A.puerta=false; A.meta=10;}, metaGana:true,
+  tick:A=>{ if(A.puerta&&lt-A.abiertoT>150) apPerder('Las puertas quedaron abiertas más de 2 segundos. En su programa, después de abrir: esperar y cerrar.'); },
+  sol:[[S(B('inicio'),B('ap_avanzar',{n:2}),B('msg_send',{m:'abrir'}),B('esperar',{n:0.5}),B('ap_avanzar',{n:4}),B('esperar',{n:0.5}),B('msg_send',{m:'abrir'}),B('esperar',{n:0.5}),B('ap_avanzar',{n:4}))],
+       [S(B('msg_hat',{m:'abrir'}),B('ap_abrir'),B('esperar',{n:2}),B('ap_cerrar'))]]},
+ /* Hielo */
+ {world:'hielo',id:'ap_hi3',title:'El patrón de las rocas',chips:['repetir','patrón'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','repetir'],pide:['repetir'],max:4,
+  goal:'⭐ Las rocas siguen un patrón. Llega a la estrella con 4 bloques como máximo.',
+  explain:'Busca lo que se <b>repite</b>: paso, salto, paso, salto… Pon el patrón una vez dentro de «repetir» y cuenta cuántas vueltas hacen falta. Lo que sobra va después del bucle.',
+  hint:'repetir 4 veces { dar un paso · saltar } · dar un paso.',
+  arma:A=>{A.n=14; for(const c of [2,5,8,11]) A.obj[c]='roca'; A.meta=13;}, metaGana:true,
+  sol:[[S(B('inicio'),B('repetir',{n:4},[B('ap_paso'),B('ap_saltar')]),B('ap_paso'))]]},
+ {world:'hielo',id:'ap_hi4',title:'Un bucle dentro de otro',chips:['bucles anidados'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','repetir'],pide:['repetir'],max:4,
+  goal:'⭐ Tres pasos y un salto, tres veces. Llega a la estrella con 4 bloques como máximo.',
+  explain:'Un «repetir» puede ir <b>dentro de otro</b>. El de adentro hace los 3 pasos; el de afuera repite «3 pasos + salto» las veces que haga falta.',
+  hint:'repetir 3 veces { repetir 3 veces { dar un paso } · saltar }.',
+  arma:A=>{A.n=16; for(const c of [4,9,14]) A.obj[c]='roca'; A.meta=15;}, metaGana:true,
+  sol:[[S(B('inicio'),B('repetir',{n:3},[B('repetir',{n:3},[B('ap_paso')]),B('ap_saltar')]))]]},
+ {world:'hielo',id:'ap_hi5',title:'El faro en código',chips:['por siempre','bucles anidados','extremo'],newBlocks:[],blocks:['inicio','esperar','repetir','siempre','ap_luz_on','ap_luz_off'],pide:['siempre','repetir'],faro:true,dur:12,
+  goal:'🔥 Señal del faro: 3 destellos rápidos, una pausa de 2 segundos, y otra vez, sin parar.',
+  explain:'Junta los dos bucles: «repetir 3» hace los destellos y «por siempre» repite toda la señal. Los destellos van rápido (0.3 s) y la pausa es larga.',
+  hint:'por siempre { repetir 3 veces { encender · esperar 0.3 · apagar · esperar 0.3 } · esperar 2 }.',
+  arma:A=>{A.n=0;},
+  tick:A=>{ if(lt<720) return; const g=[]; for(const t of A.ons){ if(!g.length||t-g[g.length-1].at(-1)>90) g.push([t]); else g[g.length-1].push(t); }
+    const bien=g.length>=3&&g.slice(0,-1).every(x=>x.length===3)&&g[g.length-1].length<=3&&lt-A.ultCambio<180;
+    if(bien) apGanar(); else apPerder(g.length<3?`El faro hizo ${g.length} señal${g.length===1?'':'es'} en 12 segundos. Tiene que repetir la señal sin parar.`:'La señal no es «3 destellos + pausa». Revisa los números de tus bucles y de los «esperar».'); },
+  sol:[[S(B('inicio'),B('siempre',{},[B('repetir',{n:3},[B('ap_luz_on'),B('esperar',{n:0.3}),B('ap_luz_off'),B('esperar',{n:0.3})]),B('esperar',{n:2})]))]]},
+ /* Fábrica */
+ {world:'fabrica',id:'ap_fa3',title:'Rocas y gemas sorpresa',chips:['si / si no','sensores'],newBlocks:['ap_gema','ap_recoger'],blocks:['inicio','ap_paso','ap_saltar','siempre','si','sisino','ap_roca','ap_gema','ap_recoger'],pide:['sisino','ap_gema'],
+  goal:'💎 Rocas y gemas cambian cada vez. Recoge TODAS las gemas y llega a la ⭐.',
+  explain:'Usa <b>dos sensores</b> en cada vuelta: uno decide si saltas o das un paso, y el otro si hay una gema para recoger.',
+  hint:'por siempre { si ¿roca delante? saltar, si no dar un paso · si ¿hay gema aquí? recoger la gema }.',
+  arma:A=>{A.n=13; A.meta=12; const r=apRocas(2,10,3); for(const c of r) A.obj[c]='roca'; apPonGemas(A,1,11,0.35);}, tick:A=>apMetaGemas(A),
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('ap_paso')]),B('si',{},[B('ap_recoger')],B('ap_gema'))]))]]},
+ {world:'fabrica',id:'ap_fa4',title:'Rocas y puertas',chips:['si dentro de si no','sensores'],newBlocks:['ap_puerta','ap_abrir'],blocks:['inicio','ap_paso','ap_saltar','siempre','si','sisino','ap_roca','ap_puerta','ap_abrir'],pide:['sisino','ap_puerta'],abrirCerca:true,
+  goal:'🚪 Hay rocas y una puerta, en lugares distintos cada vez. Llega a la ⭐.',
+  explain:'Ahora hay <b>tres casos</b>: roca delante → saltar; puerta cerrada delante → abrirla; nada → dar un paso. Pon un «si / si no» <b>dentro</b> del «si no» de otro.',
+  hint:'por siempre { si ¿roca? saltar, si no { si ¿puerta cerrada? abrir la puerta, si no dar un paso } }.',
+  arma:A=>{A.n=12; A.meta=11; const r=apRocas(2,9,2); for(const c of r) A.obj[c]='roca'; apPonPuerta(A,2,10);}, metaGana:true,
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('sisino',{},[B('ap_abrir')],B('ap_puerta'),[B('ap_paso')])])]))]]},
+ {world:'fabrica',id:'ap_fa5',title:'La fábrica completa',chips:['si / si no','sensores','extremo'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','siempre','si','sisino','ap_roca','ap_puerta','ap_gema','ap_abrir','ap_recoger'],pide:['sisino','ap_puerta','ap_gema'],abrirCerca:true,
+  goal:'🔥 Rocas, una puerta y gemas, todo al azar. Recoge todas las gemas y llega a la ⭐.',
+  explain:'El robot tiene que decidir <b>solo</b> en cada casilla. Junta lo de los dos ejercicios anteriores: primero decide cómo avanzar (saltar, abrir o paso) y después si hay gema.',
+  hint:'por siempre { si ¿roca? saltar, si no { si ¿puerta? abrir, si no paso } · si ¿gema? recoger }.',
+  arma:A=>{A.n=14; A.meta=13; const r=apRocas(2,11,3); for(const c of r) A.obj[c]='roca'; apPonPuerta(A,2,12); apPonGemas(A,1,12,0.3);}, tick:A=>apMetaGemas(A),
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('sisino',{},[B('ap_abrir')],B('ap_puerta'),[B('ap_paso')])]),B('si',{},[B('ap_recoger')],B('ap_gema'))]))]]},
+ /* Taller */
+ {world:'npc',id:'ap_ta3',title:'A, pero no B',chips:['y','no'],newBlocks:['op_not'],blocks:['inicio','siempre','si','sisino','op_and','op_or','op_not','ap_boton','ap_abrir','ap_cerrar'],pide:['op_and','op_not'],regla:(a,b)=>a&&!b,reglaTxt:'A está pisado y B NO',
+  goal:'🚪 La puerta se abre solo si A está pisado y B NO lo está.',
+  explain:'Junta dos operadores: «y» y «no». ⟨no ⟨¿botón B pisado?⟩⟩ es sí cuando B está suelto. Va dentro del «y» junto con A.',
+  hint:'si ⟨¿A pisado?⟩ y ⟨no ⟨¿B pisado?⟩⟩ entonces abrir, si no cerrar (dentro de por siempre).',
+  arma:A=>{A.n=0; A.probador=true;},
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_abrir')],B('op_and',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('op_not',{},null,null,null,{a:B('ap_boton',{b:'B'})})}),[B('ap_cerrar')])]))]]},
+ {world:'npc',id:'ap_ta4',title:'Solo uno de los dos',chips:['y','o','no'],newBlocks:[],blocks:['inicio','siempre','si','sisino','op_and','op_or','op_not','ap_boton','ap_abrir','ap_cerrar'],pide:['op_or','op_and','op_not'],regla:(a,b)=>a!==b,reglaTxt:'hay UNO pisado, pero no los dos',
+  goal:'🚪 La puerta se abre si hay exactamente UN botón pisado (A o B, pero no los dos).',
+  explain:'Piensa en dos partes: «A o B» (al menos uno) <b>y</b> «no (A y B)» (no los dos). Mira la tabla: solo las filas con un sí y un no abren la puerta.',
+  hint:'si ⟨⟨A⟩ o ⟨B⟩⟩ y ⟨no ⟨⟨A⟩ y ⟨B⟩⟩⟩ entonces abrir, si no cerrar.',
+  arma:A=>{A.n=0; A.probador=true;},
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_abrir')],B('op_and',{},null,null,null,{a:B('op_or',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'B'})}),b:B('op_not',{},null,null,null,{a:B('op_and',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'B'})})})}),[B('ap_cerrar')])]))]]},
+ {world:'npc',id:'ap_ta5',title:'La votación de tres',chips:['y','o','tres condiciones','extremo'],newBlocks:[],blocks:['inicio','siempre','si','sisino','op_and','op_or','op_not','ap_boton','ap_abrir','ap_cerrar'],pide:['op_and','op_or'],regla:(a,b,c)=>a+b+c>=2,reglaTxt:'hay al menos DOS de los tres pisados',tres:true,
+  goal:'🔥 Tres botones votan: la puerta se abre si al menos DOS están pisados. ¡Son 8 combinaciones!',
+  explain:'Con tres botones hay 8 filas en la tabla. «Al menos dos» quiere decir: A y B, <b>o</b> A y C, <b>o</b> B y C. Arma tres «y» y únelos con «o».',
+  hint:'si ⟨⟨⟨A⟩ y ⟨B⟩⟩ o ⟨⟨A⟩ y ⟨C⟩⟩⟩ o ⟨⟨B⟩ y ⟨C⟩⟩ entonces abrir, si no cerrar.',
+  arma:A=>{A.n=0; A.probador=true;},
+  sol:[[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('ap_abrir')],B('op_or',{},null,null,null,{a:B('op_or',{},null,null,null,{a:B('op_and',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'B'})}),b:B('op_and',{},null,null,null,{a:B('ap_boton',{b:'A'}),b:B('ap_boton',{b:'C'})})}),b:B('op_and',{},null,null,null,{a:B('ap_boton',{b:'B'}),b:B('ap_boton',{b:'C'})})}),[B('ap_cerrar')])]))]]},
+ /* Desierto */
+ {world:'desierto',id:'ap_de3',title:'Gemas hasta la pared',chips:['repetir hasta que','si'],newBlocks:['ap_gema','ap_recoger'],blocks:['inicio','ap_paso','repetir','hasta','si','ap_pared','ap_gema','ap_recoger'],pide:['hasta','ap_gema'],
+  goal:'🧱 La pared y las gemas cambian cada vez. Recoge todas las gemas y para junto a la pared.',
+  explain:'Dentro de «repetir hasta que» puede ir un «si». En cada vuelta: da un paso y, si hay gema, recógela. La pared avisa cuándo parar.',
+  hint:'repetir hasta que ¿pared delante? { dar un paso · si ¿hay gema aquí? recoger la gema }.',
+  arma:A=>{A.n=11; A.pared=5+Math.floor(Math.random()*6); A.obj[A.pared]='pared'; apPonGemas(A,1,A.pared-1,0.4);},
+  fin:A=>A.got<A.total?`Quedaron gemas sin recoger (${A.got} de ${A.total}).`:A.x===A.pared-1?true:`El robot se detuvo en la casilla ${A.x}. Tenía que quedar junto a la pared.`,
+  sol:[[S(B('inicio'),B('hasta',{},[B('ap_paso'),B('si',{},[B('ap_recoger')],B('ap_gema'))],B('ap_pared')))]]},
+ {world:'desierto',id:'ap_de4',title:'Hasta la estrella, con puerta',chips:['repetir hasta que','si / si no'],newBlocks:['ap_puerta','ap_abrir'],blocks:['inicio','ap_paso','ap_saltar','repetir','hasta','si','sisino','ap_roca','ap_puerta','ap_meta','ap_abrir'],pide:['hasta','ap_puerta'],abrirCerca:true,
+  goal:'⭐ La estrella, las rocas y la puerta cambian. Avanza HASTA la estrella y que el programa termine ahí.',
+  explain:'«repetir hasta que ¿llegué a la ⭐?» y adentro los tres casos que ya conoces de la Fábrica: roca, puerta o camino libre.',
+  hint:'repetir hasta que ¿llegué? { si ¿roca? saltar, si no { si ¿puerta? abrir, si no paso } }.',
+  arma:A=>{A.n=13; A.meta=9+Math.floor(Math.random()*4); const r=apRocas(2,A.meta-2,2); for(const c of r) A.obj[c]='roca'; apPonPuerta(A,2,A.meta-1);},
+  fin:A=>A.x===A.meta?true:'El programa terminó, pero el robot no está en la ⭐.',
+  sol:[[S(B('inicio'),B('hasta',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('sisino',{},[B('ap_abrir')],B('ap_puerta'),[B('ap_paso')])])],B('ap_meta')))]]},
+ {world:'desierto',id:'ap_de5',title:'La caravana del desierto',chips:['repetir hasta que','si / si no','extremo'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','repetir','hasta','si','sisino','ap_roca','ap_meta','ap_gema','ap_recoger'],pide:['hasta','ap_gema'],
+  goal:'🔥 Todo cambia: la estrella, 3 rocas y las gemas. Recoge todas y termina en la ⭐.',
+  explain:'Es el algoritmo completo del desierto: repetir <b>hasta</b> llegar; en cada vuelta decidir cómo avanzar y después revisar si hay gema. Pruébalo varias veces: debe funcionar SIEMPRE.',
+  hint:'repetir hasta que ¿llegué? { si ¿roca? saltar, si no paso · si ¿gema? recoger }.',
+  arma:A=>{A.n=14; A.meta=10+Math.floor(Math.random()*4); const r=apRocas(2,A.meta-2,3); for(const c of r) A.obj[c]='roca'; apPonGemas(A,1,A.meta,0.35);},
+  fin:A=>A.got<A.total?`Quedaron gemas sin recoger (${A.got} de ${A.total}).`:A.x===A.meta?true:'El programa terminó, pero el robot no está en la ⭐.',
+  sol:[[S(B('inicio'),B('hasta',{},[B('sisino',{},[B('ap_saltar')],B('ap_roca'),[B('ap_paso')]),B('si',{},[B('ap_recoger')],B('ap_gema'))],B('ap_meta')))]]},
+ /* Neón */
+ {world:'neon',id:'ap_ne3',title:'¿Cuántas rocas saltaste?',chips:['variables','contar'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','hasta','si','sisino','ap_roca','ap_meta','v_set','v_chg','v_get','decir'],pide:['v_chg'],vars:['rocas'],
+  goal:'🪨 Las rocas cambian cada vez. Llega a la ⭐ contando las rocas que saltas y al final di cuántas fueron.',
+  explain:'La variable «rocas» empieza en 0. Cada vez que saltas una roca, le sumas 1. Al llegar, el robot la <b>dice</b>. Mira el monitor de arriba: debe subir con cada salto.',
+  hint:'fijar rocas a 0 · repetir hasta que ¿llegué? { si ¿roca? { saltar · cambiar rocas en 1 } si no { paso } } · decir (rocas).',
+  arma:A=>{A.n=13; A.meta=12; const r=apRocas(2,10,2+Math.floor(Math.random()*2)); for(const c of r) A.obj[c]='roca'; A.total=r.length;},
+  fin:A=>{ const d=String(A.dijo||'').trim(); if(A.x!==A.meta) return 'El robot no llegó a la ⭐.'; return Number(d)===A.total&&d!==''?true:d?`El robot dijo «${d}», pero saltó ${A.total} rocas.`:'Al final, el robot tiene que DECIR cuántas rocas saltó.'; },
+  sol:[[S(B('inicio'),B('v_set',{v:'rocas',n:'0'}),B('hasta',{},[B('sisino',{},[B('ap_saltar'),B('v_chg',{v:'rocas',n:1})],B('ap_roca'),[B('ap_paso')])],B('ap_meta')),B('decir',{t:''},null,null,null,{t:B('v_get',{v:'rocas'})}))]]},
+ {world:'neon',id:'ap_ne4',title:'Código con gemas',chips:['variables','operaciones'],newBlocks:[],blocks:['inicio','ap_paso','ap_avanzar','repetir','si','ap_gema','ap_recoger','v_set','v_chg','v_get','ap_codigo','op_add','op_sub','op_mul','ap_numa'],pide:['v_chg','op_add'],vars:['gemas'],
+  clave:A=>A.got+A.na, claveTxt:'gemas + 🅰️',
+  goal:'🔢 Cuenta las gemas de las casillas 1 a 7. El código de la puerta es gemas + 🅰️.',
+  explain:'Primero cuenta con la variable «gemas» (como en el ejercicio 1). Después mete la variable y el número 🅰️ en un «+» dentro de «escribir el código».',
+  hint:'fijar gemas a 0 · repetir 7 { paso · si ¿gema? { cambiar gemas en 1 · recoger } } · escribir el código (gemas + 🅰️) · avanzar 3.',
+  arma:A=>{A.n=11; A.obj[8]='puerta'; A.puerta=false; A.meta=10; A.na=2+Math.floor(Math.random()*8); apPonGemas(A,1,7,0.45);}, metaGana:true,
+  sol:[[S(B('inicio'),B('v_set',{v:'gemas',n:'0'}),B('repetir',{n:7},[B('ap_paso'),B('si',{},[B('v_chg',{v:'gemas',n:1}),B('ap_recoger')],B('ap_gema'))]),
+        B('ap_codigo',{n:''},null,null,null,{n:B('op_add',{a:'',b:''},null,null,null,{a:B('v_get',{v:'gemas'}),b:B('ap_numa')})}),B('ap_avanzar',{n:3}))]]},
+ {world:'neon',id:'ap_ne5',title:'La fórmula secreta',chips:['variables','operaciones','extremo'],newBlocks:[],blocks:['inicio','ap_paso','ap_avanzar','repetir','si','ap_gema','ap_recoger','v_set','v_chg','v_get','ap_codigo','op_add','op_sub','op_mul','ap_numa','ap_numb'],pide:['v_chg','op_mul','op_add'],vars:['gemas'],
+  clave:A=>A.got*A.na+A.nb, claveTxt:'gemas × 🅰️ + 🅱️',
+  goal:'🔥 Cuenta las gemas de las casillas 1 a 8. El código es gemas × 🅰️ + 🅱️.',
+  explain:'Una <b>fórmula</b> con dos operaciones: primero la multiplicación (gemas × 🅰️) y ese resultado va dentro de la suma (… + 🅱️). Arma los bloques redondos uno dentro de otro.',
+  hint:'… · escribir el código (( gemas × 🅰️ ) + 🅱️) · avanzar 3.',
+  arma:A=>{A.n=12; A.obj[9]='puerta'; A.puerta=false; A.meta=11; A.na=2+Math.floor(Math.random()*5); A.nb=1+Math.floor(Math.random()*9); apPonGemas(A,1,8,0.45);}, metaGana:true,
+  sol:[[S(B('inicio'),B('v_set',{v:'gemas',n:'0'}),B('repetir',{n:8},[B('ap_paso'),B('si',{},[B('v_chg',{v:'gemas',n:1}),B('ap_recoger')],B('ap_gema'))]),
+        B('ap_codigo',{n:''},null,null,null,{n:B('op_add',{a:'',b:''},null,null,null,{a:B('op_mul',{a:'',b:''},null,null,null,{a:B('v_get',{v:'gemas'}),b:B('ap_numa')}),b:B('ap_numb')})}),B('ap_avanzar',{n:3}))]]},
+ /* Cielo */
+ {world:'cielo',id:'ap_ci3',title:'Mi bloque «tramo»',chips:['bloques propios','parámetros'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','repetir','f_defp','f_callp','f_param'],pide:['f_callp','f_param'],max:6,
+  goal:'⭐ Crea «tramo (valor)»: camina ese número de pasos y salta. Llega a la ⭐ con 6 bloques como máximo.',
+  explain:'Entre roca y roca hay distinta distancia: 2, 1 y 3 pasos. Un bloque con <b>valor</b> sirve para las tres: tramo 2, tramo 1, tramo 3. (Los bloques de «definir» también cuentan.)',
+  hint:'definir tramo (valor): repetir (valor) { paso } · saltar. Luego: tramo 2 · tramo 1 · tramo 3.',
+  arma:A=>{A.n=13; for(const c of [3,6,11]) A.obj[c]='roca'; A.meta=12;}, metaGana:true,
+  sol:[[S(B('f_defp',{name:'tramo'}),B('repetir',{n:''},[B('ap_paso')],null,null,{n:B('f_param')}),B('ap_saltar')),
+        S(B('inicio'),B('f_callp',{name:'tramo',n:2}),B('f_callp',{name:'tramo',n:1}),B('f_callp',{name:'tramo',n:3}))]]},
+ {world:'cielo',id:'ap_ci4',title:'Mi bloque «ronda»',chips:['bloques propios','parámetros'],newBlocks:[],blocks:['inicio','ap_paso','ap_saltar','repetir','ap_recoger','f_defp','f_callp','f_param'],pide:['f_callp','f_param'],max:7,
+  goal:'💎 Cada gema tiene una roca justo después. Crea «ronda (valor)» y recoge las 3 con 7 bloques como máximo.',
+  explain:'Busca el patrón: caminar hasta la gema, recogerla y saltar la roca. Lo único que cambia es <b>cuántos pasos</b> hay hasta la gema: ese es el valor.',
+  hint:'definir ronda (valor): repetir (valor) { paso } · recoger · saltar. Luego: ronda 2 · ronda 1 · ronda 2.',
+  arma:A=>{A.n=12; A.obj[2]='gema'; A.obj[5]='gema'; A.obj[9]='gema'; A.obj[3]='roca'; A.obj[6]='roca'; A.obj[10]='roca'; A.meta=11; A.total=3;}, tick:A=>apMetaGemas(A),
+  sol:[[S(B('f_defp',{name:'ronda'}),B('repetir',{n:''},[B('ap_paso')],null,null,{n:B('f_param')}),B('ap_recoger'),B('ap_saltar')),
+        S(B('inicio'),B('f_callp',{name:'ronda',n:2}),B('f_callp',{name:'ronda',n:1}),B('f_callp',{name:'ronda',n:2}))]]},
+ {world:'cielo',id:'ap_ci5',title:'El bloque que cuenta',chips:['bloques propios','variables','si','extremo'],newBlocks:[],blocks:['inicio','ap_paso','repetir','si','ap_gema','ap_recoger','v_set','v_chg','v_get','decir','ap_codigo','f_defp','f_callp','f_param'],pide:['f_callp','f_param','v_chg'],vars:['gemas'],max:10,
+  clave:A=>A.got, claveTxt:'las gemas que llevas',
+  goal:'🔥 Crea «tramo (valor)» que camina y cuenta gemas. La puerta pide las gemas que llevas; al final di el total. Máximo 10 bloques.',
+  explain:'Todo lo aprendido junto: un bloque propio con <b>valor</b> que usa un <b>bucle</b>, un <b>si</b> y una <b>variable</b>. Úsalo dos veces: antes y después de la puerta (casilla 10).',
+  hint:'definir tramo (valor): repetir (valor) { paso · si ¿gema? { cambiar gemas en 1 · recoger } }. Luego: fijar gemas a 0 · tramo 9 · escribir el código (gemas) · tramo 6 · decir (gemas).',
+  arma:A=>{A.n=16; A.obj[10]='puerta'; A.puerta=false; A.meta=15; apPonGemas(A,1,9,0.4,2); apPonGemas(A,11,15,0.4,1);},
+  fin:A=>{ const d=String(A.dijo||'').trim(); if(A.x!==A.meta) return 'El robot no llegó a la ⭐.'; if(A.got<A.total) return `Quedaron gemas sin recoger (${A.got} de ${A.total}).`; return Number(d)===A.total&&d!==''?true:d?`El robot dijo «${d}», pero había ${A.total} gemas.`:'Al final, el robot tiene que DECIR cuántas gemas recogió.'; },
+  sol:[[S(B('f_defp',{name:'tramo'}),B('repetir',{n:''},[B('ap_paso'),B('si',{},[B('v_chg',{v:'gemas',n:1}),B('ap_recoger')],B('ap_gema'))],null,null,{n:B('f_param')})),
+        S(B('inicio'),B('v_set',{v:'gemas',n:'0'}),B('f_callp',{name:'tramo',n:9}),B('ap_codigo',{n:''},null,null,null,{n:B('v_get',{v:'gemas'})}),B('f_callp',{name:'tramo',n:6}),B('decir',{t:''},null,null,null,{t:B('v_get',{v:'gemas'})}))]]},
 ].map(l=>Object.assign({},AP_DEF,l));
-APLEVELS.forEach(l=>{ l.ejercicio=APLEVELS.filter(x=>x.world===l.world).indexOf(l)+1; });
+APLEVELS.forEach(l=>{ l.ejercicio=APLEVELS.filter(x=>x.world===l.world).indexOf(l)+1; l.dif=AP_DIF[l.ejercicio]||AP_DIF[5]; });
 const APWORLDS={};
 for(const l of APLEVELS) if(!APWORLDS[l.world]){ const w=(typeof WORLDS!=='undefined'&&WORLDS[l.world])||{}; APWORLDS[l.world]={n:w.n||0,name:w.name||l.world,color:w.color||'#2f7d6d',persist:false}; }
 const APFREE=Object.assign({},AP_DEF,{world:'pradera',id:'ap_libre',title:'Taller libre',free:true,blocks:[...new Set(APLEVELS.flatMap(l=>l.blocks))],newBlocks:[],goal:'🧪 Prueba los bloques que quieras.',explain:'',hint:'',arma:A=>{A.n=10;A.meta=9;},sol:[[]]});
@@ -161,15 +348,17 @@ const apEjerciciosDe=lec=>APLEVELS.filter(l=>l.world===lec);
 
 /* --- estado --- */
 const AP={n:10,x:0,y:0,obj:[],meta:-1,puerta:true,luz:false,got:0,total:0,anim:false,choque:null,cambios:0,ultCambio:0,ok:0,tot:0,
-  btn:{A:false,B:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,lec:null,pose:'idle',poseT:0,perdio:false};
+  btn:{A:false,B:false,C:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,lec:null,pose:'idle',poseT:0,perdio:false,cierraEn:0,zonaOsc:null,bat:0,ons:[],abiertoT:0};
 const AP_ROBOT=[[],[],[]];   // robotOf() en el taller: no se usa «Mi robot» (cada ejercicio tiene su programa)
 const AP_FASES=[[0,0],[1,0],[0,1],[1,1],[1,1],[0,1],[1,0],[0,0]], AP_FASE=90;
+const AP_FASES3=[[0,0,0],[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,0,1],[0,1,1],[1,1,1]];
+const apFases=()=>level&&level.tres?AP_FASES3:AP_FASES;
 const apOscuro=()=>Math.floor(lt/150)%2===1;
 
 function apLoad(lv){
   players=[]; parts=[]; enemies=[]; stars=[]; boss=null; plats=[]; flag=null; lt=0; camX=0; camY=0; GW=COLS;
   Object.assign(AP,{n:10,x:0,y:0,obj:[],meta:-1,puerta:true,luz:false,got:0,total:0,anim:false,choque:null,cambios:0,ultCambio:0,ok:0,tot:0,
-    btn:{A:false,B:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,pared:-1,abreEn:0,ciclo:false,probador:false,pose:'idle',poseT:0,perdio:false});
+    btn:{A:false,B:false,C:false},fase:-1,tabla:[],quieto:0,dijo:'',na:0,nb:0,pared:-1,abreEn:0,ciclo:false,probador:false,pose:'idle',poseT:0,perdio:false,cierraEn:0,zonaOsc:null,bat:0,ons:[],abiertoT:0});
   if(lv.arma) lv.arma(AP);
   players=[{i:0,x:0,y:0,w:40,h:60,dx:0,dy:0,bubble:'',bubbleT:0,facing:1,held:null,msgs:new Set()}];
   if((lv.players||1)>1) players.push({i:1,x:0,y:0,w:40,h:60,dx:0,dy:0,bubble:'',bubbleT:0,facing:1,held:null,msgs:new Set(),puerta:true});
@@ -202,13 +391,14 @@ function* apAct(p,b){
     case 'ap_paso': if(robot) yield* apMover(1); break;
     case 'ap_saltar': if(robot) yield* apMover(2); break;
     case 'ap_avanzar': { const n=Math.floor(num(evalArg(p,b,'n'),0,30)); for(let k=0;k<n&&robot;k++) yield* apMover(1); break; }
-    case 'ap_luz_on': case 'ap_luz_off': { const v=b.type==='ap_luz_on'; if(AP.luz!==v){ AP.luz=v; AP.cambios++; AP.ultCambio=lt; sfx('pick'); } break; }
+    case 'ap_luz_on': case 'ap_luz_off': { const v=b.type==='ap_luz_on'; if(AP.luz!==v){ AP.luz=v; AP.cambios++; AP.ultCambio=lt; if(v) AP.ons.push(lt); sfx('pick'); } break; }
     case 'ap_abrir': case 'ap_cerrar': {
       const v=b.type==='ap_abrir';
-      if(v&&level.id==='ap_cu2'&&AP.obj[Math.round(AP.x)]!=='boton'){ p.bubble='Pisa el botón 🟢 y vuelve a enviarme el mensaje'; p.bubbleT=110; break; }
-      if(AP.puerta!==v){ AP.puerta=v; sfx('door'); } break; }
+      if(v&&(level.id==='ap_cu2'||level.botonAbre)&&AP.obj[Math.round(AP.x)]!=='boton'){ p.bubble='Pisa el botón 🟢 y vuelve a enviarme el mensaje'; p.bubbleT=110; break; }
+      if(v&&level.abrirCerca&&AP.obj[Math.round(AP.x)+1]!=='puerta'){ p.bubble='No hay ninguna puerta delante'; p.bubbleT=70; break; }
+      if(AP.puerta!==v){ AP.puerta=v; if(v) AP.abiertoT=lt; sfx('door'); } break; }
     case 'ap_recoger': { const c=Math.round(AP.x); if(AP.obj[c]==='gema'){ AP.obj[c]=null; AP.got++; sfx('pick'); burst(apCx(c),AP_SUELO-40,'#bf5af2',12,3); } else { p.bubble='Aquí no hay gema'; p.bubbleT=60; } break; }
-    case 'ap_codigo': { const v=Math.round(num(evalArg(p,b,'n'),-999,999)); if(v===AP.na+AP.nb){ AP.puerta=true; sfx('door'); p.bubble=`Código ${v} ✓`; } else { p.bubble=`Código ${v} ✗`; sfx('hurt'); } p.bubbleT=90; for(let f=0;f<20;f++) yield; break; }
+    case 'ap_codigo': { const v=Math.round(num(evalArg(p,b,'n'),-9999,9999)); if(v===(level.clave?level.clave(AP):AP.na+AP.nb)){ AP.puerta=true; sfx('door'); p.bubble=`Código ${v} ✓`; } else { p.bubble=`Código ${v} ✗`; sfx('hurt'); } p.bubbleT=90; for(let f=0;f<20;f++) yield; break; }
   }
 }
 function apCond(p,c){
@@ -218,7 +408,8 @@ function apCond(p,c){
     case 'ap_pared': return AP.obj[x+1]==='pared';
     case 'ap_meta': return x===AP.meta;
     case 'ap_gema': return AP.obj[x]==='gema';
-    case 'ap_boton': return !!AP.btn[c.args.b==='B'?'B':'A'];
+    case 'ap_boton': return !!AP.btn[c.args.b==='B'?'B':c.args.b==='C'?'C':'A'];
+    case 'ap_puerta': return AP.obj[x+1]==='puerta'&&!AP.puerta;
     case 'ap_oscuro': return apOscuro();
   }
   return false;
@@ -232,10 +423,11 @@ function apUpdate(){
   lt++;
   // la puerta del túnel se abre sola; el probador pisa los botones
   if(AP.abreEn&&lt===AP.abreEn&&!AP.puerta){ AP.puerta=true; sfx('door'); }
+  if(AP.cierraEn&&lt===AP.cierraEn&&AP.puerta){ AP.puerta=false; sfx('door'); }
   if(AP.probador){
-    const f=Math.floor((lt-1)/AP_FASE);
-    if(f<AP_FASES.length){ AP.fase=f; AP.btn.A=!!AP_FASES[f][0]; AP.btn.B=!!AP_FASES[f][1];
-      if((lt-1)%AP_FASE===AP_FASE-10){ const quiere=!!level.regla(AP.btn.A,AP.btn.B); AP.tabla[f]={a:AP.btn.A,b:AP.btn.B,quiere,ok:AP.puerta===quiere}; sfx(AP.puerta===quiere?'pick':'hurt'); } }
+    const f=Math.floor((lt-1)/AP_FASE), FS=apFases();
+    if(f<FS.length){ AP.fase=f; AP.btn.A=!!FS[f][0]; AP.btn.B=!!FS[f][1]; AP.btn.C=!!FS[f][2];
+      if((lt-1)%AP_FASE===AP_FASE-10){ const quiere=!!level.regla(AP.btn.A,AP.btn.B,AP.btn.C); AP.tabla[f]={a:AP.btn.A,b:AP.btn.B,c:AP.btn.C,quiere,ok:AP.puerta===quiere}; sfx(AP.puerta===quiere?'pick':'hurt'); } }
   }
   runPrograms();
   for(const p of players) if(p.bubbleT>0) p.bubbleT--;
@@ -244,10 +436,10 @@ function apUpdate(){
   if(won||AP.perdio||AP.choque) return;
   if(level.tick) level.tick(AP);
   if(won||AP.perdio) return;
-  if(AP.probador&&lt>=AP_FASES.length*AP_FASE){
+  if(AP.probador&&lt>=apFases().length*AP_FASE){
     const mal=AP.tabla.findIndex(r=>!r||!r.ok);
     if(mal<0) apGanar();
-    else { const r=AP.tabla[mal]; apPerder(`En la prueba ${mal+1} (A ${r.a?'pisado':'suelto'}, B ${r.b?'pisado':'suelto'}) la puerta debía estar <b>${r.quiere?'abierta':'cerrada'}</b>. Regla: ${level.reglaTxt}.`); }
+    else { const r=AP.tabla[mal]; apPerder(`En la prueba ${mal+1} (A ${r.a?'pisado':'suelto'}, B ${r.b?'pisado':'suelto'}${level.tres?`, C ${r.c?'pisado':'suelto'}`:''}) la puerta debía estar <b>${r.quiere?'abierta':'cerrada'}</b>. Regla: ${level.reglaTxt}.`); }
     return;
   }
   if(level.metaGana&&!AP.anim&&Math.round(AP.x)===AP.meta&&AP.x===AP.meta) return apGanar();
@@ -330,7 +522,8 @@ function apDraw(){
   // variables
   const vs=level.vars||[];
   vs.forEach((v,k)=>{ const x=W-150, y=60+k*42; cajaPapel(x,y,136,34,10); apTexto(v,x+12,y+23,14,'#a85a00'); apTexto(fmtNum(runVars[v]??0),x+124,y+24,18,'#3B2618','right'); });
-  if(AP.na){ cajaPapel(20,60,190,40,12); apTexto(`🅰️ ${AP.na}    🅱️ ${AP.nb}`,36,88,20); }
+  if(AP.na){ const t=AP.nb?`🅰️ ${AP.na}    🅱️ ${AP.nb}`:`🅰️ ${AP.na}`; cajaPapel(20,60,AP.nb?190:110,40,12); apTexto(t,36,88,20); }
+  if(level.claveTxt){ cajaPapel(20,AP.na?106:60,260,34,12); apTexto('🔢 Código = '+level.claveTxt,34,AP.na?129:83,15); }
   for(const q of parts){ ctx.globalAlpha=Math.max(0,Math.min(1,q.life/30)); ctx.fillStyle=q.color; ctx.fillRect(q.x,q.y,q.size||4,q.size||4); }
   ctx.globalAlpha=1;
   if(!playing&&!won&&!AP.perdio){ ctx.fillStyle='rgba(59,38,24,.28)'; ctx.fillRect(0,0,W,H); cajaPapel(W/2-130,H/2-30,260,56,16); apTexto('▶ Pulsa Jugar',W/2,H/2+6,24,'#3B2618','center'); }
@@ -351,13 +544,21 @@ function apDrawPista(isla){
     else if(o==='gema') apObj('obj_gema',x,base-8+Math.sin(frame/12+c)*3,cw*0.45,'💎');
     else if(o==='boton') apObj('obj_boton_verde_'+(Math.round(AP.x)===c?'abajo':'arriba'),x,base+6,cw*0.95,'🟢');
     else if(o==='pared'){ const im=imgIlus('plat_'+isla+'_lado')||imgIlus('obj_pared_rompible'); if(im) ctx.drawImage(im,x-cw/2,base-150,cw,150); else { ctx.fillStyle='#a0703c'; ctx.fillRect(x-cw/2,base-150,cw,150); } }
-    else if(o==='puerta') apObj(AP.puerta?'obj_puerta_abierta':(AP.na?'obj_puerta_codigo_cerrada':'obj_puerta_cerrada'),x,base+4,cw*0.95,AP.puerta?'🚪':'🔒');
+    else if(o==='puerta') apObj(AP.puerta?'obj_puerta_abierta':(AP.na||level.clave?'obj_puerta_codigo_cerrada':'obj_puerta_cerrada'),x,base+4,cw*0.95,AP.puerta?'🚪':'🔒');
   }
   if(AP.meta>=0) apObj('obj_estrella',apCx(AP.meta),base-12+Math.sin(frame/15)*4,cw*0.6,'⭐');
   // reloj de la puerta del túnel
-  if(AP.abreEn&&!AP.puerta){ const s=Math.max(0,Math.ceil((AP.abreEn-lt)/60)), x=apCx(AP.obj.indexOf('puerta')); cajaPapel(x-26,base-170,52,30,10); apTexto(playing?`⏱ ${s}`:'⏱ 3',x,base-149,16,'#3B2618','center'); }
+  if(AP.abreEn&&(!AP.puerta||(AP.cierraEn&&lt<AP.cierraEn))){ const x=apCx(AP.obj.indexOf('puerta')), abre=!AP.puerta&&lt<AP.abreEn||!playing;
+    const s=abre?(playing?Math.max(0,Math.ceil((AP.abreEn-lt)/60)):Math.round(AP.abreEn/60)):Math.max(0,Math.ceil((AP.cierraEn-lt)/60));
+    if(AP.puerta||abre){ cajaPapel(x-34,base-170,68,30,10); apTexto((abre?'⏱ ':'⏳ ')+s,x,base-149,16,abre?'#3B2618':'#a33','center'); } }
+  // túnel oscuro (Cueva): hay que llevar la luz encendida adentro y apagarla afuera
+  if(AP.zonaOsc){ const [a,b]=AP.zonaOsc, x0=apCx(a)-cw/2, x1=apCx(b)+cw/2, rx=Math.round(AP.x), dentro=rx>=a&&rx<=b;
+    ctx.fillStyle=`rgba(18,16,40,${AP.luz&&dentro?0.35:0.72})`; ctx.fillRect(x0,60,x1-x0,base-60);
+    cajaPapel((x0+x1)/2-60,base-200,120,28,10); apTexto('🌑 túnel oscuro',(x0+x1)/2,base-180,14,'#3B2618','center');
+    cajaPapel(W-200,60,180,34,10); apTexto(`🔋 batería: ${Math.max(0,45-AP.bat)}`,W-188,83,15,AP.bat>30?'#a33':'#2f7d6d'); }
   // robot
   const cx=apCx(0)+AP.x*cw+(AP.choque?Math.sin(lt*1.7)*3:0);
+  if(AP.luz&&!level.faro){ const g=ctx.createRadialGradient(cx,base-30,4,cx,base-30,cw*1.6); g.addColorStop(0,'rgba(255,230,120,.75)'); g.addColorStop(1,'rgba(255,230,120,0)'); ctx.fillStyle=g; ctx.fillRect(cx-cw*1.7,base-30-cw*1.7,cw*3.4,cw*3.4); }
   const h=apRobot(cx,base+2+AP.y,cw*0.95);
   players[0].x=cx; apGlobo(players[0],cx,base+AP.y-h-4);
   if(players[1]){ const d=apCx(AP.obj.indexOf('puerta')); apGlobo(players[1],d,base-140); }
@@ -378,24 +579,26 @@ function apDrawFaro(){
   // marcador
   cajaPapel(W-230,70,210,AP.ciclo?92:64,12);
   apTexto(AP.ciclo?(osc?'🌙 Está oscuro':'☀️ Hay luz'):`💡 Cambios: ${AP.cambios}`,W-216,98,17);
-  apTexto(`⏱ ${Math.min(AP.ciclo?10:8,Math.floor(lt/60))} de ${AP.ciclo?10:8} s`,W-216,124,15,'#6b5a45');
+  const dur=AP.ciclo?10:(level.dur||8); apTexto(`⏱ ${Math.min(dur,Math.floor(lt/60))} de ${dur} s`,W-216,124,15,'#6b5a45');
   if(AP.ciclo) apTexto(`Bien: ${AP.tot?Math.round(100*AP.ok/AP.tot):0} %`,W-216,148,15,'#2f7d6d');
 }
 function apDrawPuertaAB(){
-  const base=AP_SUELO+20;
-  // botones
-  for(const [k,x,col] of [['A',150,'rojo'],['B',300,'azul']]){
-    apObj(`obj_boton_${col}_${AP.btn[k]?'abajo':'arriba'}`,x,base,90,k==='A'?'🔴':'🔵');
-    cajaPapel(x-58,base+12,116,58,12); apTexto(k,x,base+38,24,'#3B2618','center'); apTexto(AP.btn[k]?'pisado (sí)':'suelto (no)',x,base+60,14,AP.btn[k]?'#2f7d6d':'#6b5a45','center');
+  const base=AP_SUELO+20, tres=!!level.tres, FS=apFases();
+  const bot=tres?[['A',95,'rojo'],['B',215,'azul'],['C',335,'verde']]:[['A',150,'rojo'],['B',300,'azul']];
+  for(const [k,x,col] of bot){
+    apObj(`obj_boton_${col}_${AP.btn[k]?'abajo':'arriba'}`,x,base,tres?80:90,{A:'🔴',B:'🔵',C:'🟢'}[k]);
+    cajaPapel(x-54,base+12,108,58,12); apTexto(k,x,base+38,24,'#3B2618','center'); apTexto(AP.btn[k]?'pisado (sí)':'suelto (no)',x,base+60,14,AP.btn[k]?'#2f7d6d':'#6b5a45','center');
   }
-  apObj(AP.puerta?'obj_puerta_abierta':'obj_puerta_cerrada',470,base,110,AP.puerta?'🚪':'🔒');
-  cajaPapel(470-58,base+12,116,40,12); apTexto(AP.puerta?'abierta':'cerrada',470,base+38,18,AP.puerta?'#2f7d6d':'#a33','center');
+  const px=tres?455:470;
+  apObj(AP.puerta?'obj_puerta_abierta':'obj_puerta_cerrada',px,base,tres?95:110,AP.puerta?'🚪':'🔒');
+  cajaPapel(px-52,base+12,104,40,12); apTexto(AP.puerta?'abierta':'cerrada',px,base+38,18,AP.puerta?'#2f7d6d':'#a33','center');
   // tabla de verdad que se llena sola
-  const x0=560, y0=70, fw=[44,44,90]; cajaPapel(x0-10,y0-8,218,40+AP_FASES.length*28,12);
-  apTexto('A',x0+22,y0+18,15,'#3B2618','center'); apTexto('B',x0+66,y0+18,15,'#3B2618','center'); apTexto('Puerta',x0+134,y0+18,15,'#3B2618','center');
-  AP_FASES.forEach(([a,b],i)=>{ const y=y0+44+i*28, r=AP.tabla[i];
-    if(i===AP.fase&&playing){ ctx.fillStyle='rgba(224,162,59,.3)'; ctx.fillRect(x0-6,y-19,210,26); }
-    apTexto(a?'sí':'no',x0+22,y,14,'#3B2618','center'); apTexto(b?'sí':'no',x0+66,y,14,'#3B2618','center');
-    if(r) apTexto(`${r.quiere?'abierta':'cerrada'} ${r.ok?'✓':'✗'}`,x0+134,y,14,r.ok?'#2f7d6d':'#c0392b','center'); else apTexto('…',x0+134,y,14,'#9a8a75','center'); });
-  cajaPapel(28,78,420,40,12); apTexto(`Regla: la puerta se abre si ${level.reglaTxt}`,44,104,17);
+  const cols=tres?['A','B','C']:['A','B'], x0=tres?540:560, y0=70, cw=tres?38:44, ancho=cw*cols.length+128;
+  cajaPapel(x0-10,y0-8,ancho,40+FS.length*28,12);
+  cols.forEach((c,k)=>apTexto(c,x0+cw*k+cw/2,y0+18,15,'#3B2618','center')); const xp=x0+cw*cols.length+60; apTexto('Puerta',xp,y0+18,15,'#3B2618','center');
+  FS.forEach((f,i)=>{ const y=y0+44+i*28, r=AP.tabla[i];
+    if(i===AP.fase&&playing){ ctx.fillStyle='rgba(224,162,59,.3)'; ctx.fillRect(x0-6,y-19,ancho-8,26); }
+    cols.forEach((c,k)=>apTexto(f[k]?'sí':'no',x0+cw*k+cw/2,y,14,'#3B2618','center'));
+    if(r) apTexto(`${r.quiere?'abierta':'cerrada'} ${r.ok?'✓':'✗'}`,xp,y,14,r.ok?'#2f7d6d':'#c0392b','center'); else apTexto('…',xp,y,14,'#9a8a75','center'); });
+  cajaPapel(28,78,tres?490:420,40,12); { const t=`Regla: la puerta se abre si ${level.reglaTxt}`; let f=17; ctx.font=`800 ${f}px ${LETRA_HUD}`; while(f>12&&ctx.measureText(t).width>(tres?460:390)){ f--; ctx.font=`800 ${f}px ${LETRA_HUD}`; } apTexto(t,44,104,f); }
 }

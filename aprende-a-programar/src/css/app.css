@@ -1170,6 +1170,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .apr-vida{background:#fff3cf}.apr-enjuego{background:#e3f1ff}
 .apr-vida>b,.apr-enjuego>b{font-size:16px;color:#3B2618}
 .apr-ejs ul{margin:4px 0 0;padding-left:20px;font-size:16px;line-height:1.45}.apr-ejs li{margin:3px 0}
+.apr-dif{display:inline-block;align-self:flex-start;width:max-content;font-size:13px;font-weight:800;border-radius:999px;padding:1px 10px;margin-right:6px;border:1.5px solid #3B2618;background:#fff}
+.apr-dif.d1{background:#d8f5dc}.apr-dif.d2{background:#fff2b8}.apr-dif.d3{background:#ffe0b8}.apr-dif.d4{background:#ffd0cc}.apr-dif.d5{background:#3B2618;color:#ffd166}
 .apr-asi{margin:10px 0 2px;font-weight:800;font-size:15px;color:#3B2618}
 .apr-enlace{border:2px solid #3B2618;border-radius:12px;padding:8px 14px;margin-bottom:14px;font-size:16px}
 .apr-enlace p{margin:2px 0 0;line-height:1.45}.apr-antes{background:#efe6ff}.apr-luego{background:#e2f7e6}

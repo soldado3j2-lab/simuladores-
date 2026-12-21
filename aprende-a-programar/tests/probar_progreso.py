@@ -1282,7 +1282,7 @@ prueba("aprende: 8 lecciones con simulador, ejercicios con bloques, test, nota y
   for (const lec of LECCIONES) {
     if (!GAMES.robo.worlds[lec.id]) malo.push('isla ' + lec.id);
     for (const id of lec.practica) if (!L.some(l => l.id === id)) malo.push(lec.id + ': nivel ' + id + ' no existe');
-    if (apEjerciciosDe(lec.id).length !== 2) malo.push(lec.id + ': ejercicios con bloques ' + apEjerciciosDe(lec.id).length);
+    if (apEjerciciosDe(lec.id).length !== 5) malo.push(lec.id + ': ejercicios con bloques ' + apEjerciciosDe(lec.id).length);
     APR.lec = lec;
     for (let p = 0; p < APR_PAGS.length; p++) { APR.pag = p; try { renderAprende(); } catch (e) { malo.push(lec.id + ' pág ' + p + ': ' + e.message); } }
     APR.pag = 0; renderAprende();
@@ -1290,7 +1290,7 @@ prueba("aprende: 8 lecciones con simulador, ejercicios con bloques, test, nota y
     APR.pag = 1; renderAprende();
     if (!$('aprCuerpo').querySelector('.apr-sim-c').children.length) malo.push(lec.id + ': simulador vacío');
     APR.pag = pag('ejercicios'); renderAprende();
-    if ($('aprCuerpo').querySelectorAll('.apr-tej').length !== 2) malo.push(lec.id + ': la pestaña Ejercicios no trae los 2 de bloques');
+    if ($('aprCuerpo').querySelectorAll('.apr-tej').length !== 5) malo.push(lec.id + ': la pestaña Ejercicios no trae los 5 de bloques');
     // test: la opción buena a la primera suma a la nota
     APR.pag = pag('test'); renderAprende();
     lec.ejercicios.forEach((ej, i) => { if (ej.t !== 'opc') return;
@@ -1309,7 +1309,7 @@ prueba("aprende: 8 lecciones con simulador, ejercicios con bloques, test, nota y
   // nota: test al primer intento + ejercicios con bloques ganados, sobre 10
   const npc = LECCIONES.find(l => l.id === 'npc'), n0 = aprNota(npc);
   store.done.ap_ta1 = true; const n1 = aprNota(npc);
-  const esperado = Math.round(100 * (n0.bien + 1) / (npc.ejercicios.length + 2)) / 10;
+  const esperado = Math.round(100 * (n0.bien + 1) / (npc.ejercicios.length + apEjerciciosDe('npc').length)) / 10;
   if (n1.prog !== 1 || n1.nota !== esperado) malo.push('nota: ' + n1.nota + ' (esperaba ' + esperado + ')');
   const r = calcResumen(); if (!r.apr || r.apr.npc !== n1.nota || r.apr.pradera == null) malo.push('el resumen del grupo no trae las notas: ' + JSON.stringify(r.apr));
   // dos PCs del grupo: el primer intento que vale es el más bajo; resueltas, todas
@@ -1338,7 +1338,7 @@ prueba("aprende: ejercicio con bloques se abre, se gana y vuelve a la lección")
   apAbrir('ap_hi1');
   if (GAME !== 'apr' || !$('level').classList.contains('active') || level.id !== 'ap_hi1') malo.push('no abrió el ejercicio');
   if ($('lvBack').textContent.indexOf('Lección') < 0) malo.push('el botón de volver no dice Lección');
-  if (etiquetaNivel(level) !== '🧩 Ejercicio 1') malo.push('etiqueta: ' + etiquetaNivel(level));
+  if (etiquetaNivel(level) !== '🧩 Ejercicio 1 · 🟢 Fácil') malo.push('etiqueta: ' + etiquetaNivel(level));
   store.code[level.id] = [[], [], []]; level.sol[0].forEach(s => store.code[level.id][0].push({id: uid(), x: 20, y: 20, blocks: s.map(buildSpec)}));
   startGame(); for (let f = 0; f < 1200 && !won; f++) { frame++; apUpdate(); }
   if (!won) malo.push('la solución no ganó');
