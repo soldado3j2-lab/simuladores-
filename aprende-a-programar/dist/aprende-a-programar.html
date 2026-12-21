@@ -1178,6 +1178,16 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 .apr-tarjeta:nth-child(odd){transform:rotate(-.3deg)}.apr-tarjeta:nth-child(even){transform:rotate(.3deg)}
 .apr-tarjeta h3,.apr-sim h3{margin:0 0 6px;font-size:21px;color:#3B2618}
 .apr-tarjeta p{margin:0;font-size:17px;line-height:1.5}
+.apr-ejs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.apr-vida,.apr-enjuego{border-radius:10px;padding:8px 12px;border:2px dashed rgba(59,38,24,.35)}
+.apr-vida{background:#fff3cf}.apr-enjuego{background:#e3f1ff}
+.apr-vida>b,.apr-enjuego>b{font-size:16px;color:#3B2618}
+.apr-ejs ul{margin:4px 0 0;padding-left:20px;font-size:16px;line-height:1.45}.apr-ejs li{margin:3px 0}
+.apr-asi{margin:10px 0 2px;font-weight:800;font-size:15px;color:#3B2618}
+.apr-enlace{border:2px solid #3B2618;border-radius:12px;padding:8px 14px;margin-bottom:14px;font-size:16px}
+.apr-enlace p{margin:2px 0 0;line-height:1.45}.apr-antes{background:#efe6ff}.apr-luego{background:#e2f7e6}
+@media (max-width:720px){.apr-ejs{grid-template-columns:1fr}}
+.apr-ficha .apr-ejs ul{font-size:11pt}.apr-ficha .apr-enlace{font-size:11pt;padding:4px 10px;margin-bottom:6px;break-inside:avoid}
 .apr-blq{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding:10px;background:#fff;border-radius:10px;border:1px dashed #dcc79a}
 .apr-blq .stack{position:relative}
 .apr-blq input,.apr-blq select{pointer-events:none}
@@ -4998,7 +5008,7 @@ function drawWorld(){
   ctx.save();
   if(shakeAmt>0.3){ctx.translate((Math.random()-.5)*shakeAmt,(Math.random()-.5)*shakeAmt); shakeAmt*=0.88;} else shakeAmt=0;
   ctx.translate(-Math.round(camX),-Math.round(camY));
-  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); estDraw(); drawStars(); if(typeof pwDraw==='function') pwDraw();
+  drawTiles(); drawDecos(); drawLasers(); drawHoles(); drawCrystals(); drawPlats(); drawButtons(); drawCoop(); drawFlag(); if(typeof puertasSenal==='function') puertasSenal(); estDraw(); drawStars(); if(typeof pwDraw==='function') pwDraw();
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
@@ -9000,7 +9010,7 @@ function avBotonMision(){
 const ED_GRUPOS=[
   ['Básicas',[['#','🧱','Bloque'],['.','🧽','Borrar'],['1','🤖','Inicio'],['2','🤖','Inicio J2'],['F','🚩','Bandera'],['*','⭐','Estrella']]],
   ['Peligros',[['E','🟣','Slime'],['G','🐝','Enemigo del mundo'],['N','👾','Enemigo programable'],['^','🔺','Pinchos'],['L','🌋','Lava'],['~','💧','Agua'],['R','🪨','Roca que cae']]],
-  ['Objetos',[['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta'],['W','🪵','Muro rompible'],['a','🔘','Botón'],['A','🚧','Reja del botón'],['@','🌟','Estrella de poder']]],
+  ['Objetos',[['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta con llave'],['W','🪵','Muro rompible'],['a','🔘','Botón'],['A','🚧','Reja del botón'],['@','🌟','Estrella de poder']]],
   ['Terreno y mecánicas',[['/','◢','Rampa que sube'],['\\','◣','Rampa que baja'],['I','🧊','Hielo'],['M','🛤️','Plataforma móvil'],['=','🌀','Resorte'],['|','🪢','Cuerda'],['%','💨','Viento'],['Y','🛗','Ascensor'],['S','🏖️','Arena suelta / nube'],['T','🧗','Pared para trepar'],['U','🏜️','Arena movediza']]]];
 const ED_PIEZAS=ED_GRUPOS.flatMap(g=>g[1]);
 const ED_MUNDOS=[['pradera','🌿','Pradera'],['cueva','💎','Cueva'],['hielo','❄️','Hielo'],['fabrica','🌋','Fábrica'],['npc','🛠️','Taller'],['desierto','🏜️','Desierto'],['neon','🌃','Neón'],['cielo','☁️','Cielo']];
@@ -9676,6 +9686,38 @@ function qDraw(x,y,c,r){
     ctx.fillStyle='#5e3aa8'; for(let k=0;k<3;k++){circ(x+12+k*8,y-16+b,2.2); ctx.fill();}
   }
   return true;
+}
+
+/* --- señales de las puertas (pedido del profesor): que se distinga a simple vista
+   🔑 puerta con llave = candado dorado + cartel con la llave
+   💬 puerta parlante  = brillo morado + globo «¡Háblame!» que se mueve
+   (la puerta con código de Neón ya trae su cartel en 32-poderes.js) --- */
+function puertasSenal(){
+  if(!grid||!grid.length) return;
+  const c0=Math.max(0,Math.floor(camX/T)-1), c1=Math.ceil((camX+W)/T)+1, r0=Math.max(0,Math.floor(camY/T)-1), r1=Math.min(grid.length-1,Math.ceil((camY+H)/T)+1);
+  for(let r=r0;r<=r1;r++){ const fila=grid[r]; if(!fila) continue;
+    for(let c=c0;c<=c1&&c<fila.length;c++){
+      const ch=fila[c]; if((ch!=='D'&&ch!=='Q')||at(c,r-1)===ch) continue;
+      let n=1; while(at(c,r+n)===ch) n++;
+      const x=c*T, y=r*T, cx=x+T/2;
+      if(ch==='D'){ const h=Math.max(2,n)*T, ly=y+h*0.5;   // candado dorado en la mitad de la puerta
+        ctx.save(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(cx,ly-4,7,Math.PI,0); ctx.stroke();
+        ctx.strokeStyle='#f2c230'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(cx,ly-4,7,Math.PI,0); ctx.stroke();
+        ctx.fillStyle='#f2c230'; rr(cx-11,ly-4,22,17,4); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(cx-11,ly-4,22,17,4); ctx.stroke();
+        ctx.fillStyle='#3B2618'; circ(cx,ly+2,2.6); ctx.fill(); ctx.fillRect(cx-1,ly+2,2,6); ctx.restore();
+        const by=y-(n>=2?32:34); cajaPapel(cx-20,by,40,28,9);
+        if(!drawSpr('key',cx-15,by-1,30,30)){ ctx.font='800 14px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#b8860b'; ctx.fillText('llave',cx,by+19); }
+      } else { const h=(n>=2?2:Math.max(1,n))*T, top=y+n*T-Math.max(2*T,h), b=Math.sin(frame*0.08)*2.5, a=0.45+0.3*Math.sin(frame*0.1);
+        ctx.save(); ctx.strokeStyle=`rgba(191,90,242,${a})`; ctx.lineWidth=5; rr(x+2,top+2,T-4,y+n*T-top-2,12); ctx.stroke(); ctx.restore();
+        const bw=78, bx=cx-bw/2, by=top-34+b;   // globo de diálogo con colita
+        ctx.save(); ctx.fillStyle='rgba(59,38,24,.9)'; rr(bx,by+3,bw,24,11); ctx.fill();
+        ctx.fillStyle='#f6ecff'; rr(bx,by,bw,24,11); ctx.fill(); ctx.strokeStyle='#5e3aa8'; ctx.lineWidth=2.5; rr(bx,by,bw,24,11); ctx.stroke();
+        ctx.fillStyle='#f6ecff'; ctx.beginPath(); ctx.moveTo(cx-7,by+22); ctx.lineTo(cx+3,by+22); ctx.lineTo(cx-4,by+32); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx-7,by+24); ctx.lineTo(cx-4,by+32); ctx.lineTo(cx+3,by+24); ctx.stroke();
+        ctx.font='800 13px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#5e3aa8'; ctx.fillText('¡Háblame!',cx,by+17); ctx.restore();
+      }
+    }
+  }
 }
 
 /* --- dibujo de las estaciones y la pausa --- */
@@ -12083,19 +12125,26 @@ function aprBlq(pilas){
   return box;
 }
 const aprBlqH=pilas=>aprBlq(pilas).outerHTML;
+// tarjeta de «Entiende»: la idea, primero ejemplos de la vida y después del juego (pedido del profesor)
+const aprLista=a=>'<ul>'+(a||[]).map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const aprTarjetaH=c=>`<h3>${c.h}</h3><p>${c.html}</p>`+((c.vida||c.juego)?`<div class="apr-ejs">${c.vida?`<div class="apr-vida"><b>🏠 En la vida</b>${aprLista(c.vida)}</div>`:''}${c.juego?`<div class="apr-enjuego"><b>🎮 En el juego</b>${aprLista(c.juego)}</div>`:''}</div>`:'');
+const aprAntesH=lec=>`<b>🔙 Lo que ya sabes</b><p>${lec.antes}</p>`;
+const aprLuegoH=lec=>`<b>➡️ Lo que viene</b><p>${lec.luego}</p>`;
 const aprMsg=(el,txt,ok)=>{ el.className='apr-res '+(ok===true?'ok':ok===false?'mal':''); el.innerHTML=txt; };
 
 /* =========================================================
    LAS 8 LECCIONES
-   entiende: tarjetas {h, html, blq?: [[specs]]}
+   antes / luego: cómo se conecta con la lección anterior y la siguiente (plan: docs/PLAN-APRENDE.md)
+   entiende: tarjetas {h, html, vida:[ejemplos cotidianos], juego:[ejemplos del juego], blq?: [[specs]]}
    sim: {titulo, ayuda, crear(el)} · ejercicios: opc / num / tabla / orden · practica: ids de niveles
    ========================================================= */
 const LECCIONES=[
 {id:'pradera',isla:'pradera',titulo:'Eventos, secuencia y parámetros',pregunta:'¿Qué hace mi robot cuando aprieto una tecla?',
+ antes:"Esta es la primera lección: aquí empieza todo. Solo necesitas saber usar el teclado.",luego:"En la <b>Cueva</b> vas a hacer que algo pase <b>después</b> (esperar) y que dos robots se avisen con <b>mensajes</b>.",
  entiende:[
-  {h:'1. Un evento arranca el programa',html:'Un <b>evento</b> es algo que <b>pasa</b>: presionar una tecla, hacer clic en ▶ o recibir un mensaje. Cuando pasa, el robot hace los bloques que están <b>pegados debajo</b>.<br><i>En la vida:</i> «<b>Cuando suena el timbre</b>, salimos al recreo». El timbre es el evento.',blq:[[B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})]]},
-  {h:'2. La secuencia es el orden',html:'El robot hace los bloques <b>de arriba hacia abajo</b>, uno por uno. Si cambias el orden, cambia lo que pasa.<br><i>En la vida:</i> primero te pones las medias y <b>después</b> los zapatos. Al revés, no funciona.',blq:[[B('tecla',{key:'Space'}),B('coger'),B('mover',{n:5}),B('coger')]]},
-  {h:'3. Un parámetro es el número que dice «cuánto»',html:'En «mover <b>5</b> pasos» o «saltar con fuerza <b>12</b>», el número es un <b>parámetro</b>. El bloque es el mismo; el número cambia cuánto se mueve o qué tan alto salta.<br><i>En la vida:</i> «dame <b>3</b> galletas»: el 3 es el parámetro.'}
+  {h:"1. Un evento arranca el programa",html:"Un <b>evento</b> es algo que <b>pasa</b> y hace arrancar el programa: presionar una tecla, hacer clic en ▶ o recibir un mensaje. Los bloques <b>pegados debajo</b> se hacen cuando pasa.",vida:["<b>Cuando suena el timbre</b>, salimos al recreo. El timbre es el evento.", "<b>Cuando</b> el semáforo se pone en verde, el bus arranca.", "<b>Cuando</b> llega un mensaje al celular, suena el tono."],juego:["<b>Al presionar ↑</b>, el robot salta.", "<b>Al presionar H</b>, el robot dice «¡Ábrete!» y la puerta parlante 💬 se abre."],blq:[[B('tecla',{key:'ArrowUp'}),B('saltar',{n:12})]]},
+  {h:"2. La secuencia es el orden",html:"El robot hace los bloques <b>de arriba hacia abajo</b>, uno por uno. Si cambias el orden, cambia lo que pasa.",vida:["Primero te pones las medias y <b>después</b> los zapatos. Al revés, no funciona.", "Un batido: pelar la fruta, ponerla en la licuadora, licuar y servir. Si licúas antes de poner la fruta, no sale nada.", "Lavarse los dientes: poner pasta, cepillar y enjuagar."],juego:["La puerta con candado 🔒 necesita la llave: coger la llave, caminar hasta la puerta y tocarla. Sin la llave no se abre.", "Coger la caja, llevarla y soltarla sobre el botón para que se abra la reja."],blq:[[B('tecla',{key:'Space'}),B('coger'),B('mover',{n:5}),B('coger')]]},
+  {h:"3. Un parámetro es el número que dice «cuánto»",html:"En «mover <b>5</b> pasos» o «saltar con fuerza <b>12</b>», el número es un <b>parámetro</b>. El bloque es el mismo; el número dice <b>cuánto</b>.",vida:["«Dame <b>3</b> galletas»: el 3 es el parámetro.", "En la tienda: «<b>media</b> libra de queso» o «<b>una</b> libra». El pedido es el mismo; cambia cuánto.", "El volumen de la radio: el mismo botón, distinto número."],juego:["«saltar con fuerza <b>8</b>» para un escalón bajo y «con fuerza <b>14</b>» para una plataforma alta.", "«mover <b>7</b> pasos» si la estrella está 7 casillas adelante."],blq:[[B('tecla',{key:'ArrowUp'}),B('saltar',{n:14})]]}
  ],
  sim:{titulo:'Programa las teclas',ayuda:'Elige qué hace cada tecla y presiónala (con los botones o con el teclado). Meta: llega a la ⭐ y saluda.',crear:simPradera},
  ejercicios:[
@@ -12108,10 +12157,11 @@ const LECCIONES=[
  practica:['p1','p2','pc1']},
 
 {id:'cueva',isla:'cueva',titulo:'Tiempo, estados y mensajes',pregunta:'¿Cómo hago que algo pase después o que quede encendido?',
+ antes:"Ya sabes que un <b>evento</b> arranca bloques en <b>secuencia</b>. Ahora vas a controlar el <b>tiempo</b> dentro de esa secuencia.",luego:"En el <b>Hielo</b> vas a repetir bloques sin copiarlos: los <b>bucles</b>.",
  entiende:[
-  {h:'1. Un estado se queda así hasta que lo cambias',html:'La linterna tiene dos <b>estados</b>: <b>encendida</b> y <b>apagada</b>. El bloque «encender / apagar linterna» la cambia de uno al otro, y se queda así.<br><i>En la vida:</i> el foco de tu cuarto sigue prendido hasta que alguien aprieta el interruptor otra vez.'},
-  {h:'2. «Esperar» hace que algo pase después',html:'«esperar 3 segundos» detiene el programa un rato y después sigue con el siguiente bloque. Así se arma un <b>temporizador</b>: enciendo, espero, apago.<br><i>En la vida:</i> el microondas calienta 30 segundos y se apaga solo.',blq:[[B('tecla',{key:'KeyL'}),B('linterna'),B('esperar',{n:4}),B('linterna')]]},
-  {h:'3. Los mensajes conectan a dos robots',html:'Un robot <b>envía</b> un mensaje con un nombre y el otro hace lo que tiene debajo de «al <b>recibir</b>» ese mismo nombre. Si los nombres no son iguales, no pasa nada.<br><i>En la vida:</i> el árbitro pita y los jugadores empiezan a correr.',blq:[[B('tecla',{key:'KeyA'}),B('msg_send',{m:'abrir'})],[B('msg_hat',{m:'abrir'}),B('decir',{t:'¡Voy!'})]]}
+  {h:"1. Un estado se queda así hasta que lo cambias",html:"La linterna tiene dos <b>estados</b>: <b>encendida</b> y <b>apagada</b>. El bloque «encender / apagar linterna» la cambia de uno al otro, y se queda así.",vida:["El foco de tu cuarto sigue prendido hasta que alguien aprieta el interruptor otra vez.", "La puerta de la casa queda abierta o cerrada hasta que alguien la mueve.", "El celular en silencio sigue en silencio hasta que lo cambias."],juego:["La linterna 🔦 queda encendida hasta que la vuelves a tocar, y mientras tanto gasta batería.", "El puente de cristal solo es sólido mientras la luz lo alumbra."]},
+  {h:"2. «Esperar» hace que algo pase después",html:"«esperar 3 segundos» detiene el programa un rato y después sigue con el siguiente bloque. Así se arma un <b>temporizador</b>: enciendo, espero y apago.",vida:["El microondas calienta 30 segundos y se apaga solo.", "La luz de la escalera del edificio se apaga sola al rato.", "Para el huevo duro: lo pones en el agua, <b>esperas</b> 8 minutos y lo sacas."],juego:["Linterna con temporizador: encender, esperar 3 y apagar. Así cruzas el puente sin gastar la batería.", "Esperar a que caiga la roca o la estalactita antes de pasar."],blq:[[B('tecla',{key:'KeyL'}),B('linterna'),B('esperar',{n:4}),B('linterna')]]},
+  {h:"3. Los mensajes conectan a dos robots",html:"Un robot <b>envía</b> un mensaje con un nombre, y el otro hace lo que tiene debajo de «al <b>recibir</b>» ese mismo nombre. Si los nombres no son iguales, no pasa nada.",vida:["El árbitro pita y los jugadores empiezan a correr.", "La profe dice «¡guarden!» y todos guardan sus cosas.", "Escribes «ya llegué» en el grupo de la familia y todos se quedan tranquilos."],juego:["Control remoto: el robot 1 envía «abrir», y el robot 2, que tiene «al recibir abrir», hace lo suyo.", "Si un robot envía «abrir» y el otro espera «abre», no pasa nada: el nombre tiene que ser el mismo."],blq:[[B('tecla',{key:'KeyA'}),B('msg_send',{m:'abrir'})],[B('msg_hat',{m:'abrir'}),B('decir',{t:'¡Voy!'})]]}
  ],
  sim:{titulo:'La linterna con temporizador y el control remoto',ayuda:'Arriba: elige cuántos segundos dura la luz y presiona L. El robot necesita 3 segundos de luz para cruzar el puente de cristal. Abajo: envía un mensaje al robot 2.',crear:simCueva},
  ejercicios:[
@@ -12124,10 +12174,11 @@ const LECCIONES=[
  practica:['ca','cc','cc3']},
 
 {id:'hielo',isla:'hielo',titulo:'Bucles: repetir y por siempre',pregunta:'¿Cómo evito repetir los mismos bloques?',
+ antes:"Ya sabes armar una <b>secuencia</b> con eventos y esperar. ¿Y si una parte se repite muchas veces?",luego:"En la <b>Fábrica</b> el robot va a <b>decidir solo</b> qué hacer: los condicionales.",
  entiende:[
-  {h:'1. Un bucle repite bloques',html:'Si quieres que el robot haga lo mismo varias veces, no copies el bloque: mételo en «<b>repetir N veces</b>». El número dice cuántas <b>vueltas</b> da.<br><i>En la vida:</i> «haz 10 sentadillas» en vez de decir «sentadilla» diez veces.',blq:[[B('tecla',{key:'KeyD'}),B('repetir',{n:6},[B('mover',{n:20})])]]},
-  {h:'2. «Por siempre» no termina',html:'«<b>por siempre</b>» repite sin parar, hasta que detienes el juego. Sirve para cosas que se revisan todo el tiempo.<br><i>En la vida:</i> el corazón late por siempre; el reloj sigue avanzando.',blq:[[B('inicio'),B('siempre',{},[B('mover',{n:2})])]]},
-  {h:'3. Cuenta las vueltas',html:'Para saber qué hace un bucle, multiplica: «repetir 3 veces: mover 2 pasos» mueve <b>3 × 2 = 6</b> pasos. Si hay dos bloques adentro, los dos se repiten.'}
+  {h:"1. Un bucle repite bloques",html:"Si quieres que el robot haga lo mismo varias veces, no copies el bloque: mételo en «<b>repetir N veces</b>». El número dice cuántas <b>vueltas</b> da.",vida:["«Haz 10 sentadillas», en vez de decir «sentadilla» diez veces.", "Dar 4 vueltas a la cancha en Educación Física.", "Batir la mezcla del pastel 20 veces."],juego:["En el hielo resbaloso, «repetir 10: mover 1» te da impulso.", "En una escalera de hielo, «repetir 5: saltar y mover» sube los 5 escalones."],blq:[[B('tecla',{key:'KeyD'}),B('repetir',{n:6},[B('mover',{n:20})])]]},
+  {h:"2. «Por siempre» no termina",html:"«<b>por siempre</b>» repite sin parar, hasta que detienes el juego. Sirve para lo que se revisa todo el tiempo.",vida:["El corazón late por siempre.", "El reloj sigue avanzando sin parar.", "El ventilador gira mientras está prendido."],juego:["En la tormenta de nieve ❄️ las teclas no sirven y solo sigue lo que ya corre. «por siempre: mover» te lleva al otro lado.", "Un pingüino que patrulla de ida y vuelta sin parar."],blq:[[B('inicio'),B('siempre',{},[B('mover',{n:2})])]]},
+  {h:"3. Cuenta las vueltas",html:"Para saber qué hace un bucle, multiplica: «repetir 3 veces: mover 2 pasos» mueve <b>3 × 2 = 6</b> pasos. Si hay dos bloques adentro, los dos se repiten.",vida:["3 vueltas de 400 m son 3 × 400 = 1200 m.", "Si lees 2 páginas cada día, en 5 días lees 2 × 5 = 10 páginas."],juego:["«repetir 3: mover 2» = 6 pasos.", "«repetir 4: saltar y mover 1» = 4 saltos y 4 pasos, porque los dos bloques se repiten."],blq:[[B('tecla',{key:'KeyD'}),B('repetir',{n:4},[B('saltar',{n:10}),B('mover',{n:1})])]]}
  ],
  sim:{titulo:'Repetir hasta la bandera',ayuda:'Pon cuántas veces repetir «mover 1 paso» y presiona ▶. Llega justo a la bandera. Prueba también «por siempre».',crear:simHielo},
  ejercicios:[
@@ -12140,10 +12191,11 @@ const LECCIONES=[
  practica:['ha','hb']},
 
 {id:'fabrica',isla:'fabrica',titulo:'Condicionales y sensores',pregunta:'¿Cómo decide mi robot solo?',
+ antes:"Ya sabes repetir con «por siempre». Ahora, dentro de ese bucle, el robot va a hacerse <b>preguntas</b>.",luego:"En el <b>Taller</b> vas a hacer preguntas dobles con <b>y</b>, <b>o</b> y <b>no</b>.",
  entiende:[
-  {h:'1. Un sensor es una pregunta',html:'Un <b>sensor</b> es una pregunta que el robot se hace y que responde <b>sí</b> o <b>no</b>: «¿peligro delante?», «¿tocando el suelo?».<br><i>En la vida:</i> miras por la ventana y te preguntas «¿llueve?».'},
-  {h:'2. «Si» hace algo solo cuando la respuesta es SÍ',html:'«<b>si</b> ⟨pregunta⟩ <b>entonces</b>» hace los bloques de adentro solo si la respuesta es sí. Si es no, se los salta.',blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('escudo')],B('speligro'))])]]},
-  {h:'3. «Si / si no» tiene dos caminos',html:'Con «<b>si / si no</b>», el robot elige uno de dos caminos: uno para el sí y otro para el no. Nunca hace los dos.<br><i>En la vida:</i> «<b>si</b> llueve, llevo paraguas; <b>si no</b>, llevo gorra».',blq:[[B('inicio'),B('siempre',{},[B('sisino',{},[B('escudo')],B('speligro'),[B('mover',{n:3})])])]]}
+  {h:"1. Un sensor es una pregunta",html:"Un <b>sensor</b> es una pregunta que el robot se hace y que responde <b>sí</b> o <b>no</b>: «¿peligro delante?», «¿tocando el suelo?».",vida:["Miras por la ventana y te preguntas: «¿llueve?».", "El sensor de la puerta del supermercado: «¿hay alguien delante?».", "El termómetro responde: «¿tengo fiebre?»."],juego:["«¿peligro delante?» es sí cuando hay lava o un láser delante.", "«¿tocando el suelo?» es sí cuando el robot está parado."]},
+  {h:"2. «Si» hace algo solo cuando la respuesta es SÍ",html:"«<b>si</b> ⟨pregunta⟩ <b>entonces</b>» hace los bloques de adentro solo si la respuesta es sí. Si es no, se los salta.",vida:["<b>Si</b> la olla hierve, bajo el fuego.", "<b>Si</b> el semáforo está en rojo, me detengo.", "<b>Si</b> hay deberes, los hago antes de jugar."],juego:["<b>Si</b> ¿peligro? → escudo. El láser se prende al azar: no se puede memorizar, hay que preguntar.", "<b>Si</b> ¿tocando el suelo? → saltar. Así el robot nunca intenta saltar en el aire."],blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('escudo')],B('speligro'))])]]},
+  {h:"3. «Si / si no» tiene dos caminos",html:"Con «<b>si / si no</b>», el robot elige uno de dos caminos: uno para el sí y otro para el no. Nunca hace los dos.",vida:["<b>Si</b> llueve, llevo paraguas; <b>si no</b>, llevo gorra.", "<b>Si</b> pasa el bus directo, me subo; <b>si no</b>, camino.", "<b>Si</b> sacaste 7 o más, pasas; <b>si no</b>, vas a supletorio."],juego:["<b>Si</b> hay peligro → escudo; <b>si no</b> → caminar. El escudo gasta batería, así que solo se usa cuando hace falta.", "Con el mando de pocos botones, una sola tecla decide: <b>si</b> hay peligro, escudo; <b>si no</b>, avanzar."],blq:[[B('inicio'),B('siempre',{},[B('sisino',{},[B('escudo')],B('speligro'),[B('mover',{n:3})])])]]}
  ],
  sim:{titulo:'¿Escudo o caminar?',ayuda:'Toca las casillas para poner o quitar lava 🔥. Elige un programa y presiona ▶. El escudo gasta 1 de batería por paso y hay solo 4.',crear:simFabrica},
  ejercicios:[
@@ -12156,11 +12208,12 @@ const LECCIONES=[
  practica:['fa','fb','fc3']},
 
 {id:'npc',isla:'taller',titulo:'Lógica: y, o, no',pregunta:'¿Y si hay dos condiciones a la vez?',
+ antes:"Ya sabes usar «si» con <b>una</b> pregunta. A veces hay que mirar <b>dos cosas a la vez</b>.",luego:"En el <b>Desierto</b> vas a usar estas preguntas para que un bucle sepa <b>cuándo parar</b>.",
  entiende:[
-  {h:'1. «y»: tienen que cumplirse las DOS',html:'⟨A <b>y</b> B⟩ es sí solo cuando A es sí <b>y</b> B también es sí. Si falta una, es no.<br><i>En la vida:</i> «sales al recreo si terminaste la tarea <b>y</b> sonó el timbre».<br>En el juego: una puerta con dos botones que hay que pisar <b>al mismo tiempo</b>.',blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('decir',{t:'¡Abierto!'})],B('op_and',{},null,null,null,{a:B('stecla',{key:'KeyA'}),b:B('stecla',{key:'KeyB'})}))])]]},
-  {h:'2. «o»: basta con UNA',html:'⟨A <b>o</b> B⟩ es sí cuando al menos una es sí (o las dos). Solo es no cuando las dos son no.<br><i>En la vida:</i> «entras gratis si eres estudiante <b>o</b> si tienes menos de 12 años».<br>En el juego: una puerta que se abre con el botón rojo <b>o</b> con el azul.',blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('decir',{t:'¡Abierto!'})],B('op_or',{},null,null,null,{a:B('stecla',{key:'KeyA'}),b:B('stecla',{key:'KeyB'})}))])]]},
-  {h:'3. «no»: da la vuelta a la respuesta',html:'⟨<b>no</b> A⟩ es sí cuando A es no, y al revés.<br><i>En la vida:</i> «si <b>no</b> llueve, vamos al parque».<br>El guardia del Taller persigue si «está cerca <b>y</b> <b>no</b> hay borde».'},
-  {h:'4. La tabla de verdad',html:'Para no equivocarte, prueba <b>todas</b> las combinaciones en una tabla. Con dos botones hay 4: ninguno, solo A, solo B y los dos.'}
+  {h:"1. «y»: tienen que cumplirse las DOS",html:"⟨A <b>y</b> B⟩ es sí solo cuando A es sí <b>y</b> B también es sí. Si falta una, es no.",vida:["Sales al recreo si terminaste la tarea <b>y</b> sonó el timbre.", "Para entrar a la piscina necesitas gorro <b>y</b> sandalias.", "El carro arranca si tiene gasolina <b>y</b> la llave puesta."],juego:["Una puerta con dos botones que hay que pisar <b>al mismo tiempo</b> (un robot en cada uno).", "El guardia persigue si estás cerca <b>y</b> te está mirando."],blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('decir',{t:'¡Abierto!'})],B('op_and',{},null,null,null,{a:B('stecla',{key:'KeyA'}),b:B('stecla',{key:'KeyB'})}))])]]},
+  {h:"2. «o»: basta con UNA",html:"⟨A <b>o</b> B⟩ es sí cuando al menos una es sí (o las dos). Solo es no cuando las dos son no.",vida:["Entras gratis si eres estudiante <b>o</b> si tienes menos de 12 años.", "Puedes pagar en efectivo <b>o</b> con transferencia.", "Suspenden el partido si llueve fuerte <b>o</b> si se va la luz."],juego:["Una puerta que se abre con el botón rojo <b>o</b> con el azul.", "El NPC da la vuelta si llega al borde <b>o</b> si choca con una pared."],blq:[[B('inicio'),B('siempre',{},[B('si',{},[B('decir',{t:'¡Abierto!'})],B('op_or',{},null,null,null,{a:B('stecla',{key:'KeyA'}),b:B('stecla',{key:'KeyB'})}))])]]},
+  {h:"3. «no»: da la vuelta a la respuesta",html:"⟨<b>no</b> A⟩ es sí cuando A es no, y al revés.",vida:["Si <b>no</b> llueve, vamos al parque.", "Si <b>no</b> hay pan, voy a la tienda.", "Si la puerta <b>no</b> está cerrada, la cierro."],juego:["El guardia avanza si <b>no</b> hay borde delante.", "El guardia del Taller persigue si «estás cerca <b>y</b> <b>no</b> hay borde»."]},
+  {h:"4. La tabla de verdad",html:"Para no equivocarte, prueba <b>todas</b> las combinaciones en una tabla. Con dos botones hay 4: ninguno, solo A, solo B y los dos.",vida:["Recreo = tarea <b>y</b> timbre. Ninguna → no; solo la tarea → no; solo el timbre → no; las dos → <b>sí</b>."],juego:["En «🕹️ Pruébalo», pisa los botones de la puerta y mira cómo se llena la tabla."]}
  ],
  sim:{titulo:'La puerta de los dos botones',ayuda:'Toca los botones A y B para pisarlos o soltarlos. Cambia la regla de la puerta y mira cuándo se abre. La tabla marca la fila en la que estás.',crear:simTaller},
  ejercicios:[
@@ -12174,10 +12227,11 @@ const LECCIONES=[
  practica:['n3','n6','pc3']},
 
 {id:'desierto',isla:'desierto',titulo:'Repetir hasta que',pregunta:'¿Cómo repito hasta lograr algo?',
+ antes:"Ya sabes repetir un número fijo de veces (Hielo) y hacer preguntas (Fábrica y Taller). Ahora se juntan: un <b>bucle que pregunta</b>.",luego:"En <b>Neón</b> el robot va a <b>recordar y contar</b> con variables.",
  entiende:[
-  {h:'1. A veces no sabes cuántas veces',html:'Con «repetir 5 veces» tienes que saber el número. Pero las paredes del desierto miden distinto: unas 3, otras 7. Si el número no coincide, el robot se queda corto o sube de más.'},
-  {h:'2. «Repetir hasta que» para con una condición',html:'«<b>repetir hasta que</b> ⟨pregunta⟩» repite y, antes de cada vuelta, revisa la pregunta. Cuando la respuesta es <b>sí</b>, para. Así sirve para <b>cualquier</b> pared.<br><i>En la vida:</i> «revuelve la sopa <b>hasta que</b> hierva»; «camina <b>hasta que</b> veas la tienda».',blq:[[B('tecla',{key:'ArrowUp'}),B('hasta',{},[B('subir',{n:8})],B('op_not',{},null,null,null,{a:B('spared')}))]]},
-  {h:'3. Un algoritmo son pasos que siempre funcionan',html:'Trepar es un <b>algoritmo</b>: 1) camina hasta tocar la pared; 2) sube hasta que ya no toques pared; 3) avanza encima. Funciona con paredes de cualquier alto.'}
+  {h:"1. A veces no sabes cuántas veces",html:"Con «repetir 5 veces» tienes que saber el número. Pero muchas veces no lo sabes antes de empezar.",vida:["No sabes cuántas cucharadas de azúcar le faltan al jugo: pruebas y vuelves a probar.", "No sabes cuántos pasos hay hasta la tienda: caminas hasta verla."],juego:["Las paredes del desierto miden distinto: unas 3, otras 7. Con un número fijo, el robot se queda corto o sube de más."]},
+  {h:"2. «Repetir hasta que» para con una condición",html:"«<b>repetir hasta que</b> ⟨pregunta⟩» repite y, antes de cada vuelta, revisa la pregunta. Cuando la respuesta es <b>sí</b>, para.",vida:["Revuelve la sopa <b>hasta que</b> hierva.", "Camina <b>hasta que</b> veas la tienda.", "Infla el globo <b>hasta que</b> esté grande."],juego:["Trepar: subir <b>hasta que</b> ya no toques pared. Sirve para <b>cualquier</b> pared.", "Caminar <b>hasta que</b> toques la pared, y ahí empezar a trepar."],blq:[[B('tecla',{key:'ArrowUp'}),B('hasta',{},[B('subir',{n:8})],B('op_not',{},null,null,null,{a:B('spared')}))]]},
+  {h:"3. Un algoritmo son pasos que siempre funcionan",html:"Un <b>algoritmo</b> es una lista de pasos que resuelve el problema <b>siempre</b>, no solo una vez.",vida:["Una receta es un algoritmo: si sigues los pasos, el plato sale bien siempre.", "Cómo llegar a tu casa: «sigue recto hasta la iglesia, gira a la derecha y camina hasta la tienda azul»."],juego:["Trepar: 1) camina hasta tocar la pared; 2) sube hasta que ya no toques pared; 3) avanza encima. Funciona con paredes de cualquier alto."]}
  ],
  sim:{titulo:'Trepa la pared',ayuda:'Elige el bucle y presiona ▶. Luego cambia la pared con «Otra pared» y vuelve a probar. ¿Cuál funciona siempre?',crear:simDesierto},
  ejercicios:[
@@ -12190,10 +12244,11 @@ const LECCIONES=[
  practica:['da','db','dc3']},
 
 {id:'neon',isla:'neon',titulo:'Variables y operaciones',pregunta:'¿Cómo recuerda y cuenta mi robot?',
+ antes:"Ya sabes hacer preguntas de <b>sí o no</b>. Ahora el robot va a guardar <b>números</b> y a comparar con ellos.",luego:"En el <b>Cielo</b> vas a juntar todo lo aprendido en <b>tus propios bloques</b>.",
  entiende:[
-  {h:'1. Una variable es una cajita con nombre',html:'Una <b>variable</b> guarda un número para usarlo después. Tiene un <b>nombre</b> (por ejemplo «gemas») y un <b>valor</b> que puede cambiar.<br><i>En la vida:</i> el marcador de un partido: «goles de Liga = 2».'},
-  {h:'2. Fijar y cambiar',html:'«<b>fijar</b> gemas a 0» pone el valor (borra lo de antes). «<b>cambiar</b> gemas en 1» le <b>suma</b> 1 a lo que ya tenía. Con un número negativo, resta.',blq:[[B('inicio'),B('v_set',{v:'gemas',n:'0'})],[B('tecla',{key:'KeyG'}),B('v_chg',{v:'gemas',n:1})]]},
-  {h:'3. Operaciones y comparaciones',html:'Con + − × calculas: ⟨A + B⟩. Con <b>&gt; &lt; =</b> preguntas: ⟨gemas &gt; 4⟩ es sí o no, y va dentro de un «si».<br>El <b>monitor</b> muestra el valor mientras juegas: úsalo para ver si tu variable cuenta bien.',blq:[[B('tecla',{key:'KeyZ'}),B('decir',{t:''},null,null,null,{t:B('op_add',{},null,null,null,{a:B('pw_numa'),b:B('pw_numb')})})]]}
+  {h:"1. Una variable es una cajita con nombre",html:"Una <b>variable</b> guarda un número para usarlo después. Tiene un <b>nombre</b> (por ejemplo «gemas») y un <b>valor</b> que puede cambiar.",vida:["El marcador de un partido: «goles de Liga = 2».", "Las vidas de un videojuego.", "El saldo de tu tarjeta del bus."],juego:["La variable «gemas» cuenta cuántas gemas 💎 recogiste.", "La energía ⚡ baja cada vez que lanzas un orbe."]},
+  {h:"2. Fijar y cambiar",html:"«<b>fijar</b> gemas a 0» pone el valor (borra lo de antes). «<b>cambiar</b> gemas en 1» le <b>suma</b> 1 a lo que ya tenía. Con un número negativo, resta.",vida:["Al empezar el partido el marcador se <b>fija</b> en 0, y con cada gol <b>cambia</b> en 1.", "Recargas la tarjeta del bus y el saldo sube; pagas el pasaje y baja."],juego:["«al hacer clic en ▶: fijar gemas a 0» y «al presionar G: cambiar gemas en 1».", "Mira el <b>monitor</b> en la esquina: si el número no sube, tu programa no está contando."],blq:[[B('inicio'),B('v_set',{v:'gemas',n:'0'})],[B('tecla',{key:'KeyG'}),B('v_chg',{v:'gemas',n:1})]]},
+  {h:"3. Operaciones y comparaciones",html:"Con + − × calculas: ⟨A + B⟩. Con <b>&gt; &lt; =</b> preguntas: ⟨gemas &gt; 4⟩ es sí o no, y va dentro de un «si».",vida:["En la tienda: 3 colas de $0,50 cuestan 3 × 0,50 = $1,50.", "¿Me alcanza? ⟨dinero &gt; precio⟩ es sí o no."],juego:["Las puertas con código 🔢 piden una cuenta, como «código × 2» o «código + gemas». El robot la calcula y la <b>dice</b>.", "La puerta de gemas se abre con ⟨gemas &gt; 4⟩."],blq:[[B('tecla',{key:'KeyZ'}),B('decir',{t:''},null,null,null,{t:B('op_add',{},null,null,null,{a:B('pw_numa'),b:B('pw_numb')})})]]}
  ],
  sim:{titulo:'Cuenta gemas y gasta energía',ayuda:'Toca las gemas 💎 para que el robot las recoja. La puerta se abre con ⟨gemas &gt; 4⟩. Lanzar un orbe gasta 3 de energía.',crear:simNeon},
  ejercicios:[
@@ -12207,10 +12262,11 @@ const LECCIONES=[
  practica:['na','nb','nj']},
 
 {id:'cielo',isla:'cielo',titulo:'Bloques propios (funciones) con parámetros',pregunta:'¿Cómo creo mis propias habilidades?',
+ antes:"Ya sabes eventos, esperar, bucles, «si», lógica y variables. Tus programas ya son largos: es hora de <b>ordenarlos</b>.",luego:"¡Terminaste la ruta! Ya conoces lo básico de cualquier lenguaje de programación. Ahora a inventar: te esperan los <b>Desafíos</b> 🪙 y «<b>Tu propio nivel</b>».",
  entiende:[
-  {h:'1. Un bloque propio junta varios bloques',html:'Con «<b>definir</b>» le pones nombre a un grupo de bloques. Después usas ese nombre como si fuera un bloque nuevo, las veces que quieras.<br><i>En la vida:</i> una receta: «hacer jugo» resume todos los pasos.'},
-  {h:'2. El parámetro hace que sirva para todo',html:'Si el bloque recibe un <b>valor</b>, sirve para muchos casos: «súper salto con <b>2</b>», «súper salto con <b>5</b>». Adentro, el bloque «valor» toma el número que le pasaste.',blq:[[B('f_defp',{name:'súper salto'}),B('repetir',{},[B('saltar',{n:10})],null,null,{n:B('f_param')})],[B('tecla',{key:'ArrowUp'}),B('f_callp',{name:'súper salto',n:3})]]},
-  {h:'3. Cambias una vez y cambia en todas partes',html:'Si quieres que tu súper salto sea más alto, lo cambias <b>solo en el «definir»</b> y cambia en todos los lugares donde lo usas.<br><i>En la vida:</i> «hacer jugo con (<b>n</b>) naranjas»: la misma receta para 2 o para 10.'}
+  {h:"1. Un bloque propio junta varios bloques",html:"Con «<b>definir</b>» le pones nombre a un grupo de bloques. Después usas ese nombre como si fuera un bloque nuevo, las veces que quieras.",vida:["Una receta: «hacer jugo» resume todos los pasos.", "«Alistarse para el colegio» = bañarse, vestirse, desayunar y coger la mochila.", "En el fútbol, «hacer una pared» es una jugada con nombre que todo el equipo conoce."],juego:["«definir esquivar»: agacharse, esperar y levantarse. Después usas «esquivar» en varias teclas.", "Puedes armar tu propio bloque para abrir el portal 🌀 y usarlo cuando quieras."]},
+  {h:"2. El parámetro hace que sirva para todo",html:"Si el bloque recibe un <b>valor</b>, sirve para muchos casos: «súper salto con <b>2</b>», «súper salto con <b>5</b>». Adentro, el bloque «valor» toma el número que le pasaste.",vida:["«Hacer jugo con (<b>n</b>) naranjas»: la misma receta para 2 o para 10.", "«Dar (<b>n</b>) vueltas a la cancha»: el profe solo cambia el número."],juego:["«súper salto con <b>2</b>» para una nube baja, y «con <b>5</b>» para una alta.", "Con el control pequeño (pocas teclas), un bloque con valor hace muchas cosas."],blq:[[B('f_defp',{name:'súper salto'}),B('repetir',{},[B('saltar',{n:10})],null,null,{n:B('f_param')})],[B('tecla',{key:'ArrowUp'}),B('f_callp',{name:'súper salto',n:3})]]},
+  {h:"3. Cambias una vez y cambia en todas partes",html:"Si quieres que tu súper salto sea más alto, lo cambias <b>solo en el «definir»</b>, y cambia en todos los lugares donde lo usas.",vida:["Si mejoras la receta del jugo, todos los que la siguen hacen un jugo mejor."],juego:["Si tu súper salto queda corto, lo arreglas solo en el «definir», y se arregla en todas las teclas."]}
  ],
  sim:{titulo:'Súper salto con valor',ayuda:'La ⭐ está en una nube a cierta altura. Pon el valor de «súper salto» y presiona ▶. Cada salto sube una nube.',crear:simCielo},
  ejercicios:[
@@ -12501,7 +12557,8 @@ function renderAprende(){
   const cu=$('aprCuerpo'); cu.innerHTML=''; cu.scrollTop=0;
   const pag=APR_PAGS[APR.pag][0];
   if(pag==='entiende'){
-    for(const c of lec.entiende){ const d=document.createElement('div'); d.className='apr-tarjeta'; d.innerHTML=`<h3>${c.h}</h3><p>${c.html}</p>`; if(c.blq) d.appendChild(aprBlq(c.blq)); cu.appendChild(d); }
+    if(lec.antes){ const a=document.createElement('div'); a.className='apr-enlace apr-antes'; a.innerHTML=aprAntesH(lec); cu.appendChild(a); }
+    for(const c of lec.entiende){ const d=document.createElement('div'); d.className='apr-tarjeta'; d.innerHTML=aprTarjetaH(c); if(c.blq){ const l=document.createElement('div'); l.className='apr-asi'; l.textContent='🧩 Así se programa:'; d.appendChild(l); d.appendChild(aprBlq(c.blq)); } cu.appendChild(d); }
     cu.appendChild(aprSigue('Ahora pruébalo →',1));
   } else if(pag==='prueba'){
     const d=document.createElement('div'); d.className='apr-sim'; d.innerHTML=`<h3>${lec.sim.titulo}</h3><p class="apr-ayuda">${lec.sim.ayuda}</p><div class="apr-sim-c"></div>`; cu.appendChild(d);
@@ -12527,6 +12584,7 @@ function renderAprende(){
       b.onclick=()=>{ if(!isUnlocked(i)) return toast('🔒 Gana las misiones anteriores para abrir este nivel'); GAME='robo'; aprPara(); abrirNivel(lv,i); };
       d.appendChild(b); }
     cu.appendChild(d);
+    if(lec.luego){ const a=document.createElement('div'); a.className='apr-enlace apr-luego'; a.innerHTML=aprLuegoH(lec); cu.appendChild(a); }
   }
 }
 function aprSigue(t,p){ const b=document.createElement('button'); b.className='big apr-sigue'; b.type='button'; b.textContent=t; b.onclick=()=>{ APR.pag=p; renderAprende(); }; return b; }
@@ -12562,7 +12620,7 @@ function aprFicha(lec){
   return `<article class="apr-ficha">
     <header><div>${aprImg('isla_'+lec.isla,'','apr-isla')}</div><div><small>Robo Misiones · Isla ${w.n||''} · ${w.name||''}</small><h1>${lec.titulo}</h1><p>«${lec.pregunta}»</p></div>
       <div class="apr-nombre">Nombre: ______________________<br>Curso: ________ Fecha: ________</div></header>
-    <h2>📖 Entiende</h2>${lec.entiende.map(c=>`<div class="apr-tarjeta"><h3>${c.h}</h3><p>${c.html}</p>${c.blq?aprBlqH(c.blq):''}</div>`).join('')}
+    <h2>📖 Entiende</h2>${lec.antes?`<div class="apr-enlace apr-antes">${aprAntesH(lec)}</div>`:''}${lec.entiende.map(c=>`<div class="apr-tarjeta">${aprTarjetaH(c)}${c.blq?'<div class="apr-asi">🧩 Así se programa:</div>'+aprBlqH(c.blq):''}</div>`).join('')}${lec.luego?`<div class="apr-enlace apr-luego">${aprLuegoH(lec)}</div>`:''}
     <h2>🕹️ Pruébalo</h2>${aprFichaSim(lec)}
     <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li><b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
     <h2>📝 Test</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
