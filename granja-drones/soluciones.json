@@ -1,0 +1,13 @@
+{
+  "m1": {
+    "gana": ["avanzar", "sembrar", "regar", "avanzar", "sembrar", "regar", "avanzar", "avanzar", "sembrar", "regar"],
+    "noGana": {
+      "vacío": [],
+      "regar antes de sembrar": ["avanzar", "regar", "sembrar", "avanzar", "regar", "sembrar", "avanzar", "avanzar", "regar", "sembrar"],
+      "sin regar": ["avanzar", "sembrar", "avanzar", "sembrar", "avanzar", "avanzar", "sembrar"],
+      "sin pasar el camino": ["avanzar", "sembrar", "regar", "avanzar", "sembrar", "regar", "avanzar", "sembrar", "regar"],
+      "cada bloque una sola vez": ["avanzar", "sembrar", "regar"],
+      "todo junto por tipo": ["avanzar", "avanzar", "avanzar", "avanzar", "sembrar", "sembrar", "sembrar", "regar", "regar", "regar"]
+    }
+  }
+}
