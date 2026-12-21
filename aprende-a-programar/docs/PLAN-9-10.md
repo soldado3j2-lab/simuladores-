@@ -1,5 +1,7 @@
 # Plan de Robo Misiones para 9.º y 10.º (propuesta para aprobar, diciembre 2026)
 
+> **Descartado (diciembre 2026):** el profesor dio por terminado Robo Misiones tal como está. Este plan queda solo como referencia.
+
 **Idea del profesor:** el juego de hoy es el de **8.º**. 9.º y 10.º juegan **el mismo juego**, pero con más control:
 **10.º programa absolutamente todo** (cómo cambia el disfraz al caminar, todos los NPC del nivel, si una estrella
 o una plataforma sube o baja…) y **9.º queda en el medio**.
