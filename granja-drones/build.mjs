@@ -8,7 +8,9 @@ const partes = {
 /* El Banco apaga las sombras con más de 300 objetos; aquí el límite sube. Si la PC es lenta, el medidor del motor las apaga igual. */
 const limite = "def.objetos.length > 300";
 if (partes.JS.split(limite).length !== 2) throw new Error("mundo3d.js cambió: buscar dónde está ahora el límite de 300 objetos");
-partes.JS = partes.JS.replace(limite, "def.objetos.length > 3000");
+partes.JS = partes.JS.replace(limite, "def.objetos.length > 9000");
+const lejos = "Math.min(1100, cam.dist)"; if (!partes.JS.includes(lejos)) throw new Error("mundo3d.js cambió: buscar el límite de distancia de la cámara");
+partes.JS = partes.JS.replaceAll(lejos, "Math.min(2200, cam.dist)"); /* la granja es más grande que el banco */
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
 writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
