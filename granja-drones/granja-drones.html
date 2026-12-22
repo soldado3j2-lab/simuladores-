@@ -12,55 +12,61 @@ button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid v
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-bottom:2px solid var(--tinta)}
 h1 svg{width:46px;height:31px;fill:#E2792B;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.1}
-#run,#otra{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
+#misiones button,#bEquipo,#run,#barra button,#cuenta{white-space:nowrap}#misiones{display:flex;gap:6px;margin-left:auto}#misiones button,#bEquipo{height:40px;min-width:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-weight:700;padding:0 10px;position:relative}#misiones .hecha{background:#CFE5B4}#misiones [aria-current]{background:var(--tinta);color:var(--hoja)}#misiones button:disabled,#bEquipo:disabled{opacity:.4;cursor:default}
+#equipo{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop{background:#3b261866}#equipo h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:18px}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{opacity:.55;cursor:default}#equipo form{text-align:center}
+#run,#otra,#sig,#equipo form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
-#vista{position:relative;min-height:0;overflow:hidden;background:#E9D6AE}#escena{position:absolute;inset:0}#c3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(canvas){z-index:1}
-#mision{position:absolute;z-index:2;left:18px;top:24px;box-shadow:0 6px 0 #3b261822;width:290px;background:var(--hoja);border:2px solid var(--tinta);border-radius:14px;padding:10px 14px}
+#vista{position:relative;min-height:0;overflow:hidden;background:#E9D6AE}#escena{position:absolute;inset:0}#lienzo{position:absolute;inset:0;touch-action:none;cursor:grab}canvas{width:100%;height:100%;display:block}
+#escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(#lienzo){z-index:1}
+#mision{position:absolute;z-index:2;left:18px;top:24px;box-shadow:0 6px 0 #3b261822;width:290px;max-height:calc(100% - 40px);overflow:auto;scrollbar-width:thin;background:var(--hoja);border:2px solid var(--tinta);border-radius:14px;padding:10px 14px}
 #mision h2{font-size:22px;font-weight:800;line-height:1.15}#mCon{font-size:15px;color:#75502F}#mMeta{margin-top:4px}
-#mision::before{content:"";position:absolute;left:50%;top:-12px;width:92px;height:22px;margin-left:-46px;background:#E2792BCC;transform:rotate(-2deg)}
-details{margin-top:6px;border-top:1px dashed var(--linea);padding-top:6px}summary{cursor:pointer;font-weight:700}details p{font-size:16px;padding-top:4px}
+#mision::before{content:"";display:block;width:92px;height:12px;margin:-10px auto 2px;background:#E2792BCC;}
+details{margin-top:6px;border-top:1px dashed var(--linea);padding-top:6px}summary{cursor:pointer;font-weight:700}details p,#mExp{font-size:16px;padding-top:4px}
 #nums{position:absolute;right:14px;top:14px;display:flex;gap:8px}#nums div{background:var(--ev);border:2px solid var(--tinta);border-radius:10px;padding:2px 10px;text-align:center}dt{display:flex;align-items:center;gap:4px;font-size:14px;line-height:1.3}dt .ico{width:15px;height:15px}dd{font-size:22px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 #msg{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);width:max-content;max-width:min(520px,calc(100% - 28px));background:var(--hoja);border:2px solid var(--tinta);border-radius:12px;padding:8px 16px;font-weight:600}#msg.mal{border-color:var(--rojo);color:#8E2B17}
 #cam{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}#cam button{width:40px;height:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-size:20px;line-height:1;padding:0}
 #fps{position:absolute;left:14px;bottom:14px;font-size:14px;background:var(--hoja);border-radius:6px;padding:1px 8px;font-variant-numeric:tabular-nums}
-#gano{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(460px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 20px 14px;display:grid;gap:4px;justify-items:center}#gano h2{font-size:30px;font-weight:800;line-height:1.1;color:var(--gra)}
+#gano{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(460px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 20px 14px;display:grid;gap:4px;justify-items:center}.botones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:3px}#gano #otra:not(:last-child):has(+#sig:not([hidden])){background:var(--hoja);color:var(--tinta)}#gano h2{font-size:30px;font-weight:800;line-height:1.1;color:var(--gra)}
 #editor{display:flex;flex-direction:column;min-height:0;border-left:2px solid var(--tinta)}
 #bpal{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 6px}
-#barra{display:flex;justify-content:space-between;padding:4px 14px 8px;border-bottom:2px solid var(--linea)}#barra button{border:1.5px solid var(--tinta);border-radius:9px;background:none;font-size:15px;padding:3px 12px}#barra button[aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
+#cuenta{margin-right:auto;font-size:15px;font-weight:600}#cuenta.pasado{color:#B23A22}#mExp table{width:100%;border-collapse:collapse;margin-top:4px}#mExp th,#mExp td{text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--linea);font-size:15px}#mExp th:first-child,#mExp td:first-child{text-align:left}
+#barra{display:flex;align-items:center;gap:8px;padding:4px 14px 8px;border-bottom:2px solid var(--linea)}#barra button{border:1.5px solid var(--tinta);border-radius:9px;background:none;font-size:15px;padding:3px 12px}#barra button[aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
 #wsp{flex:1 1 60%;min-height:0;overflow:auto;padding:14px;background:var(--hoja) radial-gradient(var(--linea) 1px,transparent 1.3px) 0 0/20px 20px}
 .blk,.hat{position:relative;width:max-content;border:0;border-radius:8px;padding:7px 14px;min-height:42px;font-weight:600;font-size:17px;line-height:28px;color:#fff;box-shadow:inset 0 -3px 0 #0003}
 .blk{display:flex;align-items:center;gap:9px;touch-action:none;cursor:grab;user-select:none}.mov{background:var(--mov)}.gra{background:var(--gra)}.hat{background:var(--ev);color:var(--tinta);border-radius:20px 20px 8px 8px}
 .stk .blk::after,.hat::after{content:"";position:absolute;left:18px;bottom:-5px;width:22px;height:6px;background:inherit;border-radius:0 0 6px 6px;z-index:1}
-.stk{display:flex;flex-direction:column;gap:3px;padding:3px 0 40px;min-height:80px}.vacio{padding:14px 4px;max-width:270px}
+.stk{display:flex;flex-direction:column;gap:3px}.raiz{padding:3px 0 30px;min-height:80px}.vacio{padding:14px 4px;max-width:270px}
+.cblk{position:relative;width:max-content;min-width:170px;border-radius:8px;touch-action:none;cursor:grab;user-select:none;color:#fff}.ctrl{background:#A8480F}.mas{background:#8A3F7B}.chd{display:flex;align-items:center;gap:8px;padding:6px 12px;font-weight:600}.cft{height:11px}.cblk .stk{margin-left:14px;padding:4px 4px 6px;min-height:46px;background:var(--hoja);border-radius:8px 0 0 8px}.stk .cblk::after{content:"";position:absolute;left:18px;bottom:-5px;width:22px;height:6px;background:inherit;border-radius:0 0 6px 6px;z-index:1}.cblk.act{outline:4px solid var(--ev)}
+.fld{font:inherit;height:30px;max-width:165px;border:0;border-radius:8px;background:var(--hoja);color:var(--tinta);padding:0 6px}.fld.num{width:58px;text-align:center}#wsp .hat~.hat{margin-top:4px}
 .bx{border:0;border-radius:50%;width:26px;height:26px;padding:0;background:#0003;color:#fff;font-weight:700;line-height:1}
 .ph{height:12px;width:170px;border-radius:5px;background:var(--ev);border:2px solid var(--tinta)}.ghost{position:fixed;z-index:9;pointer-events:none;opacity:.92;transform:rotate(-2deg)}
 .blk.act{outline:4px solid var(--ev)}.corre #bpal,.corre .bx{opacity:.45}
 #cod{flex:1 1 40%;min-height:0;display:flex;flex-direction:column;background:#2B1D14;color:#F8EFDB}#cod p{font-size:14px;padding:8px 14px 2px;color:#DCC6A3}
 pre{flex:1;overflow:auto;padding:4px 14px 12px;font:15px/1.5 Consolas,"DejaVu Sans Mono",monospace}.ln{display:block;min-height:1.5em}.ln i{color:#BBA17C;font-style:normal}.ln b{color:#F2B632;font-weight:400}.ln em{color:#9BD08A;font-style:normal}.ln.act{background:#7A5A16}
 @media (max-width:799px){body{font-size:16px}h1{font-size:21px}header{padding:6px 12px}main{grid-template-columns:none;grid-template-rows:54% minmax(0,1fr)}#vista{display:flex;flex-direction:column}#escena{position:relative;inset:auto;flex:1;min-height:0}#editor{border-left:0;border-top:2px solid var(--tinta)}
-#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
+h1{display:none}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0}#misiones button,#bEquipo{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
 </style></head><body>
-<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg>Granja de drones</h1><button id="run">▶ Iniciar</button></header>
+<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Misiones"></nav><button id="bEquipo">Mi equipo</button><button id="run">▶ Iniciar</button></header>
 <main>
 <section id="vista" aria-label="La granja">
-  <article id="mision"><p id="mCon"></p><h2 id="mTit"></h2><p id="mMeta"></p><details><summary>¿Qué es una secuencia?</summary><p id="mExp"></p></details><details><summary>Pista</summary><p id="mPis"></p></details></article>
+  <article id="mision"><p id="mCon"></p><h2 id="mTit"></h2><p id="mMeta"></p><details><summary id="mPre"></summary><div id="mExp"></div></details><details><summary>Pista</summary><p id="mPis"></p></details></article>
   <div id="escena">
-  <canvas id="c3d" aria-label="Granja en 3D. Arrastra para girar y usa la rueda para acercar."></canvas>
-  <dl id="nums"><div><dt>casilla</dt><dd id="n-casilla"></dd></div><div><dt>semillas</dt><dd id="n-semillas"></dd></div><div><dt>agua</dt><dd id="n-agua"></dd></div></dl>
+  <div id="lienzo"></div>
+  <dl id="nums"></dl>
   <p id="msg" role="status" hidden></p>
   <div id="cam"><button id="cIzq" aria-label="Girar a la izquierda">↶</button><button id="cDer" aria-label="Girar a la derecha">↷</button><button id="cMas" aria-label="Acercar">+</button><button id="cMen" aria-label="Alejar">−</button><button id="cIni" aria-label="Volver a la vista inicial">⌂</button></div>
   <span id="fps"></span>
-  <div id="gano" role="dialog" aria-label="Misión cumplida" hidden><h2>¡Misión cumplida!</h2><p id="premio"></p><p>Tu dron siguió los pasos en orden: eso es una secuencia.</p><button id="otra">Volver a jugar</button></div>
+  <div id="gano" role="dialog" aria-label="Misión cumplida" hidden><h2 id="gTit"></h2><p id="gTxt"></p><p id="premio"></p><p class="botones"><button id="otra">Volver a jugar</button><button id="sig"></button></p></div>
   </div>
 </section>
 <section id="editor" aria-label="Programa">
   <div id="bpal"></div>
-  <div id="barra"><button id="verCod" aria-pressed="true">Código Arduino</button><button id="borrar">Borrar todo</button></div>
-  <div id="wsp"><div class="hat">al hacer clic en ▶</div><div class="stk"></div></div>
+  <div id="barra"><button id="verCod" aria-pressed="true">Código Arduino</button><button id="veloz" aria-pressed="false">Rápido</button><span id="cuenta" title="Bloques usados" hidden></span><button id="borrar">Borrar</button></div>
+  <div id="wsp"></div>
   <div id="cod"><p>Tu programa en Arduino. Se escribe solo.</p><pre id="codigo" tabindex="0"></pre></div>
 </section>
 </main>
+<dialog id="equipo" aria-label="Mi equipo"><h2>Mi dron</h2><p>En las misiones todos rinden igual. En «Mi granja» cada uno sirve para algo distinto.</p><div class="cartas" id="eDron"></div><h2>Mi mascota</h2><div class="cartas" id="eMascota"></div><form method="dialog"><button>Listo</button></form></dialog>
 <script>/* Bloques: cada uno se define en un solo lugar (paleta, aspecto, código Arduino y ejecución).
    Los componentes pueden registrar los suyos con Codigo.bloque({...}). */
 const Codigo = (() => {
@@ -547,7 +553,7 @@ void main(){ float d = 1.0 - length(vQ); if (d <= 0.0) discard; o = vec4(uCol * 
     /* Calidad automática (computadoras del colegio): el medidor sube y baja el nivel; aquí se aplica (ver «medidor»).
        Las ciudades grandes (más de 300 objetos) tienen un piso de 1: empiezan sin sombras y no se les encienden. Solo la maqueta común guarda el nivel de la PC: la ciudad (la escena más pesada) y el Constructor (calidadPropia) lo usan pero no lo escriben,
        así un rato lento de una escena pesada no deja borrosas a las demás. La maqueta común guarda al abrir el intento de un escalón mejor (nivelInicial), así una PC con un mal rato llega a 0 en a lo más 3 aperturas aunque solo use escenas tranquilas. */
-    const grande = def.objetos.length > 900, piso = grande ? 1 : 0, guarda = !grande && !opc.calidadPropia; let sombras = false, escala = 1, msTope = 0, tUlt = 0;
+    const grande = def.objetos.length > 3000, piso = grande ? 1 : 0, guarda = !grande && !opc.calidadPropia; let sombras = false, escala = 1, msTope = 0, tUlt = 0;
     const aplicar = (n) => { sombras = n < 1; escala = n >= 2 ? 0.5 : 1; msTope = n >= 3 ? 1000 / 30 : 0; };
     const med = medidor(piso, opc.calidadPropia ? piso : nivelInicial(), (n, bajo) => { aplicar(n); tUlt = 0; A.sucio(); if (guarda) guardarNivel(n); if (bajo) console.info("Mundo3D: calidad reducida para que corra fluido."); });
     if (guarda && med.nivel !== leerNivel()) guardarNivel(med.nivel);
@@ -692,60 +698,126 @@ if (typeof module !== "undefined") module.exports = Mundo3D;
 
 
 /* Misiones y reglas de la granja. No depende de la página ni del 3D.
-   mapa: B base del dron, T tierra, . camino */
+   mapa: filas de atrás hacia adelante. B base, T tierra, . camino, G gallinas, O oveja, V vaca
+   Para agregar un cultivo, animal, dron o mascota: una línea aquí y su dibujo en granja.js. «desde»: misiones ganadas para abrirlo. */
+const CULTIVOS = { /* turnos que tarda en madurar y monedas que da */
+  tomate: { nombre: "tomate", turnos: 8, valor: 6, desde: 0 }, maiz: { nombre: "maíz", turnos: 12, valor: 10, desde: 0 },
+  zanahoria: { nombre: "zanahoria", turnos: 4, valor: 3, desde: 1 }, girasol: { nombre: "girasol", turnos: 6, valor: 4, desde: 2 }, frutilla: { nombre: "frutilla", turnos: 16, valor: 15, desde: 3 },
+};
+const ANIMALES = {
+  G: { nombre: "las gallinas", da: "huevos", turnos: 6, valor: 5, desde: 1 }, O: { nombre: "la oveja", da: "lana", turnos: 14, valor: 12, desde: 2 }, V: { nombre: "la vaca", da: "leche", turnos: 20, valor: 18, desde: 3 },
+};
+const DRONES = { /* mover: turnos que gasta por casilla. Solo cambia en «Mi granja»: en las misiones todos rinden igual */
+  semillero: { nombre: "Semillero", texto: "Lleva muchas semillas: 20, y 10 de agua.", semillas: 20, agua: 10, mover: 1, desde: 0 },
+  nube: { nombre: "Nube", texto: "Con un solo «regar» moja toda la fila. Lleva 10 semillas y 20 de agua.", semillas: 10, agua: 20, mover: 1, ancho: true, desde: 2 },
+  colibri: { nombre: "Colibrí", texto: "Vuela dos casillas en un solo turno, pero carga poco: 8 y 8.", semillas: 8, agua: 8, mover: 0.5, desde: 3 },
+};
+const MASCOTAS = { perro: { nombre: "Perrito", desde: 0 }, gato: { nombre: "Gatito", desde: 1 }, llama: { nombre: "Llamita", desde: 3 } };
+const DIA = 120;
+
 const MISIONES = [{
-  id: "m1", titulo: "La primera siembra", concepto: "Secuencia", mapa: "BTT.T", semillas: 3, agua: 3,
-  bloques: ["avanzar", "sembrar", "regar"],
-  meta: "Siembra y riega las 3 parcelas de tierra.",
+  id: "m1", titulo: "La primera siembra", concepto: "Secuencia", mapa: ["BTT.T"], bloques: ["avanzar", "sembrar", "regar"], monitores: ["casilla", "semillas", "agua"],
+  meta: "Siembra y riega las 3 parcelas. Tú eliges el cultivo.", pregunta: "¿Qué es una secuencia?",
   explica: "Una <b>secuencia</b> es una lista de pasos que se cumplen en orden, de arriba hacia abajo. Como al lavarte los dientes: primero la pasta, después el cepillado. Si cambias el orden, no funciona.",
   pista: "En cada parcela el dron hace tres cosas: llega, siembra y riega. Fíjate bien en el camino de piedra: ahí no se siembra, hay que pasar de largo.",
-  premio: "Tu granja ya tiene su primera parcela.",
+  logro: "Tu dron siguió los pasos en orden: eso es una secuencia.", premio: "Llegan a tu granja: las gallinas, la zanahoria y el gatito.",
+}, {
+  id: "m2", titulo: "La fila larga", concepto: "Repetir", mapa: ["BTTTTT"], bloques: ["avanzar", "sembrar", "regar", "rep"], maximo: 6, monitores: ["casilla", "semillas", "agua"],
+  meta: "Siembra y riega las 5 parcelas. En la memoria del dron solo caben 6 bloques.", pregunta: "¿Qué es repetir?",
+  explica: "Un <b>bucle</b> repite los mismos pasos varias veces sin volver a escribirlos. Como subir una grada: no piensas cada paso, dices «sube 10 gradas». El bloque <b>repetir</b> hace todo lo que pongas adentro.",
+  pista: "¿Qué hace el dron en cada parcela? Son siempre los mismos tres pasos. Arrástralos dentro de «repetir» y cuenta cuántas parcelas hay.",
+  logro: "Con 4 bloques hiciste el trabajo de 15: eso es un bucle.", premio: "Llegan a tu granja: la oveja, el girasol y el dron Nube.",
+}, {
+  id: "m3", titulo: "El campo completo", concepto: "Un bucle dentro de otro", mapa: ["BTTTT", ".TTTT", ".TTTT"], bloques: ["avanzar", "fila", "sembrar", "regar", "rep"], maximo: 7, monitores: ["fila", "casilla", "semillas", "agua"],
+  meta: "Siembra y riega las 3 filas. En la memoria del dron solo caben 7 bloques.", pregunta: "¿Qué es un bucle dentro de otro?",
+  explica: "Un bucle puede ir <b>dentro de otro</b>. Como un reloj: el minutero da toda la vuelta (60 minutos) por cada hora que avanza. Aquí, por cada fila, el dron recorre todas sus parcelas.",
+  pista: "Primero arma el bucle que hace una fila de 4 parcelas. Después piensa: ¿cuántas filas hay? Mete ese bucle, junto con «siguiente fila», dentro de otro «repetir».",
+  logro: "Con 6 bloques trabajaste 12 parcelas: un bucle dentro de otro.", premio: "Llegan a tu granja: la vaca, la frutilla, la llamita y el dron Colibrí.",
+}, {
+  id: "libre", titulo: "Mi granja", concepto: "Crea tu propio programa", mapa: ["BTTTTG", ".TTTTO", ".TTTTV"], libre: true, bloques: ["mover", "fila", "sembrar", "regar", "recoger", "alimentar", "recargar", "rep", "wait", "mascota"], monitores: ["turno", "semillas", "agua", "monedas"],
+  meta: `Gana todas las monedas que puedas en un día de ${DIA} turnos. No hay una sola respuesta.`, pregunta: "¿Cómo se ganan monedas?",
+  explica: "Cada acción del dron gasta un turno. Siembra, riega, espera a que madure y <b>recoge</b>. Los animales dan su producto un rato después de <b>darles comida</b>.<table><tr><th>Madura en<th>turnos<th>monedas" + Object.values(CULTIVOS).map((c) => `<tr><td>${c.nombre}<td>${c.turnos}<td>${c.valor}`).join("") + Object.values(ANIMALES).map((c) => `<tr><td>${c.da}<td>${c.turnos}<td>${c.valor}`).join("") + "</table>",
+  pista: "Lo que pongas en «por siempre» se repite todo el día. Si se acaban las semillas o el agua, vuelve a la base y usa «recargar». Si algo no se puede hacer, el dron te avisa y sigue con el próximo bloque.",
 }];
 
-const nuevoEstado = (m) => ({ casilla: 0, semillas: m.semillas, agua: m.agua, tierra: [...m.mapa].map(() => 0) }); /* tierra: 0 vacía, 1 sembrada, 2 regada */
+const abierto = (cosa, ganadas) => ganadas >= cosa.desde;
+const parcela = (t) => t === "T";
+function nuevoEstado(m, dron = DRONES.semillero, ganadas = 9) {
+  const mapa = m.mapa.map((f) => [...f].map((t) => (ANIMALES[t] && !abierto(ANIMALES[t], ganadas) ? "." : t))), total = mapa.flat().filter(parcela).length;
+  return { mapa, f: 0, c: 0, dron: m.libre ? dron : { ...DRONES.semillero, semillas: total, agua: total }, semillas: m.libre ? dron.semillas : total, agua: m.libre ? dron.agua : total, turno: 0, monedas: 0, celdas: mapa.map((f) => f.map(() => ({ t: 0 }))) }; /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada */
+}
+/* Cuánto le falta a una celda para estar lista: de 0 a 1 */
+const madurez = (e, f, c) => { const q = e.celdas[f][c], d = ANIMALES[e.mapa[f][c]] || CULTIVOS[q.q]; return q.t === 2 ? Math.min(1, (e.turno - q.desde) / d.turnos) : 0; };
+const DIRS = { derecha: [0, 1], izquierda: [0, -1], atras: [-1, 0], adelante: [1, 0] };
 
 /* Hace una acción del dron sobre el estado. Devuelve "" si salió bien, o el porqué si no se pudo. */
-function hacer(m, e, que) {
-  const c = e.casilla;
-  if (que === "avanzar") { if (c + 1 >= m.mapa.length) return "El dron llegó al final de la fila. No puede avanzar más."; e.casilla++; return ""; }
-  if (m.mapa[c] !== "T") return m.mapa[c] === "B" ? "El dron sigue en su base. Primero tiene que avanzar hasta la tierra." : "Esto es un camino de piedra. Aquí no se puede sembrar ni regar: avanza una vez más.";
-  if (que === "sembrar") { if (e.tierra[c]) return "Esta parcela ya tiene semilla. Avanza a la siguiente."; e.semillas--; e.tierra[c] = 1; return ""; }
-  if (!e.tierra[c]) return "Aquí todavía no hay semilla. Primero siembra y después riega.";
-  if (e.tierra[c] === 2) return "Esta parcela ya está regada. Avanza a la siguiente.";
-  e.agua--; e.tierra[c] = 2; return "";
+function hacer(e, que, dato) {
+  const mover = (f, c) => { e.f = f; e.c = c; e.turno += e.dron.mover; return ""; };
+  if (que === "avanzar" || que === "mover") {
+    const [df, dc] = DIRS[que === "avanzar" ? "derecha" : dato], f = e.f + df, c = e.c + dc;
+    return e.mapa[f] && e.mapa[f][c] ? mover(f, c) : "El dron llegó al borde del campo. Por ahí no puede avanzar más.";
+  }
+  if (que === "fila") return mover((e.f + 1) % e.mapa.length, 0); /* después de la última vuelve a la primera */
+  e.turno++;
+  const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c], animal = ANIMALES[t];
+  if (que === "recargar") { if (t !== "B") return "Solo se puede recargar en la base."; e.semillas = e.dron.semillas; e.agua = e.dron.agua; return ""; }
+  if (que === "alimentar") { if (!animal) return "Aquí no hay ningún animal para darle comida."; if (q.t) return `Ya comieron ${animal.nombre}. Espera su producto.`.replace("comieron la ", "comió la "); q.t = 2; q.desde = e.turno; return ""; }
+  if (que === "recoger") {
+    if (!animal && t !== "T") return "Aquí no hay nada que recoger.";
+    if (madurez(e, e.f, e.c) < 1) return animal ? (q.t ? "Todavía no está listo su producto. Espera un poco más." : "Primero dale comida.") : q.t === 2 ? "Todavía no está maduro. Espera un poco más." : q.t ? "Falta regar esta parcela." : "Esta parcela está vacía.";
+    e.monedas += (animal || CULTIVOS[q.q]).valor; e.celdas[e.f][e.c] = { t: 0 }; return "";
+  }
+  if (t !== "T") return t === "B" ? "El dron está en su base. Primero tiene que llegar a la tierra." : animal ? "Aquí vive un animal. No se puede sembrar ni regar." : "Esto es un camino de piedra. Aquí no se puede sembrar ni regar: avanza una vez más.";
+  if (que === "sembrar") { if (q.t) return "Esta parcela ya está sembrada. Ve a otra."; if (!e.semillas) return "No quedan semillas. Vuelve a la base y recarga."; e.semillas--; e.celdas[e.f][e.c] = { t: 1, q: dato }; return ""; }
+  if (!q.t) return "Aquí todavía no hay semilla. Primero siembra y después riega.";
+  if (q.t === 2) return "Esta parcela ya está regada. Ve a otra.";
+  if (!e.agua) return "No queda agua. Vuelve a la base y recarga.";
+  e.agua--;
+  for (const v of e.dron.ancho ? e.celdas[e.f] : [q]) if (v.t === 1) { v.t = 2; v.desde = e.turno; }
+  return "";
 }
-const parcelas = (m, e, min) => [...m.mapa].filter((t, i) => t === "T" && e.tierra[i] >= min).length;
-const gana = (m, e) => parcelas(m, e, 2) === parcelas(m, e, 0);
-function loQueFalta(m, e) {
-  const total = parcelas(m, e, 0), s = total - parcelas(m, e, 1), r = total - parcelas(m, e, 2);
+const cuantas = (e, min) => e.mapa.flatMap((f, i) => f.filter((t, j) => t === "T" && e.celdas[i][j].t >= min)).length;
+const gana = (m, e) => !m.libre && cuantas(e, 2) === cuantas(e, 0);
+function loQueFalta(e) {
+  const total = cuantas(e, 0), s = total - cuantas(e, 1), r = total - cuantas(e, 2);
   return `El programa terminó. ${s ? `Falta sembrar ${s} de ${total} parcelas.` : `Todo está sembrado, pero falta regar ${r} de ${total} parcelas.`}`;
 }
 
-/* Bloques del dron. Se registran en Codigo (motor del Banco): de aquí salen la paleta, el C++ y la ejecución. */
+/* Bloques de la granja. Se registran en Codigo (motor del Banco): de aquí salen la paleta, el C++ y la ejecución.
+   «repetir» (rep) y «esperar» (wait) son los del Banco. */
 const icono = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONO = {
-  avanzar: icono("M4 12h15M13 6l6 6-6 6"),
-  sembrar: icono("M12 21v-9M12 12c0-4-3-6-8-6 0 5 3 7 8 6zM12 10c0-4 3-6 8-6 0 5-3 7-8 6z"),
-  regar: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"),
+  avanzar: icono("M4 12h15M13 6l6 6-6 6"), mover: icono("M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"), fila: icono("M20 5v7H5M10 7l-5 5 5 5"),
+  sembrar: icono("M12 21v-9M12 12c0-4-3-6-8-6 0 5 3 7 8 6zM12 10c0-4 3-6 8-6 0 5-3 7-8 6z"), regar: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"),
+  recoger: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), alimentar: icono("M4 12h16a8 8 0 0 1-16 0zM8 8V6M12 8V4M16 8V6"), recargar: icono("M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"),
+  mascota: icono("M12 20c-4 0-6-2-5-4 1-3 3-4 5-4s4 1 5 4c1 2-1 4-5 4zM5 10v.01M9 6v.01M15 6v.01M19 10v.01"), rep: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"), wait: icono("M12 4a8 8 0 1 0 .01 0M12 8v4l3 2"),
+  monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
-for (const [tipo, clase, texto] of [["avanzar", "mov", "avanzar"], ["sembrar", "gra", "sembrar"], ["regar", "gra", "regar"]])
-  Codigo.bloque({
-    tipo, clase, paleta: texto, nuevo: () => ({ type: tipo }),
-    html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${u.x(b)}</div>`,
-    analizar(b, info) { info.inc.add("// Dron.h es simulada: solo existe aquí"); info.inc.add("#include <Dron.h>"); info.glob.add("Dron dron;"); },
-    codigo: (b, g, n) => g.linea(`dron.${tipo}();`, n, b.id),
-    ejecutar: (b, x) => x.env.dron(tipo),
-  });
+const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
+const LADOS = { derecha: "a la derecha →", izquierda: "a la izquierda ←", atras: "hacia el fondo ↑", adelante: "hacia el frente ↓" };
+/* opciones(): lo que se puede elegir en la lista del bloque, [valor, texto, cerrado] */
+const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !abierto(c, ganadas())]);
+for (const [tipo, clase, texto, opciones, codigo] of [
+  ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
+  ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"],
+  ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
+]) Codigo.bloque({
+  tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
+  html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${opciones ? `<select class="fld" data-f="op" aria-label="${texto}">${opciones().map(([v, t, cerrado]) => `<option value="${v}"${v === b.op ? " selected" : ""}${cerrado ? " disabled" : ""}>${t}${cerrado ? " (por ganar)" : ""}</option>`).join("")}</select>` : ""}${u.x(b)}</div>`,
+  analizar(b, info) { info.inc.add("// Dron.h es simulada: solo existe aquí"); info.inc.add("#include <Dron.h>"); info.glob.add(clase === "mas" ? "Mascota mascota;" : "Dron dron;"); },
+  codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `dron.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
+  ejecutar: (b, x) => x.env.dron(tipo, b.op),
+});
 
 /* La granja en 3D: solo datos para Mundo3D (motor del Banco) y los movimientos del dron.
    Aquí el frente es −y. Todo se dibuja girado 180° (ver «pon» y «posar») porque el sol del motor es fijo y así alumbra de frente.
-   Con más de 900 objetos el motor apaga las sombras (ver build.mjs). */
-const PASO = 74, FILA = -92, X0 = -172, ALTO = 92, SUELO = 15;
-const xDe = (casilla) => X0 + casilla * PASO;
+   Con más de 3000 objetos el motor apaga las sombras (ver build.mjs). */
+const PASO = 74, X0 = -172, ALTO = 92, SUELO = 15, CASA = [-92, 46];
+const xDe = (c) => X0 + c * PASO, yDe = (f, filas) => (filas === 1 ? -92 : -30 - f * PASO);
 const HELICES = [[25, 25], [25, -25], [-25, 25], [-25, -25]];
 const aro = (r, n = 14) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI * 2) * r, Math.sin(i / n * Math.PI * 2) * r, 0]);
 
-function escena(m) {
+function escena(mapa, tipoDron, tipoMascota) {
   const o = [], pon = (f, x, y, z, w, d, h, c, mas = {}) => o.push({ f, p: [-x, -y, z], t: [w, d, h], c, ...mas, rz: (mas.rz || 0) + 180 });
   const caja = (...a) => pon("caja", ...a), cil = (...a) => pon("cil", ...a), bola = (...a) => pon("esfera", ...a);
   const plano = { sin: true, br: 0.05 };
@@ -764,28 +836,30 @@ function escena(m) {
 
   /* Prado: manchas de pasto y un sendero que serpentea */
   for (const [x, y, w] of [[-230, -30, 90], [262, -120, 90], [100, -190, 70], [-60, 170, 110], [250, 60, 90], [-110, -196, 50]]) cil(x, y, -0.6, w, w, 0.9, "#8CC262", { ...plano, tex: "pasto" });
-  for (let i = 0; i <= 22; i++) { const k = i / 22; cil(-190 + k * 400, -2 + Math.sin(k * 7) * 15 + k * 12, 0.3 + (i % 3) * 0.1, 34 + (i % 3) * 5, 34 + (i % 3) * 5, 0.8, "#BF9A62", plano); }
-  for (let i = 0; i < 4; i++) cil(-190 + i, 66 - i * 19, 0.3 + (i % 2) * 0.1, 38, 38, 0.8, "#BF9A62", plano);
+  for (let i = 0; i <= 22; i++) { const k = i / 22; cil(-190 + k * 400, 40 + Math.sin(k * 7) * 8, 0.3 + (i % 3) * 0.1, 34 + (i % 3) * 5, 34 + (i % 3) * 5, 0.8, "#BF9A62", plano); }
+  for (let i = 0; i < 2; i++) cil(-190 + i, 72 - i * 17, 0.3 + (i % 2) * 0.1, 38, 38, 0.8, "#BF9A62", plano);
 
   /* La fila de trabajo */
-  const g0 = { dron: [0, 0, 0], discos: [0, 0, 0], gotas: [0, 0, 0], semilla: [0, 0, 0], aspas: [218, 94, 112], pato: [-252, -166, 1] };
-  [...m.mapa].forEach((t, i) => {
-    const x = xDe(i);
-    if (t === "B") { cil(x, FILA, 0, 66, 66, 4, "#8D8578"); cil(x, FILA, 4, 58, 58, 2, "#E9DCC0"); cil(x, FILA, 6, 44, 44, 0.8, "#CF5638", plano); cil(x, FILA, 6.8, 31, 31, 0.8, "#E9DCC0", plano); }
-    if (t === ".") [[-17, -15, 26], [14, -17, 30], [-13, 15, 31], [18, 13, 25], [1, 0, 16]].forEach(([a, b, w], k) => cil(x + a, FILA + b, 0, w, w, 3 + (k % 2), k % 2 ? "#A39C8E" : "#B8B09F", { rz: k * 25, r2: w * 0.86 }));
+  const g0 = { dron: [0, 0, 0], discos: [0, 0, 0], gotas: [0, 0, 0], semilla: [0, 0, 0], aspas: [218, 94, 112], pato: [-252, -166, 1], mascota: [0, 0, 0] };
+  mapa.forEach((filaMapa, f) => filaMapa.forEach((t, c) => {
+    const x = xDe(c), y = yDe(f, mapa.length), i = f + "_" + c;
+    if (t === "B") { cil(x, y, 0, 66, 66, 4, "#8D8578"); cil(x, y, 4, 58, 58, 2, "#E9DCC0"); cil(x, y, 6, 44, 44, 0.8, "#CF5638", plano); cil(x, y, 6.8, 31, 31, 0.8, "#E9DCC0", plano); }
+    if (t === ".") [[-17, -15, 26], [14, -17, 30], [-13, 15, 31], [18, 13, 25], [1, 0, 16]].forEach(([a, b, w], k) => cil(x + a, y + b, 0, w, w, 3 + (k % 2), k % 2 ? "#A39C8E" : "#B8B09F", { rz: k * 25, r2: w * 0.86 }));
     if (t === "T") {
-      caja(x, FILA, 0, 64, 64, 6, "#5F3D29"); /* cajón de madera con tierra */
-      for (const s of [-1, 1]) { caja(x, FILA + s * 32, 0, 68, 5, 9, "#B98652"); caja(x + s * 32, FILA, 0, 5, 68, 9, "#B98652"); }
-      for (let k = -1.5; k <= 1.5; k++) pon("cil", x, FILA + k * 14, 1, 10, 10, 56, "#7C5338", { eje: "x", id: "tierra" + i, ce: "#432818", br: 0.05 });
-      const b = "brote" + i, p = "planta" + i, z = 9; g0[b] = g0[p] = [x, FILA, z];
-      for (const a of [-17, 0, 17]) { cil(x + a, FILA, z, 2.5, 2.5, 10, "#5FA043", { g: b }); for (const s of [-1, 1]) bola(x + a + s * 4.5, FILA, z + 8, 10, 6, 4, "#79BF52", { g: b, ry: s * -20 }); }
-      for (const [a, c, e] of [[-16, -14, 1], [16, -15, 0.92], [-15, 15, 0.95], [16, 14, 1.05]]) {
-        cil(x + a, FILA + c, z, 2, 2, 38 * e, "#C89B62", { g: p });
-        bola(x + a, FILA + c, z + 1, 27 * e, 25 * e, 21 * e, "#3F8A3A", { g: p }); bola(x + a + 1, FILA + c, z + 15 * e, 20 * e, 19 * e, 18 * e, "#57A548", { g: p });
-        for (const [q, w, h] of [[9, -9, 8], [-9, -8, 12], [3, -8.5, 21]]) bola(x + a + q, FILA + c + w, z + h * e, 9, 9, 8.5, "#DB3B26", { g: p, br: 0.8 });
-      }
+      caja(x, y, 0, 64, 64, 6, "#5F3D29"); /* cajón de madera con tierra */
+      for (const s of [-1, 1]) { caja(x, y + s * 32, 0, 68, 5, 9, "#B98652"); caja(x + s * 32, y, 0, 5, 68, 9, "#B98652"); }
+      for (let k = -1.5; k <= 1.5; k++) pon("cil", x, y + k * 14, 1, 10, 10, 56, "#7C5338", { eje: "x", id: "tierra" + i, ce: "#432818", br: 0.05 });
+      g0["brote" + i] = [x, y, 9];
+      for (const a of [-17, 0, 17]) { cil(x + a, y, 9, 2.5, 2.5, 10, "#5FA043", { g: "brote" + i }); for (const s of [-1, 1]) bola(x + a + s * 4.5, y, 17, 10, 6, 4, "#79BF52", { g: "brote" + i, ry: s * -20 }); }
+      for (const k in PLANTAS) { g0[k + i] = [x, y, 9]; for (const [a, b, e] of [[-16, -14, 1], [16, -15, 0.92], [-15, 15, 0.95], [16, 14, 1.05]]) PLANTAS[k](x + a, y + b, 9, e, { g: k + i }, { caja, cil, bola }); }
     }
-  });
+    if (CORRAL[t]) {
+      caja(x, y, 0, 66, 66, 2, "#D8B36A", { br: 0.05 });
+      for (const s of [-1, 1]) { for (const z of [7, 14]) { caja(x, y + s * 32, z, 64, 2.5, 3, "#EFE1C3"); caja(x + s * 32, y, z, 2.5, 64, 3, "#EFE1C3"); } for (const q of [-1, 1]) caja(x + s * 32, y + q * 32, 0, 5, 5, 20, "#EFE1C3"); }
+      caja(x - 20, y - 22, 2, 18, 9, 5, "#7A4C2C"); caja(x - 20, y - 22, 6.5, 15, 6, 1.5, "#E8C45A", { g: "comida" + i }); g0["comida" + i] = [x, y, 0];
+      g0["animal" + i] = g0["producto" + i] = [x, y, 2]; CORRAL[t](x, y, 2, { g: "animal" + i }, { g: "producto" + i }, { caja, cil, bola, pon });
+    }
+  }));
 
   /* Granero con base de piedra */
   const G = -190;
@@ -818,18 +892,24 @@ function escena(m) {
   for (const [x, y, k, c] of [[14, 190, 1.1, "#7DB04A"], [290, 40, 0.9, "#E0A03A"]]) { cil(x, y, 0, 9 * k, 9 * k, 30 * k, tronco); bola(x, y, 22 * k, 50 * k, 48 * k, 42 * k, c); bola(x + 13 * k, y - 10 * k, 30 * k, 30 * k, 30 * k, 26 * k, c); }
   for (let x = -300; x <= 300; x += 60) caja(x, 220, 0, 6, 6, 27, "#EFE1C3"); for (const z of [9, 19]) caja(0, 220, z, 606, 2.5, 4, "#EFE1C3");
   for (const [x, y, w] of [[-262, 92, 26], [-122, 172, 24], [176, 108, 22], [262, 96, 24], [40, 212, 20]]) bola(x, y, -3, w, w * 0.9, w * 0.75, "#5C9C48");
-  [[-150, -182], [-138, -192], [-20, -186], [-8, -178], [90, -196], [156, -178], [168, -188], [206, -206], [60, 58], [72, 50], [156, 60], [-60, 52]].forEach(([x, y], i) => { cil(x, y, 0, 2, 2, 10, "#4C8A3A"); bola(x, y, 8, 10, 10, 7, ["#EFB02E", "#F3ECDC", "#DE6A7E"][i % 3]); });
+  [[-150, -182], [-138, -192], [-20, -186], [-8, -178], [90, -196], [156, -178], [168, -188], [206, -206], [60, 58], [72, 50], [156, 60], [-60, 52]].filter(([, y]) => y > -150 || mapa.length === 1).forEach(([x, y], i) => { cil(x, y, 0, 2, 2, 10, "#4C8A3A"); bola(x, y, 8, 10, 10, 7, ["#EFB02E", "#F3ECDC", "#DE6A7E"][i % 3]); });
+
+  /* Mascota */
+  PERSONAJES[tipoMascota](0, 0, 0, { g: "mascota" }, { caja, cil, bola, pon });
 
   /* Dron: una sola pieza; solo giran las hélices */
-  const d = { g: "dron" }, cuerpo = "#EFE4CC";
-  bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); caja(-2, 0, 14, 30, 7, 7.5, "#E2792B", d); caja(-7, 0, 14, 8, 26, 6, "#E2792B", d); pon("cil", -12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, "#CF5638", d); cil(0, 0, 6, 47, 37, 2.5, "#CF5638", d);
+  const d = { g: "dron" }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"] }[tipoDron];
+  bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); cil(0, 0, 6, 47, 37, 2.5, borde, d);
+  if (tipoDron === "semillero") { caja(-2, 0, 14, 30, 7, 7.5, acento, d); caja(-7, 0, 14, 8, 26, 6, acento, d); cil(-12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, borde, d); }
+  if (tipoDron === "nube") { for (const [a, b, w] of [[-10, 0, 26], [5, 7, 20], [3, -8, 19]]) bola(a, b, 9, w, w, w * 0.8, "#EDF3F5", { ...d, br: 0.4 }); cil(0, 0, -22, 27, 27, 14, acento, { ...d, r2: 33 }); }
+  if (tipoDron === "colibri") { pon("cil", 34, 0, 3, 5, 5, 26, "#2B2B30", { ...d, eje: "x", rz: 180, r2: 1 }); for (const g of [-14, 0, 14]) caja(-30, g * 0.5, 7, 28, 6, 2.5, acento, { ...d, rz: g }); bola(-2, 0, 11, 26, 20, 13, acento, { ...d, br: 0.8 }); }
   bola(13, 0, -1, 24, 25, 15, "#22303A", { ...d, br: 1 }); for (const b of [-5, 5]) bola(23.6, b, 5, 4.5, 5, 5, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 });
-  cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d);
+  if (tipoDron !== "nube") { cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d); }
   for (const b of [-15, 15]) { pon("cil", 0, b, -20, 3, 3, 38, "#4E3A33", { ...d, eje: "x" }); for (const a of [-10, 10]) cil(a, b, -18, 2.4, 2.4, 18, "#4E3A33", d); }
   for (const r of [45, -45]) caja(0, 0, 5, 72, 5, 4, "#4E3A33", { ...d, rz: r });
   HELICES.forEach(([a, b], i) => {
-    cil(a, b, 3, 9, 9, 10, "#E2792B", d); pon("cable", a, b, 13, 1, 1, 1, cuerpo, { ...d, r: 2.4, pts: aro(19.5) });
-    const g = "h" + i; g0[g] = [a, b, 14]; caja(a, b, 14, 34, 4, 1.4, "#3B2618", { g }); cil(a, b, 14, 5, 5, 3, "#CF5638", { g });
+    cil(a, b, 3, 9, 9, 10, acento, d); pon("cable", a, b, 13, 1, 1, 1, cuerpo, { ...d, r: 2.4, pts: aro(19.5) });
+    const g = "h" + i; g0[g] = [a, b, 14]; caja(a, b, 14, 34, 4, 1.4, "#3B2618", { g }); cil(a, b, 14, 5, 5, 3, borde, { g });
     cil(a, b, 14.5, 36, 36, 0.6, "#FFFFFF", { g: "discos", a: 0.22, sin: true });
   });
   for (let k = 0; k < 14; k++) bola(Math.cos(k * 2.4) * (6 + k * 1.3), Math.sin(k * 2.4) * (6 + k * 1.3), (k * 17) % 46, 4, 4, 7, "#3FA9CF", { g: "gotas", sin: true, br: 1 });
@@ -839,134 +919,265 @@ function escena(m) {
   return { tam: [640, 460], camara: { yaw: 1.98, pitch: 0.6, dist: celu ? 940 : 930, centro: celu ? [0, 40, 10] : [45, 45, 10] }, objetos: o, grupos };
 }
 
-/* Coloca todo lo que se mueve. «v» es lo que se ve: posición del dron, giro de hélices, gotas y semillas. */
+/* Una planta de cada cultivo: cada parcela lleva cuatro. «e» es el tamaño y «g» el grupo que crece */
+const PLANTAS = {
+  tomate(x, y, z, e, g, { cil, bola }) { cil(x, y, z, 2, 2, 38 * e, "#C89B62", g); bola(x, y, z + 1, 27 * e, 25 * e, 21 * e, "#3F8A3A", g); bola(x + 1, y, z + 15 * e, 20 * e, 19 * e, 18 * e, "#57A548", g); for (const [q, w, h] of [[9, -9, 8], [-9, -8, 12], [3, -8.5, 21]]) bola(x + q, y + w, z + h * e, 9, 9, 8.5, "#DB3B26", { ...g, br: 0.8 }); },
+  maiz(x, y, z, e, g, { cil, bola, caja }) { cil(x, y, z, 4, 4, 50 * e, "#5E9A3C", { ...g, r2: 2.5 }); for (const [r, h] of [[0, 8], [90, 14], [180, 20], [270, 27]]) caja(x + Math.cos(r / 57.3) * 2, y + Math.sin(r / 57.3) * 2, z + h * e, 5, 2, 20, "#6DB045", { ...g, rz: r, ry: 48 }); for (const [q, h] of [[5, 21], [-5, 28]]) { bola(x + q, y - 3, z + h * e, 8, 8, 16, "#F2BE2E", { ...g, br: 0.6 }); cil(x + q, y - 2, z + (h - 2) * e, 9, 9, 9, "#86BF55", { ...g, r2: 6 }); } cil(x, y, z + 48 * e, 2.5, 2.5, 9, "#D8B36A", { ...g, r2: 5 }); },
+  zanahoria(x, y, z, e, g, { cil, caja }) { cil(x, y, z - 3, 13 * e, 13 * e, 10, "#E8772A", { ...g, r2: 9 * e }); for (const r of [0, 72, 144, 216, 288]) caja(x, y, z + 6, 3, 2, 21 * e, "#4FA045", { ...g, rz: r, ry: 24 }); },
+  girasol(x, y, z, e, g, { cil, bola }) { cil(x, y, z, 3, 3, 42 * e, "#5E9A3C", g); bola(x + 6, y, z + 14 * e, 13, 6, 4, "#6DB045", g); bola(x - 6, y, z + 21 * e, 13, 6, 4, "#6DB045", g); cil(x, y - 3, z + 40 * e, 25, 25, 3, "#F4B81F", { ...g, rx: 58 }); cil(x, y - 5, z + 41 * e, 13, 13, 4, "#6B4024", { ...g, rx: 58 }); },
+  frutilla(x, y, z, e, g, { cil, bola }) { for (const [q, w] of [[-7, 2], [7, 3], [0, 8], [0, -1]]) bola(x + q, y + w, z + 3, 15 * e, 14 * e, 9 * e, "#4B9A44", g); for (const [q, w] of [[-7, -7], [4, -9], [10, -3]]) cil(x + q, y + w, z, 2.5, 2.5, 8.5, "#D9291C", { ...g, r2: 7.5, br: 0.8 }); bola(x, y + 2, z + 11 * e, 6, 6, 4, "#F6EEDB", g); },
+};
+/* Animales: a = grupo del animal, p = grupo de su producto */
+const CORRAL = {
+  G(x, y, z, a, p, { cil, bola, caja }) {
+    for (const [q, w, c] of [[-8, 8, "#F3EAD6"], [13, 0, "#B8683A"]]) { for (const s of [-3, 3]) cil(x + q, y + w + s, z, 1.6, 1.6, 6, "#E8912B", a); bola(x + q, y + w, z + 5, 21, 16, 15, c, a); bola(x + q - 10, y + w, z + 13, 7, 9, 10, c, a); bola(x + q + 8, y + w, z + 15, 10, 9, 11, c, a); caja(x + q + 14, y + w, z + 19, 5, 3, 2.5, "#E8912B", a); caja(x + q + 8, y + w, z + 25, 7, 2, 4, "#CF3B2B", a); }
+    cil(x + 16, y - 20, z, 20, 20, 4, "#C99A48", p); for (const q of [-4, 4]) bola(x + 16 + q, y - 20, z + 2, 7, 7, 9, "#FBF3E2", p);
+  },
+  O(x, y, z, a, p, { cil, bola }) {
+    for (const s of [-9, 9]) for (const q of [-5, 5]) cil(x + s, y + 6 + q, z, 3.5, 3.5, 11, "#3A322E", a);
+    bola(x, y + 6, z + 8, 36, 25, 24, "#EFE8DA", { ...a, br: 0.05 }); for (const [q, w, h] of [[-10, 0, 17], [2, 4, 20], [9, -3, 17]]) bola(x + q, y + 6 + w, z + h, 17, 17, 14, "#F6F0E4", { ...a, br: 0.05 });
+    bola(x + 20, y + 4, z + 17, 14, 11, 13, "#3A322E", a); for (const s of [-7, 7]) bola(x + 18, y + 4 + s, z + 23, 5, 8, 4, "#3A322E", a); bola(x + 17, y + 4, z + 26, 11, 11, 8, "#F6F0E4", { ...a, br: 0.05 });
+    bola(x + 15, y - 20, z, 20, 18, 15, "#F6F0E4", { ...p, br: 0.05 }); cil(x + 15, y - 20, z + 5, 21, 19, 2.5, "#D8466B", p);
+  },
+  V(x, y, z, a, p, { caja, cil, bola }) {
+    for (const s of [-12, 11]) for (const q of [-6, 6]) caja(x + s, y + 7 + q, z, 5, 5, 13, "#EFE6D6", a);
+    caja(x - 1, y + 7, z + 11, 37, 21, 20, "#F3ECDF", a); for (const [q, h, w] of [[-10, 17, 12], [7, 22, 10]]) bola(x + q, y - 4, z + h, w, 3, w * 0.8, "#4B342A", a); bola(x - 3, y + 8, z + 27, 17, 15, 6, "#4B342A", a);
+    caja(x + 22, y + 5, z + 21, 14, 14, 15, "#F3ECDF", a); caja(x + 30, y + 5, z + 21, 6, 13, 8, "#E8A79A", a); for (const s of [-1, 1]) { cil(x + 20, y + 5 + s * 5, z + 35, 3, 3, 7, "#D9C9A4", { ...a, r2: 1 }); bola(x + 20, y + 5 + s * 10, z + 30, 5, 9, 4, "#4B342A", a); bola(x + 29.5, y + 5 + s * 4, z + 30, 2.5, 2.5, 3, "#22201E", a); } cil(x + 12, y + 5, z + 22, 7, 7, 6, "#E8B13A", a);
+    cil(x + 17, y - 21, z, 13, 13, 15, "#C3CACF", { ...p, br: 0.9 }); cil(x + 17, y - 21, z + 15, 13, 13, 4, "#C3CACF", { ...p, r2: 7, br: 0.9 }); cil(x + 17, y - 21, z + 19, 9, 9, 3, "#4A8FA8", p);
+  },
+};
+const PERSONAJES = {
+  perro(x, y, z, g, { cil, bola, caja }) { for (const s of [-8, 8]) for (const q of [-5, 5]) cil(s, q, 0, 4.5, 4.5, 10, "#B9783F", g); bola(0, 0, 6, 28, 17, 16, "#C88A4E", g); bola(7, 0, 5, 12, 14, 13, "#F3E6CF", g); bola(16, 0, 15, 18, 17, 17, "#C88A4E", g); bola(24, 0, 16, 11, 10, 8, "#F3E6CF", g); bola(29, 0, 20, 4, 5, 4, "#2B2320", g); for (const s of [-1, 1]) { bola(14, s * 9, 15, 8, 4, 15, "#7A4A28", g); bola(23.5, s * 4.5, 24, 3, 3, 4, "#2B2320", g); } cil(9, 0, 13, 13, 13, 3, "#CF3B2B", g); caja(-13, 0, 15, 4, 4, 14, "#C88A4E", { ...g, ry: -35 }); },
+  gato(x, y, z, g, { cil, bola, caja }) { for (const s of [-7, 7]) for (const q of [-4, 4]) cil(s, q, 0, 4, 4, 9, "#E3E0DA", g); bola(0, 0, 6, 26, 15, 14, "#6F7480", g); bola(14, 0, 13, 17, 17, 15, "#6F7480", g); bola(20, 0, 14, 8, 9, 6, "#F0EBE2", g); caja(23.6, 0, 18, 2, 3, 2, "#D8718A", g); for (const s of [-1, 1]) { cil(13, s * 5.5, 25, 7, 7, 8, "#6F7480", { ...g, r2: 1 }); bola(21, s * 4, 20, 3, 3.5, 4.5, "#8FD14F", g); } caja(-12, 0, 13, 3.5, 3.5, 20, "#6F7480", { ...g, ry: -12 }); cil(8, 0, 11, 12, 12, 2.5, "#3E86B5", g); },
+  llama(x, y, z, g, { cil, bola, caja }) { for (const s of [-9, 9]) for (const q of [-5, 5]) cil(s, q, 0, 4.5, 4.5, 15, "#D9C6A2", g); bola(0, 0, 10, 34, 21, 21, "#F1E7D2", { ...g, br: 0.05 }); caja(-1, 0, 25, 17, 21, 6, "#CF3B2B", g); caja(-1, 0, 25.6, 5, 21.6, 6, "#F2B632", g); caja(4, 0, 25.6, 3, 21.6, 6, "#2F8A74", g); cil(14, 0, 19, 11, 11, 28, "#F1E7D2", { ...g, r2: 9, br: 0.05 }); bola(17, 0, 42, 19, 12, 12, "#F1E7D2", g); bola(25, 0, 43, 8, 8, 7, "#D9C6A2", g); for (const s of [-1, 1]) { cil(13, s * 4, 51, 4, 4, 11, "#F1E7D2", { ...g, r2: 1.5 }); bola(21, s * 4.6, 48, 3, 3, 4, "#2B2320", g); bola(14, s * 6.5, 39, 5, 5, 5, "#D8466B", g); } bola(-17, 0, 22, 9, 9, 9, "#F1E7D2", g); },
+};
+
+/* Coloca lo que se mueve. «v» es lo que se ve: x, y, z y rumbo (rz) del dron, giro de hélices, gotas, semillas y mascota. */
 function posar(mundo, v, t) {
-  const z = v.z + (v.vuela ? Math.sin(t / 380) * 1.6 : 0), inc = v.inc || 0, pon = (g, x, z, mas) => mundo.grupo(g, { x: -x, y: -FILA, z, ...mas });
-  pon("dron", v.x, z, { ry: -inc }); pon("discos", v.x, z, { ry: -inc, ver: v.vuela ? 1 : 0 });
-  HELICES.forEach(([a, b], i) => mundo.grupo("h" + i, { x: -v.x - a, y: -FILA - b, z: z + 14 - a * Math.sin(inc), rz: v.giro * (i % 3 ? 1 : -1), ry: -inc }));
-  pon("gotas", v.x, SUELO + (1 - v.gotas) * (z - 60), { ver: v.gotas > 0 ? 1 : 0 });
-  pon("semilla", v.x, 8 + (1 - v.semilla) * (z - 26), { ver: v.semilla > 0 ? 1 : 0 });
+  const z = v.z + (v.vuela ? Math.sin(t / 380) * 1.6 : 0), inc = v.inc || 0, co = Math.cos(v.rz), se = Math.sin(v.rz), pon = (g, z, mas) => mundo.grupo(g, { x: -v.x, y: -v.y, z, ...mas });
+  pon("dron", z, { rz: v.rz, ry: -inc }); pon("discos", z, { rz: v.rz, ry: -inc, ver: v.vuela ? 1 : 0 });
+  HELICES.forEach(([a, b], i) => mundo.grupo("h" + i, { x: -v.x - a * co + b * se, y: -v.y - a * se - b * co, z: z + 14 - a * Math.sin(inc), rz: v.giro * (i % 3 ? 1 : -1) }));
+  pon("gotas", SUELO + (1 - v.gotas) * (z - 60), { ver: v.gotas > 0 ? 1 : 0, esc: v.ancho ? 2 : 1 });
+  pon("semilla", 8 + (1 - v.semilla) * (z - 26), { ver: v.semilla > 0 ? 1 : 0 });
+  mundo.grupo("mascota", { x: -v.mx, y: -v.my, z: v.mz, rz: v.mrz });
   mundo.encender("ojos", v.vuela ? 1 : 0.25); mundo.encender("led", v.vuela ? 1 : 0.3);
 }
 
-/* La pantalla: editor de bloques, código Arduino, misión y ejecución. */
-const $ = (s) => document.querySelector(s), M = MISIONES[0], CLAVE = "granjaDrones.v1";
-let prog = { setup: [], loop: [] }, sigId = 1, corriendo = false, rapido = false, estado = nuevoEstado(M);
+/* La pantalla: misiones, editor de bloques, código Arduino, equipo y ejecución. */
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], CLAVE = "granjaDrones.v2";
+
+/* ---------- Lo guardado en esta computadora ---------- */
+const leido = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
+const guardado = { progs: leido.progs || {}, ganadas: Array.isArray(leido.ganadas) ? leido.ganadas : [], dron: leido.dron, mascota: leido.mascota, record: +leido.record || 0 };
+function ganadas() { return MISIONES.filter((q) => guardado.ganadas.includes(q.id)).length; }
+const elegido = (lista, k) => (Object.hasOwn(lista, k) && abierto(lista[k], ganadas()) ? k : Object.keys(lista)[0]);
+function guardar() { guardado.progs[M.id] = prog; try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
+/* Rehace los bloques guardados y descarta lo que no exista o no toque en esta misión */
+function limpiar(lista, m) {
+  return (Array.isArray(lista) ? lista : []).filter((b) => b && m.bloques.includes(b.type)).map((b) => {
+    const d = Codigo.bloques[b.type], n = conId(d.nuevo());
+    if (d.opciones && d.opciones().some(([v, , cerrado]) => v === b.op && !cerrado)) n.op = b.op;
+    for (const k of ["n", "s"]) if (k in n && Number.isFinite(b[k])) n[k] = Math.max(0, Math.min(99, b[k]));
+    if (n.body) n.body = limpiar(b.body, m);
+    return n;
+  });
+}
+
+let M = MISIONES[0], prog = { setup: [], loop: [] }, sigId = 1, corriendo = false, rapido = false, veloz = false, estado = nuevoEstado(M), mundo = null;
 const conId = (b) => ({ ...b, id: "b" + sigId++ });
 
-/* ---------- Guardar en esta computadora ---------- */
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ [M.id]: prog.setup.map((b) => b.type) })); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
-function cargar() { try { return JSON.parse(localStorage.getItem(CLAVE))[M.id].filter((t) => M.bloques.includes(t)); } catch (e) { return []; } }
-
 /* ---------- Bloques: adaptado del editor del Banco (app.js) ---------- */
-const ui = { x: (b) => `<button class="bx" data-x="${b.id}" aria-label="Quitar bloque">×</button>` };
-const htmlBloque = (b) => Codigo.bloques[b.type].html(b, ui);
-const stk = () => $("#wsp .stk");
+const ui = { x: (b) => `<button class="bx" data-x="${b.id}" aria-label="Quitar bloque">×</button>`, pila: (b, k) => `<div class="stk" data-stack="${b.id}">${b[k].map(htmlBloque).join("")}</div>` };
+function htmlBloque(b) { return Codigo.bloques[b.type].html(b, ui); }
+function buscar(id, listas = [prog.setup, prog.loop]) { for (const l of listas) for (let i = 0; i < l.length; i++) { if (l[i].id === id) return { l, i, b: l[i] }; const r = l[i].body && buscar(id, [l[i].body]); if (r) return r; } return null; }
+const pila = (ref) => prog[ref] || buscar(ref).b.body;
+const contar = (l) => l.reduce((n, b) => n + 1 + (b.body ? contar(b.body) : 0), 0);
 function pintar() {
-  stk().innerHTML = prog.setup.map(htmlBloque).join("") || `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
-  $("#codigo").innerHTML = Codigo.generar(prog).lineas.map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
+  const w = $("#wsp"), alto = w.scrollTop, raiz = (k, t) => `<div class="hat">${t}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
+  w.innerHTML = raiz("setup", "al hacer clic en ▶") + (M.libre ? raiz("loop", "por siempre ↻") : ""); w.scrollTop = alto;
+  if (!contar(prog.setup) && !contar(prog.loop)) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
+  const n = contar(prog.setup), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
+  $("#codigo").innerHTML = Codigo.generar(prog).lineas.map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
 }
 function cambiar() { guardar(); pintar(); }
-function poner(b, i = prog.setup.length) { prog.setup.splice(i, 0, b); cambiar(); }
-function resaltar(id) { document.querySelectorAll(".act").forEach((n) => n.classList.remove("act")); if (id) document.querySelectorAll(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); n.scrollIntoView({ block: "nearest" }); }); }
+function poner(b, lista = prog.setup, i = lista.length) { lista.splice(i, 0, b); cambiar(); }
+function quitar(id) { const q = buscar(id); q.l.splice(q.i, 1); }
+function resaltar(id) { $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); n.scrollIntoView({ block: "nearest" }); }); }
 
 let A = null; const hueco = document.createElement("div"); hueco.className = "ph";
-function agarrar(e, b, viejo) { if (corriendo || e.button) return; e.preventDefault(); A = { b, viejo, x: e.clientX, y: e.clientY, pid: e.pointerId, i: -1 }; }
+function agarrar(e, b, viejo) { if (corriendo || e.button) return; e.preventDefault(); A = { b, viejo, x: e.clientX, y: e.clientY, pid: e.pointerId, en: null }; }
 addEventListener("pointermove", (e) => {
   if (!A || e.pointerId !== A.pid) return;
   if (!A.g) {
     if (Math.hypot(e.clientX - A.x, e.clientY - A.y) < 4) return;
-    if (A.viejo) { prog.setup = prog.setup.filter((b) => b !== A.b); pintar(); }
+    if (A.viejo) { quitar(A.b.id); pintar(); }
     const t = document.createElement("div"); t.innerHTML = htmlBloque(A.b); A.g = t.firstChild; A.g.classList.add("ghost"); document.body.append(A.g);
   }
   A.g.style.left = e.clientX - 20 + "px"; A.g.style.top = e.clientY - 20 + "px";
-  hueco.remove(); A.i = -1; const w = $("#wsp"), r = w.getBoundingClientRect();
+  hueco.remove(); A.en = null; const w = $("#wsp"), r = w.getBoundingClientRect();
   if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
   if (e.clientY < r.top + 26) w.scrollTop -= 8; if (e.clientY > r.bottom - 26) w.scrollTop += 8;
-  const hijos = [...stk().querySelectorAll(".blk")]; A.i = hijos.filter((c) => { const q = c.getBoundingClientRect(); return e.clientY > q.top + q.height / 2; }).length;
-  stk().insertBefore(hueco, hijos[A.i] || null);
+  /* La pila más interna bajo el puntero; si no hay, la última que empieza más arriba */
+  const s = $$("#wsp .stk").filter((n) => { const q = n.getBoundingClientRect(), z = n.classList.contains("raiz"); return e.clientY >= q.top - 8 && (z || (e.clientY <= q.bottom + 4 && e.clientX >= q.left - 14 && e.clientX <= q.right + 30)); }).pop() || $("#wsp .stk");
+  const hijos = [...s.children].filter((n) => n.dataset.b); A.en = s.dataset.stack; A.i = hijos.filter((c) => { const q = c.getBoundingClientRect(); return e.clientY > q.top + q.height / 2; }).length;
+  s.insertBefore(hueco, hijos[A.i] || null);
 });
-addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.i >= 0) poner(a.b, a.i); else cambiar(); } else if (!a.viejo) poner(a.b); });
+addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.en) poner(a.b, pila(a.en), a.i); else cambiar(); } else if (!a.viejo) poner(a.b); });
 addEventListener("pointercancel", () => { if (!A) return; const a = A; A = null; hueco.remove(); if (a.g) a.g.remove(); if (a.viejo && a.g) poner(a.b); });
-$("#bpal").innerHTML = M.bloques.map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
-$("#bpal").addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-new]"); if (b) agarrar(e, conId(Codigo.bloques[b.dataset.new].nuevo())); });
-$("#bpal").addEventListener("click", (e) => { const b = e.target.closest("[data-new]"); if (b && !e.detail && !corriendo) poner(conId(Codigo.bloques[b.dataset.new].nuevo())); }); /* detail 0: teclado */
-$("#wsp").addEventListener("pointerdown", (e) => { const h = e.target.closest("[data-b]"); if (h && !e.target.closest("button")) agarrar(e, prog.setup.find((b) => b.id === h.dataset.b), true); });
-$("#wsp").addEventListener("click", (e) => { const x = e.target.closest("[data-x]"); if (x && !corriendo) { prog.setup = prog.setup.filter((b) => b.id !== x.dataset.x); cambiar(); } });
+const crear = (t) => conId(Codigo.bloques[t].nuevo());
+$("#bpal").addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-new]"); if (b) agarrar(e, crear(b.dataset.new)); });
+$("#bpal").addEventListener("click", (e) => { const b = e.target.closest("[data-new]"); if (b && !e.detail && !corriendo) poner(crear(b.dataset.new)); }); /* detail 0: teclado */
+$("#wsp").addEventListener("pointerdown", (e) => { const h = e.target.closest("[data-b]"); if (h && !e.target.closest("button,select,input")) agarrar(e, buscar(h.dataset.b).b, true); });
+$("#wsp").addEventListener("click", (e) => { const x = e.target.closest("[data-x]"); if (x && !corriendo) { quitar(x.dataset.x); cambiar(); } });
+$("#wsp").addEventListener("change", (e) => {
+  const f = e.target.dataset.f, b = buscar(e.target.closest("[data-b]").dataset.b).b; if (corriendo) { pintar(); return; }
+  b[f] = f === "op" ? e.target.value : Math.max(0, Math.min(99, f === "n" ? Math.round(+e.target.value) : +e.target.value)) || 0; cambiar();
+});
 
 /* ---------- Mundo y animaciones ---------- */
-const lienzo = $("#c3d"), mundo = Mundo3D.crear(lienzo, escena(M)), ve = { x: xDe(0), z: SUELO + 9, giro: 0, gotas: 0, semilla: 0, vuela: false };
-const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, suave = (k) => k * k * (3 - 2 * k), ALTO_PROGRAMA = {};
-let anim = null;
+const ve = { giro: 0, gotas: 0, semilla: 0 };
+const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, suave = (k) => k * k * (3 - 2 * k), ALTO_PROGRAMA = {}, FIN_DIA = {};
+let anim = null, crecer = false;
 /* paso(k) recibe de 0 a 1 en «ms» milisegundos; al detener el programa la espera se corta con ALTO_PROGRAMA */
-function animar(ms, paso) { if (rapido) { paso(1); return Promise.resolve(); } return new Promise((ok, no) => { anim = { t0: performance.now(), ms, paso, ok, no }; }); }
+function animar(ms, paso) { if (rapido) { paso(1); return Promise.resolve(); } return new Promise((ok, no) => { anim = { t0: performance.now(), ms: veloz ? ms / 4 : ms, paso, ok, no }; }); }
+/* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
+function montar() {
+  if (mundo) mundo.cerrar(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
+  mundo = Mundo3D.crear(c, escena(nuevoEstado(M, undefined, ganadas()).mapa, elegido(DRONES, guardado.dron), elegido(MASCOTAS, guardado.mascota))); dibujos = 0;
+  if (mundo) reiniciar(); else { $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
+}
 let antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
-  requestAnimationFrame(cuadro); const dt = Math.min(60, t - antes); antes = t;
+  requestAnimationFrame(cuadro); if (!mundo) return; const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
-  if (ve.vuela) ve.giro += dt * 0.045; if (!quieto) { mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: 256 + Math.cos(t / 4000) * 17, y: 160 + Math.sin(t / 4000) * 17, rz: t / 4000 - Math.PI / 2 }); }
-  posar(mundo, ve, t); mundo.cuadro();
+  if (ve.vuela) ve.giro += dt * 0.045;
+  if (!quieto) { mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: 256 + Math.cos(t / 4000) * 17, y: 160 + Math.sin(t / 4000) * 17, rz: t / 4000 - Math.PI / 2 }); }
+  if (ve.sigue) { const dx = ve.x - 30 - ve.mx, dy = ve.y - 42 - ve.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); ve.mx += dx / d * p; ve.my += dy / d * p; ve.mrz = Math.atan2(dy, dx); ve.mz = Math.abs(Math.sin(t / 90)) * 5; } else ve.mz = 0; }
+  celdas(t, 1 - Math.exp(-dt / 160)); posar(mundo, ve, t); mundo.cuadro();
   if (t - tFps > 1000) { $("#fps").textContent = `${Math.round((mundo._dibujos - dibujos) * 1000 / (t - tFps))} cuadros/s`; tFps = t; dibujos = mundo._dibujos; }
 }
-const planta = (tipo, i, k) => mundo.grupo(tipo + i, { ver: k > 0 ? 1 : 0, esc: Math.max(0.01, k) });
-function reiniciar() {
-  estado = nuevoEstado(M); Object.assign(ve, { x: xDe(0), z: SUELO + 9, inc: 0, gotas: 0, semilla: 0, vuela: false });
-  [...M.mapa].forEach((t, i) => { if (t === "T") { planta("brote", i, 0); planta("planta", i, 0); mundo.encender("tierra" + i, 0); } }); numeros();
+/* Las plantas y los animales se acercan poco a poco a lo que dice el estado */
+function celdas(t, k) {
+  const ir = (g, meta) => { const G = mundo.grupos[g], v = G.esc + ((meta || 0.001) - G.esc) * k; mundo.grupo(g, { esc: v, ver: v > 0.03 ? 1 : 0 }); };
+  estado.mapa.forEach((fila, f) => fila.forEach((tipo, c) => {
+    const i = f + "_" + c, q = estado.celdas[f][c], m = M.libre ? madurez(estado, f, c) : q.t === 2 && crecer ? 1 : 0;
+    if (tipo === "T") { ir("brote" + i, q.t === 1 ? 0.55 : q.t === 2 && m < 1 ? 1 - m * 0.4 : 0); for (const p in PLANTAS) ir(p + i, p === q.q && m > 0.25 ? 0.25 + m * 0.75 : 0); mundo.encender("tierra" + i, mundo.encendido["tierra" + i] + ((q.t === 2 ? 1 : 0) - mundo.encendido["tierra" + i]) * k); }
+    if (ANIMALES[tipo]) { ir("comida" + i, q.t === 2 && m < 1 ? 1 : 0); ir("producto" + i, m === 1 ? 1 : 0); mundo.grupo("animal" + i, { z: 2 + (q.t && !quieto ? Math.abs(Math.sin(t / 220 + c + f)) * 3.5 : 0) }); }
+  }));
 }
-function numeros() { for (const k of ["casilla", "semillas", "agua"]) $("#n-" + k).textContent = estado[k]; }
+function reiniciar() {
+  estado = nuevoEstado(M, DRONES[elegido(DRONES, guardado.dron)], ganadas()); crecer = false;
+  Object.assign(ve, { x: xDe(0), y: yDe(0, estado.mapa.length), z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); numeros();
+}
+function numeros() { const v = { ...estado, casilla: estado.c, fila: estado.f + 1, turno: `${Math.min(DIA, Math.floor(estado.turno))}/${DIA}` }; for (const k of M.monitores) $("#n-" + k).textContent = v[k]; }
 function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; }
 
 /* ---------- Ejecución ---------- */
-async function dron(que) {
-  const i = estado.casilla, falla = hacer(M, estado, que);
-  if (falla) throw new Error(falla);
-  if (que === "avanzar") await animar(700, (k) => { ve.x = xDe(i + suave(k)); ve.inc = Math.sin(k * Math.PI) * 0.22; });
-  else {
-    await animar(260, (k) => { ve.z = ALTO - suave(k) * 24; });
-    if (que === "sembrar") { await animar(420, (k) => { ve.semilla = k < 1 ? Math.max(0.01, k * k) : 0; }); await animar(220, (k) => planta("brote", i, 0.45 * k)); }
-    else await animar(800, (k) => { ve.gotas = k < 1 ? Math.max(0.01, (k * 2) % 1) : 0; mundo.encender("tierra" + i, k); planta("brote", i, 0.45 + 0.55 * k); });
-    await animar(220, (k) => { ve.z = ALTO - (1 - suave(k)) * 24; });
+async function gastar() { numeros(); if (M.libre && estado.turno >= DIA) throw FIN_DIA; }
+const haciaElRumbo = (r) => { const d = Math.atan2(Math.sin(r - ve.rz), Math.cos(r - ve.rz)), r0 = ve.rz; return (k) => { ve.rz = r0 + d * Math.min(1, k * 2); }; };
+async function dron(que, dato) {
+  if (que === "mascota") { estado.turno++; await truco(dato); return gastar(); }
+  const falla = hacer(estado, que, dato);
+  if (falla) { if (!M.libre) throw new Error(falla); decir(falla, "mal"); await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI * 4) * 0.12; }); return gastar(); }
+  decir("");
+  if (["avanzar", "mover", "fila"].includes(que)) {
+    const x0 = ve.x, y0 = ve.y, x = xDe(estado.c), y = yDe(estado.f, estado.mapa.length), d = Math.hypot(x - x0, y - y0), girar = haciaElRumbo(d ? Math.atan2(y - y0, x - x0) : 0);
+    await animar((350 + d * 4.5) * (estado.dron.mover < 1 ? 0.55 : 1), (k) => { const s = suave(k); ve.x = x0 + (x - x0) * s; ve.y = y0 + (y - y0) * s; girar(k); ve.inc = Math.sin(k * Math.PI) * 0.2; });
+    if (que === "fila") { const g = haciaElRumbo(0); await animar(180, (k) => g(k)); }
+  } else {
+    const bajo = que === "recargar" ? ALTO - SUELO - 9 : 24;
+    await animar(240, (k) => { ve.z = ALTO - suave(k) * bajo; });
+    if (que === "sembrar" || que === "alimentar") await animar(400, (k) => { ve.semilla = k < 1 ? Math.max(0.01, k * k) : 0; });
+    else if (que === "regar") await animar(700, (k) => { ve.gotas = k < 1 ? Math.max(0.01, (k * 2) % 1) : 0; });
+    else await animar(300, () => {});
+    await animar(220, (k) => { ve.z = ALTO - (1 - suave(k)) * bajo; });
   }
-  numeros();
+  return gastar();
 }
+async function truco(op) {
+  const r0 = ve.mrz;
+  if (op === "saltar") await animar(700, (k) => { ve.mz = Math.abs(Math.sin(k * Math.PI * 2)) * 26; });
+  if (op === "girar") await animar(700, (k) => { ve.mrz = r0 + suave(k) * Math.PI * 2; ve.mz = Math.sin(k * Math.PI) * 8; });
+  if (op === "seguir") { ve.sigue = true; await animar(250, () => {}); }
+  if (op === "volver") { ve.sigue = false; const x = ve.mx, y = ve.my; await animar(800, (k) => { ve.mx = x + (CASA[0] - x) * k; ve.my = y + (CASA[1] - y) * k; ve.mz = Math.abs(Math.sin(k * 14)) * 5; ve.mrz = Math.atan2(CASA[1] - y, CASA[0] - x || 1); }); }
+}
+const entorno = {
+  bloque: (b) => resaltar(b.id), dron, paso: () => animar(20, () => {}),
+  async esperar(ms) { for (let r = ms / 1000; r > 0; r--) { estado.turno += Math.min(1, r); await animar(350, () => {}); await gastar(); } },
+};
 async function iniciar() {
-  $("#gano").hidden = true;
-  if (!prog.setup.length) { decir("Tu programa está vacío. Agrega un bloque para empezar.", "mal"); return; }
+  $("#gano").hidden = true; const n = contar(prog.setup) + contar(prog.loop);
+  if (!n) { decir("Tu programa está vacío. Agrega un bloque para empezar.", "mal"); return; }
+  if (n > M.maximo) { decir(`Tu programa tiene ${n} bloques y en la memoria del dron solo caben ${M.maximo}. ¿Qué parte se repite?`, "mal"); return; }
   corriendo = true; reiniciar(); decir(""); boton(); ve.vuela = true;
   try {
     await animar(700, (k) => { ve.z = SUELO + 9 + suave(k) * (ALTO - SUELO - 9); });
-    await Codigo.interprete(prog, { bloque: (b) => resaltar(b.id), dron }).setup();
-    if (gana(M, estado)) {
-      resaltar(); await animar(1500, (k) => [...M.mapa].forEach((t, i) => { if (t !== "T") return; const q = Math.max(0, Math.min(1, k * 1.6 - i * 0.12)); planta("brote", i, 1 - q); planta("planta", i, q + Math.sin(q * Math.PI) * 0.18); }));
-      $("#gano").hidden = false; $("#otra").focus();
-    } else decir(loQueFalta(M, estado), "mal");
-  } catch (e) { if (e !== ALTO_PROGRAMA) decir(e.message, "mal"); else { resaltar(); reiniciar(); } }
+    const I = Codigo.interprete(prog, entorno); let t = -1;
+    await I.setup();
+    /* «por siempre» acaba con el día. Si una vuelta no gasta turnos no terminaría nunca, así que se corta */
+    if (M.libre) while (prog.loop.length && estado.turno !== t) { t = estado.turno; await I.loop(); }
+    if (M.libre) throw FIN_DIA;
+    if (gana(M, estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(estado), "mal");
+  } catch (e) {
+    if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
+  }
   corriendo = false; boton();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); }
+function cartel() {
+  let titulo = "¡Misión cumplida!", texto = M.logro, premio = M.premio, sig = MISIONES[MISIONES.indexOf(M) + 1];
+  if (M.libre) {
+    const mejor = estado.monedas > guardado.record; if (mejor) guardado.record = estado.monedas; sig = null; decir("");
+    titulo = `${estado.monedas} monedas`; texto = estado.turno >= DIA ? "Terminó el día en tu granja." : `Tu programa terminó y sobraron ${Math.floor(DIA - estado.turno)} turnos del día.`; premio = mejor ? "¡Es tu nuevo récord!" : `Tu récord es ${guardado.record}. Cambia tu programa e inténtalo otra vez.`;
+  } else if (guardado.ganadas.includes(M.id)) premio = "Ya habías ganado el premio de esta misión."; else guardado.ganadas.push(M.id);
+  guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio; $("#sig").hidden = !sig; if (sig) { $("#sig").textContent = sig.libre ? "Ir a mi granja" : "Siguiente misión"; $("#sig").onclick = () => abrir(sig.id); }
+  $("#gano").hidden = false; (sig ? $("#sig") : $("#otra")).focus();
+}
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
-$("#otra").onclick = () => { $("#gano").hidden = true; reiniciar(); resaltar(); };
-$("#borrar").onclick = () => { if (!corriendo && prog.setup.length && confirm("¿Borrar todos los bloques?")) { prog.setup = []; cambiar(); } };
+$("#otra").onclick = () => { $("#gano").hidden = true; reiniciar(); resaltar(); pintar(); };
+$("#borrar").onclick = () => { if (!corriendo && (prog.setup.length || prog.loop.length) && confirm("¿Borrar todos los bloques?")) { prog = { setup: [], loop: [] }; cambiar(); } };
 $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", String(!c.hidden)); };
+$("#veloz").onclick = () => { veloz = !veloz; $("#veloz").setAttribute("aria-pressed", String(veloz)); };
+
+/* ---------- Misiones y equipo ---------- */
+function menu() {
+  $("#misiones").innerHTML = MISIONES.map((q, i) => { const cerrada = !q.libre && i > 0 && !guardado.ganadas.includes(MISIONES[i - 1].id), hecha = guardado.ganadas.includes(q.id); return `<button data-m="${q.id}" data-cerrada="${cerrada ? 1 : 0}"${cerrada ? " disabled" : ""} class="${hecha ? "hecha" : ""}"${q === M ? ' aria-current="page"' : ""} aria-label="${q.libre ? "Mi granja" : `Misión ${i + 1}: ${q.titulo}${cerrada ? ", cerrada" : hecha ? ", ganada" : ""}`}" title="${q.titulo}">${q.libre ? "Mi granja" : i + 1}</button>`; }).join("");
+}
+$("#misiones").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) abrir(b.dataset.m); };
+function abrir(id) {
+  M = MISIONES.find((q) => q.id === id); const p = guardado.progs[id] || {}; prog = { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [] };
+  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.libre ? M.concepto : `Misión ${MISIONES.indexOf(M) + 1} · ${M.concepto}`; $("#mMeta").textContent = M.meta; $("#mPre").textContent = M.pregunta; $("#mExp").innerHTML = M.explica; $("#mPis").textContent = M.pista; $$("details").forEach((d) => { d.open = false; });
+  $("#nums").innerHTML = M.monitores.map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${k}</dt><dd id="n-${k}"></dd></div>`).join("");
+  $("#bpal").innerHTML = M.bloques.map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
+  $("#gano").hidden = true; decir(""); menu(); pintar(); montar();
+}
+const cara = { semillero: "#E2792B", nube: "#8DB9D3", colibri: "#2F9A78" };
+const DIBUJO = {
+  dron: (k) => `<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6" fill="${cara[k]}"/><path d="M20 17h.01M28 17h.01"/></svg>`,
+  mascota: (k) => `<svg viewBox="0 0 48 32" aria-hidden="true">${{ perro: '<rect x="14" y="5" width="20" height="22" rx="9" fill="#C88A4E"/><path d="M14 8c-5 0-6 8-3 12M34 8c5 0 6 8 3 12" fill="#7A4A28"/>', gato: '<path d="M14 14V4l6 4h8l6-4v10c0 8-4 13-10 13s-10-5-10-13z" fill="#8A8F9B"/>', llama: '<path d="M18 9V2l4 4h4l4-4v7c3 6 1 20-6 20s-9-14-6-20z" fill="#F1E7D2"/>' }[k]}<path d="M20 14h.01M28 14h.01M22 20h4"/></svg>`,
+};
+function equipo() {
+  const n = ganadas(), fila = (que, lista) => Object.entries(lista).map(([k, q]) => { const si = abierto(q, n); return `<button data-que="${que}" data-k="${k}"${si ? "" : " disabled"} aria-pressed="${k === elegido(lista, guardado[que])}">${DIBUJO[que](k)}<b>${q.nombre}</b><span>${si ? q.texto || "" : `Gana la misión ${q.desde}`}</span></button>`; }).join("");
+  $("#eDron").innerHTML = fila("dron", DRONES); $("#eMascota").innerHTML = fila("mascota", MASCOTAS);
+}
+$("#bEquipo").onclick = () => { equipo(); $("#equipo").showModal(); };
+$("#equipo").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { guardado[b.dataset.que] = b.dataset.k; guardar(); equipo(); $("#gano").hidden = true; montar(); } };
 
 /* ---------- Cámara: un dedo gira, dos dedos o la rueda acercan ---------- */
-const dedos = new Map();
+const lienzo = $("#lienzo"), dedos = new Map();
 lienzo.addEventListener("pointerdown", (e) => { lienzo.setPointerCapture(e.pointerId); dedos.set(e.pointerId, [e.clientX, e.clientY]); });
 lienzo.addEventListener("pointermove", (e) => {
-  const a = dedos.get(e.pointerId); if (!a) return; const abre = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; };
+  const a = dedos.get(e.pointerId); if (!a || !mundo) return; const abre = () => { const [p, q] = [...dedos.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; };
   if (dedos.size === 1) { mundo.girar(e.clientX - a[0], e.clientY - a[1]); dedos.set(e.pointerId, [e.clientX, e.clientY]); }
   else { const d = abre(); dedos.set(e.pointerId, [e.clientX, e.clientY]); mundo.acercar(d / abre()); }
 });
 for (const n of ["pointerup", "pointercancel"]) lienzo.addEventListener(n, (e) => dedos.delete(e.pointerId));
-lienzo.addEventListener("wheel", (e) => { e.preventDefault(); mundo.acercar(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
-for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.girar(-50, 0)], ["cMas", () => mundo.acercar(0.85)], ["cMen", () => mundo.acercar(1.18)], ["cIni", () => mundo.inicial()]]) $("#" + id).onclick = f;
+lienzo.addEventListener("wheel", (e) => { e.preventDefault(); if (mundo) mundo.acercar(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
+for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.girar(-50, 0)], ["cMas", () => mundo.acercar(0.85)], ["cMen", () => mundo.acercar(1.18)], ["cIni", () => mundo.inicial()]]) $("#" + id).onclick = () => { if (mundo) f(); };
 
-/* ---------- Arranque ---------- */
-for (const [k, t] of [["casilla", "avanzar"], ["semillas", "sembrar"], ["agua", "regar"]]) $("#n-" + k).previousElementSibling.insertAdjacentHTML("afterbegin", ICONO[t]);
-$("#mTit").textContent = M.titulo; $("#mCon").textContent = "Misión 1 · " + M.concepto; $("#mMeta").textContent = M.meta; $("#mExp").innerHTML = M.explica; $("#mPis").textContent = M.pista; $("#premio").textContent = M.premio;
+/* ---------- Arranque: la primera misión sin ganar ---------- */
 if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
-prog.setup = cargar().map((t) => conId({ type: t })); pintar();
-if (mundo) { reiniciar(); requestAnimationFrame(cuadro); } else { $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
-/* Para prueba.cjs: corre una lista de bloques sin animar y dice si gana */
-window.__granja = { mundo, ve, async probar(tipos) { rapido = true; prog.setup = tipos.map((t) => conId({ type: t })); pintar(); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent }; } };
+abrir((MISIONES.find((q) => !guardado.ganadas.includes(q.id)) || M).id); requestAnimationFrame(cuadro);
+/* Para prueba.cjs: corre un programa sin animar y dice cómo terminó */
+window.__granja = { ve, async probar(p) { rapido = true; prog = { setup: limpiar(p.setup, M), loop: limpiar(p.loop, M) }; pintar(); decir(""); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent, monedas: estado.monedas, turno: estado.turno }; } };
 </script></body></html>

@@ -10,11 +10,14 @@ archivo, se abre con doble clic y no usa internet.
 | Archivo | Qué hace |
 |---|---|
 | `motor/codigo.js`, `motor/mundo3d.js` | Copias exactas del Banco de Arduino (dic. 2026): bloques → C++ y motor 3D. No se editan aquí |
-| `src/misiones.js` | Las misiones y las reglas de la granja, sin pantalla |
-| `src/bloques.js` | Los bloques del dron |
-| `src/granja.js` | La granja y el dron en 3D (solo datos) |
+| `src/misiones.js` | Las misiones, las reglas y las listas de cultivos, animales, drones y mascotas (valores, tiempos y qué misión los abre) |
+| `src/bloques.js` | Los bloques del dron y de la mascota |
+| `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
 | `src/juego.js`, `pagina.html`, `estilo.css` | La pantalla |
 | `soluciones.json` | Soluciones para las pruebas. **No van dentro del HTML del alumno** |
+
+El avance del alumno se guarda solo en su navegador (`granjaDrones.v2`), sin nombres. Las misiones se abren en orden; «Mi granja» (modo
+libre) está abierta desde el comienzo y cada misión ganada le agrega cosas.
 
 Para escribir código se usa la skill [Ponytail](https://github.com/DietrichGebert/ponytail): reutilizar primero, lo mínimo que funcione.
 
