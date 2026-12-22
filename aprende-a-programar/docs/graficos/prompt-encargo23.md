@@ -4,7 +4,7 @@ Pedido del profesor (diciembre 2026, plan `docs/PLAN-JUEGOS-2.md`): arte nuevo p
 
 **Importante: la arena se ve desde arriba.** Los robots se dibujan **vistos desde arriba y mirando a la derecha (→)**. El juego los gira con código hacia donde caminan o apuntan; por eso deben ser redondos y verse bien en cualquier ángulo. Los muros y los objetos **no giran**: esos se dibujan en vista desde arriba con un poquito de perspectiva (se ve la cara de arriba y un poco del frente), como en la referencia de la caja.
 
-Son **36 dibujos** en 4 conversaciones. Cada una empieza pegando el **prompt general**.
+Son **38 dibujos** en 4 conversaciones. Cada una empieza pegando el **prompt general**.
 
 ## Zip de referencia
 
@@ -70,7 +70,7 @@ Then for EACH of the 5 robots, two more versions with the same design:
 6) br_super.png (256x256): a ring burst of 8 small golden energy orbs flying outward in 8 directions from the center, with soft light streaks. Empty center (the robot goes there).
 ```
 
-## Conversación 3: la arena (11 dibujos, 64×64, salvo uno)
+## Conversación 3: la arena (12 dibujos, 64×64, salvo la torreta)
 
 Las baldosas del piso **se repiten**: sus bordes deben empatar con la baldosa de al lado.
 
