@@ -5,7 +5,7 @@ archivo, se abre con doble clic y no usa internet.
 
 - `node build.mjs`: arma `granja-drones.html`.
 - `node prueba.cjs [carpeta] [partes]`: lo arma, recorre las unidades completas (cada ejercicio se gana con su solución y no sin el
-  concepto) y prueba la pantalla en computadora y celular. Con una carpeta guarda capturas. Debe terminar en 0 fallos. Para ir más
+  concepto; desde la unidad 5, tampoco por suerte) y prueba la pantalla en computadora y celular. Con una carpeta guarda capturas. Debe terminar en 0 fallos. Para ir más
   rápido se corren partes sueltas, después de `build.mjs`: `node prueba.cjs "" libre,economia`.
 
 | Archivo | Qué hace |
@@ -29,3 +29,9 @@ Para escribir código se usa la skill [Ponytail](https://github.com/DietrichGebe
 Kit de los alumnos: humedad del suelo, nivel de agua, DHT11, LDR, termistor, obstáculos (infrarrojo), sonido, inclinación,
 potenciómetro, 6 botones, LED (rojo, amarillo, verde y RGB), 2 zumbadores y display de 7 segmentos. No trae ultrasónico, servo,
 bomba, relé ni motor: esos se marcan como simulados.
+
+**Números distintos cada vez (unidades 5 a 7):** al ganar, el juego corre el mismo programa 25 veces más, sin dibujarlo, con otros
+números. Si falla en alguna, le dice al alumno qué falló y no lo da por ganado.
+
+**Límites:** humedad del suelo más de 700 = seca; luz menos de 400 = oscuro; calor más de 30 °C; aire húmedo más de 70 %. Pines: A0 humedad,
+A1 LDR, 2 DHT11, 8 LED, 9 ventilador (simulado). El código del DHT11 usa la librería «DHT sensor library» de Adafruit.

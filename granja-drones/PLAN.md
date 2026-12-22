@@ -1,6 +1,6 @@
 # Plan de Granja de drones
 
-Estado: aprobado por el profesor. **Unidades 1 a 4 hechas**; siguen la 5, la 6 y la 7. Aquí no van soluciones: el repositorio es público.
+Estado: aprobado por el profesor. **Unidades 1 a 7 hechas**; siguen la 8, la 9 y la 10. Aquí no van soluciones: el repositorio es público.
 
 ## 1. Cómo es cada unidad
 
@@ -39,9 +39,9 @@ Los bloques se acumulan: en cada unidad están los nuevos y los anteriores que h
 | # | Concepto | Bloques nuevos | Sensor o pieza | Ejercicios | En la granja se abre |
 |---|---|---|---|---|---|
 | 4 | **Leer un sensor** y entender su número | medir, imprimir | Humedad del suelo (kit) | medir una · mide en mal lugar · *¿Quién tiene sed?* | Huerto de 24, invernadero, caballos y abejas |
-| 5 | **Si**: hacerlo solo cuando toca | si… entonces | Humedad (kit), bomba (simulada) | poner el número límite · la comparación está al revés · *Riego automático* | Riego automático |
-| 6 | **Si… si no**: dos caminos | si no, encender, apagar | Luz LDR y LED (kit) | llenar el «si no» · los caminos están cambiados · *Luces del granero* | Noche y día, luces |
-| 7 | **Y, o, no** | y, o, no | Temperatura y humedad DHT11 (kit), ventilador (simulado) | escoger «y» u «o» · usa «o» donde va «y» · *El invernadero* | Cultivos de invernadero |
+| 5 | **Si**: hacerlo solo cuando toca | si… entonces | Humedad (kit), bomba (simulada) | poner el número límite · la comparación está al revés · *Riego automático* | Preguntar por la humedad, huerto de 28, sandía, carreta |
+| 6 | **Si… si no**: dos caminos | si no, encender, apagar | Luz LDR y LED (kit) | llenar el «si no» · los caminos están cambiados · *Luces del granero* | Noche y día, luces, uva, cuy, focos |
+| 7 | **Y, o, no** | y, o, no | Temperatura y humedad DHT11 (kit), ventilador (simulado) | escoger «y» u «o» · usa «o» donde va «y» · *El invernadero* | Clima y ventilador, piña, dron Cóndor |
 
 ### Etapa C. Programas más listos
 
@@ -84,7 +84,7 @@ mascotas y el avance guardado.
 
 1. Granja grande, corrales amplios y animales que caminan. **Hecho.**
 2. «Aprende» y las cuatro dificultades de las unidades 1 a 4. **Hecho.**
-3. Etapa B: unidades 5, 6 y 7.
+3. Etapa B: unidades 5, 6 y 7. **Hecho.**
 4. Etapa C: unidades 8, 9 y 10.
 5. Etapa D: unidades 11 y 12.
 

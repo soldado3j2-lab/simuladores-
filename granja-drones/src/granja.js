@@ -20,6 +20,7 @@ function escena(mapa, q) {
   const pivote = (g, x, y, z) => { g0[g] = [...en(x, y), z]; };
   const caja = (...a) => pon("caja", ...a), cil = (...a) => pon("cil", ...a), bola = (...a) => pon("esfera", ...a), lapiz = { caja, cil, bola, pon };
   const plano = { sin: true, br: 0.05 };
+  const ventilador = (x, y, z, g) => { pivote(g, x, y - 3, z + 16); pon("cil", x, y, z, 34, 34, 6, "#3A3230", { eje: "y" }); pon("cil", x, y - 2, z + 2, 30, 30, 5, "#D9E3E6", { eje: "y" }); for (const r of [0, 60, 120]) caja(x, y - 5.5, z + 13, 27, 1.6, 6, "#E2792B", { g, ry: r }); pon("cil", x, y - 5.5, z + 12, 8, 8, 4, "#3A3230", { g, eje: "y" }); };
 
   /* Mesa de trabajo: hoja cuadriculada, la maqueta en su bandeja, un Arduino conectado y un lápiz */
   caja(0, 0, -44, 4200, 4200, 4, "#CDB48A", { tex: "tapete", ...plano });
@@ -53,6 +54,20 @@ function escena(mapa, q) {
       pivote("brote" + i, x, y, 9);
       for (const a of [-17, 0, 17]) { cil(x + a, y, 9, 2.5, 2.5, 10, "#5FA043", { g: "brote" + i }); for (const s of [-1, 1]) bola(x + a + s * 4.5, y, 17, 10, 6, 4, "#79BF52", { g: "brote" + i, ry: s * -20 }); }
       for (const k of q.cultivos) { pivote(k + i, x, y, 9); for (const [a, b, e] of [[-16, -14, 1], [16, -15, 0.92], [-15, 15, 0.95], [16, 14, 1.05]]) PLANTAS[k](x + a, y + b, 9, e, { g: k + i }, lapiz); }
+    }
+    /* Farol: con poca luz aparece un toldo que le hace sombra */
+    if (t === "F") {
+      caja(x, y, 0, 70, 70, 3, "#B8B09F"); caja(x, y, 3, 60, 60, 0.8, "#D5CCB8", plano);
+      cil(x, y - 20, 3, 13, 13, 4, "#3A3230"); cil(x, y - 20, 7, 4, 4, 28, "#3A3230"); caja(x, y - 20, 35, 14, 14, 15, "#8D8578", { id: "luz" + i, ce: "#FFD67A", luz: 34, br: 0.6 }); cil(x, y - 20, 50, 21, 21, 7, "#3A3230", { r2: 4 });
+      const g = { g: "toldo" + i }; pivote("toldo" + i, x, y, 3); for (const a of [-31, 31]) for (const b of [-4, 31]) cil(x + a, y + b, 3, 3, 3, b > 0 ? 48 : 41, "#EFE1C3", g); for (let k = 0; k < 6; k++) caja(x - 30 + k * 12, y + 13, 46, 12, 46, 2.5, k % 2 ? "#F3ECDF" : "#3E6FA0", { ...g, rx: 10 }); caja(x, y + 13, 3.8, 66, 40, 0.8, "#5E584F", { ...g, ...plano });
+    }
+    /* Vivero de vidrio con su ventilador al frente */
+    if (t === "W") {
+      caja(x, y, 0, 72, 70, 4, "#8A5A35"); caja(x, y + 6, 4, 62, 46, 5, "#5F3D29");
+      for (const [a, b] of [[-20, 0], [0, 14], [20, 0], [-20, 20], [20, 20]]) { cil(x + a, y + b, 9, 2.5, 2.5, 9, "#4C8A3A"); bola(x + a, y + b, 15, 14, 14, 11, "#5FA548"); bola(x + a, y + b - 3, 22, 7, 7, 6, "#D8466B"); }
+      for (const a of [-32, 32]) for (const b of [-17, 29]) caja(x + a, y + b, 4, 3, 3, 34, "#EFE1C3"); for (const b of [-17, 29]) caja(x, y + b, 37, 67, 3, 3, "#EFE1C3"); caja(x, y + 6, 49, 67, 3, 3, "#EFE1C3");
+      for (const s of [-1, 1]) caja(x, y + 6 + s * 12, 43, 66, 27, 1.5, "#BFE9F2", { a: 0.35, sin: true, rx: s * -26 }); caja(x, y + 29, 5, 62, 1.5, 32, "#BFE9F2", { a: 0.35, sin: true });
+      ventilador(x, y - 22, 6, "pala" + i);
     }
     if (CORRAL[t]) {
       const m = amplio ? 88 : 41, pasos = amplio ? 4 : 2, C = CORRAL[t];
@@ -94,7 +109,10 @@ function escena(mapa, q) {
     for (const a of [-60, -20, 20, 60]) for (const s of [-1, 1]) caja(a, s * 18, 58, 4, 44, 3, "#EFE1C3", { rx: s * -32 });
     for (let a = -45; a <= 45; a += 18) { bola(a, -14, 5, 15, 15, 14, "#57A548"); bola(a, 14, 5, 15, 15, 17, "#6DB045"); }
     for (const s of [-1, 1]) { caja(0, s * 37, 5, 122, 1.5, 42, "#BFE9F2", { a: 0.32, sin: true }); caja(0, s * 18, 59, 124, 44, 1.5, "#BFE9F2", { a: 0.32, sin: true, rx: s * -32 }); }
+    if (q.nivel > 7) ventilador(0, -42, 8, "palaLibre");
   });
+  /* Las luces de la granja, desde que aprende a encenderlas */
+  if (q.libre && q.nivel > 6) for (const [x, y] of [[292, 190], [292, -40], [-462, 20], [-160, -94], [100, -94]]) { cil(x, y, 0, 12, 12, 4, "#3A3230"); cil(x, y, 4, 4, 4, 50, "#3A3230"); caja(x, y, 54, 15, 15, 16, "#8D8578", { id: "luzLibre", ce: "#FFD67A", luz: 40, br: 0.6 }); cil(x, y, 70, 22, 22, 8, "#3A3230", { r2: 4 }); }
 
   /* Laguna con piedras, nenúfares, totoras y un pato */
   con(446, 92, 0, () => {
@@ -119,11 +137,16 @@ function escena(mapa, q) {
   if (q.adornos.includes("espanta")) { const x = -492, y = 150; cil(x, y, 0, 4, 4, 58, "#8A5A35"); caja(x, y, 36, 50, 4, 4, "#8A5A35"); caja(x, y, 24, 22, 11, 24, "#3E7CB0"); for (const a of [-1, 1]) { caja(x + a * 17, y, 33, 14, 9, 10, "#3E7CB0"); bola(x + a * 26, y, 35, 7, 7, 7, "#E8C45A"); } caja(x, y - 6, 27, 9, 1, 9, "#E0A530"); bola(x, y, 47, 18, 17, 17, "#EBCB9A"); for (const a of [-3.5, 3.5]) bola(x + a, y - 8, 55, 2.5, 2.5, 3, "#2B2320"); cil(x, y, 60, 30, 30, 2, "#C99A48"); cil(x, y, 62, 17, 17, 12, "#D9AC48", { r2: 9 }); }
   if (q.adornos.includes("banderines")) for (let k = 0; k <= 5; k++) { const x = -525 + k * 210, y = -524; cil(x, y, 0, 5, 5, 46, "#EFE1C3"); bola(x, y, 45, 9, 9, 9, "#CF5638"); if (k < 5) for (let i = 0; i < 10; i++) { const u = (i + 0.5) / 10, z = 43 - Math.sin(u * Math.PI) * 13; caja(x + u * 210, y, z, 22, 1.4, 1.4, "#6E4A30", { ry: Math.cos(u * Math.PI) * 11 }); caja(x + u * 210, y, z - 14, 11, 1.8, 14, ["#D8466B", "#F2B632", "#3E86B5", "#4F9A4A"][(i + k) % 4], { br: 0.4 }); } }
   if (q.adornos.includes("fuente")) { const x = 322, y = 246; cil(x, y, 0, 52, 52, 9, "#B8B09F"); cil(x, y, 9, 44, 44, 0.8, "#49A9C6", { sin: true, br: 1 }); cil(x, y, 5, 9, 9, 24, "#B8B09F"); cil(x, y, 27, 12, 12, 5, "#B8B09F", { r2: 28 }); cil(x, y, 32, 24, 24, 0.8, "#49A9C6", { sin: true, br: 1 }); cil(x, y, 32, 5, 5, 11, "#BFE9F2", { sin: true, a: 0.75, r2: 2 }); for (let i = 0; i < 6; i++) cil(x + Math.cos(i * 1.047) * 15, y + Math.sin(i * 1.047) * 15, 9, 2.4, 2.4, 21, "#BFE9F2", { sin: true, a: 0.6 }); }
-  if (q.adornos.includes("faroles")) for (const x of [-230, 0, 230, 420]) { cil(x, 276, 0, 10, 10, 4, "#3A3230"); cil(x, 276, 4, 3.5, 3.5, 48, "#3A3230"); caja(x, 276, 52, 11, 11, 13, "#FFD98A", { br: 1, ce: "#FFE9B0" }); cil(x, 276, 65, 17, 17, 7, "#3A3230", { r2: 3 }); }
+  if (q.adornos.includes("faroles")) for (const x of [-230, 0, 230, 420]) { cil(x, 276, 0, 10, 10, 4, "#3A3230"); cil(x, 276, 4, 3.5, 3.5, 48, "#3A3230"); caja(x, 276, 52, 11, 11, 13, "#FFD98A", { br: 1, ce: "#FFE9B0", id: "focos", luz: 26 }); cil(x, 276, 65, 17, 17, 7, "#3A3230", { r2: 3 }); }
   if (q.adornos.includes("globo")) { const x = -40, y = 440, g = { g: "globo" }; g0.globo = [x, y, 120]; bola(x, y, 144, 64, 64, 62, "#CF5638", g); for (const [z, w] of [[158, 57], [171, 65], [185, 60]]) cil(x, y, z, w, w, 6, "#F2B632", { ...g, br: 0.3 }); cil(x, y, 137, 17, 17, 14, "#CF5638", { ...g, r2: 40 }); caja(x, y, 120, 16, 16, 11, "#A8713C", g); for (const a of [-7, 7]) for (const b of [-7, 7]) cil(x + a, y + b, 130, 1.2, 1.2, 10, "#4E3A33", g); }
   if (q.adornos.includes("tractor")) con(486, -300, 25, () => {
     caja(6, 0, 16, 54, 24, 18, "#CF3B2B"); caja(-18, 0, 16, 26, 30, 10, "#CF3B2B"); for (const a of [-29, -7]) for (const b of [-13, 13]) caja(a, b, 26, 3, 3, 30, "#26282C"); caja(-18, 0, 56, 32, 34, 4, "#CF3B2B"); caja(-18, 0, 26, 14, 14, 9, "#26282C"); cil(20, 6, 34, 4, 4, 20, "#26282C"); caja(33.5, 0, 19, 1.5, 18, 12, "#26282C");
     for (const b of [-19, 19]) { pon("cil", -18, b, 0, 40, 40, 11, "#26282C", { eje: "y" }); pon("cil", -18, b * 1.04, 10, 20, 20, 11, "#F2B632", { eje: "y" }); pon("cil", 24, b * 0.85, 0, 24, 24, 8, "#26282C", { eje: "y" }); pon("cil", 24, b * 0.9, 6, 12, 12, 8, "#F2B632", { eje: "y" }); }
+  });
+  if (q.adornos.includes("focos")) for (let k = 0; k <= 4; k++) { const x = -520 + k * 260, y = 324; cil(x, y, 0, 5, 5, 60, "#7A4C2C"); if (k < 4) for (let i = 0; i < 11; i++) { const u = (i + 0.5) / 11, z = 57 - Math.sin(u * Math.PI) * 18; caja(x + u * 260, y, z, 25, 1.4, 1.4, "#3A3230", { ry: Math.cos(u * Math.PI) * 13 }); if (i % 2) bola(x + u * 260, y, z - 8, 8, 8, 9, ["#F2B632", "#D8466B", "#3E86B5", "#5FA548"][(i + k) % 4], { id: "focos", ce: ["#FFD67A", "#FF8FAE", "#8FD0FF", "#B4F09A"][(i + k) % 4], luz: 12 }); } }
+  if (q.adornos.includes("carreta")) con(468, -430, 20, () => {
+    caja(0, 0, 18, 62, 36, 4, "#A8713C"); for (const s of [-1, 1]) { caja(0, s * 17, 22, 62, 3, 13, "#B98652"); caja(s * 30, 0, 22, 3, 36, 13, "#B98652"); for (const a of [-18, 18]) { pon("cil", a, s * 22, 0, 26, 26, 4, "#7A4C2C", { eje: "y" }); pon("cil", a, s * 22.6, 9, 8, 8, 5, "#E0A530", { eje: "y" }); } caja(48, s * 11, 18, 40, 3, 3, "#7A4C2C"); }
+    for (const [a, b, c] of [[-18, -6, "#EE8F2E"], [0, 7, "#2F7D3A"], [17, -5, "#EE8F2E"], [-14, 9, "#DB3B26"], [6, -9, "#DB3B26"], [20, 9, "#E3C23A"]]) bola(a, b, 24, 17, 17, 16, c, { br: 0.5 });
   });
   if (q.sonda) { const g = { g: "sonda" }; g0.sonda = [0, 0, 0]; caja(17, 0, -25, 13, 15, 12, "#2558A6", g); for (const b of [-4.5, 4.5]) caja(17, b, -52, 2.5, 4, 28, "#D9DDE0", { ...g, br: 0.9 }); caja(17, 0, -32, 4, 13, 8, "#26282C", g); }
 
@@ -131,12 +154,13 @@ function escena(mapa, q) {
   PERSONAJES[q.mascota](0, 0, 0, { g: "mascota" }, lapiz);
 
   /* Dron: una sola pieza; solo giran las hélices */
-  const d = { g: "dron" }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"] }[tipoDron];
+  const d = { g: "dron" }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"], condor: ["#26282C", "#F3ECDF", "#CF5638"] }[tipoDron];
   bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); cil(0, 0, 6, 47, 37, 2.5, borde, d);
   if (tipoDron === "semillero") { caja(-2, 0, 14, 30, 7, 7.5, acento, d); caja(-7, 0, 14, 8, 26, 6, acento, d); cil(-12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, borde, d); }
   if (tipoDron === "nube") { for (const [a, b, w] of [[-10, 0, 26], [5, 7, 20], [3, -8, 19]]) bola(a, b, 9, w, w, w * 0.8, "#EDF3F5", { ...d, br: 0.4 }); cil(0, 0, -22, 27, 27, 14, acento, { ...d, r2: 33 }); }
   if (tipoDron === "abejorro") { for (const a of [-13, 1]) cil(a, 0, -3, 4, 4, 1, acento, d); for (const [a, w, h] of [[-14, 29.5, 19.5], [-4, 36.6, 24.4]]) pon("cil", a, 0, 8 - h / 2, h, w, 5, acento, { ...d, eje: "x" }); caja(0, 0, -34, 40, 30, 16, "#A8713C", d); for (const a of [-12, 12]) caja(a, 0, -35, 4, 31, 18, "#7A4C2C", d); for (const s of [-5, 5]) { cil(14, s, 14, 1.6, 1.6, 12, acento, { ...d, ry: 20 }); bola(18, s, 25, 4, 4, 4, acento, d); } }
   if (tipoDron === "halcon") { pon("cil", 28, 0, -1, 20, 14, 26, cuerpo, { ...d, eje: "x", r2: 3 }); for (const s of [-1, 1]) { caja(-14, s * 22, 5, 26, 20, 2.5, acento, { ...d, rz: s * -32 }); caja(-24, s * 7, 13, 17, 2.5, 13, acento, { ...d, ry: -20 }); } caja(4, 0, 17.5, 34, 5, 3, acento, d); }
+  if (tipoDron === "condor") { for (const s of [-1, 1]) { for (const [a, w] of [[-6, 34], [-15, 28], [-23, 21]]) caja(a, s * (20 + w / 2), 7, 9, w, 2.5, a === -6 ? cuerpo : acento, { ...d, rz: s * -10 }); } pon("cil", 9, 0, -9, 27, 27, 7, acento, { ...d, eje: "x", br: 0.05 }); caja(-30, 0, 4, 24, 20, 2.5, cuerpo, d); caja(24, 0, 9, 9, 5, 6, borde, d); }
   if (tipoDron === "colibri") { pon("cil", 34, 0, 3, 5, 5, 26, "#2B2B30", { ...d, eje: "x", rz: 180, r2: 1 }); for (const g of [-14, 0, 14]) caja(-30, g * 0.5, 7, 28, 6, 2.5, acento, { ...d, rz: g }); bola(-2, 0, 11, 26, 20, 13, acento, { ...d, br: 0.8 }); }
   bola(13, 0, -1, 24, 25, 15, "#22303A", { ...d, br: 1 }); for (const b of [-5, 5]) bola(23.6, b, 5, 4.5, 5, 5, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 });
   if (tipoDron !== "nube") { cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d); }
@@ -156,7 +180,7 @@ function escena(mapa, q) {
 /* Hacia dónde mira la cámara: «todo», «huerto» o «animales». En la computadora la tarjeta tapa la izquierda y se corre un poco */
 function vista(mapa, que) {
   const filas = mapa.map((q, f) => f).filter((f) => que === "todo" || deCorral(mapa[f]) === (que === "animales")), p = filas.flatMap((f) => [lugar(mapa, f, 0), lugar(mapa, f, mapa[f].length - 1)]);
-  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 470 + an * 0.88, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
+  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
   return { dist, cx: -(Math.max(...x) + Math.min(...x)) / 2 + (celu ? 0 : dist * corre), cy: -(Math.max(...y) + Math.min(...y)) / 2 + (que === "animales" ? 10 : que === "todo" && al > 200 ? 45 : celu ? -10 : -20) };
 }
 
@@ -167,6 +191,9 @@ const PLANTAS = {
   calabaza(x, y, z, e, g, { cil, bola }) { for (const q of [-6, 6, 0]) bola(x + q, y, z, 15 * e, 23 * e, 18 * e, q ? "#E07B22" : "#EE8F2E", { ...g, br: 0.4 }); cil(x, y, z + 16 * e, 4, 4, 7, "#5E8A3C", { ...g, r2: 3 }); bola(x + 9, y + 7, z + 10, 15, 11, 3.5, "#5FA043", g); bola(x - 10, y + 6, z + 3, 14, 11, 3.5, "#5FA043", g); },
   zanahoria(x, y, z, e, g, { cil, caja }) { cil(x, y, z - 3, 13 * e, 13 * e, 10, "#E8772A", { ...g, r2: 9 * e }); for (const r of [0, 72, 144, 216, 288]) caja(x, y, z + 6, 3, 2, 21 * e, "#4FA045", { ...g, rz: r, ry: 24 }); },
   girasol(x, y, z, e, g, { cil, bola }) { cil(x, y, z, 3, 3, 42 * e, "#5E9A3C", g); bola(x + 6, y, z + 14 * e, 13, 6, 4, "#6DB045", g); bola(x - 6, y, z + 21 * e, 13, 6, 4, "#6DB045", g); cil(x, y - 3, z + 40 * e, 25, 25, 3, "#F4B81F", { ...g, rx: 58 }); cil(x, y - 5, z + 41 * e, 13, 13, 4, "#6B4024", { ...g, rx: 58 }); },
+  sandia(x, y, z, e, g, { bola, cil }) { bola(x, y, z, 26 * e, 21 * e, 19 * e, "#2F7D3A", { ...g, br: 0.6 }); for (const q of [-7, 0, 7]) bola(x + q, y, z - 0.3, 5, (22.5 - Math.abs(q) * 0.55) * e, (20 - Math.abs(q) * 0.35) * e, "#8CC65A", { ...g, br: 0.5 }); cil(x + 12, y + 2, z + 11, 2.5, 2.5, 7, "#5E8A3C", g); bola(x - 9, y + 10, z + 3, 15, 10, 3.5, "#5FA043", g); bola(x + 9, y + 11, z + 3, 14, 10, 3.5, "#5FA043", g); },
+  uva(x, y, z, e, g, { bola, caja }) { for (const a of [-11, 11]) caja(x + a, y + 3, z, 2.5, 2.5, 36 * e, "#8A5A35", g); caja(x, y + 3, z + 34 * e, 27, 3, 2.5, "#8A5A35", g); for (const [a, h] of [[-9, 29], [0, 33], [9, 29]]) bola(x + a, y + 2, z + h * e, 14, 12, 9, "#5A9A3E", g); for (const s of [-6.5, 6.5]) for (const [a, h] of [[-3, 24], [3, 24], [0, 19], [-2, 15], [2, 14], [0, 9]]) bola(x + s + a, y - 3, z + h * e, 6.5, 6.5, 6.5, "#7A3E93", { ...g, br: 0.8 }); },
+  pina(x, y, z, e, g, { bola, caja, cil }) { for (const r of [0, 60, 120, 180, 240, 300]) caja(x + Math.cos(r / 57.3) * 5, y + Math.sin(r / 57.3) * 5, z, 3, 4, 17 * e, "#4C9457", { ...g, rz: r, ry: 42 }); bola(x, y, z + 6, 17 * e, 17 * e, 25 * e, "#E3A02C", { ...g, br: 0.3 }); for (const h of [11, 17, 23]) cil(x, y, z + h * e, 17 * e, 17 * e, 1.6, "#B8761E", g); for (const r of [0, 72, 144, 216, 288]) caja(x, y, z + 29 * e, 2.5, 3.5, 14, "#5FA85A", { ...g, rz: r, ry: 20 }); },
   frutilla(x, y, z, e, g, { cil, bola }) { for (const [q, w] of [[-7, 2], [7, 3], [0, 8], [0, -1]]) bola(x + q, y + w, z + 3, 12 * e, 11 * e, 8 * e, "#4B9A44", g); for (const [q, w] of [[-7, -7], [4, -9], [10, -3]]) cil(x + q, y + w, z, 2.5, 2.5, 8.5, "#D9291C", { ...g, r2: 7.5, br: 0.8 }); bola(x, y + 2, z + 11 * e, 6, 6, 4, "#F6EEDB", g); },
 };
 /* Animales. uno: un animal parado en el origen y mirando a +x; da: su producto; suelo y casa: su corral.
@@ -213,6 +240,7 @@ function pasear(mundo, mapa, t) {
 const PERSONAJES = {
   perro(x, y, z, g, { cil, bola, caja }) { for (const s of [-8, 8]) for (const q of [-5, 5]) cil(s, q, 0, 4.5, 4.5, 10, "#B9783F", g); bola(0, 0, 6, 28, 17, 16, "#C88A4E", g); bola(7, 0, 5, 12, 14, 13, "#F3E6CF", g); bola(16, 0, 15, 18, 17, 17, "#C88A4E", g); bola(24, 0, 16, 11, 10, 8, "#F3E6CF", g); bola(29, 0, 20, 4, 5, 4, "#2B2320", g); for (const s of [-1, 1]) { bola(14, s * 9, 15, 8, 4, 15, "#7A4A28", g); bola(23.5, s * 4.5, 24, 3, 3, 4, "#2B2320", g); } cil(9, 0, 13, 13, 13, 3, "#CF3B2B", g); caja(-13, 0, 15, 4, 4, 14, "#C88A4E", { ...g, ry: -35 }); },
   gato(x, y, z, g, { cil, bola, caja }) { for (const s of [-7, 7]) for (const q of [-4, 4]) cil(s, q, 0, 4, 4, 9, "#E3E0DA", g); bola(0, 0, 6, 26, 15, 14, "#6F7480", g); bola(14, 0, 13, 17, 17, 15, "#6F7480", g); bola(20, 0, 14, 8, 9, 6, "#F0EBE2", g); caja(23.6, 0, 18, 2, 3, 2, "#D8718A", g); for (const s of [-1, 1]) { cil(13, s * 5.5, 25, 7, 7, 8, "#6F7480", { ...g, r2: 1 }); bola(21, s * 4, 20, 3, 3.5, 4.5, "#8FD14F", g); } caja(-12, 0, 13, 3.5, 3.5, 20, "#6F7480", { ...g, ry: -12 }); cil(8, 0, 11, 12, 12, 2.5, "#3E86B5", g); },
+  cuy(x, y, z, g, { bola, cil }) { for (const s of [-7, 7]) for (const q of [-4, 4]) cil(s, q, 0, 4, 4, 4, "#E8B7A6", g); bola(0, 0, 2, 29, 18, 16, "#F3E9D8", g); bola(-6, 0, 2.6, 19, 18.6, 16.4, "#A8622F", g); bola(13, 0, 4, 16, 15, 14, "#A8622F", g); bola(18, 0, 4.5, 9, 9, 9, "#F3E9D8", g); bola(22.4, 0, 9, 3, 3.5, 2.6, "#D8718A", g); for (const s of [-1, 1]) { bola(10, s * 7.5, 12, 6, 4, 6, "#D98C8C", g); bola(17.5, s * 5.6, 10.5, 3, 3, 3.6, "#22201E", g); } },
   llama(x, y, z, g, { cil, bola, caja }) { for (const s of [-9, 9]) for (const q of [-5, 5]) cil(s, q, 0, 4.5, 4.5, 15, "#D9C6A2", g); bola(0, 0, 10, 34, 21, 21, "#F1E7D2", { ...g, br: 0.05 }); caja(-1, 0, 25, 17, 21, 6, "#CF3B2B", g); caja(-1, 0, 25.6, 5, 21.6, 6, "#F2B632", g); caja(4, 0, 25.6, 3, 21.6, 6, "#2F8A74", g); cil(14, 0, 19, 11, 11, 28, "#F1E7D2", { ...g, r2: 9, br: 0.05 }); bola(17, 0, 42, 19, 12, 12, "#F1E7D2", g); bola(25, 0, 43, 8, 8, 7, "#D9C6A2", g); for (const s of [-1, 1]) { cil(13, s * 4, 51, 4, 4, 11, "#F1E7D2", { ...g, r2: 1.5 }); bola(21, s * 4.6, 48, 3, 3, 4, "#2B2320", g); bola(14, s * 6.5, 39, 5, 5, 5, "#D8466B", g); } bola(-17, 0, 22, 9, 9, 9, "#F1E7D2", g); },
 };
 
