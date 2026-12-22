@@ -17,3 +17,13 @@ partes.JS = partes.JS.replace(forma, "const m = formaDe(o); if (o.oval) { const 
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
 writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
+
+/* La versión del profesor: el mismo juego con todo abierto. Está en .gitignore: no se publica. Su clave es otra para no tocar el avance de un alumno en la misma computadora */
+const profe = [
+  ['CLAVE = "granjaDrones.v2"', 'CLAVE = "granjaDrones.profesor"'],
+  ["const hecho = (q) =>", "guardado.aprendidas = TODAS.map((u, i) => i); guardado.ganadas = TODAS.flatMap((u) => u.ejercicios.map((q) => q.id)); guardado.monedas = 9999;\nconst hecho = (q) =>"],
+  ['<button id="pSig"${acabada ? "" : " disabled"}>', '<button id="pSig">'],
+  ["<span>Granja de drones</span></h1>", "<span>Granja de drones · Profesor</span></h1>"], ["<title>Granja de drones</title>", "<title>Granja de drones · Profesor</title>"],
+].reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error("Versión del profesor: no encuentro una sola vez " + a); return t.replace(a, () => b); }, html);
+writeFileSync(new URL("granja-profesor.html", import.meta.url), profe);
+console.log("granja-profesor.html: privado, no se publica");

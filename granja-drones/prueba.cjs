@@ -236,6 +236,16 @@ async function posicionesAMano() { /* arma programas con posiciones como un alum
   const r = await probar(p, { setup: ["explorar:1:1"], fun: ["explorar:1:1"] }); ok("una receta de dos números que se llama a sí misma avisa", !r.gana && r.msg.includes("sí misma"), r.msg);
   await abrirEj(p, "u13d"); await p.click("#verCircuito"); ok("el circuito usa el sensor de sonido en A5", (await p.locator("#planos").innerText()).includes("A5")); await foto(p, "circuito-sonido"); await p.click("#circuito form button"); await p.context().browser().close();
 }
+async function profesor() { /* todo abierto, sin tocar el avance del alumno, y nada de esto en el juego público */
+  const leer = (f) => require("fs").readFileSync(path.join(__dirname, f), "utf8"); ok("el juego público no trae el modo profesor", !/granjaDrones\.profesor|· Profesor|monedas = 9999/.test(leer("granja-drones.html"))); ok("git ignora la versión del profesor", leer(".gitignore").split("\n").includes("granja-profesor.html"));
+  const p = await abrir(1366, 768, { aprendidas: [0], ganadas: ["u1a"], monedas: 7 }), alumno = () => p.evaluate(() => localStorage.getItem("granjaDrones.v2")), antes = await alumno(); await p.goto(HTML.replace("granja-drones.html", "granja-profesor.html")); await p.waitForTimeout(400);
+  const cerradas = await p.evaluate(() => [LIBRE, ...TODAS.flatMap((u) => [...u.aprende, ...u.ejercicios, ...(u.reserva ? [u.reserva] : [])])].filter(cierre).map((q) => q.id)); ok("al profesor se le abren las 12 unidades y los 3 biomas", !cerradas.length, cerradas.join());
+  ok("en su tienda no hay nada cerrado", await p.evaluate(() => Object.values(TIENDA).flatMap(Object.values).every((c) => !cierreTienda(c))) && await bolsa(p) === 9999);
+  await abrirEj(p, "u15-0"); await foto(p, "profesor"); await p.click("#pSig"); ok("pasa las páginas de «Aprende» sin correrlas", await p.evaluate(() => M.id === "u15-1"));
+  await p.click("#bUnidades"); await p.click("[data-zona=pantano]"); await foto(p, "profesor-menu"); await p.click("#lista [data-m=u15e]"); ok("entra a un extremo desde el menú", await p.evaluate(() => M.id === "u15e")); const r = await probar(p, de(SOL.nuevas.u15e)); ok("los ejercicios se ganan igual", r.gana, JSON.stringify(r));
+  await p.evaluate(() => { guardado.monedas = 5; escribir(); }); await p.reload(); await p.waitForTimeout(300); ok("al volver a abrir recupera sus monedas y su lugar", await bolsa(p) === 9999 && await p.evaluate(() => !!M.bioma)); ok("no toca el avance del alumno en la misma computadora", await alumno() === antes && !!antes);
+  await p.setViewportSize({ width: 390, height: 844 }); ok("la versión del profesor cabe en el celular", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.context().browser().close();
+}
 async function celularBiomas() {
   const p = await abrir(390, 844, con(15), { isMobile: true, hasTouch: true }), cabe = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), alto = async (q) => (await p.locator(q).boundingBox()).height;
   for (const e of ["m13", "u13e", "m14", "u14e", "m15", "u15e"]) { await abrirEj(p, e); await probar(p, de(SOL.nuevas[e])); ok(`en el celular ${e} cabe con su programa`, await cabe() && await alto("#lienzo") > 100 && await alto("#wsp") > 80, `${await alto("#lienzo")} ${await alto("#wsp")}`); }
@@ -297,7 +307,7 @@ async function celular() {
 (async () => {
   if (!PARTES) execFileSync(process.execPath, [path.join(__dirname, "build.mjs")], { stdio: "inherit" });
   /* De 3 en 3 ventanas: con más, una computadora de 4 núcleos se ahoga y las esperas fallan */
-  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
+  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas, profesor].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
   await Promise.all([una(), una(), una()]);
   ok("sin errores", !errores.length, errores.slice(0, 4).join(" | ")); ok("sin pedir nada a internet", !red.length, red.join(" "));
   console.log(fallas ? `\n${fallas} FALLA(S)` : "\n0 fallos"); process.exit(fallas ? 1 : 0);

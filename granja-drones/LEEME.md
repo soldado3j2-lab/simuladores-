@@ -3,7 +3,7 @@
 Juego 3D para aprender a programar con bloques, con el código Arduino al lado. Se entrega **`granja-drones.html`**: un solo
 archivo, se abre con doble clic y no usa internet.
 
-- `node build.mjs`: arma `granja-drones.html`.
+- `node build.mjs`: arma `granja-drones.html` y `granja-profesor.html`.
 - `node prueba.cjs [carpeta] [partes]`: lo arma, recorre las unidades completas (cada ejercicio se gana con su solución y no sin el
   concepto; desde la unidad 5, tampoco por suerte) y prueba la pantalla en computadora y celular. Con una carpeta guarda capturas. Debe terminar en 0 fallos. Para ir más
   rápido se corren partes sueltas, después de `build.mjs`: `node prueba.cjs "" libre,economia`.
@@ -17,6 +17,7 @@ archivo, se abre con doble clic y no usa internet.
 | `src/bloques.js` | Los bloques del dron y de la mascota |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
 | `src/juego.js`, `pagina.html`, `estilo.css` | La pantalla |
+| `granja-profesor.html` | El juego con todo abierto, 9999 monedas y su propio avance. **Privado:** git lo ignora; no se publica ni se copia en las computadoras de los alumnos |
 | `soluciones.json` | Soluciones para las pruebas. **Privado:** no está en GitHub ni dentro del HTML; hay que copiarlo a mano para usar `prueba.cjs` |
 
 El avance del alumno se guarda solo en su navegador (`granjaDrones.v2`), sin nombres. Cada unidad va en orden: «Aprende», fáciles,
