@@ -344,7 +344,7 @@ APLEVELS.forEach(l=>{ l.ejercicio=APLEVELS.filter(x=>x.world===l.world).indexOf(
 const APWORLDS={};
 for(const l of APLEVELS) if(!APWORLDS[l.world]){ const w=(typeof WORLDS!=='undefined'&&WORLDS[l.world])||{}; APWORLDS[l.world]={n:w.n||0,name:w.name||l.world,color:w.color||'#2f7d6d',persist:false}; }
 const APFREE=Object.assign({},AP_DEF,{world:'pradera',id:'ap_libre',title:'Taller libre',free:true,blocks:[...new Set(APLEVELS.flatMap(l=>l.blocks))],newBlocks:[],goal:'🧪 Prueba los bloques que quieras.',explain:'',hint:'',arma:A=>{A.n=10;A.meta=9;},sol:[[]]});
-const apEjerciciosDe=lec=>APLEVELS.filter(l=>l.world===lec);
+const apEjerciciosDe=lec=>(typeof BAPR!=='undefined'&&String(lec).startsWith('br_')?BAPR:APLEVELS).filter(l=>l.world===lec);   // br_: los de Brawl Bots (46-aprende-brawl.js)
 
 /* --- estado --- */
 const AP={n:10,x:0,y:0,obj:[],meta:-1,puerta:true,luz:false,got:0,total:0,anim:false,choque:null,cambios:0,ultCambio:0,ok:0,tot:0,

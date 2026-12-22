@@ -96,7 +96,7 @@ function calcResumen(){
     for(const l of L) if(l.desafio) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
-  if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of LECCIONES){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
+  if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of [...LECCIONES,...(typeof LECCIONES_BR!=='undefined'?LECCIONES_BR:[])]){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
   return r;
 }
 

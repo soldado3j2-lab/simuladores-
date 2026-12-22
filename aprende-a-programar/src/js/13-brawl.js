@@ -125,7 +125,7 @@ const BFREE={world:'liga',id:'blibre',title:'Modo batalla',free:true,battle:true
   map:ARENA};
 const RIVALS=[['patrol','🙂 Fácil'],['hunter','😠 Medio'],['smart','🤖 Difícil'],['profe','👨‍🏫 Profe']];
 const BTARGETS=[['enemigo','🔴 enemigo más cercano'],['gema','💎 gema más cercana'],['aliado','🔵 aliado más cercano'],['base','🏠 mi base'],['centro','🎯 centro'],['espalda','🔙 espalda del enemigo']];
-const MSGS=[['ayuda','ayuda'],['atacar','atacar'],['reagrupar','reagrupar'],['vamos','vamos']];
+const MSGS=[['ayuda','ayuda'],['atacar','atacar'],['reagrupar','reagrupar'],['vamos','vamos'],['listo','listo']];
 
 const BR={grid:[],cols:20,rows:12,foes:[],orbs:[],gems:[],mines:[],dummies:[],turrets:[],score:{blue:0,red:0},gemsGot:0,ko:0,time:0,spawnB:[],spawnR:[],healB:[],healR:[],bg:null};
 const brSolid=(c,r)=>c<0||r<0||c>=BR.cols||r>=BR.rows||BR.grid[r][c]==='#';
@@ -135,7 +135,7 @@ function brLoad(lv,sigueRonda){
   const mapa=lv.maps?lv.maps[BR.ronda.n%lv.maps.length]:lv.map;
   const g=mapa.map(r=>r.split('')); BR.grid=g; BR.cols=g[0].length; BR.rows=g.length; GW=BR.cols;
   BR.foes=[];BR.orbs=[];BR.gems=[];BR.mines=[];BR.dummies=[];BR.turrets=[];BR.score={blue:0,red:0};BR.gemsGot=0;BR.ko=0;BR.time=0;
-  BR.spawnB=[];BR.spawnR=[];BR.healB=[];BR.healR=[];
+  BR.spawnB=[];BR.spawnR=[];BR.healB=[];BR.healR=[]; BR.perdio=false;
   players=[]; parts=[]; enemies=[]; stars=[]; boss=null; plats=[]; flag=null; lt=0; camX=0;
   for(let r=0;r<BR.rows;r++)for(let c=0;c<BR.cols;c++){
     const ch=g[r][c], cx=c*T+T/2, cy=r*T+T/2;
@@ -164,6 +164,8 @@ function brLoad(lv,sigueRonda){
   const tier=lv.battle?(store.rival||'patrol'):lv.foeTier;
   for(let k=0;k<Math.min(lv.nFoes||0,BR.spawnR.length);k++){const [x,y]=BR.spawnR[k]; const f=brMkBot('red',x,y,-1,tier); if(tier==='patrol'){f.hp=f.max=75;} if(tier==='profe'){f.hp=f.max=110;} f.name='R'+(k+1); BR.foes.push(f);}
   for(const m of BR.mines) BR.gems.push({x:m.x,y:m.y});
+  if(lv.hpIni) for(const p of players) p.hp=lv.hpIni;
+  if(lv.foeHp) for(const f of BR.foes) f.hp=f.max=lv.foeHp;
   BR.bg=brMakeBg();
 }
 const brAll=()=>[...players,...BR.foes];
@@ -288,12 +290,14 @@ function brFoeAI(f){
 }
 function brUpdate(){
   lt++; BR.time++;
+  if(BR.perdio) return;
   if(level.duel&&BR.ronda.fin>0){ brEntreRondas(); return; }
   for(const b of brAll()){b.mvx=0;b.mvy=0; if(b.escudoT>0)b.escudoT--; if(b.inv>0)b.inv--; if(b.cd>0)b.cd--; if(b.aimT>0)b.aimT--; if(b.hit>0)b.hit--; if(b.bubbleT>0)b.bubbleT--;}
   runPrograms();
   for(const f of BR.foes) brFoeAI(f);
   for(const p of players) if(p.practica) brFoeAI(p);   // robot de práctica (el Jugador 2 sin programa)
   for(const b of brAll()){
+    if(!b.alive&&level.sinReaparecer&&b.team==='blue'){ brPerder('🔌 Tu robot se quedó sin energía y se apagó. En este ejercicio no hay reaparición: mejora el programa para que se cuide.'); return; }
     if(!b.alive){ if(!level.duel&&(b.team==='blue'||level.mode==='battle')){ if(--b.respawnT<=0){b.alive=true;b.hp=b.max;b.x=b.sx;b.y=b.sy;b.charge=0;b.inv=75;} } continue; }
     if(b.mvx||b.mvy){ brMoveBot(b,b.mvx,b.mvy); if(b.aimT<=0) b.facing=Math.atan2(b.mvy,b.mvx); }
     b.lvx=b.x-b.ox; b.lvy=b.y-b.oy; b.ox=b.x; b.oy=b.y;
@@ -302,7 +306,7 @@ function brUpdate(){
     if(b.team==='blue') for(let k=BR.gems.length-1;k>=0;k--){const gm=BR.gems[k]; if(Math.hypot(gm.x-b.x,gm.y-b.y)<22){BR.gems.splice(k,1);BR.gemsGot++;burst(gm.x,gm.y,'#bf5af2',10,2);sfx('star');}}
   }
   for(const m of BR.mines) if(lt%110===0&&BR.gems.length<4){for(let tries=0;tries<10;tries++){const a=Math.random()*Math.PI*2,rd=(1+Math.random()*2.5)*T,x=m.x+Math.cos(a)*rd,y=m.y+Math.sin(a)*rd; if(!brSolid(Math.floor(x/T),Math.floor(y/T))){BR.gems.push({x,y});break;}}}
-  for(const tu of BR.turrets){ const tg=brNearest(tu,players); if(tg){tu.ang=Math.atan2(tg.y-tu.y,tg.x-tu.x);} if(--tu.cd<=0){ if(tg&&brLos(tu,tg)) BR.orbs.push({x:tu.x+Math.cos(tu.ang)*18,y:tu.y+Math.sin(tu.ang)*18,vx:Math.cos(tu.ang)*5,vy:Math.sin(tu.ang)*5,team:'red',dmg:34,life:90,owner:null}); tu.cd=75; } }
+  for(const tu of BR.turrets){ const tg=brNearest(tu,players); if(tg){tu.ang=Math.atan2(tg.y-tu.y,tg.x-tu.x);} if(--tu.cd<=0){ if(tg&&brLos(tu,tg)) BR.orbs.push({x:tu.x+Math.cos(tu.ang)*18,y:tu.y+Math.sin(tu.ang)*18,vx:Math.cos(tu.ang)*5,vy:Math.sin(tu.ang)*5,team:'red',dmg:34,life:90,owner:null}); tu.cd=level.torretaCd||75; } }
   for(const o of BR.orbs){
     o.x+=o.vx; o.y+=o.vy; o.life--;
     if(brSolid(Math.floor(o.x/T),Math.floor(o.y/T))){o.dead=true; burst(o.x,o.y,o.team==='blue'?'#64d2ff':'#ff6961',5,1.5); continue;}
@@ -348,6 +352,10 @@ function brEntreRondas(){
   }
   R.n++; R.gana=null; brLoad(level,true); BR.time=0; threads=[]; startPending=true;
 }
+function brPerder(msg){
+  if(won||BR.perdio) return; BR.perdio=true; playing=false; updatePlayBtn(); setGlow(new Set()); sfx('pop');
+  setTimeout(()=>{ if(BR.perdio&&!won&&$('level').classList.contains('active')) modal(`<h3>Inténtalo otra vez</h3><p>${msg}</p>`,[['Volver a intentar','big',()=>{closeModal();stopGame();}]]); },500);
+}
 function brGoal(){
   const g=level.goal2;
   if(level.mode==='battle') return {done:BR.score.blue>=5,text:`🔵 ${BR.score.blue} – ${BR.score.red} 🔴`};
@@ -356,12 +364,14 @@ function brGoal(){
   if(g.k==='gems') return {done:BR.gemsGot>=g.n,text:`💎 Gemas ${Math.min(BR.gemsGot,g.n)}/${g.n}`};
   if(g.k==='dummies') return {done:BR.ko>=g.n,text:`🎯 Muñecos ${Math.min(BR.ko,g.n)}/${g.n}`};
   if(g.k==='ko') return {done:BR.ko>=g.n,text:`💥 Derribos ${Math.min(BR.ko,g.n)}/${g.n}`};
+  if(g.k==='hp'){const e=Math.round((players[0]||{hp:0}).hp); return {done:e>=g.n,text:`🔋 Energía ${Math.min(e,g.n)}/${g.n}`};}
+  if(g.k==='modo'){const m=(players[0]&&players[0].vars||{}).modo; return {done:BR.gemsGot>=g.n&&String(m)===g.val,text:`💎 ${Math.min(BR.gemsGot,g.n)}/${g.n} · modo = ${m===undefined?'—':m} (meta: ${g.val})`};}
   return {done:false,text:''};
 }
 function brWin(){
   if(won) return; won=true; sfx('win');
   for(let i=0;i<110;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
-  setTimeout(()=>finishLevel(level.mode==='battle'?'🏆 ¡Tu equipo ganó la batalla!':'🎉 ¡Misión cumplida!'),1100);
+  const lv=level; setTimeout(()=>{ if(level===lv&&won) finishLevel(level.mode==='battle'?'🏆 ¡Tu equipo ganó la batalla!':'🎉 ¡Misión cumplida!'); },1100);   // si ya salió del nivel, no se anota en otro
 }
 /* --- dibujo --- */
 function brMakeBg(){
@@ -429,6 +439,11 @@ function brDraw(){
   ctx.globalAlpha=1;
   for(const p of players) if(p.alive&&p.bubbleT>0){const s={...p,x:p.x-13,y:p.y-14,w:26,h:28}; drawBubble(s);}
   ctx.restore();
+  if(level.monitor&&players[0]){ // monitor: el alumno ve el número del sensor antes de usarlo
+    const p=players[0], fil=level.monitor.map(([t,a,et])=>`${et}: ${fmtNum(brRep(p,{type:t,args:{t:a}}))}`);
+    ctx.font='bold 13px system-ui'; const w=Math.max(...fil.map(f=>ctx.measureText(f).width))+20;
+    ctx.fillStyle='rgba(255,250,235,.94)'; rr(8,H-14-fil.length*18,w,fil.length*18+6,8); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.fillStyle='#3B2618'; ctx.textAlign='left'; fil.forEach((f,k)=>ctx.fillText(f,18,H-14-fil.length*18+18+k*18)); }
   const g=brGoal(); ctx.font='bold 14px system-ui'; const gw=ctx.measureText(g.text).width+28;
   ctx.fillStyle='rgba(20,20,28,.78)'; rr(W/2-gw/2,8,gw,30,15); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(g.text,W/2,28);
   if(level.duel){

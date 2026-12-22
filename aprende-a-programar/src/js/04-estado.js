@@ -23,5 +23,5 @@ const fueraDeMando=(key,pi=curPlayer)=>{const m=mandoDe(pi); return !!m&&!m.incl
 const teclaLarga=st=>{ const top=st&&st.blocks&&st.blocks[0], d=top&&DEFS[top.type];
   if(!level||!level.teclaCorta||!d||!d.hat||top.type==='f_def'||top.type==='f_defp') return false;
   const b=st.blocks[1]; return st.blocks.length>2||(!!b&&!!DEFS[b.type]&&!!DEFS[b.type].c); };
-const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(level.disabled||[]).includes(top.type)||(top.type==='tecla'&&((level.sinTeclasJ||[]).includes(pi)||fueraDeMando(top.args&&top.args.key,pi))));
+const hatOff=(top,pi=curPlayer)=>!!top&&level&&((level.noKeys&&top.type==='tecla')||(top.type==='inicio'&&(level.sinInicioJ||[]).includes(pi))||(level.disabled||[]).includes(top.type)||(top.type==='tecla'&&((level.sinTeclasJ||[]).includes(pi)||fueraDeMando(top.args&&top.args.key,pi))));
 

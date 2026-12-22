@@ -24,7 +24,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 
 ## Foco actual (diciembre 2026)
 
-**Juegos para 2 (aprobado, `docs/PLAN-JUEGOS-2.md`):** 9.º Cocina Bot, 10.º Brawl Bots para 2 (en curso: mundo «Juego en pareja» hecho) y 3.º BGU Misión Cóndor (dos placas Arduino que se hablan, en un juego). Mientras se preparan siguen fuera de la portada; se abren con `?juego=brawl` en la dirección.
+**Juegos para 2 (aprobado, `docs/PLAN-JUEGOS-2.md`):** 9.º Cocina Bot, 10.º Brawl Bots para 2 (en curso: mundo «Juego en pareja», código de duelo y **Aprende de 10.º** hechos: `46-aprende-brawl.js`, 5 lecciones y 20 ejercicios con bloques) y 3.º BGU Misión Cóndor (dos placas Arduino que se hablan, en un juego). Mientras se preparan siguen fuera de la portada; se abren con `?juego=brawl` en la dirección.
 
 **La app es solo Robo Misiones.** Los demás juegos están pausados: no salen en la portada (`SOLO_ROBO` en `99-app.js`), pero su código y sus pruebas siguen (ver `docs/JUEGOS-PAUSADOS.md`). La portada es la bienvenida de Robo Misiones (`39-bienvenida.js`: libro abierto con la ilustración, las 8 islas, el progreso y «▶ Jugar»). **El plan pedagógico (qué concepto enseña cada isla y cada nivel) está en `docs/PLAN-ROBO.md`**: léelo antes de cambiar niveles. Desde la fase 2 (diciembre 2026) los niveles deben **necesitar** el concepto de su isla: `probar_soluciones.py` quita el concepto de la solución y comprueba que así no gana (estricto en las islas de `NECESITA`; hoy, la Fábrica con el «mando con pocos botones», Neón con puertas que piden cuentas, el Cielo con el «control pequeño», la Cueva con **puentes de cristal** que piden la linterna con temporizador, el Hielo con la **tormenta de nieve** que congela las teclas y el Desierto con ↑ de un toque y «repetir hasta que»). Desde la fase 5, el **Solo 3 y el jefe** del Desierto, Neón y Cielo piden un **programa automático** («al hacer clic en ▶» + «por siempre» + «si»: zonas de **apagón**, mando sin la tecla clave, ruido y trueno); los jefes se prueban con robots de prueba en `probar_progreso.py`. La guía en PDF «Qué enseña cada nivel» se rehace con `python tools/guia_niveles.py` (sale en `entregas/`, privada).
 
@@ -55,6 +55,7 @@ tests/test_assets.py           ← conversor de SVG
 tests/probar_servidor.js       ← lógica del servidor de cuentas (Node, con hoja simulada)
 tests/probar_cuentas.py        ← cuentas de grupo (crear, agregar compañeros), sincronización, ranking y panel (navegador, servidor simulado)
 tests/probar_duelo.py          ← código de duelo de Brawl Bots (exportar, leer, rechazar códigos malos, rival de otro grupo)
+tests/probar_aprende_brawl.py  ← Aprende de 10.º (las 5 lecciones abren, los 20 ejercicios ganan con su solución, nota)
 tests/probar_profe.py          ← versión profe (soluciones cargadas, «Verla jugar», todas las soluciones)
 src/profe/profe.js             ← solo entra en dist/aprende-a-programar-profe.html (NO se sube a git ni a Pages)
 servidor/Codigo.gs             ← servidor de cuentas: Apps Script que el profesor pega en su hoja (guía: servidor/LEEME.md)

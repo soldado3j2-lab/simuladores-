@@ -11,7 +11,13 @@
    en su panel y en «Descargar notas».
    ========================================================= */
 const APR_KEY='robomisiones_aprende';   // clave vieja (antes de las notas): se pasa a store.apr una vez
-const APR={lec:null,pag:0,t:[],tecla:null};
+const APR={lec:null,pag:0,t:[],tecla:null,juego:'robo'};
+// dos juegos con Aprende: Robo Misiones (LECCIONES, 8.º) y Brawl Bots (LECCIONES_BR, 10.º, en 46-aprende-brawl.js)
+const aprLecs=j=>((j||APR.juego)==='brawl'&&typeof LECCIONES_BR!=='undefined')?LECCIONES_BR:LECCIONES;
+const aprCorto=l=>l.corto||RM_CORTO[l.id]||l.isla;
+const aprIcono=l=>l.icono?`<span class="apr-isla apr-ico">${l.icono}</span>`:aprImg('isla_'+l.isla,'🏝️','apr-isla');
+const aprCabTxt=l=>{ if(l.cab) return l.cab; const w=GAMES.robo.worlds[l.id]||{}; return `Isla ${w.n||''} · ${w.name||''}`; };
+const aprNiveles=l=>l.juego==='brawl'?GAMES.brawl.levels:GAMES.robo.levels;
 // store.apr = {t:{'pradera:1':1|0} primer intento de cada pregunta, ok:{'pradera:1':1} ya resuelta}
 function aprDatos(){ if(!store.apr||typeof store.apr!=='object'||Array.isArray(store.apr)) store.apr={}; const a=store.apr;
   for(const k of ['t','ok']) if(!a[k]||typeof a[k]!=='object'||Array.isArray(a[k])) a[k]={}; return a; }
@@ -460,21 +466,25 @@ function aprEjercicio(ej,n,lec){
 const APR_PAGS=[['entiende','📖 Entiende'],['prueba','🕹️ Pruébalo'],['ejercicios','🧩 Ejercicios'],['test','📝 Test'],['juego','🎮 Al juego']];
 function aprIrA(k){ const i=APR_PAGS.findIndex(p=>p[0]===k); if(i>=0){ APR.pag=i; renderAprende(); } }
 function abrirAprende(id){
-  aprCargar(); APR.lec=LECCIONES.find(l=>l.id===id)||APR.lec||LECCIONES[0]; APR.pag=0;
+  aprCargar();
+  const j=(typeof LECCIONES_BR!=='undefined'&&(String(id).startsWith('br_')||id==='brawl'))?'brawl':'robo';
+  if(j!==APR.juego) APR.lec=null; APR.juego=j; const L=aprLecs();
+  APR.lec=L.find(l=>l.id===id)||(L.includes(APR.lec)?APR.lec:L[0]); APR.pag=0;
+  const t=$('aprImprimirTodas'); if(t) t.textContent=`🖨️ Las ${L.length} fichas`;
+  const bk=$('aprBack'); if(bk) bk.textContent=j==='brawl'?'← Misiones':'← Inicio';
   renderAprende(); show('aprende');
 }
 function aprMarca(){
-  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=LECCIONES.find(x=>x.id===b.dataset.lec), n=aprNota(l);
+  document.querySelectorAll('#aprLista [data-lec]').forEach(b=>{ const l=aprLecs().find(x=>x.id===b.dataset.lec), n=aprNota(l);
     b.querySelector('small').textContent=n.empezada?`Nota ${aprNotaTxt(n.nota)} / 10${n.completa?' ✓':''}`:'sin empezar'; b.classList.toggle('lista',n.completa); });
   const nb=$('aprNota'); if(nb&&APR.lec){ const n=aprNota(APR.lec); nb.innerHTML=`<small>Nota del grupo</small><div>${n.empezada?`<b>${aprNotaTxt(n.nota)}</b>`:'<b class="vacia">sin nota</b>'}<span> / 10</span></div><em>📝 test ${n.bien}/${n.nt} · 🧩 bloques ${n.prog}/${n.np}</em>`; }
 }
 function renderAprende(){
   aprPara();
   const lista=$('aprLista'), lec=APR.lec;
-  lista.innerHTML=LECCIONES.map((l,i)=>`<button class="apr-lec${l===lec?' activa':''}" data-lec="${l.id}" type="button">${aprImg('isla_'+l.isla,'🏝️','apr-isla')}<span><b>${i+1}. ${RM_CORTO[l.id]||l.isla}</b>${l.titulo}<small></small></span></button>`).join('');
-  lista.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>{ APR.lec=LECCIONES.find(l=>l.id===b.dataset.lec); APR.pag=0; renderAprende(); });
-  const w=GAMES.robo.worlds[lec.id]||{};
-  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>Isla ${w.n||''} · ${w.name||''}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div><div class="apr-nota" id="aprNota"></div>`;
+  lista.innerHTML=aprLecs().map((l,i)=>`<button class="apr-lec${l===lec?' activa':''}" data-lec="${l.id}" type="button">${aprIcono(l)}<span><b>${i+1}. ${aprCorto(l)}</b>${l.titulo}<small></small></span></button>`).join('');
+  lista.querySelectorAll('[data-lec]').forEach(b=>b.onclick=()=>{ APR.lec=aprLecs().find(l=>l.id===b.dataset.lec); APR.pag=0; renderAprende(); });
+  $('aprCab').innerHTML=`<div class="apr-cab-t"><small>${aprCabTxt(lec)}</small><h2>${lec.titulo}</h2><p>«${lec.pregunta}»</p></div><div class="apr-nota" id="aprNota"></div>`;
   aprMarca();
   $('aprPags').innerHTML=APR_PAGS.map(([k,t],i)=>`<button class="apr-pag${i===APR.pag?' activa':''}" data-p="${i}" type="button" role="tab" aria-selected="${i===APR.pag}">${t}</button>`).join('');
   $('aprPags').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ APR.pag=+b.dataset.p; renderAprende(); });
@@ -493,20 +503,21 @@ function renderAprende(){
     d.innerHTML=`<p class="apr-ayuda">Programa con <b>bloques</b>, como en el juego. Pulsa ▶ y mira si tu robot lo logra. Cada ejercicio ganado suma a la nota.</p>`;
     L.forEach((lv,i)=>{ const ok=!!store.done[lv.id], b=document.createElement('button'); b.type='button'; b.className='apr-tej'+(ok?' hecho':'');
       b.innerHTML=`<span class="apr-tej-n">${i+1}</span><span class="apr-tej-t"><span class="apr-dif d${lv.ejercicio||i+1}">${lv.dif||''}</span><b>${lv.title}</b><span>${lv.goal}</span><span class="apr-chips">${lv.chips.map(c=>`<i>${c}</i>`).join('')}</span></span><span class="apr-tej-ir">${ok?'✓ Logrado<br><small>Volver a hacerlo</small>':'▶ Programar'}</span>`;
-      b.onclick=()=>apAbrir(lv.id); d.appendChild(b); });
+      b.onclick=()=>(lv.id.startsWith('bx_')&&typeof bxAbrir==='function'?bxAbrir:apAbrir)(lv.id); d.appendChild(b); });
     cu.appendChild(d); cu.appendChild(aprSigue('Ir al test →',3));
   } else if(pag==='test'){
     const t=document.createElement('p'); t.className='apr-ayuda apr-aviso'; t.innerHTML='📝 Para la nota cuenta <b>tu primera respuesta</b> de cada pregunta. Piénsala bien antes de elegir.'; cu.appendChild(t);
     lec.ejercicios.forEach((ej,i)=>cu.appendChild(aprEjercicio(ej,i+1,lec)));
     cu.appendChild(aprSigue('Practícalo en el juego →',4));
   } else {
-    const L=GAMES.robo.levels, d=document.createElement('div'); d.className='apr-juego';
+    const J=lec.juego==='brawl'?'brawl':'robo', L=aprNiveles(lec), d=document.createElement('div'); d.className='apr-juego'; const antes=GAME; GAME=J;
     d.innerHTML=`<p>Ya entiendes <b>${lec.titulo.toLowerCase()}</b>. Estos niveles lo piden:</p>`;
     for(const id of lec.practica){ const i=L.findIndex(l=>l.id===id); if(i<0) continue; const lv=L[i], ab=isUnlocked(i);
       const b=document.createElement('button'); b.type='button'; b.className='apr-nivel'+(ab?'':' cerrado')+(store.done[id]?' hecho':'');
       b.innerHTML=`<b>${etiquetaNivel(lv)||'Nivel'}</b> ${lv.title}<small>${store.done[id]?'✓ ganado':ab?'▶ Jugar':'🔒 todavía con candado'}</small>`;
-      b.onclick=()=>{ if(!isUnlocked(i)) return toast('🔒 Gana las misiones anteriores para abrir este nivel'); GAME='robo'; aprPara(); abrirNivel(lv,i); };
+      b.onclick=()=>{ GAME=J; if(!isUnlocked(i)){ toast('🔒 Gana las misiones anteriores para abrir este nivel'); return; } aprPara(); if(J==='robo') abrirNivel(lv,i); else openLevel(lv,i); };
       d.appendChild(b); }
+    GAME=antes;
     cu.appendChild(d);
     if(lec.luego){ const a=document.createElement('div'); a.className='apr-enlace apr-luego'; a.innerHTML=aprLuegoH(lec); cu.appendChild(a); }
   }
@@ -528,7 +539,7 @@ function aprFichaSim(lec){
     neon:`<div class="apr-vars"><div class="apr-var"><small>variable</small><b>gemas</b><span>0</span></div><div class="apr-var"><small>variable</small><b>energía</b><span>10</span></div></div><p>Sigue el valor: recoges 3 gemas, lanzas 1 orbe (−3 de energía) y recoges 2 gemas más. gemas = ____ · energía = ____</p>`,
     cielo:`<p>La ⭐ está en la nube 4. ¿Qué valor le das a «súper salto con ( )»? ____ · ¿Y si está en la nube 2? ____</p>`
   }[lec.id]||'';
-  return `<div class="apr-sim">${f}<p class="apr-nota">💻 En la app: «📘 Aprende» → ${RM_CORTO[lec.id]||lec.isla} → «🕹️ Pruébalo».</p></div>`;
+  return `<div class="apr-sim">${f||lec.fichaSim||''}<p class="apr-nota">💻 En la app: «📘 Aprende» → ${aprCorto(lec)} → «🕹️ Pruébalo».</p></div>`;
 }
 function aprFichaEj(ej,n){
   let c='';
@@ -539,16 +550,16 @@ function aprFichaEj(ej,n){
   return `<div class="apr-ej"><p class="apr-q"><b>${n}.</b> ${ej.q}</p>${c}</div>`;
 }
 function aprFicha(lec){
-  const w=GAMES.robo.worlds[lec.id]||{}, L=GAMES.robo.levels;
+  const L=aprNiveles(lec), juego=lec.juego==='brawl'?'Brawl Bots':'Robo Misiones';
   const niveles=lec.practica.map(id=>L.find(l=>l.id===id)).filter(Boolean).map(lv=>`<li><b>${etiquetaNivel(lv)||'Nivel'}</b> · ${lv.title}</li>`).join('');
   return `<article class="apr-ficha">
-    <header><div>${aprImg('isla_'+lec.isla,'','apr-isla')}</div><div><small>Robo Misiones · Isla ${w.n||''} · ${w.name||''}</small><h1>${lec.titulo}</h1><p>«${lec.pregunta}»</p></div>
+    <header><div>${aprIcono(lec)}</div><div><small>${juego} · ${aprCabTxt(lec)}</small><h1>${lec.titulo}</h1><p>«${lec.pregunta}»</p></div>
       <div class="apr-nombre">Nombre: ______________________<br>Curso: ________ Fecha: ________</div></header>
     <h2>📖 Entiende</h2>${lec.antes?`<div class="apr-enlace apr-antes">${aprAntesH(lec)}</div>`:''}${lec.entiende.map(c=>`<div class="apr-tarjeta">${aprTarjetaH(c)}${c.blq?'<div class="apr-asi">🧩 Así se programa:</div>'+aprBlqH(c.blq):''}</div>`).join('')}${lec.luego?`<div class="apr-enlace apr-luego">${aprLuegoH(lec)}</div>`:''}
     <h2>🕹️ Pruébalo</h2>${aprFichaSim(lec)}
     <h2>🧩 Ejercicios con bloques (en la app)</h2><ol>${(typeof apEjerciciosDe==='function'?apEjerciciosDe(lec.id):[]).map(lv=>`<li>${lv.dif||''} · <b>${lv.title}:</b> ${lv.goal}</li>`).join('')}</ol>
     <h2>📝 Test</h2>${lec.ejercicios.map((e,i)=>aprFichaEj(e,i+1)).join('')}
-    <h2>🎮 Al juego</h2><p>Practica lo que aprendiste en estos niveles de Robo Misiones:</p><ul>${niveles}</ul>
+    <h2>🎮 Al juego</h2><p>Practica lo que aprendiste en estos niveles de ${juego}:</p><ul>${niveles}</ul>
   </article>`;
 }
 function aprImprimir(lecs){
@@ -559,15 +570,15 @@ function aprImprimir(lecs){
   setTimeout(()=>{ try{ window.print(); }catch(e){} setTimeout(fin,500); },150);
 }
 // para tools/fichas.py (el PDF): deja todas las fichas listas en la página
-function aprFichasTodas(){ aprCargar(); $('aprPrint').innerHTML=LECCIONES.map(aprFicha).join(''); document.body.classList.add('apr-imprime'); return LECCIONES.length; }
+function aprFichasTodas(j){ aprCargar(); const L=aprLecs(j||'robo'); $('aprPrint').innerHTML=L.map(aprFicha).join(''); document.body.classList.add('apr-imprime'); return L.length; }
 
 /* --- botones --- */
 (function(){
   const b=$('rmAprende'); if(b) b.onclick=()=>abrirAprende();
-  const m=$('btnAprende'); if(m) m.onclick=()=>abrirAprende(MAPA&&MAPA.mundo);
-  $('aprBack').onclick=()=>{ aprPara(); aprProyector(false); show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
+  const m=$('btnAprende'); if(m) m.onclick=()=>abrirAprende(GAME==='brawl'?'brawl':(MAPA&&MAPA.mundo));
+  $('aprBack').onclick=()=>{ aprPara(); aprProyector(false); if(APR.juego==='brawl'){ GAME='brawl'; renderMap(); show('map'); return; } show('home'); if(typeof renderBienvenida==='function') renderBienvenida(); };
   $('aprImprimir').onclick=()=>aprImprimir([APR.lec]);
-  $('aprImprimirTodas').onclick=()=>aprImprimir(LECCIONES);
+  $('aprImprimirTodas').onclick=()=>aprImprimir(aprLecs());
   const pr=$('aprProyectar'); if(pr) pr.onclick=()=>aprProyector(!document.body.classList.contains('apr-proy'));
   window.addEventListener('keydown',e=>{ if(e.key==='Escape'&&document.body.classList.contains('apr-proy')) return aprProyector(false); if(!APR.tecla) return; const s=document.getElementById('aprende'); if(!s||!s.classList.contains('active')) return; const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||t==='TEXTAREA') return; APR.tecla(e); },true);
 })();

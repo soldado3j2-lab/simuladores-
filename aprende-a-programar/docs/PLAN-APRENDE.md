@@ -45,6 +45,10 @@ Por ejemplo, la Fábrica no usa «no», porque «no» se aprende en el Taller.
 El contenido está en `LECCIONES` (`src/js/43-aprende.js`), en los campos `antes`, `luego` y, en cada tarjeta, `vida` y `juego`.
 La ficha impresa (`python tools/fichas.py`) muestra lo mismo.
 
+## Aprende de 10.º (Brawl Bots)
+
+Desde diciembre 2026 hay un segundo juego de lecciones: `LECCIONES_BR` en `src/js/46-aprende-brawl.js` (mismo formato; `juego:'brawl'`, `corto`, `icono` y `cab` en lugar de la isla). 5 lecciones (distancia, energía, mensajes, estados, bloques propios), 4 ejercicios con bloques cada una (`BAPR`, se juegan en la arena de Brawl). Se abre con «📘 Aprende» en el mapa de Brawl. Detalle en `docs/JUEGOS.md` (Brawl, punto 11).
+
 ## Para después (si el profesor lo pide)
 
 - Una pregunta del Test por lección que pase de un ejemplo de la vida a uno del juego.
