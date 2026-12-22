@@ -319,7 +319,14 @@ Misiones:
 6. br8: bloques propios + súper.
 7. Modo batalla: primero en llegar a 5 derribos, en 2 minutos.
 
-**Ajustar:** el nivel «Profe» pierde contra la solución de ejemplo; hay que subirle la dificultad.
+8. **Juego en pareja** (mundo 4, diciembre 2026, plan `docs/PLAN-JUEGOS-2.md`). Dos jugadores, dos programas: pestañas Jugador 1 y Jugador 2 (`players:2`; el Jugador 1 usa la hoja 0 de «Mi robot» y el Jugador 2 la hoja 1).
+   - bp1 «Dos cerebros»: arena partida por un muro (`PARTIDA`); cada jugador vence a 2 patrullas en su lado. Los robots buscan lo de su zona (`brRegiones`).
+   - bp2 «Distrae y ataca»: el **Guardián** (`k`) tiene escudo por delante y mira al robot más cercano; un jugador distrae y avisa con un mensaje, el otro va a la **🔙 espalda del enemigo** (objetivo nuevo).
+   - bp3 «El modo del robot»: máquina de estados con la variable «modo». **Cada robot de Brawl tiene sus propias variables** (`p.vars`, `varsDe` en `10-motor.js`) y se ven debajo de él.
+   - bp4 «Duelo 1 contra 1» y bp5 «2 contra 2»: mejor de 3 rondas en arenas reflejadas (`ARENA`, `ARENA2`, `ARENA3`); sin reaparición; ronda de 45 s (si se acaba el tiempo, gana quien tiene más energía). Si el Jugador 2 no tiene programa, juega el **🤖 robot de práctica** (IA `hunter`).
+9. El rival **Profe** ya no es fácil (diciembre 2026): apunta adonde va a estar el robot, tiene 110 de energía y dispara más rápido. Gana 5 de 5 a la solución de ejemplo del modo batalla y unas 4 de 5 a la de br8.
+
+**Probar sin mostrarlo a los alumnos:** Brawl Bots sigue fuera de la portada; se abre con `?juego=brawl` al final de la dirección (por ejemplo `aprende-a-programar.html?juego=brawl`). `python tests/probar_soluciones.py brawl` prueba un juego pausado si se pide por nombre.
 
 ## 1.º BGU · Fútbol Bots (`GAME='futbol'`, objeto `FB`)
 

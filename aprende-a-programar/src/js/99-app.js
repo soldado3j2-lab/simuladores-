@@ -61,6 +61,9 @@ function pintarPortadas(){
 setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },700);
 setTimeout(()=>{ if($('home').classList.contains('active')&&!SOLO_ROBO) pintarPortadas(); },2000);
 renderCourses();
+/* Juegos en preparación (plan de juegos para 2, diciembre 2026): no salen en la portada, pero se abren con
+   ?juego=brawl en la dirección, para que el profesor los pruebe antes de mostrarlos a un curso. */
+(function(){ try{ const q=new URLSearchParams(location.search).get('juego'); if(q&&GAMES[q]&&q!=='apr'){ GAME=q; if(typeof MAPA!=='undefined') MAPA.mundo=null; renderMap(); show('map'); } }catch(e){} })();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
 const hc=$('homeCanvas'); hc.width=640*DPR; hc.height=240*DPR; const hctx=hc.getContext('2d');

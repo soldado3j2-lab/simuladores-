@@ -154,6 +154,8 @@ def main():
         page.goto(HTML.as_uri())
         page.wait_for_timeout(500)
         juegos = page.evaluate("[...GAME_ORDER, ...(GAMES.apr ? ['apr'] : [])]")   # apr: taller de Aprende (oculto en la portada)
+        if SOLO and SOLO not in juegos and page.evaluate(f"!!GAMES['{SOLO}']"):
+            juegos.append(SOLO)   # un juego pausado (no sale en la portada) se prueba si se pide por nombre
         malos = 0
         for g in juegos:
             if SOLO and g != SOLO:
