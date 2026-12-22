@@ -17,7 +17,7 @@ archivo, se abre con doble clic y no usa internet.
 | `src/bloques.js` | Los bloques del dron y de la mascota |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
 | `src/juego.js`, `pagina.html`, `estilo.css` | La pantalla |
-| `granja-profesor.html` | El juego con todo abierto, 9999 monedas y su propio avance. **Privado:** git lo ignora; no se publica ni se copia en las computadoras de los alumnos |
+| `granja-profesor.html` | El juego con todo abierto, 9999 monedas, el botón «Ver solución» (`src/profesor.js`) y su propio avance. **Privado:** git lo ignora; no se publica ni se copia en las computadoras de los alumnos |
 | `soluciones.json` | Soluciones para las pruebas. **Privado:** no está en GitHub ni dentro del HTML; hay que copiarlo a mano para usar `prueba.cjs` |
 
 El avance del alumno se guarda solo en su navegador (`granjaDrones.v2`), sin nombres. Cada unidad va en orden: «Aprende», fáciles,

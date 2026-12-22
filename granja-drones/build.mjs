@@ -1,5 +1,5 @@
 /* Une todo en granja-drones.html: un solo archivo, sin internet.   node build.mjs */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const leer = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const partes = {
   LETRA: leer("../aprende-a-programar/src/css/letra.css"), ESTILO: leer("src/estilo.css"),
@@ -19,11 +19,13 @@ writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
 
 /* La versión del profesor: el mismo juego con todo abierto. Está en .gitignore: no se publica. Su clave es otra para no tocar el avance de un alumno en la misma computadora */
+const SOL = existsSync(new URL("soluciones.json", import.meta.url)) && JSON.parse(leer("soluciones.json"));
 const profe = [
   ['CLAVE = "granjaDrones.v2"', 'CLAVE = "granjaDrones.profesor"'],
   ["const hecho = (q) =>", "guardado.aprendidas = TODAS.map((u, i) => i); guardado.ganadas = TODAS.flatMap((u) => u.ejercicios.map((q) => q.id)); guardado.monedas = 9999;\nconst hecho = (q) =>"],
   ['<button id="pSig"${acabada ? "" : " disabled"}>', '<button id="pSig">'],
   ["<span>Granja de drones</span></h1>", "<span>Granja de drones · Profesor</span></h1>"], ["<title>Granja de drones</title>", "<title>Granja de drones · Profesor</title>"],
+  ["</script></body>", `</script><script>const SOLUCIONES = ${JSON.stringify(SOL ? { ...SOL.nuevas, u4e: SOL.u4e } : {})};\n${leer("src/profesor.js")}</script></body>`],
 ].reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error("Versión del profesor: no encuentro una sola vez " + a); return t.replace(a, () => b); }, html);
 writeFileSync(new URL("granja-profesor.html", import.meta.url), profe);
-console.log("granja-profesor.html: privado, no se publica");
+console.log("granja-profesor.html: privado, no se publica" + (SOL ? "" : " (sin soluciones: falta soluciones.json)"));

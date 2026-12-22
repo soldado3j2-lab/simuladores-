@@ -236,6 +236,13 @@ async function posicionesAMano() { /* arma programas con posiciones como un alum
   const r = await probar(p, { setup: ["explorar:1:1"], fun: ["explorar:1:1"] }); ok("una receta de dos números que se llama a sí misma avisa", !r.gana && r.msg.includes("sí misma"), r.msg);
   await abrirEj(p, "u13d"); await p.click("#verCircuito"); ok("el circuito usa el sensor de sonido en A5", (await p.locator("#planos").innerText()).includes("A5")); await foto(p, "circuito-sonido"); await p.click("#circuito form button"); await p.context().browser().close();
 }
+/* Los 79 programas del botón «Ver solución», en tres grupos para no demorar */
+const [botonA, botonB, botonC] = [0, 1, 2].map((k) => ({ [`boton${"ABC"[k]}`]: async () => {
+  const p = await abrir(1366, 768, null, { deviceScaleFactor: 1 }), malas = []; await p.goto(HTML.replace("granja-drones.html", "granja-profesor.html"));
+  const ids = (await p.evaluate(() => TODAS.flatMap((u) => [...u.ejercicios, ...u.aprende.filter((q) => SOLUCIONES[q.id])]).map((q) => q.id))).filter((x, i) => i % 3 === k);
+  for (const id of ids) { const r = await p.evaluate(async (i) => { const corre = async () => { rapido = true; await iniciar(); rapido = false; if (!$("#preg").hidden) { $("#resp").value = buscada(M, estado).h; await $("#preg").onsubmit(new Event("submit")); } }; abrir(i); if (bSol.hidden) return "sin botón"; bSol.click(); await corre(); if (i === "u4e") { bSol.click(); await corre(); } return !$("#gano").hidden || (M.pagina !== undefined && acabada) ? "" : $("#msg").textContent; }, id); if (r) malas.push(`${id}: ${r}`); }
+  ok(`${ids.length} ejercicios se ganan con lo que pone «Ver solución»`, ids.length > 20 && !malas.length, malas.join(" · ")); await p.context().browser().close();
+} }[`boton${"ABC"[k]}`]));
 async function profesor() { /* todo abierto, sin tocar el avance del alumno, y nada de esto en el juego público */
   const leer = (f) => require("fs").readFileSync(path.join(__dirname, f), "utf8"); ok("el juego público no trae el modo profesor", !/granjaDrones\.profesor|· Profesor|monedas = 9999/.test(leer("granja-drones.html"))); ok("git ignora la versión del profesor", leer(".gitignore").split("\n").includes("granja-profesor.html"));
   const p = await abrir(1366, 768, { aprendidas: [0], ganadas: ["u1a"], monedas: 7 }), alumno = () => p.evaluate(() => localStorage.getItem("granjaDrones.v2")), antes = await alumno(); await p.goto(HTML.replace("granja-drones.html", "granja-profesor.html")); await p.waitForTimeout(400);
@@ -244,7 +251,10 @@ async function profesor() { /* todo abierto, sin tocar el avance del alumno, y n
   await abrirEj(p, "u15-0"); await foto(p, "profesor"); await p.click("#pSig"); ok("pasa las páginas de «Aprende» sin correrlas", await p.evaluate(() => M.id === "u15-1"));
   await p.click("#bUnidades"); await p.click("[data-zona=pantano]"); await foto(p, "profesor-menu"); await p.click("#lista [data-m=u15e]"); ok("entra a un extremo desde el menú", await p.evaluate(() => M.id === "u15e")); const r = await probar(p, de(SOL.nuevas.u15e)); ok("los ejercicios se ganan igual", r.gana, JSON.stringify(r));
   await p.evaluate(() => { guardado.monedas = 5; escribir(); }); await p.reload(); await p.waitForTimeout(300); ok("al volver a abrir recupera sus monedas y su lugar", await bolsa(p) === 9999 && await p.evaluate(() => !!M.bioma)); ok("no toca el avance del alumno en la misma computadora", await alumno() === antes && !!antes);
-  await p.setViewportSize({ width: 390, height: 844 }); ok("la versión del profesor cabe en el celular", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.context().browser().close();
+  ok("el juego público no trae soluciones ni su botón", !/SOLUCIONES|bSol/.test(leer("granja-drones.html")));
+  await abrirEj(p, "m2"); const mia = await p.evaluate(() => { prog.setup = limpiar(armar(["avanzar"]), M); cambiar(); return JSON.stringify(prog.setup); }); await p.click("#bSol"); ok("«Ver solución» pone los bloques", await p.locator("#wsp .blk").count() > 2 && await p.locator("#bSol").innerText() === "Volver a lo mío"); await p.waitForTimeout(1500); await foto(p, "ver-solucion"); await p.click("#bSol"); ok("«Volver a lo mío» devuelve su programa", await p.evaluate(() => JSON.stringify(prog.setup)) === mia);
+  await abrirEj(p, "libre"); ok("en la granja libre no hay botón", await p.locator("#bSol").isHidden());
+  await abrirEj(p, "u15e"); await p.setViewportSize({ width: 390, height: 844 }); ok("la versión del profesor cabe en el celular", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await p.context().browser().close();
 }
 async function celularBiomas() {
   const p = await abrir(390, 844, con(15), { isMobile: true, hasTouch: true }), cabe = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), alto = async (q) => (await p.locator(q).boundingBox()).height;
@@ -307,7 +317,7 @@ async function celular() {
 (async () => {
   if (!PARTES) execFileSync(process.execPath, [path.join(__dirname, "build.mjs")], { stdio: "inherit" });
   /* De 3 en 3 ventanas: con más, una computadora de 4 núcleos se ahoga y las esperas fallan */
-  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas, profesor].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
+  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas, profesor, botonA, botonB, botonC].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
   await Promise.all([una(), una(), una()]);
   ok("sin errores", !errores.length, errores.slice(0, 4).join(" | ")); ok("sin pedir nada a internet", !red.length, red.join(" "));
   console.log(fallas ? `\n${fallas} FALLA(S)` : "\n0 fallos"); process.exit(fallas ? 1 : 0);
