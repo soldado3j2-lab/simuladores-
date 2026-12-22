@@ -269,11 +269,17 @@ async function iniciar() {
     if (M.libre) while (prog.loop.length && estado.turno !== t) { t = estado.turno; await I.loop(); }
     if (M.libre) throw FIN_DIA;
     const suerte = M.pagina === undefined && M.unidad > 3 && gana(estado) ? await comprobar() : "";
-    if (suerte) { resaltar(); decir(`Con estos números salió, pero probé tu programa con otros y falló: ${suerte}`, "mal"); } else if (M.pagina !== undefined) { resaltar(); if (M.opciones) { const bien = eleccion === M.buena; decir(`${bien ? "¡Bien!" : "No era esa."} ${M.porque}`, bien ? "" : "mal"); acabada = true; } else { decir("Así se hace. Prueba lo que quieras o toca «Siguiente»."); acabada = true; } pagina(); } else if (gana(estado) && estado.celdas.flat().some((q) => q.pide === "medir")) { resaltar(); $("#preg label").textContent = `¿Qué número salió en la planta más ${M.humeda ? "húmeda" : "seca"}?`; $("#resp").value = ""; $("#preg").hidden = false; $("#resp").focus(); } else if (gana(estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(M, estado), "mal");
+    if (suerte) { resaltar(); decir(`Con estos números salió, pero probé tu programa con otros y falló: ${suerte}`, "mal"); } else if (M.pagina !== undefined) { resaltar(); if (M.opciones) { const bien = eleccion === M.buena; decir(`${bien ? "¡Bien!" : "No era esa."} ${M.porque}`, bien ? "" : "mal"); acabada = true; } else { const falta = acabada ? "" : retoFalta(); decir(falta || "Así se hace. Prueba lo que quieras o toca «Siguiente».", falta ? "mal" : ""); acabada = acabada || !falta; } pagina(); } else if (gana(estado) && estado.celdas.flat().some((q) => q.pide === "medir")) { resaltar(); $("#preg label").textContent = `¿Qué número salió en la planta más ${M.humeda ? "húmeda" : "seca"}?`; $("#resp").value = ""; $("#preg").hidden = false; $("#resp").focus(); } else if (gana(estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(M, estado), "mal");
   } catch (e) {
     if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
   }
   corriendo = false; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
+}
+/* Una página que pide un cambio no se pasa solo con «Iniciar» */
+const sinId = (p) => JSON.stringify(p, (k, v) => (k === "id" ? undefined : v));
+function retoFalta() {
+  if (!M.reto) return ""; if (sinId(prog) === sinId(deInicio())) return "Corrió igual que antes. Ahora te toca a ti: haz el cambio que pide la tarjeta y toca «Iniciar».";
+  return M.reto === true ? (gana(estado) ? "" : loQueFalta(M, estado)) : M.reto(estado) ? "" : "Vas bien, pero todavía no es eso. Lee otra vez la tarjeta.";
 }
 $("#preg").onsubmit = async (e) => {
   e.preventDefault(); $("#preg").hidden = true; const seca = buscada(M, estado), n = +$("#resp").value;
@@ -343,7 +349,7 @@ let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */
 function pagina() {
   const p = $("#paginas"); p.hidden = M.pagina === undefined; if (p.hidden) return; const u = TODAS[M.unidad], fin = M.pagina === u.aprende.length - 1;
-  p.innerHTML = (M.opciones ? `<div class="opciones">${M.opciones.map((t, i) => `<button data-op="${i}" class="${acabada && i === M.buena ? "bien" : i === eleccion ? "elegida" : ""}"${acabada ? " disabled" : ""}>${t}</button>`).join("")}</div>` : "") + `<div class="pie"><span>${M.pagina + 1} de ${u.aprende.length}</span><button id="pSig"${acabada ? "" : " disabled"}>${fin ? "A los ejercicios" : "Siguiente"}</button></div>`;
+  p.innerHTML = (M.dibujo ? `<div class="demo" aria-hidden="true"><i>avanzar</i><i>regar</i><b>sembrar</b></div>` : "") + (M.opciones ? `<div class="opciones">${M.opciones.map((t, i) => `<button data-op="${i}" class="${acabada && i === M.buena ? "bien" : i === eleccion ? "elegida" : ""}"${acabada ? " disabled" : ""}>${t}</button>`).join("")}</div>` : "") + `<div class="pie"><span>${M.pagina + 1} de ${u.aprende.length}</span><button id="pSig"${acabada ? "" : " disabled"}>${fin ? "A los ejercicios" : "Siguiente"}</button></div>`;
 }
 $("#paginas").onclick = (e) => {
   if (corriendo) return; const o = e.target.closest("[data-op]"); if (o) { eleccion = +o.dataset.op; prog = deInicio(); cambiar(); pagina(); iniciar(); return; }
@@ -352,13 +358,13 @@ $("#paginas").onclick = (e) => {
 };
 function abrir(id) {
   M = [LIBRE, ...EJERCICIOS, ...PAGINAS, ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
-  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); destino = "setup";
+  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); destino = "setup";
   $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
-  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre ? (M.bioma ? tablaB() : tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
+  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
-  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); $("#wsp").scrollTop = 0; montar(); marcarVista();
+  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
 }
 /* Vistas de «Mi granja» */
 function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
@@ -371,6 +377,7 @@ const FICHA = {
   bano: dib('<path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z" fill="#4AAAC8"/>'), calor: dib('<circle cx="12" cy="12" r="5" fill="#F2B632"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2"/>'), humedad: dib('<path d="M6 15a4 4 0 0 1 0-8 6 6 0 0 1 11-1 4.5 4.5 0 0 1 1 9z" fill="#DCEBF0"/><path d="M8 19v2M12 18v3M16 19v2"/>'), juego: dib('<circle cx="12" cy="12" r="9" fill="#E0402E"/><path d="M3 12c6-4 12-4 18 0M12 3c-4 6-4 12 0 18"/>'),
   contento: dib('<path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-1.5A5 5 0 0 1 22 8c0 3-2 7-10 13z" fill="#D8466B"/>'), duerme: dib('<path d="M15 3a9 9 0 1 0 6 13A8 8 0 0 1 15 3z" fill="#F2D27A"/>'),
 };
+const GUIA = `<p>La primera vez hay un <b>ejemplo listo</b>: córrelo con «Iniciar» y después cámbialo.</p><ul>${[["mover", "una casilla hacia donde elijas"], ["ir a", "viaja directo a la base o a los corrales"], ["esperar", "deja pasar turnos para que la planta madure (1 segundo es 1 turno)"], ["recoger", "guarda lo que ya está maduro"], ["recargar", "llena semillas y agua, solo en la base"], ["por siempre", "repite lo que pongas debajo, todo el día"]].map(([a, b]) => `<li><b>${a}</b>: ${b}.</li>`).join("")}</ul>`;
 const sinArticulo = (n) => n.replace(/^(las?|el) /, "");
 const tabla = () => "<table><tr><th>Tienes<th>turnos<th>monedas" + [...mios(CULTIVOS).map((k) => CULTIVOS[k]), ...mios(ANIMALES).map((k) => ANIMALES[k])].map((c) => `<tr><td>${c.da || c.nombre}<td>${c.turnos}<td>${c.valor}`).join("") + "</table>";
 

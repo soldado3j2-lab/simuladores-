@@ -24,6 +24,9 @@ El avance del alumno se guarda solo en su navegador (`granjaDrones.v2`), sin nom
 medio, difícil y extremo. Se pasa con los fáciles y el medio; difícil y extremo son opcionales. «Mi granja» (modo libre) está abierta
 desde el comienzo, empieza pequeña y sube un nivel con cada unidad pasada.
 
+**Páginas que piden un cambio:** en «Aprende», `reto` dice qué hay que lograr; sin eso, «Siguiente» no se abre. Cada una necesita su solución en `soluciones.json`.
+«Mi granja» empieza con el programa de `muestra`. El bloque del alumno se llama siempre «mi bloque». Los cuadros por segundo solo se ven en la versión del profesor.
+
 **Monedas:** cada ejercicio paga una vez (10, 30, 50 u 80) y «Mi granja» paga solo lo que se supera el récord, así que repetir no da más. Pasar unidades
 abre cosas en la tienda y las monedas las compran. Precios, valores y tiempos están al comienzo de `src/misiones.js`.
 

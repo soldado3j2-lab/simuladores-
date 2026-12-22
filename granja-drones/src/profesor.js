@@ -16,3 +16,4 @@ bSol.onclick = () => {
   decir(M.id !== "u4e" ? "Esta es una solución. Puede haber otras." : parte === 1 ? "Son dos programas. Este mide: toca Iniciar y después «Ver la segunda parte»." : "Este riega las 3 que pasaron de 700."); rotulo();
 };
 { const abre = abrir, corre = iniciar; abrir = (id) => { mio = null; abre(id); rotulo(); }; iniciar = async () => { await corre(); rotulo(); }; rotulo(); }
+$("#fps").style.display = "block"; /* cuadros por segundo: para probar las computadoras del laboratorio */

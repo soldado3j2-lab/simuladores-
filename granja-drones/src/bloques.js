@@ -31,11 +31,11 @@ Codigo.bloque({
 Codigo.bloque({
   tipo: "xyv", clase: "mov", paleta: "ir a (x, y)", nuevo: () => ({ type: "xyv" }), html: (b, u) => `<div class="blk mov" data-b="${b.id}">${ICONO.xyv}<span>ir a (x, y)</span>${u.x(b)}</div>`,
   analizar: (b, info) => usaNave(info), codigo: (b, g, n) => g.linea(`${nave()[0]}.irA(x, y);`, n, b.id),
-  ejecutar(b, x) { if (bloquesDe(M).includes("explorar") && !x.hondo && !(M.vars || []).includes("x")) throw new Error("x, y solo existen dentro de «mi bloque». Mueve «ir a (x, y)» a la receta."); return x.env.dron("xyv"); },
+  ejecutar(b, x) { if (bloquesDe(M).includes("explorar") && !x.hondo && !(M.vars || []).includes("x")) throw new Error("x, y solo existen dentro de «mi bloque». Mueve ahí «ir a (x, y)»."); return x.env.dron("xyv"); },
 });
 /* Corre la receta y no deja que se llame a sí misma sin fin */
 async function receta(x, nombre) {
-  if (!prog.fun.length) throw new Error(`La receta de «${nombre}» está vacía. Pon bloques en «mi bloque».`); x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error(`Tu receta se llama a sí misma y nunca termina. Saca «${nombre}» de «mi bloque».`);
+  if (!prog.fun.length) throw new Error(`«${nombre}» todavía no sabe qué hacer. Pon bloques debajo de «mi bloque».`); x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error(`«${nombre}» se usa a sí mismo y nunca termina. Saca «${nombre}» de «mi bloque».`);
   await x.correr(prog.fun); x.hondo--;
 }
 const analizarReceta = (b, info) => { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); };
@@ -139,7 +139,7 @@ Codigo.bloque({
   tipo: "repn", clase: "fun", paleta: "repetir número", nuevo: () => ({ type: "repn", body: [] }),
   html: (b, u) => `<div class="cblk fun" data-b="${b.id}"><div class="chd"><span>repetir</span><b class="dato">número</b><span>veces</span>${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,
   codigo(b, g, n) { const c = g.contador(); g.linea(`for (int ${c} = 0; ${c} < numero; ${c}++) {`, n, b.id); g.lista(b.body, n + 1); g.linea("}", n); g.soltar(c); },
-  async ejecutar(b, x) { if (x.numero === undefined) throw new Error("«número» solo existe dentro de «mi bloque». Mueve ese «repetir» a la receta."); for (let i = 0; i < x.numero; i++) { await x.correr(b.body); await x.env.paso(); } },
+  async ejecutar(b, x) { if (x.numero === undefined) throw new Error("«número» solo existe dentro de «mi bloque». Mueve ahí ese «repetir»."); for (let i = 0; i < x.numero; i++) { await x.correr(b.body); await x.env.paso(); } },
 });
 /* El techo del secadero: un servo en el pin A4 (simulado) */
 for (const [tipo, grados] of [["cerrar", 90], ["abrir", 0]]) Codigo.bloque({
