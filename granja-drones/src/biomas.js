@@ -115,7 +115,10 @@ const BIOMAS = [{
   ],
 }];
 const VISTO_DE = { selva: ["xy"], sabana: ["xy", "xyv"], pantano: ["explorar", "xy", "xyv"] };
-const TODAS = [...UNIDADES, ...BIOMAS];
+const TODAS = [...UNIDADES, ...BIOMAS, ...TALLER], N_TALLER = UNIDADES.length + BIOMAS.length;
+/* El orden en que se aprende. Los talleres van entre las unidades 3 y 4, pero al final de TODAS: así el avance guardado, que usa el número de cada unidad, sigue valiendo */
+const RUTA = [0, 1, 2, ...TALLER.map((_, i) => N_TALLER + i), ...TODAS.keys()].filter((i, k, l) => i < TODAS.length && l.indexOf(i) === k);
+TALLER.forEach((u, i) => numerar(u, N_TALLER + i));
 BIOMAS.forEach((u, i) => {
   numerar(u, UNIDADES.length + i);
   for (const q of [...u.aprende, ...u.ejercicios]) q.bioma = u.bioma;

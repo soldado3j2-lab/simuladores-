@@ -14,7 +14,7 @@ function ganadas() { return UNIDADES.filter((u, i) => pasada(i)).length; }
 /* Qué falta para abrir un ejercicio o una página de «Aprende» ("" si ya está abierto) */
 function cierre(q) {
   if (q.libre) return !q.bioma || guardado.aprendidas.includes(deBioma(q.bioma)) ? "" : "Termina «Aprende»";
-  const i = q.unidad, previa = i === UNIDADES.length ? 9 : i - 1; if (hecho(q)) return ""; if (i && !pasada(previa)) return previa < UNIDADES.length ? `Pasa la unidad ${previa + 1}` : `Pasa «${TODAS[previa].lugar}»`; /* la selva se abre con la unidad 10 */ if (q.pagina !== undefined) return "";
+  const i = q.unidad, previa = i === UNIDADES.length ? 9 : RUTA[RUTA.indexOf(i) - 1]; if (hecho(q)) return ""; if (i && !pasada(previa) && !(i === 3 && guardado.aprendidas.includes(3))) return previa < UNIDADES.length ? `Pasa la unidad ${previa + 1}` : `Pasa «${TODAS[previa].lugar}»`; /* la selva se abre con la unidad 10; quien ya iba en la 4 antes de los talleres, sigue */ if (q.pagina !== undefined) return "";
   if (!guardado.aprendidas.includes(i)) return "Termina «Aprende»"; if (q.nivel === "facil") return ""; if (!deNivel(i, "facil").every(hecho)) return "Gana los fáciles"; if (q.nivel === "media") return "";
   if (!deNivel(i, "media").every(hecho)) return "Gana el medio"; return q.nivel === "extrema" && !deNivel(i, "dificil").every(hecho) ? "Gana el difícil" : "";
 }
@@ -66,8 +66,8 @@ function conReceta(l) {
 /* Pila que recibe los bloques al tocarlos en la paleta: se cambia tocando su letrero */
 let destino = "setup";
 function pintar() {
-  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t, c) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}${c ? ` <code>${c}()</code>` : ""}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
-  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
+  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || M.taller || receta || equipo, raiz = (k, t, c) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}${c ? ` <code>${c}()</code>` : ""}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
+  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre || M.taller ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
   if (!total()) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
   const n = total(), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
   $("#borrar").textContent = M.inicial || M.pagina !== undefined ? "Reiniciar" : "Borrar"; $("#codigo").innerHTML = codigoDe().map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b|\bconst\b|\bchar\b|\bbyte\b|\bwhile\b|\bif\b|\belse\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
@@ -126,7 +126,7 @@ const usados = () => [...new Set([...(M.libre || M.bioma ? [] : ["tomate"]), ...
 const conDos = () => (M.libre && !M.bioma && !M.kit && ganadas() > 10 ? { ...M, dosDrones: true } : M);
 /* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
 function montar() {
-  if (mundo) mundo.cerrar(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
+  if (mundo) mundo.cerrar(); $("#taller").hidden = true; document.body.classList.toggle("en-taller", !!M.taller); if (M.taller) { mundo = null; $("#lienzo").replaceChildren(); $("#vistas").hidden = true; montarTaller(); return; } const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
   const mapa = deSuelo(mapaDe(M)); montados = usados(); $("#vistas").hidden = !M.libre || M.kit || mapa.length < 2;
   cosas = M.bioma ? cosasDe(M) : [];
   mundo = Mundo3D.crear(c, escena(mapa, M.bioma ? { bioma: M.bioma, cosas, decorados: guardado.adornos.filter((k) => DECORADOS[k] && DECORADOS[k].bioma === M.bioma), dron: robotDe(M.bioma), cultivos: [], adornos: [] } : { nivel: ganadas() + 1, libre: M.libre, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: montados, sonda: sensoresDe(M).includes("humedad"), ayudante: !!(M.ayuda || conDos().dosDrones) })); dibujos = 0;
@@ -135,8 +135,9 @@ function montar() {
 const pasea = (t) => (M.bioma ? (pasearB(mundo, estado, cosas, t), gente(mundo, estado, t)) : pasear(mundo, estado.mapa, t));
 let dia = 1, antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
-  requestAnimationFrame(cuadro); if (!mundo) return; const dt = Math.min(60, t - antes); antes = t;
+  requestAnimationFrame(cuadro); const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
+  if (!mundo) return; /* en el taller no hay 3D */
   for (const v of [V1, V2]) if (v.vuela) v.giro += dt * 0.045;
   if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: -446 + Math.cos(t / 5000) * 48, y: -92 + Math.sin(t / 5000) * 40, rz: t / 5000 - Math.PI / 2 }); pasea(t); sueltos(mundo, t); }
   if (V1.sigue) { const dx = V1.x - 30 - V1.mx, dy = V1.y - 42 - V1.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); V1.mx += dx / d * p; V1.my += dy / d * p; V1.mrz = Math.atan2(dy, dx); V1.mz = Math.abs(Math.sin(t / 90)) * 5; } else V1.mz = 0; }
@@ -180,6 +181,7 @@ function letreros() {
 /* Los robots de tierra no despegan */
 const piso = () => (estado.dron.tierra ? 4 : SUELO + 9), arriba = () => (estado.dron.tierra ? 4 : ALTO);
 function reiniciar() {
+  if (M.taller) { reiniciarTaller(); return; }
   ve = V1; const D = M.bioma ? ROBOTS[robotDe(M.bioma)] : DRONES[elegido(DRONES, guardado.dron)]; estado = nuevoEstado(conDos(), mapaDe(M), M.kit ? { ...D, semillas: 999, agua: 999 } : D); if (M.kit) { Object.assign(estado, { kit: true, leds: {} }); pintarMesa(); } $("#preg").hidden = true; $("#lineas").innerHTML = ""; const [x, y] = lugar(estado.mapa, estado.f, estado.c); crecer = false;
   Object.assign(ve, { x, y, z: piso(), rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); Object.assign(V2, { x: x - 64, y, z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, ancho: false }); numeros();
 }
@@ -267,6 +269,7 @@ async function iniciar() {
   if (!n) { decir("Tu programa está vacío. Agrega un bloque para empezar.", "mal"); return; }
   if (n > M.maximo) { decir(`Tu programa tiene ${n} bloques y en la memoria del dron solo caben ${M.maximo}. ¿Qué parte se repite?`, "mal"); return; }
   if (prog.dos.some((b) => b.type !== "recibir")) { decir("En el dron ayudante todo va dentro de un «al recibir».", "mal"); return; }
+  if (M.taller) { await correrTaller(); return; }
   if (usados().some((k) => !montados.includes(k))) { const c = { ...mundo.cam }; montar(); Object.assign(mundo.cam, c); }
   corriendo = true; reiniciar(); decir(""); boton(); V1.vuela = !estado.dron.tierra; V2.vuela = !!estado.otro;
   try {
@@ -287,9 +290,10 @@ async function iniciar() {
   corriendo = porPasos = false; if (M.kit) mandar("rav"); espera = null; respuesta = ""; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
 }
 /* Una página que pide un cambio no se pasa solo con «Iniciar» */
+const COMO_ANTES = "Corrió igual que antes. Ahora te toca a ti: haz el cambio que pide la tarjeta y toca «Iniciar».";
 const sinId = (p) => JSON.stringify(p, (k, v) => (k === "id" ? undefined : v));
 function retoFalta() {
-  if (!M.reto) return ""; if (sinId(prog) === sinId(deInicio())) return "Corrió igual que antes. Ahora te toca a ti: haz el cambio que pide la tarjeta y toca «Iniciar».";
+  if (!M.reto) return ""; if (sinId(prog) === sinId(deInicio())) return COMO_ANTES;
   return M.reto === true ? (gana(estado) ? "" : loQueFalta(M, estado)) : M.reto(estado) ? "" : "Vas bien, pero todavía no es eso. Lee otra vez la tarjeta.";
 }
 $("#preg").onsubmit = async (e) => {
@@ -309,8 +313,9 @@ function cartel() {
     const n0 = pasada(M.unidad), u = TODAS[M.unidad], prox = u.ejercicios[u.ejercicios.indexOf(M) + 1], paga = NIVELES[M.nivel].monedas;
     if (hecho(M)) premio = "Ya habías cobrado las monedas de este ejercicio."; else { guardado.ganadas.push(M.id); guardado.monedas += paga; premio = `+${paga} monedas.`; }
     if (!n0 && pasada(M.unidad) && M.bioma) { titulo = `¡${u.lugar}: bioma pasado!`; premio += ` En la tienda se abren: ${nombresAbiertos(1, M.bioma)}.`; }
+    else if (!n0 && pasada(M.unidad) && M.taller) { titulo = `¡${u.lugar} pasado!`; premio += " Ahora hazlo de verdad: arma el circuito con tu kit y toca «Mi placa»."; }
     else if (!n0 && pasada(M.unidad)) { titulo = `¡Unidad ${M.unidad + 1} pasada!`; premio += ` Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.${ganadas() === UNIDADES.length ? " ¡Terminaste el curso! Tu diploma está en «Unidades»." : ""}`; }
-    if (M.nivel === "facil") sig = [prox.id, "Siguiente"]; else { sig = u.reserva ? [u.reserva.id, "Ir a mi reserva"] : ["libre", "Ir a mi granja"]; if (prox) otro = [prox.id, `Probar el ${NIVELES[prox.nivel].nombre.toLowerCase()}`]; else if (TODAS[M.unidad + 1]) otro = [`u${M.unidad + 2}-0`, nombreDe(M.unidad + 1)]; }
+    if (M.nivel === "facil") sig = [prox.id, "Siguiente"]; else { sig = u.reserva ? [u.reserva.id, "Ir a mi reserva"] : ["libre", "Ir a mi granja"]; const sigue = RUTA[RUTA.indexOf(M.unidad) + 1]; if (M.taller) sig = [`u${sigue + 1}-0`, nombreDe(sigue)]; if (prox) otro = [prox.id, `Probar el ${NIVELES[prox.nivel].nombre.toLowerCase()}`]; else if (sigue && !M.taller) otro = [`u${sigue + 1}-0`, nombreDe(sigue)]; }
   }
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = () => abrir(q[0]); } }
@@ -325,12 +330,12 @@ $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#ve
 $("#veloz").onclick = () => { veloz = !veloz; $("#veloz").setAttribute("aria-pressed", String(veloz)); };
 
 /* ---------- Unidades, ejercicios y «Aprende» ---------- */
-const deInicio = () => ({ setup: limpiar(armar(M.inicial || M.prog), M), loop: [], fun: limpiar(armar(M.fun), M), dos: limpiar(armar(M.dos), M) }), PAGINAS = TODAS.flatMap((u) => u.aprende);
-const monitores = (m) => m.kit ? [] : m.bioma ? [m.libre && "turno", "lugar", (m.bloques.includes("alimentar") || m.bloques.includes("dar")) && "comida", m.libre && "visitas", m.libre && "puntos", ...(m.libre ? ["cuenta"] : sensoresDe(m).filter((k) => k !== "x" && k !== "y")), ...(m.bloques.includes("xyv") && !m.libre ? ["x", "y"] : []), m.bloques.includes("mostrar") && !m.libre && "display"].filter(Boolean) : (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
+const deInicio = () => ({ setup: limpiar(armar(M.inicial || M.prog), M), loop: limpiar(armar(M.siempre), M), fun: limpiar(armar(M.fun), M), dos: limpiar(armar(M.dos), M) }), PAGINAS = TODAS.flatMap((u) => u.aprende);
+const monitores = (m) => m.kit || m.taller ? [] : m.bioma ? [m.libre && "turno", "lugar", (m.bloques.includes("alimentar") || m.bloques.includes("dar")) && "comida", m.libre && "visitas", m.libre && "puntos", ...(m.libre ? ["cuenta"] : sensoresDe(m).filter((k) => k !== "x" && k !== "y")), ...(m.bloques.includes("xyv") && !m.libre ? ["x", "y"] : []), m.bloques.includes("mostrar") && !m.libre && "display"].filter(Boolean) : (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
 const ESTRELLA = { facil: "", media: "", dificil: "★", extrema: "★★" };
 function boton1(q, corto) { const c = cierre(q), n = NIVELES[q.nivel]; return `<button data-m="${q.id}" data-cerrada="${c ? 1 : 0}"${c ? " disabled" : ""} class="n-${q.nivel}${hecho(q) ? " hecha" : ""}"${q === M ? ' aria-current="page"' : ""} title="${q.titulo}${c ? ". " + c : ""}">${corto ? n.nombre + ESTRELLA[q.nivel] : `<b>${n.nombre} ${ESTRELLA[q.nivel]}</b><span>${q.titulo}</span><span>${hecho(q) ? "Ganado" : c || `${n.monedas} monedas`}</span>`}</button>`; }
 function menu() {
-  $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : `Unidad ${M.unidad + 1}`;
+  $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : nombreDe(M.unidad);
   { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre && !M.kit); $("#bKit").toggleAttribute("aria-current", !!M.kit); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
   const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = TODAS[M.unidad];
   p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join("");
@@ -340,7 +345,7 @@ let zona = "";
 function mapaUnidades() {
   $("#zonas").innerHTML = [["", "Mi granja"], ...BIOMAS.map((u) => [u.bioma, u.lugar])].map(([b, t]) => { const c = b && cierre(TODAS[deBioma(b)].aprende[0]); return `<button data-zona="${b}" class="z-${b || "granja"}" aria-pressed="${b === zona}"><b>${t}</b><span>${b ? c || `${guardado.album.filter((k) => FAUNA[k] && FAUNA[k].bioma === b).length} de 12 especies` : `${ganadas()} de ${UNIDADES.length} unidades`}</span></button>`; }).join("");
   const r = zona ? TODAS[deBioma(zona)].reserva : M.bioma && LIBRE, cr = r && cierre(r);
-  $("#lista").innerHTML = (zona ? "" : `<p><button data-m="kit" class="irA">Mi kit</button> Controla el dron con botones y sensores, en pantalla o con tu Arduino.</p>`) + (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + TODAS.map((u, i) => { if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : i + 1 + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
+  $("#lista").innerHTML = (zona ? "" : `<p><button data-m="kit" class="irA">Mi kit</button> Controla el dron con botones y sensores, en pantalla o con tu Arduino.</p>`) + (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + RUTA.map((i) => { const u = TODAS[i]; if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : (u.lugar || i + 1) + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
 }
 const ir = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) { $("#mapa").close(); abrir(b.dataset.m); } };
 $("#misiones").onclick = $("#pasos").onclick = $("#lista").onclick = ir;
@@ -368,10 +373,10 @@ $("#paginas").onclick = (e) => {
   if (!sig && !guardado.aprendidas.includes(M.unidad)) { guardado.aprendidas.push(M.unidad); guardar(); } abrir(sig ? sig.id : u.ejercicios[0].id);
 };
 function abrir(id) {
-  M = [LIBRE, KIT, ...EJERCICIOS, ...PAGINAS, ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
-  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); if (!p && M.kit) prog.loop = limpiar([{ type: "siKit", op: "boton1", body: [{ type: "ir", op: "planta3" }] }, { type: "siKit", op: "boton2", body: [{ type: "ir", op: "base" }] }], M); destino = M.kit ? "loop" : "setup";
-  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.kit ? "Placa Arduino · Crea tu propio programa" : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
-  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre && !M.kit ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); armarMesa(); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
+  M = [LIBRE, KIT, ...EJERCICIOS, ...PAGINAS, ...TALLER.flatMap((u) => u.ejercicios), ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
+  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre || M.taller ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); if (!p && M.kit) prog.loop = limpiar([{ type: "siKit", op: "boton1", body: [{ type: "ir", op: "planta3" }] }, { type: "siKit", op: "boton2", body: [{ type: "ir", op: "base" }] }], M); destino = M.kit || M.taller ? "loop" : "setup";
+  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.kit ? "Placa Arduino · Crea tu propio programa" : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : nombreDe(M.unidad); $("#mMeta").innerHTML = M.meta;
+  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre && !M.kit ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); armarMesa(); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 && !M.taller ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
@@ -477,7 +482,7 @@ const PIEZAS = {
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
   ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
 };
-const piezasDe = () => M.kit ? piezasKit().map((k) => PIEZAS[k]) : [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
+const piezasDe = () => M.kit ? piezasKit().map((k) => PIEZAS[k]) : [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display", M.bloques.includes("nota") && "pito"])].filter(Boolean).map((k) => PIEZAS[k]);
 function verCircuito(arma) {
   const ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);
@@ -485,7 +490,7 @@ function verCircuito(arma) {
   $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En el juego ya está conectado y solo programas. Para verlo en la vida real, toca «Mi placa».";
   $("#circuito").showModal(); $("#circuito").scrollTop = 0;
 }
-$("#verCircuito").onclick = () => verCircuito(M.unidad > 6);
+$("#verCircuito").onclick = () => verCircuito(M.unidad > 6 && !M.taller);
 
 /* ---------- Cámara: un dedo gira, dos dedos o la rueda acercan ---------- */
 const lienzo = $("#lienzo"), dedos = new Map();

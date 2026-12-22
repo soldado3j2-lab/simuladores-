@@ -13,6 +13,7 @@ archivo, se abre con doble clic y no usa internet.
 | `motor/codigo.js`, `motor/mundo3d.js` | Copias exactas del Banco de Arduino (dic. 2026): bloques → C++ y motor 3D. No se editan aquí |
 | `src/misiones.js` | Las unidades («Aprende» y ejercicios), las reglas y las listas de la tienda (precios, valores, tiempos y qué unidad las abre) |
 | `src/biomas.js` | Selva, sabana y pantano: animales, robots, ejercicios, reglas y precios |
+| `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |
 | `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
 | `src/bloques.js` | Los bloques del dron y de la mascota |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
@@ -70,6 +71,11 @@ Tanque: más de 600 = lleno; con más de 750 se derrama. Lluvia: más de 500. El
 
 **Dos drones (unidad 11):** el programa del ayudante va en `prog.dos`, dentro de bloques «al recibir», y en Arduino sale como un segundo programa para
 otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se desconectan para subir el programa. En «Mi granja» los dos trabajan a la vez.
+
+**Talleres (después de la unidad 3):** la pantalla muestra la placa, sus LED y el zumbador en lugar de la granja. Lo que se pide es una cinta de tiempo (`una`: al iniciar; `cada`: lo que se
+repite; `"rojo+la:0.5"` es LED rojo y nota la durante medio segundo). El juego la compara cada décima con lo que hizo el programa y dice el primer segundo distinto. En `TODAS` van al final
+para no cambiar el número de las otras unidades en los avances guardados; el orden de verdad está en `RUTA` (`src/biomas.js`). No suben el nivel de la granja. Quien ya iba en la unidad 4 no está obligado a hacerlos.
+Pines: 8, 9 y 10 LED (con 220 Ω), 12 zumbador.
 
 **Biomas (después de la unidad 10):** la selva se abre al pasar la unidad 10; la sabana, al pasar la selva; el pantano, al pasar la sabana. Se cambia de
 lugar en el menú «Unidades». Enseñan coordenadas (`ir a x, y`), coordenadas con variables y una función con dos números (`explorar x, y`). El mapa va de

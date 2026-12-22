@@ -71,7 +71,7 @@ $("#bPlaca").onclick = () => {
   $("#pPasos").innerHTML = [
     ps.length ? `Con la placa desconectada, arma el circuito: ${ps.map((p) => p.nombre).join(", ")}. <button id="pCirc">Ver cómo se conecta</button>` : "Esta vez no hay cables: se usa el LED que ya viene en la placa, el del pin 13.",
     `Copia el programa${ts.length > 1 ? " de cada placa" : ""} y pégalo en el Arduino IDE, en lugar de lo que haya.${dht ? " Instala antes la librería «DHT sensor library» de Adafruit." : ""}`,
-    `Conecta la placa y súbelo.${ts.length > 1 ? " Desconecta los pines 0 y 1 mientras subes." : habla ? " Cierra el monitor serie." : " Abre el monitor serie a 9600."}`,
+    `Conecta la placa y súbelo.${ts.length > 1 ? " Desconecta los pines 0 y 1 mientras subes." : habla ? " Cierra el monitor serie." : ts[0].includes("Serial") ? " Abre el monitor serie a 9600." : ""}`,
     ...(habla ? [`Para que el dron de la pantalla obedezca a tu placa, toca aquí y luego «Listo»: <button class="conecta"></button> <span class="cable"></span>`] : []),
     `Mira cómo reacciona. ${ts[0].includes("void mueve") ? "Dos parpadeos: mueve el sensor. " : ""}Para correrlo otra vez, presiona RESET.`,
     ...(ts.some((t) => /if \(.*analogRead|while \(.*analogRead/.test(t)) ? ["Tu sensor puede dar números distintos a los del juego. Mira qué marca en seco y mojado, o con luz y sin luz, y cambia el número del bloque."] : []),

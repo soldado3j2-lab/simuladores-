@@ -255,7 +255,7 @@ const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
    ["hasta:pregunta", ...], "poner:variable:número", "sumar:variable:número", "trabajar::número" y ["repn", ...] (repetir «número» veces)
    → bloques del motor, todavía sin id. Pregunta: humedad>700; con ! adelante es «no es»; & es «y», | es «o». */
 const armar = (l = []) => l.map((b) => {
-  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; return { type, op, ...(n && { n: +n }) }; }
+  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; if (type === "nota") return { type, op, s: +n }; return { type, op, ...(n && { n: +n }) }; }
   if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
   if (b[0] === "repn") return { type: "repn", body: armar(b.slice(1)) };
   if (b[0] === "wait") return { type: "wait", s: b[1] };
