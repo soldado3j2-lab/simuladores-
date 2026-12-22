@@ -1,6 +1,6 @@
 # Plan de Granja de drones
 
-Estado: aprobado por el profesor. **Unidades 1 a 7 hechas**; siguen la 8, la 9 y la 10. Aquí no van soluciones: el repositorio es público.
+Estado: aprobado por el profesor. **Unidades 1 a 10 hechas**; siguen la 11 y la 12. Aquí no van soluciones: el repositorio es público.
 
 ## 1. Cómo es cada unidad
 
@@ -47,9 +47,9 @@ Los bloques se acumulan: en cada unidad están los nuevos y los anteriores que h
 
 | # | Concepto | Bloques nuevos | Sensor o pieza | Ejercicios | En la granja se abre |
 |---|---|---|---|---|---|
-| 8 | **Repetir hasta que** | repetir hasta que | Nivel de agua (kit), bomba (simulada) | poner la condición · nunca se detiene · *Llenar el tanque* | Pesca y riego desde la laguna |
-| 9 | **Variables**: guardar y contar | poner variable, sumar a variable | Display de 7 segmentos (kit) | poner en cero · suma fuera del bucle · *Canastas para el mercado* | Mercado |
-| 10 | **Funciones**: crear tu propio bloque | crear bloque, con un número | | llamar la función · falta usar el número · *Tres campos distintos* | Segundo campo |
+| 8 | **Repetir hasta que** | repetir hasta que | Nivel de agua (kit), bomba (simulada) | poner la condición · nunca se detiene · *Llenar el tanque* | Nivel de agua del dron, cacao, dron Pelícano, bote |
+| 9 | **Variables**: guardar y contar | poner variable, sumar a variable | Display de 7 segmentos (kit) | poner en cero · suma fuera del bucle · *Canastas para el mercado* | Mercado que compra canastas de 10, rosas, tortuga, puesto |
+| 10 | **Funciones**: crear tu propio bloque | crear bloque, con un número | | llamar la función · falta usar el número · *Tres campos distintos* | «Mi bloque» en la granja, dron Fragata, osito de anteojos |
 
 ### Etapa D. Todo junto
 
@@ -85,7 +85,27 @@ mascotas y el avance guardado.
 1. Granja grande, corrales amplios y animales que caminan. **Hecho.**
 2. «Aprende» y las cuatro dificultades de las unidades 1 a 4. **Hecho.**
 3. Etapa B: unidades 5, 6 y 7. **Hecho.**
-4. Etapa C: unidades 8, 9 y 10.
+4. Etapa C: unidades 8, 9 y 10. **Hecho.**
 5. Etapa D: unidades 11 y 12.
+6. Expansión de biomas (parte 6), cuando el profesor la apruebe.
 
 Al final de cada parte: pruebas en 0 fallos, capturas y revisión del profesor.
+
+## 6. Propuesta: expansión «Biomas del Ecuador» (falta aprobar)
+
+Idea del profesor: salir de la granja hacia otros biomas, con otros drones y robots, situaciones distintas, **los mismos bloques** y más programas.
+Aquí el robot no avanza solo por casillas: se mueve **por posiciones**.
+
+**El concepto nuevo: coordenadas.** Un bloque nuevo, `ir a x, y`. Primero se ven los números en una cuadrícula y después se usan.
+Se conecta con las variables (unidad 9): `ir a x, y` con x guardada en una variable, que cambia dentro de un bucle.
+
+| Bioma | Robot | Situaciones | Qué se practica | Sensores |
+|---|---|---|---|---|
+| **Selva** | Dron explorador | Contar monos y guacamayos, llevar semillas a los claros, encontrar un sendero | Coordenadas, repetir, variables | Sonido (kit), luz (kit) |
+| **Sabana** (bosque seco de la Costa) | Robot con ruedas | Llevar agua a los bebederos, seguir huellas, avisar si hay humo | Repetir hasta, si… si no, distancia a un punto | Temperatura (kit), llama (simulado) |
+| **Pantano** (manglar) | Robot anfibio | Medir el agua, limpiar basura, cuidar nidos de cocodrilo cuando sube la marea | Y / o, funciones, coordenadas con variables | Nivel de agua (kit), inclinación (kit) |
+
+- **Orden de cada bioma:** igual que las unidades: Aprende, 2 fáciles, 1 medio, 1 difícil ★ y 1 extremo ★★, y después una reserva libre para personalizar.
+- **Sin violencia:** los animales se observan, se cuentan y se cuidan. Nadie caza ni ataca.
+- **Cómo se abre:** con la unidad 10 pasada, desde un mapa con la granja y los tres biomas. Las monedas son las mismas.
+- **Orden recomendado:** terminar las unidades 11 y 12, medir la velocidad en el laboratorio, y construir **un** bioma completo (la selva) para probarlo con alumnos antes de hacer los otros dos.

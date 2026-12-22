@@ -9,6 +9,9 @@ const ICONO = {
   si: icono("M12 3l8 9-8 9-8-9zM12 8v5M12 16v.01"), sino: icono("M12 3v5M12 8l-7 6v6M12 8l7 6v6M3 18l2 2 2-2M17 18l2 2 2-2"), siy: icono("M5 4l7 7 7-7M12 11v9M9 17l3 3 3-3"),
   encender: icono("M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9zM12 1v.01"), apagar: icono("M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0l-1 2H9zM4 4l16 16"), luz: icono("M12 8a4 4 0 1 0 .01 0M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1"),
   temp: icono("M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0zM12 9v8"), aire: icono("M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"),
+  hasta: icono("M5 12a6 6 0 0 1 6-6h6M14 3l3 3-3 3M19 12a6 6 0 0 1-6 6M5 15v6M5 15h6l-2 2 2 2H5"), bombear: icono("M9 3h6M12 3v4M5 7h14M7 7v3M12 11s4 4 4 6.5a4 4 0 0 1-8 0c0-2.5 4-6.5 4-6.5z"), nivel: icono("M5 4v16h14V4M5 12c2-2 4 2 7 0s5 2 7 0M15 7h4"),
+  poner: icono("M4 9h16v11H4zM12 2v9M9 8l3 3 3-3"), sumar: icono("M4 4h16v16H4zM12 8v8M8 12h8"), mostrar: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"), cuenta: icono("M4 7h16v13H4zM8 7V4h8v3"), total: icono("M4 7h16v13H4zM8 7V4h8v3"), display: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"),
+  entregar: icono("M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19v.01M17 19v.01"), canasta: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), trabajar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), repn: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"),
   ir: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), medir: icono("M12 4v10M8 4h8M9 14v6M15 14v6M9 14h6"), cosecha: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), humedad: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"), monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
 const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
@@ -17,7 +20,7 @@ const LADOS = { derecha: "a la derecha →", izquierda: "a la izquierda ←", at
 const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !tiene(CULTIVOS, k)]);
 for (const [tipo, clase, texto, opciones, codigo] of [
   ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ["animales", "los animales"]], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
-  ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"],
+  ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"], ["entregar", "gra", "entregar"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
 ]) Codigo.bloque({
   tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
@@ -31,9 +34,10 @@ const dht = (info) => { info.inc.add("#include <DHT.h>"); info.glob.add("DHT dht
 const SENSORES = {
   humedad: { nombre: "humedad", expr: "analogRead(A0)", inicio: 500, desde: 5, pieza: "suelo" }, luz: { nombre: "luz", expr: "analogRead(A1)", inicio: 500, desde: 6, pieza: "ldr" },
   temp: { nombre: "temperatura", expr: "dht.readTemperature()", inicio: 20, desde: 7, analizar: dht, pieza: "dht" }, aire: { nombre: "humedad del aire", corto: "aire", expr: "dht.readHumidity()", inicio: 50, desde: 7, analizar: dht, pieza: "dht" },
+  nivel: { nombre: "nivel", expr: "analogRead(A2)", inicio: 500, desde: 8, pieza: "nivel" }, ...Object.fromEntries(VARIABLES.map((v) => [v, { nombre: v, expr: v, inicio: 3, desde: 9, analizar: (info) => info.glob.add(`int ${v} = 0;`) }])),
 };
 const lista1 = (b, f, l, t) => `<select class="fld" data-f="${f}" aria-label="${t}">${l.map(([v, n]) => `<option value="${v}"${v === b[f] ? " selected" : ""}>${n}</option>`).join("")}</select>`;
-for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medirLuz", "medir luz", ["luz"]], ["medirAire", "medir", ["temp", "aire"]]]) {
+for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medirLuz", "medir luz", ["luz"]], ["medirNivel", "medir nivel", ["nivel"]], ["medirAire", "medir", ["temp", "aire"]]]) {
   ICONO[tipo] = tipo === "medir" ? ICONO.medir : ICONO[l[0]]; const sensor = (b) => SENSORES[b.op || l[0]], opciones = l[1] && (() => l.map((k) => [k, SENSORES[k].nombre]));
   Codigo.bloque({
     tipo, clase: "note", paleta: l[1] ? "medir aire" : texto, opciones, nuevo: () => ({ type: tipo, ...(opciones && { op: l[0] }) }),
@@ -51,18 +55,58 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
 });
 /* Decisiones. «si» solo tiene un camino; «si no» tiene dos; «siy» une dos preguntas y permite «no es» */
 const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
-const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/ }[k].test(m.mapa.join(""))));
-for (const [tipo, paleta, dos, sino] of [["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
-  const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || !SENSORES[k].analizar).map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
+const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/ }[k].test(m.mapa.join(""))));
+for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
+  const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
     tipo, clase: "ctrl", paleta, campos: () => Object.fromEntries([...(dos ? [["j", UNE]] : []), ...ks.flatMap((k) => [["s" + k, sensores()], ["no" + k, dos ? NO : NO.slice(0, 1)], ["c" + k, CMP]])]), numeros: ks.map((k) => "v" + k),
     nuevo: () => { const l = sensores(), n = { type: tipo, ...(dos && { j: "y" }), body: [], ...(sino && { other: [] }) }; for (const k of ks) { const s = (dos && l.find(([q]) => q === (k === 1 ? "temp" : "aire")) || l[0])[0]; Object.assign(n, { ["s" + k]: s, ["no" + k]: "es", ["c" + k]: ">", ["v" + k]: SENSORES[s].inicio }); } return n; },
-    html: (b, u) => `<div class="cblk ctrl preg" data-b="${b.id}">${ks.map((k) => `<div class="chd${k > 1 ? " sm" : ""}">${k === 1 ? "<span>si</span>" : lista1(b, "j", UNE, "Unir las preguntas")}${lista1(b, "s" + k, sensores(), "Sensor")}${dos ? lista1(b, "no" + k, NO, "Es o no es") : ""}${lista1(b, "c" + k, CMP, "Comparación")}<input class="fld num" data-f="v${k}" type="number" min="0" max="1023" value="${b["v" + k]}" aria-label="Número">${k === 1 ? u.x(b) : ""}</div>`).join("")}${u.pila(b, "body")}${sino ? `<div class="chd sm"><span>si no</span></div>${u.pila(b, "other")}` : ""}<div class="cft"></div></div>`,
+    html: (b, u) => `<div class="cblk ctrl preg" data-b="${b.id}">${ks.map((k) => `<div class="chd${k > 1 ? " sm" : ""}">${k === 1 ? `<span>${bucle ? paleta : "si"}</span>` : lista1(b, "j", UNE, "Unir las preguntas")}${lista1(b, "s" + k, sensores(), "Sensor")}${dos ? lista1(b, "no" + k, NO, "Es o no es") : ""}${lista1(b, "c" + k, CMP, "Comparación")}<input class="fld num" data-f="v${k}" type="number" min="0" max="1023" value="${b["v" + k]}" aria-label="Número">${k === 1 ? u.x(b) : ""}</div>`).join("")}${u.pila(b, "body")}${sino ? `<div class="chd sm"><span>si no</span></div>${u.pila(b, "other")}` : ""}<div class="cft"></div></div>`,
     analizar(b, info) { for (const k of ks) { const s = SENSORES[b["s" + k]]; if (s.analizar) s.analizar(info); } },
     codigo(b, g, n) {
       const t = ks.map((k) => { const q = `${SENSORES[b["s" + k]].expr} ${b["c" + k]} ${b["v" + k]}`; return b["no" + k] === "no" ? `!(${q})` : q; }).join(b.j === "o" ? " || " : " && ");
-      g.linea(`if (${t}) {`, n, b.id); g.lista(b.body, n + 1); if (b.other && b.other.length) { g.linea("} else {", n); g.lista(b.other, n + 1); } g.linea("}", n);
+      g.linea(bucle ? `while (!(${t})) {` : `if (${t}) {`, n, b.id); g.lista(b.body, n + 1); if (b.other && b.other.length) { g.linea("} else {", n); g.lista(b.other, n + 1); } g.linea("}", n);
     },
-    async ejecutar(b, x) { await x.correr(await x.env.decidir(b, ks) ? b.body : b.other || []); await x.env.paso(); },
+    async ejecutar(b, x) {
+      if (bucle) { for (let i = 1; !(await x.env.decidir(b, ks)); i++) { const t = x.env.turno(); await x.correr(b.body); await x.env.paso(); if (M.libre ? x.env.turno() === t : i > 25) throw new Error("El «repetir hasta» da vueltas sin parar: la respuesta siempre es «no». ¿Lo de adentro cambia ese número?"); } return; }
+      await x.correr(await x.env.decidir(b, ks) ? b.body : b.other || []); await x.env.paso();
+    },
   });
 }
+/* La bomba (simulada) da un chorro corto en el pin 10 */
+Codigo.bloque({
+  tipo: "bombear", clase: "gra", paleta: "bombear", nuevo: () => ({ type: "bombear" }), html: (b, u) => `<div class="blk gra" data-b="${b.id}">${ICONO.bombear}<span>bombear</span>${u.x(b)}</div>`,
+  analizar(b, info) { info.escritos.add(10); info.func.add("// Un chorro de agua\nvoid bombear() {\n  digitalWrite(10, HIGH);\n  delay(500);\n  digitalWrite(10, LOW);\n}"); }, codigo: (b, g, n) => g.linea("bombear();", n, b.id), ejecutar: (b, x) => x.env.dron("bombear"),
+});
+/* Variables: siempre las mismas cajitas, para no pelear con nombres mal escritos */
+const variables = () => sensoresDe(M).filter((k) => VARIABLES.includes(k)).map((k) => [k, k]);
+const DISPLAY = `// Display de 7 segmentos de cátodo común: a, b, c, d, e, f, g
+const int SEGMENTOS[] = {3, 4, 5, 6, 7, 11, 12};
+const byte DIGITOS[] = {B0111111, B0000110, B1011011, B1001111, B1100110, B1101101, B1111101, B0000111, B1111111, B1101111};
+void mostrar(int numero) {
+  for (int s = 0; s < 7; s++) digitalWrite(SEGMENTOS[s], bitRead(DIGITOS[numero % 10], s));
+}`;
+for (const [tipo, texto, une, n0] of [["poner", "poner", "en", 0], ["sumar", "sumar a", "", 1], ["mostrar", "mostrar"]]) Codigo.bloque({
+  tipo, clase: "var", paleta: { poner: "poner en", sumar: "sumar", mostrar: "mostrar" }[tipo], opciones: variables, nuevo: () => ({ type: tipo, op: variables()[0][0], ...(n0 !== undefined && { n: n0 }) }),
+  html: (b, u) => `<div class="blk var" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${lista1(b, "op", variables(), "Variable")}${n0 === undefined ? "" : `${une ? `<span>${une}</span>` : ""}<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">`}${u.x(b)}</div>`,
+  analizar(b, info) { SENSORES[b.op].analizar(info); if (tipo === "mostrar") { info.func.add(DISPLAY); info.ini.add("for (int s = 0; s < 7; s++) pinMode(SEGMENTOS[s], OUTPUT);"); } },
+  codigo: (b, g, n) => g.linea({ poner: `${b.op} = ${b.n};`, sumar: `${b.op} = ${b.op} + ${b.n};`, mostrar: `mostrar(${b.op});` }[tipo], n, b.id), ejecutar: (b, x) => x.env.dron(tipo, b.op, b.n),
+});
+/* El bloque del alumno: su receta vive en prog.fun y se escribe como función (ver «codigoDe» en juego.js). El número llega solo cuando ya existe «repetir número veces» */
+const conNumero = () => bloquesDe(M).includes("repn");
+Codigo.bloque({
+  tipo: "trabajar", clase: "fun", paleta: "trabajar", nuevo: () => ({ type: "trabajar", n: 3 }),
+  html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>trabajar</span>${conNumero() ? `<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">` : ""}${u.x(b)}</div>`,
+  analizar(b, info) { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); },
+  codigo: (b, g, n) => g.linea(`trabajar(${conNumero() ? b.n : ""});`, n, b.id),
+  async ejecutar(b, x) {
+    if (!prog.fun.length) throw new Error("La receta de «trabajar» está vacía. Pon bloques en «mi bloque»."); const antes = x.numero; x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error("Tu receta se llama a sí misma y nunca termina. Saca «trabajar» de «mi bloque».");
+    x.numero = b.n; await x.correr(prog.fun); x.numero = antes; x.hondo--; await x.env.paso();
+  },
+});
+Codigo.bloque({
+  tipo: "repn", clase: "fun", paleta: "repetir número", nuevo: () => ({ type: "repn", body: [] }),
+  html: (b, u) => `<div class="cblk fun" data-b="${b.id}"><div class="chd"><span>repetir</span><b class="dato">número</b><span>veces</span>${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,
+  codigo(b, g, n) { const c = g.contador(); g.linea(`for (int ${c} = 0; ${c} < numero; ${c}++) {`, n, b.id); g.lista(b.body, n + 1); g.linea("}", n); g.soltar(c); },
+  async ejecutar(b, x) { if (x.numero === undefined) throw new Error("«número» solo existe dentro de «mi bloque». Mueve ese «repetir» a la receta."); for (let i = 0; i < x.numero; i++) { await x.correr(b.body); await x.env.paso(); } },
+});

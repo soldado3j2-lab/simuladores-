@@ -30,8 +30,11 @@ Kit de los alumnos: humedad del suelo, nivel de agua, DHT11, LDR, termistor, obs
 potenciómetro, 6 botones, LED (rojo, amarillo, verde y RGB), 2 zumbadores y display de 7 segmentos. No trae ultrasónico, servo,
 bomba, relé ni motor: esos se marcan como simulados.
 
-**Números distintos cada vez (unidades 5 a 7):** al ganar, el juego corre el mismo programa 25 veces más, sin dibujarlo, con otros
+**Números distintos cada vez (desde la unidad 5):** al ganar, el juego corre el mismo programa 25 veces más, sin dibujarlo, con otros
 números. Si falla en alguna, le dice al alumno qué falló y no lo da por ganado.
 
 **Límites:** humedad del suelo más de 700 = seca; luz menos de 400 = oscuro; calor más de 30 °C; aire húmedo más de 70 %. Pines: A0 humedad,
-A1 LDR, 2 DHT11, 8 LED, 9 ventilador (simulado). El código del DHT11 usa la librería «DHT sensor library» de Adafruit.
+A1 LDR, 2 DHT11, 8 LED, 9 ventilador (simulado), A2 sensor de nivel, 10 bomba (simulada), 3, 4, 5, 6, 7, 11 y 12 display de 7 segmentos de cátodo común.
+Tanque: más de 600 = lleno; con más de 750 se derrama. El código del DHT11 usa la librería «DHT sensor library» de Adafruit.
+
+**«Mi bloque» (unidad 10):** la receta se guarda en `prog.fun` y en Arduino sale como la función `trabajar`. En «Mi granja» la paleta se reparte en grupos.
