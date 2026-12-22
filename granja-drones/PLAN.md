@@ -1,6 +1,6 @@
 # Plan de Granja de drones
 
-Estado: aprobado por el profesor. **Unidades 1 a 10 hechas**; siguen la 11 y la 12. Aquí no van soluciones: el repositorio es público.
+Estado: las 12 unidades y los 3 biomas están hechos. El profesor aprobó la **ruta nueva de 28 lecciones** (sección 7). Aquí no van soluciones: el repositorio es público.
 
 ## 1. Cómo es cada unidad
 
@@ -130,3 +130,31 @@ La sabana es africana, por decisión del profesor.
 - **Dónde se enseña:** una página más de «Aprende» en cada bioma (dos en la selva). Los fáciles y medios siguen simples; las necesidades entran en el difícil ★ de la selva, en los tres extremos ★★ y en la reserva.
 - **Visitantes:** cuando un animal tiene todo, llegan visitantes y cada uno paga 2 monedas. Durante el día se ve más gente en los senderos.
 - **Se ve:** entrada con boletería, senderos, bancas, puentes, un rincón distinto según el cuidado, letrero con nombre, dibujo de lo que falta y barra de bienestar.
+
+## 7. Ruta nueva: 28 lecciones (aprobada el 22 de diciembre de 2026)
+
+Objetivo: que aprendan a programar **Arduino con bloques** y que lo vean funcionar con su kit: armar el circuito, cargar el programa y mirar cómo reacciona.
+El dron vive en el juego; los sensores, LED, botones y zumbadores son los reales.
+
+| Módulo | Lecciones |
+|---|---|
+| 1. Órdenes | 1 Secuencia · 2 Repetir · 3 Un repetir dentro de otro |
+| 2. El Arduino actúa | 4 Una vez y por siempre (`setup`, `loop`) · 5 Encender y esperar · 6 Sonar |
+| 3. El Arduino siente | 7 Leer un sensor · 8 Leer un botón · 9 Regular con el potenciómetro |
+| 4. Decidir | 10 Si · 11 Comparar · 12 Si… si no · 13 Varios caminos · 14 Si dentro de si |
+| 5. Unir preguntas | 15 Y · 16 O · 17 No · 18 Los tres juntos |
+| 6. Recordar | 19 Repetir hasta · 20 Contar · 21 Calcular · 22 Recordar un estado |
+| 7. Organizar | 23 Mi bloque · 24 Mi bloque con número · 25 Listas · 26 Tiempo sin parar (`millis`) |
+| 8. Todo junto | 27 Mensajes entre Arduinos · 28 Proyecto final con el kit |
+
+Cada lección: Míralo, Predice, Cámbialo, Arréglalo, Hazlo, Repaso, Retos ★ y ★★ (opcionales) y «En tu placa». El avance y las monedas se conservan.
+Los biomas se abrirán al terminar la lección 24.
+
+Orden de construcción:
+
+1. **Herramientas: hecho.** Deshacer, «Paso a paso», sonidos, explicación al tocar un bloque, `setup()` y `loop()` a la vista, y «Mi placa».
+2. Módulo 2, con una mesa de trabajo: la placa grande en pantalla, un botón que se presiona y una perilla que se gira.
+3. Módulo 3.
+4. Módulos 4 y 5.
+5. Módulos 6 y 7.
+6. Módulo 8, repasos y música.

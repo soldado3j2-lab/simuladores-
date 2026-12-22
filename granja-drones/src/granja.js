@@ -211,7 +211,7 @@ function vista(mapa, que) {
   /* En un bioma hacen falta los números de los dos lados: el tablero entero va en el espacio que deja libre la tarjeta */
   if (M.bioma) { if (innerWidth < 800) return { dist: 1560, cx: 0, cy: 10 }; const an = innerWidth - 400, k = (innerHeight - 60) / 0.689, dist = Math.max(1240, 1110 * k / (an - 330)); return { dist, cx: 138 * dist / k, cy: -6 }; }
   const filas = mapa.map((q, f) => f).filter((f) => que === "todo" || deCorral(mapa[f]) === (que === "animales")), p = filas.flatMap((f) => [lugar(mapa, f, 0), lugar(mapa, f, mapa[f].length - 1)]);
-  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
+  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : !M.libre ? 1.14 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : M.libre ? 0.11 : 0.14; /* en un ejercicio, el dron tiene que verse al empezar */
   return { dist, cx: -(Math.max(...x) + Math.min(...x)) / 2 + (celu ? 0 : dist * corre), cy: -(Math.max(...y) + Math.min(...y)) / 2 + (que === "animales" ? 10 : que === "todo" && al > 200 ? 45 : celu ? -10 : -20) };
 }
 

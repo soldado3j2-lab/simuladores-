@@ -16,7 +16,9 @@ archivo, se abre con doble clic y no usa internet.
 | `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
 | `src/bloques.js` | Los bloques del dron y de la mascota |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
-| `src/juego.js`, `pagina.html`, `estilo.css` | La pantalla |
+| `src/juego.js`, `pagina.html`, `estilo.css`, `arranque.js` | La pantalla. `arranque.js` va al final: abre la misión donde se quedó el alumno |
+| `src/ayudas.js` | Qué hace cada bloque en una frase, deshacer y rehacer, «Paso a paso» y sonidos |
+| `src/placa.js` | «Mi placa»: el programa listo para un Arduino real |
 | `granja-profesor.html` | El juego con todo abierto, 9999 monedas, el botón «Ver solución» (`src/profesor.js`) y su propio avance. **Privado:** git lo ignora; no se publica ni se copia en las computadoras de los alumnos |
 | `soluciones.json` | Soluciones para las pruebas. **Privado:** no está en GitHub ni dentro del HTML; hay que copiarlo a mano para usar `prueba.cjs` |
 
@@ -31,6 +33,12 @@ desde el comienzo, empieza pequeña y sube un nivel con cada unidad pasada.
 abre cosas en la tienda y las monedas las compran. Precios, valores y tiempos están al comienzo de `src/misiones.js`.
 
 Para escribir código se usa la skill [Ponytail](https://github.com/DietrichGebert/ponytail): reutilizar primero, lo mínimo que funcione.
+
+**«Mi placa»:** da el mismo programa sin `Dron.h`, para pegarlo en el Arduino IDE. Los sensores, el LED, el display y el zumbador son los de verdad. Como el
+dron no existe en el kit, cada orden suya se vuelve un aviso en el LED del pin 13 y en el monitor serie: dos parpadeos = mueve el sensor a la siguiente planta (3 s);
+encendido 1 s = el dron estaría regando, sembrando, etc. Con mensajes (unidad 11) el puerto serie lo usan las dos placas y solo avisa el LED.
+
+**«Paso a paso»** se detiene antes de cada bloque y muestra los números de cada pregunta. **Sonido:** se fabrica por código y empieza apagado.
 
 Kit de los alumnos: humedad del suelo, nivel de agua, DHT11, LDR, termistor, obstáculos (infrarrojo), sonido, inclinación,
 potenciómetro, 6 botones, LED (rojo, amarillo, verde y RGB), 2 zumbadores y display de 7 segmentos. No trae ultrasónico, servo,

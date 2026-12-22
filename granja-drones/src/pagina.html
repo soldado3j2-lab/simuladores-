@@ -21,7 +21,7 @@
 </section>
 <section id="editor" aria-label="Programa">
   <div id="bpal"></div>
-  <div id="barra"><button id="verCod" aria-pressed="true">Código Arduino</button><button id="veloz" aria-pressed="false">Rápido</button><span id="cuenta" title="Bloques usados" hidden></span><button id="borrar">Borrar</button></div>
+  <div id="barra"><button id="verCod" aria-pressed="true">Código</button><button id="bPaso">Paso a paso</button><button id="veloz" aria-pressed="false">Rápido</button><button id="bPlaca">Mi placa</button><button id="bDes" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button><button id="bReh" aria-label="Rehacer" title="Rehacer (Ctrl+Y)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4"/></svg></button><span id="cuenta" title="Bloques usados" hidden></span><button id="borrar">Borrar</button><button id="bSon" aria-pressed="false"></button></div>
   <div id="wsp"></div>
   <div id="cod"><p>Tu programa en Arduino. Se escribe solo.</p><pre id="codigo" tabindex="0"></pre></div>
 </section>
@@ -30,6 +30,7 @@
 <dialog id="diploma" aria-label="Diploma"><h2>¡Terminaste el curso!</h2><p><label for="dNombre">Escribe tu nombre como quieres que salga. No se guarda en ninguna parte.</label></p><p><input id="dNombre" class="fld" maxlength="40" autocomplete="off"> <button id="dGuardar">Guardar imagen</button></p><canvas id="papel" width="1200" height="820"></canvas><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="equipo" aria-label="Tienda"><h2>Tienda <span id="saldo"></span></h2><p>Pasa unidades para abrir más cosas. No alcanza para todo: escoge lo que tu granja necesita y lo que más te gusta.</p><div id="puestos" class="pestanas" role="group" aria-label="Lugares"></div><div id="estantes"></div><form method="dialog"><button>Listo</button></form></dialog>
 <dialog id="album" aria-label="Álbum de especies"><h2>Álbum de especies <span id="aCuenta"></span></h2><p>Toma una foto a cada animal para completar tu álbum.</p><div id="hojas" class="pestanas" role="group" aria-label="Biomas"></div><div id="especies"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="placa" aria-label="Llévalo a tu placa"><h2>Llévalo a tu placa</h2><ol id="pPasos"></ol><div id="pCods"></div><form method="dialog"><button>Listo</button></form></dialog>
 <dialog id="circuito" aria-label="El circuito"><h2 id="cTit"></h2><p id="cTxt"></p>
 <div id="planos"></div><form method="dialog"><button>Listo</button></form></dialog>
 <script>/*JS*/</script></body></html>

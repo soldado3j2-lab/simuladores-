@@ -4,7 +4,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 /* ---------- Lo guardado en esta computadora ---------- */
 const leido = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
 const lista = (l) => (Array.isArray(l) ? l : []);
-const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0, records: leido.records || {}, robots: leido.robots || {}, album: lista(leido.album), lugar: leido.lugar };
+const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0, records: leido.records || {}, robots: leido.robots || {}, album: lista(leido.album), lugar: leido.lugar, sonido: leido.sonido };
 /* Partidas de antes de las unidades: la misión ganada cuenta como unidad pasada, y conserva sus monedas */
 if (!leido.aprendidas) UNIDADES.forEach((u, i) => { if (guardado.ganadas.includes("m" + (i + 1))) { guardado.aprendidas.push(i); for (const q of u.ejercicios) if (q.nivel === "facil") guardado.ganadas.push(q.id); } });
 guardado.monedas = Number.isFinite(leido.monedas) ? leido.monedas : EJERCICIOS.reduce((n, q) => n + (guardado.ganadas.includes(q.id) ? NIVELES[q.nivel].monedas : 0), 0);
@@ -66,16 +66,18 @@ function conReceta(l) {
 /* Pila que recibe los bloques al tocarlos en la paleta: se cambia tocando su letrero */
 let destino = "setup";
 function pintar() {
-  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
-  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: al hacer clic en ▶" : "al hacer clic en ▶") + (M.libre ? raiz("loop", "por siempre ↻") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
+  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t, c) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}${c ? ` <code>${c}()</code>` : ""}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
+  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
   if (!total()) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
   const n = total(), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
   $("#borrar").textContent = M.inicial || M.pagina !== undefined ? "Reiniciar" : "Borrar"; $("#codigo").innerHTML = codigoDe().map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b|\bconst\b|\bchar\b|\bbyte\b|\bwhile\b|\bif\b|\belse\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
+  /* Primero se ve lo que armó el alumno; lo de más arriba (librerías, pines) sigue ahí */
+  const pre = $("#codigo"), de = [...pre.children].find((n) => /^void (setup|trabajar|explorar)/.test(n.textContent)); pre.scrollTop = total() && de ? de.offsetTop - pre.offsetTop : 0;
 }
-function cambiar() { guardar(); pintar(); }
+function cambiar() { guardar(); pintar(); recordar(); }
 /* Al tocar: «al recibir» va siempre al ayudante, y con su letrero elegido los demás entran en su último «al recibir» */
 const donde = (b) => (b.type === "recibir" ? prog.dos : destino === "dos" && prog.dos.length && prog.dos[prog.dos.length - 1].body ? prog.dos[prog.dos.length - 1].body : prog[destino]);
-function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
+function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); sonar("bloque"); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
 function quitar(id) { const q = buscar(id); q.l.splice(q.i, 1); }
 function resaltar(id) { $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); n.scrollIntoView({ block: "nearest" }); }); }
 
@@ -97,7 +99,7 @@ addEventListener("pointermove", (e) => {
   const hijos = [...s.children].filter((n) => n.dataset.b); A.en = s.dataset.stack; A.i = hijos.filter((c) => { const q = c.getBoundingClientRect(); return e.clientY > q.top + q.height / 2; }).length;
   s.insertBefore(hueco, hijos[A.i] || null);
 });
-addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.en) poner(a.b, pila(a.en), a.i); else cambiar(); } else if (!a.viejo) poner(a.b); });
+addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.en) poner(a.b, pila(a.en), a.i); else cambiar(); } else if (!a.viejo) poner(a.b); else { resaltar(a.b.id); decir(frase(a.b)); } });
 addEventListener("pointercancel", () => { if (!A) return; const a = A; A = null; hueco.remove(); if (a.g) a.g.remove(); if (a.viejo && a.g) poner(a.b); });
 $("#bpal").addEventListener("click", (e) => { const g = e.target.closest("[data-grupo]"); if (g) { $("#bpal").dataset.ve = g.dataset.grupo; $$("[data-grupo]").forEach((b) => b.setAttribute("aria-pressed", String(b === g))); } });
 const crear = (t) => conId(Codigo.bloques[t].nuevo());
@@ -184,7 +186,7 @@ function reiniciar() {
 /* Los marcadores son del primer dron; el agua, de quien riega */
 function numeros() { const uno = estado.dos ? { ...estado, ...estado.otro } : estado, otro = estado.dos ? estado : estado.otro, v = { ...uno, lugar: `(${uno.c}, ${uno.f})`, puntos: uno.cosecha, casilla: uno.c, fila: uno.f + 1, turno: `${Math.min(DIA, Math.floor(uno.turno))}/${DIA}`, ...(M.ayuda && M.ayuda.includes("regar") && { agua: otro.agua }) }; for (const k of monitores(M)) $("#n-" + k).textContent = v[k]; }
 
-function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; }
+function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; if (clase === "mal") sonar("mal"); }
 
 /* ---------- Ejecución ---------- */
 async function gastar() { numeros(); if (M.libre && estado.turno >= DIA) throw estado.dos ? FIN_AYUDA : FIN_DIA; }
@@ -193,7 +195,7 @@ async function dron(que, dato, n) {
   if (que === "mascota") { estado.turno++; await truco(dato); return gastar(); }
   const falla = hacer(estado, que, dato, n);
   if (falla) { if (M.fijas && que === "regar" && estado.celdas[estado.f][estado.c].h <= 700) M.hs = null; if (!M.libre) throw new Error(falla); decir(falla, "mal"); await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI * 4) * 0.12; }); return gastar(); }
-  decir("");
+  decir(""); sonar(SUENA[que]);
   if (que === "foto") retratado();
   if (["avanzar", "mover", "fila", "ir", "xy", "xyv"].includes(que)) {
     const x0 = ve.x, y0 = ve.y, [x, y] = lugar(estado.mapa, estado.f, estado.c), d = Math.hypot(x - x0, y - y0), girar = haciaElRumbo(d ? Math.atan2(y - y0, x - x0) : 0);
@@ -216,7 +218,7 @@ async function dron(que, dato, n) {
 }
 /* La primera foto de cada especie entra al álbum */
 function retratado() { const k = estado.celdas[estado.f][estado.c].animal; if (!guardado.album.includes(k)) { guardado.album.push(k); guardar(); decir(`Nueva especie en tu álbum: ${FAUNA[k].nombre}.`); } }
-function apuntar() { const l = document.createElement("li"); l.textContent = estado.leido; $("#lineas").append(l); l.scrollIntoView({ block: "nearest" }); numeros(); }
+function apuntar() { const l = document.createElement("li"); l.textContent = estado.leido; $("#lineas").append(l); sonar("sensor"); l.scrollIntoView({ block: "nearest" }); numeros(); }
 /* Responde la pregunta de un «si» con los sensores de donde está el dron, y la explica */
 function juzgar(e, b, ks) {
   const r = ks.map((k) => { const s = b["s" + k], v = leer(e, s); if (typeof v === "string") throw new Error(v); return { v: cumple(b, k, v), t: `${SENSORES[s].corto || SENSORES[s].nombre} ${v} ${b["no" + k] === "no" ? "no es " : ""}${b["c" + k]} ${b["v" + k]}` }; });
@@ -224,7 +226,7 @@ function juzgar(e, b, ks) {
   return { si, texto: r.length > 1 ? `¿${r[0].t}? ${sn(r[0].v)} · ¿${r[1].t}? ${sn(r[1].v)} → con «${b.j}»: ${sn(si)}` : `¿${r[0].t}? → ${sn(si)}` };
 }
 async function decidir(b, ks) {
-  const j = juzgar(estado, b, ks), baja = ks.some((k) => b["s" + k] === "humedad") && !M.libre; numeros(); if (M.libre) { decir(j.texto); await animar(260, () => {}); return j.si; }
+  const j = juzgar(estado, b, ks), baja = ks.some((k) => b["s" + k] === "humedad") && !M.libre; numeros(); respuesta = j.texto; if (M.libre) { decir(j.texto); await animar(260, () => {}); return j.si; }
   if (baja) await animar(240, (k) => { ve.z = ALTO - suave(k) * 36; });
   decir(j.texto); await animar(ks.length > 1 ? 1300 : 750, () => {}); if (baja) await animar(200, (k) => { ve.z = ALTO - (1 - suave(k)) * 36; });
   return j.si;
@@ -246,9 +248,9 @@ async function truco(op) {
   if (op === "volver") { V1.sigue = false; const x = V1.mx, y = V1.my; await animar(800, (k) => { V1.mx = x + (CASA[0] - x) * k; V1.my = y + (CASA[1] - y) * k; V1.mz = Math.abs(Math.sin(k * 14)) * 5; V1.mrz = Math.atan2(CASA[1] - y, CASA[0] - x || 1); }); }
 }
 const entorno = {
-  bloque: (b) => resaltar(b.id), dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
+  bloque: (b) => { resaltar(b.id); return esperarPaso(b); }, dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
   async enviar(op, x) {
-    decir(`Mensaje: ${op}`); await animar(M.libre ? 120 : 450, () => {});
+    decir(`Mensaje: ${op}`); sonar("mensaje"); await animar(M.libre ? 120 : 450, () => {});
     try { await enviar(estado, op, prog.dos, async (l) => { ve = V2; decir(""); await x.correr(l); }); } catch (e) { if (e !== FIN_AYUDA) throw e; } finally { ve = V1; }
     await gastar();
   }, paso: () => animar(20, () => {}),
@@ -273,7 +275,7 @@ async function iniciar() {
   } catch (e) {
     if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
   }
-  corriendo = false; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
+  corriendo = porPasos = false; espera = null; respuesta = ""; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
 }
 /* Una página que pide un cambio no se pasa solo con «Iniciar» */
 const sinId = (p) => JSON.stringify(p, (k, v) => (k === "id" ? undefined : v));
@@ -304,10 +306,10 @@ function cartel() {
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = () => abrir(q[0]); } }
   if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Unidades».";
-  $("#gano").hidden = false; (sig ? $("#sig") : $("#otra")).focus();
+  $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
-$("#run").onclick = () => { if (!corriendo) iniciar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
+$("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
 $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", String(!c.hidden)); };
@@ -364,7 +366,7 @@ function abrir(id) {
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
-  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
+  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); olvidar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
 }
 /* Vistas de «Mi granja» */
 function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
@@ -459,16 +461,17 @@ const PIEZAS = {
   otro: { nombre: "Otro Arduino (compañero)", color: "#1C7A96", cables: [["1", VERDE, "pin 0", "por aquí salen los mensajes. Desconéctalo para subir el programa"], ["0", AMARILLO, "pin 1", "por aquí llega la respuesta. Desconéctalo para subir el programa"], ["GND", NEGRO, "GND", "los dos comparten la tierra"]] },
   bomba: { nombre: "Bomba (simulada)", color: "#6E6A62", cables: [["10", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
-  ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: solo existe en el juego"]] },
+  ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
 };
 const piezasDe = () => [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
-$("#verCircuito").onclick = () => {
-  const arma = M.unidad > 6, ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
+function verCircuito(arma) {
+  const ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);
   $("#planos").innerHTML = `<svg viewBox="0 0 640 ${alto}" role="img" aria-label="Arduino UNO conectado a: ${ps.map((p) => p.nombre).join(", ")}"><rect x="12" y="16" width="210" height="${68 + pines.length * 34}" rx="12" fill="#1C7A96"/><rect x="0" y="34" width="52" height="42" rx="3" fill="#B9BEC4"/><text x="64" y="44" fill="#fff" font-size="19">Arduino UNO</text>${pines.map((q) => `<rect x="196" y="${yPin(q) - 11}" width="22" height="22" rx="3" fill="#26282C"/><text x="188" y="${yPin(q) + 6}" fill="#fff" font-size="17" text-anchor="end">${/^\d+$/.test(q) ? "pin " + q : q}</text>`).join("")}${dibujo}</svg>${arma ? ps.map((p) => `<h3>${p.nombre}</h3>${p.cables.map(([a, , b, t]) => `<label><input type="checkbox"> <b>${a} → ${b}</b> ${t}</label>`).join("")}`).join("") : `<ul>${ps.map((p) => `<li><b>${p.nombre}</b>: ${p.cables.map(([a, , b, t]) => `${a} → ${b} (${t})`).join("; ")}.</li>`).join("")}</ul>`}`;
-  $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En esta misión solo programas. Desde la unidad 8 lo armarás tú en el protoboard.";
+  $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En el juego ya está conectado y solo programas. Para verlo en la vida real, toca «Mi placa».";
   $("#circuito").showModal(); $("#circuito").scrollTop = 0;
-};
+}
+$("#verCircuito").onclick = () => verCircuito(M.unidad > 6);
 
 /* ---------- Cámara: un dedo gira, dos dedos o la rueda acercan ---------- */
 const lienzo = $("#lienzo"), dedos = new Map();
@@ -481,10 +484,3 @@ lienzo.addEventListener("pointermove", (e) => {
 for (const n of ["pointerup", "pointercancel"]) lienzo.addEventListener(n, (e) => dedos.delete(e.pointerId));
 lienzo.addEventListener("wheel", (e) => { e.preventDefault(); if (mundo) mundo.acercar(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
 for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.girar(-50, 0)], ["cMas", () => mundo.acercar(0.85)], ["cMen", () => mundo.acercar(1.18)], ["cIni", () => mundo.inicial()]]) $("#" + id).onclick = () => { if (mundo) f(); };
-
-/* ---------- Arranque: la primera misión sin ganar ---------- */
-if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
-/* Si estaba en un bioma, sigue ahí */
-{ const b = BIOMAS.some((u) => u.bioma === guardado.lugar) && deBioma(guardado.lugar), i = b || UNIDADES.findIndex((u, k) => !pasada(k)), u = TODAS[i]; abrir(!u ? "libre" : b && u.ejercicios.every(hecho) ? u.reserva.id : !guardado.aprendidas.includes(i) ? u.aprende[0].id : u.ejercicios.find((q) => !hecho(q)).id); requestAnimationFrame(cuadro); }
-/* Para prueba.cjs: corre un programa sin animar y dice cómo terminó */
-window.__granja = { ve, async probar(p) { rapido = true; prog = { setup: limpiar(armar(p.setup), M), loop: limpiar(armar(p.loop), M), fun: limpiar(armar(p.fun || M.fun), M), dos: limpiar(armar(p.dos || M.dos), M) }; pintar(); decir(""); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent, cosecha: estado.cosecha, turno: estado.turno }; } };

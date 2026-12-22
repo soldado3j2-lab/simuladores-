@@ -13,7 +13,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 h1 svg{width:46px;height:31px;fill:#E2792B;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.1}
 #misiones button,#bEquipo,#bAlbum,#run,#barra button,#cuenta{white-space:nowrap}#misiones{display:flex;gap:6px;margin-left:auto}#misiones button,#bEquipo,#bAlbum{height:40px;min-width:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-weight:700;padding:0 10px;position:relative}#misiones .hecha{background:#CFE5B4}#misiones [aria-current]{background:var(--tinta);color:var(--hoja)}#misiones button:disabled,#bEquipo:disabled,#bAlbum:disabled{opacity:.4;cursor:default}
-#equipo,#circuito,#mapa,#album,#diploma{width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop,#album::backdrop,#diploma::backdrop,#mapa::backdrop,#circuito::backdrop{background:#3b261866}#equipo h2,#album h2,#diploma h2,#mapa h2,#circuito h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:17px}.cartas b::first-letter{text-transform:uppercase}#bEquipo,#bAlbum{display:flex;align-items:center;gap:5px;flex:none}.cartas .est{font-weight:700;margin-top:auto;padding-top:3px}.cartas .duda{border-color:var(--gra);background:#CFE5B4}.cartas dl{width:100%;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;align-items:center}.cartas dt{font-size:13px}.cartas dd{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}.cartas dd i{display:block;height:100%;background:var(--gra)}#saldo,#bolsa{color:#8A5200}#estantes h3{margin:4px 0 0;font-size:19px}#circuito svg{width:100%;font-family:inherit;font-weight:600}#circuito ul{margin:4px 0 12px;padding-left:20px}#circuito form{text-align:center}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{cursor:default}.cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:.55}#equipo form{text-align:center}
+#equipo,#circuito,#placa,#mapa,#album,#diploma{width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop,#album::backdrop,#diploma::backdrop,#mapa::backdrop,#circuito::backdrop,#placa::backdrop{background:#3b261866}#equipo h2,#album h2,#diploma h2,#mapa h2,#circuito h2,#placa h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:17px}.cartas b::first-letter{text-transform:uppercase}#bEquipo,#bAlbum{display:flex;align-items:center;gap:5px;flex:none}.cartas .est{font-weight:700;margin-top:auto;padding-top:3px}.cartas .duda{border-color:var(--gra);background:#CFE5B4}.cartas dl{width:100%;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;align-items:center}.cartas dt{font-size:13px}.cartas dd{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}.cartas dd i{display:block;height:100%;background:var(--gra)}#saldo,#bolsa{color:#8A5200}#estantes h3{margin:4px 0 0;font-size:19px}#circuito svg{width:100%;font-family:inherit;font-weight:600}#circuito ul{margin:4px 0 12px;padding-left:20px}#circuito form,#placa form{text-align:center}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{cursor:default}.cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:.55}#equipo form{text-align:center}
 #mapa form{text-align:center;padding-bottom:3px}#lista h3{margin:8px 0 0;font-size:20px}#lista .cerrada h3{opacity:.55}.ya{font-size:14px;background:#CFE5B4;border-radius:8px;padding:1px 8px}#lista .cartas{grid-template-columns:repeat(6,1fr)}#lista .cartas button{border-top-width:7px;justify-items:start;text-align:left}
 #pasos{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}#pasos button{border:1.5px solid var(--linea);border-bottom-width:4px;border-radius:8px;background:var(--papel);font-size:13px;font-weight:700;padding:1px 6px;line-height:1.4}#pasos [aria-current]{background:var(--tinta);color:var(--hoja)}#pasos :disabled{opacity:.45;cursor:default}
 #lista .n-facil,#pasos .n-facil{border-color:#5B9A48}#lista .n-media,#pasos .n-media{border-color:#D99A1B}#lista .n-dificil,#pasos .n-dificil{border-color:#CF5638}#lista .n-extrema,#pasos .n-extrema{border-color:#7C4F9A}#lista .hecha,#pasos .hecha:not([aria-current]){background:#CFE5B4}
@@ -22,7 +22,7 @@ h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-
 #verCircuito{margin-top:8px;border:2px solid var(--tinta);border-radius:9px;background:var(--papel);font-weight:700;font-size:16px;padding:3px 12px}.note{background:#6A5A1E}
 #serie{position:absolute;right:14px;top:78px;width:136px;background:#2B1D14;color:#F8EFDB;border-radius:10px;padding:6px 12px;font-size:14px}#serie ol{margin:0;padding-left:24px;max-height:170px;overflow:auto;font:700 19px/1.35 Consolas,"DejaVu Sans Mono",monospace}#serie li::marker{font-size:13px;color:#BBA17C}
 #preg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(430px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 16px 14px;font-weight:700;font-size:19px}#preg p{display:flex;gap:10px;justify-content:center;padding-top:6px}#preg input{width:110px;height:42px;font-size:21px;border:2px solid var(--tinta)}
-#run,#otra,#sig,#preg button,#circuito form button,#equipo form button,#album form button,.irA,#diploma form button,#dGuardar,#bDiploma,#mapa form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
+#run,#otra,#sig,#preg button,#circuito form button,#placa form button,#equipo form button,#album form button,.irA,#diploma form button,#dGuardar,#bDiploma,#mapa form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
 #vista{position:relative;min-height:0;overflow:hidden;background:#E9D6AE}#escena{position:absolute;inset:0}#lienzo{position:absolute;inset:0;touch-action:none;cursor:grab}canvas{width:100%;height:100%;display:block}
 #escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(#lienzo){z-index:1}#escena>#gano,#escena>#preg{z-index:2}
@@ -37,8 +37,8 @@ details{margin-top:6px;border-top:1px dashed var(--linea);padding-top:6px}summar
 #gano{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(460px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 20px 14px;display:grid;gap:4px;justify-items:center}.botones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding-bottom:3px}#gano #otra:has(~#sig:not([hidden])){background:var(--hoja);color:var(--tinta)}#gano h2{font-size:30px;font-weight:800;line-height:1.1;color:var(--gra)}
 #editor{display:flex;flex-direction:column;min-height:0;border-left:2px solid var(--tinta)}
 #bpal{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px 6px}
-#cuenta{margin-right:auto;font-size:15px;font-weight:600}#cuenta.pasado{color:#B23A22}#mExp table{width:100%;border-collapse:collapse;margin-top:4px}#mExp th,#mExp td{text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--linea);font-size:15px}#mExp th:first-child,#mExp td:first-child{text-align:left}
-#barra{display:flex;align-items:center;gap:8px;padding:4px 14px 8px;border-bottom:2px solid var(--linea)}#barra button{border:1.5px solid var(--tinta);border-radius:9px;background:none;font-size:15px;padding:3px 12px}#barra button[aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
+#cuenta{font-size:15px;font-weight:600}#cuenta.pasado{color:#B23A22}#mExp table{width:100%;border-collapse:collapse;margin-top:4px}#mExp th,#mExp td{text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid var(--linea);font-size:15px}#mExp th:first-child,#mExp td:first-child{text-align:left}
+#barra{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 14px 8px;border-bottom:2px solid var(--linea)}#barra button{border:1.5px solid var(--tinta);border-radius:9px;background:none;font-size:15px;padding:3px 11px}#barra button:disabled{opacity:.4;cursor:default}#barra button[aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
 #wsp{flex:1 1 60%;min-height:0;overflow:auto;padding:14px;background:var(--hoja) radial-gradient(var(--linea) 1px,transparent 1.3px) 0 0/20px 20px}
 .blk,.hat{position:relative;width:max-content;border:0;border-radius:8px;padding:7px 14px;min-height:42px;font-weight:600;font-size:17px;line-height:28px;color:#fff;box-shadow:inset 0 -3px 0 #0003}
 .blk{display:flex;align-items:center;gap:9px;touch-action:none;cursor:grab;user-select:none}.mov{background:var(--mov)}.gra{background:var(--gra)}.hat{background:var(--ev);color:var(--tinta);border-radius:20px 20px 8px 8px}
@@ -63,8 +63,10 @@ pre{flex:1;overflow:auto;padding:4px 14px 12px;font:15px/1.5 Consolas,"DejaVu Sa
 .lejos .placa b{display:none}.lejos .placa{padding:1px;width:24px}.lejos .placa:not(:has(i)){display:none}.lejos .pide svg{width:13px;height:13px}.ficha{display:flex;justify-content:center;align-items:center;gap:3px;flex-wrap:wrap}.fichas td:nth-child(n+3),.fichas th:nth-child(n+3){text-align:left!important;padding-left:6px}.bioma #nums{flex-wrap:wrap;justify-content:flex-end;max-width:calc(100% - 336px)}
 .demo{position:relative;height:74px;margin-top:8px;font-size:13px;font-weight:600;color:#fff;overflow:hidden}.demo>*{position:absolute;left:0;font-style:normal;border-radius:6px;padding:1px 10px;height:22px}.demo i{background:var(--mov);top:0}.demo i+i{background:var(--gra);top:25px;animation:abre 4s infinite}.demo b{background:var(--gra);left:150px;top:0;box-shadow:0 0 0 2px var(--ev);animation:entra 4s infinite}@keyframes abre{0%,35%{top:25px}50%,100%{top:50px}}@keyframes entra{0%,20%{left:150px;top:0}50%,100%{left:0;top:25px}}@media (prefers-reduced-motion:reduce){.demo *{animation:none!important}.demo i+i{top:50px}.demo b{left:26px;top:25px}}
 #mExp ul{padding-left:18px;margin:4px 0}#fps{display:none}
+#barra .ico{width:17px;height:17px;display:block}#bDes,#bReh{height:32px}#barra .irA{background:var(--ev);font-weight:700}.hat code{font:600 14px Consolas,"DejaVu Sans Mono",monospace;background:#fff8;border-radius:5px;padding:1px 6px;margin-left:4px}
+#pPasos{padding-left:22px;margin:8px 0}#pPasos li{margin:5px 0}#pPasos button,#pCods button{border:2px solid var(--tinta);border-radius:9px;background:var(--ev);font-weight:700;font-size:15px;padding:2px 12px}#pCods textarea{width:100%;border:0;border-radius:8px;background:#2B1D14;color:#F8EFDB;font:14px/1.45 Consolas,"DejaVu Sans Mono",monospace;padding:8px 10px;margin:6px 0 10px;resize:vertical}#placa form{padding-bottom:3px}
 @media (max-width:799px){body{font-size:16px}h1{font-size:21px}header{padding:6px 12px}main{grid-template-columns:none;grid-template-rows:54% minmax(0,1fr)}#vista{display:flex;flex-direction:column}#escena{position:relative;inset:auto;flex:1;min-height:0}#editor{border-left:0;border-top:2px solid var(--tinta)}
-h1{display:none}.bioma #cam button:not(#cIni){display:none}.bioma #nums{max-width:none}.bioma header{gap:5px;padding:6px 8px}.bioma #misiones button{padding-inline:6px}main>*,#wsp{min-width:0;max-width:100vw}.cblk .stk{margin-left:9px}.preg>.chd{gap:3px;padding:4px 5px}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0;overflow-x:auto;scrollbar-width:none}#serie{top:44px;right:8px;width:112px;padding:4px 8px}#serie ol{font-size:16px;max-height:92px}#verCircuito{margin:2px 0 0;font-size:14px;padding:1px 10px}#misiones button{flex:none;min-width:30px}#bEquipo span,#bAlbum span{display:none}#zonas{grid-template-columns:repeat(2,1fr)}#especies{grid-template-columns:1fr}#lista .cartas{grid-template-columns:repeat(2,1fr)}#pasos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 3px}#pasos button{flex:none}#vistas{right:8px;top:70px}#vistas button{font-size:13px;padding:1px 7px}.opciones{display:flex;flex-wrap:wrap;margin-top:4px}.opciones button{padding:2px 10px}.pie{margin-top:4px}.pie button{padding:2px 12px}#extra{font-size:15px;padding:5px 10px}#preg{font-size:17px;padding:6px 12px 10px}#misiones button,#bEquipo,#bAlbum{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
+h1{display:none}.bioma #cam button:not(#cIni){display:none}.bioma #nums{max-width:none}.bioma header{gap:5px;padding:6px 8px}.bioma #misiones button{padding-inline:6px}main>*,#wsp{min-width:0;max-width:100vw}.cblk .stk{margin-left:9px}.preg>.chd{gap:3px;padding:4px 5px}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0;overflow-x:auto;scrollbar-width:none}#serie{top:44px;right:8px;width:112px;padding:4px 8px}#serie ol{font-size:16px;max-height:92px}#verCircuito{margin:2px 0 0;font-size:14px;padding:1px 10px}#misiones button{flex:none;min-width:30px}#bEquipo span,#bAlbum span{display:none}#zonas{grid-template-columns:repeat(2,1fr)}#especies{grid-template-columns:1fr}#lista .cartas{grid-template-columns:repeat(2,1fr)}#pasos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 3px}#pasos button{flex:none}#vistas{right:8px;top:70px}#vistas button{font-size:13px;padding:1px 7px}.opciones{display:flex;flex-wrap:wrap;margin-top:4px}.opciones button{padding:2px 10px}.pie{margin-top:4px}.pie button{padding:2px 12px}#extra{font-size:15px;padding:5px 10px}#preg{font-size:17px;padding:6px 12px 10px}#misiones button,#bEquipo,#bAlbum{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:2px 10px 5px;gap:4px 5px}#barra button{font-size:14px;line-height:1.4;padding:2px 9px}#bDes,#bReh{height:27px}.blk,.hat{font-size:16px;padding:5px 11px}}
 </style></head><body>
 <header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Unidades"><button id="bUnidades"><span id="nUnidad">Unidades</span> ▾</button><button id="bLibre" data-m="libre">Mi granja</button></nav><button id="bAlbum" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 .01 0"/></svg><span>Álbum</span></button><button id="bEquipo" aria-label="Tienda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M4 10h16M10 20v-6h4v6"/></svg><span>Tienda</span> <b id="bolsa"></b></button><button id="run">▶ Iniciar</button></header>
 <main>
@@ -85,7 +87,7 @@ h1{display:none}.bioma #cam button:not(#cIni){display:none}.bioma #nums{max-widt
 </section>
 <section id="editor" aria-label="Programa">
   <div id="bpal"></div>
-  <div id="barra"><button id="verCod" aria-pressed="true">Código Arduino</button><button id="veloz" aria-pressed="false">Rápido</button><span id="cuenta" title="Bloques usados" hidden></span><button id="borrar">Borrar</button></div>
+  <div id="barra"><button id="verCod" aria-pressed="true">Código</button><button id="bPaso">Paso a paso</button><button id="veloz" aria-pressed="false">Rápido</button><button id="bPlaca">Mi placa</button><button id="bDes" aria-label="Deshacer" title="Deshacer (Ctrl+Z)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button><button id="bReh" aria-label="Rehacer" title="Rehacer (Ctrl+Y)"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4"/></svg></button><span id="cuenta" title="Bloques usados" hidden></span><button id="borrar">Borrar</button><button id="bSon" aria-pressed="false"></button></div>
   <div id="wsp"></div>
   <div id="cod"><p>Tu programa en Arduino. Se escribe solo.</p><pre id="codigo" tabindex="0"></pre></div>
 </section>
@@ -94,6 +96,7 @@ h1{display:none}.bioma #cam button:not(#cIni){display:none}.bioma #nums{max-widt
 <dialog id="diploma" aria-label="Diploma"><h2>¡Terminaste el curso!</h2><p><label for="dNombre">Escribe tu nombre como quieres que salga. No se guarda en ninguna parte.</label></p><p><input id="dNombre" class="fld" maxlength="40" autocomplete="off"> <button id="dGuardar">Guardar imagen</button></p><canvas id="papel" width="1200" height="820"></canvas><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="equipo" aria-label="Tienda"><h2>Tienda <span id="saldo"></span></h2><p>Pasa unidades para abrir más cosas. No alcanza para todo: escoge lo que tu granja necesita y lo que más te gusta.</p><div id="puestos" class="pestanas" role="group" aria-label="Lugares"></div><div id="estantes"></div><form method="dialog"><button>Listo</button></form></dialog>
 <dialog id="album" aria-label="Álbum de especies"><h2>Álbum de especies <span id="aCuenta"></span></h2><p>Toma una foto a cada animal para completar tu álbum.</p><div id="hojas" class="pestanas" role="group" aria-label="Biomas"></div><div id="especies"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="placa" aria-label="Llévalo a tu placa"><h2>Llévalo a tu placa</h2><ol id="pPasos"></ol><div id="pCods"></div><form method="dialog"><button>Listo</button></form></dialog>
 <dialog id="circuito" aria-label="El circuito"><h2 id="cTit"></h2><p id="cTxt"></p>
 <div id="planos"></div><form method="dialog"><button>Listo</button></form></dialog>
 <script>/* Bloques: cada uno se define en un solo lugar (paleta, aspecto, código Arduino y ejecución).
@@ -1696,7 +1699,7 @@ function vista(mapa, que) {
   /* En un bioma hacen falta los números de los dos lados: el tablero entero va en el espacio que deja libre la tarjeta */
   if (M.bioma) { if (innerWidth < 800) return { dist: 1560, cx: 0, cy: 10 }; const an = innerWidth - 400, k = (innerHeight - 60) / 0.689, dist = Math.max(1240, 1110 * k / (an - 330)); return { dist, cx: 138 * dist / k, cy: -6 }; }
   const filas = mapa.map((q, f) => f).filter((f) => que === "todo" || deCorral(mapa[f]) === (que === "animales")), p = filas.flatMap((f) => [lugar(mapa, f, 0), lugar(mapa, f, mapa[f].length - 1)]);
-  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
+  const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : !M.libre ? 1.14 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : M.libre ? 0.11 : 0.14; /* en un ejercicio, el dron tiene que verse al empezar */
   return { dist, cx: -(Math.max(...x) + Math.min(...x)) / 2 + (celu ? 0 : dist * corre), cy: -(Math.max(...y) + Math.min(...y)) / 2 + (que === "animales" ? 10 : que === "todo" && al > 200 ? 45 : celu ? -10 : -20) };
 }
 
@@ -2022,7 +2025,7 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 /* ---------- Lo guardado en esta computadora ---------- */
 const leido = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
 const lista = (l) => (Array.isArray(l) ? l : []);
-const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0, records: leido.records || {}, robots: leido.robots || {}, album: lista(leido.album), lugar: leido.lugar };
+const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0, records: leido.records || {}, robots: leido.robots || {}, album: lista(leido.album), lugar: leido.lugar, sonido: leido.sonido };
 /* Partidas de antes de las unidades: la misión ganada cuenta como unidad pasada, y conserva sus monedas */
 if (!leido.aprendidas) UNIDADES.forEach((u, i) => { if (guardado.ganadas.includes("m" + (i + 1))) { guardado.aprendidas.push(i); for (const q of u.ejercicios) if (q.nivel === "facil") guardado.ganadas.push(q.id); } });
 guardado.monedas = Number.isFinite(leido.monedas) ? leido.monedas : EJERCICIOS.reduce((n, q) => n + (guardado.ganadas.includes(q.id) ? NIVELES[q.nivel].monedas : 0), 0);
@@ -2084,16 +2087,18 @@ function conReceta(l) {
 /* Pila que recibe los bloques al tocarlos en la paleta: se cambia tocando su letrero */
 let destino = "setup";
 function pintar() {
-  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
-  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: al hacer clic en ▶" : "al hacer clic en ▶") + (M.libre ? raiz("loop", "por siempre ↻") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
+  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t, c) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}${c ? ` <code>${c}()</code>` : ""}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
+  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
   if (!total()) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
   const n = total(), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
   $("#borrar").textContent = M.inicial || M.pagina !== undefined ? "Reiniciar" : "Borrar"; $("#codigo").innerHTML = codigoDe().map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b|\bconst\b|\bchar\b|\bbyte\b|\bwhile\b|\bif\b|\belse\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
+  /* Primero se ve lo que armó el alumno; lo de más arriba (librerías, pines) sigue ahí */
+  const pre = $("#codigo"), de = [...pre.children].find((n) => /^void (setup|trabajar|explorar)/.test(n.textContent)); pre.scrollTop = total() && de ? de.offsetTop - pre.offsetTop : 0;
 }
-function cambiar() { guardar(); pintar(); }
+function cambiar() { guardar(); pintar(); recordar(); }
 /* Al tocar: «al recibir» va siempre al ayudante, y con su letrero elegido los demás entran en su último «al recibir» */
 const donde = (b) => (b.type === "recibir" ? prog.dos : destino === "dos" && prog.dos.length && prog.dos[prog.dos.length - 1].body ? prog.dos[prog.dos.length - 1].body : prog[destino]);
-function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
+function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); sonar("bloque"); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
 function quitar(id) { const q = buscar(id); q.l.splice(q.i, 1); }
 function resaltar(id) { $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); n.scrollIntoView({ block: "nearest" }); }); }
 
@@ -2115,7 +2120,7 @@ addEventListener("pointermove", (e) => {
   const hijos = [...s.children].filter((n) => n.dataset.b); A.en = s.dataset.stack; A.i = hijos.filter((c) => { const q = c.getBoundingClientRect(); return e.clientY > q.top + q.height / 2; }).length;
   s.insertBefore(hueco, hijos[A.i] || null);
 });
-addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.en) poner(a.b, pila(a.en), a.i); else cambiar(); } else if (!a.viejo) poner(a.b); });
+addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.en) poner(a.b, pila(a.en), a.i); else cambiar(); } else if (!a.viejo) poner(a.b); else { resaltar(a.b.id); decir(frase(a.b)); } });
 addEventListener("pointercancel", () => { if (!A) return; const a = A; A = null; hueco.remove(); if (a.g) a.g.remove(); if (a.viejo && a.g) poner(a.b); });
 $("#bpal").addEventListener("click", (e) => { const g = e.target.closest("[data-grupo]"); if (g) { $("#bpal").dataset.ve = g.dataset.grupo; $$("[data-grupo]").forEach((b) => b.setAttribute("aria-pressed", String(b === g))); } });
 const crear = (t) => conId(Codigo.bloques[t].nuevo());
@@ -2202,7 +2207,7 @@ function reiniciar() {
 /* Los marcadores son del primer dron; el agua, de quien riega */
 function numeros() { const uno = estado.dos ? { ...estado, ...estado.otro } : estado, otro = estado.dos ? estado : estado.otro, v = { ...uno, lugar: `(${uno.c}, ${uno.f})`, puntos: uno.cosecha, casilla: uno.c, fila: uno.f + 1, turno: `${Math.min(DIA, Math.floor(uno.turno))}/${DIA}`, ...(M.ayuda && M.ayuda.includes("regar") && { agua: otro.agua }) }; for (const k of monitores(M)) $("#n-" + k).textContent = v[k]; }
 
-function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; }
+function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; if (clase === "mal") sonar("mal"); }
 
 /* ---------- Ejecución ---------- */
 async function gastar() { numeros(); if (M.libre && estado.turno >= DIA) throw estado.dos ? FIN_AYUDA : FIN_DIA; }
@@ -2211,7 +2216,7 @@ async function dron(que, dato, n) {
   if (que === "mascota") { estado.turno++; await truco(dato); return gastar(); }
   const falla = hacer(estado, que, dato, n);
   if (falla) { if (M.fijas && que === "regar" && estado.celdas[estado.f][estado.c].h <= 700) M.hs = null; if (!M.libre) throw new Error(falla); decir(falla, "mal"); await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI * 4) * 0.12; }); return gastar(); }
-  decir("");
+  decir(""); sonar(SUENA[que]);
   if (que === "foto") retratado();
   if (["avanzar", "mover", "fila", "ir", "xy", "xyv"].includes(que)) {
     const x0 = ve.x, y0 = ve.y, [x, y] = lugar(estado.mapa, estado.f, estado.c), d = Math.hypot(x - x0, y - y0), girar = haciaElRumbo(d ? Math.atan2(y - y0, x - x0) : 0);
@@ -2234,7 +2239,7 @@ async function dron(que, dato, n) {
 }
 /* La primera foto de cada especie entra al álbum */
 function retratado() { const k = estado.celdas[estado.f][estado.c].animal; if (!guardado.album.includes(k)) { guardado.album.push(k); guardar(); decir(`Nueva especie en tu álbum: ${FAUNA[k].nombre}.`); } }
-function apuntar() { const l = document.createElement("li"); l.textContent = estado.leido; $("#lineas").append(l); l.scrollIntoView({ block: "nearest" }); numeros(); }
+function apuntar() { const l = document.createElement("li"); l.textContent = estado.leido; $("#lineas").append(l); sonar("sensor"); l.scrollIntoView({ block: "nearest" }); numeros(); }
 /* Responde la pregunta de un «si» con los sensores de donde está el dron, y la explica */
 function juzgar(e, b, ks) {
   const r = ks.map((k) => { const s = b["s" + k], v = leer(e, s); if (typeof v === "string") throw new Error(v); return { v: cumple(b, k, v), t: `${SENSORES[s].corto || SENSORES[s].nombre} ${v} ${b["no" + k] === "no" ? "no es " : ""}${b["c" + k]} ${b["v" + k]}` }; });
@@ -2242,7 +2247,7 @@ function juzgar(e, b, ks) {
   return { si, texto: r.length > 1 ? `¿${r[0].t}? ${sn(r[0].v)} · ¿${r[1].t}? ${sn(r[1].v)} → con «${b.j}»: ${sn(si)}` : `¿${r[0].t}? → ${sn(si)}` };
 }
 async function decidir(b, ks) {
-  const j = juzgar(estado, b, ks), baja = ks.some((k) => b["s" + k] === "humedad") && !M.libre; numeros(); if (M.libre) { decir(j.texto); await animar(260, () => {}); return j.si; }
+  const j = juzgar(estado, b, ks), baja = ks.some((k) => b["s" + k] === "humedad") && !M.libre; numeros(); respuesta = j.texto; if (M.libre) { decir(j.texto); await animar(260, () => {}); return j.si; }
   if (baja) await animar(240, (k) => { ve.z = ALTO - suave(k) * 36; });
   decir(j.texto); await animar(ks.length > 1 ? 1300 : 750, () => {}); if (baja) await animar(200, (k) => { ve.z = ALTO - (1 - suave(k)) * 36; });
   return j.si;
@@ -2264,9 +2269,9 @@ async function truco(op) {
   if (op === "volver") { V1.sigue = false; const x = V1.mx, y = V1.my; await animar(800, (k) => { V1.mx = x + (CASA[0] - x) * k; V1.my = y + (CASA[1] - y) * k; V1.mz = Math.abs(Math.sin(k * 14)) * 5; V1.mrz = Math.atan2(CASA[1] - y, CASA[0] - x || 1); }); }
 }
 const entorno = {
-  bloque: (b) => resaltar(b.id), dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
+  bloque: (b) => { resaltar(b.id); return esperarPaso(b); }, dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
   async enviar(op, x) {
-    decir(`Mensaje: ${op}`); await animar(M.libre ? 120 : 450, () => {});
+    decir(`Mensaje: ${op}`); sonar("mensaje"); await animar(M.libre ? 120 : 450, () => {});
     try { await enviar(estado, op, prog.dos, async (l) => { ve = V2; decir(""); await x.correr(l); }); } catch (e) { if (e !== FIN_AYUDA) throw e; } finally { ve = V1; }
     await gastar();
   }, paso: () => animar(20, () => {}),
@@ -2291,7 +2296,7 @@ async function iniciar() {
   } catch (e) {
     if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
   }
-  corriendo = false; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
+  corriendo = porPasos = false; espera = null; respuesta = ""; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
 }
 /* Una página que pide un cambio no se pasa solo con «Iniciar» */
 const sinId = (p) => JSON.stringify(p, (k, v) => (k === "id" ? undefined : v));
@@ -2322,10 +2327,10 @@ function cartel() {
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = () => abrir(q[0]); } }
   if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Unidades».";
-  $("#gano").hidden = false; (sig ? $("#sig") : $("#otra")).focus();
+  $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
-$("#run").onclick = () => { if (!corriendo) iniciar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
+$("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
 $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", String(!c.hidden)); };
@@ -2382,7 +2387,7 @@ function abrir(id) {
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
-  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
+  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); olvidar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
 }
 /* Vistas de «Mi granja» */
 function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
@@ -2477,16 +2482,17 @@ const PIEZAS = {
   otro: { nombre: "Otro Arduino (compañero)", color: "#1C7A96", cables: [["1", VERDE, "pin 0", "por aquí salen los mensajes. Desconéctalo para subir el programa"], ["0", AMARILLO, "pin 1", "por aquí llega la respuesta. Desconéctalo para subir el programa"], ["GND", NEGRO, "GND", "los dos comparten la tierra"]] },
   bomba: { nombre: "Bomba (simulada)", color: "#6E6A62", cables: [["10", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
-  ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: solo existe en el juego"]] },
+  ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
 };
 const piezasDe = () => [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
-$("#verCircuito").onclick = () => {
-  const arma = M.unidad > 6, ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
+function verCircuito(arma) {
+  const ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);
   $("#planos").innerHTML = `<svg viewBox="0 0 640 ${alto}" role="img" aria-label="Arduino UNO conectado a: ${ps.map((p) => p.nombre).join(", ")}"><rect x="12" y="16" width="210" height="${68 + pines.length * 34}" rx="12" fill="#1C7A96"/><rect x="0" y="34" width="52" height="42" rx="3" fill="#B9BEC4"/><text x="64" y="44" fill="#fff" font-size="19">Arduino UNO</text>${pines.map((q) => `<rect x="196" y="${yPin(q) - 11}" width="22" height="22" rx="3" fill="#26282C"/><text x="188" y="${yPin(q) + 6}" fill="#fff" font-size="17" text-anchor="end">${/^\d+$/.test(q) ? "pin " + q : q}</text>`).join("")}${dibujo}</svg>${arma ? ps.map((p) => `<h3>${p.nombre}</h3>${p.cables.map(([a, , b, t]) => `<label><input type="checkbox"> <b>${a} → ${b}</b> ${t}</label>`).join("")}`).join("") : `<ul>${ps.map((p) => `<li><b>${p.nombre}</b>: ${p.cables.map(([a, , b, t]) => `${a} → ${b} (${t})`).join("; ")}.</li>`).join("")}</ul>`}`;
-  $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En esta misión solo programas. Desde la unidad 8 lo armarás tú en el protoboard.";
+  $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En el juego ya está conectado y solo programas. Para verlo en la vida real, toca «Mi placa».";
   $("#circuito").showModal(); $("#circuito").scrollTop = 0;
-};
+}
+$("#verCircuito").onclick = () => verCircuito(M.unidad > 6);
 
 /* ---------- Cámara: un dedo gira, dos dedos o la rueda acercan ---------- */
 const lienzo = $("#lienzo"), dedos = new Map();
@@ -2499,6 +2505,135 @@ lienzo.addEventListener("pointermove", (e) => {
 for (const n of ["pointerup", "pointercancel"]) lienzo.addEventListener(n, (e) => dedos.delete(e.pointerId));
 lienzo.addEventListener("wheel", (e) => { e.preventDefault(); if (mundo) mundo.acercar(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
 for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.girar(-50, 0)], ["cMas", () => mundo.acercar(0.85)], ["cMen", () => mundo.acercar(1.18)], ["cIni", () => mundo.inicial()]]) $("#" + id).onclick = () => { if (mundo) f(); };
+
+/* Qué hace cada bloque, en una frase: sale al tocarlo y en «Paso a paso» */
+const FRASES = {
+  avanzar: "el dron pasa a la siguiente casilla.", mover: "el dron se mueve una casilla hacia donde elijas.", ir: "el dron viaja directo a ese lugar.", fila: "el dron va al comienzo de la fila que sigue.",
+  sembrar: "pone una semilla donde está el dron.", regar: "echa agua donde está el dron.", recoger: "guarda lo que ya está maduro.", alimentar: "da comida al animal que está ahí.", recargar: "llena la carga del dron, solo en la base.", entregar: "entrega una canasta en la base.",
+  foto: "toma una foto al animal que está ahí.", dar: "da esa comida al animal que está ahí.", cuidar: "le da ese cuidado al animal que está ahí.", avisar: "avisa que hay humo en esa torre.", proteger: "protege el nido que está ahí.", mascota: "tu mascota hace ese truco.",
+  xy: "va a esa posición: primero x, después y.", xyv: "va a la posición guardada en x, y.", explorar: "hace lo que armaste en «mi bloque», con esos números.",
+  rep: "hace lo de adentro esa cantidad de veces. En Arduino es «for».", repn: "repite las veces que diga el número que recibe «mi bloque».", wait: "espera ese tiempo sin hacer nada. En Arduino es «delay».",
+  hasta: "repite lo de adentro hasta que la respuesta sea sí. En Arduino es «while».", si: "hace lo de adentro solo si la respuesta es sí. En Arduino es «if».", sino: "elige uno de los dos caminos. En Arduino es «if… else».", siy: "une dos preguntas. En Arduino «y» se escribe && y «o» se escribe ||.",
+  medir: "lee el sensor y escribe el número en el monitor serie.", medirLuz: "lee la luz y escribe el número en el monitor serie.", medirNivel: "lee el nivel y escribe el número en el monitor serie.", medirLluvia: "lee la lluvia y escribe el número en el monitor serie.", medirAire: "lee el DHT11 y escribe el número en el monitor serie.",
+  encender: "manda energía al pin: HIGH.", apagar: "corta la energía del pin: LOW.", bombear: "enciende la bomba medio segundo y la apaga.", cerrar: "gira el servo para cerrar el techo.", abrir: "gira el servo para abrir el techo.",
+  poner: "guarda ese número en la variable.", sumar: "agrega ese número a lo que ya tenía la variable.", mostrar: "enseña el número en el display.", trabajar: "hace lo que armaste en «mi bloque».", enviar: "manda ese mensaje al otro Arduino.", recibir: "empieza cuando llega ese mensaje.",
+};
+const frase = (b) => `«${Codigo.bloques[b.type].paleta}»: ${FRASES[b.type]}`;
+
+/* ---------- Deshacer y rehacer: cada cambio del programa guarda cómo estaba antes ---------- */
+let atras = [], delante = [], ultimo = "";
+function recordar() { const j = JSON.stringify(prog); if (j === ultimo) return; atras.push(ultimo); if (atras.length > 60) atras.shift(); delante = []; ultimo = j; flechas(); }
+function olvidar() { atras = []; delante = []; ultimo = JSON.stringify(prog); flechas(); }
+function flechas() { $("#bDes").disabled = !atras.length; $("#bReh").disabled = !delante.length; }
+function volver(de, a) { if (corriendo || A || !de.length) return; a.push(ultimo); ultimo = de.pop(); prog = JSON.parse(ultimo); guardar(); pintar(); flechas(); }
+$("#bDes").onclick = () => volver(atras, delante); $("#bReh").onclick = () => volver(delante, atras);
+addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName) || $("dialog[open]")) return; const k = e.key.toLowerCase();
+  if (k === "z" || k === "y") { e.preventDefault(); if (k === "y" || e.shiftKey) volver(delante, atras); else volver(atras, delante); }
+});
+
+/* ---------- Paso a paso: el programa espera antes de cada bloque ---------- */
+let porPasos = false, espera = null, respuesta = "";
+function esperarPaso(b) {
+  if (!porPasos || rapido) return; decir(`${respuesta ? respuesta + ". " : ""}Sigue ${frase(b)}`); respuesta = "";
+  return new Promise((ok, no) => { espera = { ok, no }; $("#bPaso").disabled = false; });
+}
+$("#bPaso").onclick = () => {
+  if (!corriendo) { porPasos = true; iniciar(); return; }
+  if (espera) { const e = espera; espera = null; $("#bPaso").disabled = true; decir(""); e.ok(); }
+};
+
+/* ---------- Sonidos: se fabrican aquí, sin archivos. Empiezan apagados porque en el laboratorio hay muchas computadoras ---------- */
+let audio = null;
+/* Cada nota: onda, frecuencia al comenzar y al terminar, cuándo empieza y cuánto dura. «ruido» es agua o viento */
+const SONIDOS = {
+  mover: [["ruido", 500, 1100, 0, 0.3, 0.05]], agua: [["ruido", 2600, 1200, 0, 0.55, 0.09]], sembrar: [["sine", 300, 170, 0, 0.12, 0.2]], recoger: [["sine", 420, 760, 0, 0.12, 0.2], ["sine", 760, 980, 0.1, 0.1, 0.16]],
+  sensor: [["sine", 1250, 1250, 0, 0.06, 0.1], ["sine", 1650, 1650, 0.09, 0.07, 0.1]], aparato: [["triangle", 520, 780, 0, 0.1, 0.16]], foto: [["ruido", 4200, 2500, 0, 0.05, 0.16], ["ruido", 3000, 1800, 0.1, 0.06, 0.12]],
+  mensaje: [["square", 880, 880, 0, 0.1, 0.07]], bloque: [["triangle", 340, 480, 0, 0.05, 0.14]], mal: [["triangle", 270, 200, 0, 0.16, 0.16], ["triangle", 200, 150, 0.17, 0.22, 0.16]],
+  gana: [523, 659, 784, 1047].map((f, i) => ["triangle", f, f, i * 0.12, i > 2 ? 0.45 : 0.14, 0.2]),
+};
+const SUENA = { avanzar: "mover", mover: "mover", fila: "mover", ir: "mover", xy: "mover", xyv: "mover", regar: "agua", bombear: "agua", cuidar: "agua", sembrar: "sembrar", alimentar: "sembrar", dar: "sembrar", recoger: "recoger", entregar: "recoger", recargar: "recoger", encender: "aparato", apagar: "aparato", cerrar: "aparato", abrir: "aparato", mostrar: "sensor", foto: "foto", avisar: "mensaje", proteger: "aparato" };
+function sonar(k) {
+  if (!guardado.sonido || rapido || !SONIDOS[k]) return;
+  try {
+    audio = audio || new AudioContext(); if (audio.state === "suspended") audio.resume();
+    for (const [onda, f0, f1, t, dura, vol] of SONIDOS[k]) {
+      const ini = audio.currentTime + t, g = audio.createGain(); let n, f;
+      if (onda === "ruido") { const b = audio.createBuffer(1, Math.ceil(audio.sampleRate * dura), audio.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; n = audio.createBufferSource(); n.buffer = b; f = audio.createBiquadFilter(); f.type = "bandpass"; n.connect(f).connect(g); } else { n = audio.createOscillator(); n.type = onda; f = n; n.connect(g); }
+      f.frequency.setValueAtTime(f0, ini); f.frequency.exponentialRampToValueAtTime(f1, ini + dura);
+      g.gain.setValueAtTime(0.0001, ini); g.gain.exponentialRampToValueAtTime(vol, ini + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, ini + dura); g.connect(audio.destination); n.start(ini); n.stop(ini + dura + 0.02);
+    }
+  } catch (e) { /* sin audio se juega igual */ }
+}
+function rotuloSonido() { const b = $("#bSon"); b.textContent = guardado.sonido ? "Sonido: sí" : "Sonido: no"; b.setAttribute("aria-pressed", String(!!guardado.sonido)); }
+$("#bSon").onclick = () => { guardado.sonido = !guardado.sonido; escribir(); rotuloSonido(); sonar("recoger"); }; rotuloSonido();
+
+/* «Mi placa»: el mismo programa, listo para el Arduino IDE. El dron no existe en el kit, así que sus órdenes se vuelven
+   avisos: el LED del pin 13 y el monitor serie dicen qué hacer. Los sensores, el LED, el display y el zumbador son los de verdad. */
+const AVISOS = {
+  avanzar: "Lleva el sensor al siguiente lugar", mover: "Mueve el sensor", siguienteFila: "Pasa a la siguiente fila", irA: "Lleva el sensor a",
+  sembrar: "Sembrar", regar: "Regar", recoger: "Recoger", alimentar: "Dar comida", recargar: "Recargar", entregar: "Entregar canastas", foto: "Tomar foto", cuidar: "Cuidar", avisar: "Avisar", proteger: "Proteger el nido",
+  saltar: "La mascota salta", girar: "La mascota gira", seguir: "La mascota te sigue", volver: "La mascota vuelve a casa",
+};
+const MUEVEN = ["avanzar", "mover", "siguienteFila", "irA"];
+/* lineas: las de un solo Arduino. Con mensajes, el puerto serie es para hablar con la otra placa: ahí solo avisa el LED */
+function paraPlaca(lineas) {
+  /* Los nombres pasan a ser textos: PINA, por ejemplo, ya es un registro del Arduino */
+  let t = lineas.map((l) => l.t.replace(/\b((?:dron|robot|mascota)\.\w+)\(([A-Z]+)\)/, '$1("$2")')).join("\n").replace("Banco de Arduino", "Granja de drones");
+  const usa = {}, habla = !/Serial\.(write|read)/.test(t);
+  for (const [, quien, que, dato] of t.matchAll(/\b(dron|robot|mascota)\.(\w+)\(([^)]*)\)/g)) ((usa[quien] = usa[quien] || {})[que] = usa[quien][que] || new Set()).add(!dato ? "nada" : dato[0] === '"' ? "texto" : "xy");
+  if (!Object.keys(usa).length) return t;
+  const orden = (que, forma) => {
+    const f = MUEVEN.includes(que) ? "mueve" : "trabaja";
+    return { nada: `  void ${que}() { ${f}("${AVISOS[que]}", ""); }`, texto: `  void ${que}(const char* dato) { ${f}("${AVISOS[que]}: ", dato); }`,
+      xy: `  void ${que}(int x, int y) {${habla ? ` Serial.print(x); Serial.print(", "); Serial.print(y); Serial.print(" <- ");` : ""} ${f}("${AVISOS[que]} esa posición", ""); }` }[forma];
+  };
+  const di = habla ? "  Serial.print(texto);\n  Serial.println(dato);\n" : "", clases = Object.entries(usa).map(([quien, l]) => `struct ${mayus(quien)} {\n${Object.entries(l).flatMap(([q, fs]) => [...fs].map((f) => orden(q, f))).join("\n")}\n};`).join("\n");
+  const avisos = `// El dron solo existe en el juego. Aquí el LED del pin 13${habla ? " y el monitor serie (9600) te avisan" : " te avisa"}
+// Dos parpadeos: mueve el sensor, tienes 3 segundos
+void mueve(const char* texto, const char* dato) {
+${di}  for (int k = 0; k < 2; k++) {
+    digitalWrite(13, HIGH);
+    delay(150);
+    digitalWrite(13, LOW);
+    delay(150);
+  }
+  delay(3000);
+}
+// Encendido 1 segundo: el dron estaría trabajando
+void trabaja(const char* texto, const char* dato) {
+${di}  digitalWrite(13, HIGH);
+  delay(1000);
+  digitalWrite(13, LOW);
+}
+${clases}`;
+  t = t.replace(/\/\/ \w+\.h es simulada.*\n#include <(Dron|Robot)\.h>\n?/, "");
+  const en = t.search(/^(Dron|Robot|Mascota) \w+;/m); t = `${t.slice(0, en)}${avisos}\n${t.slice(en)}`;
+  return t.replace("void setup() {", `void setup() {\n  pinMode(13, OUTPUT);${habla && !t.includes("Serial.begin") ? "\n  Serial.begin(9600);" : ""}`);
+}
+/* Uno o dos programas: en la unidad 11 cada placa lleva el suyo */
+function programasPlaca() {
+  const l = codigoDe(), i = l.findIndex((q) => q.t.startsWith("// ===== Arduino 2")); return (i < 0 ? [l] : [l.slice(0, i - 1), l.slice(i)]).map(paraPlaca);
+}
+$("#bPlaca").onclick = () => {
+  if (corriendo) return; decir(""); if (!total()) { decir("Primero arma un programa y después lo llevas a tu placa.", "mal"); return; }
+  const ts = programasPlaca(), ps = piezasDe(), dht = ts.some((t) => t.includes("DHT.h"));
+  $("#pPasos").innerHTML = [
+    ps.length ? `Con la placa desconectada, arma el circuito: ${ps.map((p) => p.nombre).join(", ")}. <button id="pCirc">Ver cómo se conecta</button>` : "Esta vez no hay cables: se usa el LED que ya viene en la placa, el del pin 13.",
+    `Copia el programa${ts.length > 1 ? " de cada placa" : ""} y pégalo en el Arduino IDE, en lugar de lo que haya.${dht ? " Instala antes la librería «DHT sensor library» de Adafruit." : ""}`,
+    `Conecta la placa y súbelo.${ts.length > 1 ? " Desconecta los pines 0 y 1 mientras subes." : " Abre el monitor serie a 9600."}`,
+    `Mira cómo reacciona. ${ts[0].includes("void mueve") ? "Dos parpadeos: mueve el sensor. " : ""}Para correrlo otra vez, presiona RESET.`,
+    ...(ts.some((t) => /if \(.*analogRead|while \(.*analogRead/.test(t)) ? ["Tu sensor puede dar números distintos a los del juego. Mira qué marca en seco y mojado, o con luz y sin luz, y cambia el número del bloque."] : []),
+  ].map((p) => `<li>${p}</li>`).join("");
+  $("#pCods").innerHTML = ts.map((t, i) => `<p><button data-copia="${i}">Copiar${ts.length > 1 ? ` Arduino ${i + 1}` : " el programa"}</button></p><textarea readonly rows="9" aria-label="Programa para la placa"></textarea>`).join("");
+  $$("#pCods textarea").forEach((n, i) => { n.value = ts[i]; }); $("#placa").showModal(); $("#placa").scrollTop = 0;
+};
+$("#placa").onclick = async (e) => {
+  if (e.target.id === "pCirc") { verCircuito(true); return; }
+  const b = e.target.closest("[data-copia]"); if (!b) return; const n = $$("#pCods textarea")[b.dataset.copia]; n.select(); let bien = true;
+  try { await navigator.clipboard.writeText(n.value); } catch (x) { bien = document.execCommand("copy"); }
+  b.textContent = bien ? "¡Copiado!" : "Está seleccionado: presiona Ctrl+C";
+};
 
 /* ---------- Arranque: la primera misión sin ganar ---------- */
 if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
