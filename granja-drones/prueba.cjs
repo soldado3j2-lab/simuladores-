@@ -11,8 +11,13 @@ let fallas = 0; const ok = (n, c, d = "") => { if (!c) fallas++; console.log(c ?
     p.on("request", (r) => { if (!/^(file|data|blob):/.test(r.url())) red.push(r.url()); });
     await p.goto(HTML); await p.waitForTimeout(600); return p;
   };
-  /* Este contenedor no tiene tarjeta gráfica y el motor baja la calidad: para la foto se le dice que va rápido */
-  const foto = async (p, n) => { if (FOTOS) await p.evaluate(() => { for (let i = 0; i < 20000; i++) __granja.mundo._medirCuadro(16); __granja.mundo.dibujar(); }), await p.screenshot({ path: path.join(FOTOS, n + ".png") }); };
+  /* Sin tarjeta gráfica el motor baja la calidad: la foto se toma con la escena congelada en calidad completa */
+  const foto = async (p, n) => {
+    if (!FOTOS) return;
+    await p.evaluate(() => { window.raf = requestAnimationFrame; window.requestAnimationFrame = () => 0; for (let i = 0; i < 60000; i++) mundo._medirCuadro(16); });
+    await p.waitForTimeout(250); await p.evaluate(() => mundo.dibujar()); await p.screenshot({ path: path.join(FOTOS, n + ".png") });
+    await p.evaluate(() => { window.requestAnimationFrame = raf; cuadro(performance.now()); });
+  };
 
   let p = await abrir(1366, 768); await foto(p, "1-inicio");
   for (const [id, s] of Object.entries(SOL)) {
@@ -20,6 +25,7 @@ let fallas = 0; const ok = (n, c, d = "") => { if (!c) fallas++; console.log(c ?
     for (const [n, t] of Object.entries(s.noGana)) { const q = await p.evaluate((x) => __granja.probar(x), t); ok(`${id} no se gana: ${n}`, !q.gana && q.msg, JSON.stringify(q)); }
   }
 
+  const nObj = await p.evaluate(() => escena(M).objetos.length); ok("la granja cabe en 900 objetos (con más se apagan las sombras)", nObj <= 900, nObj);
   /* Como un alumno: borra, toca, arrastra, corre con animación */
   p.on("dialog", (d) => d.accept()); await p.click("#borrar"); ok("«Borrar todo» deja vacío", await p.locator("#wsp .blk").count() === 0);
   for (const t of SOL.m1.gana.slice(1)) await p.click(`[data-new=${t}]`);
@@ -31,6 +37,7 @@ let fallas = 0; const ok = (n, c, d = "") => { if (!c) fallas++; console.log(c ?
   await p.click("#run"); await p.waitForFunction(() => __granja.ve.gotas > 0.3); await foto(p, "2-regando");
   await p.click("#run"); await p.waitForTimeout(200); ok("«Detener» reinicia la granja", await p.locator("#n-semillas").innerText() === "3" && (await p.locator("#run").innerText()).includes("Iniciar"));
   await p.click("#run"); await p.waitForSelector("#gano:not([hidden])", { timeout: 90000 }); ok("se gana jugando con animación", true); await foto(p, "3-ganaste");
+  if (FOTOS) { await p.click("#otra"); await p.evaluate(() => { Object.assign(mundo.cam, { dist: 380, cx: 100, cy: 75, cz: 40, yaw: 1.5 }); Object.assign(ve, { vuela: true, z: 74, x: -80 }); posar(mundo, ve, 0); }); await foto(p, "6-cerca"); }
 
   p = await abrir(390, 844, { isMobile: true, hasTouch: true });
   for (const t of SOL.m1.gana.slice(0, 4)) await p.tap(`[data-new=${t}]`);

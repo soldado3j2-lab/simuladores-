@@ -13,7 +13,7 @@ const htmlBloque = (b) => Codigo.bloques[b.type].html(b, ui);
 const stk = () => $("#wsp .stk");
 function pintar() {
   stk().innerHTML = prog.setup.map(htmlBloque).join("") || `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
-  $("#codigo").innerHTML = Codigo.generar(prog).lineas.map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/(\/\/.*)$/, '<i>$1</i>') || " "}</span>`; }).join("");
+  $("#codigo").innerHTML = Codigo.generar(prog).lineas.map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
 }
 function cambiar() { guardar(); pintar(); }
 function poner(b, i = prog.setup.length) { prog.setup.splice(i, 0, b); cambiar(); }
@@ -37,7 +37,7 @@ addEventListener("pointermove", (e) => {
 });
 addEventListener("pointerup", (e) => { if (!A || e.pointerId !== A.pid) return; const a = A; A = null; hueco.remove(); if (a.g) { a.g.remove(); if (a.i >= 0) poner(a.b, a.i); else cambiar(); } else if (!a.viejo) poner(a.b); });
 addEventListener("pointercancel", () => { if (!A) return; const a = A; A = null; hueco.remove(); if (a.g) a.g.remove(); if (a.viejo && a.g) poner(a.b); });
-$("#bpal").innerHTML = M.bloques.map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${Codigo.bloques[t].paleta}</button>`).join("");
+$("#bpal").innerHTML = M.bloques.map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
 $("#bpal").addEventListener("pointerdown", (e) => { const b = e.target.closest("[data-new]"); if (b) agarrar(e, conId(Codigo.bloques[b.dataset.new].nuevo())); });
 $("#bpal").addEventListener("click", (e) => { const b = e.target.closest("[data-new]"); if (b && !e.detail && !corriendo) poner(conId(Codigo.bloques[b.dataset.new].nuevo())); }); /* detail 0: teclado */
 $("#wsp").addEventListener("pointerdown", (e) => { const h = e.target.closest("[data-b]"); if (h && !e.target.closest("button")) agarrar(e, prog.setup.find((b) => b.id === h.dataset.b), true); });
@@ -53,7 +53,7 @@ let antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
   requestAnimationFrame(cuadro); const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
-  if (ve.vuela) ve.giro += dt * 0.045; if (!quieto) mundo.grupos.aspas.ry += dt * 0.0006;
+  if (ve.vuela) ve.giro += dt * 0.045; if (!quieto) { mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: 256 + Math.cos(t / 4000) * 17, y: 160 + Math.sin(t / 4000) * 17, rz: t / 4000 - Math.PI / 2 }); }
   posar(mundo, ve, t); mundo.cuadro();
   if (t - tFps > 1000) { $("#fps").textContent = `${Math.round((mundo._dibujos - dibujos) * 1000 / (t - tFps))} cuadros/s`; tFps = t; dibujos = mundo._dibujos; }
 }
@@ -111,6 +111,7 @@ lienzo.addEventListener("wheel", (e) => { e.preventDefault(); mundo.acercar(e.de
 for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.girar(-50, 0)], ["cMas", () => mundo.acercar(0.85)], ["cMen", () => mundo.acercar(1.18)], ["cIni", () => mundo.inicial()]]) $("#" + id).onclick = f;
 
 /* ---------- Arranque ---------- */
+for (const [k, t] of [["casilla", "avanzar"], ["semillas", "sembrar"], ["agua", "regar"]]) $("#n-" + k).previousElementSibling.insertAdjacentHTML("afterbegin", ICONO[t]);
 $("#mTit").textContent = M.titulo; $("#mCon").textContent = "Misión 1 · " + M.concepto; $("#mMeta").textContent = M.meta; $("#mExp").innerHTML = M.explica; $("#mPis").textContent = M.pista; $("#premio").textContent = M.premio;
 if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
 prog.setup = cargar().map((t) => conId({ type: t })); pintar();

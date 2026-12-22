@@ -5,6 +5,10 @@ const partes = {
   LETRA: leer("../aprende-a-programar/src/css/letra.css"), ESTILO: leer("src/estilo.css"),
   JS: ["motor/codigo.js", "motor/mundo3d.js", "src/misiones.js", "src/bloques.js", "src/granja.js", "src/juego.js"].map(leer).join("\n"),
 };
+/* El Banco apaga las sombras con más de 300 objetos; aquí el límite sube. Si la PC es lenta, el medidor del motor las apaga igual. */
+const limite = "def.objetos.length > 300";
+if (partes.JS.split(limite).length !== 2) throw new Error("mundo3d.js cambió: buscar dónde está ahora el límite de 300 objetos");
+partes.JS = partes.JS.replace(limite, "def.objetos.length > 900");
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
 writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
