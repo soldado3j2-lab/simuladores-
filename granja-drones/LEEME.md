@@ -34,9 +34,23 @@ abre cosas en la tienda y las monedas las compran. Precios, valores y tiempos es
 
 Para escribir código se usa la skill [Ponytail](https://github.com/DietrichGebert/ponytail): reutilizar primero, lo mínimo que funcione.
 
-**«Mi placa»:** da el mismo programa sin `Dron.h`, para pegarlo en el Arduino IDE. Los sensores, el LED, el display y el zumbador son los de verdad. Como el
-dron no existe en el kit, cada orden suya se vuelve un aviso en el LED del pin 13 y en el monitor serie: dos parpadeos = mueve el sensor a la siguiente planta (3 s);
-encendido 1 s = el dron estaría regando, sembrando, etc. Con mensajes (unidad 11) el puerto serie lo usan las dos placas y solo avisa el LED.
+**«Mi placa»:** da el mismo programa sin `Dron.h`, para pegarlo en el Arduino IDE. Los sensores, el LED, el display y el zumbador son los de verdad. Cada
+orden del dron sale por el cable USB hacia el juego y también se ve en el LED del pin 13: dos parpadeos = mueve el sensor a la siguiente planta; encendido = está
+regando, sembrando, etc. Sin el juego conectado, el programa sigue solo (3 s o 1 s). Con mensajes (unidad 11) el puerto serie lo usan las dos placas y solo avisa el LED.
+
+**«Mi kit»: la placa conectada al juego** (`src/kit.js`, `src/cable.js`). Un lugar libre donde los botones y sensores mueven el dron. Sin placa se usan los controles
+de la tarjeta. Con placa hace falta Chrome o Edge en una computadora (Web Serial, 9600 baudios) y hay dos formas:
+
+- **Rápida:** la placa lleva el *programa puente* (se sube una vez). Manda los sensores y el programa de bloques corre en el juego. También enciende los LED de verdad.
+- **De verdad:** la placa lleva el programa del alumno. Manda `@orden dato`; el juego contesta `E` al empezar y `K` al terminar. Sirve en «Mi kit» y en las misiones, donde
+  el dron obedece pero no se califica. No sirve con mensajes entre dos Arduinos, porque usan el mismo puerto.
+
+Pines: 4 botón 1, 5 botón 2, 6 inclinación, 7 obstáculos, 8 LED rojo, 9 amarillo, 10 verde, 12 zumbador, A0 humedad, A1 LDR, A2 nivel, A3 potenciómetro, A5 sonido, 2 DHT11.
+Los botones y la inclinación van entre el pin y GND, sin resistencia (`INPUT_PULLUP`: presionado = `LOW`).
+
+Cómo probarlo: 1) arma un botón entre el pin 4 y GND; 2) en «Mi kit» toca «Mi placa» y copia el programa puente; 3) súbelo con el Arduino IDE y cierra el monitor serie;
+4) toca «Conectar mi placa» y elige el puerto; 5) toca «Iniciar» y presiona el botón: el dron va a la planta 3. Para la otra forma, sube «Copiar el programa» y conecta.
+Si no abre: el Arduino IDE tiene ocupado el puerto. Para subir otro programa, primero desconecta la placa del juego.
 
 **«Paso a paso»** se detiene antes de cada bloque y muestra los números de cada pregunta. **Sonido:** se fabrica por código y empieza apagado.
 

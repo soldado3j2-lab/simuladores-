@@ -153,8 +153,9 @@ Los biomas se abrirán al terminar la lección 24.
 Orden de construcción:
 
 1. **Herramientas: hecho.** Deshacer, «Paso a paso», sonidos, explicación al tocar un bloque, `setup()` y `loop()` a la vista, y «Mi placa».
-2. Módulo 2, con una mesa de trabajo: la placa grande en pantalla, un botón que se presiona y una perilla que se gira.
-3. Módulo 3.
-4. Módulos 4 y 5.
-5. Módulos 6 y 7.
-6. Módulo 8, repasos y música.
+2. **«Mi kit» y placa conectada: hecho, falta probarlo con un Arduino real.** La placa mueve el dron de la pantalla.
+3. Módulo 2, con una mesa de trabajo: la placa grande en pantalla, un botón que se presiona y una perilla que se gira.
+4. Módulo 3.
+5. Módulos 4 y 5.
+6. Módulos 6 y 7.
+7. Módulo 8, repasos y música.

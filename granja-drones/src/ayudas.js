@@ -1,5 +1,6 @@
 /* Qué hace cada bloque, en una frase: sale al tocarlo y en «Paso a paso» */
 const FRASES = {
+  siKit: "mira ese botón o sensor: si la respuesta es sí, hace lo de arriba; si no, lo de abajo. En Arduino es «digitalRead».", pitar: "hace sonar el zumbador. En Arduino es «tone».",
   avanzar: "el dron pasa a la siguiente casilla.", mover: "el dron se mueve una casilla hacia donde elijas.", ir: "el dron viaja directo a ese lugar.", fila: "el dron va al comienzo de la fila que sigue.",
   sembrar: "pone una semilla donde está el dron.", regar: "echa agua donde está el dron.", recoger: "guarda lo que ya está maduro.", alimentar: "da comida al animal que está ahí.", recargar: "llena la carga del dron, solo en la base.", entregar: "entrega una canasta en la base.",
   foto: "toma una foto al animal que está ahí.", dar: "da esa comida al animal que está ahí.", cuidar: "le da ese cuidado al animal que está ahí.", avisar: "avisa que hay humo en esa torre.", proteger: "protege el nido que está ahí.", mascota: "tu mascota hace ese truco.",

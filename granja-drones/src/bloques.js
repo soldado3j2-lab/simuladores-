@@ -48,7 +48,7 @@ Codigo.bloque({
 /* opciones(): lo que se puede elegir en la lista del bloque, [valor, texto, cerrado] */
 const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !tiene(CULTIVOS, k)]);
 for (const [tipo, clase, texto, opciones, codigo] of [
-  ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ["animales", "los animales"]], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
+  ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ...(M.kit ? Array.from({ length: PLANTAS_KIT }, (_, i) => ["planta" + (i + 1), "la planta " + (i + 1)]) : [["animales", "los animales"]])], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
   ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"], ["entregar", "gra", "entregar"],
   ["foto", "gra", "tomar foto"], ["dar", "gra", "dar", () => Object.entries(COMIDAS), "alimentar"], ["cuidar", "gra", "cuidar", () => Object.entries(CUIDADOS).map(([k, c]) => [k, c.nombre])], ["avisar", "gra", "avisar"], ["proteger", "gra", "proteger nido"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
@@ -79,7 +79,7 @@ for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medir
 }
 /* Aparatos: un LED en el pin 8 y un ventilador (simulado) en el 9 */
 const APARATOS = { luz: { nombre: "la luz", pin: 8, desde: 6 }, ventilador: { nombre: "el ventilador", pin: 9, desde: 7 } };
-const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => !M.bioma && (M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
+const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => !M.bioma && (M.kit ? k in LEDS : M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
 for (const tipo of ["encender", "apagar"]) Codigo.bloque({
   tipo, clase: "gra", paleta: tipo, opciones: aparatos, nuevo: () => ({ type: tipo, op: aparatos()[0][0] }),
   html: (b, u) => `<div class="blk gra" data-b="${b.id}">${ICONO[tipo]}<span>${tipo}</span>${lista1(b, "op", aparatos(), "Aparato")}${u.x(b)}</div>`,

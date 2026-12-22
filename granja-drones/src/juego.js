@@ -24,7 +24,7 @@ const elegido = (cosas, k) => (tiene(cosas, k) ? k : Object.keys(cosas)[0]), mio
 const robotDe = (b) => [guardado.robots[b], ...Object.keys(ROBOTS)].find((k) => ROBOTS[k] && ROBOTS[k].bioma === b && tiene(ROBOTS, k));
 const mapaDe = (m) => m.bioma ? [["B"]] : (m.mapa || campo(ganadas())).map((f) => [...f].map((t) => (m.libre && ANIMALES[t] && !tiene(ANIMALES, t) ? "." : t)));
 /* Los bloques de «Mi granja» llegan con lo que ya se aprendió y con lo que se compró */
-const bloquesDe = (m) => m.bloques.filter((t) => !m.libre || m.bioma || (t === "alimentar" ? mios(ANIMALES).length : ganadas() >= ({ rep: 2, fila: 3, si: 5, sino: 6, encender: 6, apagar: 6, siy: 7, hasta: 8, poner: 9, sumar: 9, mostrar: 9, entregar: 9, trabajar: 10, repn: 10, enviar: 11, recibir: 11 }[t] || 0)));
+const bloquesDe = (m) => m.bloques.filter((t) => !m.libre || m.bioma || m.kit || (t === "alimentar" ? mios(ANIMALES).length : ganadas() >= ({ rep: 2, fila: 3, si: 5, sino: 6, encender: 6, apagar: 6, siy: 7, hasta: 8, poner: 9, sumar: 9, mostrar: 9, entregar: 9, trabajar: 10, repn: 10, enviar: 11, recibir: 11 }[t] || 0)));
 function guardar() { guardado.progs[M.id] = prog; escribir(); }
 function escribir() { try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
 /* Rehace los bloques guardados y descarta lo que no exista o no toque en esta misión */
@@ -123,11 +123,11 @@ function animar(ms, paso) { if (rapido) { paso(1); return Promise.resolve(); } r
 let montados = [], cosas = [], mira = "todo"; /* cosas: lo que hay en el bioma */
 const deLista = (l) => l.flatMap((b) => (b.type === "sembrar" ? [b.op] : ramas(b).flatMap(deLista)));
 const usados = () => [...new Set([...(M.libre || M.bioma ? [] : ["tomate"]), ...deLista(prog.setup), ...deLista(prog.loop), ...deLista(prog.fun), ...deLista(prog.dos)])];
-const conDos = () => (M.libre && !M.bioma && ganadas() > 10 ? { ...M, dosDrones: true } : M);
+const conDos = () => (M.libre && !M.bioma && !M.kit && ganadas() > 10 ? { ...M, dosDrones: true } : M);
 /* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
 function montar() {
   if (mundo) mundo.cerrar(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
-  const mapa = deSuelo(mapaDe(M)); montados = usados(); $("#vistas").hidden = !M.libre || mapa.length < 2;
+  const mapa = deSuelo(mapaDe(M)); montados = usados(); $("#vistas").hidden = !M.libre || M.kit || mapa.length < 2;
   cosas = M.bioma ? cosasDe(M) : [];
   mundo = Mundo3D.crear(c, escena(mapa, M.bioma ? { bioma: M.bioma, cosas, decorados: guardado.adornos.filter((k) => DECORADOS[k] && DECORADOS[k].bioma === M.bioma), dron: robotDe(M.bioma), cultivos: [], adornos: [] } : { nivel: ganadas() + 1, libre: M.libre, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: montados, sonda: sensoresDe(M).includes("humedad"), ayudante: !!(M.ayuda || conDos().dosDrones) })); dibujos = 0;
   if (mundo) { reiniciar(); armarLetreros(); pasea(0); celdas(0, 1); } else { $("#letreros").innerHTML = ""; $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
@@ -142,7 +142,7 @@ function cuadro(t) {
   if (V1.sigue) { const dx = V1.x - 30 - V1.mx, dy = V1.y - 42 - V1.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); V1.mx += dx / d * p; V1.my += dy / d * p; V1.mrz = Math.atan2(dy, dx); V1.mz = Math.abs(Math.sin(t / 90)) * 5; } else V1.mz = 0; }
   if (mira === "dron" && M.libre) { const k = 1 - Math.exp(-dt / 350); mundo.cam.cx += (-V1.x - mundo.cam.cx) * k; mundo.cam.cy += (-V1.y - mundo.cam.cy) * k; }
   /* Con faroles está anocheciendo; en «Mi granja» la noche llega con su reloj, cuando ya sabe encender las luces */
-  { const meta = M.libre ? (ganadas() > 5 && clima(estado.turno).luz < OSCURO ? 0.12 : 1) : estado.mapa.flat().includes("F") ? 0.2 : 1; dia += (meta - dia) * (1 - Math.exp(-dt / 500)); mundo.ponerDia(dia); mundo.encender("focos", 1 - dia); mundo.encender("luzLibre", estado.on.luz ? 1 : 0); if (estado.on.ventilador && mundo.grupos.palaLibre) mundo.grupos.palaLibre.ry = t * 0.012; }
+  { const meta = M.kit ? (valorKit.luz < OSCURO ? 0.12 : 1) : M.libre ? (ganadas() > 5 && clima(estado.turno).luz < OSCURO ? 0.12 : 1) : estado.mapa.flat().includes("F") ? 0.2 : 1; dia += (meta - dia) * (1 - Math.exp(-dt / 500)); mundo.ponerDia(dia); mundo.encender("focos", 1 - dia); mundo.encender("luzLibre", estado.on.luz ? 1 : 0); if (estado.on.ventilador && mundo.grupos.palaLibre) mundo.grupos.palaLibre.ry = t * 0.012; }
   /* Si los dos están en la misma casilla, el que espera se aparta para que se vean */
   V1.lado = (V1.lado || 0) + ((estado.dos && Math.hypot(V1.x - V2.x, V1.y - V2.y) < 80 ? 1 : 0) - (V1.lado || 0)) * (1 - Math.exp(-dt / 160));
   celdas(t, 1 - Math.exp(-dt / 160)); posar(mundo, V1, t, ve); if (estado.otro) posarDron(mundo, V2, t, "2"); mundo.cuadro(); if (M.bioma) letreros();
@@ -180,7 +180,7 @@ function letreros() {
 /* Los robots de tierra no despegan */
 const piso = () => (estado.dron.tierra ? 4 : SUELO + 9), arriba = () => (estado.dron.tierra ? 4 : ALTO);
 function reiniciar() {
-  ve = V1; estado = nuevoEstado(conDos(), mapaDe(M), M.bioma ? ROBOTS[robotDe(M.bioma)] : DRONES[elegido(DRONES, guardado.dron)]); $("#preg").hidden = true; $("#lineas").innerHTML = ""; const [x, y] = lugar(estado.mapa, estado.f, estado.c); crecer = false;
+  ve = V1; const D = M.bioma ? ROBOTS[robotDe(M.bioma)] : DRONES[elegido(DRONES, guardado.dron)]; estado = nuevoEstado(conDos(), mapaDe(M), M.kit ? { ...D, semillas: 999, agua: 999 } : D); if (M.kit) { Object.assign(estado, { kit: true, leds: {} }); pintarMesa(); } $("#preg").hidden = true; $("#lineas").innerHTML = ""; const [x, y] = lugar(estado.mapa, estado.f, estado.c); crecer = false;
   Object.assign(ve, { x, y, z: piso(), rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); Object.assign(V2, { x: x - 64, y, z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, ancho: false }); numeros();
 }
 /* Los marcadores son del primer dron; el agua, de quien riega */
@@ -189,10 +189,13 @@ function numeros() { const uno = estado.dos ? { ...estado, ...estado.otro } : es
 function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; if (clase === "mal") sonar("mal"); }
 
 /* ---------- Ejecución ---------- */
-async function gastar() { numeros(); if (M.libre && estado.turno >= DIA) throw estado.dos ? FIN_AYUDA : FIN_DIA; }
+async function gastar() { numeros(); if (M.libre && !M.kit && estado.turno >= DIA) throw estado.dos ? FIN_AYUDA : FIN_DIA; }
 const haciaElRumbo = (r) => { const d = Math.atan2(Math.sin(r - ve.rz), Math.cos(r - ve.rz)), r0 = ve.rz; return (k) => { ve.rz = r0 + d * Math.min(1, k * 2); }; };
 async function dron(que, dato, n) {
   if (que === "mascota") { estado.turno++; await truco(dato); return gastar(); }
+  if (M.kit && (que === "pitar" || dato in LEDS)) { /* también en la placa, si está conectada */
+    const on = que === "encender"; if (que === "pitar") { mandar("P"); sonar("mensaje"); decir("¡Piii!"); } else { const l = LEDS[dato].letra; mandar(on ? l : l.toLowerCase()); estado.leds[dato] = on; pintarMesa(); } return animar(que === "pitar" ? 200 : 40, () => {});
+  }
   const falla = hacer(estado, que, dato, n);
   if (falla) { if (M.fijas && que === "regar" && estado.celdas[estado.f][estado.c].h <= 700) M.hs = null; if (!M.libre) throw new Error(falla); decir(falla, "mal"); await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI * 4) * 0.12; }); return gastar(); }
   decir(""); sonar(SUENA[que]);
@@ -226,6 +229,7 @@ function juzgar(e, b, ks) {
   return { si, texto: r.length > 1 ? `¿${r[0].t}? ${sn(r[0].v)} · ¿${r[1].t}? ${sn(r[1].v)} → con «${b.j}»: ${sn(si)}` : `¿${r[0].t}? → ${sn(si)}` };
 }
 async function decidir(b, ks) {
+  if (M.kit) { const j = juzgar(estado, b, ks); respuesta = j.texto; if (j.si) decir(j.texto); await animar(30, () => {}); return j.si; }
   const j = juzgar(estado, b, ks), baja = ks.some((k) => b["s" + k] === "humedad") && !M.libre; numeros(); respuesta = j.texto; if (M.libre) { decir(j.texto); await animar(260, () => {}); return j.si; }
   if (baja) await animar(240, (k) => { ve.z = ALTO - suave(k) * 36; });
   decir(j.texto); await animar(ks.length > 1 ? 1300 : 750, () => {}); if (baja) await animar(200, (k) => { ve.z = ALTO - (1 - suave(k)) * 36; });
@@ -248,16 +252,18 @@ async function truco(op) {
   if (op === "volver") { V1.sigue = false; const x = V1.mx, y = V1.my; await animar(800, (k) => { V1.mx = x + (CASA[0] - x) * k; V1.my = y + (CASA[1] - y) * k; V1.mz = Math.abs(Math.sin(k * 14)) * 5; V1.mrz = Math.atan2(CASA[1] - y, CASA[0] - x || 1); }); }
 }
 const entorno = {
+  async digital(k) { const v = leerKit(k) === 1; respuesta = `¿${DIGITALES[k].texto}? → ${v ? "sí" : "no"}`; if (v) decir(respuesta); await animar(30, () => {}); return v; },
   bloque: (b) => { resaltar(b.id); return esperarPaso(b); }, dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
   async enviar(op, x) {
     decir(`Mensaje: ${op}`); sonar("mensaje"); await animar(M.libre ? 120 : 450, () => {});
     try { await enviar(estado, op, prog.dos, async (l) => { ve = V2; decir(""); await x.correr(l); }); } catch (e) { if (e !== FIN_AYUDA) throw e; } finally { ve = V1; }
     await gastar();
   }, paso: () => animar(20, () => {}),
-  async esperar(ms) { for (let r = ms / 1000; r > 0; r--) { estado.turno += Math.min(1, r); await animar(350, () => {}); await gastar(); } },
+  async esperar(ms) { if (M.kit) return animar(ms, () => {}); for (let r = ms / 1000; r > 0; r--) { estado.turno += Math.min(1, r); await animar(350, () => {}); await gastar(); } },
 };
 async function iniciar() {
   $("#gano").hidden = true; const n = total();
+  if (M.kit && modo === "programa") { decir("En tu placa está tu propio programa: ella manda. Presiona su botón RESET para empezar.", "mal"); porPasos = false; return; }
   if (!n) { decir("Tu programa está vacío. Agrega un bloque para empezar.", "mal"); return; }
   if (n > M.maximo) { decir(`Tu programa tiene ${n} bloques y en la memoria del dron solo caben ${M.maximo}. ¿Qué parte se repite?`, "mal"); return; }
   if (prog.dos.some((b) => b.type !== "recibir")) { decir("En el dron ayudante todo va dentro de un «al recibir».", "mal"); return; }
@@ -268,14 +274,17 @@ async function iniciar() {
     const I = Codigo.interprete(prog, entorno); let t = -1;
     await I.setup();
     /* «por siempre» acaba con el día. Si una vuelta no gasta turnos no terminaría nunca, así que se corta */
-    if (M.libre) while (prog.loop.length && estado.turno !== t) { t = estado.turno; await I.loop(); }
-    if (M.libre) throw FIN_DIA;
-    const suerte = M.pagina === undefined && M.unidad > 3 && gana(estado) ? await comprobar() : "";
-    if (suerte) { resaltar(); decir(`Con estos números salió, pero probé tu programa con otros y falló: ${suerte}`, "mal"); } else if (M.pagina !== undefined) { resaltar(); if (M.opciones) { const bien = eleccion === M.buena; decir(`${bien ? "¡Bien!" : "No era esa."} ${M.porque}`, bien ? "" : "mal"); acabada = true; } else { const falta = acabada ? "" : retoFalta(); decir(falta || "Así se hace. Prueba lo que quieras o toca «Siguiente».", falta ? "mal" : ""); acabada = acabada || !falta; } pagina(); } else if (gana(estado) && estado.celdas.flat().some((q) => q.pide === "medir")) { resaltar(); $("#preg label").textContent = `¿Qué número salió en la planta más ${M.humeda ? "húmeda" : "seca"}?`; $("#resp").value = ""; $("#preg").hidden = false; $("#resp").focus(); } else if (gana(estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(M, estado), "mal");
+    if (M.kit) {
+      for (let t0 = performance.now(); prog.loop.length && !rapido;) { await animar(20, () => {}); const t1 = performance.now(); estado.turno += (t1 - t0) / 1000; t0 = t1; await I.loop(); } /* un segundo es un turno: las plantas crecen mientras espera */
+      resaltar(); decir("Tu programa terminó. Para que siga atento a los sensores, pon los bloques en «por siempre».");
+    } else if (M.libre) while (prog.loop.length && estado.turno !== t) { t = estado.turno; await I.loop(); }
+    if (M.libre && !M.kit) throw FIN_DIA;
+    const suerte = M.libre ? "" : M.pagina === undefined && M.unidad > 3 && gana(estado) ? await comprobar() : "";
+    if (M.kit) { /* sin premio: es para inventar */ } else if (suerte) { resaltar(); decir(`Con estos números salió, pero probé tu programa con otros y falló: ${suerte}`, "mal"); } else if (M.pagina !== undefined) { resaltar(); if (M.opciones) { const bien = eleccion === M.buena; decir(`${bien ? "¡Bien!" : "No era esa."} ${M.porque}`, bien ? "" : "mal"); acabada = true; } else { const falta = acabada ? "" : retoFalta(); decir(falta || "Así se hace. Prueba lo que quieras o toca «Siguiente».", falta ? "mal" : ""); acabada = acabada || !falta; } pagina(); } else if (gana(estado) && estado.celdas.flat().some((q) => q.pide === "medir")) { resaltar(); $("#preg label").textContent = `¿Qué número salió en la planta más ${M.humeda ? "húmeda" : "seca"}?`; $("#resp").value = ""; $("#preg").hidden = false; $("#resp").focus(); } else if (gana(estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(M, estado), "mal");
   } catch (e) {
     if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
   }
-  corriendo = porPasos = false; espera = null; respuesta = ""; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
+  corriendo = porPasos = false; if (M.kit) mandar("rav"); espera = null; respuesta = ""; boton(); pagina(); /* si falló, «Siguiente» sigue cerrado */
 }
 /* Una página que pide un cambio no se pasa solo con «Iniciar» */
 const sinId = (p) => JSON.stringify(p, (k, v) => (k === "id" ? undefined : v));
@@ -309,7 +318,7 @@ function cartel() {
   $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
 function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
-$("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
+$("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (oye && !anim) callar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
 $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", String(!c.hidden)); };
@@ -317,12 +326,12 @@ $("#veloz").onclick = () => { veloz = !veloz; $("#veloz").setAttribute("aria-pre
 
 /* ---------- Unidades, ejercicios y «Aprende» ---------- */
 const deInicio = () => ({ setup: limpiar(armar(M.inicial || M.prog), M), loop: [], fun: limpiar(armar(M.fun), M), dos: limpiar(armar(M.dos), M) }), PAGINAS = TODAS.flatMap((u) => u.aprende);
-const monitores = (m) => m.bioma ? [m.libre && "turno", "lugar", (m.bloques.includes("alimentar") || m.bloques.includes("dar")) && "comida", m.libre && "visitas", m.libre && "puntos", ...(m.libre ? ["cuenta"] : sensoresDe(m).filter((k) => k !== "x" && k !== "y")), ...(m.bloques.includes("xyv") && !m.libre ? ["x", "y"] : []), m.bloques.includes("mostrar") && !m.libre && "display"].filter(Boolean) : (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
+const monitores = (m) => m.kit ? [] : m.bioma ? [m.libre && "turno", "lugar", (m.bloques.includes("alimentar") || m.bloques.includes("dar")) && "comida", m.libre && "visitas", m.libre && "puntos", ...(m.libre ? ["cuenta"] : sensoresDe(m).filter((k) => k !== "x" && k !== "y")), ...(m.bloques.includes("xyv") && !m.libre ? ["x", "y"] : []), m.bloques.includes("mostrar") && !m.libre && "display"].filter(Boolean) : (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
 const ESTRELLA = { facil: "", media: "", dificil: "★", extrema: "★★" };
 function boton1(q, corto) { const c = cierre(q), n = NIVELES[q.nivel]; return `<button data-m="${q.id}" data-cerrada="${c ? 1 : 0}"${c ? " disabled" : ""} class="n-${q.nivel}${hecho(q) ? " hecha" : ""}"${q === M ? ' aria-current="page"' : ""} title="${q.titulo}${c ? ". " + c : ""}">${corto ? n.nombre + ESTRELLA[q.nivel] : `<b>${n.nombre} ${ESTRELLA[q.nivel]}</b><span>${q.titulo}</span><span>${hecho(q) ? "Ganado" : c || `${n.monedas} monedas`}</span>`}</button>`; }
 function menu() {
   $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : `Unidad ${M.unidad + 1}`;
-  { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
+  { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre && !M.kit); $("#bKit").toggleAttribute("aria-current", !!M.kit); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
   const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = TODAS[M.unidad];
   p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join("");
 }
@@ -331,7 +340,7 @@ let zona = "";
 function mapaUnidades() {
   $("#zonas").innerHTML = [["", "Mi granja"], ...BIOMAS.map((u) => [u.bioma, u.lugar])].map(([b, t]) => { const c = b && cierre(TODAS[deBioma(b)].aprende[0]); return `<button data-zona="${b}" class="z-${b || "granja"}" aria-pressed="${b === zona}"><b>${t}</b><span>${b ? c || `${guardado.album.filter((k) => FAUNA[k] && FAUNA[k].bioma === b).length} de 12 especies` : `${ganadas()} de ${UNIDADES.length} unidades`}</span></button>`; }).join("");
   const r = zona ? TODAS[deBioma(zona)].reserva : M.bioma && LIBRE, cr = r && cierre(r);
-  $("#lista").innerHTML = (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + TODAS.map((u, i) => { if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : i + 1 + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
+  $("#lista").innerHTML = (zona ? "" : `<p><button data-m="kit" class="irA">Mi kit</button> Controla el dron con botones y sensores, en pantalla o con tu Arduino.</p>`) + (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + TODAS.map((u, i) => { if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : i + 1 + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
 }
 const ir = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) { $("#mapa").close(); abrir(b.dataset.m); } };
 $("#misiones").onclick = $("#pasos").onclick = $("#lista").onclick = ir;
@@ -359,10 +368,10 @@ $("#paginas").onclick = (e) => {
   if (!sig && !guardado.aprendidas.includes(M.unidad)) { guardado.aprendidas.push(M.unidad); guardar(); } abrir(sig ? sig.id : u.ejercicios[0].id);
 };
 function abrir(id) {
-  M = [LIBRE, ...EJERCICIOS, ...PAGINAS, ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
-  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); destino = "setup";
-  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
-  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
+  M = [LIBRE, KIT, ...EJERCICIOS, ...PAGINAS, ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
+  prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); if (!p && M.kit) prog.loop = limpiar([{ type: "siKit", op: "boton1", body: [{ type: "ir", op: "planta3" }] }, { type: "siKit", op: "boton2", body: [{ type: "ir", op: "base" }] }], M); destino = M.kit ? "loop" : "setup";
+  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.kit ? "Placa Arduino · Crea tu propio programa" : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
+  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre && !M.kit ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); armarMesa(); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
@@ -447,7 +456,12 @@ $("#hojas").onclick = (e) => { const b = e.target.closest("[data-hoja]"); if (b)
 const consejos = () => [[5, "La tierra recién regada marca 320. Cuando la planta ya maduró o la parcela está vacía, marca 880. Con <b>si</b> el dron no pierde turnos en las que no lo necesitan."], [6, "La noche llega en el turno 110. De noche, con la luz encendida, cada cosecha vale 2 monedas más. De día, la luz encendida quita 1."], [7, "Con más de 30 grados <b>y</b> más de 70 de humedad del aire, el ventilador encendido da 2 monedas más por cosecha. En otro momento quita 1. En tu granja eso pasa entre los turnos 60 y 100."], [8, "El <b>nivel</b> es el agua que le queda al dron: lleno marca 1000 y vacío 0. Con <b>repetir hasta</b> puede trabajar hasta que se le acabe y volver solo a recargar."], [9, `El mercado compra canastas de ${CANASTA} productos y paga ${PREMIO} monedas más. Usa <b>entregar</b> en la base. Si lo intentas con menos, pierdes un turno: lleva la cuenta con una variable.`], [10, "Con <b>mi bloque</b> escribe una vez cómo se trabaja una fila y úsalo con el número que quieras."], [11, "Tienes un <b>segundo dron</b>. Trabaja al mismo tiempo que el primero: carga 12 semillas y 12 de agua, y también recarga en la base. Si le mandas otro mensaje antes de que termine, el primero lo espera."]].filter(([n]) => ganadas() >= n).map(([, t]) => `<p>${t}</p>`).join("");
 /* El circuito de cada ejercicio: solo las piezas que usa. Cada cable: [pin del Arduino, color, pin de la pieza, para qué] */
 const ROJO = "#D6402B", NEGRO = "#26282C", AMARILLO = "#F0B429", VERDE = "#3E8E4A", AZUL = "#3A72A8";
+const alPin = (pin, t) => [[pin, VERDE, "una pata", t], ["GND", NEGRO, "la otra pata", "cierra el circuito"]], unLed = (nombre, color, pin) => ({ nombre: `LED ${nombre} y resistencia de 220 Ω`, color, cables: [[pin, AZUL, "220 Ω → +", "enciende o apaga"], ["GND", NEGRO, "pata corta", "cierra el circuito"]] });
 const PIEZAS = {
+  boton1: { nombre: "Botón 1", color: "#8E2B17", cables: alPin("4", "avisa si lo presionas") }, boton2: { nombre: "Botón 2", color: "#8E2B17", cables: alPin("5", "avisa si lo presionas") }, inclina: { nombre: "Sensor de inclinación", color: "#3A3230", cables: alPin("6", "avisa si se inclina") },
+  obstaculo: { nombre: "Sensor de obstáculos", color: "#2558A6", cables: [["5V", ROJO, "VCC", "le da energía"], ["GND", NEGRO, "GND", "cierra el circuito"], ["7", VERDE, "OUT", "avisa si hay algo cerca"]] },
+  perilla: { nombre: "Potenciómetro", color: "#6B4024", cables: [["5V", ROJO, "una punta", "le da energía"], ["A3", AMARILLO, "el centro", "por aquí llega el número"], ["GND", NEGRO, "otra punta", "cierra el circuito"]] },
+  rojo: unLed("rojo", "#A83A32", "8"), amarillo: unLed("amarillo", "#B8862B", "9"), verde: unLed("verde", "#2F7A45", "10"), pito: { nombre: "Zumbador", color: "#26282C", cables: [["12", AZUL, "+", "por aquí suena"], ["GND", NEGRO, "−", "cierra el circuito"]] },
   suelo: { nombre: "Sensor de humedad", color: "#2558A6", cables: [["5V", ROJO, "VCC", "le da energía"], ["GND", NEGRO, "GND", "cierra el circuito"], ["A0", AMARILLO, "AO", "por aquí llega el número"]] },
   ldr: { nombre: "LDR y resistencia de 10 kΩ", color: "#8A5A35", cables: [["5V", ROJO, "LDR", "una pata del LDR"], ["A1", AMARILLO, "unión", "donde se juntan el LDR y la resistencia"], ["GND", NEGRO, "10 kΩ", "la otra pata de la resistencia"]] },
   dht: { nombre: "Sensor DHT11", color: "#2F86A8", cables: [["5V", ROJO, "VCC", "le da energía"], ["2", VERDE, "DATA", "manda los dos números"], ["GND", NEGRO, "GND", "cierra el circuito"]] },
@@ -463,7 +477,7 @@ const PIEZAS = {
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
   ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
 };
-const piezasDe = () => [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
+const piezasDe = () => M.kit ? piezasKit().map((k) => PIEZAS[k]) : [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
 function verCircuito(arma) {
   const ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);

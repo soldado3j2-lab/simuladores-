@@ -306,7 +306,7 @@ const clima = (t) => ({ luz: t < 110 ? 850 : 150, temp: t < 30 ? 24 : t < 100 ? 
 const conviene = (k, turno) => { const w = clima(turno); return k === "luz" ? w.luz < OSCURO : w.temp > 30 && w.aire > 70; };
 /* Lee un sensor donde está el dron. Devuelve el número, o el porqué si ahí no se puede. En «Mi granja» una planta madura ya se bebió el agua */
 function leer(e, s) {
-  const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s];
+  const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s]; if (e.kit) return leerKit(s);
   if (e.bioma && s !== "luz") return (e[s] = leerB(e, q, s));
   if (s === "nivel") return (e.nivel = e.libre ? Math.round(e.agua / e.dron.agua * 1000) : q.nivel || 0); /* en «Mi granja», el tanque del dron */
   if (s === "humedad") { if (t !== "T" && !e.libre) return "El sensor tiene que tocar la tierra. Primero llega a una planta."; v = t !== "T" ? 1023 : e.libre ? (q.t === 2 && madurez(e, e.f, e.c) < 1 ? 320 : 880) : q.h || 880; }
@@ -335,6 +335,7 @@ function hacer(e, que, dato, n) {
     if (e.mapa[f] && e.mapa[f][c]) return mover(f, c); if (e.libre) e.turno++; /* si no gastara, un bucle contra el borde sería infinito */
     return "El dron llegó al borde del campo. Por ahí no puede avanzar más.";
   }
+  if (que === "ir" && /^planta\d$/.test(dato)) return mover(0, Math.min(+dato.slice(6), e.mapa[0].length - 1)); /* en «Mi kit» */
   if (que === "ir") { const f = dato === "base" ? 0 : e.mapa.findIndex(deCorral); if (f < 0) return "Todavía no tienes corrales."; const n = Math.abs(f - e.f) + e.c; mover(f, 0); e.turno += Math.max(0, n - 1) * e.dron.mover; return ""; }
   if (que === "fila") return mover((e.f + 1) % e.mapa.length, 0); /* después de la última vuelve a la primera */
   /* Las variables y el display no gastan turnos */
