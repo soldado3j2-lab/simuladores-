@@ -55,8 +55,8 @@ Los bloques se acumulan: en cada unidad están los nuevos y los anteriores que h
 
 | # | Concepto | Bloques nuevos | Sensor o pieza | Ejercicios | En la granja se abre |
 |---|---|---|---|---|---|
-| 11 | **Mensajes**: dos drones se coordinan | enviar mensaje, al recibir | Botón y zumbador (kit) | enviar el mensaje · nadie lo escucha · *Equipo de drones* | Segundo dron en la granja |
-| 12 | **Proyecto final** | ninguno | Varios, lluvia y servo (simulados) | planear · probar · *La granja automática* | Granja completa y diploma |
+| 11 | **Mensajes**: dos drones se coordinan | enviar mensaje, al recibir | Zumbador (kit) y otro Arduino | falta avisar · mensajes cruzados · *Equipo de drones* | Segundo dron en la granja |
+| 12 | **Proyecto final** | cerrar y abrir techo | Varios, lluvia y servo (simulados) | la tarea que falta · dos errores · *La granja automática* | Granja completa y diploma |
 
 El circuito viene **ya armado** en las unidades 4 a 7. Desde la 8 lo arman ellos en el protoboard del Banco de Arduino.
 
@@ -86,26 +86,32 @@ mascotas y el avance guardado.
 2. «Aprende» y las cuatro dificultades de las unidades 1 a 4. **Hecho.**
 3. Etapa B: unidades 5, 6 y 7. **Hecho.**
 4. Etapa C: unidades 8, 9 y 10. **Hecho.**
-5. Etapa D: unidades 11 y 12.
+5. Etapa D: unidades 11 y 12. **Hecho.**
 6. Expansión de biomas (parte 6), cuando el profesor la apruebe.
 
 Al final de cada parte: pruebas en 0 fallos, capturas y revisión del profesor.
 
-## 6. Propuesta: expansión «Biomas del Ecuador» (falta aprobar)
+## 6. Propuesta: expansión «Biomas» (falta aprobar)
 
-Idea del profesor: salir de la granja hacia otros biomas, con otros drones y robots, situaciones distintas, **los mismos bloques** y más programas.
-Aquí el robot no avanza solo por casillas: se mueve **por posiciones**.
+Idea del profesor: salir de la granja hacia otros biomas, con **muchos más animales, como un zoológico pero sin jaulas**, otros drones y robots,
+**los mismos bloques** y más programas. Aquí el robot no avanza solo por casillas: se mueve **por posiciones**.
 
 **El concepto nuevo: coordenadas.** Un bloque nuevo, `ir a x, y`. Primero se ven los números en una cuadrícula y después se usan.
 Se conecta con las variables (unidad 9): `ir a x, y` con x guardada en una variable, que cambia dentro de un bucle.
 
-| Bioma | Robot | Situaciones | Qué se practica | Sensores |
+| Bioma | Animales sueltos (12 por bioma) | Robot | Situaciones | Sensores |
 |---|---|---|---|---|
-| **Selva** | Dron explorador | Contar monos y guacamayos, llevar semillas a los claros, encontrar un sendero | Coordenadas, repetir, variables | Sonido (kit), luz (kit) |
-| **Sabana** (bosque seco de la Costa) | Robot con ruedas | Llevar agua a los bebederos, seguir huellas, avisar si hay humo | Repetir hasta, si… si no, distancia a un punto | Temperatura (kit), llama (simulado) |
-| **Pantano** (manglar) | Robot anfibio | Medir el agua, limpiar basura, cuidar nidos de cocodrilo cuando sube la marea | Y / o, funciones, coordenadas con variables | Nivel de agua (kit), inclinación (kit) |
+| **Selva** (Amazonía) | Jaguar, mono, guacamayo, tucán, perezoso, tapir, capibara, boa, rana de colores, armadillo, mariposa morpho, águila arpía | Dron explorador | Contar animales, llevar fruta a los claros, encontrar un sendero | Sonido y luz (kit) |
+| **Sabana** | León, elefante, jirafa, cebra, rinoceronte, hipopótamo, avestruz, suricata, guepardo, búfalo, gacela, flamenco | Robot con ruedas | Llenar los bebederos, seguir huellas, avisar si hay humo | Temperatura (kit), llama (simulado) |
+| **Pantano** (manglar) | Cocodrilo, garza, tortuga, nutria, cangrejo, pelícano, iguana, mapache, ibis, delfín, manatí, rana | Robot anfibio | Medir el agua, limpiar basura, cuidar nidos cuando sube la marea | Nivel de agua e inclinación (kit) |
 
-- **Orden de cada bioma:** igual que las unidades: Aprende, 2 fáciles, 1 medio, 1 difícil ★ y 1 extremo ★★, y después una reserva libre para personalizar.
-- **Sin violencia:** los animales se observan, se cuentan y se cuidan. Nadie caza ni ataca.
+- **Sin jaulas ni corrales:** cada animal pasea por su zona (árboles, agua, pasto). Los límites son naturales: ríos, rocas y plantas.
+- **Los animales importan en el programa:** cada especie tiene posición, comida y horario. El alumno los busca, los cuenta, los alimenta y los cuida.
+- **Álbum:** al encontrar una especie se abre su ficha con un dato corto. Con monedas se agregan más animales, y no alcanzan para todos.
+- **Sin violencia:** nadie caza ni ataca, tampoco entre animales.
+- **Orden de cada bioma:** Aprende, 2 fáciles, 1 medio, 1 difícil ★ y 1 extremo ★★, y después una reserva libre para personalizar.
 - **Cómo se abre:** con la unidad 10 pasada, desde un mapa con la granja y los tres biomas. Las monedas son las mismas.
-- **Orden recomendado:** terminar las unidades 11 y 12, medir la velocidad en el laboratorio, y construir **un** bioma completo (la selva) para probarlo con alumnos antes de hacer los otros dos.
+- **Orden recomendado:** medir la velocidad en el laboratorio y construir la **selva** completa para probarla con alumnos antes de los otros dos.
+
+La sabana es africana, porque los animales que se esperan ahí (león, jirafa, elefante) no viven en Ecuador. Si se prefiere solo fauna ecuatoriana, se cambia por el
+bosque seco de la Costa.

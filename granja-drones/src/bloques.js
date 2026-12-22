@@ -12,6 +12,7 @@ const ICONO = {
   hasta: icono("M5 12a6 6 0 0 1 6-6h6M14 3l3 3-3 3M19 12a6 6 0 0 1-6 6M5 15v6M5 15h6l-2 2 2 2H5"), bombear: icono("M9 3h6M12 3v4M5 7h14M7 7v3M12 11s4 4 4 6.5a4 4 0 0 1-8 0c0-2.5 4-6.5 4-6.5z"), nivel: icono("M5 4v16h14V4M5 12c2-2 4 2 7 0s5 2 7 0M15 7h4"),
   poner: icono("M4 9h16v11H4zM12 2v9M9 8l3 3 3-3"), sumar: icono("M4 4h16v16H4zM12 8v8M8 12h8"), mostrar: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"), cuenta: icono("M4 7h16v13H4zM8 7V4h8v3"), total: icono("M4 7h16v13H4zM8 7V4h8v3"), display: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"),
   entregar: icono("M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19v.01M17 19v.01"), canasta: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), trabajar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), repn: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"),
+  enviar: icono("M4 12h9M4 8h6M4 16h6M14 5l6 7-6 7"), recibir: icono("M4 7h16v11H4zM4 7l8 6 8-6"), cerrar: icono("M3 11l9-6 9 6M6 11v9h12v-9M9 15h6"), abrir: icono("M3 9l6-5M21 9l-6-5M6 11v9h12v-9M12 3v7M9 7l3 3 3-3"), lluvia: icono("M7 13a4 4 0 0 1 0-8 5 5 0 0 1 9 1 3.5 3.5 0 0 1 1 7zM8 16v3M12 16v4M16 16v3"),
   ir: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), medir: icono("M12 4v10M8 4h8M9 14v6M15 14v6M9 14h6"), cosecha: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), humedad: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"), monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
 const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
@@ -34,10 +35,11 @@ const dht = (info) => { info.inc.add("#include <DHT.h>"); info.glob.add("DHT dht
 const SENSORES = {
   humedad: { nombre: "humedad", expr: "analogRead(A0)", inicio: 500, desde: 5, pieza: "suelo" }, luz: { nombre: "luz", expr: "analogRead(A1)", inicio: 500, desde: 6, pieza: "ldr" },
   temp: { nombre: "temperatura", expr: "dht.readTemperature()", inicio: 20, desde: 7, analizar: dht, pieza: "dht" }, aire: { nombre: "humedad del aire", corto: "aire", expr: "dht.readHumidity()", inicio: 50, desde: 7, analizar: dht, pieza: "dht" },
+  lluvia: { nombre: "lluvia", expr: "analogRead(A3)", inicio: 300, desde: 99, pieza: "lluvia" }, /* solo en ejercicios */
   nivel: { nombre: "nivel", expr: "analogRead(A2)", inicio: 500, desde: 8, pieza: "nivel" }, ...Object.fromEntries(VARIABLES.map((v) => [v, { nombre: v, expr: v, inicio: 3, desde: 9, analizar: (info) => info.glob.add(`int ${v} = 0;`) }])),
 };
 const lista1 = (b, f, l, t) => `<select class="fld" data-f="${f}" aria-label="${t}">${l.map(([v, n]) => `<option value="${v}"${v === b[f] ? " selected" : ""}>${n}</option>`).join("")}</select>`;
-for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medirLuz", "medir luz", ["luz"]], ["medirNivel", "medir nivel", ["nivel"]], ["medirAire", "medir", ["temp", "aire"]]]) {
+for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medirLuz", "medir luz", ["luz"]], ["medirNivel", "medir nivel", ["nivel"]], ["medirLluvia", "medir lluvia", ["lluvia"]], ["medirAire", "medir", ["temp", "aire"]]]) {
   ICONO[tipo] = tipo === "medir" ? ICONO.medir : ICONO[l[0]]; const sensor = (b) => SENSORES[b.op || l[0]], opciones = l[1] && (() => l.map((k) => [k, SENSORES[k].nombre]));
   Codigo.bloque({
     tipo, clase: "note", paleta: l[1] ? "medir aire" : texto, opciones, nuevo: () => ({ type: tipo, ...(opciones && { op: l[0] }) }),
@@ -55,7 +57,7 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
 });
 /* Decisiones. «si» solo tiene un camino; «si no» tiene dos; «siy» une dos preguntas y permite «no es» */
 const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
-const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/ }[k].test(m.mapa.join(""))));
+const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k].test(m.mapa.join(""))));
 for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
   const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
@@ -109,4 +111,22 @@ Codigo.bloque({
   html: (b, u) => `<div class="cblk fun" data-b="${b.id}"><div class="chd"><span>repetir</span><b class="dato">número</b><span>veces</span>${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,
   codigo(b, g, n) { const c = g.contador(); g.linea(`for (int ${c} = 0; ${c} < numero; ${c}++) {`, n, b.id); g.lista(b.body, n + 1); g.linea("}", n); g.soltar(c); },
   async ejecutar(b, x) { if (x.numero === undefined) throw new Error("«número» solo existe dentro de «mi bloque». Mueve ese «repetir» a la receta."); for (let i = 0; i < x.numero; i++) { await x.correr(b.body); await x.env.paso(); } },
+});
+/* El techo del secadero: un servo en el pin A4 (simulado) */
+for (const [tipo, grados] of [["cerrar", 90], ["abrir", 0]]) Codigo.bloque({
+  tipo, clase: "gra", paleta: `${tipo} techo`, nuevo: () => ({ type: tipo }), html: (b, u) => `<div class="blk gra" data-b="${b.id}">${ICONO[tipo]}<span>${tipo} techo</span>${u.x(b)}</div>`,
+  analizar(b, info) { info.inc.add("#include <Servo.h>"); info.glob.add("Servo techo;"); info.ini.add("techo.attach(A4);"); }, codigo: (b, g, n) => g.linea(`techo.write(${grados}); // ${tipo}`, n, b.id), ejecutar: (b, x) => x.env.dron(tipo),
+});
+/* Mensajes: dos Arduinos conectados por el puerto serie. El que envía espera la respuesta del otro */
+const colores = () => MENSAJES.map((m) => [m, m]);
+Codigo.bloque({
+  tipo: "enviar", clase: "msj", paleta: "enviar", opciones: colores, nuevo: () => ({ type: "enviar", op: "azul" }), html: (b, u) => `<div class="blk msj" data-b="${b.id}">${ICONO.enviar}<span>enviar</span>${lista1(b, "op", colores(), "Mensaje")}${u.x(b)}</div>`,
+  analizar(b, info) { info.serie = true; info.func.add("// Pita, avisa al otro Arduino y espera a que termine\nvoid enviar(char mensaje) {\n  tone(13, 880, 100);\n  Serial.write(mensaje);\n  while (Serial.read() != 'K') {}\n}"); },
+  codigo: (b, g, n) => g.linea(`enviar('${b.op[0].toUpperCase()}'); // ${b.op}`, n, b.id), ejecutar: (b, x) => x.env.enviar(b.op, x),
+});
+Codigo.bloque({
+  tipo: "recibir", clase: "msj", paleta: "al recibir", opciones: colores, nuevo: () => ({ type: "recibir", op: "azul", body: [] }),
+  html: (b, u) => `<div class="cblk msj" data-b="${b.id}"><div class="chd"><span>al recibir</span>${lista1(b, "op", colores(), "Mensaje")}${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,
+  analizar(b, info) { info.serie = true; }, codigo(b, g, n) { g.linea(`if (mensaje == '${b.op[0].toUpperCase()}') { // ${b.op}`, n, b.id); g.lista(b.body, n + 1); g.linea("Serial.write('K'); // listo", n + 1); g.linea("}", n); },
+  ejecutar() { throw new Error("«al recibir» va en el programa del dron ayudante. Muévelo ahí."); },
 });

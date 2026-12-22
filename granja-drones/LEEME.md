@@ -34,7 +34,13 @@ bomba, relé ni motor: esos se marcan como simulados.
 números. Si falla en alguna, le dice al alumno qué falló y no lo da por ganado.
 
 **Límites:** humedad del suelo más de 700 = seca; luz menos de 400 = oscuro; calor más de 30 °C; aire húmedo más de 70 %. Pines: A0 humedad,
-A1 LDR, 2 DHT11, 8 LED, 9 ventilador (simulado), A2 sensor de nivel, 10 bomba (simulada), 3, 4, 5, 6, 7, 11 y 12 display de 7 segmentos de cátodo común.
-Tanque: más de 600 = lleno; con más de 750 se derrama. El código del DHT11 usa la librería «DHT sensor library» de Adafruit.
+A1 LDR, 2 DHT11, 8 LED, 9 ventilador (simulado), A2 sensor de nivel, 10 bomba (simulada), 13 zumbador, A3 lluvia (simulada), A4 servo del techo (simulado), 0 y 1 mensajes entre dos Arduinos, 3, 4, 5, 6, 7, 11 y 12 display de 7 segmentos de cátodo común.
+Tanque: más de 600 = lleno; con más de 750 se derrama. Lluvia: más de 500. El código del DHT11 usa la librería «DHT sensor library» de Adafruit.
 
 **«Mi bloque» (unidad 10):** la receta se guarda en `prog.fun` y en Arduino sale como la función `trabajar`. En «Mi granja» la paleta se reparte en grupos.
+
+
+**Dos drones (unidad 11):** el programa del ayudante va en `prog.dos`, dentro de bloques «al recibir», y en Arduino sale como un segundo programa para
+otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se desconectan para subir el programa. En «Mi granja» los dos trabajan a la vez.
+
+**Diploma:** sale en «Unidades» al pasar las 12. El nombre se escribe ahí mismo y no se guarda.

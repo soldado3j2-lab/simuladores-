@@ -1,7 +1,7 @@
 /* Unidades, ejercicios y reglas de la granja. No depende de la página ni del 3D.
    Mapas: filas de atrás hacia adelante. B base (ahí empieza el dron), . camino, T tierra que hay que sembrar y regar,
    M planta madura que hay que recoger, H planta que hay que medir, D planta que se riega solo si está seca,
-   R seca se riega y húmeda ya está madura y se recoge, F farol (LDR y luz), W vivero (DHT11 y ventilador), N tanque (sensor de nivel y bomba),
+   R seca se riega y húmeda ya está madura y se recoge, F farol (LDR y luz), W vivero (DHT11 y ventilador), N tanque (sensor de nivel y bomba), S secadero (lluvia y techo),
    y los animales (una letra cada uno, ver ANIMALES) a los que hay que dar comida.
    Todo lo de la tienda: «desde» son las unidades pasadas para que se abra y «precio» lo que cuesta (0: ya viene).
    Para agregar algo: una línea aquí, su ícono en juego.js y su dibujo en granja.js. La suma de precios debe ser mucho
@@ -10,7 +10,7 @@ const CULTIVOS = { /* turnos que tarda en madurar y monedas que da */
   tomate: { nombre: "tomate", turnos: 8, valor: 6, desde: 0, precio: 0 }, zanahoria: { nombre: "zanahoria", turnos: 4, valor: 4, desde: 1, precio: 20 }, maiz: { nombre: "maíz", turnos: 12, valor: 10, desde: 1, precio: 35 },
   girasol: { nombre: "girasol", turnos: 10, valor: 9, desde: 2, precio: 30 }, frutilla: { nombre: "frutilla", turnos: 16, valor: 15, desde: 3, precio: 60 }, calabaza: { nombre: "calabaza", turnos: 26, valor: 24, desde: 4, precio: 80 },
   sandia: { nombre: "sandía", turnos: 32, valor: 27, desde: 5, precio: 140 }, uva: { nombre: "uva", turnos: 20, valor: 17, desde: 6, precio: 170 }, pina: { nombre: "piña", turnos: 40, valor: 42, desde: 7, precio: 220 },
-  cacao: { nombre: "cacao", turnos: 50, valor: 48, desde: 8, precio: 260 }, rosa: { nombre: "rosas", turnos: 14, valor: 14, desde: 9, precio: 240 },
+  cacao: { nombre: "cacao", turnos: 50, valor: 48, desde: 8, precio: 260 }, rosa: { nombre: "rosas", turnos: 14, valor: 14, desde: 9, precio: 240 }, banano: { nombre: "banano", turnos: 28, valor: 28, desde: 11, precio: 280 },
 };
 const ANIMALES = {
   G: { nombre: "las gallinas", da: "huevos", turnos: 6, valor: 4, desde: 1, precio: 40 }, P: { nombre: "los patos", da: "plumas", turnos: 9, valor: 5, desde: 1, precio: 50 },
@@ -28,15 +28,15 @@ const DRONES = { /* mover: turnos que gasta por casilla. Solo cambia en «Mi gra
   pelicano: { nombre: "Pelícano", texto: "Lleva muchísima agua en el pico.", semillas: 80, agua: 80, mover: 0.5, desde: 8, precio: 320 },
   fragata: { nombre: "Fragata", texto: "Veloz, y moja toda la fila de una vez.", semillas: 40, agua: 20, mover: 0.25, ancho: true, desde: 10, precio: 520 },
 };
-const MASCOTAS = { perro: { nombre: "Perrito", desde: 0, precio: 0 }, gato: { nombre: "Gatito", desde: 1, precio: 25 }, llama: { nombre: "Llamita", desde: 3, precio: 45 }, cuy: { nombre: "Cuy", desde: 6, precio: 60 }, tortuga: { nombre: "Tortuga", desde: 9, precio: 80 }, oso: { nombre: "Osito de anteojos", desde: 10, precio: 110 } };
-const ADORNOS = { espanta: { nombre: "Espantapájaros", desde: 0, precio: 15 }, banderines: { nombre: "Banderines", desde: 1, precio: 20 }, fuente: { nombre: "Fuente", desde: 2, precio: 35 }, faroles: { nombre: "Faroles", desde: 2, precio: 40 }, globo: { nombre: "Globo", desde: 3, precio: 50 }, tractor: { nombre: "Tractor", desde: 4, precio: 90 }, carreta: { nombre: "Carreta", desde: 5, precio: 60 }, focos: { nombre: "Focos de fiesta", desde: 6, precio: 80 }, bote: { nombre: "Bote", desde: 8, precio: 70 }, puesto: { nombre: "Puesto de mercado", desde: 9, precio: 120 } };
-const GRANEROS = { rojo: { nombre: "Rojo", color: ["#B8412B", "#8E2E20"], desde: 0, precio: 0 }, azul: { nombre: "Azul", color: ["#3A72A8", "#28527D"], desde: 0, precio: 15 }, amarillo: { nombre: "Amarillo", color: ["#E0A530", "#A87316"], desde: 1, precio: 15 }, morado: { nombre: "Morado", color: ["#7C4F9A", "#573670"], desde: 2, precio: 15 }, verde: { nombre: "Verde", color: ["#4C8A4A", "#33602F"], desde: 5, precio: 20 }, celeste: { nombre: "Celeste", color: ["#5FA9BF", "#3A7C92"], desde: 8, precio: 25 } };
+const MASCOTAS = { perro: { nombre: "Perrito", desde: 0, precio: 0 }, gato: { nombre: "Gatito", desde: 1, precio: 25 }, llama: { nombre: "Llamita", desde: 3, precio: 45 }, cuy: { nombre: "Cuy", desde: 6, precio: 60 }, tortuga: { nombre: "Tortuga", desde: 9, precio: 80 }, oso: { nombre: "Osito de anteojos", desde: 10, precio: 110 }, robot: { nombre: "Robotito", desde: 12, precio: 200 } };
+const ADORNOS = { espanta: { nombre: "Espantapájaros", desde: 0, precio: 15 }, banderines: { nombre: "Banderines", desde: 1, precio: 20 }, fuente: { nombre: "Fuente", desde: 2, precio: 35 }, faroles: { nombre: "Faroles", desde: 2, precio: 40 }, globo: { nombre: "Globo", desde: 3, precio: 50 }, tractor: { nombre: "Tractor", desde: 4, precio: 90 }, carreta: { nombre: "Carreta", desde: 5, precio: 60 }, focos: { nombre: "Focos de fiesta", desde: 6, precio: 80 }, bote: { nombre: "Bote", desde: 8, precio: 70 }, puesto: { nombre: "Puesto de mercado", desde: 9, precio: 120 }, conejos: { nombre: "Conejos libres", desde: 11, precio: 90 }, guacamayos: { nombre: "Guacamayos libres", desde: 11, precio: 150 }, venados: { nombre: "Venados libres", desde: 12, precio: 130 } };
+const GRANEROS = { rojo: { nombre: "Rojo", color: ["#B8412B", "#8E2E20"], desde: 0, precio: 0 }, azul: { nombre: "Azul", color: ["#3A72A8", "#28527D"], desde: 0, precio: 15 }, amarillo: { nombre: "Amarillo", color: ["#E0A530", "#A87316"], desde: 1, precio: 15 }, morado: { nombre: "Morado", color: ["#7C4F9A", "#573670"], desde: 2, precio: 15 }, verde: { nombre: "Verde", color: ["#4C8A4A", "#33602F"], desde: 5, precio: 20 }, celeste: { nombre: "Celeste", color: ["#5FA9BF", "#3A7C92"], desde: 8, precio: 25 }, dorado: { nombre: "Dorado", color: ["#D9A520", "#8A5F12"], desde: 12, precio: 150 } };
 const TIENDA = { dron: DRONES, cultivo: CULTIVOS, animal: ANIMALES, mascota: MASCOTAS, adorno: ADORNOS, granero: GRANEROS };
 const DIA = 160;
 /* «Mi granja» crece con cada unidad pasada. Las filas sin tierra son de corrales, que ocupan mucho más espacio */
 const CAMPOS = [["BTTT"], ["BTTTT", ".TTTT", ".GP"], ["BTTTT", ".TTTT", ".TTTT", ".GPOC"], ["BTTTTTT", ".TTTTTT", ".TTTTTT", ".GPOC", ".VL"], ["BTTTTTT", ".TTTTTT", ".TTTTTT", ".TTTTTT", ".GPOC", ".VLKA"], ["BTTTTTTT", ".TTTTTTT", ".TTTTTTT", ".TTTTTTT", ".GPOC", ".VLKA"]];
 const campo = (pasadas) => CAMPOS[Math.min(pasadas, CAMPOS.length - 1)];
-const deCorral = (fila) => !fila.some((t) => "TBFWN".includes(t));
+const deCorral = (fila) => !fila.some((t) => "TBFWNS".includes(t));
 
 /* Se pasa la unidad con los fáciles y el medio; difícil y extremo son opcionales y mezclan varios conceptos.
    Programas: "bloque", "bloque:opción" o [veces, ...bloques] para repetir. */
@@ -199,6 +199,37 @@ const UNIDADES = [{
     { id: "u10d", nivel: "dificil", mezcla: "función con número, si, carga y animales", titulo: "Una receta para todo", mapa: ["BDDG...", "BDDDDV.", "BDDDO.."], carga: [0, 4], bloques: ["avanzar", "fila", "regar", "recargar", "alimentar", "rep", "si", "trabajar", "repn"], maximo: 11, meta: "En cada fila: recarga, riega solo las plantas con sed (<b>más de 700</b>) y da comida al animal del final. Las filas tienen <b>2, 4 y 3</b> plantas. Agua para 4. Caben 11 bloques.", pista: "Escribe en un papel todo lo que pasa en una fila. Esa es la receta completa, desde recargar hasta cambiar de fila.", logro: "Una fila bien pensada resolvió las tres." },
     { id: "u10e", nivel: "extrema", mezcla: "todo: función, variable, repetir hasta, si no, tres sensores, bomba, carga y animales", titulo: "La granja en una palabra", mapa: ["BNRRG..", "BNRRRRO", "BNRRRV."], espera: (fs) => fs.map(madurasDe), carga: [0, 4], bloques: ["avanzar", "fila", "bombear", "regar", "recoger", "recargar", "alimentar", "poner", "sumar", "mostrar", "hasta", "sino", "trabajar", "repn"], maximo: 18, meta: "En cada fila: recarga; llena el tanque (<b>más de 600</b>); riega las secas (<b>más de 700</b>) y recoge las otras; muestra <b>cuántas recogiste</b> en esa fila; y da comida al animal. Hay <b>2, 4 y 3</b> plantas. Caben 18 bloques.", pista: "Haz la receta para la primera fila y pruébala con una sola llamada. Cuando esa fila salga perfecta, agrega las otras dos.", logro: "Toda una granja en una palabra: «trabajar». ¡Nivel ingeniero!" },
   ],
+}, {
+  concepto: "Mensajes: trabajo en equipo", pregunta: "¿Para qué sirve un mensaje?",
+  explica: "Con <b>enviar</b> un dron le avisa algo al otro. El otro espera quieto y actúa solo <b>al recibir</b> ese mensaje. Como cuando el árbitro pita y todos saben qué hacer. Un color no significa nada por sí solo: <b>tú decides</b> qué hace el ayudante con cada uno.",
+  aprende: [
+    { mapa: ["BTTT"], ayuda: ["regar"], bloques: ["avanzar", "sembrar", "regar", "enviar", "recibir", "rep"], prog: [[3, "avanzar", "sembrar", "enviar:azul"]], dos: [["recibir:azul", "avanzar", "regar"]], texto: "Ahora hay <b>dos drones</b> y cada uno tiene su programa. El primero siembra y avisa <b>azul</b>. El ayudante, al recibirlo, llega y riega. Toca <b>Iniciar</b> y mira quién trabaja." },
+    { mapa: ["BTTT"], ayuda: ["regar"], bloques: ["avanzar", "sembrar", "regar", "enviar", "recibir", "rep"], prog: [[3, "avanzar", "sembrar", "enviar:azul"]], dos: [["recibir:verde", "avanzar", "regar"]], texto: "Corre este programa: el primero avisa <b>azul</b>, pero el ayudante espera <b>verde</b>, y nadie contesta. <b>Cambia un color</b> para que se entiendan." },
+    { mapa: ["BTMT"], ayuda: ["regar", "recoger"], bloques: ["avanzar", "sembrar", "regar", "recoger", "enviar", "recibir"], prog: ["avanzar", "sembrar", "enviar:azul", "avanzar", "enviar:verde", "avanzar", "sembrar", "enviar:azul"], dos: [["recibir:azul", "avanzar", "regar"], ["recibir:verde", "avanzar", "recoger"]], texto: "El ayudante puede saber <b>varios mensajes</b>: azul es «ven y riega», verde es «ven y recoge». Toca <b>Iniciar</b> y fíjate en cuál se ilumina." },
+    { mapa: ["BTTT"], ayuda: ["regar"], bloques: ["avanzar", "sembrar", "regar", "enviar", "recibir"], prog: ["avanzar", "sembrar", "enviar:azul", "avanzar", "sembrar", "avanzar", "sembrar", "enviar:azul"], dos: [["recibir:azul", "avanzar", "regar"]], texto: "Lee los dos programas <b>sin correrlos</b> y cuenta los mensajes. ¿Qué parcela se queda sin agua?", opciones: ["La primera", "La segunda", "La tercera"], buena: 2, porque: "El ayudante avanza una sola casilla por mensaje. Con dos mensajes llega a la segunda y nunca a la tercera." },
+  ],
+  ejercicios: [
+    { id: "u11a", nivel: "facil", titulo: "Falta avisar", mapa: ["BTTTT"], ayuda: ["regar"], bloques: ["avanzar", "sembrar", "regar", "enviar", "recibir", "rep"], maximo: 7, inicial: [[4, "avanzar", "sembrar"]], dos: [["recibir:azul", "avanzar", "regar"]], meta: "El ayudante sabe regar cuando recibe <b>azul</b>, pero se queda esperando. Haz que el primer dron le avise después de cada siembra.", pista: "¿Cuántas veces hay que avisar: una sola, o una por cada parcela?", logro: "Sin mensaje no hay equipo." },
+    { id: "u11b", nivel: "facil", titulo: "Mensajes cruzados", mapa: ["BTMTM"], ayuda: ["regar", "recoger"], bloques: ["avanzar", "sembrar", "regar", "recoger", "enviar", "recibir", "rep"], maximo: 12, inicial: [[2, "avanzar", "sembrar", "enviar:verde", "avanzar", "enviar:azul"]], dos: [["recibir:azul", "avanzar", "regar"], ["recibir:verde", "avanzar", "recoger"]], meta: "El ayudante quiere recoger lo recién sembrado y regar lo maduro. Los colores están cruzados: arréglalos.", pista: "Mira qué hace el ayudante con cada color. ¿Cuál debería recibir justo después de sembrar?", logro: "Los dos tienen que entender lo mismo con cada mensaje." },
+    { id: "m11", nivel: "media", titulo: "Equipo de drones", mapa: ["BTTMTTM"], ayuda: ["regar", "recoger"], bloques: ["avanzar", "sembrar", "regar", "recoger", "enviar", "recibir", "rep"], maximo: 14, meta: "El primer dron siembra. El ayudante riega lo sembrado y recoge lo maduro, pero solo se mueve con mensajes. Escribe los <b>dos programas</b>. Caben 14 bloques entre los dos.", pista: "Necesitas dos colores. Empieza por el ayudante: ¿qué hace con cada uno? Después mira el campo de tres en tres casillas.", logro: "Dos programas trabajando juntos: así funcionan los equipos de robots." },
+    { id: "u11d", nivel: "dificil", mezcla: "mensajes, si no, sensor y bucles anidados", titulo: "El que mide y el que riega", mapa: ["BDDDD", ".DDDD"], ayuda: ["regar"], bloques: ["avanzar", "fila", "regar", "enviar", "recibir", "rep", "si", "sino"], maximo: 15, meta: "El primer dron tiene el sensor y el ayudante tiene el agua. Que riegue solo las plantas con sed (<b>más de 700</b>) en las 2 filas. Caben 15 bloques entre los dos.", pista: "El ayudante no sabe dónde va el primero. Aunque una planta no tenga sed, él también tiene que avanzar, y también cambiar de fila.", logro: "Uno mide, el otro actúa. Eso ya es un sistema." },
+    { id: "u11e", nivel: "extrema", mezcla: "tres mensajes, patrones, bucles anidados, carga, cosecha y animales", titulo: "La jornada en equipo", mapa: ["BTMTMG", "BTMTMO", "BTMTMV"], ayuda: ["regar", "recoger", "alimentar"], carga: [2, 0], carga2: [0, 2], bloques: ["avanzar", "fila", "sembrar", "regar", "recoger", "recargar", "alimentar", "enviar", "recibir", "rep"], maximo: 22, meta: "En las 3 filas: el primero siembra; el ayudante riega, recoge y da comida. El primero carga 2 semillas y el ayudante 2 de agua: los dos tienen que recargar en cada fila. Caben 22 bloques.", pista: "Tres colores para tres trabajos. Con el último mensaje de la fila, el ayudante puede hacer varias cosas seguidas y quedar listo para la siguiente.", logro: "Coordinaste dos máquinas sin que se estorben. ¡Increíble!" },
+  ],
+}, {
+  concepto: "Proyecto final: planear y probar", pregunta: "¿Cómo se hace un programa grande?",
+  explica: "Nadie escribe un programa grande de una sola vez. Se <b>parte en tareas</b>, se hace <b>una</b>, se prueba, y recién entonces se sigue con la otra. Si algo falla, sabes dónde buscar. Aquí hay un trabajo nuevo: el <b>secadero de cacao</b>. Si llueve (<b>más de 500</b>), el techo se cierra; si no, se abre para que entre el sol.",
+  aprende: [
+    { mapa: ["BSS"], lluvias: [820, 140], bloques: ["avanzar", "medirLluvia", "cerrar", "abrir", "rep", "sino"], prog: [[2, "avanzar", "medirLluvia", ["sino:lluvia>500", ["cerrar"], ["abrir"]]]], texto: "El cacao se seca al sol. El <b>sensor de lluvia</b> da un número: mientras más alto, más llueve. Un <b>servo</b> mueve el techo. Toca <b>Iniciar</b> y mira cuál se cierra." },
+    { mapa: ["BDSG"], hs: [850], lluvias: [820], bloques: ["avanzar", "regar", "cerrar", "abrir", "alimentar", "si", "sino"], prog: ["avanzar", ["si:humedad>700", "regar"]], texto: "Aquí hay <b>3 tareas</b>: planta, secadero y gallinas. La primera ya está lista: <b>pruébala</b>. Después agrega la segunda y prueba otra vez. Al final, la tercera." },
+    { mapa: ["BDSG"], hs: [850], lluvias: [820], bloques: ["avanzar", "regar", "cerrar", "abrir", "alimentar", "si", "sino"], prog: ["avanzar", ["si:humedad<700", "regar"], "avanzar", ["sino:lluvia>500", ["cerrar"], ["abrir"]], "avanzar", "alimentar"], texto: "La planta marca <b>850</b> (tiene sed) y llueve con <b>820</b>. Lee el programa <b>sin correrlo</b>. ¿Qué tarea está mal?", opciones: ["El riego", "El techo", "La comida"], buena: 0, porque: "850 no es menos que 700, así que se salta el riego. Las otras dos tareas están bien: solo hay que tocar una." },
+  ],
+  ejercicios: [
+    { id: "u12a", nivel: "facil", titulo: "La tarea que falta", mapa: ["BDSG", "BDSO", "BDSV"], bloques: ["avanzar", "fila", "regar", "cerrar", "abrir", "alimentar", "rep", "si", "sino"], maximo: 11, inicial: [[3, "avanzar", ["si:humedad>700", "regar"], "avanzar", ["sino:lluvia>500", ["cerrar"], ["abrir"]], "fila"]], meta: "Dos tareas ya funcionan: el riego y el techo. Falta la tercera: dar comida al animal de cada fila. Agrégala en su lugar.", pista: "¿Dónde está el dron cuando termina con el techo? ¿Qué hay que hacer antes de cambiar de fila?", logro: "Agregar sobre algo que ya funciona es mucho más fácil." },
+    { id: "u12b", nivel: "facil", titulo: "Dos errores", mapa: ["BDSG", "BDSO", "BDSV"], bloques: ["avanzar", "fila", "regar", "cerrar", "abrir", "alimentar", "rep", "si", "sino"], maximo: 11, inicial: [[3, "avanzar", ["si:humedad>700", "regar"], "avanzar", ["sino:lluvia<500", ["cerrar"], ["abrir"]], "alimentar", "avanzar", "fila"]], meta: "Este programa tiene <b>2 errores</b>. Pruébalo, lee el mensaje, arregla <b>uno</b> y prueba otra vez. Llueve con más de 500.", pista: "El primer mensaje habla del techo: revisa la pregunta. El segundo habla de los animales: revisa el orden.", logro: "Probar, leer, arreglar uno y volver a probar. Así se buscan los errores." },
+    { id: "m12", nivel: "media", titulo: "La granja automática", mapa: ["BDSRG", "BDSRO", "BDSRV"], bloques: ["avanzar", "fila", "regar", "recoger", "cerrar", "abrir", "alimentar", "rep", "si", "sino"], maximo: 16, meta: "Tu proyecto. En cada fila: riega la primera planta si tiene sed (<b>más de 700</b>); techo cerrado si llueve (<b>más de 500</b>) y abierto si no; la otra planta se riega si está seca o se recoge si no; y comida al animal. Caben 16 bloques.", pista: "Escribe las 4 tareas en un papel. Haz la primera, pruébala, y sigue. El «repetir» va al final, cuando una fila completa ya funcione.", logro: "Planeaste, probaste y terminaste un proyecto completo." },
+    { id: "u12d", nivel: "dificil", mezcla: "función con número, variable, display, si no, carga y animales", titulo: "Tres lotes, un plan", mapa: ["BDDSG..", "BDDDDSO", "BDDDSV."], espera: (fs) => fs.map(secasDe), carga: [0, 4], bloques: ["avanzar", "fila", "regar", "recargar", "cerrar", "abrir", "alimentar", "poner", "sumar", "mostrar", "rep", "si", "sino", "trabajar", "repn"], maximo: 18, meta: "Hay <b>2, 4 y 3</b> plantas. En cada fila: recarga, riega las secas (<b>más de 700</b>), muestra <b>cuántas regaste</b>, cierra o abre el techo (llueve con <b>más de 500</b>) y da comida. Caben 18 bloques.", pista: "Las tres filas hacen lo mismo con distinto tamaño: ya sabes qué bloque sirve para eso. Prueba la receta con una sola fila.", logro: "Tu plan sirvió para tres lotes distintos." },
+    { id: "u12e", nivel: "extrema", mezcla: "todo: mensajes, repetir hasta, si no, bomba, bucles y animales", titulo: "La gran granja", mapa: ["BTNSG", "BTNSO", "BTNSV"], ayuda: ["regar", "alimentar"], bloques: ["avanzar", "fila", "sembrar", "regar", "bombear", "cerrar", "abrir", "alimentar", "enviar", "recibir", "rep", "hasta", "sino"], maximo: 24, meta: "En las 3 filas: el primer dron siembra, llena el tanque (<b>más de 600</b>) y maneja el techo (llueve con <b>más de 500</b>). El ayudante riega y da comida. Caben 24 bloques entre los dos.", pista: "Haz primero solo el programa del primer dron y pruébalo en una fila. Después agrega los mensajes, de uno en uno.", logro: "Dos drones, cuatro máquinas y una granja que se cuida sola. ¡Eres ingeniero!" },
+  ],
 }];
 UNIDADES.forEach((u, i) => {
   u.aprende.forEach((p, k) => Object.assign(p, { id: `u${i + 1}-${k}`, unidad: i, pagina: k, ejemplo: true, titulo: "Aprende: " + u.concepto, meta: p.texto }));
@@ -206,18 +237,21 @@ UNIDADES.forEach((u, i) => {
 });
 const EJERCICIOS = UNIDADES.flatMap((u) => u.ejercicios);
 const LIBRE = {
-  id: "libre", titulo: "Mi granja", libre: true, bloques: ["mover", "fila", "ir", "sembrar", "regar", "recoger", "alimentar", "recargar", "encender", "apagar", "entregar", "rep", "hasta", "si", "sino", "siy", "wait", "poner", "sumar", "mostrar", "trabajar", "repn", "mascota"],
+  id: "libre", titulo: "Mi granja", libre: true, bloques: ["mover", "fila", "ir", "sembrar", "regar", "recoger", "alimentar", "recargar", "encender", "apagar", "entregar", "rep", "hasta", "si", "sino", "siy", "wait", "poner", "sumar", "mostrar", "trabajar", "repn", "enviar", "recibir", "mascota"],
   meta: `Consigue la mejor cosecha que puedas en un día de ${DIA} turnos. Hay muchas formas de hacerlo.`, pregunta: "¿Cómo se ganan monedas?",
   explica: "Cada acción del dron gasta un turno. Siembra, riega, espera a que madure y <b>recoge</b>. Cuando <b>superas tu récord</b>, la diferencia se vuelve monedas para la tienda. Repetir el mismo programa no da más: hay que mejorarlo.",
   pista: "Lo que pongas en «por siempre» se repite todo el día. Si se acaban las semillas o el agua, vuelve a la base y usa «recargar». Si algo no se puede hacer, el dron te avisa y sigue con el próximo bloque.",
 };
 /* Límites que usan los ejercicios. Un aparato se maneja en su casilla; en «Mi granja», desde cualquier parte */
-const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total"], CANASTA = 10, PREMIO = 20;
+const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total"], CANASTA = 10, PREMIO = 20, LLUEVE = 500, MENSAJES = ["azul", "verde", "rojo"];
+/* El dron ayudante de «Mi granja». En los ejercicios con «ayuda» esas acciones solo las hace él */
+const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
 /* "bloque:opción", [veces, ...], ["wait", n], ["si:pregunta", ...], ["sino:pregunta", [sí], [no]] y ["siy:pregunta&pregunta", [sí], [no]]
    ["hasta:pregunta", ...], "poner:variable:número", "sumar:variable:número", "trabajar::número" y ["repn", ...] (repetir «número» veces)
    → bloques del motor, todavía sin id. Pregunta: humedad>700; con ! adelante es «no es»; & es «y», | es «o». */
 const armar = (l = []) => l.map((b) => {
   if (typeof b === "string") { const [type, op, n] = b.split(":"); return { type, op, ...(n && { n: +n }) }; }
+  if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
   if (b[0] === "repn") return { type: "repn", body: armar(b.slice(1)) };
   if (b[0] === "wait") return { type: "wait", s: b[1] };
   if (typeof b[0] === "number") return { type: "rep", n: b[0], body: armar(b.slice(1)) };
@@ -242,23 +276,25 @@ function humedades(m, n) {
 }
 /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada. pide: lo que hay que hacer ahí para ganar; listo: ya se hizo */
 function nuevoEstado(m, mapa, dron) {
-  const letras = mapa.flat(), carga = m.libre ? dron : { mover: 1, semillas: m.carga ? m.carga[0] : letras.filter((t) => t === "T").length, agua: m.carga ? m.carga[1] : letras.filter((t) => "TDR".includes(t)).length }, hs = humedades(m, letras.filter((t) => "HDR".includes(t)).length), nF = letras.filter((t) => t === "F").length, nW = letras.filter((t) => t === "W").length;
+  const letras = mapa.flat(), carga = m.libre ? dron : { mover: 1, semillas: m.carga ? m.carga[0] : letras.filter((t) => t === "T").length, agua: m.carga ? m.carga[1] : letras.filter((t) => "TDR".includes(t)).length }, hs = humedades(m, letras.filter((t) => "HDR".includes(t)).length), nF = letras.filter((t) => t === "F").length, nW = letras.filter((t) => t === "W").length, lluvias = [...(m.lluvias || lados(letras.filter((t) => t === "S").length).map((si) => junto(si, LLUEVE, 80, 960, 60)))];
   const luces = [...(m.luces || (m.unaOscura ? mapa.flatMap((f) => { const n = f.filter((t) => t === "F").length, k = azar(0, n); return Array.from({ length: n }, (_, i) => i !== k); }) : lados(nF)).map((claro) => junto(claro, OSCURO - 1, 60, 980, 60)))], aires = [...(m.aires || revolver(Array.from({ length: nW }, (_, i) => (i < 4 ? i : azar(0, 4)))).map((k) => [junto(k & 1, 30, 18, 38, 3), junto(k & 2, 70, 35, 93, 4)]))];
   const celda = (t) => { if (t === "M") return { t: 2, q: "tomate", desde: -999, madura: true, pide: "recoger" }; if (t === "H") return { t: 1, q: "tomate", h: hs.shift(), pide: "medir" }; if (t === "D") { const h = hs.shift(); return { t: 1, q: "tomate", h, pide: h > SECO ? "regar" : "" }; }
     if (t === "R") { const h = hs.shift(); return h > SECO ? { t: 1, q: "tomate", h, pide: "regar" } : { t: 2, q: "tomate", h, desde: -999, madura: true, pide: "recoger" }; }
+    if (t === "S") { const lluvia = lluvias.shift(), debe = m.ejemplo ? undefined : lluvia > LLUEVE; return { t: 0, lluvia, debe, on: debe === false, pide: "techo" }; }
     if (t === "N") return { t: 0, nivel: m.niveles ? m.niveles[0] : azar(110, 420), chorro: m.chorro, pide: "llenar" };
     /* Cada aparato empieza al contrario de como debe quedar, así que hay que usar los dos caminos. En «Aprende» no hay regla: se experimenta */
     if (t === "F") { const luz = m.alerta ? 800 : luces.shift(), debe = m.ejemplo ? undefined : luz < OSCURO; return m.unaOscura ? { t: 0, luz, debe, on: false, pide: debe ? "luz" : "" } : { t: 0, luz, debe, on: debe === false, pide: "luz" }; }
     if (t === "W") { const [temp, aire] = aires.shift(), debe = m.regla && m.regla(temp, aire); return { t: 0, temp, aire, debe, on: debe === false, pide: "ventilador" }; }
     return { t: 0, pide: t === "T" ? "regar" : ANIMALES[t] ? "alimentar" : "" }; };
-  const e = { celdas: mapa.map((f) => f.map(celda)), mapa: deSuelo(mapa), f: 0, c: Math.max(0, mapa[0].indexOf("B")), dron: carga, semillas: carga.semillas, agua: carga.agua, turno: 0, cosecha: 0, libre: m.libre, fijas: m.fijas, on: {}, humedad: "–", luz: "–", temp: "–", aire: "–", nivel: "–", cuenta: 0, total: 0, display: "–", canasta: 0, mostrado: [], pedido: m.pedido };
+  const e = { celdas: mapa.map((f) => f.map(celda)), mapa: deSuelo(mapa), f: 0, c: Math.max(0, mapa[0].indexOf("B")), dron: carga, semillas: carga.semillas, agua: carga.agua, turno: 0, cosecha: 0, libre: m.libre, fijas: m.fijas, on: {}, humedad: "–", luz: "–", temp: "–", aire: "–", nivel: "–", cuenta: 0, total: 0, display: "–", canasta: 0, mostrado: [], pedido: m.pedido, lluvia: "–" };
+  if (m.ayuda || m.dosDrones) { const d = m.libre ? AYUDANTE : { mover: 1, semillas: 0, agua: m.carga2 ? m.carga2[1] : e.agua }; e.ayuda = m.ayuda; e.dos = false; e.otro = { f: e.f, c: e.c, dron: d, semillas: d.semillas, agua: d.agua, turno: 0, cuenta: 0, total: 0 }; if (m.ayuda && m.ayuda.includes("regar")) e.agua = 0; }
   if (m.espera) e.espera = m.espera(e.celdas);
   if (m.pedido) for (const q of e.celdas.flat()) q.pide = ""; /* solo importa cuántas recoge */
   if (m.alerta) for (const f of e.celdas) for (const q of f) if (q.luz) { q.secas = secasDe(f); q.debe = q.secas > 1; q.on = !q.debe; }
   return e;
 }
 /* Cuánto le falta a una celda para estar lista: de 0 a 1 */
-const madurez = (e, f, c) => { const q = e.celdas[f][c], d = ANIMALES[e.mapa[f][c]] || CULTIVOS[q.q]; return q.t === 2 ? Math.min(1, (e.turno - q.desde) / d.turnos) : 0; };
+const madurez = (e, f, c) => { const q = e.celdas[f][c], d = ANIMALES[e.mapa[f][c]] || CULTIVOS[q.q]; return q.t === 2 ? Math.max(0, Math.min(1, (e.turno - q.desde) / d.turnos)) : 0; };
 /* El clima de «Mi granja»: tarde con calor, primero seca y después húmeda, y noche desde el turno 110 */
 const clima = (t) => ({ luz: t < 110 ? 850 : 150, temp: t < 30 ? 24 : t < 100 ? 34 : t < 110 ? 24 : 17, aire: t < 30 ? 50 : t < 60 ? 40 : t < 100 ? 82 : 75 });
 const conviene = (k, turno) => { const w = clima(turno); return k === "luz" ? w.luz < OSCURO : w.temp > 30 && w.aire > 70; };
@@ -267,15 +303,26 @@ function leer(e, s) {
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s];
   if (s === "nivel") return (e.nivel = e.libre ? Math.round(e.agua / e.dron.agua * 1000) : q.nivel || 0); /* en «Mi granja», el tanque del dron */
   if (s === "humedad") { if (t !== "T" && !e.libre) return "El sensor tiene que tocar la tierra. Primero llega a una planta."; v = t !== "T" ? 1023 : e.libre ? (q.t === 2 && madurez(e, e.f, e.c) < 1 ? 320 : 880) : q.h || 880; }
-  else v = e.libre ? clima(e.turno)[s] : q[s] === undefined ? { luz: 800, temp: 24, aire: 50 }[s] : q[s];
+  else v = e.libre ? clima(e.turno)[s] : q[s] === undefined ? { luz: 800, temp: 24, aire: 50, lluvia: 0 }[s] : q[s];
   return (e[s] = v);
 }
 const cumple = (b, k, v) => (b["c" + k] === ">" ? v > b["v" + k] : v < b["v" + k]) !== (b["no" + k] === "no");
 const DIRS = { derecha: [0, 1], izquierda: [0, -1], atras: [-1, 0], adelante: [1, 0] };
 
+/* Cada dron tiene su lugar, su carga, su reloj y sus variables: al cambiar de dron se intercambian */
+function relevo(e) { for (const k in e.otro) [e[k], e.otro[k]] = [e.otro[k], e[k]]; e.dos = !e.dos; }
+/* El ayudante hace lo que tenga para ese mensaje. En «Mi granja» trabajan a la vez: el primero solo espera si el otro sigue ocupado */
+async function enviar(e, op, dos, correr) {
+  if (e.dos) throw new Error("El ayudante solo recibe mensajes. El que envía es el primer dron.");
+  const l = dos.filter((b) => b.type === "recibir" && b.op === op); if (!l.length) throw new Error(`Se envió «${op}», pero nadie lo escucha. El ayudante necesita un «al recibir ${op}».`);
+  if (l.length > 1) throw new Error(`Hay dos «al recibir ${op}». Junta sus bloques en uno solo.`);
+  const t = Math.max(e.turno, e.otro.turno); e.turno = t + 1; relevo(e); e.turno = t; try { for (const b of l) await correr(b.body); } finally { relevo(e); }
+}
+const DE_TODOS = ["avanzar", "mover", "fila", "ir", "recargar", "poner", "sumar", "mostrar"];
 /* Hace una acción del dron sobre el estado. Devuelve "" si salió bien, o el porqué si no se pudo. */
 function hacer(e, que, dato, n) {
   const mover = (f, c) => { e.f = f; e.c = c; e.turno += e.dron.mover; return ""; };
+  if (e.ayuda && e.ayuda.includes(que) !== e.dos && !DE_TODOS.includes(que)) return e.dos ? "Eso le toca al primer dron. El ayudante no lo hace." : "Eso le toca al ayudante. Envíale un mensaje.";
   if (que === "avanzar" || que === "mover") {
     const [df, dc] = DIRS[que === "avanzar" ? "derecha" : dato], f = e.f + df, c = e.c + dc;
     if (e.mapa[f] && e.mapa[f][c]) return mover(f, c); if (e.libre) e.turno++; /* si no gastara, un bucle contra el borde sería infinito */
@@ -299,8 +346,9 @@ function hacer(e, que, dato, n) {
   }
   if (que === "entregar") { if (t !== "B") return "Las canastas se entregan en la base."; if (e.canasta < CANASTA) return `Llevas ${e.canasta} productos. El mercado compra canastas de ${CANASTA}.`; e.canasta -= CANASTA; e.cosecha += PREMIO; return ""; }
   if (que === "medir") { const v = leer(e, dato || "humedad"); if (typeof v === "string") return v; e.leido = v; q.leida = true; if (q.pide === "medir") q.listo = true; return ""; }
-  if (que === "encender" || que === "apagar") {
-    const on = que === "encender"; if (e.libre) { e.turno--; e.on[dato] = on; return ""; } /* un interruptor no gasta turnos */
+  if (["encender", "apagar", "cerrar", "abrir"].includes(que)) {
+    const on = que === "encender" || que === "cerrar"; if (e.libre) { e.turno--; e.on[dato] = on; return ""; } /* un interruptor no gasta turnos */
+    if (que === "cerrar" || que === "abrir") { if (t !== "S") return "Aquí no hay ningún techo. Llega primero a un secadero."; if (q.debe !== undefined && on !== q.debe) return `Aquí el sensor marca ${q.lluvia}: ${q.debe ? "llueve, el techo debe quedar cerrado" : "no llueve, el techo debe quedar abierto para que entre el sol"}.`; q.on = on; q.listo = true; return ""; }
     if (t !== SEDE[dato]) return dato === "luz" ? "Aquí no hay ninguna luz. Llega primero a un farol." : "Aquí no hay ventilador. Llega primero a un vivero.";
     if (q.debe !== undefined && on !== q.debe) return q.secas !== undefined ? `En esta fila hubo ${q.secas} ${q.secas === 1 ? "seca" : "secas"}: la luz de aviso debe quedar ${q.debe ? "encendida" : "apagada"}.` : dato === "luz" ? `Aquí el LDR marca ${q.luz}: ${q.debe ? "está oscuro, la luz debe quedar encendida" : "hay claridad, la luz debe quedar apagada"}.` : `Aquí hay ${q.temp} grados y ${q.aire} de humedad: el ventilador debe quedar ${q.debe ? "encendido" : "apagado"}.`;
     q.on = on; q.listo = true; return "";
@@ -330,6 +378,6 @@ function loQueFalta(m, e) {
   if (m.fijas && !e.celdas.flat().some((q) => q.h && q.t === 2)) { const n = e.celdas.flat().filter((q) => q.leida).length; return n === 8 ? "Ya tienes los 8 números. Ahora haz el programa que riega solo las 3 plantas con más de 700." : `Mediste ${n} de 8 plantas. Faltan ${8 - n}.`; }
   const n = (q) => pendientes(e, q).length, vacias = pendientes(e, "regar").filter((q) => !q.t).length, l = [];
   const pon = (k, texto) => { if (k) l.push(`${texto} ${k}`); };
-  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("llenar"), "llenar tanques:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
+  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), "llenar tanques:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
   return `El programa terminó. Falta ${l.join(", ")}.`;
 }

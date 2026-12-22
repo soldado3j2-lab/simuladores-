@@ -25,7 +25,7 @@ const probar = (p, prog) => p.evaluate((x) => __granja.probar(x), prog);
 
 const abrirEj = (p, id) => p.evaluate((i) => abrir(i), id), lineas = async (p) => (await p.locator("#lineas li").allInnerTexts()).map(Number), bolsa = async (p) => +(await p.locator("#bolsa").innerText());
 const responder = async (p, n) => { await p.fill("#resp", String(n)); await p.click("#preg button"); await p.waitForTimeout(80); };
-const unidades12 = () => unidades(0, 2), unidades34 = () => unidades(2, 4), unidades5 = () => unidades(4, 5), unidades6 = () => unidades(5, 6), unidades7 = () => unidades(6, 7), unidades8 = () => unidades(7, 8), unidades9 = () => unidades(8, 9), unidades10 = () => unidades(9, 10);
+const unidades12 = () => unidades(0, 2), unidades34 = () => unidades(2, 4), unidades5 = () => unidades(4, 5), unidades6 = () => unidades(5, 6), unidades7 = () => unidades(6, 7), unidades8 = () => unidades(7, 8), unidades9 = () => unidades(8, 9), unidades10 = () => unidades(9, 10), unidades11 = () => unidades(10, 11), unidades12b = () => unidades(11, 12);
 /* Una solución es la lista de arriba, o { setup, fun } si tiene receta */
 const de = (t) => (Array.isArray(t) ? { setup: t } : t);
 /* Partida con las primeras n unidades pasadas */
@@ -40,6 +40,7 @@ async function unidades(desde, hasta) { /* todo el camino: Aprende, fáciles, me
     await abrirEj(p, u.paginas[0].id);
     for (const g of u.paginas) {
       ok(`${g.id}: no se pasa sin verlo`, await p.locator("#pSig").isDisabled()); await p.evaluate(() => { rapido = true; });
+      const arreglo = SOL.nuevas[g.id]; if (arreglo) { await p.click("#run"); await p.waitForFunction(() => !corriendo && !$("#msg").hidden); ok(`${g.id}: sin arreglarlo no avanza`, await p.locator("#pSig").isDisabled() && (await p.locator("#msg").innerText()).includes("nadie lo escucha")); await p.evaluate((x) => { prog.setup = limpiar(armar(x.setup), M); prog.dos = limpiar(armar(x.dos), M); cambiar(); }, arreglo); }
       if (g.n) await p.click(`[data-op="${g.buena}"]`); else await p.click("#run"); await p.waitForFunction(() => acabada); await p.evaluate(() => { rapido = false; });
       const m = await p.locator("#msg").innerText(); ok(`${g.id}: termina bien`, g.n ? m.startsWith("¡Bien!") : m.startsWith("Así"), m); await p.click("#pSig");
     }
@@ -65,7 +66,7 @@ async function unidades(desde, hasta) { /* todo el camino: Aprende, fáciles, me
   }
   await p.click("[data-m=libre]"); ok(`se llega a la granja de nivel ${hasta + 1}`, (await p.locator("#mCon").innerText()).includes(`Nivel ${hasta + 1}`)); await p.context().browser().close();
 }
-const PASO4 = con(4), GANABLE = 10 * 180;
+const PASO4 = con(4), GANABLE = 12 * 180;
 async function economia() {
   const p = await abrir(1366, 768); await p.click("[data-m=libre]"); await foto(p, "nivel1");
   ok("al inicio la granja es pequeña y aún no hay «repetir»", await p.evaluate(() => estado.mapa.flat().filter((t) => t === "T").length === 3) && await p.locator("[data-new=rep]").count() === 0);
@@ -112,14 +113,38 @@ async function libre8() { /* lo que cambia en «Mi granja» con las unidades 5, 
 async function libre11() { /* «Mi granja» con las unidades 8, 9 y 10 */
   const compras = [...todo, "sandia", "uva", "pina", "cacao", "rosa", "condor", "pelicano", "fragata", "cuy", "tortuga", "oso", "carreta", "focos", "bote", "puesto", "verde", "celeste"], adornos = [...TODA.adornos, "carreta", "focos", "bote", "puesto"];
   const p = await abrir(1366, 768, { ...TODA, ...con(10), compras, adornos, dron: "fragata", mascota: "oso", granero: "celeste" }, { deviceScaleFactor: 1 }), da = []; await p.click("[data-m=libre]");
-  ok("en el nivel 11 están todos los bloques, en grupos", await p.evaluate(() => bloquesDe(M).length === M.bloques.length) && await p.locator("[data-new=mover]").isVisible() && !(await p.locator("[data-new=hasta]").isVisible()));
+  ok("en el nivel 11 los bloques están en grupos", await p.evaluate(() => bloquesDe(M).includes("repn") && !bloquesDe(M).includes("enviar")) && await p.locator("[data-new=mover]").isVisible() && !(await p.locator("[data-new=hasta]").isVisible()));
   await p.click("[data-grupo=control]"); ok("el grupo Control muestra los suyos", await p.locator("[data-new=hasta]").isVisible() && !(await p.locator("[data-new=mover]").isVisible())); await p.click("[data-grupo=datos]"); ok("y Datos también", await p.locator("[data-new=trabajar]").isVisible());
   for (const [n, t] of Object.entries(SOL.libre11)) { const r = await probar(p, t); da.push(r.cosecha); ok(`nivel 11: ${n} da ${r.cosecha}`, r.gana && r.cosecha > 0 && r.turno >= 160, JSON.stringify(r)); }
   ok("la receta y el mercado rinden más", da[1] > da[0], da.join());
   const precio = await p.evaluate(PAGINA).then((t) => Object.values(t).flatMap(Object.values).reduce((n, c) => n + c.precio, 0)), mejor = Math.max(...da); ok(`no alcanza para todo: cuesta ${precio} y se ganan hasta ${GANABLE + mejor}`, precio > 1.3 * (GANABLE + mejor));
   const r = await probar(p, { loop: [["hasta:luz<100", "encender:luz"]] }); ok("un «repetir hasta» sin salida no cuelga la granja", r.msg.includes("vueltas"), JSON.stringify(r));
-  const n = await p.evaluate(() => { let n; const c = Mundo3D.crear; Mundo3D.crear = (l, d) => { n = d.objetos.length; return c(l, d); }; prog = { setup: limpiar(armar(["sembrar:uva", "sembrar:rosa"]), M), loop: [], fun: limpiar(armar(["sembrar:cacao"]), M) }; montar(); Mundo3D.crear = c; return n; }); ok(`con todo comprado cabe en 9000 objetos (${n})`, n <= 9000);
+  const n = await p.evaluate(() => { let n; const c = Mundo3D.crear; Mundo3D.crear = (l, d) => { n = d.objetos.length; return c(l, d); }; prog = { setup: limpiar(armar(["sembrar:uva", "sembrar:rosa"]), M), loop: [], fun: limpiar(armar(["sembrar:cacao"]), M), dos: [] }; montar(); Mundo3D.crear = c; return n; }); ok(`con todo comprado cabe en 9000 objetos (${n})`, n <= 9000);
   await p.evaluate(() => { const k = ["cacao", "rosa", "uva"]; estado.turno = 60; estado.celdas.forEach((f, i) => f.forEach((q, j) => { if (estado.mapa[i][j] === "T") Object.assign(q, { t: 2, q: k[(i + j) % 3], desde: 0 }); })); Object.assign(ve, { vuela: true, z: ALTO }); decir(""); }); await p.waitForTimeout(2500); await foto(p, "libre-nivel11"); await p.context().browser().close();
+}
+const TODA13 = () => ({ ...TODA, ...con(12), compras: [...todo, "sandia", "uva", "pina", "cacao", "rosa", "banano", "condor", "pelicano", "fragata", "cuy", "tortuga", "oso", "robot", "carreta", "focos", "bote", "puesto", "conejos", "guacamayos", "venados", "verde", "celeste", "dorado"], adornos: [...TODA.adornos, "carreta", "focos", "bote", "puesto", "conejos", "guacamayos", "venados"], dron: "fragata", mascota: "robot", granero: "dorado" });
+async function libre13() { /* «Mi granja» terminada: segundo dron, animales libres y diploma */
+  const p = await abrir(1366, 768, TODA13(), { deviceScaleFactor: 1 }), da = []; ok("con todo pasado se abre «Mi granja» con todos los bloques", await p.evaluate(() => M.libre && bloquesDe(M).length === M.bloques.length && !!estado.otro && !!mundo.grupos.dron2));
+  for (const [n, t] of Object.entries(SOL.libre13)) { const r = await probar(p, t); da.push(r.cosecha); ok(`nivel 13: ${n} da ${r.cosecha}`, r.gana && r.cosecha > 0 && r.turno >= 160, JSON.stringify(r)); }
+  ok("dos drones rinden más que uno", da[1] > da[0], da.join());
+  const precio = await p.evaluate(PAGINA).then((t) => Object.values(t).flatMap(Object.values).reduce((n, c) => n + c.precio, 0)), mejor = Math.max(...da); ok(`no alcanza para todo: cuesta ${precio} y se ganan hasta ${GANABLE + mejor}`, precio > 1.3 * (GANABLE + mejor));
+  const r = await probar(p, { loop: ["enviar:rojo"] }); ok("un mensaje que nadie escucha avisa y no cuelga", r.msg.includes("nadie lo escucha"), JSON.stringify(r));
+  ok("los animales libres pasean sin meterse al granero ni a los corrales", await p.evaluate(() => { const f = { grupos: mundo.grupos, grupo: (k, v) => { l.push([k, -v.x, -v.y]); } }, l = []; for (let t = 0; t < 200000; t += 900) sueltos(f, t); return l.length > 1000 && l.every(([k, x, y]) => k.includes("guaca") || (k.includes("venado") ? x > 415 && x < 545 : y > 340 && y < 520 && x > -330)); }));
+  const n = await p.evaluate(() => { let n; const c = Mundo3D.crear; Mundo3D.crear = (l, d) => { n = d.objetos.length; return c(l, d); }; prog = { setup: limpiar(armar(["sembrar:uva", "sembrar:banano"]), M), loop: [], fun: [], dos: limpiar(armar([["recibir:azul", "sembrar:cacao"]]), M) }; montar(); Mundo3D.crear = c; return n; }); ok(`con todo comprado cabe en 9000 objetos (${n})`, n <= 9000);
+  await p.evaluate(() => { const k = ["cacao", "banano", "uva"]; estado.turno = 60; estado.celdas.forEach((f, i) => f.forEach((q, j) => { if (estado.mapa[i][j] === "T") Object.assign(q, { t: 2, q: k[(i + j) % 3], desde: 0 }); })); Object.assign(V1, { vuela: true, z: ALTO }); Object.assign(V2, { vuela: true, z: ALTO, x: -124, y: 46 }); decir(""); }); await p.waitForTimeout(2500); await foto(p, "libre-nivel13");
+  await p.click("#bUnidades"); await p.click("#bDiploma"); const vacio = await p.evaluate(() => $("#papel").toDataURL()); await p.fill("#dNombre", "Estudiante de prueba"); ok("el diploma lleva el nombre que escribe", await p.evaluate((v) => $("#papel").toDataURL() !== v, vacio)); await foto(p, "diploma");
+  const [baja] = await Promise.all([p.waitForEvent("download"), p.click("#dGuardar")]); ok("el diploma se guarda como imagen", baja.suggestedFilename().endsWith(".png")); ok("el nombre no queda guardado", await p.evaluate(() => !JSON.stringify(localStorage).includes("Estudiante"))); await p.context().browser().close();
+}
+async function equipoAMano() { /* arma los dos programas tocando y arrastrando */
+  const p = await abrir(1366, 768, { ...con(10), aprendidas: [...Array(11).keys()], ganadas: [...con(10).ganadas, "u11a", "u11b"] }); await abrirEj(p, "m11"); await p.evaluate(() => { $("#bUnidades").click(); }); ok("sin terminar no hay diploma", await p.locator("#bDiploma").isHidden()); await p.click("#mapa form button");
+  await p.click("[data-new=avanzar]"); await p.click("[data-new=recibir]"); await p.click("[data-raiz=dos]"); await p.click("[data-new=avanzar]"); await p.click("[data-new=regar]"); await p.click("[data-new=recibir]"); await p.locator('#wsp [data-stack=dos] > [data-b] > .chd [data-f=op]').last().selectOption("verde"); await p.click("[data-new=recoger]");
+  ok("«al recibir» va al ayudante y los toques entran en él", await p.evaluate(() => prog.setup.length === 1 && prog.dos.map((b) => b.op + b.body.length).join() === "azul2,verde1"), await p.evaluate(() => JSON.stringify(prog)));
+  await p.evaluate((x) => { prog.setup = limpiar(armar(x.setup), M); prog.dos = limpiar(armar(x.dos), M); cambiar(); }, SOL.nuevas.m11); await p.reload(); await p.waitForTimeout(300); ok("los dos programas siguen al volver a abrir", await p.evaluate(() => M.id === "m11" && prog.dos.length === 2 && prog.setup.length > 0));
+  const c = await p.locator("#codigo").innerText(); ok("salen dos programas de Arduino", c.includes("enviar('A');") && c.includes("char mensaje = Serial.read();") && c.includes("if (mensaje == 'V') {") && (c.match(/void setup/g) || []).length === 2 && (c.match(/{/g) || []).length === (c.match(/}/g) || []).length, c);
+  await p.click("#veloz"); await p.click("#run"); await p.waitForFunction(() => ve === V2, null, { timeout: 20000 }); await p.waitForTimeout(600); await foto(p, "equipo"); await p.waitForSelector("#gano:not([hidden])", { timeout: 60000 }); ok("el equipo gana con animación", (await p.locator("#gTit").innerText()).includes("Unidad 11 pasada"));
+  await p.click("#run"); await p.waitForFunction(() => ve === V2, null, { timeout: 20000 }); await p.click("#run"); await p.waitForTimeout(300); ok("«Detener» en medio de un mensaje deja todo en su sitio", await p.evaluate(() => ve === V1 && !estado.dos && !corriendo && estado.c === 0 && V2.x < V1.x));
+  await p.evaluate(() => { prog.dos = limpiar(armar(["avanzar"]), M); cambiar(); }); await p.click("#run"); ok("un bloque suelto en el ayudante avisa", (await p.locator("#msg").innerText()).includes("al recibir"));
+  await p.click("#verCircuito"); ok("el circuito conecta dos Arduinos", (await p.locator("#planos").innerText()).includes("Otro Arduino")); await foto(p, "dos-arduinos"); await p.click("#circuito form button"); await p.context().browser().close();
 }
 async function recetaAMano() { /* arma «mi bloque» como un alumno: toca el letrero y agrega; y revisa el código y el circuito */
   const p = await abrir(1366, 768, { ...con(9), aprendidas: [...Array(10).keys()], ganadas: [...con(9).ganadas, "u10a", "u10b"] }), poner = (sel, v) => p.locator(sel).last().fill(String(v)).then(() => p.locator(sel).last().press("Tab")); await abrirEj(p, "m10");
@@ -195,13 +220,16 @@ async function celular() {
   await p.evaluate((d) => localStorage.setItem("granjaDrones.v2", JSON.stringify(d)), con(10)); await p.reload(); await p.waitForTimeout(300);
   for (const e of ["m8", "u9e", "m10", "u10e"]) { await abrirEj(p, e); await probar(p, de(SOL.nuevas[e])); ok(`en el celular ${e} cabe con su programa`, await cabe() && await alto("#lienzo") > 100 && await alto("#wsp") > 90, `${await alto("#lienzo")} ${await alto("#wsp")}`); }
   await p.evaluate(() => { $("#gano").hidden = true; }); await foto(p, "celular-receta"); await p.click("[data-m=libre]"); ok("en el celular la granja de nivel 11 cabe", await cabe() && await alto("#lienzo") > 130 && await alto("#wsp") > 90, `${await alto("#lienzo")} ${await alto("#wsp")}`); await foto(p, "celular-nivel11");
+  await p.evaluate((d) => localStorage.setItem("granjaDrones.v2", JSON.stringify(d)), con(12)); await p.reload(); await p.waitForTimeout(300);
+  for (const e of ["m11", "u11e", "m12", "u12d", "u12e"]) { await abrirEj(p, e); await probar(p, de(SOL.nuevas[e])); ok(`en el celular ${e} cabe con su programa`, await cabe() && await alto("#lienzo") > 100 && await alto("#wsp") > 80, `${await alto("#lienzo")} ${await alto("#wsp")}`); }
+  await p.evaluate(() => { $("#gano").hidden = true; }); await foto(p, "celular-equipo"); await p.tap("#bUnidades"); await p.tap("#bDiploma"); await p.waitForTimeout(150); ok("en el celular el diploma cabe", await cabe()); await p.tap("#diploma form button");
   await abrirEj(p, "m4"); await probar(p, { setup: SOL.nuevas.m4 }); ok("en el celular nada tapa «Responder»", await cabe() && await p.evaluate(() => { const r = $("#preg button").getBoundingClientRect(); return [0.1, 0.5, 0.9].every((k) => document.elementFromPoint(r.left + r.width * k, r.bottom - 4) === $("#preg button")); }));
   await p.context().browser().close();
 }
 (async () => {
   if (!PARTES) execFileSync(process.execPath, [path.join(__dirname, "build.mjs")], { stdio: "inherit" });
   /* De 3 en 3 ventanas: con más, una computadora de 4 núcleos se ahoga y las esperas fallan */
-  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, libre8, libre11, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
+  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
   await Promise.all([una(), una(), una()]);
   ok("sin errores", !errores.length, errores.slice(0, 4).join(" | ")); ok("sin pedir nada a internet", !red.length, red.join(" "));
   console.log(fallas ? `\n${fallas} FALLA(S)` : "\n0 fallos"); process.exit(fallas ? 1 : 0);
