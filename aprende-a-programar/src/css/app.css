@@ -1366,3 +1366,20 @@ body.apr-imprime #aprPrint{display:block}
 .bx-def{flex:1 1 180px;background:#f3e9ff;border:2px solid #bf5af277;border-radius:12px;padding:8px 10px;font-size:14px}
 .bx-def.activo{border-color:#bf5af2;box-shadow:0 0 0 3px #bf5af244}
 .bx-def ul{margin:4px 0 0 16px;padding:0}
+/* Aprende de 9.º (48-aprende-cocina.js) */
+.kx-plano{display:grid;grid-template-columns:26px repeat(7,minmax(30px,46px));gap:3px;margin:6px 0;align-items:center}
+.kx-plano i{aspect-ratio:1;background:#f2dfba;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:24px;font-style:normal}
+.kx-plano b{text-align:center}.kx-ejey{color:#2f7fd1}.kx-ejex{color:#c2433a}
+.kx-seg{align-self:center;font-weight:700}
+.kx-dentro{margin-left:26px}
+.kx-golpes{display:flex;flex-direction:column;gap:5px;margin:6px 0 10px}
+.kx-fila{display:flex;align-items:center;gap:6px}.kx-fila small{width:62px}
+.kx-fila i,.kx-fila em{font-style:normal;font-size:22px;opacity:.2;transition:opacity .15s,transform .15s}.kx-fila .ya{opacity:1;transform:scale(1.1)}
+.kx-band{display:inline-flex;flex-direction:column;align-items:center;background:#e9e4d8;border:2px solid var(--tinta);border-radius:12px;padding:6px 20px;margin-bottom:8px;min-width:150px}.kx-band span{font-size:30px}
+.kx-col{flex-direction:column;align-items:flex-start}
+.kx-si{display:inline-block;padding:0 8px;border-radius:8px;color:#fff;background:#b23a32}.kx-si.si{background:#2f7d3a}
+.kx-log>div{margin:5px 0}.kx-fin{font-size:18px}
+.kx-olla{display:flex;align-items:center;gap:12px;margin-bottom:8px}.kx-olla>span{font-size:44px}.kx-olla .bx-bat{flex:1}.bx-bat-v.quema{background:#d1493f}
+.kx-mesas{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:8px;max-width:680px}
+.kx-mesas i{font-style:normal;text-align:center;background:#f2dfba;border-radius:6px;padding:4px 0;font-size:20px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between}.kx-mesas .mesa{background:#e9c7b1}.kx-mesas small{font-size:12px}
+.kx-val{background:#bf5af2;color:#fff;border-radius:8px;padding:0 8px;font-weight:700}

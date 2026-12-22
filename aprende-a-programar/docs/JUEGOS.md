@@ -321,6 +321,13 @@ Cocina de 15 × 8 vista desde arriba, con plano cartesiano (x de 0 a 14, y de 0 
 **Campos del nivel:** `ped` (pedidos fijos) o `azar`, `cola` (pedidos que se aceptan a la vez), `golpes`, `olla`, `coc`/`quema`, `licua`, `stock`/`compras`, `cobro`, `conQueso`, `campana`, `oculta`, `tiempo`, `monitor`.
 **Duelo:** igual que Brawl Bots (Jugador 2, robot de práctica o código de otro grupo; el rival se guarda en `store.dueloK`). Cada cocina usa x de 0 a 6, así el mismo programa sirve a los dos lados.
 
+**📘 Aprende de 9.º** (`48-aprende-cocina.js`, diciembre 2026): el botón «📘 Aprende» del mapa de Cocina abre 7 lecciones (`LECCIONES_CO`, ids `kl_*`), una por concepto de los mundos 2 a 8: Coordenadas, Bucles anidados, Variables, Operaciones, Mensajes y lógica, Repetir hasta que y Bloques propios con valor. Cada una tiene Entiende (🏠 En la vida y 🎮 En el juego), un simulador, 4 ejercicios con bloques (🟢🟡🟠🔥), Test de 5 preguntas y Al juego.
+
+- Los 28 ejercicios (`KAPR`, ids `kx_*`) se juegan en la cocina con su propio programa y no salen en el mapa. Son para **un solo robot** (`players:1`: el mapa solo lleva `a`), menos los de mensajes, que son para dos. `kxMapa` pone las estaciones por su x, y.
+- Campos nuevos en `47-cocina.js`: `players:1`, `pide` (bloques que hay que usar; si se gana sin ellos, avisa y no cuenta), `verXY` (coordenadas debajo del robot) y propina también en `cobro:'vuelto'`.
+- Abrir, ganar y volver a la lección usa las funciones de 10.º (`bxAbrir`, `bxFin`, `bxVolver`, con `BX_JUEGOS`). La lista de juegos con lecciones está en `APR_JUEGOS` (`43-aprende.js`); el panel y «Descargar notas» muestran las de 9.º cuando algún grupo ya tiene una.
+- Prueba: `python tests/probar_aprende_cocina.py` (cada ejercicio gana con su solución, 12 veces seguidas si tiene azar; 26 programas sin el concepto no ganan). En «Hasta que no haya nadie» se puede acertar por suerte 1 de cada 5 veces.
+
 ## 10.º · Brawl Bots (`GAME='brawl'`, objeto `BR`)
 
 Arena vista desde arriba (20×12).

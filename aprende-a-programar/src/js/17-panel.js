@@ -156,9 +156,10 @@ async function pintarEquipos(){
 }
 
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
-// las lecciones de Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
-function pLecs(gs){ if(typeof LECCIONES==='undefined') return []; const br=typeof LECCIONES_BR!=='undefined'?LECCIONES_BR:[];
-  const usa=(gs||[]).some(g=>{ const a=g&&g.resumen&&g.resumen.apr; return a&&Object.keys(a).some(k=>k.startsWith('br_')); }); return usa?[...LECCIONES,...br]:LECCIONES; }
+// las lecciones de Cocina Bot (9.º) y Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
+function pLecs(gs){ if(typeof LECCIONES==='undefined') return [];
+  const usa=pre=>(gs||[]).some(g=>{ const a=g&&g.resumen&&g.resumen.apr; return a&&Object.keys(a).some(k=>k.startsWith(pre)); });
+  return Object.values(APR_JUEGOS).filter(j=>!j.pre||usa(j.pre)).flatMap(j=>j.lecs()); }
 const pCorto=l=>l.corto||RM_CORTO[l.id]||l.isla;
 function pAprende(g){ const a=(g.resumen&&g.resumen.apr)||{}; if(typeof LECCIONES==='undefined') return '';
   return `<div class="p-apr">${pLecs([g]).map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(pCorto(l))}: ${esc(l.titulo)}"><small>${esc(pCorto(l).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
@@ -167,7 +168,7 @@ function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
   const lecs=pLecs(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...lecs.map(l=>`Aprende ${l.juego==='brawl'?'10.º ':''}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...lecs.map(l=>`Aprende ${APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
     for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }

@@ -49,6 +49,10 @@ La ficha impresa (`python tools/fichas.py`) muestra lo mismo.
 
 Desde diciembre 2026 hay un segundo juego de lecciones: `LECCIONES_BR` en `src/js/46-aprende-brawl.js` (mismo formato; `juego:'brawl'`, `corto`, `icono` y `cab` en lugar de la isla). 5 lecciones (distancia, energía, mensajes, estados, bloques propios), 4 ejercicios con bloques cada una (`BAPR`, se juegan en la arena de Brawl). Se abre con «📘 Aprende» en el mapa de Brawl. Detalle en `docs/JUEGOS.md` (Brawl, punto 11).
 
+## Aprende de 9.º (Cocina Bot)
+
+Desde diciembre 2026: `LECCIONES_CO` en `src/js/48-aprende-cocina.js`, mismo formato. 7 lecciones (coordenadas, bucles anidados, variables, operaciones, mensajes y lógica, repetir hasta que, bloques propios con valor) con 4 ejercicios cada una (`KAPR`, se juegan en la cocina). Para agregar otro juego con lecciones: una línea en `APR_JUEGOS` (`43-aprende.js`) y otra en `BX_JUEGOS` (`46-aprende-brawl.js`). Detalle en `docs/JUEGOS.md` (Cocina Bot).
+
 ## Para después (si el profesor lo pide)
 
 - Una pregunta del Test por lección que pase de un ejemplo de la vida a uno del juego.

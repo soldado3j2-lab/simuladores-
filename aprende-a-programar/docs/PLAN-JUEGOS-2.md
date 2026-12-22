@@ -1,6 +1,6 @@
 # Plan: juegos para 2 personas (9.º, 10.º y 3.º BGU) · aprobado, diciembre 2026
 
-> **Avance:** Brawl Bots para 2 ya tiene el mundo «Juego en pareja» (bp1 a bp5), el robot de práctica y el rival Profe más difícil (ver `docs/JUEGOS.md`). El código de duelo entre PCs ya está (`45-duelo.js`). El Aprende de 10.º ya está (5 lecciones y 20 ejercicios con bloques, `46-aprende-brawl.js`). Falta: arte nuevo (encargo 23). **Cocina Bot (9.º) ya se puede jugar completo** (8 mundos, 8 clientes exigentes, duelo y cocina libre; `47-cocina.js`): falta el arte en acuarela y su Aprende. Cambios frente al plan: el duelo dura 90 segundos y en la despensa se compra con un bloque, sin caminar a la tienda.
+> **Avance:** Brawl Bots para 2 ya tiene el mundo «Juego en pareja» (bp1 a bp5), el robot de práctica y el rival Profe más difícil (ver `docs/JUEGOS.md`). El código de duelo entre PCs ya está (`45-duelo.js`). El Aprende de 10.º ya está (5 lecciones y 20 ejercicios con bloques, `46-aprende-brawl.js`). Falta: arte nuevo (encargo 23). **Cocina Bot (9.º) ya se puede jugar completo** (8 mundos, 8 clientes exigentes, duelo y cocina libre; `47-cocina.js`): falta el arte en acuarela. El Aprende de 9.º ya está (7 lecciones y 28 ejercicios con bloques, `48-aprende-cocina.js`). Cambios frente al plan: el duelo dura 90 segundos y en la despensa se compra con un bloque, sin caminar a la tienda.
 
 **Elección del profesor:**
 - **9.º:** Cocina Bot (nuevo).

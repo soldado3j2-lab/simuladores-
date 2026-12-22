@@ -131,29 +131,31 @@ const BAPR=[
 ];
 for(const l of BAPR){ Object.assign(l,{aprende:true,propio:true,noKeys:true,zone:'nivel',newBlocks:[],players:l.players||1}); l.dif=BX_DIF[l.ejercicio]; l.blocks=[...new Set(l.blocks)]; }
 
-/* --- abrir, ganar y volver a la lección --- */
-const BX_EST={lec:null};
+/* --- abrir, ganar y volver a la lección (también los de Cocina Bot, KAPR en 48-aprende-cocina.js) --- */
+const BX_JUEGOS={brawl:()=>BAPR,cocina:()=>KAPR};
+const BX_EST={lec:null,juego:'brawl'};
 function bxAbrir(id){
-  const i=BAPR.findIndex(l=>l.id===id); if(i<0) return;
+  const j=Object.keys(BX_JUEGOS).find(k=>BX_JUEGOS[k]().some(l=>l.id===id)); if(!j) return;
+  const lv=BX_JUEGOS[j]().find(l=>l.id===id);
   if(typeof aprPara==='function') aprPara();
-  GAME='brawl'; BX_EST.lec=BAPR[i].world; openLevel(BAPR[i],-2);
+  GAME=j; BX_EST.juego=j; BX_EST.lec=lv.world; openLevel(lv,-2);
   $('lvBack').textContent='← Lección'; $('zoneTip').textContent='Arma aquí tu programa y pulsa ▶ Jugar';
 }
 function bxVolver(pag){
-  stopGame(); $('lvBack').textContent='← Misiones'; GAME='brawl';
+  stopGame(); $('lvBack').textContent='← Misiones'; GAME=BX_EST.juego;
   abrirAprende(BX_EST.lec); if(pag) aprIrA(pag);
 }
 function bxFin(title){
   playing=false; updatePlayBtn(); setGlow(new Set());
   const ya=!!store.done[level.id]; store.done[level.id]=true; save();
   if(typeof alGanar==='function') alGanar(level);
-  const L=BAPR.filter(l=>l.world===level.world), sig=L[L.indexOf(level)+1];
+  const L=BX_JUEGOS[BX_EST.juego]().filter(l=>l.world===level.world), sig=L[L.indexOf(level)+1];
   modal(`<div class="gana">${SELLO_GANA}<h3>${title}</h3><p class="gana-sub">Usaste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${ya?'<p class="gana-cuenta">Este ejercicio ya lo tenían.</p>':'<p class="gana-cuenta">✓ Cuenta para la nota de la lección.</p>'}</div>`,
     [['📘 Volver a la lección','pill',()=>{closeModal();bxVolver('ejercicios');}], sig?['Siguiente ejercicio →','big',()=>{closeModal();bxAbrir(sig.id);}]:['📝 Ir al test','big',()=>{closeModal();bxVolver('test');}]]);
 }
 (function(){
-  const fin=finishLevel; finishLevel=function(t){ if(GAME==='brawl'&&level&&level.aprende) return bxFin(t); return fin(t); };
-  const atras=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(GAME==='brawl'&&level&&level.aprende) return bxVolver('ejercicios'); atras(); };
+  const fin=finishLevel; finishLevel=function(t){ if(BX_JUEGOS[GAME]&&level&&level.aprende) return bxFin(t); return fin(t); };
+  const atras=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(BX_JUEGOS[GAME]&&level&&level.aprende) return bxVolver('ejercicios'); atras(); };
 })();
 
 /* =========================================================

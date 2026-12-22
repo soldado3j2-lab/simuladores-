@@ -65,7 +65,7 @@ function abrirMundo(w){MAPA.mundo=w; renderMap();}
 function renderMap(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
-  $('mapTitle').textContent=GAMES[GAME].name; if($('btnAprende')) $('btnAprende').style.display=GAME==='cocina'?'none':'';   // Aprende de 9.º todavía no existe
+  $('mapTitle').textContent=GAMES[GAME].name; if($('btnAprende')) $('btnAprende').style.display=APR_JUEGOS[GAME]?'':'none';   // solo los juegos con lecciones
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title; if(typeof edBotonMapa==='function') edBotonMapa();
   const g=$('levelGrid'); g.innerHTML='';
   const WD=GAMES[GAME].worlds, M=mundosDe();

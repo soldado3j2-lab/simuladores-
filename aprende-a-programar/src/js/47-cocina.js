@@ -313,10 +313,10 @@ function coPedidos(lv){
     const A=lv.azar, n=coAz(...A.n);
     for(let i=0;i<n;i++){ const o={d:A.de[coAz(0,A.de.length-1)],cant:A.cant?coAz(...A.cant):1};
       if(A.precio) o.precio=coAz(...A.precio); if(A.propina) o.propina=coAz(...A.propina);
-      if(A.pago){ const tot=o.precio*o.cant; o.pago=[5,10,20].filter(b=>b>tot)[0]||tot+5; }
+      if(A.pago){ const tot=o.precio*o.cant+(o.propina||0); o.pago=[5,10,20].filter(b=>b>tot)[0]||tot+5; }
       if(A.alergia) o.alerg=Math.random()<A.alergia; P.push(o); }
     // que salgan todos los platos y los casos importantes (con queso, alérgico…), no solo los que da la suerte
-    if(A.todos){ A.de.forEach((d,i)=>{P[i].d=d;}); const q=lv.conQueso; if(q){ P[A.de.length].d=q[0]; P[A.de.length].alerg=true; P[A.de.indexOf(q[0])].alerg=false; P[A.de.indexOf(q[1])].alerg=false; }
+    if(A.todos){ A.de.forEach((d,i)=>{P[i].d=d;}); const q=lv.conQueso; if(q){ P[A.de.length].d=q[0]; P[A.de.length].alerg=true; q.forEach(d=>{ const j=A.de.indexOf(d); if(j>=0) P[j].alerg=false; }); }
       for(let i=P.length-1;i>0;i--){const j=coAz(0,i); [P[i],P[j]]=[P[j],P[i]];} }
   }
   P.forEach(o=>{o.ent=0; o.prep=0;}); return P;
@@ -327,7 +327,7 @@ function coLoad(lv){
   const ini={};
   for(let r=0;r<CO_R;r++) for(let c=0;c<CO_C;c++){ const ch=CO.g[r][c]; if(ch==='a'||ch==='b'){ini[ch]=[c,r]; CO.g[r][c]='.';} else if(ch!=='.'&&ch!=='#') CO.st[coK(c,r)]={ch,c,r,item:null,t:0,n:0,esp:0,golpes:0}; }
   const P=coPedidos(lv); CO.eq=lv.duel?[{ped:P,serv:0,quejas:0},{ped:coCopia(P),serv:0,quejas:0}]:[{ped:P,serv:0,quejas:0}];
-  for(let i=0;i<2;i++){ const s=ini[i?'b':'a'];
+  for(let i=0;i<(lv.players===1?1:2);i++){ const s=ini[i?'b':'a'];   // un solo robot en los ejercicios de Aprende (48-aprende-cocina.js)
     const p={i,eq:lv.duel?i:0,ox:lv.duel&&i?8:0,c:s[0],r:s[1],nc:s[0],nr:s[1],x:s[0]*T,y:s[1]*T,w:T,h:T,dir:'aba',item:null,bubble:'',bubbleT:0,held:null,msgs:new Set(),blq:0,act:0,paso:0,color:CO_COL[i],name:'J'+(i+1)};
     if(lv.duel){ p.vars={}; if(i===1){ const rv=duRival(), hay=(robotOf()[1]||[]).some(st=>st.blocks[0]&&DEFS[st.blocks[0].type].hat);
         if(rv==='otro'&&(robotOf()[2]||[]).length){p.i=2; p.name=duNombre()||'Otro grupo';}
@@ -432,7 +432,7 @@ function* coAct(p,b){
       const o=coActual(E); if(!o){coSay(p,'No hay a quién cobrar'); yield* coWait(20); break;}
       if(o.ent<o.cant){coQueja(p,'¡Todavía no me sirven todo!'); yield* coWait(40); break;}
       if(!level.cobro){coSay(p,'Aquí no se cobra'); break;}
-      const debe=level.cobro==='vuelto'?o.pago-o.precio*o.cant:o.precio*o.cant+(level.cobro==='propina'?o.propina:0), bien=(level.cobro==='vuelto')===(b.type==='co_vuelto')&&Math.abs(n-debe)<.01;
+      const debe=level.cobro==='vuelto'?o.pago-o.precio*o.cant-(o.propina||0):o.precio*o.cant+(level.cobro==='propina'?o.propina:0), bien=(level.cobro==='vuelto')===(b.type==='co_vuelto')&&Math.abs(n-debe)<.01;
       if(bien){coSay(p,(level.cobro==='vuelto'?'💵 Su vuelto: $':'💵 Cobré $')+fmtNum(n)); coCumple(E,o,p);} else {coQueja(p,`$${fmtNum(n)}: ¡la cuenta está mal!`); yield* coWait(60);} break; }
   }
 }
@@ -481,7 +481,10 @@ function coPerder(msg){
   setTimeout(()=>{ if(CO.perdio&&!won&&level===lv&&$('level').classList.contains('active')) modal(`<h3>Inténtenlo otra vez</h3><p>${msg}</p>`,[['Volver a intentar','big',()=>{closeModal();stopGame();}]]); },900);
 }
 function coWin(t){
-  if(won||CO.perdio) return; won=true; sfx('win'); const cols=['#c2433a','#e0a23b','#4b8f3a','#2f7fd1','#7a5cc2'];
+  if(won||CO.perdio) return;
+  { const falta=(level.pide||[]).filter(x=>!PROG_USO.has(x));   // ejercicios de Aprende: hay que usar el concepto
+    if(falta.length) return coPerder(`¡Casi! Sirvieron todo, pero este ejercicio pide usar ${falta.map(x=>'«'+blockText(x).replace(/\s*\(\s*\)\s*/g,' ').trim()+'»').join(' y ')}.`); }
+  won=true; sfx('win'); const cols=['#c2433a','#e0a23b','#4b8f3a','#2f7fd1','#7a5cc2'];
   for(let i=0;i<110;i++) parts.push({x:Math.random()*CO_C*T,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%5],size:3+Math.random()*4,conf:true});
   const lv=level; setTimeout(()=>{ if(level===lv&&won) finishLevel(t); },1100);
 }
@@ -614,7 +617,7 @@ function coDraw(){
   for(const k in CO.st) coDibEst(CO.st[k]);
   for(const p of players){ const v=coDV[p.dir]; ctx.strokeStyle=CO_COL[players.indexOf(p)]; ctx.globalAlpha=.75; ctx.lineWidth=2; ctx.setLineDash([5,4]); if(p.nc===p.c&&p.nr===p.r){rr((p.c+v[0])*T+2,(p.r+v[1])*T+2,T-4,T-4,7); ctx.stroke();} ctx.setLineDash([]); ctx.globalAlpha=1; }
   for(const p of [...players].sort((a,b)=>a.y-b.y)) coDibRobot(p);
-  if(level.world==='k_mapa') for(const p of players){ const t=`(${p.c-p.ox}, ${CO_R-1-p.r})`; ctx.fillStyle='rgba(59,38,24,.85)'; rr(p.x+1,p.y+36,38,13,6); ctx.fill(); coTx(t,p.x+20,p.y+46,10.5,'#fff'); }
+  if(level.world==='k_mapa'||level.verXY) for(const p of players){ const t=`(${p.c-p.ox}, ${CO_R-1-p.r})`; ctx.fillStyle='rgba(59,38,24,.85)'; rr(p.x+1,p.y+36,38,13,6); ctx.fill(); coTx(t,p.x+20,p.y+46,10.5,'#fff'); }
   for(const q of parts){ctx.globalAlpha=Math.max(0,Math.min(1,q.life/20));ctx.fillStyle=q.color;if(q.conf) ctx.fillRect(q.x,q.y,q.size,q.size*1.6);else{circ(q.x,q.y,q.size);ctx.fill();}} ctx.globalAlpha=1;
   for(const p of players) if(p.bubbleT>0) drawBubble(p);
   ctx.restore();
