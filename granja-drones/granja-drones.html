@@ -13,11 +13,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px;pa
 h1 svg{width:46px;height:31px;fill:#E2792B;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.1}
 #misiones button,#bEquipo,#run,#barra button,#cuenta{white-space:nowrap}#misiones{display:flex;gap:6px;margin-left:auto}#misiones button,#bEquipo{height:40px;min-width:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-weight:700;padding:0 10px;position:relative}#misiones .hecha{background:#CFE5B4}#misiones [aria-current]{background:var(--tinta);color:var(--hoja)}#misiones button:disabled,#bEquipo:disabled{opacity:.4;cursor:default}
-#equipo{width:min(640px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop{background:#3b261866}#equipo h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:18px}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{opacity:.55;cursor:default}#equipo form{text-align:center}
-#run,#otra,#sig,#equipo form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
+#equipo,#circuito{width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop,#circuito::backdrop{background:#3b261866}#equipo h2,#circuito h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:17px}.cartas b::first-letter{text-transform:uppercase}#bEquipo{display:flex;align-items:center;gap:5px;flex:none}#misiones button:last-child::first-letter{text-transform:uppercase}.cartas .est{font-weight:700;margin-top:auto;padding-top:3px}.cartas .duda{border-color:var(--gra);background:#CFE5B4}.cartas dl{width:100%;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;align-items:center}.cartas dt{font-size:13px}.cartas dd{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}.cartas dd i{display:block;height:100%;background:var(--gra)}#saldo,#bolsa{color:#8A5200}#estantes h3{margin:4px 0 0;font-size:19px}#circuito svg{width:100%;font-family:inherit;font-weight:600}#circuito ul{margin:4px 0 12px;padding-left:20px}#circuito form{text-align:center}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{cursor:default}.cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:.55}#equipo form{text-align:center}
+#verCircuito{margin-top:8px;border:2px solid var(--tinta);border-radius:9px;background:var(--papel);font-weight:700;font-size:16px;padding:3px 12px}.note{background:#6A5A1E}
+#serie{position:absolute;right:14px;top:78px;width:136px;background:#2B1D14;color:#F8EFDB;border-radius:10px;padding:6px 12px;font-size:14px}#serie ol{margin:0;padding-left:24px;max-height:170px;overflow:auto;font:700 19px/1.35 Consolas,"DejaVu Sans Mono",monospace}#serie li::marker{font-size:13px;color:#BBA17C}
+#preg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(430px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 16px 14px;font-weight:700;font-size:19px}#preg p{display:flex;gap:10px;justify-content:center;padding-top:6px}#preg input{width:110px;height:42px;font-size:21px;border:2px solid var(--tinta)}
+#run,#otra,#sig,#preg button,#circuito form button,#equipo form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
 #vista{position:relative;min-height:0;overflow:hidden;background:#E9D6AE}#escena{position:absolute;inset:0}#lienzo{position:absolute;inset:0;touch-action:none;cursor:grab}canvas{width:100%;height:100%;display:block}
-#escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(#lienzo){z-index:1}
+#escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(#lienzo){z-index:1}#escena>#gano,#escena>#preg{z-index:2}
 #mision{position:absolute;z-index:2;left:18px;top:24px;box-shadow:0 6px 0 #3b261822;width:290px;max-height:calc(100% - 40px);overflow:auto;scrollbar-width:thin;background:var(--hoja);border:2px solid var(--tinta);border-radius:14px;padding:10px 14px}
 #mision h2{font-size:22px;font-weight:800;line-height:1.15}#mCon{font-size:15px;color:#75502F}#mMeta{margin-top:4px}
 #mision::before{content:"";display:block;width:92px;height:12px;margin:-10px auto 2px;background:#E2792BCC;}
@@ -44,15 +47,17 @@ details{margin-top:6px;border-top:1px dashed var(--linea);padding-top:6px}summar
 #cod{flex:1 1 40%;min-height:0;display:flex;flex-direction:column;background:#2B1D14;color:#F8EFDB}#cod p{font-size:14px;padding:8px 14px 2px;color:#DCC6A3}
 pre{flex:1;overflow:auto;padding:4px 14px 12px;font:15px/1.5 Consolas,"DejaVu Sans Mono",monospace}.ln{display:block;min-height:1.5em}.ln i{color:#BBA17C;font-style:normal}.ln b{color:#F2B632;font-weight:400}.ln em{color:#9BD08A;font-style:normal}.ln.act{background:#7A5A16}
 @media (max-width:799px){body{font-size:16px}h1{font-size:21px}header{padding:6px 12px}main{grid-template-columns:none;grid-template-rows:54% minmax(0,1fr)}#vista{display:flex;flex-direction:column}#escena{position:relative;inset:auto;flex:1;min-height:0}#editor{border-left:0;border-top:2px solid var(--tinta)}
-h1{display:none}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0}#misiones button,#bEquipo{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
+h1{display:none}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0;overflow-x:auto;scrollbar-width:none}#serie{top:44px;right:8px;width:112px;padding:4px 8px}#serie ol{font-size:16px;max-height:92px}#verCircuito{margin:2px 0 0;font-size:14px;padding:1px 10px}#misiones button{flex:none;min-width:30px}#misiones span,#bEquipo span{display:none}#preg{font-size:17px;padding:6px 12px 10px}#misiones button,#bEquipo{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
 </style></head><body>
-<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Misiones"></nav><button id="bEquipo">Mi equipo</button><button id="run">▶ Iniciar</button></header>
+<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Misiones"></nav><button id="bEquipo" aria-label="Tienda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M4 10h16M10 20v-6h4v6"/></svg><span>Tienda</span> <b id="bolsa"></b></button><button id="run">▶ Iniciar</button></header>
 <main>
 <section id="vista" aria-label="La granja">
-  <article id="mision"><p id="mCon"></p><h2 id="mTit"></h2><p id="mMeta"></p><details><summary id="mPre"></summary><div id="mExp"></div></details><details><summary>Pista</summary><p id="mPis"></p></details></article>
+  <article id="mision"><p id="mCon"></p><h2 id="mTit"></h2><p id="mMeta"></p><details><summary id="mPre"></summary><div id="mExp"></div></details><details><summary>Pista</summary><p id="mPis"></p></details><button id="verCircuito" hidden>Ver el circuito</button></article>
   <div id="escena">
   <div id="lienzo"></div>
   <dl id="nums"></dl>
+  <div id="serie" hidden><b>Monitor serie</b><ol id="lineas"></ol></div>
+  <form id="preg" hidden><label for="resp">¿Qué número salió en la planta más seca?</label><p><input id="resp" class="fld num" type="number" inputmode="numeric" required><button>Responder</button></p></form>
   <p id="msg" role="status" hidden></p>
   <div id="cam"><button id="cIzq" aria-label="Girar a la izquierda">↶</button><button id="cDer" aria-label="Girar a la derecha">↷</button><button id="cMas" aria-label="Acercar">+</button><button id="cMen" aria-label="Alejar">−</button><button id="cIni" aria-label="Volver a la vista inicial">⌂</button></div>
   <span id="fps"></span>
@@ -66,7 +71,16 @@ h1{display:none}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px
   <div id="cod"><p>Tu programa en Arduino. Se escribe solo.</p><pre id="codigo" tabindex="0"></pre></div>
 </section>
 </main>
-<dialog id="equipo" aria-label="Mi equipo"><h2>Mi dron</h2><p>En las misiones todos rinden igual. En «Mi granja» cada uno sirve para algo distinto.</p><div class="cartas" id="eDron"></div><h2>Mi mascota</h2><div class="cartas" id="eMascota"></div><form method="dialog"><button>Listo</button></form></dialog>
+<dialog id="equipo" aria-label="Tienda"><h2>Tienda <span id="saldo"></span></h2><p>Gana misiones para abrir más cosas. No alcanza para todo: escoge lo que tu granja necesita y lo que más te gusta.</p><div id="estantes"></div><form method="dialog"><button>Listo</button></form></dialog>
+<dialog id="circuito" aria-label="El circuito"><h2>El circuito ya está armado</h2><p>En esta misión solo programas. Más adelante lo armarás tú en el protoboard.</p>
+<svg viewBox="0 0 640 250" role="img" aria-label="Arduino UNO: 5V va a VCC con cable rojo, GND va a GND con cable negro, A0 va a AO con cable amarillo. DO queda libre.">
+<path d="M455 176h170v66H455z" fill="#7A4C2C"/><path d="M455 176h170v9H455z" fill="#5F9A48"/>
+<rect x="12" y="24" width="210" height="190" rx="12" fill="#1C7A96"/><rect x="0" y="48" width="52" height="42" rx="3" fill="#B9BEC4"/><rect x="0" y="146" width="44" height="40" rx="3" fill="#26282C"/><rect x="60" y="112" width="80" height="26" rx="3" fill="#26282C"/><text x="66" y="50" fill="#fff" font-size="19">Arduino UNO</text>
+<rect x="196" y="56" width="22" height="134" rx="3" fill="#26282C"/><g fill="#fff" font-size="16" text-anchor="end"><text x="190" y="79">5V</text><text x="190" y="107">GND</text><text x="190" y="173">A0</text></g>
+<rect x="400" y="50" width="120" height="104" rx="8" fill="#2558A6"/><rect x="400" y="58" width="16" height="90" fill="#26282C"/><g fill="#fff" font-size="15"><text x="424" y="75">VCC</text><text x="424" y="97">GND</text><text x="424" y="119">DO</text><text x="424" y="141">AO</text></g><text x="400" y="40" font-size="17" fill="#3B2618">Sensor de humedad</text>
+<g fill="none" stroke-width="5" stroke-linecap="round"><path d="M207 73h201" stroke="#D6402B" /><path d="M207 101C300 101 300 92 408 92" stroke="#26282C"/><path d="M207 167C310 167 310 136 408 136" stroke="#F0B429"/><path d="M520 90h38v58" stroke="#8D8578"/></g>
+<path d="M540 146h36v16h-36zM544 162h9v58l-4 8-5-8zM563 162h9v58l-4 8-5-8z" fill="#D9DDE0" stroke="#8D8578" stroke-width="2"/></svg>
+<ul><li><b>5V → VCC</b> (rojo): le da energía.</li><li><b>GND → GND</b> (negro): cierra el circuito.</li><li><b>A0 → AO</b> (amarillo): por aquí llega el número.</li></ul><form method="dialog"><button>Listo</button></form></dialog>
 <script>/* Bloques: cada uno se define en un solo lugar (paleta, aspecto, código Arduino y ejecución).
    Los componentes pueden registrar los suyos con Codigo.bloque({...}). */
 const Codigo = (() => {
@@ -699,52 +713,69 @@ if (typeof module !== "undefined") module.exports = Mundo3D;
 
 /* Misiones y reglas de la granja. No depende de la página ni del 3D.
    mapa: filas de atrás hacia adelante. B base, T tierra, . camino, G gallinas, O oveja, V vaca
-   Para agregar un cultivo, animal, dron o mascota: una línea aquí y su dibujo en granja.js. «desde»: misiones ganadas para abrirlo. */
+   Todo lo de la tienda: «desde» son las misiones ganadas para que se abra y «precio» lo que cuesta (0: ya viene).
+   Para agregar algo: una línea aquí, su ícono en juego.js y su dibujo en granja.js. La suma de precios debe ser mucho
+   mayor que lo que se puede ganar, para que cada alumno tenga que escoger (prueba.cjs lo comprueba). */
 const CULTIVOS = { /* turnos que tarda en madurar y monedas que da */
-  tomate: { nombre: "tomate", turnos: 8, valor: 6, desde: 0 }, maiz: { nombre: "maíz", turnos: 12, valor: 10, desde: 0 },
-  zanahoria: { nombre: "zanahoria", turnos: 4, valor: 3, desde: 1 }, girasol: { nombre: "girasol", turnos: 6, valor: 4, desde: 2 }, frutilla: { nombre: "frutilla", turnos: 16, valor: 15, desde: 3 },
+  tomate: { nombre: "tomate", turnos: 8, valor: 6, desde: 0, precio: 0 }, zanahoria: { nombre: "zanahoria", turnos: 4, valor: 4, desde: 1, precio: 20 }, maiz: { nombre: "maíz", turnos: 12, valor: 10, desde: 1, precio: 35 },
+  girasol: { nombre: "girasol", turnos: 10, valor: 9, desde: 2, precio: 30 }, frutilla: { nombre: "frutilla", turnos: 16, valor: 15, desde: 3, precio: 60 }, calabaza: { nombre: "calabaza", turnos: 26, valor: 24, desde: 4, precio: 80 },
 };
 const ANIMALES = {
-  G: { nombre: "las gallinas", da: "huevos", turnos: 6, valor: 5, desde: 1 }, O: { nombre: "la oveja", da: "lana", turnos: 14, valor: 12, desde: 2 }, V: { nombre: "la vaca", da: "leche", turnos: 20, valor: 18, desde: 3 },
+  G: { nombre: "las gallinas", da: "huevos", turnos: 6, valor: 5, desde: 1, precio: 40 }, O: { nombre: "la oveja", da: "lana", turnos: 14, valor: 12, desde: 2, precio: 60 }, V: { nombre: "la vaca", da: "leche", turnos: 20, valor: 18, desde: 3, precio: 90 },
 };
 const DRONES = { /* mover: turnos que gasta por casilla. Solo cambia en «Mi granja»: en las misiones todos rinden igual */
-  semillero: { nombre: "Semillero", texto: "Lleva muchas semillas: 20, y 10 de agua.", semillas: 20, agua: 10, mover: 1, desde: 0 },
-  nube: { nombre: "Nube", texto: "Con un solo «regar» moja toda la fila. Lleva 10 semillas y 20 de agua.", semillas: 10, agua: 20, mover: 1, ancho: true, desde: 2 },
-  colibri: { nombre: "Colibrí", texto: "Vuela dos casillas en un solo turno, pero carga poco: 8 y 8.", semillas: 8, agua: 8, mover: 0.5, desde: 3 },
+  semillero: { nombre: "Semillero", texto: "Tu primer dron.", semillas: 8, agua: 8, mover: 1, desde: 0, precio: 0 },
+  abejorro: { nombre: "Abejorro", texto: "Carga muchísimo, pero es lento.", semillas: 40, agua: 40, mover: 1.25, desde: 1, precio: 50 },
+  nube: { nombre: "Nube", texto: "Con un solo «regar» moja toda la fila.", semillas: 10, agua: 20, mover: 1, ancho: true, desde: 2, precio: 90 },
+  colibri: { nombre: "Colibrí", texto: "El doble de rápido, pero carga poco.", semillas: 6, agua: 6, mover: 0.5, desde: 3, precio: 110 },
+  halcon: { nombre: "Halcón", texto: "El más veloz de todos.", semillas: 8, agua: 8, mover: 0.25, desde: 4, precio: 160 },
 };
-const MASCOTAS = { perro: { nombre: "Perrito", desde: 0 }, gato: { nombre: "Gatito", desde: 1 }, llama: { nombre: "Llamita", desde: 3 } };
+const MASCOTAS = { perro: { nombre: "Perrito", desde: 0, precio: 0 }, gato: { nombre: "Gatito", desde: 1, precio: 25 }, llama: { nombre: "Llamita", desde: 3, precio: 45 } };
+const ADORNOS = { espanta: { nombre: "Espantapájaros", desde: 0, precio: 15 }, banderines: { nombre: "Banderines", desde: 1, precio: 20 }, fuente: { nombre: "Fuente", desde: 2, precio: 35 }, globo: { nombre: "Globo", desde: 3, precio: 50 } };
+const GRANEROS = { rojo: { nombre: "Rojo", color: ["#B8412B", "#8E2E20"], desde: 0, precio: 0 }, azul: { nombre: "Azul", color: ["#3A72A8", "#28527D"], desde: 0, precio: 15 }, amarillo: { nombre: "Amarillo", color: ["#E0A530", "#A87316"], desde: 1, precio: 15 }, morado: { nombre: "Morado", color: ["#7C4F9A", "#573670"], desde: 2, precio: 15 } };
+const TIENDA = { dron: DRONES, cultivo: CULTIVOS, animal: ANIMALES, mascota: MASCOTAS, adorno: ADORNOS, granero: GRANEROS };
 const DIA = 120;
+/* «Mi granja» crece con cada misión ganada */
+const CAMPOS = [["BTTT"], ["BTTTTG"], ["BTTTTG", ".TTTTO"], ["BTTTTG", ".TTTTO", ".TTTTV"]];
+const campo = (ganadas) => CAMPOS[Math.min(ganadas, CAMPOS.length - 1)];
 
 const MISIONES = [{
   id: "m1", titulo: "La primera siembra", concepto: "Secuencia", mapa: ["BTT.T"], bloques: ["avanzar", "sembrar", "regar"], monitores: ["casilla", "semillas", "agua"],
-  meta: "Siembra y riega las 3 parcelas. Tú eliges el cultivo.", pregunta: "¿Qué es una secuencia?",
+  meta: "Siembra y riega las 3 parcelas de tierra.", pregunta: "¿Qué es una secuencia?",
   explica: "Una <b>secuencia</b> es una lista de pasos que se cumplen en orden, de arriba hacia abajo. Como al lavarte los dientes: primero la pasta, después el cepillado. Si cambias el orden, no funciona.",
   pista: "En cada parcela el dron hace tres cosas: llega, siembra y riega. Fíjate bien en el camino de piedra: ahí no se siembra, hay que pasar de largo.",
-  logro: "Tu dron siguió los pasos en orden: eso es una secuencia.", premio: "Llegan a tu granja: las gallinas, la zanahoria y el gatito.",
+  logro: "Tu dron siguió los pasos en orden: eso es una secuencia.", monedas: 40,
 }, {
   id: "m2", titulo: "La fila larga", concepto: "Repetir", mapa: ["BTTTTT"], bloques: ["avanzar", "sembrar", "regar", "rep"], maximo: 6, monitores: ["casilla", "semillas", "agua"],
   meta: "Siembra y riega las 5 parcelas. En la memoria del dron solo caben 6 bloques.", pregunta: "¿Qué es repetir?",
   explica: "Un <b>bucle</b> repite los mismos pasos varias veces sin volver a escribirlos. Como subir una grada: no piensas cada paso, dices «sube 10 gradas». El bloque <b>repetir</b> hace todo lo que pongas adentro.",
   pista: "¿Qué hace el dron en cada parcela? Son siempre los mismos tres pasos. Arrástralos dentro de «repetir» y cuenta cuántas parcelas hay.",
-  logro: "Con 4 bloques hiciste el trabajo de 15: eso es un bucle.", premio: "Llegan a tu granja: la oveja, el girasol y el dron Nube.",
+  logro: "Con 4 bloques hiciste el trabajo de 15: eso es un bucle.", monedas: 50,
 }, {
   id: "m3", titulo: "El campo completo", concepto: "Un bucle dentro de otro", mapa: ["BTTTT", ".TTTT", ".TTTT"], bloques: ["avanzar", "fila", "sembrar", "regar", "rep"], maximo: 7, monitores: ["fila", "casilla", "semillas", "agua"],
   meta: "Siembra y riega las 3 filas. En la memoria del dron solo caben 7 bloques.", pregunta: "¿Qué es un bucle dentro de otro?",
   explica: "Un bucle puede ir <b>dentro de otro</b>. Como un reloj: el minutero da toda la vuelta (60 minutos) por cada hora que avanza. Aquí, por cada fila, el dron recorre todas sus parcelas.",
   pista: "Primero arma el bucle que hace una fila de 4 parcelas. Después piensa: ¿cuántas filas hay? Mete ese bucle, junto con «siguiente fila», dentro de otro «repetir».",
-  logro: "Con 6 bloques trabajaste 12 parcelas: un bucle dentro de otro.", premio: "Llegan a tu granja: la vaca, la frutilla, la llamita y el dron Colibrí.",
+  logro: "Con 6 bloques trabajaste 12 parcelas: un bucle dentro de otro.", monedas: 60,
 }, {
-  id: "libre", titulo: "Mi granja", concepto: "Crea tu propio programa", mapa: ["BTTTTG", ".TTTTO", ".TTTTV"], libre: true, bloques: ["mover", "fila", "sembrar", "regar", "recoger", "alimentar", "recargar", "rep", "wait", "mascota"], monitores: ["turno", "semillas", "agua", "monedas"],
-  meta: `Gana todas las monedas que puedas en un día de ${DIA} turnos. No hay una sola respuesta.`, pregunta: "¿Cómo se ganan monedas?",
-  explica: "Cada acción del dron gasta un turno. Siembra, riega, espera a que madure y <b>recoge</b>. Los animales dan su producto un rato después de <b>darles comida</b>.<table><tr><th>Madura en<th>turnos<th>monedas" + Object.values(CULTIVOS).map((c) => `<tr><td>${c.nombre}<td>${c.turnos}<td>${c.valor}`).join("") + Object.values(ANIMALES).map((c) => `<tr><td>${c.da}<td>${c.turnos}<td>${c.valor}`).join("") + "</table>",
+  id: "m4", titulo: "¿Quién tiene sed?", concepto: "Leer un sensor", mapa: ["BTTTT"], medir: true, bloques: ["avanzar", "medir", "rep"], monitores: ["casilla", "humedad"], monedas: 70,
+  meta: "Una de las 4 plantas tiene más sed que las otras. Mide la tierra de todas y encuentra el número de la más seca.", pregunta: "¿Qué es un sensor?",
+  explica: "Un <b>sensor</b> le cuenta al Arduino cómo está el mundo, con un número. Como el termómetro cuando tienes fiebre. El de humedad da un número entre 0 y 1023: aquí, <b>mientras más alto, más seca está la tierra</b>.",
+  pista: "A simple vista todas se ven iguales: solo el número lo dice. El dron tiene que llegar a cada planta y medir. Los números salen en orden en el monitor serie: compáralos y busca el más alto.",
+  logro: "Leíste un sensor y entendiste su número. ¡Esa planta ya tiene agua!",
+}, {
+  id: "libre", titulo: "Mi granja", concepto: "Crea tu propio programa", libre: true, bloques: ["mover", "fila", "sembrar", "regar", "recoger", "alimentar", "recargar", "rep", "wait", "mascota"], monitores: ["turno", "semillas", "agua", "cosecha"],
+  meta: `Consigue la mejor cosecha que puedas en un día de ${DIA} turnos. Hay muchas formas de hacerlo.`, pregunta: "¿Cómo se ganan monedas?",
+  explica: "Cada acción del dron gasta un turno. Siembra, riega, espera a que madure y <b>recoge</b>. Cuando <b>superas tu récord</b>, la diferencia se vuelve monedas para la tienda. Repetir el mismo programa no da más: hay que mejorarlo.",
   pista: "Lo que pongas en «por siempre» se repite todo el día. Si se acaban las semillas o el agua, vuelve a la base y usa «recargar». Si algo no se puede hacer, el dron te avisa y sigue con el próximo bloque.",
 }];
 
 const abierto = (cosa, ganadas) => ganadas >= cosa.desde;
-const parcela = (t) => t === "T";
-function nuevoEstado(m, dron = DRONES.semillero, ganadas = 9) {
-  const mapa = m.mapa.map((f) => [...f].map((t) => (ANIMALES[t] && !abierto(ANIMALES[t], ganadas) ? "." : t))), total = mapa.flat().filter(parcela).length;
-  return { mapa, f: 0, c: 0, dron: m.libre ? dron : { ...DRONES.semillero, semillas: total, agua: total }, semillas: m.libre ? dron.semillas : total, agua: m.libre ? dron.agua : total, turno: 0, monedas: 0, celdas: mapa.map((f) => f.map(() => ({ t: 0 }))) }; /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada */
+function nuevoEstado(m, mapa, dron) {
+  const total = mapa.flat().filter((t) => t === "T").length, carga = m.libre ? dron : { mover: 1, semillas: total, agua: total }, secas = [];
+  /* En la misión del sensor la humedad cambia en cada intento, y ningún par de plantas queda parecido */
+  while (m.medir && secas.length < total) { const h = 260 + Math.floor(Math.random() * 700); if (secas.every((q) => Math.abs(q - h) > 45)) secas.push(h); }
+  return { mapa, f: 0, c: 0, dron: carga, semillas: carga.semillas, agua: carga.agua, turno: 0, cosecha: 0, humedad: "–", celdas: mapa.map((f) => f.map((t) => (m.medir && t === "T" ? { t: 1, q: "tomate", h: secas.pop() } : { t: 0 }))) }; /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada */
 }
 /* Cuánto le falta a una celda para estar lista: de 0 a 1 */
 const madurez = (e, f, c) => { const q = e.celdas[f][c], d = ANIMALES[e.mapa[f][c]] || CULTIVOS[q.q]; return q.t === 2 ? Math.min(1, (e.turno - q.desde) / d.turnos) : 0; };
@@ -761,11 +792,12 @@ function hacer(e, que, dato) {
   e.turno++;
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c], animal = ANIMALES[t];
   if (que === "recargar") { if (t !== "B") return "Solo se puede recargar en la base."; e.semillas = e.dron.semillas; e.agua = e.dron.agua; return ""; }
+  if (que === "medir") { if (t !== "T") return "El sensor tiene que tocar la tierra. Primero llega a una planta."; q.leida = true; e.humedad = q.h; return ""; }
   if (que === "alimentar") { if (!animal) return "Aquí no hay ningún animal para darle comida."; if (q.t) return `Ya comieron ${animal.nombre}. Espera su producto.`.replace("comieron la ", "comió la "); q.t = 2; q.desde = e.turno; return ""; }
   if (que === "recoger") {
     if (!animal && t !== "T") return "Aquí no hay nada que recoger.";
     if (madurez(e, e.f, e.c) < 1) return animal ? (q.t ? "Todavía no está listo su producto. Espera un poco más." : "Primero dale comida.") : q.t === 2 ? "Todavía no está maduro. Espera un poco más." : q.t ? "Falta regar esta parcela." : "Esta parcela está vacía.";
-    e.monedas += (animal || CULTIVOS[q.q]).valor; e.celdas[e.f][e.c] = { t: 0 }; return "";
+    e.cosecha += (animal || CULTIVOS[q.q]).valor; e.celdas[e.f][e.c] = { t: 0 }; return "";
   }
   if (t !== "T") return t === "B" ? "El dron está en su base. Primero tiene que llegar a la tierra." : animal ? "Aquí vive un animal. No se puede sembrar ni regar." : "Esto es un camino de piedra. Aquí no se puede sembrar ni regar: avanza una vez más.";
   if (que === "sembrar") { if (q.t) return "Esta parcela ya está sembrada. Ve a otra."; if (!e.semillas) return "No quedan semillas. Vuelve a la base y recarga."; e.semillas--; e.celdas[e.f][e.c] = { t: 1, q: dato }; return ""; }
@@ -777,8 +809,11 @@ function hacer(e, que, dato) {
   return "";
 }
 const cuantas = (e, min) => e.mapa.flatMap((f, i) => f.filter((t, j) => t === "T" && e.celdas[i][j].t >= min)).length;
-const gana = (m, e) => !m.libre && cuantas(e, 2) === cuantas(e, 0);
-function loQueFalta(e) {
+const sinMedir = (e) => e.celdas.flat().filter((q) => q.h && !q.leida).length;
+const gana = (m, e) => (m.medir ? !sinMedir(e) : cuantas(e, 2) === cuantas(e, 0));
+const masSeca = (e) => e.celdas.flat().reduce((a, q) => (q.h > (a.h || 0) ? q : a), {});
+function loQueFalta(m, e) {
+  if (m.medir) return `El programa terminó. Falta medir ${sinMedir(e)} de ${cuantas(e, 0)} plantas.`;
   const total = cuantas(e, 0), s = total - cuantas(e, 1), r = total - cuantas(e, 2);
   return `El programa terminó. ${s ? `Falta sembrar ${s} de ${total} parcelas.` : `Todo está sembrado, pero falta regar ${r} de ${total} parcelas.`}`;
 }
@@ -791,22 +826,28 @@ const ICONO = {
   sembrar: icono("M12 21v-9M12 12c0-4-3-6-8-6 0 5 3 7 8 6zM12 10c0-4 3-6 8-6 0 5-3 7-8 6z"), regar: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"),
   recoger: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), alimentar: icono("M4 12h16a8 8 0 0 1-16 0zM8 8V6M12 8V4M16 8V6"), recargar: icono("M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"),
   mascota: icono("M12 20c-4 0-6-2-5-4 1-3 3-4 5-4s4 1 5 4c1 2-1 4-5 4zM5 10v.01M9 6v.01M15 6v.01M19 10v.01"), rep: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"), wait: icono("M12 4a8 8 0 1 0 .01 0M12 8v4l3 2"),
-  monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
+  medir: icono("M12 4v10M8 4h8M9 14v6M15 14v6M9 14h6"), cosecha: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), humedad: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"), monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
 const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
 const LADOS = { derecha: "a la derecha →", izquierda: "a la izquierda ←", atras: "hacia el fondo ↑", adelante: "hacia el frente ↓" };
 /* opciones(): lo que se puede elegir en la lista del bloque, [valor, texto, cerrado] */
-const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !abierto(c, ganadas())]);
+const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !tiene(CULTIVOS, k)]);
 for (const [tipo, clase, texto, opciones, codigo] of [
   ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
   ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
 ]) Codigo.bloque({
   tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
-  html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${opciones ? `<select class="fld" data-f="op" aria-label="${texto}">${opciones().map(([v, t, cerrado]) => `<option value="${v}"${v === b.op ? " selected" : ""}${cerrado ? " disabled" : ""}>${t}${cerrado ? " (por ganar)" : ""}</option>`).join("")}</select>` : ""}${u.x(b)}</div>`,
+  html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${opciones ? `<select class="fld" data-f="op" aria-label="${texto}">${opciones().map(([v, t, cerrado]) => `<option value="${v}"${v === b.op ? " selected" : ""}${cerrado ? " disabled" : ""}>${t}${cerrado ? " (tienda)" : ""}</option>`).join("")}</select>` : ""}${u.x(b)}</div>`,
   analizar(b, info) { info.inc.add("// Dron.h es simulada: solo existe aquí"); info.inc.add("#include <Dron.h>"); info.glob.add(clase === "mas" ? "Mascota mascota;" : "Dron dron;"); },
   codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `dron.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
   ejecutar: (b, x) => x.env.dron(tipo, b.op),
+});
+/* Código Arduino de verdad: sirve igual en la placa, con el sensor en A0 */
+Codigo.bloque({
+  tipo: "medir", clase: "note", paleta: "medir humedad", nuevo: () => ({ type: "medir" }),
+  html: (b, u) => `<div class="blk note" data-b="${b.id}">${ICONO.medir}<span>medir humedad</span>${u.x(b)}</div>`,
+  analizar(b, info) { info.serie = true; }, codigo: (b, g, n) => g.linea("Serial.println(analogRead(A0));", n, b.id), ejecutar: (b, x) => x.env.dron("medir"),
 });
 
 /* La granja en 3D: solo datos para Mundo3D (motor del Banco) y los movimientos del dron.
@@ -817,7 +858,9 @@ const xDe = (c) => X0 + c * PASO, yDe = (f, filas) => (filas === 1 ? -92 : -30 -
 const HELICES = [[25, 25], [25, -25], [-25, 25], [-25, -25]];
 const aro = (r, n = 14) => Array.from({ length: n + 1 }, (_, i) => [Math.cos(i / n * Math.PI * 2) * r, Math.sin(i / n * Math.PI * 2) * r, 0]);
 
-function escena(mapa, tipoDron, tipoMascota) {
+/* q: lo que tiene el alumno { nivel, dron, mascota, granero, adornos, cultivos, sonda } */
+function escena(mapa, q) {
+  const tipoDron = q.dron;
   const o = [], pon = (f, x, y, z, w, d, h, c, mas = {}) => o.push({ f, p: [-x, -y, z], t: [w, d, h], c, ...mas, rz: (mas.rz || 0) + 180 });
   const caja = (...a) => pon("caja", ...a), cil = (...a) => pon("cil", ...a), bola = (...a) => pon("esfera", ...a);
   const plano = { sin: true, br: 0.05 };
@@ -851,7 +894,7 @@ function escena(mapa, tipoDron, tipoMascota) {
       for (let k = -1.5; k <= 1.5; k++) pon("cil", x, y + k * 14, 1, 10, 10, 56, "#7C5338", { eje: "x", id: "tierra" + i, ce: "#432818", br: 0.05 });
       g0["brote" + i] = [x, y, 9];
       for (const a of [-17, 0, 17]) { cil(x + a, y, 9, 2.5, 2.5, 10, "#5FA043", { g: "brote" + i }); for (const s of [-1, 1]) bola(x + a + s * 4.5, y, 17, 10, 6, 4, "#79BF52", { g: "brote" + i, ry: s * -20 }); }
-      for (const k in PLANTAS) { g0[k + i] = [x, y, 9]; for (const [a, b, e] of [[-16, -14, 1], [16, -15, 0.92], [-15, 15, 0.95], [16, 14, 1.05]]) PLANTAS[k](x + a, y + b, 9, e, { g: k + i }, { caja, cil, bola }); }
+      for (const k of q.cultivos) { g0[k + i] = [x, y, 9]; for (const [a, b, e] of [[-16, -14, 1], [16, -15, 0.92], [-15, 15, 0.95], [16, 14, 1.05]]) PLANTAS[k](x + a, y + b, 9, e, { g: k + i }, { caja, cil, bola }); }
     }
     if (CORRAL[t]) {
       caja(x, y, 0, 66, 66, 2, "#D8B36A", { br: 0.05 });
@@ -862,22 +905,27 @@ function escena(mapa, tipoDron, tipoMascota) {
   }));
 
   /* Granero con base de piedra */
-  const G = -190;
-  caja(G, 128, 0, 132, 94, 7, "#A39C8E"); caja(G, 128, 7, 124, 86, 57, "#B8412B"); pon("techo", G, 128, 62, 146, 112, 46, "#5A3526"); caja(G, 128, 105, 146, 7, 4, "#3E2D28");
-  caja(G, 84, 7, 46, 3, 44, "#F0E2C4"); caja(G, 82.6, 8, 38, 2, 39, "#8E2E20"); for (const s of [-1, 1]) caja(G + s * 17, 81.4, 9, 4, 1.2, 50, "#F0E2C4", { ry: s * -41 }); caja(G, 81.2, 9, 3, 1.2, 37, "#F0E2C4");
+  const G = -190, [pared, puerta] = GRANEROS[q.granero].color;
+  caja(G, 128, 0, 132, 94, 7, "#A39C8E"); caja(G, 128, 7, 124, 86, 57, pared); pon("techo", G, 128, 62, 146, 112, 46, "#5A3526"); caja(G, 128, 105, 146, 7, 4, "#3E2D28");
+  caja(G, 84, 7, 46, 3, 44, "#F0E2C4"); caja(G, 82.6, 8, 38, 2, 39, puerta); for (const s of [-1, 1]) caja(G + s * 17, 81.4, 9, 4, 1.2, 50, "#F0E2C4", { ry: s * -41 }); caja(G, 81.2, 9, 3, 1.2, 37, "#F0E2C4");
   for (const a of [-44, 44]) { caja(G + a, 84, 26, 22, 3, 22, "#F0E2C4"); caja(G + a, 82.6, 29, 16, 1.4, 16, "#FFCF70", { br: 0.9 }); caja(G + a, 82, 23, 24, 5, 3, "#F0E2C4"); }
   for (const a of [-60, 60]) caja(G + a, 84.5, 7, 6, 3, 57, "#F0E2C4");
   for (const [a, b, z] of [[-104, 96, 0], [-104, 118, 0], [-104, 107, 18]]) { pon("cil", a, b, z, 21, 21, 26, "#D9AC48", { eje: "x", br: 0.05 }); pon("cil", a, b, z + 7, 7, 7, 26.6, "#B98A32", { eje: "x", br: 0.05 }); }
 
+  /* Con el nivel llegan el tanque (2) y el molino (3) */
+  if (q.nivel > 2) {
   /* Molino: aspas de tela sobre madera */
   cil(218, 128, 0, 70, 70, 8, "#A39C8E"); cil(218, 128, 8, 60, 60, 96, "#E9D9B8", { r2: 40 }); cil(218, 128, 100, 47, 47, 5, "#8A5A35"); cil(218, 128, 105, 46, 46, 30, "#4E3A33", { r2: 3 });
   caja(218, 99, 8, 20, 5, 30, "#7A4C2C"); caja(218, 104, 60, 14, 4, 16, "#F0E2C4"); caja(218, 102.5, 62, 10, 3, 12, "#FFCF70", { br: 0.9 });
   pon("cil", 218, 104, 105, 8, 8, 22, "#4E3A33", { eje: "y" }); bola(218, 91, 107, 11, 8, 11, "#CF5638", { g: "aspas" });
   for (let k = 0; k < 4; k++) { const r = k * 90; caja(218, 94, 112, 3.5, 3, 68, "#7A4C2C", { g: "aspas", ry: r }); caja(218, 92, 112, 17, 1.2, 60, "#F3E8CF", { g: "aspas", ry: r + 9 }); }
 
-  /* Tanque de agua */
+  }
+  if (q.nivel > 1) {
   for (const a of [-17, 17]) for (const b of [-17, 17]) caja(92 + a, 142 + b, 0, 6, 6, 50, "#7A4C2C");
   caja(92, 142, 46, 56, 56, 4, "#8A5A35"); cil(92, 142, 50, 54, 54, 44, "#4A8FA8"); for (const z of [58, 82]) cil(92, 142, z, 56, 56, 3.5, "#2F657B"); cil(92, 142, 94, 62, 62, 20, "#4E3A33", { r2: 3 });
+
+  }
 
   /* Laguna con piedras, nenúfares, totoras y un pato */
   cil(-256, -160, 0, 88, 88, 1.4, "#CDB07E", plano); cil(-256, -160, 1.4, 74, 74, 1, "#3F9DBB", { sin: true, br: 1 });
@@ -894,14 +942,23 @@ function escena(mapa, tipoDron, tipoMascota) {
   for (const [x, y, w] of [[-262, 92, 26], [-122, 172, 24], [176, 108, 22], [262, 96, 24], [40, 212, 20]]) bola(x, y, -3, w, w * 0.9, w * 0.75, "#5C9C48");
   [[-150, -182], [-138, -192], [-20, -186], [-8, -178], [90, -196], [156, -178], [168, -188], [206, -206], [60, 58], [72, 50], [156, 60], [-60, 52]].filter(([, y]) => y > -150 || mapa.length === 1).forEach(([x, y], i) => { cil(x, y, 0, 2, 2, 10, "#4C8A3A"); bola(x, y, 8, 10, 10, 7, ["#EFB02E", "#F3ECDC", "#DE6A7E"][i % 3]); });
 
+  /* Adornos que compró */
+  if (q.adornos.includes("espanta")) { const x = -250, y = -48; cil(x, y, 0, 4, 4, 58, "#8A5A35"); caja(x, y, 36, 50, 4, 4, "#8A5A35"); caja(x, y, 24, 22, 11, 24, "#3E7CB0"); for (const a of [-1, 1]) { caja(x + a * 17, y, 33, 14, 9, 10, "#3E7CB0"); bola(x + a * 26, y, 35, 7, 7, 7, "#E8C45A"); } caja(x, y - 6, 27, 9, 1, 9, "#E0A530"); bola(x, y, 47, 18, 17, 17, "#EBCB9A"); for (const a of [-3.5, 3.5]) bola(x + a, y - 8, 55, 2.5, 2.5, 3, "#2B2320"); cil(x, y, 60, 30, 30, 2, "#C99A48"); cil(x, y, 62, 17, 17, 12, "#D9AC48", { r2: 9 }); }
+  if (q.adornos.includes("banderines")) for (let k = 0; k <= 3; k++) { const x = -210 + k * 140; cil(x, -223, 0, 4, 4, 36, "#EFE1C3"); bola(x, -223, 35, 7, 7, 7, "#CF5638"); if (k < 3) for (let i = 1; i < 8; i++) caja(x + i * 17.5, -223, 21 - Math.sin(i / 8 * Math.PI) * 9, 9, 1.5, 11, ["#D8466B", "#F2B632", "#3E86B5", "#4F9A4A"][(i + k) % 4], { br: 0.4 }); if (k < 3) for (let i = 0; i < 8; i++) caja(x + i * 17.5 + 8.7, -223, 32 - Math.sin((i + 0.5) / 8 * Math.PI) * 9, 19, 1.2, 1.2, "#6E4A30", { ry: Math.cos((i + 0.5) / 8 * Math.PI) * 11 }); }
+  if (q.adornos.includes("fuente")) { const x = 278, y = -62; cil(x, y, 0, 52, 52, 9, "#B8B09F"); cil(x, y, 9, 44, 44, 0.8, "#49A9C6", { sin: true, br: 1 }); cil(x, y, 5, 9, 9, 24, "#B8B09F"); cil(x, y, 27, 12, 12, 5, "#B8B09F", { r2: 28 }); cil(x, y, 32, 24, 24, 0.8, "#49A9C6", { sin: true, br: 1 }); cil(x, y, 32, 5, 5, 11, "#BFE9F2", { sin: true, a: 0.75, r2: 2 }); for (let i = 0; i < 6; i++) cil(x + Math.cos(i * 1.047) * 15, y + Math.sin(i * 1.047) * 15, 9, 2.4, 2.4, 21, "#BFE9F2", { sin: true, a: 0.6 }); }
+  if (q.adornos.includes("globo")) { const x = -52, y = 176, g = { g: "globo" }; g0.globo = [x, y, 120]; bola(x, y, 144, 64, 64, 62, "#CF5638", g); for (const [z, w] of [[158, 57], [171, 65], [185, 60]]) cil(x, y, z, w, w, 6, "#F2B632", { ...g, br: 0.3 }); cil(x, y, 137, 17, 17, 14, "#CF5638", { ...g, r2: 40 }); caja(x, y, 120, 16, 16, 11, "#A8713C", g); for (const a of [-7, 7]) for (const b of [-7, 7]) cil(x + a, y + b, 130, 1.2, 1.2, 10, "#4E3A33", g); }
+  if (q.sonda) { const g = { g: "sonda" }; g0.sonda = [0, 0, 0]; caja(17, 0, -25, 13, 15, 12, "#2558A6", g); for (const b of [-4.5, 4.5]) caja(17, b, -52, 2.5, 4, 28, "#D9DDE0", { ...g, br: 0.9 }); caja(17, 0, -32, 4, 13, 8, "#26282C", g); }
+
   /* Mascota */
-  PERSONAJES[tipoMascota](0, 0, 0, { g: "mascota" }, { caja, cil, bola, pon });
+  PERSONAJES[q.mascota](0, 0, 0, { g: "mascota" }, { caja, cil, bola, pon });
 
   /* Dron: una sola pieza; solo giran las hélices */
-  const d = { g: "dron" }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"] }[tipoDron];
+  const d = { g: "dron" }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"] }[tipoDron];
   bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); cil(0, 0, 6, 47, 37, 2.5, borde, d);
   if (tipoDron === "semillero") { caja(-2, 0, 14, 30, 7, 7.5, acento, d); caja(-7, 0, 14, 8, 26, 6, acento, d); cil(-12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, borde, d); }
   if (tipoDron === "nube") { for (const [a, b, w] of [[-10, 0, 26], [5, 7, 20], [3, -8, 19]]) bola(a, b, 9, w, w, w * 0.8, "#EDF3F5", { ...d, br: 0.4 }); cil(0, 0, -22, 27, 27, 14, acento, { ...d, r2: 33 }); }
+  if (tipoDron === "abejorro") { for (const a of [-13, 1]) cil(a, 0, -3, 4, 4, 1, acento, d); for (const [a, w, h] of [[-14, 29.5, 19.5], [-4, 36.6, 24.4]]) pon("cil", a, 0, 8 - h / 2, h, w, 5, acento, { ...d, eje: "x" }); caja(0, 0, -34, 40, 30, 16, "#A8713C", d); for (const a of [-12, 12]) caja(a, 0, -35, 4, 31, 18, "#7A4C2C", d); for (const s of [-5, 5]) { cil(14, s, 14, 1.6, 1.6, 12, acento, { ...d, ry: 20 }); bola(18, s, 25, 4, 4, 4, acento, d); } }
+  if (tipoDron === "halcon") { pon("cil", 28, 0, -1, 20, 14, 26, cuerpo, { ...d, eje: "x", r2: 3 }); for (const s of [-1, 1]) { caja(-14, s * 22, 5, 26, 20, 2.5, acento, { ...d, rz: s * -32 }); caja(-24, s * 7, 13, 17, 2.5, 13, acento, { ...d, ry: -20 }); } caja(4, 0, 17.5, 34, 5, 3, acento, d); }
   if (tipoDron === "colibri") { pon("cil", 34, 0, 3, 5, 5, 26, "#2B2B30", { ...d, eje: "x", rz: 180, r2: 1 }); for (const g of [-14, 0, 14]) caja(-30, g * 0.5, 7, 28, 6, 2.5, acento, { ...d, rz: g }); bola(-2, 0, 11, 26, 20, 13, acento, { ...d, br: 0.8 }); }
   bola(13, 0, -1, 24, 25, 15, "#22303A", { ...d, br: 1 }); for (const b of [-5, 5]) bola(23.6, b, 5, 4.5, 5, 5, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 });
   if (tipoDron !== "nube") { cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d); }
@@ -923,9 +980,10 @@ function escena(mapa, tipoDron, tipoMascota) {
 const PLANTAS = {
   tomate(x, y, z, e, g, { cil, bola }) { cil(x, y, z, 2, 2, 38 * e, "#C89B62", g); bola(x, y, z + 1, 27 * e, 25 * e, 21 * e, "#3F8A3A", g); bola(x + 1, y, z + 15 * e, 20 * e, 19 * e, 18 * e, "#57A548", g); for (const [q, w, h] of [[9, -9, 8], [-9, -8, 12], [3, -8.5, 21]]) bola(x + q, y + w, z + h * e, 9, 9, 8.5, "#DB3B26", { ...g, br: 0.8 }); },
   maiz(x, y, z, e, g, { cil, bola, caja }) { cil(x, y, z, 4, 4, 50 * e, "#5E9A3C", { ...g, r2: 2.5 }); for (const [r, h] of [[0, 8], [90, 14], [180, 20], [270, 27]]) caja(x + Math.cos(r / 57.3) * 2, y + Math.sin(r / 57.3) * 2, z + h * e, 5, 2, 20, "#6DB045", { ...g, rz: r, ry: 48 }); for (const [q, h] of [[5, 21], [-5, 28]]) { bola(x + q, y - 3, z + h * e, 8, 8, 16, "#F2BE2E", { ...g, br: 0.6 }); cil(x + q, y - 2, z + (h - 2) * e, 9, 9, 9, "#86BF55", { ...g, r2: 6 }); } cil(x, y, z + 48 * e, 2.5, 2.5, 9, "#D8B36A", { ...g, r2: 5 }); },
+  calabaza(x, y, z, e, g, { cil, bola }) { for (const q of [-6, 6, 0]) bola(x + q, y, z, 15 * e, 23 * e, 18 * e, q ? "#E07B22" : "#EE8F2E", { ...g, br: 0.4 }); cil(x, y, z + 16 * e, 4, 4, 7, "#5E8A3C", { ...g, r2: 3 }); bola(x + 9, y + 7, z + 10, 15, 11, 3.5, "#5FA043", g); bola(x - 10, y + 6, z + 3, 14, 11, 3.5, "#5FA043", g); },
   zanahoria(x, y, z, e, g, { cil, caja }) { cil(x, y, z - 3, 13 * e, 13 * e, 10, "#E8772A", { ...g, r2: 9 * e }); for (const r of [0, 72, 144, 216, 288]) caja(x, y, z + 6, 3, 2, 21 * e, "#4FA045", { ...g, rz: r, ry: 24 }); },
   girasol(x, y, z, e, g, { cil, bola }) { cil(x, y, z, 3, 3, 42 * e, "#5E9A3C", g); bola(x + 6, y, z + 14 * e, 13, 6, 4, "#6DB045", g); bola(x - 6, y, z + 21 * e, 13, 6, 4, "#6DB045", g); cil(x, y - 3, z + 40 * e, 25, 25, 3, "#F4B81F", { ...g, rx: 58 }); cil(x, y - 5, z + 41 * e, 13, 13, 4, "#6B4024", { ...g, rx: 58 }); },
-  frutilla(x, y, z, e, g, { cil, bola }) { for (const [q, w] of [[-7, 2], [7, 3], [0, 8], [0, -1]]) bola(x + q, y + w, z + 3, 15 * e, 14 * e, 9 * e, "#4B9A44", g); for (const [q, w] of [[-7, -7], [4, -9], [10, -3]]) cil(x + q, y + w, z, 2.5, 2.5, 8.5, "#D9291C", { ...g, r2: 7.5, br: 0.8 }); bola(x, y + 2, z + 11 * e, 6, 6, 4, "#F6EEDB", g); },
+  frutilla(x, y, z, e, g, { cil, bola }) { for (const [q, w] of [[-7, 2], [7, 3], [0, 8], [0, -1]]) bola(x + q, y + w, z + 3, 12 * e, 11 * e, 8 * e, "#4B9A44", g); for (const [q, w] of [[-7, -7], [4, -9], [10, -3]]) cil(x + q, y + w, z, 2.5, 2.5, 8.5, "#D9291C", { ...g, r2: 7.5, br: 0.8 }); bola(x, y + 2, z + 11 * e, 6, 6, 4, "#F6EEDB", g); },
 };
 /* Animales: a = grupo del animal, p = grupo de su producto */
 const CORRAL = {
@@ -959,6 +1017,8 @@ function posar(mundo, v, t) {
   HELICES.forEach(([a, b], i) => mundo.grupo("h" + i, { x: -v.x - a * co + b * se, y: -v.y - a * se - b * co, z: z + 14 - a * Math.sin(inc), rz: v.giro * (i % 3 ? 1 : -1) }));
   pon("gotas", SUELO + (1 - v.gotas) * (z - 60), { ver: v.gotas > 0 ? 1 : 0, esc: v.ancho ? 2 : 1 });
   pon("semilla", 8 + (1 - v.semilla) * (z - 26), { ver: v.semilla > 0 ? 1 : 0 });
+  if (mundo.grupos.sonda) pon("sonda", z, { rz: v.rz });
+  if (mundo.grupos.globo) mundo.grupo("globo", { z: 120 + Math.sin(t / 1400) * 6 });
   mundo.grupo("mascota", { x: -v.mx, y: -v.my, z: v.mz, rz: v.mrz });
   mundo.encender("ojos", v.vuela ? 1 : 0.25); mundo.encender("led", v.vuela ? 1 : 0.3);
 }
@@ -968,13 +1028,19 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 
 /* ---------- Lo guardado en esta computadora ---------- */
 const leido = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
-const guardado = { progs: leido.progs || {}, ganadas: Array.isArray(leido.ganadas) ? leido.ganadas : [], dron: leido.dron, mascota: leido.mascota, record: +leido.record || 0 };
+const lista = (l) => (Array.isArray(l) ? l : []);
+const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0 };
+guardado.monedas = Number.isFinite(leido.monedas) ? leido.monedas : MISIONES.reduce((n, q) => n + (guardado.ganadas.includes(q.id) ? q.monedas : 0), 0); /* partidas de antes de la tienda */
 function ganadas() { return MISIONES.filter((q) => guardado.ganadas.includes(q.id)).length; }
-const elegido = (lista, k) => (Object.hasOwn(lista, k) && abierto(lista[k], ganadas()) ? k : Object.keys(lista)[0]);
+function tiene(cosas, k) { return Object.hasOwn(cosas, k) && (!cosas[k].precio || guardado.compras.includes(k)); }
+const elegido = (cosas, k) => (tiene(cosas, k) ? k : Object.keys(cosas)[0]), mios = (cosas) => Object.keys(cosas).filter((k) => tiene(cosas, k));
+const mapaDe = (m) => (m.mapa || campo(ganadas())).map((f) => [...f].map((t) => (ANIMALES[t] && !tiene(ANIMALES, t) ? "." : t)));
+/* Los bloques de «Mi granja» llegan con lo que ya se aprendió y con lo que se compró */
+const bloquesDe = (m) => m.bloques.filter((t) => !m.libre || (t === "rep" || t === "fila" ? ganadas() > 1 : t !== "alimentar" || mios(ANIMALES).length));
 function guardar() { guardado.progs[M.id] = prog; try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
 /* Rehace los bloques guardados y descarta lo que no exista o no toque en esta misión */
 function limpiar(lista, m) {
-  return (Array.isArray(lista) ? lista : []).filter((b) => b && m.bloques.includes(b.type)).map((b) => {
+  return (Array.isArray(lista) ? lista : []).filter((b) => b && bloquesDe(m).includes(b.type)).map((b) => {
     const d = Codigo.bloques[b.type], n = conId(d.nuevo());
     if (d.opciones && d.opciones().some(([v, , cerrado]) => v === b.op && !cerrado)) n.op = b.op;
     for (const k of ["n", "s"]) if (k in n && Number.isFinite(b[k])) n[k] = Math.max(0, Math.min(99, b[k]));
@@ -983,7 +1049,7 @@ function limpiar(lista, m) {
   });
 }
 
-let M = MISIONES[0], prog = { setup: [], loop: [] }, sigId = 1, corriendo = false, rapido = false, veloz = false, estado = nuevoEstado(M), mundo = null;
+let M = MISIONES[0], prog = { setup: [], loop: [] }, sigId = 1, corriendo = false, rapido = false, veloz = false, estado = null, mundo = null;
 const conId = (b) => ({ ...b, id: "b" + sigId++ });
 
 /* ---------- Bloques: adaptado del editor del Banco (app.js) ---------- */
@@ -1043,7 +1109,7 @@ function animar(ms, paso) { if (rapido) { paso(1); return Promise.resolve(); } r
 /* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
 function montar() {
   if (mundo) mundo.cerrar(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
-  mundo = Mundo3D.crear(c, escena(nuevoEstado(M, undefined, ganadas()).mapa, elegido(DRONES, guardado.dron), elegido(MASCOTAS, guardado.mascota))); dibujos = 0;
+  mundo = Mundo3D.crear(c, escena(mapaDe(M), { nivel: ganadas() + 1, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: mios(CULTIVOS), sonda: M.medir })); dibujos = 0;
   if (mundo) reiniciar(); else { $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
 }
 let antes = 0, tFps = 0, dibujos = 0;
@@ -1051,7 +1117,7 @@ function cuadro(t) {
   requestAnimationFrame(cuadro); if (!mundo) return; const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
   if (ve.vuela) ve.giro += dt * 0.045;
-  if (!quieto) { mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: 256 + Math.cos(t / 4000) * 17, y: 160 + Math.sin(t / 4000) * 17, rz: t / 4000 - Math.PI / 2 }); }
+  if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: 256 + Math.cos(t / 4000) * 17, y: 160 + Math.sin(t / 4000) * 17, rz: t / 4000 - Math.PI / 2 }); }
   if (ve.sigue) { const dx = ve.x - 30 - ve.mx, dy = ve.y - 42 - ve.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); ve.mx += dx / d * p; ve.my += dy / d * p; ve.mrz = Math.atan2(dy, dx); ve.mz = Math.abs(Math.sin(t / 90)) * 5; } else ve.mz = 0; }
   celdas(t, 1 - Math.exp(-dt / 160)); posar(mundo, ve, t); mundo.cuadro();
   if (t - tFps > 1000) { $("#fps").textContent = `${Math.round((mundo._dibujos - dibujos) * 1000 / (t - tFps))} cuadros/s`; tFps = t; dibujos = mundo._dibujos; }
@@ -1061,12 +1127,12 @@ function celdas(t, k) {
   const ir = (g, meta) => { const G = mundo.grupos[g], v = G.esc + ((meta || 0.001) - G.esc) * k; mundo.grupo(g, { esc: v, ver: v > 0.03 ? 1 : 0 }); };
   estado.mapa.forEach((fila, f) => fila.forEach((tipo, c) => {
     const i = f + "_" + c, q = estado.celdas[f][c], m = M.libre ? madurez(estado, f, c) : q.t === 2 && crecer ? 1 : 0;
-    if (tipo === "T") { ir("brote" + i, q.t === 1 ? 0.55 : q.t === 2 && m < 1 ? 1 - m * 0.4 : 0); for (const p in PLANTAS) ir(p + i, p === q.q && m > 0.25 ? 0.25 + m * 0.75 : 0); mundo.encender("tierra" + i, mundo.encendido["tierra" + i] + ((q.t === 2 ? 1 : 0) - mundo.encendido["tierra" + i]) * k); }
+    if (tipo === "T") { ir("brote" + i, q.t === 1 ? 0.55 : q.t === 2 && m < 1 ? 1 - m * 0.4 : 0); for (const p of mios(CULTIVOS)) ir(p + i, p === q.q && m > 0.25 ? 0.25 + m * 0.75 : 0); mundo.encender("tierra" + i, mundo.encendido["tierra" + i] + ((q.t === 2 ? 1 : 0) - mundo.encendido["tierra" + i]) * k); }
     if (ANIMALES[tipo]) { ir("comida" + i, q.t === 2 && m < 1 ? 1 : 0); ir("producto" + i, m === 1 ? 1 : 0); mundo.grupo("animal" + i, { z: 2 + (q.t && !quieto ? Math.abs(Math.sin(t / 220 + c + f)) * 3.5 : 0) }); }
   }));
 }
 function reiniciar() {
-  estado = nuevoEstado(M, DRONES[elegido(DRONES, guardado.dron)], ganadas()); crecer = false;
+  estado = nuevoEstado(M, mapaDe(M), DRONES[elegido(DRONES, guardado.dron)]); $("#preg").hidden = true; $("#lineas").innerHTML = ""; crecer = false;
   Object.assign(ve, { x: xDe(0), y: yDe(0, estado.mapa.length), z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); numeros();
 }
 function numeros() { const v = { ...estado, casilla: estado.c, fila: estado.f + 1, turno: `${Math.min(DIA, Math.floor(estado.turno))}/${DIA}` }; for (const k of M.monitores) $("#n-" + k).textContent = v[k]; }
@@ -1085,11 +1151,12 @@ async function dron(que, dato) {
     await animar((350 + d * 4.5) * (estado.dron.mover < 1 ? 0.55 : 1), (k) => { const s = suave(k); ve.x = x0 + (x - x0) * s; ve.y = y0 + (y - y0) * s; girar(k); ve.inc = Math.sin(k * Math.PI) * 0.2; });
     if (que === "fila") { const g = haciaElRumbo(0); await animar(180, (k) => g(k)); }
   } else {
-    const bajo = que === "recargar" ? ALTO - SUELO - 9 : 24;
+    const bajo = que === "recargar" ? ALTO - SUELO - 9 : que === "medir" ? 36 : 24;
     await animar(240, (k) => { ve.z = ALTO - suave(k) * bajo; });
     if (que === "sembrar" || que === "alimentar") await animar(400, (k) => { ve.semilla = k < 1 ? Math.max(0.01, k * k) : 0; });
     else if (que === "regar") await animar(700, (k) => { ve.gotas = k < 1 ? Math.max(0.01, (k * 2) % 1) : 0; });
-    else await animar(300, () => {});
+    else await animar(que === "medir" ? 500 : 300, () => {});
+    if (que === "medir") { const l = document.createElement("li"); l.textContent = estado.humedad; $("#lineas").append(l); l.scrollIntoView({ block: "nearest" }); numeros(); }
     await animar(220, (k) => { ve.z = ALTO - (1 - suave(k)) * bajo; });
   }
   return gastar();
@@ -1117,51 +1184,86 @@ async function iniciar() {
     /* «por siempre» acaba con el día. Si una vuelta no gasta turnos no terminaría nunca, así que se corta */
     if (M.libre) while (prog.loop.length && estado.turno !== t) { t = estado.turno; await I.loop(); }
     if (M.libre) throw FIN_DIA;
-    if (gana(M, estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(estado), "mal");
+    if (gana(M, estado) && M.medir) { resaltar(); $("#resp").value = ""; $("#preg").hidden = false; $("#resp").focus(); } else if (gana(M, estado)) { resaltar(); crecer = true; await animar(1500, () => {}); cartel(); } else decir(loQueFalta(M, estado), "mal");
   } catch (e) {
     if (e === ALTO_PROGRAMA) { resaltar(); reiniciar(); } else if (e === FIN_DIA) { resaltar(); cartel(); } else decir(e.message, "mal");
   }
   corriendo = false; boton();
 }
+$("#preg").onsubmit = async (e) => {
+  e.preventDefault(); $("#preg").hidden = true; const seca = masSeca(estado), n = +$("#resp").value;
+  if (n !== seca.h) { decir(estado.celdas.flat().some((q) => q.h === n) ? "Esa planta tiene más agua que otra. Recuerda: mientras más alto el número, más seca está. Inicia otra vez." : "Ese número no salió en el monitor serie. Inicia otra vez y mira bien.", "mal"); return; }
+  Object.assign(seca, { t: 2, desde: 0 }); crecer = true; await animar(1200, () => {}); cartel();
+};
+const nombresAbiertos = (n) => Object.entries(TIENDA).flatMap(([q, cosas]) => Object.values(cosas).filter((c) => c.desde === n).map((c) => (q === "granero" ? `granero ${c.nombre.toLowerCase()}` : c.nombre))).join(", ");
 function cartel() {
-  let titulo = "¡Misión cumplida!", texto = M.logro, premio = M.premio, sig = MISIONES[MISIONES.indexOf(M) + 1];
+  let titulo = "¡Misión cumplida!", texto = M.logro, premio, sig = MISIONES[MISIONES.indexOf(M) + 1];
   if (M.libre) {
-    const mejor = estado.monedas > guardado.record; if (mejor) guardado.record = estado.monedas; sig = null; decir("");
-    titulo = `${estado.monedas} monedas`; texto = estado.turno >= DIA ? "Terminó el día en tu granja." : `Tu programa terminó y sobraron ${Math.floor(DIA - estado.turno)} turnos del día.`; premio = mejor ? "¡Es tu nuevo récord!" : `Tu récord es ${guardado.record}. Cambia tu programa e inténtalo otra vez.`;
-  } else if (guardado.ganadas.includes(M.id)) premio = "Ya habías ganado el premio de esta misión."; else guardado.ganadas.push(M.id);
+    const mas = Math.max(0, estado.cosecha - guardado.record); sig = null; decir("");
+    titulo = `Cosecha: ${estado.cosecha}`; texto = estado.turno >= DIA ? "Terminó el día en tu granja." : `Tu programa terminó y sobraron ${Math.floor(DIA - estado.turno)} turnos del día.`;
+    premio = mas ? `¡Nuevo récord! Antes era ${guardado.record}: ganas ${mas} monedas.` : `Tu récord es ${guardado.record}. Mejora tu programa para superarlo y ganar monedas.`;
+    guardado.record += mas; guardado.monedas += mas;
+  } else if (guardado.ganadas.includes(M.id)) premio = "Ya habías cobrado el premio de esta misión.";
+  else { guardado.ganadas.push(M.id); guardado.monedas += M.monedas; premio = `+${M.monedas} monedas. Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.`; }
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio; $("#sig").hidden = !sig; if (sig) { $("#sig").textContent = sig.libre ? "Ir a mi granja" : "Siguiente misión"; $("#sig").onclick = () => abrir(sig.id); }
   $("#gano").hidden = false; (sig ? $("#sig") : $("#otra")).focus();
 }
 function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
-$("#otra").onclick = () => { $("#gano").hidden = true; reiniciar(); resaltar(); pintar(); };
+$("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (!corriendo && (prog.setup.length || prog.loop.length) && confirm("¿Borrar todos los bloques?")) { prog = { setup: [], loop: [] }; cambiar(); } };
 $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", String(!c.hidden)); };
 $("#veloz").onclick = () => { veloz = !veloz; $("#veloz").setAttribute("aria-pressed", String(veloz)); };
 
 /* ---------- Misiones y equipo ---------- */
 function menu() {
-  $("#misiones").innerHTML = MISIONES.map((q, i) => { const cerrada = !q.libre && i > 0 && !guardado.ganadas.includes(MISIONES[i - 1].id), hecha = guardado.ganadas.includes(q.id); return `<button data-m="${q.id}" data-cerrada="${cerrada ? 1 : 0}"${cerrada ? " disabled" : ""} class="${hecha ? "hecha" : ""}"${q === M ? ' aria-current="page"' : ""} aria-label="${q.libre ? "Mi granja" : `Misión ${i + 1}: ${q.titulo}${cerrada ? ", cerrada" : hecha ? ", ganada" : ""}`}" title="${q.titulo}">${q.libre ? "Mi granja" : i + 1}</button>`; }).join("");
+  $("#bolsa").textContent = guardado.monedas;
+  $("#misiones").innerHTML = MISIONES.map((q, i) => { const cerrada = !q.libre && i > 0 && !guardado.ganadas.includes(MISIONES[i - 1].id), hecha = guardado.ganadas.includes(q.id); return `<button data-m="${q.id}" data-cerrada="${cerrada ? 1 : 0}"${cerrada ? " disabled" : ""} class="${hecha ? "hecha" : ""}"${q === M ? ' aria-current="page"' : ""} aria-label="${q.libre ? "Mi granja" : `Misión ${i + 1}: ${q.titulo}${cerrada ? ", cerrada" : hecha ? ", ganada" : ""}`}" title="${q.titulo}">${q.libre ? "<span>Mi </span>granja" : i + 1}</button>`; }).join("");
 }
 $("#misiones").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) abrir(b.dataset.m); };
 function abrir(id) {
   M = MISIONES.find((q) => q.id === id); const p = guardado.progs[id] || {}; prog = { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [] };
-  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.libre ? M.concepto : `Misión ${MISIONES.indexOf(M) + 1} · ${M.concepto}`; $("#mMeta").textContent = M.meta; $("#mPre").textContent = M.pregunta; $("#mExp").innerHTML = M.explica; $("#mPis").textContent = M.pista; $$("details").forEach((d) => { d.open = false; });
+  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.libre ? `Nivel ${ganadas() + 1} · ${M.concepto}` : `Misión ${MISIONES.indexOf(M) + 1} · ${M.concepto}`; $("#mMeta").textContent = M.meta; $("#mPre").textContent = M.pregunta; $("#mExp").innerHTML = M.explica + (M.libre ? tabla() : ""); $("#verCircuito").hidden = $("#serie").hidden = !M.medir; $("#mPis").textContent = M.pista; $$("details").forEach((d) => { d.open = false; });
   $("#nums").innerHTML = M.monitores.map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${k}</dt><dd id="n-${k}"></dd></div>`).join("");
-  $("#bpal").innerHTML = M.bloques.map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
+  $("#bpal").innerHTML = bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
   $("#gano").hidden = true; decir(""); menu(); pintar(); montar();
 }
-const cara = { semillero: "#E2792B", nube: "#8DB9D3", colibri: "#2F9A78" };
+const tabla = () => "<table><tr><th>Tienes<th>turnos<th>monedas" + [...mios(CULTIVOS).map((k) => CULTIVOS[k]), ...mios(ANIMALES).map((k) => ANIMALES[k])].map((c) => `<tr><td>${c.da || c.nombre}<td>${c.turnos}<td>${c.valor}`).join("") + "</table>";
+
+/* ---------- Tienda ---------- */
+const svg = (d) => `<svg viewBox="0 0 48 32" aria-hidden="true">${d}</svg>`, hoja = (d, c = "#5FA043") => `<path d="${d}" fill="${c}"/>`;
+const cara = (c, o = "#FFFAEE") => svg(`<path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6" fill="${c}"/><path d="M20 17h.01M28 17h.01" stroke="${o}"/>`), ojos = '<path d="M20 14h.01M28 14h.01M22 20h4"/>';
 const DIBUJO = {
-  dron: (k) => `<svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6" fill="${cara[k]}"/><path d="M20 17h.01M28 17h.01"/></svg>`,
-  mascota: (k) => `<svg viewBox="0 0 48 32" aria-hidden="true">${{ perro: '<rect x="14" y="5" width="20" height="22" rx="9" fill="#C88A4E"/><path d="M14 8c-5 0-6 8-3 12M34 8c5 0 6 8 3 12" fill="#7A4A28"/>', gato: '<path d="M14 14V4l6 4h8l6-4v10c0 8-4 13-10 13s-10-5-10-13z" fill="#8A8F9B"/>', llama: '<path d="M18 9V2l4 4h4l4-4v7c3 6 1 20-6 20s-9-14-6-20z" fill="#F1E7D2"/>' }[k]}<path d="M20 14h.01M28 14h.01M22 20h4"/></svg>`,
+  semillero: cara("#E2792B"), abejorro: cara("#F0B52B", "#3B2618"), nube: cara("#8DB9D3", "#3B2618"), colibri: cara("#2F9A78"), halcon: cara("#39424E"),
+  perro: svg('<rect x="14" y="5" width="20" height="22" rx="9" fill="#C88A4E"/><path d="M14 8c-5 0-6 8-3 12M34 8c5 0 6 8 3 12" fill="#7A4A28"/>' + ojos), gato: svg('<path d="M14 14V4l6 4h8l6-4v10c0 8-4 13-10 13s-10-5-10-13z" fill="#A9ADB8"/>' + ojos), llama: svg('<path d="M18 9V2l4 4h4l4-4v7c3 6 1 20-6 20s-9-14-6-20z" fill="#F1E7D2"/>' + ojos),
+  tomate: svg('<circle cx="24" cy="18" r="11" fill="#DB3B26"/>' + hoja("M24 9l-7-3 4 6 3-1 3 1 4-6z")), zanahoria: svg('<path d="M17 12h14l-7 18z" fill="#E8772A"/><path d="M24 12V3M24 12l-6-7M24 12l6-7" stroke="#4A8A35"/>'), maiz: svg('<path d="M24 3c6 4 6 18 0 25-6-7-6-21 0-25z" fill="#F2BE2E"/>' + hoja("M24 29c-9 0-11-8-11-14 6 2 10 7 11 14zM24 29c9 0 11-8 11-14-6 2-10 7-11 14z")),
+  girasol: svg('<circle cx="24" cy="14" r="11" fill="#F4B81F"/><circle cx="24" cy="14" r="5" fill="#6B4024"/><path d="M24 25v6"/>'), frutilla: svg('<path d="M13 11c0-6 22-6 22 0 0 8-6 15-11 18-5-3-11-10-11-18z" fill="#D9291C"/>' + hoja("M15 8l9 4 9-4-6-5h-6z") + '<path d="M20 17h.01M28 17h.01M24 22h.01" stroke="#FFFAEE"/>'), calabaza: svg('<ellipse cx="24" cy="19" rx="15" ry="10" fill="#E88428"/><path d="M24 9v20M18 10c-4 5-4 13 0 18M30 10c4 5 4 13 0 18M24 9l2-6"/>'),
+  G: svg('<path d="M13 20c0-8 9-6 12-9 0-6 9-6 9 0v6c0 12-21 14-21 3z" fill="#F6EEDB"/><path d="M34 11l5 2-5 2" fill="#E8912B"/><path d="M29 11h.01"/><path d="M27 6c1-4 5-3 5 0" fill="#CF3B2B"/>'), O: svg('<path d="M10 17c-3-6 4-10 8-7 3-5 11-4 12 0 6-1 8 6 4 9 0 6-7 7-9 5-4 3-9 2-10-1-4 0-6-3-5-6z" fill="#F6F0E4"/><circle cx="34" cy="14" r="5" fill="#3A322E"/><path d="M17 25v5M27 25v5"/>'), V: svg('<path d="M14 9l-5-3 1 6M34 9l5-3-1 6"/><path d="M14 8h20v12c0 5-4 9-10 9s-10-4-10-9z" fill="#F6F0E4"/><path d="M15 9h7v7h-7z" fill="#4B342A"/><ellipse cx="24" cy="24" rx="8" ry="5" fill="#E8A79A"/><path d="M29 14h.01M21 24h.01M27 24h.01"/>'),
+  espanta: svg('<path d="M24 31V16M11 19h26"/><circle cx="24" cy="12" r="6" fill="#EBCB9A"/><path d="M14 8h20M18 8l2-6h8l2 6z" fill="#D9AC48"/><path d="M18 18h12v9H18z" fill="#3E7CB0"/>'), banderines: svg('<path d="M3 7c12 8 30 8 42 0"/><path d="M8 10l3 10 4-7zM20 13l4 11 4-11zM33 13l5 7 3-10z" fill="#D8466B"/>'), fuente: svg('<path d="M24 18V6M24 8c-6-4-9 1-9 6M24 8c6-4 9 1 9 6" stroke="#2F86A8"/><path d="M10 19h28l-4 10H14z" fill="#B8B09F"/>'), globo: svg('<path d="M24 2c9 0 13 6 11 11-2 5-6 7-7 10h-8c-1-3-5-5-7-10C11 8 15 2 24 2z" fill="#CF5638"/><path d="M21 23l1 3M27 23l-1 3M20 26h8v5h-8z" fill="#A8713C"/><path d="M24 2v21"/>'),
 };
-function equipo() {
-  const n = ganadas(), fila = (que, lista) => Object.entries(lista).map(([k, q]) => { const si = abierto(q, n); return `<button data-que="${que}" data-k="${k}"${si ? "" : " disabled"} aria-pressed="${k === elegido(lista, guardado[que])}">${DIBUJO[que](k)}<b>${q.nombre}</b><span>${si ? q.texto || "" : `Gana la misión ${q.desde}`}</span></button>`; }).join("");
-  $("#eDron").innerHTML = fila("dron", DRONES); $("#eMascota").innerHTML = fila("mascota", MASCOTAS);
+const casita = (c) => svg(`<path d="M10 14v15h28V14z" fill="${c}"/><path d="M6 15L24 3l18 12z" fill="#5A3526"/><path d="M19 29V19h10v10z" fill="#FFFAEE"/>`);
+const ESTANTES = { dron: "Drones", cultivo: "Cultivos", animal: "Animales", mascota: "Mascotas", adorno: "Adornos", granero: "Color del granero" };
+const barra = (t, v) => `<dt>${t}</dt><dd><i style="width:${Math.round(v * 100)}%"></i></dd>`;
+let duda = "";
+function tienda() {
+  $("#saldo").textContent = `· ${guardado.monedas} monedas`;
+  $("#estantes").innerHTML = Object.entries(TIENDA).map(([que, cosas]) => `<h3>${ESTANTES[que]}</h3><div class="cartas">${Object.entries(cosas).map(([k, c]) => {
+    const mia = tiene(cosas, k), falta = c.precio - guardado.monedas, usa = que === "adorno" ? mia && guardado.adornos.includes(k) : ["dron", "mascota", "granero"].includes(que) && k === elegido(cosas, guardado[que]), fijo = mia && (que === "cultivo" || que === "animal");
+    const est = !mia ? (!abierto(c, ganadas()) ? `Gana la misión ${c.desde}` : falta > 0 ? `${c.precio} · te faltan ${falta}` : duda === k ? `¿Comprar por ${c.precio}?` : `${c.precio} monedas`) : fijo ? "Ya es tuyo" : que === "adorno" ? (usa ? "Quitar" : "Poner") : usa ? "En uso" : "Usar";
+    const datos = que === "dron" ? `<dl>${barra("veloz", 0.25 / c.mover)}${barra("semillas", c.semillas / 40)}${barra("agua", c.agua / 40)}</dl><span>${c.texto}</span>` : c.turnos ? `<span>${c.da ? `da ${c.da}: ` : ""}${c.valor} monedas en ${c.turnos} turnos</span>` : "";
+    return `<button data-que="${que}" data-k="${k}"${fijo || (!mia && (falta > 0 || !abierto(c, ganadas()))) ? " disabled" : ""} class="${fijo ? "mia" : duda === k ? "duda" : ""}" aria-pressed="${usa}">${DIBUJO[k] || casita(c.color[0])}<b>${c.nombre.replace(/^las? /, "")}</b>${datos}<span class="est">${est}</span></button>`;
+  }).join("")}</div>`).join("");
 }
-$("#bEquipo").onclick = () => { equipo(); $("#equipo").showModal(); };
-$("#equipo").onclick = (e) => { const b = e.target.closest("[data-k]"); if (b) { guardado[b.dataset.que] = b.dataset.k; guardar(); equipo(); $("#gano").hidden = true; montar(); } };
+$("#bEquipo").onclick = () => { duda = ""; tienda(); $("#equipo").showModal(); };
+/* El primer toque pregunta y el segundo compra: las monedas no se devuelven */
+$("#estantes").onclick = (e) => {
+  const b = e.target.closest("[data-k]"); if (!b) return; const { que, k } = b.dataset, c = TIENDA[que][k];
+  if (!tiene(TIENDA[que], k)) { if (duda !== k) { duda = k; tienda(); return; } guardado.monedas -= c.precio; guardado.compras.push(k); if (que === "adorno") guardado.adornos.push(k); }
+  else if (que === "adorno") guardado.adornos = guardado.adornos.includes(k) ? guardado.adornos.filter((q) => q !== k) : [...guardado.adornos, k];
+  duda = ""; if (que !== "adorno") guardado[que] = k; guardar(); tienda();
+};
+$("#equipo").onclose = () => abrir(M.id);
+$("#verCircuito").onclick = () => $("#circuito").showModal();
 
 /* ---------- Cámara: un dedo gira, dos dedos o la rueda acercan ---------- */
 const lienzo = $("#lienzo"), dedos = new Map();
@@ -1179,5 +1281,5 @@ for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.
 if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
 abrir((MISIONES.find((q) => !guardado.ganadas.includes(q.id)) || M).id); requestAnimationFrame(cuadro);
 /* Para prueba.cjs: corre un programa sin animar y dice cómo terminó */
-window.__granja = { ve, async probar(p) { rapido = true; prog = { setup: limpiar(p.setup, M), loop: limpiar(p.loop, M) }; pintar(); decir(""); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent, monedas: estado.monedas, turno: estado.turno }; } };
+window.__granja = { ve, async probar(p) { rapido = true; prog = { setup: limpiar(p.setup, M), loop: limpiar(p.loop, M) }; pintar(); decir(""); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent, cosecha: estado.cosecha, turno: estado.turno }; } };
 </script></body></html>
