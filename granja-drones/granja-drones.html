@@ -12,8 +12,8 @@ button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid v
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-bottom:2px solid var(--tinta)}
 h1 svg{width:46px;height:31px;fill:#E2792B;stroke:var(--tinta);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ico{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.1}
-#misiones button,#bEquipo,#run,#barra button,#cuenta{white-space:nowrap}#misiones{display:flex;gap:6px;margin-left:auto}#misiones button,#bEquipo{height:40px;min-width:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-weight:700;padding:0 10px;position:relative}#misiones .hecha{background:#CFE5B4}#misiones [aria-current]{background:var(--tinta);color:var(--hoja)}#misiones button:disabled,#bEquipo:disabled{opacity:.4;cursor:default}
-#equipo,#circuito,#mapa,#diploma{width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop,#diploma::backdrop,#mapa::backdrop,#circuito::backdrop{background:#3b261866}#equipo h2,#diploma h2,#mapa h2,#circuito h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:17px}.cartas b::first-letter{text-transform:uppercase}#bEquipo{display:flex;align-items:center;gap:5px;flex:none}.cartas .est{font-weight:700;margin-top:auto;padding-top:3px}.cartas .duda{border-color:var(--gra);background:#CFE5B4}.cartas dl{width:100%;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;align-items:center}.cartas dt{font-size:13px}.cartas dd{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}.cartas dd i{display:block;height:100%;background:var(--gra)}#saldo,#bolsa{color:#8A5200}#estantes h3{margin:4px 0 0;font-size:19px}#circuito svg{width:100%;font-family:inherit;font-weight:600}#circuito ul{margin:4px 0 12px;padding-left:20px}#circuito form{text-align:center}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{cursor:default}.cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:.55}#equipo form{text-align:center}
+#misiones button,#bEquipo,#bAlbum,#run,#barra button,#cuenta{white-space:nowrap}#misiones{display:flex;gap:6px;margin-left:auto}#misiones button,#bEquipo,#bAlbum{height:40px;min-width:40px;border:2px solid var(--tinta);border-radius:10px;background:var(--hoja);font-weight:700;padding:0 10px;position:relative}#misiones .hecha{background:#CFE5B4}#misiones [aria-current]{background:var(--tinta);color:var(--hoja)}#misiones button:disabled,#bEquipo:disabled,#bAlbum:disabled{opacity:.4;cursor:default}
+#equipo,#circuito,#mapa,#album,#diploma{width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);border:3px solid var(--tinta);border-radius:18px;background:var(--hoja);color:var(--tinta);padding:16px 22px}#equipo::backdrop,#album::backdrop,#diploma::backdrop,#mapa::backdrop,#circuito::backdrop{background:#3b261866}#equipo h2,#album h2,#diploma h2,#mapa h2,#circuito h2{font-size:24px;font-weight:800}.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;padding:8px 0 14px}.cartas button{border:2px solid var(--linea);border-radius:12px;background:var(--papel);padding:8px;display:grid;justify-items:center;align-content:start;font-size:15px;line-height:1.25}.cartas b{font-size:17px}.cartas b::first-letter{text-transform:uppercase}#bEquipo,#bAlbum{display:flex;align-items:center;gap:5px;flex:none}.cartas .est{font-weight:700;margin-top:auto;padding-top:3px}.cartas .duda{border-color:var(--gra);background:#CFE5B4}.cartas dl{width:100%;font-size:13px;display:grid;grid-template-columns:auto 1fr;gap:1px 6px;align-items:center}.cartas dt{font-size:13px}.cartas dd{height:7px;border-radius:4px;background:var(--linea);overflow:hidden}.cartas dd i{display:block;height:100%;background:var(--gra)}#saldo,#bolsa{color:#8A5200}#estantes h3{margin:4px 0 0;font-size:19px}#circuito svg{width:100%;font-family:inherit;font-weight:600}#circuito ul{margin:4px 0 12px;padding-left:20px}#circuito form{text-align:center}.cartas svg{width:66px;height:44px;stroke:var(--tinta);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.cartas [aria-pressed=true]{border-color:var(--tinta);background:var(--ev)}.cartas :disabled{cursor:default}.cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:.55}#equipo form{text-align:center}
 #mapa form{text-align:center;padding-bottom:3px}#lista h3{margin:8px 0 0;font-size:20px}#lista .cerrada h3{opacity:.55}.ya{font-size:14px;background:#CFE5B4;border-radius:8px;padding:1px 8px}#lista .cartas{grid-template-columns:repeat(6,1fr)}#lista .cartas button{border-top-width:7px;justify-items:start;text-align:left}
 #pasos{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px}#pasos button{border:1.5px solid var(--linea);border-bottom-width:4px;border-radius:8px;background:var(--papel);font-size:13px;font-weight:700;padding:1px 6px;line-height:1.4}#pasos [aria-current]{background:var(--tinta);color:var(--hoja)}#pasos :disabled{opacity:.45;cursor:default}
 #lista .n-facil,#pasos .n-facil{border-color:#5B9A48}#lista .n-media,#pasos .n-media{border-color:#D99A1B}#lista .n-dificil,#pasos .n-dificil{border-color:#CF5638}#lista .n-extrema,#pasos .n-extrema{border-color:#7C4F9A}#lista .hecha,#pasos .hecha:not([aria-current]){background:#CFE5B4}
@@ -22,7 +22,7 @@ h1{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-
 #verCircuito{margin-top:8px;border:2px solid var(--tinta);border-radius:9px;background:var(--papel);font-weight:700;font-size:16px;padding:3px 12px}.note{background:#6A5A1E}
 #serie{position:absolute;right:14px;top:78px;width:136px;background:#2B1D14;color:#F8EFDB;border-radius:10px;padding:6px 12px;font-size:14px}#serie ol{margin:0;padding-left:24px;max-height:170px;overflow:auto;font:700 19px/1.35 Consolas,"DejaVu Sans Mono",monospace}#serie li::marker{font-size:13px;color:#BBA17C}
 #preg{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(430px,calc(100% - 28px));text-align:center;background:var(--hoja);border:3px solid var(--tinta);border-radius:18px;padding:10px 16px 14px;font-weight:700;font-size:19px}#preg p{display:flex;gap:10px;justify-content:center;padding-top:6px}#preg input{width:110px;height:42px;font-size:21px;border:2px solid var(--tinta)}
-#run,#otra,#sig,#preg button,#circuito form button,#equipo form button,#diploma form button,#dGuardar,#bDiploma,#mapa form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
+#run,#otra,#sig,#preg button,#circuito form button,#equipo form button,#album form button,.irA,#diploma form button,#dGuardar,#bDiploma,#mapa form button{border:2px solid var(--tinta);border-radius:12px;background:var(--gra);color:#fff;font-weight:700;font-size:19px;padding:6px 22px;box-shadow:0 3px 0 var(--tinta)}#run:active,#otra:active,#sig:active{transform:translateY(3px);box-shadow:none}#run.alto{background:var(--rojo)}#run:disabled{opacity:.5}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 400px}
 #vista{position:relative;min-height:0;overflow:hidden;background:#E9D6AE}#escena{position:absolute;inset:0}#lienzo{position:absolute;inset:0;touch-action:none;cursor:grab}canvas{width:100%;height:100%;display:block}
 #escena::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,#5a34144d)}#escena>:not(#lienzo){z-index:1}#escena>#gano,#escena>#preg{z-index:2}
@@ -53,10 +53,16 @@ details{margin-top:6px;border-top:1px dashed var(--linea);padding-top:6px}summar
 .blk.act{outline:4px solid var(--ev)}.corre #bpal,.corre .bx{opacity:.45}
 #cod{flex:1 1 40%;min-height:0;display:flex;flex-direction:column;background:#2B1D14;color:#F8EFDB}#cod p{font-size:14px;padding:8px 14px 2px;color:#DCC6A3}
 pre{flex:1;overflow:auto;padding:4px 14px 12px;font:15px/1.5 Consolas,"DejaVu Sans Mono",monospace}.ln{display:block;min-height:1.5em}.ln i{color:#BBA17C;font-style:normal}.ln b{color:#F2B632;font-weight:400}.ln em{color:#9BD08A;font-style:normal}.ln.act{background:#7A5A16}
+.cartas b::first-letter,#especies b::first-letter,#mExp td::first-letter{text-transform:uppercase}.cartas img,#especies img{width:88px;height:66px}
+.pestanas{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pestanas button{border:2px solid var(--tinta);border-radius:10px;background:var(--papel);font-weight:700;padding:3px 14px}.pestanas [aria-pressed=true]{background:var(--tinta);color:var(--hoja)}
+#zonas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}#zonas button{border:2px solid var(--tinta);border-radius:12px;padding:6px 10px;display:grid;text-align:left;font-size:14px;line-height:1.3;color:var(--tinta)}#zonas b{font-size:18px}#zonas [aria-pressed=true]{outline:3px solid var(--tinta);outline-offset:1px}.z-granja{background:#CFE5B4}.z-selva{background:#9CCB8F}.z-sabana{background:#F0D48C}.z-pantano{background:#A9D3D0}
+#especies{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;padding:4px 0 14px}#especies figure{margin:0;display:flex;gap:8px;align-items:center;background:var(--papel);border:2px solid var(--linea);border-radius:12px;padding:6px 8px}#especies figcaption{display:grid;font-size:14px;line-height:1.25}#especies b{font-size:16px}#especies .falta img{filter:grayscale(1) blur(6px);clip-path:inset(0)}#album form{text-align:center;padding-bottom:3px}
+#escena.flash::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:#fff;opacity:0;animation:flash .45s ease-out}@keyframes flash{from{opacity:.6}to{opacity:0}}@media (prefers-reduced-motion:reduce){#escena.flash::before{animation:none}}
+.irA:disabled{opacity:.45;box-shadow:none;cursor:default}
 @media (max-width:799px){body{font-size:16px}h1{font-size:21px}header{padding:6px 12px}main{grid-template-columns:none;grid-template-rows:54% minmax(0,1fr)}#vista{display:flex;flex-direction:column}#escena{position:relative;inset:auto;flex:1;min-height:0}#editor{border-left:0;border-top:2px solid var(--tinta)}
-h1{display:none}main>*,#wsp{min-width:0;max-width:100vw}.cblk .stk{margin-left:9px}.preg>.chd{gap:3px;padding:4px 5px}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0;overflow-x:auto;scrollbar-width:none}#serie{top:44px;right:8px;width:112px;padding:4px 8px}#serie ol{font-size:16px;max-height:92px}#verCircuito{margin:2px 0 0;font-size:14px;padding:1px 10px}#misiones button{flex:none;min-width:30px}#bEquipo span{display:none}#lista .cartas{grid-template-columns:repeat(2,1fr)}#pasos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 3px}#pasos button{flex:none}#vistas{right:8px;top:70px}#vistas button{font-size:13px;padding:1px 7px}.opciones{display:flex;flex-wrap:wrap;margin-top:4px}.opciones button{padding:2px 10px}.pie{margin-top:4px}.pie button{padding:2px 12px}#extra{font-size:15px;padding:5px 10px}#preg{font-size:17px;padding:6px 12px 10px}#misiones button,#bEquipo{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
+h1{display:none}.bioma #cam button:not(#cIni){display:none}.bioma header{gap:5px;padding:6px 8px}.bioma #misiones button{padding-inline:6px}main>*,#wsp{min-width:0;max-width:100vw}.cblk .stk{margin-left:9px}.preg>.chd{gap:3px;padding:4px 5px}#bpal .blk{height:34px;min-height:0;font-size:15px;padding:0 9px;gap:5px}#bpal{gap:5px}#bpal .ico{width:17px;height:17px}#misiones{gap:4px;margin-left:0;overflow-x:auto;scrollbar-width:none}#serie{top:44px;right:8px;width:112px;padding:4px 8px}#serie ol{font-size:16px;max-height:92px}#verCircuito{margin:2px 0 0;font-size:14px;padding:1px 10px}#misiones button{flex:none;min-width:30px}#bEquipo span,#bAlbum span{display:none}#zonas{grid-template-columns:repeat(2,1fr)}#especies{grid-template-columns:1fr}#lista .cartas{grid-template-columns:repeat(2,1fr)}#pasos{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 3px}#pasos button{flex:none}#vistas{right:8px;top:70px}#vistas button{font-size:13px;padding:1px 7px}.opciones{display:flex;flex-wrap:wrap;margin-top:4px}.opciones button{padding:2px 10px}.pie{margin-top:4px}.pie button{padding:2px 12px}#extra{font-size:15px;padding:5px 10px}#preg{font-size:17px;padding:6px 12px 10px}#misiones button,#bEquipo,#bAlbum{height:36px;min-width:32px;padding:0 6px;font-size:14px}#run{font-size:16px;padding:4px 10px}header{gap:6px}#nums{flex-wrap:wrap;justify-content:flex-end}#mision{position:static;width:auto;max-height:60%;overflow:auto;box-shadow:none;border-width:0 0 2px;border-radius:0;padding:4px 12px 6px}#mision h2{font-size:19px}#mision::before{display:none}h1 svg{width:36px;height:24px}#mision details{display:inline-block;border:0;margin:0 18px 0 0;padding:0}#mision details[open]{display:block}#mCon,details p{font-size:14px}#mMeta,summary{font-size:15px}#nums{right:8px;top:8px;gap:4px}#nums div{display:flex;gap:6px;align-items:center;padding:0 8px}dd{font-size:18px}#cam{right:8px;bottom:8px}#fps{left:8px;bottom:8px}#msg{bottom:54px;padding:5px 12px}#bpal{padding:8px 10px 4px;gap:6px}#barra{padding:4px 10px 6px}.blk,.hat{font-size:16px;padding:5px 11px}}
 </style></head><body>
-<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Unidades"><button id="bUnidades"><span id="nUnidad">Unidades</span> ▾</button><button data-m="libre">Mi granja</button></nav><button id="bEquipo" aria-label="Tienda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M4 10h16M10 20v-6h4v6"/></svg><span>Tienda</span> <b id="bolsa"></b></button><button id="run">▶ Iniciar</button></header>
+<header><h1><svg viewBox="0 0 48 32" aria-hidden="true"><path d="M10 9 24 16 38 9M3 7h14M31 7h14M16 24l-3 5M32 24l3 5"/><rect x="14" y="11" width="20" height="13" rx="6"/><path d="M20 17h.01M28 17h.01"/></svg><span>Granja de drones</span></h1><nav id="misiones" aria-label="Unidades"><button id="bUnidades"><span id="nUnidad">Unidades</span> ▾</button><button id="bLibre" data-m="libre">Mi granja</button></nav><button id="bAlbum" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 .01 0"/></svg><span>Álbum</span></button><button id="bEquipo" aria-label="Tienda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l2-6h12l2 6M5 10v10h14V10M4 10h16M10 20v-6h4v6"/></svg><span>Tienda</span> <b id="bolsa"></b></button><button id="run">▶ Iniciar</button></header>
 <main>
 <section id="vista" aria-label="La granja">
   <article id="mision"><div id="pasos" role="navigation" aria-label="Pasos de la unidad"></div><p id="mCon"></p><h2 id="mTit"></h2><p id="mMeta"></p><div id="paginas"></div><details><summary id="mPre"></summary><div id="mExp"></div></details><details><summary>Pista</summary><p id="mPis"></p></details><button id="verCircuito" hidden>Ver el circuito</button></article>
@@ -79,9 +85,10 @@ h1{display:none}main>*,#wsp{min-width:0;max-width:100vw}.cblk .stk{margin-left:9
   <div id="cod"><p>Tu programa en Arduino. Se escribe solo.</p><pre id="codigo" tabindex="0"></pre></div>
 </section>
 </main>
-<dialog id="mapa" aria-label="Unidades"><h2>Unidades</h2><p>Primero aprende, luego practica y después úsalo en tu granja. Pasas la unidad con los <b>fáciles</b> y el <b>medio</b>. Difícil ★ y extremo ★★ son opcionales: mezclan varios conceptos y pagan más.</p><button id="bDiploma" hidden>Ver mi diploma</button><div id="lista"></div><form method="dialog"><button>Cerrar</button></form></dialog>
+<dialog id="mapa" aria-label="Unidades"><h2>Unidades</h2><p>Primero aprende, luego practica y después úsalo en tu granja. Pasas la unidad con los <b>fáciles</b> y el <b>medio</b>. Difícil ★ y extremo ★★ son opcionales: mezclan varios conceptos y pagan más.</p><button id="bDiploma" hidden>Ver mi diploma</button><div id="zonas" role="group" aria-label="Lugares"></div><div id="lista"></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="diploma" aria-label="Diploma"><h2>¡Terminaste el curso!</h2><p><label for="dNombre">Escribe tu nombre como quieres que salga. No se guarda en ninguna parte.</label></p><p><input id="dNombre" class="fld" maxlength="40" autocomplete="off"> <button id="dGuardar">Guardar imagen</button></p><canvas id="papel" width="1200" height="820"></canvas><form method="dialog"><button>Cerrar</button></form></dialog>
-<dialog id="equipo" aria-label="Tienda"><h2>Tienda <span id="saldo"></span></h2><p>Pasa unidades para abrir más cosas. No alcanza para todo: escoge lo que tu granja necesita y lo que más te gusta.</p><div id="estantes"></div><form method="dialog"><button>Listo</button></form></dialog>
+<dialog id="equipo" aria-label="Tienda"><h2>Tienda <span id="saldo"></span></h2><p>Pasa unidades para abrir más cosas. No alcanza para todo: escoge lo que tu granja necesita y lo que más te gusta.</p><div id="puestos" class="pestanas" role="group" aria-label="Lugares"></div><div id="estantes"></div><form method="dialog"><button>Listo</button></form></dialog>
+<dialog id="album" aria-label="Álbum de especies"><h2>Álbum de especies <span id="aCuenta"></span></h2><p>Toma una foto a cada animal para completar tu álbum.</p><div id="hojas" class="pestanas" role="group" aria-label="Biomas"></div><div id="especies"></div><form method="dialog"><button>Cerrar</button></form></dialog>
 <dialog id="circuito" aria-label="El circuito"><h2 id="cTit"></h2><p id="cTxt"></p>
 <div id="planos"></div><form method="dialog"><button>Listo</button></form></dialog>
 <script>/* Bloques: cada uno se define en un solo lugar (paleta, aspecto, código Arduino y ejecución).
@@ -400,7 +407,7 @@ const Mundo3D = (() => {
   const TEXTURAS = ["pasto", "madera", "asfalto", "solar", "tapete", "aluminio"];
   /* Pasa la forma a su lugar en el mundo o en su grupo. Por vértice: posición, normal, color, brillo y textura (11 números) */
   function volcar(o, dest, cG) {
-    const m = formaDe(o), c = hex(o.c), rz = ((o.rz || 0) * Math.PI) / 180, cz = Math.cos(rz), sz = Math.sin(rz), eje = o.eje, h = o.f === "cable" ? 0 : o.t[2], [px, py, pz] = o.p;
+    const m = formaDe(o); if (o.oval) { const k = o.t[1] / o.t[0]; for (let i = 1; i < m.v.length; i += 3) { m.v[i] *= k; m.n[i] /= k; } } const c = hex(o.c), rz = ((o.rz || 0) * Math.PI) / 180, cz = Math.cos(rz), sz = Math.sin(rz), eje = o.eje, h = o.f === "cable" ? 0 : o.t[2], [px, py, pz] = o.p;
     const ax = ((o.rx || 0) * Math.PI) / 180, ay = ((o.ry || 0) * Math.PI) / 180, inc = (q) => { let [x, y, z] = q; if (ax) [y, z] = [y * Math.cos(ax) - z * Math.sin(ax), y * Math.sin(ax) + z * Math.cos(ax)]; if (ay) [x, z] = [x * Math.cos(ay) + z * Math.sin(ay), -x * Math.sin(ay) + z * Math.cos(ay)]; return [x, y, z]; };
     const r0 = o.t[0] / 2, pon = (v) => { let [x, y, z] = inc(v); if (eje === "x") { [x, y, z] = [z - h / 2, y, -x + r0]; } else if (eje === "y") { [x, y, z] = [x, z - h / 2, -y + r0]; } return [x * cz - y * sz + px - cG[0], x * sz + y * cz + py - cG[1], z + pz - cG[2]]; };
     const giraN = (n) => { let [x, y, z] = inc(n); if (eje === "x") [x, y, z] = [z, y, -x]; else if (eje === "y") [x, y, z] = [x, z, -y]; return [x * cz - y * sz, x * sz + y * cz, z]; };
@@ -947,10 +954,11 @@ const UNIDADES = [{
     { id: "u12e", nivel: "extrema", mezcla: "todo: mensajes, repetir hasta, si no, bomba, bucles y animales", titulo: "La gran granja", mapa: ["BTNSG", "BTNSO", "BTNSV"], ayuda: ["regar", "alimentar"], bloques: ["avanzar", "fila", "sembrar", "regar", "bombear", "cerrar", "abrir", "alimentar", "enviar", "recibir", "rep", "hasta", "sino"], maximo: 24, meta: "En las 3 filas: el primer dron siembra, llena el tanque (<b>más de 600</b>) y maneja el techo (llueve con <b>más de 500</b>). El ayudante riega y da comida. Caben 24 bloques entre los dos.", pista: "Haz primero solo el programa del primer dron y pruébalo en una fila. Después agrega los mensajes, de uno en uno.", logro: "Dos drones, cuatro máquinas y una granja que se cuida sola. ¡Eres ingeniero!" },
   ],
 }];
-UNIDADES.forEach((u, i) => {
+const numerar = (u, i) => {
   u.aprende.forEach((p, k) => Object.assign(p, { id: `u${i + 1}-${k}`, unidad: i, pagina: k, ejemplo: true, titulo: "Aprende: " + u.concepto, meta: p.texto }));
   u.ejercicios.forEach((q) => { q.unidad = i; });
-});
+};
+UNIDADES.forEach(numerar);
 const EJERCICIOS = UNIDADES.flatMap((u) => u.ejercicios);
 const LIBRE = {
   id: "libre", titulo: "Mi granja", libre: true, bloques: ["mover", "fila", "ir", "sembrar", "regar", "recoger", "alimentar", "recargar", "encender", "apagar", "entregar", "rep", "hasta", "si", "sino", "siy", "wait", "poner", "sumar", "mostrar", "trabajar", "repn", "enviar", "recibir", "mascota"],
@@ -959,14 +967,14 @@ const LIBRE = {
   pista: "Lo que pongas en «por siempre» se repite todo el día. Si se acaban las semillas o el agua, vuelve a la base y usa «recargar». Si algo no se puede hacer, el dron te avisa y sigue con el próximo bloque.",
 };
 /* Límites que usan los ejercicios. Un aparato se maneja en su casilla; en «Mi granja», desde cualquier parte */
-const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total"], CANASTA = 10, PREMIO = 20, LLUEVE = 500, MENSAJES = ["azul", "verde", "rojo"];
+const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total", "x", "y"], CANASTA = 10, PREMIO = 20, LLUEVE = 500, MENSAJES = ["azul", "verde", "rojo"];
 /* El dron ayudante de «Mi granja». En los ejercicios con «ayuda» esas acciones solo las hace él */
 const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
 /* "bloque:opción", [veces, ...], ["wait", n], ["si:pregunta", ...], ["sino:pregunta", [sí], [no]] y ["siy:pregunta&pregunta", [sí], [no]]
    ["hasta:pregunta", ...], "poner:variable:número", "sumar:variable:número", "trabajar::número" y ["repn", ...] (repetir «número» veces)
    → bloques del motor, todavía sin id. Pregunta: humedad>700; con ! adelante es «no es»; & es «y», | es «o». */
 const armar = (l = []) => l.map((b) => {
-  if (typeof b === "string") { const [type, op, n] = b.split(":"); return { type, op, ...(n && { n: +n }) }; }
+  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; return { type, op, ...(n && { n: +n }) }; }
   if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
   if (b[0] === "repn") return { type: "repn", body: armar(b.slice(1)) };
   if (b[0] === "wait") return { type: "wait", s: b[1] };
@@ -992,6 +1000,7 @@ function humedades(m, n) {
 }
 /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada. pide: lo que hay que hacer ahí para ganar; listo: ya se hizo */
 function nuevoEstado(m, mapa, dron) {
+  if (m.bioma) return estadoBioma(m, dron);
   const letras = mapa.flat(), carga = m.libre ? dron : { mover: 1, semillas: m.carga ? m.carga[0] : letras.filter((t) => t === "T").length, agua: m.carga ? m.carga[1] : letras.filter((t) => "TDR".includes(t)).length }, hs = humedades(m, letras.filter((t) => "HDR".includes(t)).length), nF = letras.filter((t) => t === "F").length, nW = letras.filter((t) => t === "W").length, lluvias = [...(m.lluvias || lados(letras.filter((t) => t === "S").length).map((si) => junto(si, LLUEVE, 80, 960, 60)))];
   const luces = [...(m.luces || (m.unaOscura ? mapa.flatMap((f) => { const n = f.filter((t) => t === "F").length, k = azar(0, n); return Array.from({ length: n }, (_, i) => i !== k); }) : lados(nF)).map((claro) => junto(claro, OSCURO - 1, 60, 980, 60)))], aires = [...(m.aires || revolver(Array.from({ length: nW }, (_, i) => (i < 4 ? i : azar(0, 4)))).map((k) => [junto(k & 1, 30, 18, 38, 3), junto(k & 2, 70, 35, 93, 4)]))];
   const celda = (t) => { if (t === "M") return { t: 2, q: "tomate", desde: -999, madura: true, pide: "recoger" }; if (t === "H") return { t: 1, q: "tomate", h: hs.shift(), pide: "medir" }; if (t === "D") { const h = hs.shift(); return { t: 1, q: "tomate", h, pide: h > SECO ? "regar" : "" }; }
@@ -1017,6 +1026,7 @@ const conviene = (k, turno) => { const w = clima(turno); return k === "luz" ? w.
 /* Lee un sensor donde está el dron. Devuelve el número, o el porqué si ahí no se puede. En «Mi granja» una planta madura ya se bebió el agua */
 function leer(e, s) {
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s];
+  if (e.bioma && !e.libre) return (e[s] = q[s] || 40); /* lejos de todo, el sensor marca casi nada */
   if (s === "nivel") return (e.nivel = e.libre ? Math.round(e.agua / e.dron.agua * 1000) : q.nivel || 0); /* en «Mi granja», el tanque del dron */
   if (s === "humedad") { if (t !== "T" && !e.libre) return "El sensor tiene que tocar la tierra. Primero llega a una planta."; v = t !== "T" ? 1023 : e.libre ? (q.t === 2 && madurez(e, e.f, e.c) < 1 ? 320 : 880) : q.h || 880; }
   else v = e.libre ? clima(e.turno)[s] : q[s] === undefined ? { luz: 800, temp: 24, aire: 50, lluvia: 0 }[s] : q[s];
@@ -1053,6 +1063,7 @@ function hacer(e, que, dato, n) {
     const v = e[dato], i = e.mostrado.length; if (v > 9) return `El display tiene un solo dígito y ${dato} vale ${v}. Solo muestra del 0 al 9.`; e.display = v; e.mostrado.push(v);
     return !e.espera || v === e.espera[i] ? "" : i < e.espera.length ? `El display mostró ${v}, pero la cuenta correcta era ${e.espera[i]}.` : "El display ya había mostrado lo que se pedía. Sobra un «mostrar».";
   }
+  if (e.bioma) return enBioma(e, que, dato, n);
   e.turno++;
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c], animal = ANIMALES[t];
   if (que === "recargar") { if (t !== "B") return "Solo se puede recargar en la base."; e.semillas = e.dron.semillas; e.agua = e.dron.agua; return ""; }
@@ -1094,8 +1105,174 @@ function loQueFalta(m, e) {
   if (m.fijas && !e.celdas.flat().some((q) => q.h && q.t === 2)) { const n = e.celdas.flat().filter((q) => q.leida).length; return n === 8 ? "Ya tienes los 8 números. Ahora haz el programa que riega solo las 3 plantas con más de 700." : `Mediste ${n} de 8 plantas. Faltan ${8 - n}.`; }
   const n = (q) => pendientes(e, q).length, vacias = pendientes(e, "regar").filter((q) => !q.t).length, l = [];
   const pon = (k, texto) => { if (k) l.push(`${texto} ${k}`); };
-  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), "llenar tanques:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
+  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), e.bioma ? "llenar bebederos:" : "llenar tanques:"); pon(n("foto"), "tomar fotos:"); pon(n("avisar"), "avisar en"); pon(n("proteger"), "proteger nidos:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
   return `El programa terminó. Falta ${l.join(", ")}.`;
+}
+
+/* Los biomas: selva, sabana y pantano. Aquí el robot se mueve por posiciones (x, y) y los animales están sueltos.
+   Cada bioma es una unidad más, con «Aprende» y cuatro dificultades, y tiene una reserva libre.
+   «cosas»: [qué, x, y, detalle]. Un animal de FAUNA pide lo que diga el detalle («foto» si no dice nada). Lo demás:
+   escondite (suena si hay alguien; el detalle es quién), torre (humo), bebedero (nivel y bomba), nido (la marea; con animal, si está a salvo se le toma la foto). */
+const COLS = 8, FILAS = 6, RUIDO = 500, HUMO = 500;
+const AGUA = { selva: ["6,0", "7,0", "7,1"], sabana: ["6,5", "7,5", "7,4"], pantano: [5, 6, 7].flatMap((x) => [0, 1, 2, 3, 4, 5].map((y) => `${x},${y}`)) };
+/* x, y: su lugar en la reserva; turnos: cuánto tarda en volver a tener hambre; noche: solo está despierto de noche; desde: 0 al llegar, 1 con el bioma pasado */
+const FAUNA = {
+  mono: { bioma: "selva", nombre: "el mono", x: 2, y: 1, turnos: 30, valor: 8, desde: 0, precio: 0, dato: "Usa la cola como una quinta mano para colgarse de las ramas." },
+  guacamayo: { bioma: "selva", nombre: "el guacamayo", x: 4, y: 4, turnos: 28, valor: 9, desde: 0, precio: 0, dato: "Suele vivir en pareja muchos años y come semillas muy duras." },
+  capibara: { bioma: "selva", nombre: "el capibara", x: 6, y: 1, turnos: 25, valor: 8, desde: 0, precio: 0, dato: "Es el roedor más grande del mundo y nada muy bien." },
+  ranita: { bioma: "selva", nombre: "la rana de colores", x: 7, y: 0, turnos: 22, valor: 9, desde: 0, precio: 0, dato: "Sus colores fuertes avisan que no hay que tocarla." },
+  mariposa: { bioma: "selva", nombre: "la mariposa morpho", x: 3, y: 2, turnos: 24, valor: 14, desde: 0, precio: 60, dato: "Sus alas brillan azules por la forma de sus escamas, no por pintura." },
+  tucan: { bioma: "selva", nombre: "el tucán", x: 1, y: 4, turnos: 30, valor: 15, desde: 0, precio: 75, dato: "Su pico es enorme pero muy liviano: por dentro está casi hueco." },
+  perezoso: { bioma: "selva", nombre: "el perezoso", x: 3, y: 5, turnos: 60, valor: 20, desde: 0, precio: 90, dato: "Se mueve tan lento que en su pelo crecen algas verdes." },
+  tapir: { bioma: "selva", nombre: "el tapir", x: 5, y: 2, turnos: 36, valor: 19, desde: 0, precio: 95, dato: "Al comer frutas reparte semillas: le dicen el jardinero de la selva." },
+  armadillo: { bioma: "selva", nombre: "el armadillo", x: 2, y: 3, turnos: 30, valor: 24, noche: true, desde: 1, precio: 110, dato: "Su armadura está hecha de placas de hueso cubiertas de piel." },
+  boa: { bioma: "selva", nombre: "la boa", x: 5, y: 5, turnos: 80, valor: 26, desde: 1, precio: 120, dato: "Después de comer puede pasar semanas sin volver a hacerlo." },
+  arpia: { bioma: "selva", nombre: "el águila arpía", x: 7, y: 5, turnos: 50, valor: 34, desde: 1, precio: 160, dato: "Es una de las águilas más grandes y fuertes del mundo." },
+  jaguar: { bioma: "selva", nombre: "el jaguar", x: 6, y: 4, turnos: 60, valor: 42, noche: true, desde: 1, precio: 190, dato: "Es el felino más grande de América y le gusta nadar." },
+  cebra: { bioma: "sabana", nombre: "la cebra", x: 3, y: 1, turnos: 28, valor: 8, desde: 0, precio: 0, dato: "No hay dos cebras con las mismas rayas." },
+  suricata: { bioma: "sabana", nombre: "la suricata", x: 4, y: 0, turnos: 20, valor: 7, desde: 0, precio: 0, dato: "Se turnan para vigilar paradas mientras las demás comen." },
+  avestruz: { bioma: "sabana", nombre: "el avestruz", x: 1, y: 3, turnos: 30, valor: 9, desde: 0, precio: 0, dato: "No vuela, pero es el ave que corre más rápido." },
+  jirafa: { bioma: "sabana", nombre: "la jirafa", x: 5, y: 4, turnos: 34, valor: 11, desde: 0, precio: 0, dato: "Su cuello tiene 7 huesos, igual que el tuyo." },
+  gacela: { bioma: "sabana", nombre: "la gacela", x: 5, y: 1, turnos: 24, valor: 13, desde: 0, precio: 60, dato: "Da saltos altos y seguidos cuando siente peligro." },
+  flamenco: { bioma: "sabana", nombre: "el flamenco", x: 6, y: 5, turnos: 26, valor: 16, desde: 0, precio: 80, dato: "Es rosado por el color de las algas y camarones que come." },
+  bufalo: { bioma: "sabana", nombre: "el búfalo", x: 2, y: 4, turnos: 36, valor: 18, desde: 0, precio: 90, dato: "Vive en manadas de cientos que se cuidan entre todos." },
+  rinoceronte: { bioma: "sabana", nombre: "el rinoceronte", x: 3, y: 3, turnos: 44, valor: 24, desde: 0, precio: 115, dato: "Su cuerno es de queratina, como tus uñas." },
+  guepardo: { bioma: "sabana", nombre: "el guepardo", x: 0, y: 5, turnos: 48, valor: 30, desde: 1, precio: 140, dato: "Es el animal terrestre más rápido, pero se cansa en menos de un minuto." },
+  elefante: { bioma: "sabana", nombre: "el elefante", x: 6, y: 2, turnos: 50, valor: 32, desde: 1, precio: 150, dato: "Con su trompa puede levantar un tronco o una sola hoja." },
+  hipopotamo: { bioma: "sabana", nombre: "el hipopótamo", x: 7, y: 5, turnos: 50, valor: 34, noche: true, desde: 1, precio: 160, dato: "Pasa el día en el agua y sale de noche a comer pasto." },
+  leon: { bioma: "sabana", nombre: "el león", x: 7, y: 1, turnos: 60, valor: 42, noche: true, desde: 1, precio: 190, dato: "Descansa hasta 20 horas al día. Su rugido se oye a varios kilómetros." },
+  cangrejo: { bioma: "pantano", nombre: "el cangrejo", x: 3, y: 0, turnos: 22, valor: 7, desde: 0, precio: 0, dato: "Camina de lado porque así se doblan sus patas." },
+  rana: { bioma: "pantano", nombre: "la rana", x: 2, y: 1, turnos: 20, valor: 7, desde: 0, precio: 0, dato: "De pequeña es un renacuajo que respira bajo el agua." },
+  iguana: { bioma: "pantano", nombre: "la iguana", x: 1, y: 3, turnos: 28, valor: 8, desde: 0, precio: 0, dato: "Toma sol para calentarse, porque su cuerpo no da calor propio." },
+  pelicanoPardo: { bioma: "pantano", nombre: "el pelícano", x: 5, y: 2, turnos: 28, valor: 10, desde: 0, precio: 0, dato: "Usa la bolsa de su pico como una red para pescar." },
+  garza: { bioma: "pantano", nombre: "la garza", x: 5, y: 0, turnos: 26, valor: 14, desde: 0, precio: 65, dato: "Se queda inmóvil mucho rato hasta que pasa un pez." },
+  ibis: { bioma: "pantano", nombre: "el ibis rojo", x: 3, y: 4, turnos: 26, valor: 15, desde: 0, precio: 75, dato: "Busca comida en el lodo con su pico largo y curvo." },
+  tortugaVerde: { bioma: "pantano", nombre: "la tortuga", x: 4, y: 3, turnos: 44, valor: 18, desde: 0, precio: 90, dato: "Vuelve a poner sus huevos cerca de donde nació." },
+  nutria: { bioma: "pantano", nombre: "la nutria", x: 6, y: 1, turnos: 30, valor: 20, desde: 0, precio: 100, dato: "Su pelo es tan tupido que el agua casi no toca su piel." },
+  mapache: { bioma: "pantano", nombre: "el mapache", x: 1, y: 5, turnos: 34, valor: 26, noche: true, desde: 1, precio: 120, dato: "Con sus manos reconoce la comida sin necesidad de verla." },
+  manati: { bioma: "pantano", nombre: "el manatí", x: 6, y: 5, turnos: 50, valor: 30, desde: 1, precio: 145, dato: "Le dicen vaca marina: solo come plantas." },
+  delfin: { bioma: "pantano", nombre: "el delfín", x: 7, y: 4, turnos: 40, valor: 32, desde: 1, precio: 150, dato: "Encuentra las cosas con sonidos, como un sensor ultrasónico." },
+  cocodrilo: { bioma: "pantano", nombre: "el cocodrilo", x: 7, y: 2, turnos: 70, valor: 42, noche: true, desde: 1, precio: 185, dato: "La madre lleva a sus crías en la boca, con mucho cuidado." },
+};
+const ROBOTS = { /* mover: turnos por cada casilla de distancia, solo en la reserva */
+  explorador: { bioma: "selva", nombre: "Explorador", texto: "Dron con cámara para la selva.", mover: 1, comida: 4, desde: 0, precio: 0 }, libelula: { bioma: "selva", nombre: "Libélula", texto: "Vuela al doble de velocidad.", mover: 0.5, comida: 6, desde: 1, precio: 260 },
+  rodante: { bioma: "sabana", nombre: "Rodante", texto: "Seis ruedas para ir por la tierra.", mover: 1, comida: 5, tierra: true, desde: 0, precio: 0 }, correcaminos: { bioma: "sabana", nombre: "Correcaminos", texto: "Bajito, liviano y muy veloz.", mover: 0.5, comida: 6, tierra: true, desde: 1, precio: 260 },
+  anfibio: { bioma: "pantano", nombre: "Anfibio", texto: "Anda por el lodo y flota en el agua.", mover: 1, comida: 5, tierra: true, desde: 0, precio: 0 }, brisa: { bioma: "pantano", nombre: "Brisa", texto: "Se desliza sobre un colchón de aire.", mover: 0.5, comida: 7, tierra: true, desde: 1, precio: 260 },
+};
+const DECORADOS = {
+  cascada: { bioma: "selva", nombre: "Cascada", desde: 0, precio: 90 }, casaArbol: { bioma: "selva", nombre: "Casa del árbol", desde: 1, precio: 130 }, mirador: { bioma: "sabana", nombre: "Mirador", desde: 0, precio: 90 },
+  jeep: { bioma: "sabana", nombre: "Jeep", desde: 1, precio: 130 }, muelle: { bioma: "pantano", nombre: "Muelle", desde: 0, precio: 90 }, canoa: { bioma: "pantano", nombre: "Canoa", desde: 1, precio: 110 },
+};
+Object.assign(TIENDA, { fauna: FAUNA, robot: ROBOTS, decorado: DECORADOS });
+
+const cuantos = (que) => (l) => l.filter((q) => q.pide === que).length, enFila = (que, xs, y, pide) => xs.map((x) => [que, x, y, pide]);
+const BIOMAS = [{
+  bioma: "selva", lugar: "Selva", concepto: "Coordenadas", pregunta: "¿Qué es una coordenada?",
+  explica: "Una <b>coordenada</b> dice dónde está algo con <b>dos números</b>. La <b>x</b> dice cuánto a la derecha y la <b>y</b> cuánto hacia el fondo. Como el asiento del cine: necesitas el número y la fila. El campamento está en <b>(0, 0)</b>. Primero siempre va la x.",
+  aprende: [
+    { cosas: [["mono", 3, 0]], bloques: ["xy", "foto"], prog: ["xy:3:0", "foto"], texto: "En la selva el dron no avanza casilla por casilla: le dices <b>a qué posición ir</b>. La x son los números de adelante. Toca <b>Iniciar</b>: va a x 3. Después cambia el 3 y mira adónde llega." },
+    { cosas: [["tucan", 0, 3]], bloques: ["xy", "foto"], prog: ["xy:0:3", "foto"], texto: "La <b>y</b> son los números de la izquierda: cuánto va hacia el fondo. Toca <b>Iniciar</b> y mira el marcador <b>lugar</b>." },
+    { cosas: [["perezoso", 2, 4]], bloques: ["xy", "foto"], prog: ["xy:4:2", "foto"], texto: "El perezoso está en x 2, y 4. Corre este programa: los números están <b>al revés</b> y ahí no hay nadie. Arréglalo." },
+    { cosas: [["mono", 1, 5], ["tapir", 5, 1], ["boa", 5, 5]], bloques: ["xy", "foto"], prog: ["xy:5:1", "foto"], texto: "Lee el programa <b>sin correrlo</b> y busca la posición en el mapa. ¿A quién le toma la foto?", opciones: ["Al mono", "Al tapir", "A la boa"], buena: 1, porque: "x 5 es cinco a la derecha, y 1 es uno hacia el fondo. Ahí está el tapir. El mono está en (1, 5): parece igual, pero no lo es." },
+  ],
+  ejercicios: [
+    { id: "u13a", nivel: "facil", titulo: "Tres fotos", cosas: [["mono", 2, 1], ["guacamayo", 5, 3], ["capibara", 3, 5]], bloques: ["xy", "foto"], maximo: 6, meta: "Toma una foto a cada uno de los <b>3 animales</b>. Busca sus posiciones en los números del suelo.", pista: "Pon el dedo en el animal y baja hasta los números de adelante: esa es la x. Después ve a la izquierda: esa es la y.", logro: "Con dos números puedes señalar cualquier lugar." },
+    { id: "u13b", nivel: "facil", titulo: "Números cruzados", cosas: [["guacamayo", 4, 1], ["armadillo", 3, 3], ["mariposa", 2, 5]], bloques: ["xy", "foto"], maximo: 6, inicial: ["xy:1:4", "foto", "xy:3:3", "foto", "xy:5:2", "foto"], meta: "Alguien escribió este programa y <b>cruzó números</b>. Encuentra los errores y consigue las 3 fotos.", pista: "Una de las tres posiciones está bien. ¿Por qué esa no se daña aunque la cruces?", logro: "(4, 1) y (1, 4) son lugares distintos." },
+    { id: "m13", nivel: "media", titulo: "La ronda de comida", cosas: [["mono", 2, 2, "alimentar"], ["tapir", 5, 1, "alimentar"], ["perezoso", 3, 4, "alimentar"], ["boa", 6, 3, "alimentar"]], carga: 2, bloques: ["xy", "alimentar", "recargar"], maximo: 12, meta: "Da de comer a los <b>4 animales</b>. El dron solo carga <b>2 porciones</b>: cuando se acaben, vuelve al campamento y recarga.", pista: "¿Cuál es la posición del campamento? Está escrita donde empieza el dron.", logro: "Planeaste una ruta con posiciones, como un repartidor." },
+    { id: "u13d", nivel: "dificil", mezcla: "coordenadas, sensor de sonido, si y función", titulo: "¿Quién suena?", cosas: [["escondite", 1, 2, "mono"], ["escondite", 3, 4, "tucan"], ["escondite", 5, 1, "armadillo"], ["escondite", 6, 4, "jaguar"], ["escondite", 4, 3, "tapir"]], sensores: ["sonido"], bloques: ["xy", "foto", "si", "trabajar"], maximo: 13, meta: "Hay <b>5 escondites</b> entre las hojas. Si el sensor de sonido marca <b>más de 500</b>, hay un animal: tómale la foto. Si está en silencio, no gastes la cámara. Caben 13 bloques.", pista: "En los cinco lugares preguntas lo mismo. ¿Qué bloque sirve para escribir algo una sola vez y usarlo cinco?", logro: "Encontraste a los animales por el oído." },
+    { id: "u13e", nivel: "extrema", mezcla: "coordenadas, sonido, función, variable, display y carga", titulo: "El gran censo", cosas: [["escondite", 1, 3, "mono"], ["escondite", 2, 5, "tucan"], ["escondite", 4, 4, "guacamayo"], ["escondite", 6, 5, "arpia"], ["escondite", 5, 3, "jaguar"], ["escondite", 3, 1, "armadillo"], ["capibara", 6, 2, "alimentar"], ["tapir", 4, 1, "alimentar"], ["perezoso", 1, 1, "alimentar"]], carga: 2, espera: (l) => [cuantos("foto")(l)], sensores: ["sonido", "cuenta"], bloques: ["xy", "foto", "alimentar", "recargar", "si", "poner", "sumar", "mostrar", "trabajar"], maximo: 26, meta: "Visita los <b>6 escondites</b>, fotografía a los que suenan (<b>más de 500</b>) y muestra en el display <b>cuántos</b> encontraste. Da de comer a los <b>3 animales</b> que se ven, con solo 2 porciones. Caben 26 bloques.", pista: "Hazlo en dos partes. Primero el censo: la receta pregunta, fotografía y cuenta. Cuando funcione, agrega la ronda de comida.", logro: "Un censo completo de la selva. ¡Trabajo de científico!" },
+  ],
+}, {
+  bioma: "sabana", lugar: "Sabana", concepto: "Coordenadas con variables", pregunta: "¿Para qué guardo x, y en variables?",
+  explica: "Si la posición está guardada en las variables <b>x</b>, <b>y</b>, el programa puede <b>calcular</b> adónde ir. Con <b>sumar a x 1</b> dentro de un bucle, el robot va al siguiente lugar solo. Como el cartero: no lleva una lista de casas, suma 2 y ya sabe el número que sigue.",
+  aprende: [
+    { cosas: [["cebra", 2, 1]], vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "xyv", "foto"], prog: ["poner:x:2", "poner:y:1", "xyv", "foto"], texto: "Este robot tiene ruedas. <b>x</b>, <b>y</b> son dos cajitas con números, e <b>ir a (x, y)</b> va adonde ellas digan. Toca <b>Iniciar</b> y mira los marcadores x, y." },
+    { cosas: enFila("cebra", [1, 2, 3, 4], 2), vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "foto", "rep"], prog: ["poner:x:1", "poner:y:2", [4, "xyv", "foto", "sumar:x:1"]], texto: "Las cebras están en fila. El bucle repite <b>lo mismo</b>, pero cada vuelta va a otro lugar, porque x creció. Toca <b>Iniciar</b> y mira cómo cambia x." },
+    { cosas: enFila("jirafa", [1, 3, 5], 3), vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "foto", "rep"], prog: ["poner:x:1", "poner:y:3", [3, "xyv", "foto", "sumar:x:1"]], texto: "Las jirafas están <b>separadas</b> y este programa se equivoca en la segunda. Córrelo, lee el mensaje y cambia un solo número." },
+    { cosas: [["avestruz", 3, 2], ["bufalo", 6, 2], ["elefante", 7, 2]], vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "foto", "rep"], prog: ["poner:x:1", "poner:y:2", [3, "sumar:x:2"], "xyv", "foto"], texto: "Aquí «ir a» está <b>fuera</b> del bucle. Haz la cuenta <b>sin correrlo</b>: ¿cuánto vale x al final y a quién le toma la foto?", opciones: ["Al avestruz, en x 3", "Al búfalo, en x 6", "Al elefante, en x 7"], buena: 2, porque: "x empieza en 1 y suma 2 tres veces: 1, 3, 5, 7. El 1 del comienzo también cuenta." },
+  ],
+  ejercicios: [
+    { id: "u14a", nivel: "facil", titulo: "La fila de gacelas", cosas: enFila("gacela", [1, 2, 3, 4, 5, 6], 2), vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "foto", "rep"], maximo: 7, meta: "Toma una foto a cada una de las <b>6 gacelas</b>. Caben 7 bloques, así que tendrás que repetir.", pista: "¿Dónde está la primera? Esos son los números para empezar. ¿Qué cambia entre una gacela y la siguiente?", logro: "Una sola instrucción te llevó a seis lugares." },
+    { id: "u14b", nivel: "facil", titulo: "La x que no avanza", cosas: enFila("cebra", [2, 3, 4, 5], 1, "alimentar"), vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "alimentar", "rep"], maximo: 7, inicial: ["poner:y:1", [4, "poner:x:2", "xyv", "alimentar", "sumar:x:1"]], meta: "Este robot quiere dar de comer a las 4 cebras, pero siempre vuelve a la primera. Mueve <b>un bloque</b> para arreglarlo.", pista: "Sigue el valor de x en cada vuelta. ¿Quién la devuelve al comienzo?", logro: "El valor inicial se pone una sola vez, antes del bucle." },
+    { id: "m14", nivel: "media", titulo: "Huellas en diagonal", cosas: [1, 2, 3, 4, 5].map((x) => ["avestruz", x, x - 1, "alimentar"]), vars: ["x", "y"], sensores: ["x", "y"], bloques: ["poner", "sumar", "xyv", "alimentar", "rep"], maximo: 8, meta: "Los <b>5 avestruces</b> caminan en diagonal. Dales de comer a todos. Caben 8 bloques.", pista: "Escribe en un papel la posición de cada avestruz. De uno al siguiente, ¿qué pasa con x? ¿Y con y?", logro: "Cambiar x, y a la vez dibuja una diagonal." },
+    { id: "u14d", nivel: "dificil", mezcla: "variables, bucles anidados, sensor de humo y si", titulo: "Guardianes del humo", cosas: [1, 4].flatMap((y) => enFila("torre", [1, 3, 5], y)), vars: ["x", "y"], sensores: ["humo", "x", "y"], bloques: ["poner", "sumar", "xyv", "avisar", "rep", "si"], maximo: 10, meta: "Hay <b>6 torres</b> en 2 filas. Revisa todas y avisa solo donde el sensor marque <b>más de 500</b>. Una falsa alarma cansa a los guardaparques. Caben 10 bloques.", pista: "Primero haz que el robot pase por las 6 torres, sin preguntar nada. Fíjate en qué valor debe tener x al empezar cada fila.", logro: "Cuidaste la sabana sin una sola falsa alarma." },
+    { id: "u14e", nivel: "extrema", mezcla: "variables, repetir hasta, bomba, display, bucle y animales", titulo: "Agua para la manada", cosas: [["bebedero", 1, 1], ["cebra", 2, 1, "alimentar"], ["bebedero", 3, 2], ["bufalo", 4, 2, "alimentar"], ["bebedero", 5, 3], ["elefante", 6, 3, "alimentar"]], espera: (l) => l.filter((q) => q.golpes).map((q) => q.golpes), vars: ["cuenta", "x", "y"], sensores: ["nivel", "cuenta", "x", "y"], bloques: ["poner", "sumar", "mostrar", "xyv", "bombear", "alimentar", "rep", "hasta"], maximo: 15, meta: "Llena los <b>3 bebederos</b> (<b>más de 600</b>), muestra en el display <b>cuántos chorros</b> usó cada uno y da de comer al animal que espera al lado. Caben 15 bloques.", pista: "Mira un solo bebedero con su animal: ¿cuánto hay que sumar para ir de uno al otro? ¿Y para llegar al siguiente bebedero? La cuenta empieza de nuevo en cada uno.", logro: "Agua, comida y datos en un solo programa. ¡Impresionante!" },
+  ],
+}, {
+  bioma: "pantano", lugar: "Pantano", concepto: "Funciones con dos números", pregunta: "¿Qué gano con una función de dos números?",
+  explica: "En la unidad 10 tu bloque recibía un número. Ahora recibe <b>dos</b>: <b>explorar x, y</b>. En la receta escribes qué hacer en <b>cualquier</b> lugar, usando x, y. Al usarla dices cuál. Como pedir un taxi: el viaje es siempre igual, solo cambia la dirección.",
+  aprende: [
+    { cosas: [["tortugaVerde", 2, 1], ["garza", 5, 3]], bloques: ["explorar", "xyv", "foto"], fun: ["xyv", "foto"], prog: ["explorar:2:1", "explorar:5:3"], texto: "Este robot anda por el lodo y flota. La receta de <b>explorar</b> se escribe una vez. Cada vez que la usas, le das otra x, otra y. Toca <b>Iniciar</b> y mira cómo cambian." },
+    { cosas: [["iguana", 3, 1], ["ibis", 1, 4], ["rana", 4, 4]], bloques: ["explorar", "xyv", "alimentar", "foto"], fun: ["xyv", "alimentar"], prog: ["explorar:3:1", "explorar:1:4", "explorar:4:4"], texto: "Esta receta solo da comida. Agrega <b>tomar foto</b> en la receta, <b>una sola vez</b>, y corre el programa: cambia en las tres visitas." },
+    { cosas: [["mapache", 1, 4], ["cangrejo", 4, 1], ["tortugaVerde", 4, 4]], bloques: ["explorar", "xyv", "alimentar"], fun: ["xyv", "alimentar"], prog: ["explorar:4:1", "explorar:1:4"], texto: "Lee la receta y el programa <b>sin correrlos</b>. ¿Quién se queda sin comer?", opciones: ["El mapache", "El cangrejo", "La tortuga"], buena: 2, porque: "Se usó con (4, 1), donde está el cangrejo, y con (1, 4), donde está el mapache. Nadie fue a (4, 4)." },
+  ],
+  ejercicios: [
+    { id: "u15a", nivel: "facil", titulo: "Cuatro visitas", cosas: [["iguana", 2, 2], ["tortugaVerde", 4, 4], ["garza", 5, 1], ["nutria", 6, 3]], bloques: ["explorar", "xyv", "foto"], maximo: 6, fun: ["xyv", "foto"], inicial: ["explorar:2:2", "explorar:4:4"], meta: "La receta ya está lista y visita a dos animales. Haz que visite a los <b>4</b>. Caben 6 bloques.", pista: "No hay que tocar la receta. ¿Qué bloque te falta usar, y con qué números?", logro: "Escribiste una receta y la usaste cuatro veces." },
+    { id: "u15b", nivel: "facil", titulo: "La receta al revés", cosas: [["cangrejo", 3, 1], ["ibis", 1, 3], ["delfin", 6, 4]], bloques: ["explorar", "xyv", "foto"], maximo: 5, fun: ["foto", "xyv"], inicial: ["explorar:3:1", "explorar:1:3", "explorar:6:4"], meta: "Las posiciones están bien, pero ninguna foto sale. El error está en la <b>receta</b>: arréglala una vez y funcionará en las 3 visitas.", pista: "¿Qué hace el robot primero: llegar o tomar la foto?", logro: "Un arreglo en la receta corrige todas las visitas." },
+    { id: "m15", nivel: "media", titulo: "Reparto en el manglar", cosas: [["iguana", 2, 3, "alimentar"], ["mapache", 4, 1, "alimentar"], ["ibis", 1, 5, "alimentar"], ["manati", 6, 2, "alimentar"], ["pelicanoPardo", 5, 5, "alimentar"]], carga: 1, bloques: ["explorar", "xyv", "xy", "alimentar", "recargar"], maximo: 10, meta: "Da de comer a los <b>5 animales</b>. El robot solo lleva <b>1 porción</b>: después de cada visita tiene que volver al campamento. Escribe tu receta. Caben 10 bloques.", pista: "Haz el viaje completo de un solo animal: ir, dar comida, volver y recargar. ¿Qué parte cambia con cada animal?", logro: "Ida y vuelta completa en un solo bloque tuyo." },
+    { id: "u15d", nivel: "dificil", mezcla: "función con dos números, sensor de nivel, si, variable y display", titulo: "Sube la marea", cosas: [[1, 2], [3, 1], [4, 3], [2, 4], [4, 5], [0, 3]].map(([x, y]) => ["nido", x, y]), espera: (l) => [cuantos("proteger")(l)], sensores: ["nivel", "cuenta"], bloques: ["explorar", "xyv", "proteger", "si", "poner", "sumar", "mostrar"], maximo: 13, meta: "Hay <b>6 nidos</b>. Protege solo los que tienen el agua a <b>más de 600</b> y muestra <b>cuántos</b> protegiste. A los demás no hay que molestarlos. Caben 13 bloques.", pista: "La receta es: ir, preguntar y, si hace falta, proteger y contar. ¿Dónde pones la cuenta en 0: dentro o fuera de la receta?", logro: "Todos los nidos están a salvo." },
+    { id: "u15e", nivel: "extrema", mezcla: "función con dos números, si no, variable, display y carga", titulo: "La gran marea", cosas: [[1, 1], [3, 1], [4, 2], [2, 3], [0, 4], [1, 5], [3, 4], [4, 5]].map(([x, y]) => ["nido", x, y, "tortugaVerde"]).concat([["delfin", 7, 3, "alimentar"], ["manati", 6, 1, "alimentar"]]), carga: 1, espera: (l) => [cuantos("proteger")(l.slice(0, 4)), cuantos("proteger")(l.slice(4, 8))], sensores: ["nivel", "cuenta"], bloques: ["explorar", "xyv", "xy", "proteger", "foto", "alimentar", "recargar", "sino", "poner", "sumar", "mostrar"], maximo: 24, meta: "Son <b>8 nidos</b>. Con el agua a <b>más de 600</b>, protege el nido; si no, toma una foto a la tortuga. Muestra cuántos protegiste en los <b>4 de adelante</b> y después en los <b>4 de atrás</b>. Al final, da de comer al delfín y al manatí con 1 sola porción por viaje. Caben 24 bloques.", pista: "Son tres trabajos: nidos de adelante, nidos de atrás y comida. La misma receta sirve para los dos primeros. Prueba uno antes de seguir con el otro.", logro: "Terminaste los tres biomas. ¡Eres guardián de la naturaleza!" },
+  ],
+}];
+const VISTO_DE = { selva: ["xy"], sabana: ["xy", "xyv"], pantano: ["explorar", "xy", "xyv"] };
+const TODAS = [...UNIDADES, ...BIOMAS];
+BIOMAS.forEach((u, i) => {
+  numerar(u, UNIDADES.length + i);
+  for (const q of [...u.aprende, ...u.ejercicios]) q.bioma = u.bioma;
+  u.reserva = {
+    id: "reserva-" + u.bioma, titulo: "Mi reserva", libre: true, bioma: u.bioma, vars: ["cuenta", "total", ...(u.bioma === "selva" ? [] : ["x", "y"])], sensores: ["luz", "cuenta", "total", ...(u.bioma === "selva" ? [] : ["x", "y"])],
+    bloques: [...VISTO_DE[u.bioma], "foto", "alimentar", "recargar", "rep", "hasta", "si", "sino", "siy", "wait", "poner", "sumar", "mostrar", ...(u.bioma === "pantano" ? [] : ["trabajar", "repn"])],
+    meta: `Cuida a tus animales durante un día de ${DIA} turnos. Están sueltos: tú decides a quién visitas y por dónde vas.`, pregunta: "¿Cómo se ganan monedas?",
+    explica: "La primera foto del día de cada animal da sus monedas. Darle de comer da la tercera parte, y después de unos turnos vuelve a tener hambre. <b>Viajar gasta turnos</b>: mientras más lejos, más gasta. Algunos solo están despiertos de noche, desde el turno 110. Cuando <b>superas tu récord</b>, la diferencia se vuelve monedas.",
+    pista: "Dibuja en un papel una ruta corta que pase por todos. La comida se recarga en el campamento, en (0, 0). Con «si luz < 400» sabes si ya es de noche.",
+  };
+});
+
+/* ---------- Reglas ---------- */
+const cosasDe = (m) => (m.libre ? Object.entries(FAUNA).filter(([k, a]) => a.bioma === m.bioma && tiene(FAUNA, k)).map(([k, a]) => [k, a.x, a.y]) : m.cosas);
+function estadoBioma(m, robot) {
+  const cosas = cosasDe(m), nS = cosas.filter(([k]) => ["escondite", "torre", "nido"].includes(k)).length, si = lados(nS), celdas = Array.from({ length: FILAS }, () => Array.from({ length: COLS }, () => ({ t: 0 }))), mapa = celdas.map((f) => f.map(() => ".")), l = [];
+  mapa[0][0] = "B";
+  for (const [que, x, y, d] of cosas) {
+    const q = { t: 0, que }; mapa[y][x] = que; celdas[y][x] = q; l.push(q);
+    if (FAUNA[que]) { q.animal = que; q.pide = m.libre || m.ejemplo ? "" : d || "foto"; }
+    if (que === "escondite") { q.sonido = junto(si.shift(), RUIDO, 90, 960, 60); q.animal = d; q.pide = q.sonido > RUIDO ? "foto" : ""; }
+    if (que === "torre") { q.humo = junto(si.shift(), HUMO, 40, 960, 60); q.pide = q.humo > HUMO ? "avisar" : ""; }
+    if (que === "nido") { q.nivel = junto(si.shift(), LLENO, 120, 940, 60); q.animal = d; q.pide = q.nivel > LLENO ? "proteger" : d ? "foto" : ""; }
+    if (que === "bebedero") { q.nivel = azar(220, 420); q.chorro = azar(55, 91); q.golpes = Math.floor((LLENO - q.nivel) / q.chorro) + 1; q.pide = "llenar"; }
+  }
+  const comida = m.libre ? robot.comida : m.carga || Math.max(cosas.length, 3), e = { bioma: m.bioma, celdas, mapa, f: 0, c: 0, x: 0, y: 0, dron: m.libre ? robot : { ...robot, mover: 1, comida }, comida, turno: 0, cosecha: 0, libre: m.libre, on: {}, cuenta: 0, total: 0, display: "–", mostrado: [], luz: "–", sonido: "–", humo: "–", nivel: "–" };
+  if (m.espera) e.espera = m.espera(l);
+  return e;
+}
+const duerme = (e, a) => !!(e.libre && a.noche && clima(e.turno).luz >= OSCURO);
+function enBioma(e, que, dato, n) {
+  if (que === "xy" || que === "xyv") {
+    const [x, y] = que === "xy" ? [dato, n] : [e.x, e.y]; if (x < 0 || y < 0 || x >= COLS || y >= FILAS) { e.turno++; return `La posición (${x}, ${y}) está fuera del mapa: x va de 0 a ${COLS - 1}, y va de 0 a ${FILAS - 1}.`; }
+    e.turno += Math.max(1, Math.ceil(Math.hypot(x - e.c, y - e.f) * e.dron.mover)); e.c = x; e.f = y; return "";
+  }
+  if (que === "xyDe") { e.x = dato; e.y = n; return ""; } /* los dos números que recibe «explorar» */
+  e.turno++; const q = e.celdas[e.f][e.c], a = FAUNA[q.animal], aqui = `Estás en (${e.c}, ${e.f}).`, listo = () => { q.listo = true; return ""; };
+  if (que === "recargar") { if (e.c || e.f) return "La comida se recarga en el campamento, en (0, 0)."; e.comida = e.dron.comida; return ""; }
+  if (que === "medir") { e.leido = leer(e, dato); return ""; }
+  if (que === "avisar") return q.que !== "torre" ? `Aquí no hay ninguna torre. ${aqui}` : q.humo <= HUMO ? `Aquí el sensor marca ${q.humo}: no hay humo. Sería una falsa alarma.` : listo();
+  if (que === "proteger") return q.que !== "nido" ? `Aquí no hay ningún nido. ${aqui}` : q.nivel <= LLENO && !q.listo ? `Aquí el agua marca ${q.nivel}: el nido está a salvo. No hay que molestarlo.` : listo();
+  if (que === "bombear") {
+    if (q.que !== "bebedero") return `Aquí no hay ningún bebedero. ${aqui}`; q.nivel += q.chorro; e.nivel = q.nivel; q.listo = q.nivel > LLENO;
+    return q.nivel > REBOSA ? `El bebedero se derramó: llegó a ${q.nivel}. Hay que parar apenas pase de ${LLENO}.` : "";
+  }
+  if (q.que === "escondite" && !q.pide) return `Aquí el sensor marca ${q.sonido}: está en silencio, no hay nadie.`;
+  if (!a) return `Aquí no hay ningún animal. ${aqui}`;
+  if (duerme(e, a)) return `Shhh: ${a.nombre} está durmiendo. Se despierta de noche, en el turno 110.`;
+  if (que === "foto") {
+    if (q.pide === "proteger" && !q.listo) return `Aquí el agua marca ${q.nivel}: primero hay que proteger el nido.`; if (q.foto) return `Hoy ya le tomaste la foto a ${a.nombre}.`.replace("a el ", "al ");
+    q.foto = true; if (e.libre) e.cosecha += a.valor; return q.pide === "foto" ? listo() : "";
+  }
+  if (que === "alimentar") {
+    if (q.t && (!e.libre || e.turno - q.desde < a.turnos)) return `Ya comió ${a.nombre}. ${e.libre ? "Todavía no tiene hambre." : aqui}`; if (!e.comida) return "No queda comida. Vuelve al campamento, en (0, 0), y recarga.";
+    e.comida--; q.t = 2; q.desde = e.turno; if (e.libre) e.cosecha += Math.round(a.valor / 3); return q.pide === "alimentar" ? listo() : "";
+  }
+  return "Eso no se puede hacer aquí.";
 }
 
 /* Bloques de la granja. Se registran en Codigo (motor del Banco): de aquí salen la paleta, el C++ y la ejecución.
@@ -1113,21 +1290,49 @@ const ICONO = {
   poner: icono("M4 9h16v11H4zM12 2v9M9 8l3 3 3-3"), sumar: icono("M4 4h16v16H4zM12 8v8M8 12h8"), mostrar: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"), cuenta: icono("M4 7h16v13H4zM8 7V4h8v3"), total: icono("M4 7h16v13H4zM8 7V4h8v3"), display: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"),
   entregar: icono("M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19v.01M17 19v.01"), canasta: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), trabajar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), repn: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"),
   enviar: icono("M4 12h9M4 8h6M4 16h6M14 5l6 7-6 7"), recibir: icono("M4 7h16v11H4zM4 7l8 6 8-6"), cerrar: icono("M3 11l9-6 9 6M6 11v9h12v-9M9 15h6"), abrir: icono("M3 9l6-5M21 9l-6-5M6 11v9h12v-9M12 3v7M9 7l3 3 3-3"), lluvia: icono("M7 13a4 4 0 0 1 0-8 5 5 0 0 1 9 1 3.5 3.5 0 0 1 1 7zM8 16v3M12 16v4M16 16v3"),
+  xy: icono("M4 3v17h17M4 14h9v6M13 14v.01M13 11l0 6M10 14h6"), xyv: icono("M4 3v17h17M9 6l5 6M14 6l-5 6M16 12l2 3 3-3M18 15l-2 3"), explorar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), foto: icono("M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 .01 0"), avisar: icono("M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"), proteger: icono("M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"),
+  sonido: icono("M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"), humo: icono("M6 21c-3-4 3-6 0-10M12 21c-3-5 4-8 0-15M18 21c-3-4 3-6 0-10"), x: icono("M3 18h18M17 14l4 4-4 4M6 4l6 7M12 4l-6 7"), y: icono("M6 21V3M2 7l4-4 4 4M13 11l3 4M20 11l-5 9"), lugar: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), comida: icono("M4 12h16a8 8 0 0 1-16 0zM8 8V6M12 8V4M16 8V6"), puntos: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"),
   ir: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), medir: icono("M12 4v10M8 4h8M9 14v6M15 14v6M9 14h6"), cosecha: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), humedad: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"), monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
 const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
 const LADOS = { derecha: "a la derecha →", izquierda: "a la izquierda ←", atras: "hacia el fondo ↑", adelante: "hacia el frente ↓" };
+/* Posiciones de los biomas: «xy» con números, «xyv» con las variables x, y. «explorar» es la receta con dos números */
+const nave = () => (M.bioma && M.bioma !== "selva" ? ["robot", "Robot"] : ["dron", "Dron"]);
+const usaNave = (info, nombre) => { const [n, C] = nave(); info.inc.add(`// ${C}.h es simulada: solo existe aquí`); info.inc.add(`#include <${C}.h>`); info.glob.add(nombre || `${C} ${n};`); };
+const eje = (b, k) => `<b class="dato">${k}</b><input class="fld num" data-f="${k}" type="number" min="0" max="9" value="${b[k]}" aria-label="${k}">`;
+Codigo.bloque({
+  tipo: "xy", clase: "mov", paleta: "ir a x, y", numeros: ["x", "y"], nuevo: () => ({ type: "xy", x: 0, y: 0 }), html: (b, u) => `<div class="blk mov" data-b="${b.id}">${ICONO.xy}<span>ir a</span>${eje(b, "x")}${eje(b, "y")}${u.x(b)}</div>`,
+  analizar: (b, info) => usaNave(info), codigo: (b, g, n) => g.linea(`${nave()[0]}.irA(${b.x}, ${b.y});`, n, b.id), ejecutar: (b, x) => x.env.dron("xy", b.x, b.y),
+});
+Codigo.bloque({
+  tipo: "xyv", clase: "mov", paleta: "ir a (x, y)", nuevo: () => ({ type: "xyv" }), html: (b, u) => `<div class="blk mov" data-b="${b.id}">${ICONO.xyv}<span>ir a (x, y)</span>${u.x(b)}</div>`,
+  analizar: (b, info) => usaNave(info), codigo: (b, g, n) => g.linea(`${nave()[0]}.irA(x, y);`, n, b.id),
+  ejecutar(b, x) { if (bloquesDe(M).includes("explorar") && !x.hondo && !(M.vars || []).includes("x")) throw new Error("x, y solo existen dentro de «mi bloque». Mueve «ir a (x, y)» a la receta."); return x.env.dron("xyv"); },
+});
+/* Corre la receta y no deja que se llame a sí misma sin fin */
+async function receta(x, nombre) {
+  if (!prog.fun.length) throw new Error(`La receta de «${nombre}» está vacía. Pon bloques en «mi bloque».`); x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error(`Tu receta se llama a sí misma y nunca termina. Saca «${nombre}» de «mi bloque».`);
+  await x.correr(prog.fun); x.hondo--;
+}
+const analizarReceta = (b, info) => { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); };
+Codigo.bloque({
+  tipo: "explorar", clase: "fun", paleta: "explorar x, y", numeros: ["x", "y"], nuevo: () => ({ type: "explorar", x: 0, y: 0 }), html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>explorar</span>${eje(b, "x")}${eje(b, "y")}${u.x(b)}</div>`,
+  analizar: analizarReceta, codigo: (b, g, n) => g.linea(`explorar(${b.x}, ${b.y});`, n, b.id),
+  /* Los dos números son de la receta: al terminar, x, y vuelven a valer lo de antes */
+  async ejecutar(b, x) { const antes = [x.env.leer("x"), x.env.leer("y")]; await x.env.dron("xyDe", b.x, b.y); await receta(x, "explorar"); await x.env.dron("xyDe", ...antes); await x.env.paso(); },
+});
 /* opciones(): lo que se puede elegir en la lista del bloque, [valor, texto, cerrado] */
 const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !tiene(CULTIVOS, k)]);
 for (const [tipo, clase, texto, opciones, codigo] of [
   ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ["animales", "los animales"]], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
   ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"], ["entregar", "gra", "entregar"],
+  ["foto", "gra", "tomar foto"], ["avisar", "gra", "avisar"], ["proteger", "gra", "proteger nido"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
 ]) Codigo.bloque({
   tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
   html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${opciones ? `<select class="fld" data-f="op" aria-label="${texto}">${opciones().map(([v, t, cerrado]) => `<option value="${v}"${v === b.op ? " selected" : ""}${cerrado ? " disabled" : ""}>${t}${cerrado ? " (tienda)" : ""}</option>`).join("")}</select>` : ""}${u.x(b)}</div>`,
-  analizar(b, info) { info.inc.add("// Dron.h es simulada: solo existe aquí"); info.inc.add("#include <Dron.h>"); info.glob.add(clase === "mas" ? "Mascota mascota;" : "Dron dron;"); },
-  codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `dron.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
+  analizar(b, info) { usaNave(info, clase === "mas" && "Mascota mascota;"); },
+  codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `${nave()[0]}.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
   ejecutar: (b, x) => x.env.dron(tipo, b.op),
 });
 /* Sensores: código Arduino de verdad, que sirve igual en la placa. inicio: valor que trae un bloque nuevo; desde: unidades pasadas para usarlo en «Mi granja» */
@@ -1136,6 +1341,7 @@ const SENSORES = {
   humedad: { nombre: "humedad", expr: "analogRead(A0)", inicio: 500, desde: 5, pieza: "suelo" }, luz: { nombre: "luz", expr: "analogRead(A1)", inicio: 500, desde: 6, pieza: "ldr" },
   temp: { nombre: "temperatura", expr: "dht.readTemperature()", inicio: 20, desde: 7, analizar: dht, pieza: "dht" }, aire: { nombre: "humedad del aire", corto: "aire", expr: "dht.readHumidity()", inicio: 50, desde: 7, analizar: dht, pieza: "dht" },
   lluvia: { nombre: "lluvia", expr: "analogRead(A3)", inicio: 300, desde: 99, pieza: "lluvia" }, /* solo en ejercicios */
+  sonido: { nombre: "sonido", expr: "analogRead(A5)", inicio: 300, desde: 99, pieza: "sonido" }, humo: { nombre: "humo", expr: "analogRead(A3)", inicio: 300, desde: 99, pieza: "humo" },
   nivel: { nombre: "nivel", expr: "analogRead(A2)", inicio: 500, desde: 8, pieza: "nivel" }, ...Object.fromEntries(VARIABLES.map((v) => [v, { nombre: v, expr: v, inicio: 3, desde: 9, analizar: (info) => info.glob.add(`int ${v} = 0;`) }])),
 };
 const lista1 = (b, f, l, t) => `<select class="fld" data-f="${f}" aria-label="${t}">${l.map(([v, n]) => `<option value="${v}"${v === b[f] ? " selected" : ""}>${n}</option>`).join("")}</select>`;
@@ -1149,7 +1355,7 @@ for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medir
 }
 /* Aparatos: un LED en el pin 8 y un ventilador (simulado) en el 9 */
 const APARATOS = { luz: { nombre: "la luz", pin: 8, desde: 6 }, ventilador: { nombre: "el ventilador", pin: 9, desde: 7 } };
-const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => (M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
+const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => !M.bioma && (M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
 for (const tipo of ["encender", "apagar"]) Codigo.bloque({
   tipo, clase: "gra", paleta: tipo, opciones: aparatos, nuevo: () => ({ type: tipo, op: aparatos()[0][0] }),
   html: (b, u) => `<div class="blk gra" data-b="${b.id}">${ICONO[tipo]}<span>${tipo}</span>${lista1(b, "op", aparatos(), "Aparato")}${u.x(b)}</div>`,
@@ -1157,7 +1363,7 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
 });
 /* Decisiones. «si» solo tiene un camino; «si no» tiene dos; «siy» une dos preguntas y permite «no es» */
 const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
-const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k].test(m.mapa.join(""))));
+const sensoresDe = (m) => m.sensores || (m.bioma ? [] : Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde && !"xy".includes(k) : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k]?.test(m.mapa.join("")))));
 for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
   const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
@@ -1199,11 +1405,10 @@ const conNumero = () => bloquesDe(M).includes("repn");
 Codigo.bloque({
   tipo: "trabajar", clase: "fun", paleta: "trabajar", nuevo: () => ({ type: "trabajar", n: 3 }),
   html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>trabajar</span>${conNumero() ? `<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">` : ""}${u.x(b)}</div>`,
-  analizar(b, info) { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); },
+  analizar: analizarReceta,
   codigo: (b, g, n) => g.linea(`trabajar(${conNumero() ? b.n : ""});`, n, b.id),
   async ejecutar(b, x) {
-    if (!prog.fun.length) throw new Error("La receta de «trabajar» está vacía. Pon bloques en «mi bloque»."); const antes = x.numero; x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error("Tu receta se llama a sí misma y nunca termina. Saca «trabajar» de «mi bloque».");
-    x.numero = b.n; await x.correr(prog.fun); x.numero = antes; x.hondo--; await x.env.paso();
+    const antes = x.numero; x.numero = b.n; await receta(x, "trabajar"); x.numero = antes; await x.env.paso();
   },
 });
 Codigo.bloque({
@@ -1237,6 +1442,7 @@ Codigo.bloque({
 const PASO = 92, X0 = -400, Y0 = 230, ALTO = 92, SUELO = 15, CASA = [-292, 316], ANCHO = 1160, FONDO = 1080;
 /* Centro de una casilla. Los corrales van adelante del huerto y miden el doble */
 function lugar(mapa, f, c) {
+  if (M.bioma) return lugarRobot(c, f);
   const n = mapa.filter((q) => !deCorral(q)).length;
   return f < n ? [X0 + c * PASO, Y0 - f * PASO] : [c ? -508 + c * 206 : -448, Y0 - (n - 1) * PASO - 156 - (f - n) * 200];
 }
@@ -1259,7 +1465,7 @@ function escena(mapa, q) {
   caja(0, 0, -44, 4200, 4200, 4, "#CDB48A", { tex: "tapete", ...plano });
   caja(0, 0, -40, ANCHO + 30, FONDO + 30, 22, "#9A6338", { tex: "madera" });
   caja(0, 0, -18, ANCHO + 4, FONDO + 4, 11, "#6E4630");
-  caja(0, 0, -7, ANCHO, FONDO, 7, "#7DB255", { tex: "pasto", br: 0.05 });
+  caja(0, 0, -7, ANCHO, FONDO, 7, PRADO[q.bioma] || "#7DB255", { tex: "pasto", br: 0.05 });
   con(-ANCHO / 2 - 92, 150, -90, () => {
   const ax = 0, ay = 0;
   caja(ax, ay, -38, 118, 88, 4, "#1C6C86"); caja(ax - 50, ay + 20, -34, 30, 24, 16, "#B9BEC4", { br: 0.9 }); caja(ax - 48, ay - 26, -34, 26, 18, 14, "#26282C");
@@ -1269,6 +1475,7 @@ function escena(mapa, q) {
   });
   pon("cil", 60, -FONDO / 2 - 70, -40, 17, 17, 240, "#E8A92E", { eje: "x", rz: 7 }); pon("cil", 196, -FONDO / 2 - 53, -40, 17, 17, 36, "#EBCB9A", { eje: "x", rz: 7, r2: 1 }); pon("cil", -70, -FONDO / 2 - 86, -40, 17, 17, 22, "#D8756B", { eje: "x", rz: 7 });
 
+  if (q.bioma) paisaje(q, { pivote, con, g0, lapiz }); else {
   /* Prado y la avenida que une la casa con todo lo demás */
   for (const [x, y, w] of [[-500, -60, 100], [500, -90, 110], [430, -470, 130], [-470, -440, 120], [60, 420, 170], [330, 330, 100], [-60, -500, 90]]) cil(x, y, -0.6, w, w, 0.9, "#8CC262", { ...plano, tex: "pasto" });
   caja(0, 300, 0.2, ANCHO - 60, 40, 0.8, "#C9A76B", plano); for (let k = -8; k <= 8; k++) caja(k * 64, 300, 0.6, 26, 3, 0.8, "#E4CDA0", plano);
@@ -1404,10 +1611,12 @@ function escena(mapa, q) {
 
   /* Mascota */
   PERSONAJES[q.mascota](0, 0, 0, { g: "mascota" }, lapiz);
+  }
 
   /* Dron: una sola pieza; solo giran las hélices */
   for (const [tipoDron, suf] of [[q.dron, ""], ...(q.ayudante ? [["ayudante", "2"]] : [])]) {
-  const d = { g: "dron" + suf }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"], condor: ["#26282C", "#F3ECDF", "#CF5638"], pelicano: ["#F3ECDF", "#8D8578", "#E8A22B"], ayudante: ["#8FC4DC", "#2F6FB5", "#1F4E86"], fragata: ["#8E2436", "#26282C", "#F2B632"] }[tipoDron];
+  if (MAQUINA[tipoDron]) { MAQUINA[tipoDron]({ g: "dron" }, ovalado(lapiz)); continue; }
+  const d = { g: "dron" + suf }, [cuerpo, acento, borde] = { explorador: ["#4E8A4A", "#F2B632", "#2F5A34"], libelula: ["#2E9BE6", "#F3ECDF", "#1D3E6E"], semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"], condor: ["#26282C", "#F3ECDF", "#CF5638"], pelicano: ["#F3ECDF", "#8D8578", "#E8A22B"], ayudante: ["#8FC4DC", "#2F6FB5", "#1F4E86"], fragata: ["#8E2436", "#26282C", "#F2B632"] }[tipoDron];
   bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); cil(0, 0, 6, 47, 37, 2.5, borde, d);
   if (tipoDron === "semillero") { caja(-2, 0, 14, 30, 7, 7.5, acento, d); caja(-7, 0, 14, 8, 26, 6, acento, d); cil(-12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, borde, d); }
   if (tipoDron === "nube") { for (const [a, b, w] of [[-10, 0, 26], [5, 7, 20], [3, -8, 19]]) bola(a, b, 9, w, w, w * 0.8, "#EDF3F5", { ...d, br: 0.4 }); cil(0, 0, -22, 27, 27, 14, acento, { ...d, r2: 33 }); }
@@ -1416,6 +1625,8 @@ function escena(mapa, q) {
   if (tipoDron === "condor") { for (const s of [-1, 1]) { for (const [a, w] of [[-6, 34], [-15, 28], [-23, 21]]) caja(a, s * (20 + w / 2), 7, 9, w, 2.5, a === -6 ? cuerpo : acento, { ...d, rz: s * -10 }); } pon("cil", 9, 0, -9, 27, 27, 7, acento, { ...d, eje: "x", br: 0.05 }); caja(-30, 0, 4, 24, 20, 2.5, cuerpo, d); caja(24, 0, 9, 9, 5, 6, borde, d); }
   if (tipoDron === "pelicano") { bola(26, 0, -22, 34, 20, 21, "#E8A22B", { ...d, br: 0.7 }); pon("cil", 40, 0, -6, 7, 13, 34, "#F2C14E", { ...d, eje: "x", r2: 4 }); for (const s of [-1, 1]) for (const [a, w] of [[-4, 26], [-14, 20]]) caja(a, s * (18 + w / 2), 7, 10, w, 2.5, a === -4 ? cuerpo : acento, d); caja(-27, 0, 5, 16, 15, 2.5, acento, d); }
   if (tipoDron === "fragata") { for (const s of [-1, 1]) { for (const [a, w] of [[-2, 36], [-11, 26]]) caja(a, s * (18 + w / 2), 7, 8, w, 2.5, a === -2 ? acento : borde, { ...d, rz: s * -22 }); caja(-34, s * 8, 6, 30, 5, 2.5, acento, { ...d, rz: s * -20 }); } pon("cil", 30, 0, 1, 6, 6, 20, borde, { ...d, eje: "x", r2: 2 }); bola(10, 0, -20, 20, 18, 16, "#D93A2B", { ...d, br: 0.8 }); }
+  if (tipoDron === "explorador") { for (const s of [-1, 1]) caja(-4, s * 15, 10, 24, 5, 6, acento, d); caja(-20, 0, 12, 10, 22, 8, borde, d); } /* mochila y alforjas */
+  if (tipoDron === "libelula") { pon("cil", -36, 0, 1, 8, 8, 46, cuerpo, { ...d, eje: "x" }); for (const a of [-52, -42, -32]) pon("cil", a, 0, 0.5, 9, 9, 3, acento, { ...d, eje: "x" }); for (const s of [-1, 1]) for (const a of [2, -13]) bola(a, s * 30, 12, 13, 44, 2, "#CFEFF6", { ...d, rz: s * (a > 0 ? -14 : 12), br: 1 }); }
   if (tipoDron === "colibri") { pon("cil", 34, 0, 3, 5, 5, 26, "#2B2B30", { ...d, eje: "x", rz: 180, r2: 1 }); for (const g of [-14, 0, 14]) caja(-30, g * 0.5, 7, 28, 6, 2.5, acento, { ...d, rz: g }); bola(-2, 0, 11, 26, 20, 13, acento, { ...d, br: 0.8 }); }
   bola(13, 0, -1, 24, 25, 15, "#22303A", { ...d, br: 1 }); for (const b of [-5, 5]) bola(23.6, b, 5, 4.5, 5, 5, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 });
   if (tipoDron !== "nube") { cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d); }
@@ -1431,10 +1642,12 @@ function escena(mapa, q) {
   for (const a of [-17, 0, 17]) bola(a, 0, 0, 6, 6, 5, "#F2D27A", { g: "semilla", sin: true });
 
   const grupos = Object.fromEntries(Object.entries(g0).map(([k, p]) => [k, [-p[0], -p[1], p[2]]])), v = vista(mapa, q.libre ? "todo" : "huerto");
-  return { tam: [ANCHO, FONDO], camara: { yaw: 1.98, pitch: q.libre ? 0.66 : 0.62, dist: v.dist, centro: [v.cx, v.cy, 10] }, objetos: o, grupos };
+  return { tam: [ANCHO, FONDO], camara: { yaw: q.bioma ? 1.68 : 1.98, pitch: q.bioma ? 0.78 : q.libre ? 0.66 : 0.62, dist: v.dist, centro: [v.cx, v.cy, 10] }, objetos: o, grupos };
 }
 /* Hacia dónde mira la cámara: «todo», «huerto» o «animales». En la computadora la tarjeta tapa la izquierda y se corre un poco */
 function vista(mapa, que) {
+  /* En un bioma hacen falta los números de los dos lados: el tablero entero va en el espacio que deja libre la tarjeta */
+  if (M.bioma) { if (innerWidth < 800) return { dist: 1560, cx: 0, cy: 10 }; const an = innerWidth - 400, k = (innerHeight - 60) / 0.689, dist = Math.max(1240, 1110 * k / (an - 330)); return { dist, cx: 138 * dist / k, cy: -6 }; }
   const filas = mapa.map((q, f) => f).filter((f) => que === "todo" || deCorral(mapa[f]) === (que === "animales")), p = filas.flatMap((f) => [lugar(mapa, f, 0), lugar(mapa, f, mapa[f].length - 1)]);
   const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
   return { dist, cx: -(Math.max(...x) + Math.min(...x)) / 2 + (celu ? 0 : dist * corre), cy: -(Math.max(...y) + Math.min(...y)) / 2 + (que === "animales" ? 10 : que === "todo" && al > 200 ? 45 : celu ? -10 : -20) };
@@ -1526,7 +1739,7 @@ function posarDron(mundo, v, t, s) {
 }
 /* Coloca lo que se mueve. «v» es lo que se ve: x, y, z y rumbo (rz) del dron, giro de hélices, gotas, semillas y mascota. */
 function posar(mundo, v, t, activo = v) {
-  posarDron(mundo, v, t, ""); const w = activo, pon = (g, z, mas) => mundo.grupo(g, { x: -w.x, y: -w.y, z, ...mas });
+  posarDron(mundo, v, t, ""); const w = { ...activo, z: Math.max(82, activo.z) }, pon = (g, z, mas) => mundo.grupo(g, { x: -w.x, y: -w.y, z, ...mas });
   pon("gotas", SUELO + (1 - w.gotas) * (w.z - 60), { ver: w.gotas > 0 ? 1 : 0, esc: w.ancho ? 2 : 1 });
   pon("semilla", 8 + (1 - w.semilla) * (w.z - 26), { ver: w.semilla > 0 ? 1 : 0 });
   if (mundo.grupos.sonda) mundo.grupo("sonda", { x: -v.x + (v.lado || 0) * 66, y: -v.y + (v.lado || 0) * 30, z: v.z + (v.vuela ? Math.sin(t / 380) * 1.6 : 0), rz: v.rz });
@@ -1535,31 +1748,212 @@ function posar(mundo, v, t, activo = v) {
   mundo.encender("ojos", v.vuela ? 1 : 0.25); mundo.encender("led", v.vuela ? 1 : 0.3);
 }
 
+/* Los biomas en 3D: animales, robots y paisajes. Mismas reglas que granja.js: el frente es −y, y cada animal mira hacia +x con el piso en z = 0 */
+const PASO_B = 122, lugarB = (c, f) => [-432 + c * PASO_B, -322 + f * PASO_B], OJO = "#22201E", R = Math.PI / 180;
+
+/* Un cuadrúpedo completo a partir de sus medidas: l largo, a ancho, h patas, t cuerpo, p pata, cuello [largo, ángulo, grosor], cab [largo, ancho, alto],
+   hocico [largo, ancho, alto, color], oreja [ancho, alto, "punta"|"redonda"], cola [largo, ángulo, grosor, color]. Devuelve dónde queda la cabeza y la piel para manchas */
+function cuadrupedo(g, L, o) {
+  const { cil, bola, caja } = L, { l, a, h, t, p, c } = o, zc = h + t / 2, m = { ...g, br: 0.12 };
+  for (const [s, k] of [[l * 0.3, 0], [-l * 0.32, 1]]) for (const q of [-1, 1]) { cil(s, q * a * 0.27, 0, p, p, h + t * 0.45, o.cp || c, { ...m, r2: p * 1.35 }); bola(s + p * 0.15, q * a * 0.27, 0, p * 1.5, p * 1.35, p * 0.8, o.pie || o.cp || c, m); if (k) bola(s, q * a * 0.27, h * 0.75, p * 2, p * 1.5, t * 0.6, c, m); }
+  bola(0, 0, h, l, a, t, c, m); bola(l * 0.24, 0, h + t * 0.02, l * 0.52, a * 1.04, t * 1.05, c, m); bola(-l * 0.26, 0, h + t * 0.03, l * 0.48, a, t, c, m); if (o.panza) bola(0, 0, h - 0.8, l * 0.72, a * 0.8, t * 0.5, o.panza, m);
+  const [n, an, w] = o.cuello, x0 = l * 0.36, z0 = h + t * (o.sube || 0.62), sx = Math.sin(an * R), sz = Math.cos(an * R), hx = x0 + sx * n, hz = z0 + sz * n, [cw, cd, ch] = o.cab;
+  if (n) { cil(x0 - sx * n * 0.12, 0, z0 - sz * n * 0.12, w, w, n * 1.16, /* al inclinarse gira sobre su base */ o.cc || c, { ...m, ry: an, r2: w * 0.72 }); }
+  const cx = hx + cw * 0.22, cz = hz - ch / 2; bola(cx, 0, cz, cw, cd, ch, o.ccab || c, m);
+  if (o.hocico) { const [e, f, k, col] = o.hocico; bola(cx + cw * 0.36 + e * 0.12, 0, cz + ch * 0.06, e, f, k, col, m); bola(cx + cw * 0.36 + e * 0.58, 0, cz + ch * 0.06 + k * 0.52, 3, Math.min(5, f * 0.5), 2.6, o.nariz || OJO, m); }
+  for (const s of [-1, 1]) {
+    const q = o.ojo || 3; bola(cx + cw * 0.27, s * cd * 0.4, cz + ch * 0.55, q, q, q * 1.15, OJO, g); bola(cx + cw * 0.27 + q * 0.32, s * (cd * 0.4 + q * 0.28), cz + ch * 0.55 + q * 0.6, q * 0.36, q * 0.36, q * 0.36, "#FFFFFF", g);
+    if (o.oreja) { const [ow, oh, tipo] = o.oreja; if (tipo === "punta") cil(cx - cw * 0.16, s * cd * 0.36, cz + ch * 0.76, ow, ow * 0.7, oh, o.co || c, { ...m, r2: 1, rx: s * -18 }); else { bola(cx - cw * 0.12, s * cd * 0.42, cz + ch * 0.72, ow * 0.6, ow, oh, o.co || c, m); bola(cx - cw * 0.12 + ow * 0.22, s * cd * 0.42, cz + ch * 0.74, ow * 0.3, ow * 0.6, oh * 0.6, "#D9A08C", m); } }
+  }
+  if (o.cola) { const [cl, ca, cg, col] = o.cola, x = -l * 0.44; cil(x, 0, h + t * 0.66, cg, cg, cl, col || c, { ...m, ry: -ca, r2: cg * 0.7 }); if (o.borla) bola(x - Math.sin(ca * R) * cl, 0, h + t * 0.66 + Math.cos(ca * R) * cl - o.borla[1] / 2, o.borla[0], o.borla[0], o.borla[1], o.borla[2], m); }
+  return { cx, cz, cw, cd, ch, zc, hx, hz, x0, z0, sx, sz, n, w };
+}
+/* Qué tan grueso es el cuerpo en x, de 0 a 1: son tres bolas juntas y manda la que más sobresale */
+const grueso = (o, x) => Math.max(...[[0, 0.5, 1], [0.24, 0.26, 1.045], [-0.26, 0.24, 1.01]].map(([c, r, k]) => { const u = (x / o.l - c) / r; return u * u < 1 ? k * Math.sqrt(1 - u * u) : 0; }));
+/* Manchas repartidas sobre el lomo y los costados, y rayas que lo rodean */
+function manchas(g, L, o, n, w, color) { for (let k = 0; k < n; k++) { const x = o.l * (-0.44 + 0.86 * ((k * 0.7549) % 1)), an = (-105 + 210 * ((k * 0.5698) % 1)) * R, r = grueso(o, x) / 2, y = Math.sin(an) * o.a * r, z = o.h + o.t * 0.51 + Math.cos(an) * o.t * r; L.bola(x, y, z - w * 0.35, w, w * 0.8, w * 0.7, color, { ...g, sin: true }); } }
+function rayas(g, L, o, us, color, w = 2.6) { for (const u of us) { const x = u * o.l / 2, r = grueso(o, x) * 1.1 /* el cilindro tiene caras planas */, H = o.t * r, A = o.a * r; L.pon("cil", x, 0, o.h + o.t * 0.51 - H / 2, H, A, w, color, { ...g, eje: "x", sin: true }); } }
+/* Un ave: patas [alto, grosor, color], cuerpo [largo, ancho, alto, inclinación], cuello [largo, ángulo, grosor], cabeza, pico [largo, grosor, color, caída] */
+function ave(g, L, o) {
+  const { cil, bola, caja, pon } = L, [h, p, cp] = o.patas, [l, a, t, inc] = o.cuerpo, m = { ...g, br: 0.12 }, c = o.c;
+  for (const s of [-1, 1]) { cil(0, s * a * 0.22, 0, p, p, h + t * 0.3, cp, g); bola(0, s * a * 0.22, h * 0.45, p * 1.7, p * 1.7, p * 1.7, cp, g); caja(p, s * a * 0.22, 0, p * 3.4, p * 2.4, 1.2, cp, g); }
+  bola(0, 0, h, l, a, t, c, { ...m, ry: -inc }); for (const s of [-1, 1]) { bola(-l * 0.08, s * a * 0.4, h + t * 0.22, l * 0.8, a * 0.3, t * 0.66, o.ala || c, { ...m, ry: -inc }); bola(-l * 0.34, s * a * 0.36, h + t * 0.24, l * 0.42, a * 0.22, t * 0.4, o.punta || o.ala || c, { ...m, ry: -inc }); }
+  if (o.cola) for (const s of [-1, 0, 1]) caja(-l * 0.5 - o.cola[0] * 0.3, s * o.cola[1] * 0.5, h + t * 0.42, o.cola[0], o.cola[1], 1.8, o.cola[2], { ...m, rz: s * -10, ry: o.cola[3] || 0 });
+  const [n, an, w] = o.cuello, x0 = l * 0.36, z0 = h + t * 0.66, sx = Math.sin(an * R), sz = Math.cos(an * R), hx = x0 + sx * n, hz = z0 + sz * n, k = o.cabeza;
+  if (n) { cil(x0 - sx * n * 0.12, 0, z0 - sz * n * 0.12, w, w, n * 1.12, o.cc || c, { ...m, ry: an, r2: w * 0.75 }); } bola(hx + k * 0.15, 0, hz - k * 0.4, k * 1.15, k * 0.95, k, o.ccab || o.cc || c, m);
+  const [pl, pw, pc, cae] = o.pico; pon("cil", hx + k * 0.6 + pl / 2, 0, hz - pw * 0.35 - (cae || 0), pw * 1.1, pw, pl, pc, { ...g, eje: "x", r2: o.gordo ? pw * 0.62 : 1 }); if (cae) bola(hx + k * 0.6 + pl * 0.94, 0, hz - pw * 0.9 - cae * 1.4, pw * 0.8, pw * 0.7, pw * 1.3, o.gancho || pc, g);
+  for (const s of [-1, 1]) { const q = o.ojo || 2.4; bola(hx + k * 0.42, s * k * 0.36, hz, q, q, q * 1.1, OJO, g); bola(hx + k * 0.42 + q * 0.3, s * (k * 0.36 + q * 0.25), hz + q * 0.55, q * 0.4, q * 0.4, q * 0.4, "#FFFFFF", g); }
+  return { hx, hz, k };
+}
+/* Tronco bajo con hojas, para los que viven en los árboles */
+function percha(g, L, h, hoja = "#3F8F45") { const { cil, bola, pon } = L; cil(-18, 6, 0, 13, 13, h + 14, "#7A5436", { ...g, r2: 9 }); pon("cil", 6, 0, h - 7, 7, 7, 58, "#8A6242", { ...g, eje: "x", r2: 5 }); for (const [a, b, z, w] of [[-20, 8, h + 6, 34], [-34, -2, h + 2, 22], [-6, 16, h + 2, 22]]) bola(a, b, z, w, w, w * 0.62, hoja, { ...g, br: 0.12 }); }
+/* Rana, para dos especies */
+function ranas(g, L, c, panza, mancha) { const { bola, cil } = L; for (const s of [-1, 1]) { bola(-9, s * 10, 0, 21, 9, 11, c, g); bola(-1, s * 14, 0, 13, 7, 3, panza, g); cil(9, s * 8, 0, 4, 4, 11, c, { ...g, ry: 14 }); bola(12, s * 9, 0, 8, 7, 2.4, panza, g); } bola(-1, 0, 4, 32, 22, 16, c, { ...g, ry: -14 }); bola(2, 0, 3.5, 24, 17, 9, panza, g); bola(12, 0, 10, 19, 20, 13, c, g); for (const s of [-1, 1]) { bola(14, s * 7, 19, 8, 7.5, 8, c, g); bola(16.5, s * 8, 20.5, 5, 4.6, 5.4, "#F7E08A", g); bola(18.2, s * 8.4, 21.8, 2.4, 2.4, 3, OJO, g); } if (mancha) for (const [x, y, z, w] of [[-8, 4, 17, 8], [-3, -6, 17.4, 7], [4, 3, 20, 7], [-14, -3, 13, 6], [11, 0, 21.6, 6]]) bola(x, y, z, w, w, 3, mancha, { ...g, sin: true }); }
+/* Lagarto largo y bajo: iguana y cocodrilo */
+function lagarto(g, L, o) { const { bola, cil, caja } = L, { l, c, k } = o; for (const x of [l * 0.22, -l * 0.2]) for (const s of [-1, 1]) { bola(x, s * 10 * k, 2, 11 * k, 9 * k, 8 * k, c, g); caja(x + 5 * k, s * 14 * k, 0, 10 * k, 5 * k, 2.4, o.pie || c, { ...g, rz: s * 20 }); } bola(0, 0, 3, l * 0.68, 20 * k, 14 * k, c, g); bola(0, 0, 2, l * 0.58, 16 * k, 8 * k, o.panza, g); for (let i = 0; i < 6; i++) bola(-l * 0.3 - i * l * 0.085, Math.sin(i * 0.8) * 3 * k, 3, l * 0.17, (13 - i * 1.9) * k, (11 - i * 1.6) * k, c, g); }
+
+const ovalado = (L) => { const pon = (f, x, y, z, w, d, h, c, m) => L.pon(f, x, y, z, w, d, h, c, { ...m, oval: true }); return { ...L, pon, cil: (...a) => pon("cil", ...a), bola: (...a) => pon("esfera", ...a) }; };
+/* r: cuánto se pasea; z: altura si vuela; fijo: no camina (está en una rama o flota) */
+const FORMA = {
+  mono: { fijo: true, uno(g, L) { const { bola, cil, pon } = L, c = "#7A4A2A", k = "#E8C79C"; percha(g, L, 34); bola(6, 0, 33, 19, 17, 23, c, g); bola(9, 0, 35, 13, 13, 17, k, g); bola(9, 0, 52, 21, 20, 19, c, g); bola(14, 0, 53, 13, 15, 14, k, g); bola(18, 0, 54, 8, 9, 7, "#F3DDBC", g); bola(21.6, 0, 58.5, 2.6, 3.4, 2, OJO, g); for (const s of [-1, 1]) { bola(8, s * 11, 57, 5, 7, 8, k, g); bola(18.6, s * 3.6, 61, 3, 3, 3.6, OJO, g); bola(12, s * 9, 31, 17, 7, 8, c, g); cil(20, s * 9, 25, 4.5, 4.5, 11, c, g); cil(13, s * 10.5, 34, 5, 5, 19, c, { ...g, ry: -22 }); bola(17, s * 10.5, 33, 6, 6, 5, k, g); } for (let i = 0; i < 9; i++) bola(-4 - Math.sin(i * 0.42) * 9, 4, 33 - i * 3.2 + (i > 6 ? (i - 6) * 5 : 0), 5, 5, 5.5, c, g); } },
+  guacamayo: { fijo: true, uno(g, L) { const { bola, caja, pon } = L; percha(g, L, 32); const c = "#D9342B"; bola(6, 0, 34, 18, 17, 29, c, { ...g, ry: 10 }); bola(11, 0, 57, 18, 16, 17, c, g); bola(16, 0, 58, 10, 13.5, 11, "#F6EFE2", g); bola(21.5, 0, 58, 9, 7, 12, "#F3E3C4", g); bola(24.5, 0, 55.5, 5, 5, 8, "#2B2B30", g); for (const s of [-1, 1]) { bola(2, s * 8, 36, 13, 6, 25, "#F2B632", { ...g, ry: 14 }); bola(-1, s * 8.6, 31, 11, 5, 21, "#2F6FB5", { ...g, ry: 16 }); bola(18.4, s * 6, 64, 3, 2.4, 3.2, OJO, g); caja(8, s * 3.5, 32.5, 7, 3, 3, "#3A3A3E", g); } for (const [y, a] of [[-2, "#D9342B"], [2, "#2F6FB5"], [0, "#D9342B"]]) caja(-6, y, 6, 3.5, 4, 32, a, { ...g, ry: 14 }); } },
+  capibara: { uno(g, L) { const o = { l: 48, a: 26, h: 10, t: 26, p: 6.5, c: "#A8713C", cp: "#7E5230", pie: "#5A3A24", panza: "#C08C54", cuello: [8, 55, 18], cab: [25, 17, 18], hocico: [15, 15, 13, "#8E5E36"], oreja: [6, 6, "redonda"], ojo: 2.8 }; cuadrupedo(g, L, o); } },
+  ranita: { r: 9, uno(g, L) { ranas(g, L, "#1F6FC2", "#F0B429", "#16324A"); } },
+  mariposa: { r: 26, z: 40, uno(g, L) { const { bola, cil, pon } = L; pon("cil", 0, 0, 0, 4, 4, 22, "#2B2320", { ...g, eje: "x" }); bola(12, 0, -1, 6, 6, 6, "#2B2320", g); for (const s of [-1, 1]) { bola(5, s * 15, 5, 26, 27, 1.8, "#1D2B4A", { ...g, rx: s * 16, rz: s * 24 }); bola(5, s * 15, 6, 21, 21, 1.8, "#2E9BE6", { ...g, rx: s * 16, rz: s * 24, br: 1 }); bola(-9, s * 11, 4, 19, 19, 1.8, "#1D2B4A", { ...g, rx: s * 16 }); bola(-9, s * 11, 5, 14, 14, 1.8, "#58B9F2", { ...g, rx: s * 16, br: 1 }); cil(17, s * 2.5, 3, 0.9, 0.9, 9, "#2B2320", { ...g, ry: 40, rx: s * -20 }); } } },
+  tucan: { fijo: true, uno(g, L) { const { bola, caja, pon } = L; percha(g, L, 30); bola(5, 0, 32, 20, 18, 27, "#22242A", { ...g, ry: 12 }); bola(11, 0, 40, 12, 14, 17, "#F6E7A8", g); bola(10, 0, 54, 18, 16, 16, "#22242A", g); bola(14, 0, 54, 11, 14, 11, "#F6E7A8", g); pon("cil", 31, 0, 55, 11, 8, 27, "#F08A24", { ...g, eje: "x", r2: 4 }); bola(43, 0, 54.5, 8, 6, 8, "#26282C", g); caja(28, 0, 65, 21, 2.4, 1.8, "#F7C948", { ...g, ry: 8 }); for (const s of [-1, 1]) { bola(1, s * 8.5, 35, 13, 5, 23, "#17191E", { ...g, ry: 14 }); bola(14.6, s * 6.4, 60, 6, 3.4, 6, "#3E9ED6", g); bola(16.4, s * 7.4, 61.4, 2.8, 2, 3.2, OJO, g); } caja(-7, 0, 17, 4, 10, 21, "#17191E", { ...g, ry: 16 }); bola(-4, 0, 34, 8, 9, 6, "#D93A2B", g); } },
+  perezoso: { fijo: true, uno(g, L) { const { cil, bola, pon } = L, c = "#9C8462", k = "#EADBBD"; for (const a of [-34, 34]) cil(a, 3, 0, 11, 11, 66, "#7A5436", { ...g, r2: 8 }); pon("cil", 0, 0, 54, 8, 8, 84, "#8A6242", { ...g, eje: "x" }); for (const [a, b, z, w] of [[-36, 4, 58, 34], [36, 4, 58, 32], [-20, 10, 66, 22], [22, -4, 66, 20]]) bola(a, b, z, w, w, w * 0.6, "#3F8F45", { ...g, br: 0.12 }); bola(0, 0, 22, 40, 22, 21, c, g); bola(-2, 0, 21, 28, 17, 10, "#B79C74", g); bola(21, 0, 24, 21, 20, 19, c, g); bola(25, -2, 24.5, 15, 17, 15, k, g); bola(31.6, -2, 30, 4.4, 5.4, 3.8, "#4A3426", g); for (const s of [-1, 1]) { bola(28.6, -2 + s * 5, 31, 6.4, 6.6, 4.6, "#5E4630", g); bola(31, -2 + s * 5, 32, 2.6, 2.6, 3, OJO, g); } for (const a of [-14, 12]) for (const s of [-1, 1]) { cil(a, s * 5, 36, 7, 7, 25, c, g); bola(a, s * 4, 58, 9, 11, 7, c, g); } } },
+  tapir: { uno(g, L) { const o = { l: 54, a: 26, h: 14, t: 28, p: 7, c: "#4A3C36", cp: "#3A2E2A", panza: "#5A4A42", cuello: [12, 48, 18], cab: [23, 16, 18], hocico: [15, 10, 10, "#5A4A42"], oreja: [6, 9, "redonda"], ojo: 2.8 }, q = cuadrupedo(g, L, o); for (let i = 0; i < 5; i++) L.bola(q.cx + q.cw * 0.36 + 6 + i * 1.6, 0, q.cz + 1 - i * 2.4, 8 - i * 0.5, 7 - i * 0.4, 7, "#5A4A42", g); L.bola(-2, 0, o.h + 4, 34, 27, 26, "#6A5850", g); } },
+  armadillo: { r: 12, uno(g, L) { const { bola, cil, pon } = L; for (const a of [-11, 11]) for (const s of [-1, 1]) cil(a, s * 7, 0, 5, 5, 8, "#B99A80", g); bola(0, 0, 4, 42, 27, 24, "#B9A08C", g); for (const [x, w] of [[-13, 0.8], [-8, 0.93], [-3, 1], [2, 1], [7, 0.95], [12, 0.82]]) pon("cil", x, 0, 16 - 13.6 * w, 27.2 * w, 30.4 * w, 3.4, "#8E7462", { ...g, eje: "x" }); bola(0, 0, 3, 34, 20, 8, "#D9C2AC", g); bola(23, 0, 7, 17, 12, 12, "#B9A08C", g); pon("cil", 34, 0, 9, 7, 6, 13, "#D0B59E", { ...g, eje: "x", r2: 3 }); bola(40, 0, 10, 3.4, 4, 3.4, "#5A4038", g); for (const s of [-1, 1]) { bola(18, s * 5, 17, 4, 6, 10, "#D0B59E", g); bola(28, s * 4.4, 13.6, 2.4, 2.4, 2.8, OJO, g); } pon("cil", -27, 0, 6, 6, 6, 20, "#A98E7A", { ...g, eje: "x", rz: 180, r2: 1.5 }); } },
+  boa: { fijo: true, uno(g, L) { const { bola } = L; for (let i = 0; i < 46; i++) { const a = i * 0.42, r = 25 - i * 0.33, z = i * 0.42, w = 10 + Math.min(3, i * 0.2); bola(Math.cos(a) * r, Math.sin(a) * r, z, w, w, w * 0.95, i % 4 < 2 ? "#5E8A3A" : "#A9A24A", g); if (i % 4 === 0) bola(Math.cos(a) * r, Math.sin(a) * r, z + w * 0.72, w * 0.7, w * 0.7, 3, "#3A4A20", { ...g, sin: true }); } for (let i = 0; i < 7; i++) bola(6 + i * 2.6, 2, 19 + i * 3.4, 10.5, 10, 10, i % 2 ? "#5E8A3A" : "#A9A24A", g); bola(28, 2, 39, 21, 14, 12, "#5E8A3A", g); bola(35, 2, 39.5, 11, 11, 8, "#8FA548", g); for (const s of [-1, 1]) { bola(32, 2 + s * 5.4, 46, 4, 3, 4.4, "#F2D04A", g); bola(33.4, 2 + s * 6, 47, 1.9, 1.7, 2.8, OJO, g); } L.caja(43, 2, 42, 8, 1.6, 1, "#D8466B", g); } },
+  arpia: { fijo: true, uno(g, L) { const { bola, cil, caja, pon } = L; percha(g, L, 32); bola(4, 0, 34, 25, 25, 33, "#F1ECE2", { ...g, ry: 6 }); bola(8, 0, 53, 19, 23, 12, "#3E424A", g); for (const s of [-1, 1]) { bola(-1, s * 12, 33, 19, 9, 34, "#50555F", { ...g, ry: 10 }); bola(-5, s * 12, 28, 12, 7, 25, "#33373E", { ...g, ry: 12 }); cil(7, s * 6, 31, 7, 7, 8, "#F1ECE2", g); caja(11, s * 6, 31, 10, 6, 3.4, "#E8B62E", g); cil(4, s * 5, 78, 6, 3, 14, "#50555F", { ...g, r2: 1, rx: s * -24, ry: -22 }); bola(16, s * 5.4, 72, 3.6, 3, 4, "#F0B429", g); bola(17.4, s * 5.8, 73, 1.9, 1.7, 2.4, OJO, g); } bola(9, 0, 62, 21, 20, 20, "#C9CCD2", g); pon("cil", 23, 0, 67, 7, 5.4, 9, "#3A3A3E", { ...g, eje: "x", r2: 3.4 }); bola(27, 0, 62.5, 4, 4, 8, "#26282C", g); for (const y of [-5, 0, 5]) caja(-11, y, 8, 3, 6, 32, y ? "#50555F" : "#D9D5CC", { ...g, ry: 12 }); } },
+  jaguar: { uno(g, L) { const o = { l: 54, a: 22, h: 16, t: 21, p: 7, c: "#E3A23C", panza: "#F7EBD0", cuello: [10, 52, 15], cab: [21, 19, 18], hocico: [11, 12, 9, "#F7EBD0"], oreja: [7, 7, "redonda"], cola: [30, 62, 4.6], borla: [6, 7, "#3A2A1C"], nariz: "#B5574A" }; cuadrupedo(g, L, o); manchas(g, L, o, 30, 6.4, "#4A331E"); } },
+
+  cebra: { uno(g, L) { const o = { l: 50, a: 21, h: 23, t: 21, p: 5, c: "#F6F3EC", pie: "#26262A", cuello: [23, 38, 11], cab: [19, 11, 12], hocico: [12, 9.5, 9, "#3A3A3E"], oreja: [4.6, 9, "punta"], cola: [21, 158, 3.4], borla: [5, 9, "#26262A"] }, q = cuadrupedo(g, L, o); rayas(g, L, o, [-0.82, -0.62, -0.42, -0.22, -0.02, 0.18, 0.38, 0.58, 0.76], "#2B2B30"); for (const k of [0.15, 0.4, 0.65, 0.9]) L.cil(q.x0 + q.sx * q.n * k, 0, q.z0 + q.sz * q.n * k - 1.3, 12.4 - k * 3, 12.4 - k * 3, 2.6, "#2B2B30", { ...g, ry: 38, sin: true }); for (let k = 0; k < 7; k++) L.caja(q.x0 - 5 + q.sx * q.n * k / 6, 0, q.z0 + 3 + q.sz * q.n * k / 6, 5, 2.6, 8, k % 2 ? "#F6F3EC" : "#2B2B30", { ...g, ry: 38 }); for (const x of [15, -16]) for (const s of [-1, 1]) for (const z of [8, 14]) L.cil(x, s * 5.7, z, 6.4, 6.4, 2.2, "#2B2B30", { ...g, sin: true }); } },
+  suricata: { r: 8, uno(g, L) { const { bola, cil, caja } = L, c = "#C9A268"; for (const s of [-1, 1]) { bola(1, s * 5, 0, 13, 6.4, 5, c, g); cil(-1, s * 4.6, 2, 7.4, 7.4, 14, c, g); cil(8, s * 5.6, 22, 4, 4, 15, c, { ...g, ry: -24 }); bola(11.4, s * 4, 20.5, 5, 4.6, 5, "#8A6A3E", g); } bola(0, 0, 10, 17, 16, 32, c, g); bola(3.4, 0, 13, 12.4, 12.6, 25, "#EFDFBE", g); bola(3, 0, 38, 18, 15, 15, c, g); bola(11, 0, 39.5, 11, 8, 8, "#EFDFBE", g); bola(16, 0, 43, 3.4, 3.8, 3, OJO, g); for (const s of [-1, 1]) { bola(8, s * 5, 44, 5.4, 4.4, 5.4, "#4A3524", g); bola(10, s * 5.8, 45.4, 2.6, 2.2, 2.8, "#F7F0E0", g); bola(10.8, s * 6.1, 45.8, 1.6, 1.5, 2, OJO, g); bola(1, s * 7.4, 45, 4, 3.4, 5, "#4A3524", g); } cil(-14, 0, -2, 4, 4, 23, c, { ...g, ry: 62, r2: 5 }); for (const z of [17, 22, 27]) caja(-7.4, 0, z, 3.4, 9, 1.8, "#8A6A3E", { ...g, sin: true }); } },
+  avestruz: { uno(g, L) { ave(g, L, { patas: [31, 4.4, "#E0B8A0"], cuerpo: [39, 29, 27, 6], c: "#2B2B30", ala: "#26262A", punta: "#F6F3EC", cola: [15, 8, "#F6F3EC", 24], cuello: [40, 12, 6.4], cc: "#E0B8A0", cabeza: 12, pico: [9, 6, "#D98C5A"], ojo: 3.4 }); } },
+  jirafa: { uno(g, L) { const o = { l: 44, a: 21, h: 36, t: 22, p: 5.4, c: "#F0C766", pie: "#6E4A2E", cuello: [46, 18, 12], sube: 0.6, cab: [20, 11, 12], hocico: [11, 9, 8, "#F6E3B4"], oreja: [4.4, 8, "punta"], cola: [20, 160, 3], borla: [5, 8, "#4A331E"] }, q = cuadrupedo(g, L, o); manchas(g, L, o, 22, 9, "#A8642C"); for (let k = 0; k < 13; k++) { const u = 0.06 + k / 13 * 0.84, an = k * 2.4, r = 6.1 - u * 1.6; L.bola(q.x0 + q.sx * q.n * u + Math.cos(an) * r * 0.9, Math.sin(an) * r, q.z0 + q.sz * q.n * u - 3, 5, 5, 6, "#A8642C", { ...g, sin: true }); } for (const s of [-1, 1]) { L.cil(q.cx - 3, s * 2.8, q.cz + 10, 2.4, 2.4, 9, "#F0C766", g); L.bola(q.cx - 3, s * 2.8, q.cz + 18, 4, 4, 4, "#4A331E", g); } } },
+  gacela: { uno(g, L) { const o = { l: 40, a: 16, h: 24, t: 17, p: 3.8, c: "#C98A4B", pie: "#3A2A1C", panza: "#FBF5E8", cuello: [19, 26, 8.4], cab: [16, 10, 11], hocico: [10, 7.4, 7, "#FBF5E8"], oreja: [4.6, 10, "punta"], cola: [9, 130, 3, "#3A2A1C"] }, q = cuadrupedo(g, L, o); for (const s of [-1, 1]) { L.bola(0, s * 7.2, o.h + 5, 29, 2.6, 4.6, "#4A2F1C", { ...g, sin: true }); L.cil(q.cx - 3, s * 2.6, q.cz + 9, 2.8, 2.8, 14, "#3A3230", { ...g, ry: -14, rx: s * -8 }); L.cil(q.cx - 5.6, s * 4.4, q.cz + 21, 2.2, 2.2, 11, "#3A3230", { ...g, r2: 0.8, ry: 14 }); } } },
+  flamenco: { r: 8, uno(g, L) { const c = "#F08AA0", q = ave(g, L, { patas: [33, 2.6, "#E8708A"], cuerpo: [30, 18, 18, 8], c, ala: "#E8708A", punta: "#C94560", cola: [8, 5, "#E8708A"], cuello: [0, 0, 0], cabeza: 0.01, pico: [0.1, 0.1, c], ojo: 0.1 }), b = (x, z, w) => L.bola(x, 0, z, w, w, w, c, g); for (let i = 0; i <= 14; i++) { const u = i / 14; b(11 + Math.sin(u * 5.2) * 8 + u * 5, 41 + u * 36, 6.6 - u * 1.6); } L.bola(17, 0, 75, 12, 9, 9, c, g); L.pon("cil", 25, 0, 74.5, 6, 5, 9, "#F7E3DC", { ...g, eje: "x", r2: 2.4 }); L.bola(29, 0, 70, 5, 4.4, 8, "#26262A", g); for (const s of [-1, 1]) L.bola(19.4, s * 3.7, 79, 2.4, 2, 2.6, OJO, g); } },
+  bufalo: { uno(g, L) { const o = { l: 58, a: 30, h: 15, t: 31, p: 8, c: "#4A3A32", cp: "#3A2C26", pie: "#22201E", cuello: [9, 62, 21], cab: [23, 19, 20], hocico: [13, 15, 12, "#2E2420"], oreja: [6, 8, "redonda"], cola: [23, 160, 3.4], borla: [6, 8, "#22201E"], ojo: 3.2 }, q = cuadrupedo(g, L, o); L.bola(11, 0, 24, 33, 28, 27, "#54423A", g); L.bola(q.cx - 3, 0, q.cz + 14, 13, 22, 8, "#8D8578", g); for (const s of [-1, 1]) { L.pon("cil", q.cx - 4, s * 16, q.cz + 12, 7, 7, 15, "#8D8578", { ...g, eje: "y", rz: 0 }); L.cil(q.cx - 4, s * 23, q.cz + 14, 6, 6, 13, "#B8B09F", { ...g, r2: 1, rx: s * 14 }); } } },
+  rinoceronte: { uno(g, L) { const o = { l: 66, a: 33, h: 14, t: 34, p: 10, c: "#A3A6A8", cp: "#8D9092", pie: "#74787A", cuello: [11, 66, 24], cab: [31, 20, 21], hocico: [17, 17, 15, "#969A9C"], oreja: [6, 10, "punta"], cola: [18, 160, 3.4], ojo: 3 }, q = cuadrupedo(g, L, o); L.bola(15, 0, 19, 24, 34.6, 31, "#969A9C", g); L.bola(-17, 0, 18, 25, 34, 31, "#969A9C", g); L.cil(q.cx + 23, 0, q.cz + 11, 9, 9, 23, "#EFE6D2", { ...g, r2: 1, ry: 16 }); L.cil(q.cx + 11, 0, q.cz + 16, 7, 7, 11, "#EFE6D2", { ...g, r2: 1.4, ry: 8 }); } },
+  guepardo: { uno(g, L) { const o = { l: 50, a: 17, h: 23, t: 17, p: 4.8, c: "#EFC05E", panza: "#FBF3DE", cuello: [12, 44, 11], cab: [16, 15, 14], hocico: [9, 9, 7, "#FBF3DE"], oreja: [5.6, 5.6, "redonda"], cola: [32, 72, 4], borla: [6, 7, "#3A2A1C"] }, q = cuadrupedo(g, L, o); manchas(g, L, o, 40, 4, "#3A2A1C"); for (const s of [-1, 1]) L.bola(q.cx + 6, s * 4.4, q.cz + 3, 2, 1.6, 7, "#3A2A1C", { ...g, sin: true }); } },
+  elefante: { uno(g, L) { const { bola, cil, pon } = L, c = "#9AA3AC", o = { l: 66, a: 40, h: 23, t: 43, p: 13, c, cp: "#8B949D", pie: "#7A838C", cuello: [8, 62, 28], sube: 0.76, cab: [31, 30, 32], cola: [23, 165, 3.6], borla: [5, 7, "#4A5058"], ojo: 3.8 }, q = cuadrupedo(g, L, o); for (const s of [-1, 1]) { bola(q.cx - 8, s * 23, q.cz - 3, 8, 28, 34, "#8B949D", { ...g, rz: s * 22 }); bola(q.cx - 6, s * 23, q.cz + 1, 6, 21, 26, "#C9A6A6", { ...g, rz: s * 22 }); pon("cil", q.cx + 23, s * 7, q.cz + 2, 4.4, 4.4, 19, "#F7F1E0", { ...g, eje: "x", r2: 1.4, rz: s * 6 }); } for (let i = 0; i < 9; i++) bola(q.cx + 15 + Math.sin(i * 0.36) * 9, 0, q.cz + 9 - i * 5, 13 - i * 0.8, 13 - i * 0.8, 10, c, g); } },
+  hipopotamo: { uno(g, L) { const o = { l: 62, a: 36, h: 8, t: 35, p: 11, c: "#8E7A86", cp: "#7D6A76", panza: "#D3A6A6", cuello: [9, 66, 27], cab: [28, 26, 24], ojo: 3.4, oreja: [6, 6, "redonda"], cola: [10, 150, 4] }, q = cuadrupedo(g, L, o); L.bola(q.cx + 18, 0, q.cz - 3, 26, 30, 22, "#A98E98", g); L.bola(q.cx + 19, 0, q.cz - 5, 21, 26, 11, "#D3A6A6", g); for (const s of [-1, 1]) { L.bola(q.cx + 23, s * 6, q.cz + 15.6, 5, 5, 4, "#5E4A56", g); L.cil(q.cx + 25, s * 7.5, q.cz + 2, 3.6, 3.6, 5, "#FBF5E8", g); } } },
+  leon: { uno(g, L) { const { bola } = L, o = { l: 54, a: 22, h: 17, t: 22, p: 7, c: "#E0AC55", panza: "#F5E3BC", cuello: [11, 48, 15], cab: [19, 17, 17], hocico: [11, 11, 9, "#F5E3BC"], oreja: [6.4, 6.4, "redonda"], cola: [29, 66, 4], borla: [8, 10, "#7A4522"], nariz: "#5E342A" }, q = cuadrupedo(g, L, o), M = "#9A5A2A"; bola(q.cx - 9, 0, q.cz - 10, 22, 37, 38, M, g); for (let k = 0; k < 11; k++) { const a = k / 11 * Math.PI * 2; bola(q.cx - 4, Math.cos(a) * 14, q.cz + 3 + Math.sin(a) * 14, 14, 13, 13, k % 2 ? "#B36C32" : M, g); } bola(q.cx - 14, 0, q.cz - 18, 20, 23, 24, M, g); bola(q.cx + 1, 0, q.cz, 19, 17, 17, "#E8B861", g); } },
+
+  cangrejo: { r: 12, uno(g, L) { const { bola, cil, caja } = L, c = "#D9472B"; bola(0, 0, 8, 26, 36, 15, c, g); bola(0, 0, 7, 22, 30, 9, "#F0A06A", g); for (const s of [-1, 1]) { for (const [x, r] of [[-8, -26], [-2, -6], [4, 14]]) { caja(x, s * 20, 10, 4, 14, 3.6, c, { ...g, rz: s * r, rx: s * 20 }); cil(x + (r > 0 ? 3 : r < -20 ? -5 : -1), s * 28, 0, 3.4, 3.4, 13, "#B5371F", { ...g, rx: s * 12 }); } bola(14, s * 14, 10, 13, 8, 8, c, g); bola(24, s * 13, 9, 17, 12, 11, "#E85C3C", g); bola(32, s * 10, 11, 12, 4.6, 6, "#E85C3C", { ...g, rz: s * -20 }); bola(32, s * 16.4, 11, 11, 4, 5, "#B5371F", { ...g, rz: s * 10 }); cil(10, s * 5, 20, 2.4, 2.4, 9, c, g); bola(10.6, s * 5, 27, 6, 6, 6, "#FFFFFF", g); bola(13, s * 5, 28.6, 2.8, 2.8, 3, OJO, g); } } },
+  rana: { r: 9, uno(g, L) { ranas(g, L, "#5FA83E", "#DCE8A0", "#3E7A2C"); } },
+  iguana: { r: 7, uno(g, L) { const o = { l: 62, k: 0.86, c: "#6FA544", panza: "#A9C66A", pie: "#55842F" }; lagarto(g, L, o); L.bola(24, 0, 6, 22, 14, 14, o.c, g); L.bola(33, 0, 7, 12, 11, 9, "#86B853", g); L.bola(23, 0, 1, 9, 5, 11, "#D98A3A", g); for (let k = 0; k < 11; k++) L.cil(20 - k * 5.4, 0, 14 - Math.max(0, k - 6) * 1.2 + (k < 2 ? 4 : 0), 5, 2, 8 - k * 0.35, "#D98A3A", { ...g, r2: 0.8, ry: -12 }); for (const s of [-1, 1]) { L.bola(27, s * 5.6, 13, 4.4, 3, 4.4, "#F2D04A", g); L.bola(28, s * 6.4, 14, 2.2, 1.8, 2.6, OJO, g); L.bola(21, s * 6, 8, 5, 2.6, 5, "#A9C66A", g); } } },
+  pelicanoPardo: { r: 14, flota: true, uno(g, L) { const { bola, pon, cil, caja } = L, c = "#A08A72"; bola(0, 0, 0, 42, 25, 22, c, g); for (const s of [-1, 1]) { bola(-4, s * 11, 6, 34, 7, 15, "#7A6652", g); bola(-15, s * 10, 7, 19, 5, 9, "#4A3C30", g); } for (const y of [-5, 0, 5]) caja(-24, y, 12, 13, 6, 2, "#5E4C3C", { ...g, ry: 12 }); for (let i = 0; i < 9; i++) bola(15 + Math.sin(i * 0.62) * 5, 0, 13 + i * 3.7, 10 - i * 0.3, 9.4 - i * 0.3, 8, i > 5 ? "#F3E9D0" : "#F6F1E6", g); bola(18, 0, 44, 16, 13, 13, "#F6EBC8", g); pon("cil", 39, 0, 47, 6.4, 7.4, 32, "#E8A23C", { ...g, eje: "x", r2: 3.4 }); bola(35, 0, 37, 28, 9, 15, "#C96F3E", g); for (const s of [-1, 1]) bola(23, s * 5.4, 50, 2.8, 2.2, 3, OJO, g); } },
+  garza: { r: 7, uno(g, L) { const { bola } = L; ave(g, L, { patas: [35, 2.6, "#3A3A3E"], cuerpo: [32, 15, 16, 14], c: "#FBFAF5", ala: "#EEF1F3", punta: "#DDE4E8", cola: [11, 5, "#EEF1F3"], cuello: [0, 0, 0], cabeza: 0.01, pico: [0.1, 0.1, "#FBFAF5"], ojo: 0.1 }); for (let i = 0; i <= 12; i++) { const u = i / 12; bola(12 + Math.sin(u * 6) * 5 + u * 3, 0, 44 + u * 32, 6.4 - u * 1.6, 6 - u * 1.6, 6, "#FBFAF5", g); } bola(16, 0, 74, 11, 7.6, 7.6, "#FBFAF5", g); L.pon("cil", 28, 0, 75.4, 3.6, 3.4, 17, "#F0B429", { ...g, eje: "x", r2: 0.8 }); L.caja(6, 0, 80, 13, 1.6, 1.6, "#DDE4E8", { ...g, ry: -16 }); for (const s of [-1, 1]) bola(19, s * 3.2, 78, 2.2, 1.8, 2.4, OJO, g); } },
+  ibis: { r: 9, uno(g, L) { const c = "#E0402E", q = ave(g, L, { patas: [20, 2.6, "#E88A7A"], cuerpo: [30, 17, 17, 10], c, ala: "#CF3424", punta: "#2B2320", cola: [9, 5, "#CF3424"], cuello: [15, 24, 6], cabeza: 10, pico: [0.1, 0.1, c], ojo: 2.4 }); for (let i = 0; i < 8; i++) L.bola(q.hx + 6 + i * 1.8, 0, q.hz - 2 - i * i * 0.15, 4, 3.8 - i * 0.28, 3.8 - i * 0.28, "#C98A72", g); } },
+  tortugaVerde: { r: 7, uno(g, L) { const { bola, cil } = L, c = "#8FAE72"; for (const s of [-1, 1]) { bola(14, s * 20, 2, 17, 27, 5, c, { ...g, rz: s * -28 }); bola(-17, s * 14, 1.4, 16, 12, 4, c, { ...g, rz: s * 30 }); } bola(0, 0, 1, 46, 37, 13, "#D9CC94", g); bola(0, 0, 4, 47, 38, 22, "#4F7A3C", g); for (const [x, y, z, w] of [[0, 0, 23.4, 14], [12, 0, 20.6, 11], [-12, 0, 20.6, 11], [5, 10.4, 19, 11], [5, -10.4, 19, 11], [-7, 10.4, 19, 11], [-7, -10.4, 19, 11]]) bola(x, y, z - 1.4, w, w, 4, "#7FA552", { ...g, sin: true }); bola(29, 0, 6, 19, 14, 13, c, g); bola(36, 0, 7, 7, 8, 7, "#B9CC96", g); for (const s of [-1, 1]) bola(33, s * 5.2, 12, 2.8, 2.4, 3.2, OJO, g); } },
+  nutria: { r: 12, flota: true, uno(g, L) { const { bola, cil } = L, c = "#6E4A30"; bola(0, 0, -3, 46, 19, 17, c, g); bola(1, 0, 4, 33, 14, 11, "#C9A47A", g); bola(25, 0, 0, 19, 18, 17, c, g); bola(30, 0, 5, 12, 13, 11, "#E3C9A2", g); bola(35.4, 0, 11, 4, 5, 3.6, OJO, g); bola(4, 0, 12, 15, 12, 5, "#D9CDB4", g); for (const s of [-1, 1]) { bola(29, s * 5.6, 13, 2.8, 2.6, 3.2, OJO, g); bola(20, s * 7.6, 12, 4.6, 4, 5, c, g); cil(8, s * 7, 8, 5, 5, 11, c, { ...g, rx: s * 34 }); bola(-22, s * 6, 3, 11, 7, 5, "#4E3420", g); } for (let i = 0; i < 6; i++) bola(-24 - i * 4.6, Math.sin(i * 0.7) * 3, 0, 9, 8 - i * 0.8, 6.4 - i * 0.6, c, g); } },
+  mapache: { r: 13, uno(g, L) { const { bola, pon } = L, o = { l: 38, a: 21, h: 9, t: 21, p: 5, c: "#8A8D92", cp: "#3A3A3E", panza: "#B9BCC0", cuello: [6, 58, 15], cab: [20, 20, 17], hocico: [11, 8.6, 8, "#F3F1EC"], oreja: [7, 8, "punta"], ojo: 3 }, q = cuadrupedo(g, L, o); for (const s of [-1, 1]) { bola(q.cx + 4.4, s * 6, q.cz + 6.6, 8, 8, 7, "#2B2B30", g); bola(q.cx + 7.6, s * 6.6, q.cz + 8.6, 3, 3, 3.4, "#FFFFFF", g); bola(q.cx + 8.6, s * 6.9, q.cz + 9, 2, 2, 2.4, OJO, g); bola(q.cx + 2, s * 5, q.cz + 13, 8, 7, 3.4, "#F3F1EC", g); } for (let i = 0; i < 6; i++) bola(-19 - i * 5, 0, 16 + i * 2.6, 12, 12, 12, i % 2 ? "#2B2B30" : "#8A8D92", g); } },
+  manati: { r: 11, flota: true, uno(g, L) { const { bola } = L, c = "#8C959C"; bola(0, 0, -6, 62, 33, 29, c, g); bola(26, 0, -3, 27, 24, 23, c, g); bola(37, 0, -3, 15, 19, 15, "#A9B1B6", g); for (const s of [-1, 1]) { bola(42.6, s * 3.6, 7, 2.6, 2.6, 2.2, "#4A5058", g); bola(33, s * 8.6, 12, 2.8, 2.6, 3, OJO, g); bola(13, s * 18, -1, 17, 13, 5, "#7D868D", { ...g, rz: s * -30 }); } bola(-29, 0, -2, 23, 19, 15, c, g); bola(-43, 0, 1, 19, 32, 5, "#7D868D", g); } },
+  delfin: { r: 24, flota: true, uno(g, L) { const { bola, pon, cil } = L, c = "#5F8CA8"; bola(0, 0, 0, 58, 21, 22, c, { ...g, ry: 6 }); bola(2, 0, -1, 45, 16, 13, "#E6EEF2", { ...g, ry: 6 }); bola(24, 0, -1, 23, 19, 18, c, g); pon("cil", 39, 0, 2, 7, 6, 14, "#7FA6BE", { ...g, eje: "x", r2: 4 }); bola(45, 0, 2, 6, 6, 5, "#7FA6BE", g); cil(-1, 0, 17, 15, 4, 16, c, { ...g, r2: 2, ry: -24 }); bola(-27, 0, 4, 30, 12, 12, c, g); for (const s of [-1, 1]) { bola(29, s * 7.4, 8, 2.8, 2.2, 3, OJO, g); bola(10, s * 13, -1, 11, 15, 3.4, "#4E7892", { ...g, rz: s * 26, rx: s * -20 }); bola(-40, s * 7.6, 8, 11, 16, 3, "#4E7892", { ...g, rz: s * 26 }); } } },
+  cocodrilo: { r: 7, flota: true, uno(g, L) { const { bola, caja, cil } = L, o = { l: 84, k: 1.2, c: "#5A7A42", panza: "#C9C98A", pie: "#46622F" }; lagarto(g, L, o); bola(31, 0, 5, 25, 21, 16, o.c, g); bola(48, 0, 5, 34, 14, 10, "#64864A", g); bola(48, 0, 3, 32, 13, 6, "#C9C98A", g); for (const s of [-1, 1]) { bola(35, s * 6, 17, 8, 7, 8, o.c, g); bola(37.6, s * 7, 19.4, 4.4, 4, 5, "#F2D04A", g); bola(39, s * 7.4, 20.4, 1.9, 1.9, 3.2, OJO, g); bola(62, s * 3, 12.6, 4, 4, 3.4, "#46622F", g); for (let k = 0; k < 5; k++) cil(41 + k * 5, s * (6.4 - k * 0.5), 5.4, 2.2, 2.2, 4, "#FBF7E8", g); for (let k = 0; k < 9; k++) cil(18 - k * 7.4, s * (5 - k * 0.32), 17.6 - Math.max(0, k - 5) * 2.4, 5, 5, 5, "#46622F", { ...g, r2: 0.8 }); } } },
+};
+
+/* ---------- Robots y paisaje ---------- */
+const MAQUINA = {
+  rodante: (d, L) => rodado(d, L, "#F3ECDF", "#E2792B", "#3A3230"), correcaminos: (d, L) => rodado(d, L, "#D93A2B", "#F2B632", "#26282C", true),
+  anfibio(d, L) { const { caja, bola, cil, pon } = L; for (const s of [-1, 1]) { pon("cil", 0, s * 21, 0, 20, 13, 62, "#F0A92E", { ...d, eje: "x" }); bola(31, s * 21, 0, 20, 13, 20, "#F0A92E", d); bola(-31, s * 21, 0, 20, 13, 20, "#F0A92E", d); for (const a of [-18, 0, 18]) pon("cil", a, s * 21, 9, 22, 15, 4, "#3A3230", { ...d, eje: "x" }); } caja(0, 0, 11, 54, 32, 15, "#2F8A74", d); caja(-4, 0, 26, 34, 26, 10, "#F3ECDF", d); pon("cil", -34, 0, 12, 26, 26, 5, "#3A3230", { ...d, eje: "x" }); pon("cil", -37, 0, 15, 20, 20, 3, "#8DB9D3", { ...d, eje: "x", br: 0.8 }); camara(d, L, 12, 36); },
+  brisa(d, L) { const { caja, bola, cil, pon } = L; cil(0, 0, 0, 74, 52, 12, "#2B2F36", { ...d, r2: 33 }); cil(0, 0, 9, 68, 47, 6, "#3E86B5", d); bola(6, 0, 10, 46, 33, 24, "#EAF3F6", d); for (const s of [-1, 1]) { pon("cil", -27, s * 12, 15, 25, 25, 6, "#D8466B", { ...d, eje: "x" }); pon("cil", -30, s * 12, 18, 19, 19, 4, "#DCE8EE", { ...d, eje: "x", br: 0.8 }); caja(-36, s * 12, 17, 3, 3, 22, "#D8466B", d); } camara(d, L, 12, 32); },
+};
+function camara(d, L, x, z) { const { caja, bola, cil } = L; cil(x, 0, z - 2, 6, 6, 9, "#3A3230", d); caja(x + 3, 0, z + 5, 17, 24, 14, "#3A3230", d); for (const s of [-1, 1]) { bola(x + 11, s * 5.6, z + 7, 5, 8.6, 9, "#EAF3F6", d); bola(x + 13, s * 5.6, z + 9, 3.6, 5, 5.4, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 }); } cil(x - 4, 8, z + 18, 1.6, 1.6, 13, "#3A3230", d); bola(x - 4, 8, z + 30, 5, 5, 5, "#E2792B", d); }
+function rodado(d, L, c, a, n, bajo) { const { caja, bola, cil, pon } = L, w = bajo ? 18 : 23, h = bajo ? 11 : 17; for (const x of bajo ? [-20, 20] : [-24, 0, 24]) for (const s of [-1, 1]) { pon("cil", x, s * 22, 0, w, w, 11, "#26282C", { ...d, eje: "y" }); pon("cil", x, s * 24, w * 0.26, w * 0.5, w * 0.5, 10, a, { ...d, eje: "y" }); } caja(0, 0, h, 60, 33, 13, c, d); caja(0, 0, h + 5, 62, 35, 3.6, a, d); if (bajo) { caja(-24, 0, h + 13, 8, 32, 3, a, d); for (const s of [-1, 1]) caja(-24, s * 12, h + 8, 4, 3, 8, n, d); bola(3, 0, h + 7, 36, 26, 17, "#2B2F36", { ...d, br: 0.9 }); camara(d, L, 6, h + 21); } else { caja(-12, 0, h + 13, 30, 27, 3, "#2B4A7A", { ...d, tex: "solar" }); caja(-28, 0, h + 12, 6, 24, 9, "#A8713C", d); camara(d, L, 14, h + 15); } }
+
+/* Números planos en el suelo, hechos con siete barras como el display, y las letras x, y */
+const BARRAS = [[0, 1, 0], [0.5, 0.5, 1], [0.5, -0.5, 1], [0, -1, 0], [-0.5, -0.5, 1], [-0.5, 0.5, 1], [0, 0, 0]], CIFRA = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
+function numeroSuelo({ caja }, n, x, y, z) { caja(x, y, 0, 40, 44, z, "#7A4C2C"); caja(x, y, z, 34, 38, 0.8, "#5A3526", { sin: true }); BARRAS.forEach(([a, b, v], i) => { if (CIFRA[n] >> i & 1) caja(x + a * 15, y + b * 11.5, z + 0.8, v ? 4.4 : 16, v ? 13 : 4.4, 1, "#FFF3D6", { sin: true, br: 0.9 }); }); }
+function letraSuelo({ caja, cil }, k, x, y) { cil(x, y, 0, 50, 50, 4, "#E2792B"); const m = { sin: true, br: 0.9 }; if (k === "x") for (const r of [45, -45]) caja(x, y, 4, 32, 5.6, 1, "#FFF9EC", { ...m, rz: r }); else { caja(x, y - 7, 4, 5.6, 16, 1, "#FFF9EC", m); for (const s of [-1, 1]) caja(x + s * 5.6, y + 7, 4, 5.6, 19, 1, "#FFF9EC", { ...m, rz: s * -36 }); } }
+const PRADO = { selva: "#4E9446", sabana: "#D6B667", pantano: "#7FA35A" };
+const VERDE_S = ["#2F7A3C", "#3B8C46", "#4C9E50", "#246634"];
+const BOSQUE = {
+  selva(x, y, k, i, { cil, bola, caja, pon }) { if (i % 3 === 1) { cil(x, y, 0, 9 * k, 9 * k, 86 * k, "#8A6A48", { r2: 6 * k }); for (let r = 0; r < 7; r++) { const a = r * 51.4; caja(x + Math.cos(a * R) * 23 * k, y + Math.sin(a * R) * 23 * k, 80 * k, 48 * k, 11 * k, 2.4, r % 2 ? "#4C9E50" : "#3B8C46", { rz: a, ry: 20 }); } bola(x, y, 80 * k, 12 * k, 12 * k, 10 * k, "#7A5436"); return; } cil(x, y, 0, 17 * k, 17 * k, 76 * k, "#6E4E34", { r2: 11 * k }); for (const r of [0, 120, 240]) caja(x + Math.cos(r * R) * 10 * k, y + Math.sin(r * R) * 10 * k, 0, 16 * k, 4, 20 * k, "#6E4E34", { rz: r }); for (const [a, b, z, w, c] of [[0, 0, 62, 76, 0], [22, -12, 78, 50, 1], [-22, 8, 76, 52, 2], [2, 12, 92, 48, 1]]) bola(x + a * k, y + b * k, z * k, w * k, w * k, w * 0.56 * k, VERDE_S[(c + i) % 4]); if (i % 2) for (const a of [-20, 14]) cil(x + a * k, y - 24 * k, 34 * k, 2, 2, 42 * k, "#5FA548"); },
+  sabana(x, y, k, i, { cil, bola }) { if (i % 6 === 3) { cil(x, y, 0, 42 * k, 42 * k, 74 * k, "#B08A6A", { r2: 28 * k }); for (let r = 0; r < 6; r++) { const a = r * 60; cil(x + Math.cos(a * R) * 17 * k, y + Math.sin(a * R) * 17 * k, 68 * k, 8 * k, 8 * k, 26 * k, "#B08A6A", { r2: 4 * k }); bola(x + Math.cos(a * R) * 28 * k, y + Math.sin(a * R) * 28 * k, 88 * k, 28 * k, 28 * k, 13 * k, "#8AA04A"); } return; } cil(x, y, 0, 8 * k, 8 * k, 56 * k, "#8A6242", { r2: 6 * k }); for (const s of [-1, 1]) cil(x + s * 12 * k, y, 40 * k, 5 * k, 5 * k, 30 * k, "#8A6242", { ry: s * 42 }); for (const [a, b, z, w] of [[0, 0, 64, 86], [-24, 6, 58, 50], [26, -6, 60, 52]]) bola(x + a * k, y + b * k, z * k, w * k, w * k, 17 * k, i % 2 ? "#7F9A3E" : "#93A848"); },
+  pantano(x, y, k, i, { cil, bola }) { for (let r = 0; r < 6; r++) { const a = r * 60 + i * 20; cil(x + Math.cos(a * R) * 13 * k, y + Math.sin(a * R) * 13 * k, 0, 4 * k, 4 * k, 34 * k, "#7A5A42", { rz: a, ry: -36 }); } cil(x, y, 24 * k, 12 * k, 12 * k, 42 * k, "#7A5A42", { r2: 8 * k }); for (const [a, b, z, w, c] of [[0, 0, 56, 66, 0], [21, -9, 66, 42, 1], [-20, 8, 66, 44, 2]]) bola(x + a * k, y + b * k, z * k, w * k, w * k, w * 0.6 * k, ["#4F8A46", "#6A9E4E", "#3E7640"][(c + i) % 3]); },
+};
+/* H: { pivote, con, g0, lapiz } de «escena». q: { bioma, cosas, decorados } */
+function paisaje(q, { pivote, con, g0, lapiz }) {
+  const { caja, cil, bola, pon } = lapiz, b = q.bioma, plano = { sin: true, br: 0.05 }, agua = new Set(AGUA[b]), [x0, y0] = lugarB(0, 0), [x1, y1] = lugarB(COLS - 1, FILAS - 1), mojado = (c, f) => agua.has(`${c},${f}`);
+  /* Agua: una orilla de arena y encima el agua, casilla por casilla para que se junten */
+  for (const capa of [0, 1]) for (const k of agua) { const [c, f] = k.split(",").map(Number), [x, y] = lugarB(c, f), borde = c === COLS - 1 ? 34 : 0, w = PASO_B + (capa ? 1 : 22); if (b === "pantano") caja(x + borde / 2, y, capa ? 1.6 : 0.2, w + borde, w, 1.2, capa ? "#3F93A0" : "#8A7A52", capa ? { sin: true, br: 1 } : plano); else cil(x, y, capa ? 1.6 : 0.2, w * 1.16, w * 1.16, 1.2, capa ? "#3F9DBB" : "#CDB07E", capa ? { sin: true, br: 1 } : plano); }
+  /* La cuadrícula: caminitos finos, un punto en cada posición y los números */
+  for (let c = 0; c < COLS; c++) { const [x] = lugarB(c, 0); caja(x, (y0 + y1) / 2, 3, 2.6, y1 - y0, 0.6, "#FFF3D6", { sin: true, a: 0.5 }); numeroSuelo(lapiz, c, x, y0 - 88, 4); }
+  for (let f = 0; f < FILAS; f++) { const [, y] = lugarB(0, f); caja((x0 + x1) / 2, y, 3, x1 - x0, 2.6, 0.6, "#FFF3D6", { sin: true, a: 0.5 }); for (const x of [x0 - 86, x1 + 72]) numeroSuelo(lapiz, f, x, y, 4); for (let c = 0; c < COLS; c++) cil(lugarB(c, f)[0], y, 3, 13, 13, 0.9, "#FFF3D6", { sin: true, a: 0.85 }); }
+  letraSuelo(lapiz, "x", x1 + 72, y0 - 88); letraSuelo(lapiz, "y", x0 - 86, y1 + 64);
+  /* Campamento en (0, 0): plataforma, carpa, bandera y comida */
+  cil(x0, y0, 0, 74, 74, 4, "#8D8578"); cil(x0, y0, 4, 64, 64, 1.6, "#E9DCC0"); cil(x0, y0, 5.6, 48, 48, 0.8, "#CF5638", plano); cil(x0, y0, 6.4, 34, 34, 0.8, "#E9DCC0", plano);
+  con(x0 + 66, y0 - 40, 0, () => { caja(0, 0, 0, 26, 20, 15, "#A8713C"); for (const [a, c, k] of [[-6, "#DB3B26", 0], [3, "#F2BE2E", 3], [7, "#5FA548", -4], [-2, "#EE8F2E", 5]]) bola(a, k, 13, 10, 10, 9, c, { br: 0.6 }); });
+  con(x0 - 32, y0 - 156, 0, () => { for (const s of [-1, 1]) caja(s * 15, 0, 15, 50, 62, 2.6, s > 0 ? "#E2792B" : "#CF5638", { ry: s * 52 }); caja(0, -31, 0, 14, 1.4, 27, "#3B2618"); cil(48, -10, 0, 3.4, 3.4, 74, "#7A4C2C"); caja(63, -10, 54, 28, 1.6, 18, PRADO[b] === "#D6B667" ? "#2F7A45" : "#F2B632", { br: 0.4 }); });
+  /* Plantas bajas entre las posiciones, y el bosque alrededor */
+  for (let c = 0; c < COLS - 1; c++) for (let f = 0; f < FILAS - 1; f++) {
+    const [x, y] = lugarB(c + 0.5, f + 0.5), i = c * 7 + f * 3; if (b !== "pantano" && [[0, 0], [1, 0], [0, 1], [1, 1]].some(([a, d]) => mojado(c + a, f + d))) continue;
+    if (b === "selva") { if (i % 3) for (let r = 0; r < 6; r++) caja(x + Math.cos(r * 60 * R) * 9, y + Math.sin(r * 60 * R) * 9, 5, 22, 6.4, 1.8, r % 2 ? "#3B8C46" : "#5FAF4E", { rz: r * 60, ry: -26 }); else { cil(x, y, 0, 2.4, 2.4, 14, "#3B8C46"); bola(x, y, 12, 13, 13, 9, ["#E0402E", "#F2B632", "#D8466B"][i % 5 % 3]); } }
+    if (b === "sabana") { if (i % 4) for (const a of [-7, -3, 1, 5]) caja(x + a, y + (a * 5) % 7, 0, 1.8, 1.8, 14 + (a & 3) * 3, "#B8923E", { ry: a * 3 }); else if (i % 8) bola(x, y, -3, 22, 18, 14, "#B09A7A"); else { cil(x, y, 0, 18, 18, 26, "#B5703E", { r2: 7 }); cil(x + 9, y + 3, 0, 10, 10, 15, "#B5703E", { r2: 4 }); } }
+    if (b === "pantano") { if (c > 4) { if (i % 2) { cil(x, y, 2.8, 25, 25, 0.8, "#5FA550", plano); cil(x + 19, y + 9, 2.8, 16, 16, 0.8, "#6DB45C", plano); if (i % 4 === 1) bola(x, y, 3, 11, 11, 9, "#F3C6D2"); } } else if (i % 3 === 0) for (const [a, h] of [[-7, 26], [-2, 33], [4, 24], [8, 30]]) { cil(x + a, y + (h % 5), 0, 1.8, 1.8, h, "#6A8F3F"); cil(x + a, y + (h % 5), h - 5, 4.4, 4.4, 10, "#7A4C2C"); } else cil(x, y, 0.3, 46, 38, 0.8, "#6E8A4A", plano); }
+  }
+  const orilla = []; for (let k = 0; k < 11; k++) orilla.push([-520 + k * 104, 432 + (k * 37) % 50, 1 + (k % 3) * 0.14]); for (let k = 0; k < 10; k++) orilla.push([-470 + k * 104, 502, 1.1 + (k % 2) * 0.16]); for (let k = 0; k < 5; k++) orilla.push([556, 330 - k * 128, 0.7]);
+  orilla.forEach(([x, y, k], i) => { if (q.decorados.length && y > 400 && x > -330 && x < 160 && y < 500) return; if (b === "sabana" && i % 2 && y < 500) return; BOSQUE[b](x, y, k, i, lapiz); });
+  /* Lo que hay en cada posición */
+  q.cosas.forEach(([que, c, f, quien], i) => {
+    const [x, y] = lugarB(c, f), animal = FAUNA[que] ? que : quien, a = "fauna" + i; if (animal) { g0[a] = [0, 0, 0]; FORMA[animal].uno({ g: a }, ovalado(lapiz)); }
+    if (FAUNA[que] || que === "nido") { const p = "comidaB" + i; pivote(p, x - 34, y + 30, 1); cil(x - 34, y + 30, 1, 23, 23, 6, "#B98652", { g: p, r2: 27 }); for (const [u, v, k] of [[-4, 0, "#DB3B26"], [5, 3, "#F2BE2E"], [1, -5, "#5FA548"]]) bola(x - 34 + u, y + 30 + v, 5, 9, 9, 8, k, { g: p }); }
+    if (que === "escondite") { for (let r = 0; r < 9; r++) { const w = r * 40; bola(x + Math.cos(w * R) * 31, y + Math.sin(w * R) * 31, -3, 27, 27, 24 + (r % 3) * 7, VERDE_S[r % 4]); } for (let r = 0; r < 6; r++) caja(x + Math.cos(r * 60 * R) * 20, y + Math.sin(r * 60 * R) * 20, 20, 30, 9, 2, "#5FAF4E", { rz: r * 60, ry: -30 }); const n = "nota" + i; pivote(n, x, y, 52); for (const [u, h] of [[-9, 0], [10, 7]]) { bola(x + u, y, 52 + h, 9, 7, 7, "#F2B632", { g: n, br: 1 }); cil(x + u + 3.4, y, 55 + h, 1.8, 1.8, 17, "#F2B632", { g: n, br: 1 }); caja(x + u + 7, y, 69 + h, 8, 1.8, 4, "#F2B632", { g: n, br: 1 }); } }
+    if (que === "torre") { for (const s of [-1, 1]) for (const t of [-1, 1]) cil(x + 26 + s * 11, y + 24 + t * 11, 0, 3.6, 3.6, 48, "#7A4C2C", { r2: 3 }); caja(x + 26, y + 24, 46, 32, 32, 3, "#A8713C"); caja(x + 26, y + 24, 49, 20, 20, 15, "#D9B679"); pon("techo", x + 26, y + 24, 64, 32, 32, 14, "#5A3526"); caja(x + 26, y + 10, 50, 10, 4, 10, "#6E6A62", { id: "alarma" + i, ce: "#FF4B3A", luz: 34 }); const h = "humo" + i; pivote(h, x - 22, y + 26, 4); for (const [u, z, w] of [[0, 8, 20], [5, 24, 26], [-3, 42, 32]]) bola(x - 22 + u, y + 26, z, w, w, w * 0.8, "#8D8F94", { g: h, a: 0.7, sin: true }); for (const r of [0, 60, 120]) pon("cil", x - 22, y + 26, 0, 5, 5, 24, "#4E3A2A", { eje: "x", rz: r }); }
+    if (que === "bebedero") { cil(x + 18, y + 18, 0, 72, 72, 4, "#8D8578"); cil(x + 18, y + 18, 4, 66, 66, 15, "#B5703E"); cil(x + 18, y + 18, 18.6, 58, 58, 0.8, "#6E4630"); for (let n = 0; n < 4; n++) { const k = `charco${i}_${n}`; pivote(k, x + 18, y + 18, 19 + n * 1.1); cil(x + 18, y + 18, 19 + n * 1.1, 34 + n * 8, 34 + n * 8, 1.1, "#4AAAC8", { g: k, br: 0.9, sin: true }); } }
+    if (que === "nido") { cil(x + 12, y + 12, 0, 62, 62, 5, "#D9C48E", { r2: 50 }); for (let r = 0; r < 12; r++) caja(x + 12 + Math.cos(r * 30 * R) * 20, y + 12 + Math.sin(r * 30 * R) * 20, 5, 17, 4, 5, r % 2 ? "#A8824A" : "#8A6A3A", { rz: r * 30 + 82 }); for (const [u, v] of [[-5, -3], [5, -3], [0, 5]]) bola(x + 12 + u, y + 12 + v, 5, 9, 9, 11, "#FBF7E8", { br: 0.6 });
+      const m = "marea" + i, t = "tapa" + i; pivote(m, x + 12, y + 12, 1.4); cil(x + 12, y + 12, 1.4, 104, 104, 1.6, "#3F9DBB", { g: m, br: 1, sin: true }); pivote(t, x + 12, y + 12, 5); for (let r = 0; r < 14; r++) bola(x + 12 + Math.cos(r * 25.7 * R) * 30, y + 12 + Math.sin(r * 25.7 * R) * 30, 0, 16, 14, 15, r % 2 ? "#C9A46A" : "#B58E54", { g: t }); for (const s of [-1, 1]) caja(x + 12 + s * 13, y + 12, 18, 34, 46, 2.4, "#5FA548", { g: t, ry: s * 28 }); }
+  });
+  const d = q.decorados;
+  if (d.includes("cascada")) con(-180, 446, 0, () => { for (const [a, c, w, h] of [[-46, 0, 74, 78], [46, 4, 78, 86], [0, 22, 110, 104], [-80, 8, 50, 44], [84, 6, 54, 50]]) bola(a, c, -14, w, w * 0.8, h, a % 4 ? "#8D8578" : "#7D766A"); caja(0, -14, 0, 38, 6, 84, "#8FD3EA", { br: 1, sin: true, rx: -10 }); for (const a of [-11, 2, 12]) caja(a, -18, 2, 3, 6, 80, "#E6F7FC", { br: 1, sin: true, rx: -10 }); cil(0, -40, 0.4, 96, 74, 1.6, "#4AAAC8", { br: 1, sin: true }); for (const a of [-16, 0, 15]) bola(a, -24, 0, 17, 13, 10, "#F3FBFD", { sin: true }); });
+  if (d.includes("casaArbol")) con(70, 446, 0, () => { cil(0, 8, 0, 34, 34, 74, "#6E4E34", { r2: 25 }); caja(0, 0, 58, 96, 74, 5, "#A8713C"); caja(4, 6, 63, 58, 42, 38, "#D9B679"); pon("techo", 4, 6, 101, 76, 58, 26, "#3B7A46"); caja(-8, -16, 63, 15, 2, 27, "#5A3526"); caja(18, -16, 74, 15, 2, 14, "#FFCF70", { br: 0.9 }); for (let k = 0; k < 7; k++) caja(-36, -34, 4 + k * 8, 18, 3, 2.4, "#7A4C2C"); for (const a of [-44, -28]) caja(a, -34, 0, 3, 3, 60, "#7A4C2C"); for (let a = -44; a <= 44; a += 22) caja(a, -35, 63, 3, 3, 15, "#7A4C2C"); caja(0, -35, 76, 92, 2.6, 3, "#7A4C2C"); for (const [a, w] of [[-42, 54], [48, 50]]) bola(a, 24, 70, w, w, w * 0.6, "#3B8C46"); });
+  if (d.includes("mirador")) con(-180, 446, 0, () => { for (const s of [-1, 1]) for (const t of [-1, 1]) cil(s * 24, t * 20, 0, 6, 6, 74, "#7A4C2C"); for (const z of [22, 46]) for (const s of [-1, 1]) caja(0, s * 20, z, 50, 3, 3.4, "#8A5A35", { ry: s * 20 }); caja(0, 0, 72, 70, 58, 5, "#A8713C"); for (const s of [-1, 1]) { caja(0, s * 27, 86, 68, 3, 3.4, "#B98652"); caja(s * 33, 0, 86, 3, 54, 3.4, "#B98652"); for (const t of [-1, 1]) caja(s * 31, t * 25, 77, 4, 4, 36, "#7A4C2C"); } cil(0, 0, 112, 88, 88, 25, "#C9A24E", { r2: 8 }); });
+  if (d.includes("jeep")) con(70, 440, 14, () => { caja(0, 0, 14, 84, 38, 18, "#8AA04A"); caja(28, 0, 32, 30, 36, 6, "#8AA04A"); caja(-14, 0, 32, 46, 36, 3, "#5E6E30"); caja(12, 0, 34, 2, 34, 17, "#CFEFF6", { a: 0.5, sin: true }); for (const a of [-34, 11]) for (const s of [-1, 1]) caja(a, s * 17, 32, 3, 3, 30, "#3A3230"); caja(-12, 0, 60, 50, 39, 3, "#D9C48E"); for (const a of [-27, 27]) for (const s of [-1, 1]) { pon("cil", a, s * 20, 0, 27, 27, 10, "#26282C", { eje: "y" }); pon("cil", a, s * 22, 7, 13, 13, 9, "#D9C48E", { eje: "y" }); } for (const s of [-1, 1]) bola(42, s * 12, 20, 5, 8, 8, "#FFE9B0", { br: 1 }); });
+  if (d.includes("muelle")) con(-60, 436, 0, () => { cil(20, -4, 0.3, 190, 90, 1.6, "#3F93A0", { br: 1, sin: true }); for (let k = 0; k < 9; k++) caja(-56 + k * 14, 0, 16, 12.6, 40, 3.4, k % 2 ? "#B98652" : "#A8713C"); for (const a of [-54, -8, 38, 56]) for (const s of [-1, 1]) cil(a, s * 18, 0, 5, 5, a > 40 ? 34 : 18, "#7A4C2C"); cil(56, -18, 34, 9, 9, 10, "#FFD98A", { br: 1 }); });
+  if (d.includes("canoa")) con(lugarB(5, 0)[0] + 61, lugarB(0, 4)[1] + 61, 30, () => { bola(0, 0, 0, 84, 24, 19, "#A8622F"); caja(0, 0, 11, 60, 15, 2, "#5A3526"); for (const a of [-14, 14]) caja(a, 0, 13, 6, 20, 2.4, "#D9B679"); caja(4, 13, 15, 56, 2.6, 2.4, "#D9B679", { rz: 12 }); bola(33, 18, 14, 15, 6, 3, "#CF5638", { rz: 12 }); });
+}
+/* El robot se detiene al frente de lo que hay en esa posición, para no taparlo */
+const lugarRobot = (c, f) => { const [x, y] = lugarB(c, f); return estado && estado.celdas[f][c].que ? [x - 22, y - 38] : [x, y]; };
+/* Los animales se pasean cerca de su posición; los dormidos y los de las ramas se quedan quietos */
+function pasearB(mundo, e, cosas, t) {
+  const lado = e.dron.tierra ? 22 : 0;
+  cosas.forEach(([que, c, f, quien], i) => {
+    const k = FAUNA[que] ? que : quien; if (!k) return; const F = FORMA[k], q = e.celdas[f][c], escondido = que === "escondite", quieto1 = F.fijo || escondido || duerme(e, FAUNA[k]), r = quieto1 ? 0 : que === "nido" ? 4 : F.r || 10, s = t / (F.z ? 1700 : 5200) + i * 1.7, w = s + Math.sin(s * 2 + i) * 0.35, [x0, y0] = lugarB(c, f), [x, y] = que === "nido" ? [x0 - 24, y0 - 34] : [x0 + lado, y0 + lado];
+    mundo.grupo("fauna" + i, { x: -x - Math.cos(w) * r, y: -y - Math.sin(w) * r * 0.7, z: F.z ? F.z + Math.sin(t / 230) * 6 : (escondido ? 12 : F.flota ? 2 + Math.sin(t / 700 + i) * 1.6 : AGUA[e.bioma].includes(`${c},${f}`) ? -1 : 2) + (quieto1 || F.flota ? 0 : Math.abs(Math.sin(t / 150 + i)) * 1.2), rz: quieto1 ? -0.9 - (i % 3) * 0.3 : Math.atan2(Math.cos(w) * 0.7, -Math.sin(w)) + (k === "cangrejo" ? Math.PI / 2 : 0), ry: F.z ? 0 : Math.sin(t / 900 + i) * 0.015, esc: que === "nido" ? 0.62 : escondido ? (q.foto ? 0.92 : 0.001) : 1, ver: escondido && !q.foto ? 0 : 1 });
+  });
+}
+/* Lo que cambia en cada posición: comida, notas, humo, agua, nidos tapados */
+function cambiosB(mundo, e, cosas, t, ir) {
+  cosas.forEach(([que, c, f], i) => {
+    const q = e.celdas[f][c]; if (mundo.grupos["comidaB" + i]) ir("comidaB" + i, q.t === 2 && (!e.libre || e.turno - q.desde < FAUNA[q.animal].turnos) ? 1 : 0);
+    if (que === "escondite") { ir("nota" + i, q.sonido > RUIDO && !q.foto ? 1 : 0); mundo.grupo("nota" + i, { z: 56 + Math.sin(t / 220 + i) * 5 }); }
+    if (que === "torre") { ir("humo" + i, q.humo > HUMO ? 1 : 0); mundo.encender("alarma" + i, q.listo ? 0.6 + Math.sin(t / 120) * 0.4 : 0); }
+    if (que === "bebedero") for (let n = 0; n < 4; n++) ir(`charco${i}_${n}`, q.nivel > 200 + n * 130 ? 1 : 0);
+    if (que === "nido") { ir("marea" + i, q.nivel > LLENO ? 1 : 0); ir("tapa" + i, q.pide === "proteger" && q.listo ? 1 : 0); }
+  });
+}
+/* Fotos de animales y robots para el álbum y la tienda: una sola escena fuera de la vista, con todos en el mismo lugar y uno visible a la vez */
+const RETRATOS = {};
+function retratar() {
+  if (RETRATOS.listo) return; RETRATOS.listo = true; const c = document.createElement("canvas"), o = [], medida = {}, grupos = {}; c.style.cssText = "position:fixed;left:-999px;top:0;width:176px;height:132px"; document.body.append(c);
+  const pon = (f, x, y, z, w, d, h, col, mas = {}) => o.push({ f, p: [-x, -y, z], t: [w, d, h], c: col, ...mas, id: undefined, rz: (mas.rz || 0) + 180 }), L = { pon, caja: (...a) => pon("caja", ...a), cil: (...a) => pon("cil", ...a), bola: (...a) => pon("esfera", ...a) };
+  for (const k of [...Object.keys(FORMA), ...Object.keys(MAQUINA)]) { const n = o.length; (MAQUINA[k] || FORMA[k].uno)({ g: k }, ovalado(L)); const l = o.slice(n), x = l.flatMap((q) => [q.p[0] - q.t[0] * 0.4, q.p[0] + q.t[0] * 0.4]); medida[k] = [Math.max(...l.map((q) => q.p[2] + q.t[2] * 0.7)), Math.max(...x) - Math.min(...x), (Math.max(...x) + Math.min(...x)) / 2]; L.cil(0, 0, -5, 150, 150, 4, PRADO[(FAUNA[k] || ROBOTS[k]).bioma], { g: k }); grupos[k] = [0, 0, 0]; }
+  const m = Mundo3D.crear(c, { tam: [400, 400], camara: { yaw: 2.35, pitch: 0.3, dist: 200, centro: [0, 0, 20] }, objetos: o, grupos }); if (m) { for (const k in medida) { const [z, w, cx] = medida[k]; for (const q in medida) m.grupo(q, { ver: q === k ? 1 : 0 }); Object.assign(m.cam, { cx, cy: 0, cz: z * 0.46, dist: Math.max(z * 2, w * 1.75, 84) }); m.dibujar(); RETRATOS[k] = c.toDataURL("image/png"); } m.cerrar(); } c.remove();
+}
+const retrato = (k) => { retratar(); return RETRATOS[k] ? `<img src="${RETRATOS[k]}" alt="" width="88" height="66">` : ""; };
+
 /* La pantalla: misiones, editor de bloques, código Arduino, equipo y ejecución. */
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], CLAVE = "granjaDrones.v2";
 
 /* ---------- Lo guardado en esta computadora ---------- */
 const leido = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) { return {}; } })();
 const lista = (l) => (Array.isArray(l) ? l : []);
-const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0 };
+const guardado = { progs: leido.progs || {}, ganadas: lista(leido.ganadas), aprendidas: lista(leido.aprendidas), compras: lista(leido.compras), adornos: lista(leido.adornos), dron: leido.dron, mascota: leido.mascota, granero: leido.granero, record: +leido.record || 0, records: leido.records || {}, robots: leido.robots || {}, album: lista(leido.album), lugar: leido.lugar };
 /* Partidas de antes de las unidades: la misión ganada cuenta como unidad pasada, y conserva sus monedas */
 if (!leido.aprendidas) UNIDADES.forEach((u, i) => { if (guardado.ganadas.includes("m" + (i + 1))) { guardado.aprendidas.push(i); for (const q of u.ejercicios) if (q.nivel === "facil") guardado.ganadas.push(q.id); } });
 guardado.monedas = Number.isFinite(leido.monedas) ? leido.monedas : EJERCICIOS.reduce((n, q) => n + (guardado.ganadas.includes(q.id) ? NIVELES[q.nivel].monedas : 0), 0);
-const hecho = (q) => guardado.ganadas.includes(q.id), deNivel = (i, n) => UNIDADES[i].ejercicios.filter((q) => q.nivel === n);
+const hecho = (q) => guardado.ganadas.includes(q.id), deNivel = (i, n) => TODAS[i].ejercicios.filter((q) => q.nivel === n);
 const pasada = (i) => ["facil", "media"].every((n) => deNivel(i, n).every(hecho));
 function ganadas() { return UNIDADES.filter((u, i) => pasada(i)).length; }
 /* Qué falta para abrir un ejercicio o una página de «Aprende» ("" si ya está abierto) */
 function cierre(q) {
-  const i = q.unidad; if (q.libre || hecho(q)) return ""; if (i && !pasada(i - 1)) return `Pasa la unidad ${i}`; if (q.pagina !== undefined) return "";
+  if (q.libre) return !q.bioma || guardado.aprendidas.includes(deBioma(q.bioma)) ? "" : "Termina «Aprende»";
+  const i = q.unidad, previa = i === UNIDADES.length ? 9 : i - 1; if (hecho(q)) return ""; if (i && !pasada(previa)) return previa < UNIDADES.length ? `Pasa la unidad ${previa + 1}` : `Pasa «${TODAS[previa].lugar}»`; /* la selva se abre con la unidad 10 */ if (q.pagina !== undefined) return "";
   if (!guardado.aprendidas.includes(i)) return "Termina «Aprende»"; if (q.nivel === "facil") return ""; if (!deNivel(i, "facil").every(hecho)) return "Gana los fáciles"; if (q.nivel === "media") return "";
   if (!deNivel(i, "media").every(hecho)) return "Gana el medio"; return q.nivel === "extrema" && !deNivel(i, "dificil").every(hecho) ? "Gana el difícil" : "";
 }
+const deBioma = (b) => TODAS.findIndex((u) => u.bioma === b), nombreDe = (i) => TODAS[i].lugar || `Unidad ${i + 1}`;
 function tiene(cosas, k) { return Object.hasOwn(cosas, k) && (!cosas[k].precio || guardado.compras.includes(k)); }
 const elegido = (cosas, k) => (tiene(cosas, k) ? k : Object.keys(cosas)[0]), mios = (cosas) => Object.keys(cosas).filter((k) => tiene(cosas, k));
-const mapaDe = (m) => (m.mapa || campo(ganadas())).map((f) => [...f].map((t) => (m.libre && ANIMALES[t] && !tiene(ANIMALES, t) ? "." : t)));
+const robotDe = (b) => [guardado.robots[b], ...Object.keys(ROBOTS)].find((k) => ROBOTS[k] && ROBOTS[k].bioma === b && tiene(ROBOTS, k));
+const mapaDe = (m) => m.bioma ? [["B"]] : (m.mapa || campo(ganadas())).map((f) => [...f].map((t) => (m.libre && ANIMALES[t] && !tiene(ANIMALES, t) ? "." : t)));
 /* Los bloques de «Mi granja» llegan con lo que ya se aprendió y con lo que se compró */
-const bloquesDe = (m) => m.bloques.filter((t) => !m.libre || (t === "alimentar" ? mios(ANIMALES).length : ganadas() >= ({ rep: 2, fila: 3, si: 5, sino: 6, encender: 6, apagar: 6, siy: 7, hasta: 8, poner: 9, sumar: 9, mostrar: 9, entregar: 9, trabajar: 10, repn: 10, enviar: 11, recibir: 11 }[t] || 0)));
-function guardar() { guardado.progs[M.id] = prog; try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
+const bloquesDe = (m) => m.bloques.filter((t) => !m.libre || m.bioma || (t === "alimentar" ? mios(ANIMALES).length : ganadas() >= ({ rep: 2, fila: 3, si: 5, sino: 6, encender: 6, apagar: 6, siy: 7, hasta: 8, poner: 9, sumar: 9, mostrar: 9, entregar: 9, trabajar: 10, repn: 10, enviar: 11, recibir: 11 }[t] || 0)));
+function guardar() { guardado.progs[M.id] = prog; escribir(); }
+function escribir() { try { localStorage.setItem(CLAVE, JSON.stringify(guardado)); } catch (e) { /* almacenamiento bloqueado: se juega igual, sin guardar */ } }
 /* Rehace los bloques guardados y descarta lo que no exista o no toque en esta misión */
 function limpiar(lista, m) {
   return (Array.isArray(lista) ? lista : []).filter((b) => b && bloquesDe(m).includes(b.type)).map((b) => {
@@ -1590,16 +1984,17 @@ function codigoDe() {
   const d = Codigo.generar({ setup: [], loop: prog.dos }).lineas; d.splice(d.findIndex((q) => q.t === "void loop() {") + 1, 0, { t: "  if (!Serial.available()) return;" }, { t: "  char mensaje = Serial.read();" });
   return [{ t: "// ===== Arduino 1: primer dron =====" }, ...l, { t: "" }, { t: "// ===== Arduino 2: dron ayudante =====" }, ...(JSON.stringify(prog.dos).includes('"trabajar"') ? conReceta(d) : d)];
 }
+const explora = () => bloquesDe(M).includes("explorar");
 function conReceta(l) {
   if (!prog.fun.length) return l;
   const f = Codigo.generar({ setup: prog.fun, loop: [] }).lineas, i = f.findIndex((q) => q.id), fin = f.findIndex((q) => q.t === "void loop() {"), en = l.findIndex((q) => q.t === "void setup() {");
-  l.splice(en, 0, { t: `void trabajar(${conNumero() ? "int numero" : ""}) {` }, ...f.slice(i, fin - 1), { t: "" }); return l;
+  l.splice(en, 0, { t: explora() ? "void explorar(int x, int y) {" : `void trabajar(${conNumero() ? "int numero" : ""}) {` }, ...f.slice(i, fin - 1), { t: "" }); return l;
 }
 /* Pila que recibe los bloques al tocarlos en la paleta: se cambia tocando su letrero */
 let destino = "setup";
 function pintar() {
-  const w = $("#wsp"), alto = w.scrollTop, receta = bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
-  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: al hacer clic en ▶" : "al hacer clic en ▶") + (M.libre ? raiz("loop", "por siempre ↻") : "") + (receta ? raiz("fun", `mi bloque: <b>trabajar</b>${conNumero() ? " (número)" : ""}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
+  const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || receta || equipo, raiz = (k, t) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
+  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: al hacer clic en ▶" : "al hacer clic en ▶") + (M.libre ? raiz("loop", "por siempre ↻") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
   if (!total()) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
   const n = total(), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
   $("#borrar").textContent = M.inicial || M.pagina !== undefined ? "Reiniciar" : "Borrar"; $("#codigo").innerHTML = codigoDe().map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b|\bconst\b|\bchar\b|\bbyte\b|\bwhile\b|\bif\b|\belse\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
@@ -1650,23 +2045,25 @@ let anim = null, crecer = false;
 /* paso(k) recibe de 0 a 1 en «ms» milisegundos; al detener el programa la espera se corta con ALTO_PROGRAMA */
 function animar(ms, paso) { if (rapido) { paso(1); return Promise.resolve(); } return new Promise((ok, no) => { anim = { t0: performance.now(), ms: veloz ? ms / 4 : ms, paso, ok, no }; }); }
 /* Solo se dibujan los cultivos del programa: con 24 parcelas, tenerlos todos listos pesaría demasiado */
-let montados = [], mira = "todo";
+let montados = [], cosas = [], mira = "todo"; /* cosas: lo que hay en el bioma */
 const deLista = (l) => l.flatMap((b) => (b.type === "sembrar" ? [b.op] : ramas(b).flatMap(deLista)));
-const usados = () => [...new Set([...(M.libre ? [] : ["tomate"]), ...deLista(prog.setup), ...deLista(prog.loop), ...deLista(prog.fun), ...deLista(prog.dos)])];
-const conDos = () => (M.libre && ganadas() > 10 ? { ...M, dosDrones: true } : M);
+const usados = () => [...new Set([...(M.libre || M.bioma ? [] : ["tomate"]), ...deLista(prog.setup), ...deLista(prog.loop), ...deLista(prog.fun), ...deLista(prog.dos)])];
+const conDos = () => (M.libre && !M.bioma && ganadas() > 10 ? { ...M, dosDrones: true } : M);
 /* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
 function montar() {
   if (mundo) mundo.cerrar(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
   const mapa = deSuelo(mapaDe(M)); montados = usados(); $("#vistas").hidden = !M.libre || mapa.length < 2;
-  mundo = Mundo3D.crear(c, escena(mapa, { nivel: ganadas() + 1, libre: M.libre, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: montados, sonda: sensoresDe(M).includes("humedad"), ayudante: !!(M.ayuda || conDos().dosDrones) })); dibujos = 0;
-  if (mundo) { reiniciar(); pasear(mundo, estado.mapa, 0); celdas(0, 1); } else { $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
+  cosas = M.bioma ? cosasDe(M) : [];
+  mundo = Mundo3D.crear(c, escena(mapa, M.bioma ? { bioma: M.bioma, cosas, decorados: guardado.adornos.filter((k) => DECORADOS[k] && DECORADOS[k].bioma === M.bioma), dron: robotDe(M.bioma), cultivos: [], adornos: [] } : { nivel: ganadas() + 1, libre: M.libre, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: montados, sonda: sensoresDe(M).includes("humedad"), ayudante: !!(M.ayuda || conDos().dosDrones) })); dibujos = 0;
+  if (mundo) { reiniciar(); pasea(0); celdas(0, 1); } else { $("#run").disabled = true; decir("Este navegador no puede mostrar gráficos 3D. Prueba con Chrome o Edge actualizado.", "mal"); }
 }
+const pasea = (t) => (M.bioma ? pasearB(mundo, estado, cosas, t) : pasear(mundo, estado.mapa, t));
 let dia = 1, antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
   requestAnimationFrame(cuadro); if (!mundo) return; const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
   for (const v of [V1, V2]) if (v.vuela) v.giro += dt * 0.045;
-  if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: -446 + Math.cos(t / 5000) * 48, y: -92 + Math.sin(t / 5000) * 40, rz: t / 5000 - Math.PI / 2 }); pasear(mundo, estado.mapa, t); sueltos(mundo, t); }
+  if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: -446 + Math.cos(t / 5000) * 48, y: -92 + Math.sin(t / 5000) * 40, rz: t / 5000 - Math.PI / 2 }); pasea(t); sueltos(mundo, t); }
   if (V1.sigue) { const dx = V1.x - 30 - V1.mx, dy = V1.y - 42 - V1.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); V1.mx += dx / d * p; V1.my += dy / d * p; V1.mrz = Math.atan2(dy, dx); V1.mz = Math.abs(Math.sin(t / 90)) * 5; } else V1.mz = 0; }
   if (mira === "dron" && M.libre) { const k = 1 - Math.exp(-dt / 350); mundo.cam.cx += (-V1.x - mundo.cam.cx) * k; mundo.cam.cy += (-V1.y - mundo.cam.cy) * k; }
   /* Con faroles está anocheciendo; en «Mi granja» la noche llega con su reloj, cuando ya sabe encender las luces */
@@ -1679,6 +2076,7 @@ function cuadro(t) {
 /* Las plantas y los animales se acercan poco a poco a lo que dice el estado */
 function celdas(t, k) {
   const ir = (g, meta) => { const G = mundo.grupos[g], v = G.esc + ((meta || 0.001) - G.esc) * k; mundo.grupo(g, { esc: v, ver: v > 0.03 ? 1 : 0 }); };
+  if (M.bioma) return cambiosB(mundo, estado, cosas, t, ir);
   estado.mapa.forEach((fila, f) => fila.forEach((tipo, c) => {
     const i = f + "_" + c, q = estado.celdas[f][c], m = M.libre ? madurez(estado, f, c) : q.madura || (q.t === 2 && crecer) ? 1 : 0;
     if (tipo === "T") { ir("brote" + i, q.t === 1 ? 0.55 : q.t === 2 && m < 1 ? 1 - m * 0.4 : 0); for (const p of montados) ir(p + i, p === q.q && m > 0.25 ? 0.25 + m * 0.75 : 0); mundo.encender("tierra" + i, mundo.encendido["tierra" + i] + ((q.t === 2 ? 1 : 0) - mundo.encendido["tierra" + i]) * k); }
@@ -1689,12 +2087,14 @@ function celdas(t, k) {
     if (ANIMALES[tipo]) { ir("comida" + i, q.t === 2 && m < 1 ? 1 : 0); ir("producto" + i, m === 1 || (!M.libre && q.listo) ? 1 : 0); }
   }));
 }
+/* Los robots de tierra no despegan */
+const piso = () => (estado.dron.tierra ? 4 : SUELO + 9), arriba = () => (estado.dron.tierra ? 4 : ALTO);
 function reiniciar() {
-  ve = V1; estado = nuevoEstado(conDos(), mapaDe(M), DRONES[elegido(DRONES, guardado.dron)]); $("#preg").hidden = true; $("#lineas").innerHTML = ""; const [x, y] = lugar(estado.mapa, estado.f, estado.c); crecer = false;
-  Object.assign(ve, { x, y, z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); Object.assign(V2, { x: x - 64, y, z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, ancho: false }); numeros();
+  ve = V1; estado = nuevoEstado(conDos(), mapaDe(M), M.bioma ? ROBOTS[robotDe(M.bioma)] : DRONES[elegido(DRONES, guardado.dron)]); $("#preg").hidden = true; $("#lineas").innerHTML = ""; const [x, y] = lugar(estado.mapa, estado.f, estado.c); crecer = false;
+  Object.assign(ve, { x, y, z: piso(), rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, sigue: false, ancho: estado.dron.ancho, mx: CASA[0], my: CASA[1], mz: 0, mrz: -0.9 }); Object.assign(V2, { x: x - 64, y, z: SUELO + 9, rz: 0, inc: 0, gotas: 0, semilla: 0, vuela: false, ancho: false }); numeros();
 }
 /* Los marcadores son del primer dron; el agua, de quien riega */
-function numeros() { const uno = estado.dos ? { ...estado, ...estado.otro } : estado, otro = estado.dos ? estado : estado.otro, v = { ...uno, casilla: uno.c, fila: uno.f + 1, turno: `${Math.min(DIA, Math.floor(uno.turno))}/${DIA}`, ...(M.ayuda && M.ayuda.includes("regar") && { agua: otro.agua }) }; for (const k of monitores(M)) $("#n-" + k).textContent = v[k]; }
+function numeros() { const uno = estado.dos ? { ...estado, ...estado.otro } : estado, otro = estado.dos ? estado : estado.otro, v = { ...uno, lugar: `(${uno.c}, ${uno.f})`, puntos: uno.cosecha, casilla: uno.c, fila: uno.f + 1, turno: `${Math.min(DIA, Math.floor(uno.turno))}/${DIA}`, ...(M.ayuda && M.ayuda.includes("regar") && { agua: otro.agua }) }; for (const k of monitores(M)) $("#n-" + k).textContent = v[k]; }
 
 function decir(t, clase = "") { const m = $("#msg"); m.textContent = t; m.className = clase; m.hidden = !t; }
 
@@ -1706,24 +2106,28 @@ async function dron(que, dato, n) {
   const falla = hacer(estado, que, dato, n);
   if (falla) { if (M.fijas && que === "regar" && estado.celdas[estado.f][estado.c].h <= 700) M.hs = null; if (!M.libre) throw new Error(falla); decir(falla, "mal"); await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI * 4) * 0.12; }); return gastar(); }
   decir("");
-  if (["avanzar", "mover", "fila", "ir"].includes(que)) {
+  if (que === "foto") retratado();
+  if (["avanzar", "mover", "fila", "ir", "xy", "xyv"].includes(que)) {
     const x0 = ve.x, y0 = ve.y, [x, y] = lugar(estado.mapa, estado.f, estado.c), d = Math.hypot(x - x0, y - y0), girar = haciaElRumbo(d ? Math.atan2(y - y0, x - x0) : 0);
     await animar((350 + Math.min(d, 420) * 3.6) * (estado.dron.mover < 1 ? 0.55 : 1), (k) => { const s = suave(k); ve.x = x0 + (x - x0) * s; ve.y = y0 + (y - y0) * s; girar(k); ve.inc = Math.sin(k * Math.PI) * 0.2; });
     if (que === "fila") { const g = haciaElRumbo(0); await animar(180, (k) => g(k)); }
   } else if (["encender", "apagar", "cerrar", "abrir"].includes(que)) await animar(450, (k) => { ve.inc = Math.sin(k * Math.PI) * 0.1; });
-  else if (["poner", "sumar", "mostrar"].includes(que)) { numeros(); await animar(M.libre ? 60 : 400, () => {}); }
+  else if (["poner", "sumar", "mostrar", "xyDe"].includes(que)) { numeros(); await animar(M.libre ? 60 : 400, () => {}); }
   else if (que === "medir" && dato !== "humedad") { await animar(500, () => {}); apuntar(); await animar(250, () => {}); }
   else {
-    const bajo = que === "recargar" || que === "entregar" ? ALTO - SUELO - 9 : que === "medir" ? 36 : 24;
-    await animar(240, (k) => { ve.z = ALTO - suave(k) * bajo; });
+    if (que === "foto") { const g = haciaElRumbo(1.05); await animar(260, (k) => g(k)); $("#escena").classList.remove("flash"); void $("#escena").offsetWidth; $("#escena").classList.add("flash"); }
+    const bajo = estado.dron.tierra ? 0 : que === "recargar" || que === "entregar" ? ALTO - SUELO - 9 : que === "medir" ? 36 : 24;
+    await animar(240, (k) => { ve.z = arriba() - suave(k) * bajo; });
     if (que === "sembrar" || que === "alimentar") await animar(400, (k) => { ve.semilla = k < 1 ? Math.max(0.01, k * k) : 0; });
     else if (que === "regar" || que === "bombear") await animar(700, (k) => { ve.gotas = k < 1 ? Math.max(0.01, (k * 2) % 1) : 0; });
     else await animar(que === "medir" ? 500 : 300, () => {});
     if (que === "medir") apuntar();
-    await animar(220, (k) => { ve.z = ALTO - (1 - suave(k)) * bajo; });
+    await animar(220, (k) => { ve.z = arriba() - (1 - suave(k)) * bajo; });
   }
   return gastar();
 }
+/* La primera foto de cada especie entra al álbum */
+function retratado() { const k = estado.celdas[estado.f][estado.c].animal; if (!guardado.album.includes(k)) { guardado.album.push(k); guardar(); decir(`Nueva especie en tu álbum: ${FAUNA[k].nombre}.`); } }
 function apuntar() { const l = document.createElement("li"); l.textContent = estado.leido; $("#lineas").append(l); l.scrollIntoView({ block: "nearest" }); numeros(); }
 /* Responde la pregunta de un «si» con los sensores de donde está el dron, y la explica */
 function juzgar(e, b, ks) {
@@ -1741,7 +2145,7 @@ async function decidir(b, ks) {
 async function comprobar() {
   for (let i = 0; i < 25; i++) {
     const e = nuevoEstado(M, mapaDe(M), estado.dron), avisar = (op, x) => enviar(e, op, prog.dos, x.correr), nada = () => {};
-    try { await Codigo.interprete(prog, { bloque: nada, paso: nada, decidir: (b, ks) => juzgar(e, b, ks).si, turno: () => e.turno, enviar: avisar, dron: (que, dato, n) => { const f = hacer(e, que, dato, n); if (f) throw new Error(f); } }).setup(); } catch (x) { return x.message; }
+    try { await Codigo.interprete(prog, { bloque: nada, paso: nada, decidir: (b, ks) => juzgar(e, b, ks).si, turno: () => e.turno, leer: (k) => e[k], enviar: avisar, dron: (que, dato, n) => { const f = hacer(e, que, dato, n); if (f) throw new Error(f); } }).setup(); } catch (x) { return x.message; }
     if (!gana(e)) return loQueFalta(M, e);
   }
   return "";
@@ -1754,7 +2158,7 @@ async function truco(op) {
   if (op === "volver") { V1.sigue = false; const x = V1.mx, y = V1.my; await animar(800, (k) => { V1.mx = x + (CASA[0] - x) * k; V1.my = y + (CASA[1] - y) * k; V1.mz = Math.abs(Math.sin(k * 14)) * 5; V1.mrz = Math.atan2(CASA[1] - y, CASA[0] - x || 1); }); }
 }
 const entorno = {
-  bloque: (b) => resaltar(b.id), dron, decidir, turno: () => estado.turno,
+  bloque: (b) => resaltar(b.id), dron, decidir, turno: () => estado.turno, leer: (k) => estado[k],
   async enviar(op, x) {
     decir(`Mensaje: ${op}`); await animar(M.libre ? 120 : 450, () => {});
     try { await enviar(estado, op, prog.dos, async (l) => { ve = V2; decir(""); await x.correr(l); }); } catch (e) { if (e !== FIN_AYUDA) throw e; } finally { ve = V1; }
@@ -1768,9 +2172,9 @@ async function iniciar() {
   if (n > M.maximo) { decir(`Tu programa tiene ${n} bloques y en la memoria del dron solo caben ${M.maximo}. ¿Qué parte se repite?`, "mal"); return; }
   if (prog.dos.some((b) => b.type !== "recibir")) { decir("En el dron ayudante todo va dentro de un «al recibir».", "mal"); return; }
   if (usados().some((k) => !montados.includes(k))) { const c = { ...mundo.cam }; montar(); Object.assign(mundo.cam, c); }
-  corriendo = true; reiniciar(); decir(""); boton(); V1.vuela = true; V2.vuela = !!estado.otro;
+  corriendo = true; reiniciar(); decir(""); boton(); V1.vuela = !estado.dron.tierra; V2.vuela = !!estado.otro;
   try {
-    await animar(700, (k) => { V1.z = V2.z = SUELO + 9 + suave(k) * (ALTO - SUELO - 9); });
+    await animar(700, (k) => { V1.z = V2.z = piso() + suave(k) * (arriba() - piso()); });
     const I = Codigo.interprete(prog, entorno); let t = -1;
     await I.setup();
     /* «por siempre» acaba con el día. Si una vuelta no gasta turnos no terminaría nunca, así que se corta */
@@ -1788,25 +2192,27 @@ $("#preg").onsubmit = async (e) => {
   if (n !== seca.h) { decir(estado.celdas.flat().some((q) => q.h === n) ? "Ese número salió, pero no es el que buscas. Recuerda: mientras más alto, más seca está la tierra. Inicia otra vez." : "Ese número no salió en el monitor serie. Inicia otra vez y mira bien.", "mal"); return; }
   Object.assign(seca, { t: 2, desde: 0 }); crecer = true; await animar(1200, () => {}); cartel();
 };
-const nombresAbiertos = (n) => Object.entries(TIENDA).flatMap(([q, cosas]) => Object.values(cosas).filter((c) => c.desde === n).map((c) => (q === "granero" ? `granero ${c.nombre.toLowerCase()}` : c.nombre))).join(", ");
+const nombresAbiertos = (n, b) => Object.entries(TIENDA).flatMap(([q, cosas]) => Object.values(cosas).filter((c) => c.desde === n && c.bioma === b).map((c) => (q === "granero" ? `granero ${c.nombre.toLowerCase()}` : c.nombre))).join(", ");
 function cartel() {
   let titulo = "¡Lo lograste!", texto = M.logro, premio, sig = null, otro = null;
   if (M.libre) {
-    const mas = Math.max(0, estado.cosecha - guardado.record); decir("");
-    titulo = `Cosecha: ${estado.cosecha}`; texto = estado.turno >= DIA ? "Terminó el día en tu granja." : `Tu programa terminó y sobraron ${Math.floor(DIA - estado.turno)} turnos del día.`;
-    premio = mas ? `¡Nuevo récord! Antes era ${guardado.record}: ganas ${mas} monedas.` : `Tu récord es ${guardado.record}. Mejora tu programa para superarlo y ganar monedas.`;
-    guardado.record += mas; guardado.monedas += mas;
+    const b = M.bioma, antes = b ? guardado.records[b] || 0 : guardado.record, mas = Math.max(0, estado.cosecha - antes); decir("");
+    titulo = `${b ? "Puntos" : "Cosecha"}: ${estado.cosecha}`; texto = estado.turno >= DIA ? `Terminó el día en tu ${b ? "reserva" : "granja"}.` : `Tu programa terminó y sobraron ${Math.floor(DIA - estado.turno)} turnos del día.`;
+    premio = mas ? `¡Nuevo récord! Antes era ${antes}: ganas ${mas} monedas.` : `Tu récord es ${antes}. Mejora tu programa para superarlo y ganar monedas.`;
+    if (b) guardado.records[b] = antes + mas; else guardado.record += mas; guardado.monedas += mas;
   } else {
-    const n0 = ganadas(), u = UNIDADES[M.unidad], prox = u.ejercicios[u.ejercicios.indexOf(M) + 1], paga = NIVELES[M.nivel].monedas;
+    const n0 = pasada(M.unidad), u = TODAS[M.unidad], prox = u.ejercicios[u.ejercicios.indexOf(M) + 1], paga = NIVELES[M.nivel].monedas;
     if (hecho(M)) premio = "Ya habías cobrado las monedas de este ejercicio."; else { guardado.ganadas.push(M.id); guardado.monedas += paga; premio = `+${paga} monedas.`; }
-    if (ganadas() > n0) { titulo = `¡Unidad ${M.unidad + 1} pasada!`; premio += ` Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.${ganadas() === UNIDADES.length ? " ¡Terminaste el curso! Tu diploma está en «Unidades»." : ""}`; }
-    if (M.nivel === "facil") sig = [prox.id, "Siguiente"]; else { sig = ["libre", "Ir a mi granja"]; if (prox) otro = [prox.id, `Probar el ${NIVELES[prox.nivel].nombre.toLowerCase()}`]; else if (UNIDADES[M.unidad + 1]) otro = [`u${M.unidad + 2}-0`, `Unidad ${M.unidad + 2}`]; }
+    if (!n0 && pasada(M.unidad) && M.bioma) { titulo = `¡${u.lugar}: bioma pasado!`; premio += ` En la tienda se abren: ${nombresAbiertos(1, M.bioma)}.`; }
+    else if (!n0 && pasada(M.unidad)) { titulo = `¡Unidad ${M.unidad + 1} pasada!`; premio += ` Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.${ganadas() === UNIDADES.length ? " ¡Terminaste el curso! Tu diploma está en «Unidades»." : ""}`; }
+    if (M.nivel === "facil") sig = [prox.id, "Siguiente"]; else { sig = u.reserva ? [u.reserva.id, "Ir a mi reserva"] : ["libre", "Ir a mi granja"]; if (prox) otro = [prox.id, `Probar el ${NIVELES[prox.nivel].nombre.toLowerCase()}`]; else if (TODAS[M.unidad + 1]) otro = [`u${M.unidad + 2}-0`, nombreDe(M.unidad + 1)]; }
   }
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = () => abrir(q[0]); } }
+  if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Unidades».";
   $("#gano").hidden = false; (sig ? $("#sig") : $("#otra")).focus();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
@@ -1814,17 +2220,22 @@ $("#verCod").onclick = () => { const c = $("#cod"); c.hidden = !c.hidden; $("#ve
 $("#veloz").onclick = () => { veloz = !veloz; $("#veloz").setAttribute("aria-pressed", String(veloz)); };
 
 /* ---------- Unidades, ejercicios y «Aprende» ---------- */
-const deInicio = () => ({ setup: limpiar(armar(M.inicial || M.prog), M), loop: [], fun: limpiar(armar(M.fun), M), dos: limpiar(armar(M.dos), M) }), PAGINAS = UNIDADES.flatMap((u) => u.aprende);
-const monitores = (m) => (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
+const deInicio = () => ({ setup: limpiar(armar(M.inicial || M.prog), M), loop: [], fun: limpiar(armar(M.fun), M), dos: limpiar(armar(M.dos), M) }), PAGINAS = TODAS.flatMap((u) => u.aprende);
+const monitores = (m) => m.bioma ? [m.libre && "turno", "lugar", m.bloques.includes("alimentar") && "comida", m.libre && "puntos", ...(m.libre ? ["cuenta"] : sensoresDe(m).filter((k) => k !== "x" && k !== "y")), ...(m.bloques.includes("xyv") ? ["x", "y"] : []), m.bloques.includes("mostrar") && !m.libre && "display"].filter(Boolean) : (m.libre ? ["turno", "semillas", "agua", "cosecha", ...(ganadas() > 8 ? ["canasta", "cuenta"] : [])] : [m.mapa.length > 1 && "fila", "casilla", m.bloques.includes("sembrar") && "semillas", m.bloques.includes("regar") && "agua", m.pedido && "canasta", ...sensoresDe(m), m.bloques.includes("mostrar") && "display"].filter(Boolean));
 const ESTRELLA = { facil: "", media: "", dificil: "★", extrema: "★★" };
 function boton1(q, corto) { const c = cierre(q), n = NIVELES[q.nivel]; return `<button data-m="${q.id}" data-cerrada="${c ? 1 : 0}"${c ? " disabled" : ""} class="n-${q.nivel}${hecho(q) ? " hecha" : ""}"${q === M ? ' aria-current="page"' : ""} title="${q.titulo}${c ? ". " + c : ""}">${corto ? n.nombre + ESTRELLA[q.nivel] : `<b>${n.nombre} ${ESTRELLA[q.nivel]}</b><span>${q.titulo}</span><span>${hecho(q) ? "Ganado" : c || `${n.monedas} monedas`}</span>`}</button>`; }
 function menu() {
-  $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.libre ? "Unidades" : `Unidad ${M.unidad + 1}`; $("[data-m=libre]").toggleAttribute("aria-current", !!M.libre);
-  const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = UNIDADES[M.unidad];
+  $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : `Unidad ${M.unidad + 1}`;
+  { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
+  const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = TODAS[M.unidad];
   p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join("");
 }
+/* Las unidades de un lugar: la granja o un bioma */
+let zona = "";
 function mapaUnidades() {
-  $("#lista").innerHTML = UNIDADES.map((u, i) => { const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${i + 1}. ${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
+  $("#zonas").innerHTML = [["", "Mi granja"], ...BIOMAS.map((u) => [u.bioma, u.lugar])].map(([b, t]) => { const c = b && cierre(TODAS[deBioma(b)].aprende[0]); return `<button data-zona="${b}" class="z-${b || "granja"}" aria-pressed="${b === zona}"><b>${t}</b><span>${b ? c || `${guardado.album.filter((k) => FAUNA[k] && FAUNA[k].bioma === b).length} de 12 especies` : `${ganadas()} de ${UNIDADES.length} unidades`}</span></button>`; }).join("");
+  const r = zona ? TODAS[deBioma(zona)].reserva : M.bioma && LIBRE, cr = r && cierre(r);
+  $("#lista").innerHTML = (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + TODAS.map((u, i) => { if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : i + 1 + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>`; }).join("");
 }
 const ir = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) { $("#mapa").close(); abrir(b.dataset.m); } };
 $("#misiones").onclick = $("#pasos").onclick = $("#lista").onclick = ir;
@@ -1838,31 +2249,34 @@ function diploma() {
 }
 $("#dNombre").oninput = diploma; $("#bDiploma").onclick = () => { diploma(); $("#mapa").close(); $("#diploma").showModal(); };
 $("#dGuardar").onclick = () => { const a = document.createElement("a"); a.download = "diploma-granja-de-drones.png"; a.href = $("#papel").toDataURL("image/png"); a.click(); };
-$("#bUnidades").onclick = () => { $("#bDiploma").hidden = ganadas() < UNIDADES.length; mapaUnidades(); $("#mapa").showModal(); };
+$("#bUnidades").onclick = () => { $("#bDiploma").hidden = ganadas() < UNIDADES.length; zona = M.bioma || ""; mapaUnidades(); $("#mapa").showModal(); };
+$("#zonas").onclick = (e) => { const b = e.target.closest("[data-zona]"); if (b) { zona = b.dataset.zona; mapaUnidades(); } };
 let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */
 function pagina() {
-  const p = $("#paginas"); p.hidden = M.pagina === undefined; if (p.hidden) return; const u = UNIDADES[M.unidad], fin = M.pagina === u.aprende.length - 1;
+  const p = $("#paginas"); p.hidden = M.pagina === undefined; if (p.hidden) return; const u = TODAS[M.unidad], fin = M.pagina === u.aprende.length - 1;
   p.innerHTML = (M.opciones ? `<div class="opciones">${M.opciones.map((t, i) => `<button data-op="${i}" class="${acabada && i === M.buena ? "bien" : i === eleccion ? "elegida" : ""}"${acabada ? " disabled" : ""}>${t}</button>`).join("")}</div>` : "") + `<div class="pie"><span>${M.pagina + 1} de ${u.aprende.length}</span><button id="pSig"${acabada ? "" : " disabled"}>${fin ? "A los ejercicios" : "Siguiente"}</button></div>`;
 }
 $("#paginas").onclick = (e) => {
   if (corriendo) return; const o = e.target.closest("[data-op]"); if (o) { eleccion = +o.dataset.op; prog = deInicio(); cambiar(); pagina(); iniciar(); return; }
-  if (!e.target.closest("#pSig")) return; const u = UNIDADES[M.unidad], sig = u.aprende[M.pagina + 1];
+  if (!e.target.closest("#pSig")) return; const u = TODAS[M.unidad], sig = u.aprende[M.pagina + 1];
   if (!sig && !guardado.aprendidas.includes(M.unidad)) { guardado.aprendidas.push(M.unidad); guardar(); } abrir(sig ? sig.id : u.ejercicios[0].id);
 };
 function abrir(id) {
-  M = [LIBRE, ...EJERCICIOS, ...PAGINAS].find((q) => q.id === id); const p = guardado.progs[id], u = UNIDADES[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
+  M = [LIBRE, ...EJERCICIOS, ...PAGINAS, ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
   prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); destino = "setup";
-  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
-  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre ? tabla() + consejos() : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
+  $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : `Unidad ${M.unidad + 1}`; $("#mMeta").innerHTML = M.meta;
+  $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre ? (M.bioma ? tablaB() : tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); $("#verCircuito").hidden = M.libre || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
   $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); $("#wsp").scrollTop = 0; montar(); marcarVista();
 }
 /* Vistas de «Mi granja» */
-function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
+function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
 $("#vistas").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b || !mundo) return; mira = b.dataset.v; marcarVista(); mundo.inicial(); Object.assign(mundo.cam, mira === "dron" ? { dist: 560 } : vista(estado.mapa, mira)); };
+const tablaB = () => "<table><tr><th>Animal<th>lugar<th>foto<th>comida<th>hambre" + cosasDe(M).map(([k, x, y]) => `<tr><td>${sinArticulo(FAUNA[k].nombre)}${FAUNA[k].noche ? " (noche)" : ""}<td>(${x}, ${y})<td>${FAUNA[k].valor}<td>${Math.round(FAUNA[k].valor / 3)}<td>${FAUNA[k].turnos}`).join("") + "</table><p>«Hambre» son los turnos que tarda en querer comer otra vez.</p>";
+const sinArticulo = (n) => n.replace(/^(las?|el) /, "");
 const tabla = () => "<table><tr><th>Tienes<th>turnos<th>monedas" + [...mios(CULTIVOS).map((k) => CULTIVOS[k]), ...mios(ANIMALES).map((k) => ANIMALES[k])].map((c) => `<tr><td>${c.da || c.nombre}<td>${c.turnos}<td>${c.valor}`).join("") + "</table>";
 
 /* ---------- Tienda ---------- */
@@ -1886,27 +2300,45 @@ const DIBUJO = {
   espanta: svg('<path d="M24 31V16M11 19h26"/><circle cx="24" cy="12" r="6" fill="#EBCB9A"/><path d="M14 8h20M18 8l2-6h8l2 6z" fill="#D9AC48"/><path d="M18 18h12v9H18z" fill="#3E7CB0"/>'), banderines: svg('<path d="M3 7c12 8 30 8 42 0"/><path d="M8 10l3 10 4-7zM20 13l4 11 4-11zM33 13l5 7 3-10z" fill="#D8466B"/>'), fuente: svg('<path d="M24 18V6M24 8c-6-4-9 1-9 6M24 8c6-4 9 1 9 6" stroke="#2F86A8"/><path d="M10 19h28l-4 10H14z" fill="#B8B09F"/>'), globo: svg('<path d="M24 2c9 0 13 6 11 11-2 5-6 7-7 10h-8c-1-3-5-5-7-10C11 8 15 2 24 2z" fill="#CF5638"/><path d="M21 23l1 3M27 23l-1 3M20 26h8v5h-8z" fill="#A8713C"/><path d="M24 2v21"/>'),
 };
 const casita = (c) => svg(`<path d="M10 14v15h28V14z" fill="${c}"/><path d="M6 15L24 3l18 12z" fill="#5A3526"/><path d="M19 29V19h10v10z" fill="#FFFAEE"/>`);
-const ESTANTES = { dron: "Drones", cultivo: "Cultivos", animal: "Animales", mascota: "Mascotas", adorno: "Adornos", granero: "Color del granero" };
+Object.assign(DIBUJO, { explorador: cara("#4E8A4A"), libelula: cara("#2E9BE6"),
+  cascada: svg('<path d="M6 30V8l10-5h16l10 5v22z" fill="#8D8578"/><path d="M18 5h12v25H18z" fill="#8FD3EA"/><path d="M22 8v18M26 11v17" stroke="#FFFAEE"/>'), casaArbol: svg('<path d="M21 20h6v11h-6z" fill="#7A5436"/><path d="M12 12h24v9H12z" fill="#D9B679"/><path d="M9 12L24 2l15 10z" fill="#3B7A46"/><path d="M21 21v-6h6v6"/>'),
+  mirador: svg('<path d="M15 14l-4 17M33 14l4 17M13 23h22"/><path d="M12 11h24v5H12z" fill="#D9B679"/><path d="M9 9L24 1l15 8z" fill="#C9A24E"/>'), jeep: svg('<path d="M5 14h38v11H5z" fill="#8AA04A"/><path d="M12 14V5h18l5 9" fill="#CFEFF6"/><circle cx="14" cy="25" r="5" fill="#26282C"/><circle cx="35" cy="25" r="5" fill="#26282C"/>'),
+  muelle: svg('<path d="M4 25c6-4 10 4 16 0s10 4 16 0 6 1 8 0v6H4z" fill="#4AAAC8"/><path d="M6 13h36v6H6z" fill="#B98652"/><path d="M12 19v9M24 19v9M36 19v9M18 13v6M30 13v6"/>'), canoa: svg('<path d="M3 13c10 8 32 8 42 0-3 15-39 15-42 0z" fill="#A8622F"/><path d="M14 3l18 24" stroke="#D9B679"/>') });
+const ESTANTES = { robot: "Robots", fauna: "Animales que puedes traer", decorado: "Adornos", dron: "Drones", cultivo: "Cultivos", animal: "Animales", mascota: "Mascotas", adorno: "Adornos", granero: "Color del granero" };
 const barra = (t, v) => `<dt>${t}</dt><dd><i style="width:${Math.round(v * 100)}%"></i></dd>`;
-let duda = "";
+let duda = "", puesto = "";
+/* Lo de la granja se abre por unidades; lo de un bioma, al terminar su «Aprende» o al pasarlo. "" si ya está abierto */
+const cierreTienda = (c) => { if (!c.bioma) return abierto(c, ganadas()) ? "" : `Pasa la unidad ${c.desde}`; const i = deBioma(c.bioma), l = TODAS[i].lugar; return c.desde ? (pasada(i) ? "" : `Pasa «${l}»`) : guardado.aprendidas.includes(i) ? "" : `Termina «Aprende» de «${l}»`; };
+const dibujo = (k, c) => ((FAUNA[k] === c || MAQUINA[k]) && retrato(k)) || DIBUJO[k] || casita(c.color[0]);
 function tienda() {
+  $("#puestos").innerHTML = [["", "Mi granja"], ...BIOMAS.map((u) => [u.bioma, u.lugar])].map(([b, t]) => `<button data-puesto="${b}" aria-pressed="${b === puesto}">${t}</button>`).join("");
   $("#saldo").textContent = `· ${guardado.monedas} monedas`;
-  $("#estantes").innerHTML = Object.entries(TIENDA).map(([que, cosas]) => `<h3>${ESTANTES[que]}</h3><div class="cartas">${Object.entries(cosas).map(([k, c]) => {
-    const mia = tiene(cosas, k), falta = c.precio - guardado.monedas, usa = que === "adorno" ? mia && guardado.adornos.includes(k) : ["dron", "mascota", "granero"].includes(que) && k === elegido(cosas, guardado[que]), fijo = mia && (que === "cultivo" || que === "animal");
-    const est = !mia ? (!abierto(c, ganadas()) ? `Pasa la unidad ${c.desde}` : falta > 0 ? `${c.precio} · te faltan ${falta}` : duda === k ? `¿Comprar por ${c.precio}?` : `${c.precio} monedas`) : fijo ? "Ya es tuyo" : que === "adorno" ? (usa ? "Quitar" : "Poner") : usa ? "En uso" : "Usar";
-    const datos = que === "dron" ? `<dl>${barra("veloz", 0.25 / c.mover)}${barra("semillas", c.semillas / 40)}${barra("agua", c.agua / 40)}</dl><span>${c.texto}</span>` : c.turnos ? `<span>${c.da ? `da ${c.da}: ` : ""}${c.valor} monedas en ${c.turnos} turnos</span>` : "";
-    return `<button data-que="${que}" data-k="${k}"${fijo || (!mia && (falta > 0 || !abierto(c, ganadas()))) ? " disabled" : ""} class="${fijo ? "mia" : duda === k ? "duda" : ""}" aria-pressed="${usa}">${DIBUJO[k] || casita(c.color[0])}<b>${c.nombre.replace(/^las? /, "")}</b>${datos}<span class="est">${est}</span></button>`;
+  $("#estantes").innerHTML = Object.entries(TIENDA).filter(([, cosas]) => Object.values(cosas).some((c) => (c.bioma || "") === puesto)).map(([que, cosas]) => `<h3>${ESTANTES[que]}</h3><div class="cartas">${Object.entries(cosas).filter(([, c]) => (c.bioma || "") === puesto).map(([k, c]) => {
+    const mia = tiene(cosas, k), falta = c.precio - guardado.monedas, cerrado = cierreTienda(c), pone = que === "adorno" || que === "decorado", usa = pone ? mia && guardado.adornos.includes(k) : que === "robot" ? k === robotDe(c.bioma) : ["dron", "mascota", "granero"].includes(que) && k === elegido(cosas, guardado[que]), fijo = mia && (que === "cultivo" || que === "fauna" || que === "animal");
+    const est = !mia ? (cerrado || (falta > 0 ? `${c.precio} · te faltan ${falta}` : duda === k ? `¿Comprar por ${c.precio}?` : `${c.precio} monedas`)) : fijo ? "Ya es tuyo" : pone ? (usa ? "Quitar" : "Poner") : usa ? "En uso" : "Usar";
+    const datos = que === "dron" ? `<dl>${barra("veloz", 0.25 / c.mover)}${barra("semillas", c.semillas / 40)}${barra("agua", c.agua / 40)}</dl><span>${c.texto}</span>` : que === "robot" ? `<dl>${barra("veloz", 0.5 / c.mover)}${barra("comida", c.comida / 8)}</dl><span>${c.texto}</span>` : que === "fauna" ? `<span>foto ${c.valor} · comida ${Math.round(c.valor / 3)}${c.noche ? " · de noche" : ""}</span>` : c.turnos ? `<span>${c.da ? `da ${c.da}: ` : ""}${c.valor} monedas en ${c.turnos} turnos</span>` : "";
+    return `<button data-que="${que}" data-k="${k}"${fijo || (!mia && (falta > 0 || cerrado)) ? " disabled" : ""} class="${fijo ? "mia" : duda === k ? "duda" : ""}" aria-pressed="${usa}">${dibujo(k, c)}<b>${sinArticulo(c.nombre)}</b>${datos}<span class="est">${est}</span></button>`;
   }).join("")}</div>`).join("");
 }
-$("#bEquipo").onclick = () => { duda = ""; tienda(); $("#equipo").showModal(); };
+$("#puestos").onclick = (e) => { const b = e.target.closest("[data-puesto]"); if (b) { puesto = b.dataset.puesto; duda = ""; tienda(); } };
+$("#bEquipo").onclick = () => { duda = ""; puesto = M.bioma || ""; tienda(); $("#equipo").showModal(); };
 /* El primer toque pregunta y el segundo compra: las monedas no se devuelven */
 $("#estantes").onclick = (e) => {
-  const b = e.target.closest("[data-k]"); if (!b) return; const { que, k } = b.dataset, c = TIENDA[que][k];
-  if (!tiene(TIENDA[que], k)) { if (duda !== k) { duda = k; tienda(); return; } guardado.monedas -= c.precio; guardado.compras.push(k); if (que === "adorno") guardado.adornos.push(k); }
-  else if (que === "adorno") guardado.adornos = guardado.adornos.includes(k) ? guardado.adornos.filter((q) => q !== k) : [...guardado.adornos, k];
-  duda = ""; if (que !== "adorno") guardado[que] = k; guardar(); tienda();
+  const b = e.target.closest("[data-k]"); if (!b) return; const { que, k } = b.dataset, c = TIENDA[que][k], pone = que === "adorno" || que === "decorado";
+  if (!tiene(TIENDA[que], k)) { if (duda !== k) { duda = k; tienda(); return; } guardado.monedas -= c.precio; guardado.compras.push(k); if (pone) guardado.adornos.push(k); }
+  else if (pone) guardado.adornos = guardado.adornos.includes(k) ? guardado.adornos.filter((q) => q !== k) : [...guardado.adornos, k];
+  duda = ""; if (que === "robot") guardado.robots[c.bioma] = k; else if (!pone && que !== "fauna") guardado[que] = k; guardar(); tienda();
 };
 $("#equipo").onclose = () => abrir(M.id);
+/* Álbum de especies: se llena con las fotos que toma el robot */
+let hojaDe = "";
+function album() {
+  const tengo = guardado.album.filter((k) => FAUNA[k]);
+  $("#aCuenta").textContent = `· ${tengo.length} de ${Object.keys(FAUNA).length}`; $("#hojas").innerHTML = BIOMAS.map((u) => `<button data-hoja="${u.bioma}" aria-pressed="${u.bioma === hojaDe}">${u.lugar} ${tengo.filter((k) => FAUNA[k].bioma === u.bioma).length}/12</button>`).join("");
+  $("#especies").innerHTML = Object.entries(FAUNA).filter(([, a]) => a.bioma === hojaDe).map(([k, a]) => { const si = tengo.includes(k); return `<figure class="${si ? "" : "falta"}">${retrato(k)}<figcaption><b>${si ? sinArticulo(a.nombre) : "¿Quién es?"}</b><span>${si ? a.dato : "Todavía no tienes su foto."}</span>${si && a.noche ? "<span>Despierto de noche</span>" : ""}</figcaption></figure>`; }).join("");
+}
+$("#bAlbum").onclick = () => { hojaDe = M.bioma; album(); $("#album").showModal(); };
+$("#hojas").onclick = (e) => { const b = e.target.closest("[data-hoja]"); if (b) { hojaDe = b.dataset.hoja; album(); } };
 /* Los consejos llegan con los bloques que ya aprendió */
 const consejos = () => [[5, "La tierra recién regada marca 320. Cuando la planta ya maduró o la parcela está vacía, marca 880. Con <b>si</b> el dron no pierde turnos en las que no lo necesitan."], [6, "La noche llega en el turno 110. De noche, con la luz encendida, cada cosecha vale 2 monedas más. De día, la luz encendida quita 1."], [7, "Con más de 30 grados <b>y</b> más de 70 de humedad del aire, el ventilador encendido da 2 monedas más por cosecha. En otro momento quita 1. En tu granja eso pasa entre los turnos 60 y 100."], [8, "El <b>nivel</b> es el agua que le queda al dron: lleno marca 1000 y vacío 0. Con <b>repetir hasta</b> puede trabajar hasta que se le acabe y volver solo a recargar."], [9, `El mercado compra canastas de ${CANASTA} productos y paga ${PREMIO} monedas más. Usa <b>entregar</b> en la base. Si lo intentas con menos, pierdes un turno: lleva la cuenta con una variable.`], [10, "Con <b>mi bloque</b> escribe una vez cómo se trabaja una fila y úsalo con el número que quieras."], [11, "Tienes un <b>segundo dron</b>. Trabaja al mismo tiempo que el primero: carga 12 semillas y 12 de agua, y también recarga en la base. Si le mandas otro mensaje antes de que termine, el primero lo espera."]].filter(([n]) => ganadas() >= n).map(([, t]) => `<p>${t}</p>`).join("");
 /* El circuito de cada ejercicio: solo las piezas que usa. Cada cable: [pin del Arduino, color, pin de la pieza, para qué] */
@@ -1920,6 +2352,8 @@ const PIEZAS = {
   lluvia: { nombre: "Sensor de lluvia (simulado)", color: "#6E6A62", cables: [["A3", AMARILLO, "S", "no viene en tu kit: prueba con el potenciómetro en su lugar"]] },
   servo: { nombre: "Servo del techo (simulado)", color: "#6E6A62", cables: [["A4", AZUL, "señal", "no viene en tu kit: solo existe en el juego"]] },
   zumbador: { nombre: "Zumbador", color: "#26282C", cables: [["13", AZUL, "+", "pita cada vez que sale un mensaje"], ["GND", NEGRO, "−", "cierra el circuito"]] },
+  sonido: { nombre: "Sensor de sonido", color: "#A83A32", cables: [["5V", ROJO, "+", "le da energía"], ["GND", NEGRO, "G", "cierra el circuito"], ["A5", AMARILLO, "AO", "por aquí llega el número"]] },
+  humo: { nombre: "Sensor de humo (simulado)", color: "#6E6A62", cables: [["A3", AMARILLO, "AO", "no viene en tu kit: prueba con el potenciómetro en su lugar"]] },
   otro: { nombre: "Otro Arduino (compañero)", color: "#1C7A96", cables: [["1", VERDE, "pin 0", "por aquí salen los mensajes. Desconéctalo para subir el programa"], ["0", AMARILLO, "pin 1", "por aquí llega la respuesta. Desconéctalo para subir el programa"], ["GND", NEGRO, "GND", "los dos comparten la tierra"]] },
   bomba: { nombre: "Bomba (simulada)", color: "#6E6A62", cables: [["10", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
@@ -1927,7 +2361,7 @@ const PIEZAS = {
 };
 const piezasDe = () => [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display"])].filter(Boolean).map((k) => PIEZAS[k]);
 $("#verCircuito").onclick = () => {
-  const arma = M.unidad > 6, ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
+  const arma = M.unidad > 6, ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);
   $("#planos").innerHTML = `<svg viewBox="0 0 640 ${alto}" role="img" aria-label="Arduino UNO conectado a: ${ps.map((p) => p.nombre).join(", ")}"><rect x="12" y="16" width="210" height="${68 + pines.length * 34}" rx="12" fill="#1C7A96"/><rect x="0" y="34" width="52" height="42" rx="3" fill="#B9BEC4"/><text x="64" y="44" fill="#fff" font-size="19">Arduino UNO</text>${pines.map((q) => `<rect x="196" y="${yPin(q) - 11}" width="22" height="22" rx="3" fill="#26282C"/><text x="188" y="${yPin(q) + 6}" fill="#fff" font-size="17" text-anchor="end">${/^\d+$/.test(q) ? "pin " + q : q}</text>`).join("")}${dibujo}</svg>${arma ? ps.map((p) => `<h3>${p.nombre}</h3>${p.cables.map(([a, , b, t]) => `<label><input type="checkbox"> <b>${a} → ${b}</b> ${t}</label>`).join("")}`).join("") : `<ul>${ps.map((p) => `<li><b>${p.nombre}</b>: ${p.cables.map(([a, , b, t]) => `${a} → ${b} (${t})`).join("; ")}.</li>`).join("")}</ul>`}`;
   $("#cTit").textContent = arma ? "Ahora lo armas tú" : "El circuito ya está armado"; $("#cTxt").textContent = arma ? "Con la placa desconectada, arma este circuito en el protoboard de tu Banco de Arduino o con tu kit. Marca cada cable cuando lo pongas. El juego funciona igual si todavía no lo armas." : "En esta misión solo programas. Desde la unidad 8 lo armarás tú en el protoboard.";
@@ -1948,7 +2382,8 @@ for (const [id, f] of [["cIzq", () => mundo.girar(50, 0)], ["cDer", () => mundo.
 
 /* ---------- Arranque: la primera misión sin ganar ---------- */
 if (innerWidth < 800 || innerHeight < 700) $("#verCod").click();
-{ const i = UNIDADES.findIndex((u, k) => !pasada(k)), u = UNIDADES[i]; abrir(!u ? "libre" : !guardado.aprendidas.includes(i) ? u.aprende[0].id : u.ejercicios.find((q) => !hecho(q)).id); requestAnimationFrame(cuadro); }
+/* Si estaba en un bioma, sigue ahí */
+{ const b = BIOMAS.some((u) => u.bioma === guardado.lugar) && deBioma(guardado.lugar), i = b || UNIDADES.findIndex((u, k) => !pasada(k)), u = TODAS[i]; abrir(!u ? "libre" : b && u.ejercicios.every(hecho) ? u.reserva.id : !guardado.aprendidas.includes(i) ? u.aprende[0].id : u.ejercicios.find((q) => !hecho(q)).id); requestAnimationFrame(cuadro); }
 /* Para prueba.cjs: corre un programa sin animar y dice cómo terminó */
 window.__granja = { ve, async probar(p) { rapido = true; prog = { setup: limpiar(armar(p.setup), M), loop: limpiar(armar(p.loop), M), fun: limpiar(armar(p.fun || M.fun), M), dos: limpiar(armar(p.dos || M.dos), M) }; pintar(); decir(""); await iniciar(); rapido = false; return { gana: !$("#gano").hidden, msg: $("#msg").textContent, cosecha: estado.cosecha, turno: estado.turno }; } };
 </script></body></html>

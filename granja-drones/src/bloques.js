@@ -13,21 +13,49 @@ const ICONO = {
   poner: icono("M4 9h16v11H4zM12 2v9M9 8l3 3 3-3"), sumar: icono("M4 4h16v16H4zM12 8v8M8 12h8"), mostrar: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"), cuenta: icono("M4 7h16v13H4zM8 7V4h8v3"), total: icono("M4 7h16v13H4zM8 7V4h8v3"), display: icono("M7 3h10v18H7zM10 7h4v5h-4zM10 12v5h4v-5"),
   entregar: icono("M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 19v.01M17 19v.01"), canasta: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), trabajar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), repn: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"),
   enviar: icono("M4 12h9M4 8h6M4 16h6M14 5l6 7-6 7"), recibir: icono("M4 7h16v11H4zM4 7l8 6 8-6"), cerrar: icono("M3 11l9-6 9 6M6 11v9h12v-9M9 15h6"), abrir: icono("M3 9l6-5M21 9l-6-5M6 11v9h12v-9M12 3v7M9 7l3 3 3-3"), lluvia: icono("M7 13a4 4 0 0 1 0-8 5 5 0 0 1 9 1 3.5 3.5 0 0 1 1 7zM8 16v3M12 16v4M16 16v3"),
+  xy: icono("M4 3v17h17M4 14h9v6M13 14v.01M13 11l0 6M10 14h6"), xyv: icono("M4 3v17h17M9 6l5 6M14 6l-5 6M16 12l2 3 3-3M18 15l-2 3"), explorar: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"), foto: icono("M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.5 3.5 0 1 0 .01 0"), avisar: icono("M6 17V11a6 6 0 0 1 12 0v6l2 2H4zM10 21h4"), proteger: icono("M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6"),
+  sonido: icono("M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"), humo: icono("M6 21c-3-4 3-6 0-10M12 21c-3-5 4-8 0-15M18 21c-3-4 3-6 0-10"), x: icono("M3 18h18M17 14l4 4-4 4M6 4l6 7M12 4l-6 7"), y: icono("M6 21V3M2 7l4-4 4 4M13 11l3 4M20 11l-5 9"), lugar: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), comida: icono("M4 12h16a8 8 0 0 1-16 0zM8 8V6M12 8V4M16 8V6"), puntos: icono("M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"),
   ir: icono("M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 10v.01"), medir: icono("M12 4v10M8 4h8M9 14v6M15 14v6M9 14h6"), cosecha: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), humedad: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"), monedas: icono("M12 4a8 8 0 1 0 .01 0M12 8v8"),
 };
 const TRUCOS = { saltar: "salta", girar: "da una vuelta", seguir: "sigue al dron", volver: "vuelve a casa" };
 const LADOS = { derecha: "a la derecha →", izquierda: "a la izquierda ←", atras: "hacia el fondo ↑", adelante: "hacia el frente ↓" };
+/* Posiciones de los biomas: «xy» con números, «xyv» con las variables x, y. «explorar» es la receta con dos números */
+const nave = () => (M.bioma && M.bioma !== "selva" ? ["robot", "Robot"] : ["dron", "Dron"]);
+const usaNave = (info, nombre) => { const [n, C] = nave(); info.inc.add(`// ${C}.h es simulada: solo existe aquí`); info.inc.add(`#include <${C}.h>`); info.glob.add(nombre || `${C} ${n};`); };
+const eje = (b, k) => `<b class="dato">${k}</b><input class="fld num" data-f="${k}" type="number" min="0" max="9" value="${b[k]}" aria-label="${k}">`;
+Codigo.bloque({
+  tipo: "xy", clase: "mov", paleta: "ir a x, y", numeros: ["x", "y"], nuevo: () => ({ type: "xy", x: 0, y: 0 }), html: (b, u) => `<div class="blk mov" data-b="${b.id}">${ICONO.xy}<span>ir a</span>${eje(b, "x")}${eje(b, "y")}${u.x(b)}</div>`,
+  analizar: (b, info) => usaNave(info), codigo: (b, g, n) => g.linea(`${nave()[0]}.irA(${b.x}, ${b.y});`, n, b.id), ejecutar: (b, x) => x.env.dron("xy", b.x, b.y),
+});
+Codigo.bloque({
+  tipo: "xyv", clase: "mov", paleta: "ir a (x, y)", nuevo: () => ({ type: "xyv" }), html: (b, u) => `<div class="blk mov" data-b="${b.id}">${ICONO.xyv}<span>ir a (x, y)</span>${u.x(b)}</div>`,
+  analizar: (b, info) => usaNave(info), codigo: (b, g, n) => g.linea(`${nave()[0]}.irA(x, y);`, n, b.id),
+  ejecutar(b, x) { if (bloquesDe(M).includes("explorar") && !x.hondo && !(M.vars || []).includes("x")) throw new Error("x, y solo existen dentro de «mi bloque». Mueve «ir a (x, y)» a la receta."); return x.env.dron("xyv"); },
+});
+/* Corre la receta y no deja que se llame a sí misma sin fin */
+async function receta(x, nombre) {
+  if (!prog.fun.length) throw new Error(`La receta de «${nombre}» está vacía. Pon bloques en «mi bloque».`); x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error(`Tu receta se llama a sí misma y nunca termina. Saca «${nombre}» de «mi bloque».`);
+  await x.correr(prog.fun); x.hondo--;
+}
+const analizarReceta = (b, info) => { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); };
+Codigo.bloque({
+  tipo: "explorar", clase: "fun", paleta: "explorar x, y", numeros: ["x", "y"], nuevo: () => ({ type: "explorar", x: 0, y: 0 }), html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>explorar</span>${eje(b, "x")}${eje(b, "y")}${u.x(b)}</div>`,
+  analizar: analizarReceta, codigo: (b, g, n) => g.linea(`explorar(${b.x}, ${b.y});`, n, b.id),
+  /* Los dos números son de la receta: al terminar, x, y vuelven a valer lo de antes */
+  async ejecutar(b, x) { const antes = [x.env.leer("x"), x.env.leer("y")]; await x.env.dron("xyDe", b.x, b.y); await receta(x, "explorar"); await x.env.dron("xyDe", ...antes); await x.env.paso(); },
+});
 /* opciones(): lo que se puede elegir en la lista del bloque, [valor, texto, cerrado] */
 const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.nombre, !tiene(CULTIVOS, k)]);
 for (const [tipo, clase, texto, opciones, codigo] of [
   ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ["animales", "los animales"]], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
   ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"], ["entregar", "gra", "entregar"],
+  ["foto", "gra", "tomar foto"], ["avisar", "gra", "avisar"], ["proteger", "gra", "proteger nido"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
 ]) Codigo.bloque({
   tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
   html: (b, u) => `<div class="blk ${clase}" data-b="${b.id}">${ICONO[tipo]}<span>${texto}</span>${opciones ? `<select class="fld" data-f="op" aria-label="${texto}">${opciones().map(([v, t, cerrado]) => `<option value="${v}"${v === b.op ? " selected" : ""}${cerrado ? " disabled" : ""}>${t}${cerrado ? " (tienda)" : ""}</option>`).join("")}</select>` : ""}${u.x(b)}</div>`,
-  analizar(b, info) { info.inc.add("// Dron.h es simulada: solo existe aquí"); info.inc.add("#include <Dron.h>"); info.glob.add(clase === "mas" ? "Mascota mascota;" : "Dron dron;"); },
-  codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `dron.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
+  analizar(b, info) { usaNave(info, clase === "mas" && "Mascota mascota;"); },
+  codigo: (b, g, n) => g.linea(clase === "mas" ? `mascota.${b.op}();` : `${nave()[0]}.${codigo || tipo}(${opciones ? b.op.toUpperCase() : ""});`, n, b.id),
   ejecutar: (b, x) => x.env.dron(tipo, b.op),
 });
 /* Sensores: código Arduino de verdad, que sirve igual en la placa. inicio: valor que trae un bloque nuevo; desde: unidades pasadas para usarlo en «Mi granja» */
@@ -36,6 +64,7 @@ const SENSORES = {
   humedad: { nombre: "humedad", expr: "analogRead(A0)", inicio: 500, desde: 5, pieza: "suelo" }, luz: { nombre: "luz", expr: "analogRead(A1)", inicio: 500, desde: 6, pieza: "ldr" },
   temp: { nombre: "temperatura", expr: "dht.readTemperature()", inicio: 20, desde: 7, analizar: dht, pieza: "dht" }, aire: { nombre: "humedad del aire", corto: "aire", expr: "dht.readHumidity()", inicio: 50, desde: 7, analizar: dht, pieza: "dht" },
   lluvia: { nombre: "lluvia", expr: "analogRead(A3)", inicio: 300, desde: 99, pieza: "lluvia" }, /* solo en ejercicios */
+  sonido: { nombre: "sonido", expr: "analogRead(A5)", inicio: 300, desde: 99, pieza: "sonido" }, humo: { nombre: "humo", expr: "analogRead(A3)", inicio: 300, desde: 99, pieza: "humo" },
   nivel: { nombre: "nivel", expr: "analogRead(A2)", inicio: 500, desde: 8, pieza: "nivel" }, ...Object.fromEntries(VARIABLES.map((v) => [v, { nombre: v, expr: v, inicio: 3, desde: 9, analizar: (info) => info.glob.add(`int ${v} = 0;`) }])),
 };
 const lista1 = (b, f, l, t) => `<select class="fld" data-f="${f}" aria-label="${t}">${l.map(([v, n]) => `<option value="${v}"${v === b[f] ? " selected" : ""}>${n}</option>`).join("")}</select>`;
@@ -49,7 +78,7 @@ for (const [tipo, texto, l] of [["medir", "medir humedad", ["humedad"]], ["medir
 }
 /* Aparatos: un LED en el pin 8 y un ventilador (simulado) en el 9 */
 const APARATOS = { luz: { nombre: "la luz", pin: 8, desde: 6 }, ventilador: { nombre: "el ventilador", pin: 9, desde: 7 } };
-const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => (M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
+const aparatos = () => Object.entries(APARATOS).filter(([k, a]) => !M.bioma && (M.libre ? ganadas() >= a.desde : M.mapa.join("").includes(SEDE[k]))).map(([k, a]) => [k, a.nombre]);
 for (const tipo of ["encender", "apagar"]) Codigo.bloque({
   tipo, clase: "gra", paleta: tipo, opciones: aparatos, nuevo: () => ({ type: tipo, op: aparatos()[0][0] }),
   html: (b, u) => `<div class="blk gra" data-b="${b.id}">${ICONO[tipo]}<span>${tipo}</span>${lista1(b, "op", aparatos(), "Aparato")}${u.x(b)}</div>`,
@@ -57,7 +86,7 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
 });
 /* Decisiones. «si» solo tiene un camino; «si no» tiene dos; «siy» une dos preguntas y permite «no es» */
 const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
-const sensoresDe = (m) => Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k].test(m.mapa.join(""))));
+const sensoresDe = (m) => m.sensores || (m.bioma ? [] : Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde && !"xy".includes(k) : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k]?.test(m.mapa.join("")))));
 for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
   const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
@@ -99,11 +128,10 @@ const conNumero = () => bloquesDe(M).includes("repn");
 Codigo.bloque({
   tipo: "trabajar", clase: "fun", paleta: "trabajar", nuevo: () => ({ type: "trabajar", n: 3 }),
   html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>trabajar</span>${conNumero() ? `<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">` : ""}${u.x(b)}</div>`,
-  analizar(b, info) { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); },
+  analizar: analizarReceta,
   codigo: (b, g, n) => g.linea(`trabajar(${conNumero() ? b.n : ""});`, n, b.id),
   async ejecutar(b, x) {
-    if (!prog.fun.length) throw new Error("La receta de «trabajar» está vacía. Pon bloques en «mi bloque»."); const antes = x.numero; x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error("Tu receta se llama a sí misma y nunca termina. Saca «trabajar» de «mi bloque».");
-    x.numero = b.n; await x.correr(prog.fun); x.numero = antes; x.hondo--; await x.env.paso();
+    const antes = x.numero; x.numero = b.n; await receta(x, "trabajar"); x.numero = antes; await x.env.paso();
   },
 });
 Codigo.bloque({

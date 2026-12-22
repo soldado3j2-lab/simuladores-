@@ -4,6 +4,7 @@
 const PASO = 92, X0 = -400, Y0 = 230, ALTO = 92, SUELO = 15, CASA = [-292, 316], ANCHO = 1160, FONDO = 1080;
 /* Centro de una casilla. Los corrales van adelante del huerto y miden el doble */
 function lugar(mapa, f, c) {
+  if (M.bioma) return lugarRobot(c, f);
   const n = mapa.filter((q) => !deCorral(q)).length;
   return f < n ? [X0 + c * PASO, Y0 - f * PASO] : [c ? -508 + c * 206 : -448, Y0 - (n - 1) * PASO - 156 - (f - n) * 200];
 }
@@ -26,7 +27,7 @@ function escena(mapa, q) {
   caja(0, 0, -44, 4200, 4200, 4, "#CDB48A", { tex: "tapete", ...plano });
   caja(0, 0, -40, ANCHO + 30, FONDO + 30, 22, "#9A6338", { tex: "madera" });
   caja(0, 0, -18, ANCHO + 4, FONDO + 4, 11, "#6E4630");
-  caja(0, 0, -7, ANCHO, FONDO, 7, "#7DB255", { tex: "pasto", br: 0.05 });
+  caja(0, 0, -7, ANCHO, FONDO, 7, PRADO[q.bioma] || "#7DB255", { tex: "pasto", br: 0.05 });
   con(-ANCHO / 2 - 92, 150, -90, () => {
   const ax = 0, ay = 0;
   caja(ax, ay, -38, 118, 88, 4, "#1C6C86"); caja(ax - 50, ay + 20, -34, 30, 24, 16, "#B9BEC4", { br: 0.9 }); caja(ax - 48, ay - 26, -34, 26, 18, 14, "#26282C");
@@ -36,6 +37,7 @@ function escena(mapa, q) {
   });
   pon("cil", 60, -FONDO / 2 - 70, -40, 17, 17, 240, "#E8A92E", { eje: "x", rz: 7 }); pon("cil", 196, -FONDO / 2 - 53, -40, 17, 17, 36, "#EBCB9A", { eje: "x", rz: 7, r2: 1 }); pon("cil", -70, -FONDO / 2 - 86, -40, 17, 17, 22, "#D8756B", { eje: "x", rz: 7 });
 
+  if (q.bioma) paisaje(q, { pivote, con, g0, lapiz }); else {
   /* Prado y la avenida que une la casa con todo lo demás */
   for (const [x, y, w] of [[-500, -60, 100], [500, -90, 110], [430, -470, 130], [-470, -440, 120], [60, 420, 170], [330, 330, 100], [-60, -500, 90]]) cil(x, y, -0.6, w, w, 0.9, "#8CC262", { ...plano, tex: "pasto" });
   caja(0, 300, 0.2, ANCHO - 60, 40, 0.8, "#C9A76B", plano); for (let k = -8; k <= 8; k++) caja(k * 64, 300, 0.6, 26, 3, 0.8, "#E4CDA0", plano);
@@ -171,10 +173,12 @@ function escena(mapa, q) {
 
   /* Mascota */
   PERSONAJES[q.mascota](0, 0, 0, { g: "mascota" }, lapiz);
+  }
 
   /* Dron: una sola pieza; solo giran las hélices */
   for (const [tipoDron, suf] of [[q.dron, ""], ...(q.ayudante ? [["ayudante", "2"]] : [])]) {
-  const d = { g: "dron" + suf }, [cuerpo, acento, borde] = { semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"], condor: ["#26282C", "#F3ECDF", "#CF5638"], pelicano: ["#F3ECDF", "#8D8578", "#E8A22B"], ayudante: ["#8FC4DC", "#2F6FB5", "#1F4E86"], fragata: ["#8E2436", "#26282C", "#F2B632"] }[tipoDron];
+  if (MAQUINA[tipoDron]) { MAQUINA[tipoDron]({ g: "dron" }, ovalado(lapiz)); continue; }
+  const d = { g: "dron" + suf }, [cuerpo, acento, borde] = { explorador: ["#4E8A4A", "#F2B632", "#2F5A34"], libelula: ["#2E9BE6", "#F3ECDF", "#1D3E6E"], semillero: ["#EFE4CC", "#E2792B", "#CF5638"], nube: ["#C9DDE6", "#3E86B5", "#2C6488"], colibri: ["#2F9A78", "#D8466B", "#1F6E57"], abejorro: ["#F0B52B", "#3A2E28", "#3A2E28"], halcon: ["#39424E", "#D93A2B", "#C9CDD2"], condor: ["#26282C", "#F3ECDF", "#CF5638"], pelicano: ["#F3ECDF", "#8D8578", "#E8A22B"], ayudante: ["#8FC4DC", "#2F6FB5", "#1F4E86"], fragata: ["#8E2436", "#26282C", "#F2B632"] }[tipoDron];
   bola(0, 0, -4, 46, 36, 24, cuerpo, { ...d, br: 0.8 }); cil(0, 0, 6, 47, 37, 2.5, borde, d);
   if (tipoDron === "semillero") { caja(-2, 0, 14, 30, 7, 7.5, acento, d); caja(-7, 0, 14, 8, 26, 6, acento, d); cil(-12, 0, 18, 1.8, 1.8, 16, "#22303A", d); bola(-12, 0, 33, 5, 5, 5, borde, d); }
   if (tipoDron === "nube") { for (const [a, b, w] of [[-10, 0, 26], [5, 7, 20], [3, -8, 19]]) bola(a, b, 9, w, w, w * 0.8, "#EDF3F5", { ...d, br: 0.4 }); cil(0, 0, -22, 27, 27, 14, acento, { ...d, r2: 33 }); }
@@ -183,6 +187,8 @@ function escena(mapa, q) {
   if (tipoDron === "condor") { for (const s of [-1, 1]) { for (const [a, w] of [[-6, 34], [-15, 28], [-23, 21]]) caja(a, s * (20 + w / 2), 7, 9, w, 2.5, a === -6 ? cuerpo : acento, { ...d, rz: s * -10 }); } pon("cil", 9, 0, -9, 27, 27, 7, acento, { ...d, eje: "x", br: 0.05 }); caja(-30, 0, 4, 24, 20, 2.5, cuerpo, d); caja(24, 0, 9, 9, 5, 6, borde, d); }
   if (tipoDron === "pelicano") { bola(26, 0, -22, 34, 20, 21, "#E8A22B", { ...d, br: 0.7 }); pon("cil", 40, 0, -6, 7, 13, 34, "#F2C14E", { ...d, eje: "x", r2: 4 }); for (const s of [-1, 1]) for (const [a, w] of [[-4, 26], [-14, 20]]) caja(a, s * (18 + w / 2), 7, 10, w, 2.5, a === -4 ? cuerpo : acento, d); caja(-27, 0, 5, 16, 15, 2.5, acento, d); }
   if (tipoDron === "fragata") { for (const s of [-1, 1]) { for (const [a, w] of [[-2, 36], [-11, 26]]) caja(a, s * (18 + w / 2), 7, 8, w, 2.5, a === -2 ? acento : borde, { ...d, rz: s * -22 }); caja(-34, s * 8, 6, 30, 5, 2.5, acento, { ...d, rz: s * -20 }); } pon("cil", 30, 0, 1, 6, 6, 20, borde, { ...d, eje: "x", r2: 2 }); bola(10, 0, -20, 20, 18, 16, "#D93A2B", { ...d, br: 0.8 }); }
+  if (tipoDron === "explorador") { for (const s of [-1, 1]) caja(-4, s * 15, 10, 24, 5, 6, acento, d); caja(-20, 0, 12, 10, 22, 8, borde, d); } /* mochila y alforjas */
+  if (tipoDron === "libelula") { pon("cil", -36, 0, 1, 8, 8, 46, cuerpo, { ...d, eje: "x" }); for (const a of [-52, -42, -32]) pon("cil", a, 0, 0.5, 9, 9, 3, acento, { ...d, eje: "x" }); for (const s of [-1, 1]) for (const a of [2, -13]) bola(a, s * 30, 12, 13, 44, 2, "#CFEFF6", { ...d, rz: s * (a > 0 ? -14 : 12), br: 1 }); }
   if (tipoDron === "colibri") { pon("cil", 34, 0, 3, 5, 5, 26, "#2B2B30", { ...d, eje: "x", rz: 180, r2: 1 }); for (const g of [-14, 0, 14]) caja(-30, g * 0.5, 7, 28, 6, 2.5, acento, { ...d, rz: g }); bola(-2, 0, 11, 26, 20, 13, acento, { ...d, br: 0.8 }); }
   bola(13, 0, -1, 24, 25, 15, "#22303A", { ...d, br: 1 }); for (const b of [-5, 5]) bola(23.6, b, 5, 4.5, 5, 5, "#6E8A92", { ...d, id: "ojos", ce: "#8CF3FF", luz: 9 });
   if (tipoDron !== "nube") { cil(0, 0, -15, 16, 16, 13, "#4A8FA8", { ...d, r2: 20 }); cil(0, 0, -19, 5, 5, 5, "#22303A", d); }
@@ -198,10 +204,12 @@ function escena(mapa, q) {
   for (const a of [-17, 0, 17]) bola(a, 0, 0, 6, 6, 5, "#F2D27A", { g: "semilla", sin: true });
 
   const grupos = Object.fromEntries(Object.entries(g0).map(([k, p]) => [k, [-p[0], -p[1], p[2]]])), v = vista(mapa, q.libre ? "todo" : "huerto");
-  return { tam: [ANCHO, FONDO], camara: { yaw: 1.98, pitch: q.libre ? 0.66 : 0.62, dist: v.dist, centro: [v.cx, v.cy, 10] }, objetos: o, grupos };
+  return { tam: [ANCHO, FONDO], camara: { yaw: q.bioma ? 1.68 : 1.98, pitch: q.bioma ? 0.78 : q.libre ? 0.66 : 0.62, dist: v.dist, centro: [v.cx, v.cy, 10] }, objetos: o, grupos };
 }
 /* Hacia dónde mira la cámara: «todo», «huerto» o «animales». En la computadora la tarjeta tapa la izquierda y se corre un poco */
 function vista(mapa, que) {
+  /* En un bioma hacen falta los números de los dos lados: el tablero entero va en el espacio que deja libre la tarjeta */
+  if (M.bioma) { if (innerWidth < 800) return { dist: 1560, cx: 0, cy: 10 }; const an = innerWidth - 400, k = (innerHeight - 60) / 0.689, dist = Math.max(1240, 1110 * k / (an - 330)); return { dist, cx: 138 * dist / k, cy: -6 }; }
   const filas = mapa.map((q, f) => f).filter((f) => que === "todo" || deCorral(mapa[f]) === (que === "animales")), p = filas.flatMap((f) => [lugar(mapa, f, 0), lugar(mapa, f, mapa[f].length - 1)]);
   const x = p.map((q) => q[0]), y = p.map((q) => q[1]), an = Math.max(...x) - Math.min(...x), al = Math.max(...y) - Math.min(...y), celu = innerWidth < 800, dist = Math.max(660, 440 + an * 1.06, 510 + al * 1.1 + an * 0.25) * (celu ? 1.05 : que === "todo" && al > 200 ? 1.08 : 1), corre = que === "animales" ? 0.02 : que === "todo" && al > 200 ? 0.01 : 0.11;
   return { dist, cx: -(Math.max(...x) + Math.min(...x)) / 2 + (celu ? 0 : dist * corre), cy: -(Math.max(...y) + Math.min(...y)) / 2 + (que === "animales" ? 10 : que === "todo" && al > 200 ? 45 : celu ? -10 : -20) };
@@ -293,7 +301,7 @@ function posarDron(mundo, v, t, s) {
 }
 /* Coloca lo que se mueve. «v» es lo que se ve: x, y, z y rumbo (rz) del dron, giro de hélices, gotas, semillas y mascota. */
 function posar(mundo, v, t, activo = v) {
-  posarDron(mundo, v, t, ""); const w = activo, pon = (g, z, mas) => mundo.grupo(g, { x: -w.x, y: -w.y, z, ...mas });
+  posarDron(mundo, v, t, ""); const w = { ...activo, z: Math.max(82, activo.z) }, pon = (g, z, mas) => mundo.grupo(g, { x: -w.x, y: -w.y, z, ...mas });
   pon("gotas", SUELO + (1 - w.gotas) * (w.z - 60), { ver: w.gotas > 0 ? 1 : 0, esc: w.ancho ? 2 : 1 });
   pon("semilla", 8 + (1 - w.semilla) * (w.z - 26), { ver: w.semilla > 0 ? 1 : 0 });
   if (mundo.grupos.sonda) mundo.grupo("sonda", { x: -v.x + (v.lado || 0) * 66, y: -v.y + (v.lado || 0) * 30, z: v.z + (v.vuela ? Math.sin(t / 380) * 1.6 : 0), rz: v.rz });

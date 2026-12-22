@@ -25,14 +25,14 @@ const probar = (p, prog) => p.evaluate((x) => __granja.probar(x), prog);
 
 const abrirEj = (p, id) => p.evaluate((i) => abrir(i), id), lineas = async (p) => (await p.locator("#lineas li").allInnerTexts()).map(Number), bolsa = async (p) => +(await p.locator("#bolsa").innerText());
 const responder = async (p, n) => { await p.fill("#resp", String(n)); await p.click("#preg button"); await p.waitForTimeout(80); };
-const unidades12 = () => unidades(0, 2), unidades34 = () => unidades(2, 4), unidades5 = () => unidades(4, 5), unidades6 = () => unidades(5, 6), unidades7 = () => unidades(6, 7), unidades8 = () => unidades(7, 8), unidades9 = () => unidades(8, 9), unidades10 = () => unidades(9, 10), unidades11 = () => unidades(10, 11), unidades12b = () => unidades(11, 12);
+const unidades12 = () => unidades(0, 2), unidades34 = () => unidades(2, 4), unidades5 = () => unidades(4, 5), unidades6 = () => unidades(5, 6), unidades7 = () => unidades(6, 7), unidades8 = () => unidades(7, 8), unidades9 = () => unidades(8, 9), unidades10 = () => unidades(9, 10), unidades11 = () => unidades(10, 11), unidades12b = () => unidades(11, 12), selva = () => unidades(12, 13), sabana = () => unidades(13, 14), pantano = () => unidades(14, 15);
 /* Una solución es la lista de arriba, o { setup, fun } si tiene receta */
 const de = (t) => (Array.isArray(t) ? { setup: t } : t);
 /* Partida con las primeras n unidades pasadas */
 const con = (n) => ({ aprendidas: [...Array(n).keys()], ganadas: [...Array(n).keys()].flatMap((i) => [`u${i + 1}a`, `u${i + 1}b`, `m${i + 1}`]), monedas: 0 });
 async function unidades(desde, hasta) { /* todo el camino: Aprende, fáciles, medio, difícil y extremo de cada unidad */
-  const p = await abrir(1366, 768, desde && con(desde), { deviceScaleFactor: 1 }), info = await p.evaluate(() => UNIDADES.map((u) => ({ paginas: u.aprende.map((q) => ({ id: q.id, buena: q.buena, n: q.opciones && q.opciones.length })), ejercicios: u.ejercicios.map((q) => ({ id: q.id, nivel: q.nivel, inicial: !!q.inicial, mezcla: q.mezcla, pista: q.pista })) })));
-  const cerrada = (id) => p.evaluate((i) => cierre([...EJERCICIOS, ...PAGINAS].find((q) => q.id === i)), id); let total = 0;
+  const p = await abrir(1366, 768, desde && con(desde), { deviceScaleFactor: 1 }), info = await p.evaluate(() => TODAS.map((u) => ({ paginas: u.aprende.map((q) => ({ id: q.id, buena: q.buena, n: q.opciones && q.opciones.length })), ejercicios: u.ejercicios.map((q) => ({ id: q.id, nivel: q.nivel, inicial: !!q.inicial, mezcla: q.mezcla, pista: q.pista })) })));
+  const cerrada = (id) => p.evaluate((i) => cierre(TODAS.flatMap((u) => [...u.aprende, ...u.ejercicios]).find((q) => q.id === i)), id); let total = 0;
   ok("cada unidad tiene fácil, medio, difícil y extremo, y los opcionales mezclan conceptos", info.every((u) => ["facil", "media", "dificil", "extrema"].every((n) => u.ejercicios.some((q) => q.nivel === n)) && u.ejercicios.every((q) => q.pista && (!/dif|ext/.test(q.nivel) || q.mezcla))));
   for (const [i, u] of info.entries()) {
     if (i < desde || i >= hasta) continue;
@@ -40,12 +40,12 @@ async function unidades(desde, hasta) { /* todo el camino: Aprende, fáciles, me
     await abrirEj(p, u.paginas[0].id);
     for (const g of u.paginas) {
       ok(`${g.id}: no se pasa sin verlo`, await p.locator("#pSig").isDisabled()); await p.evaluate(() => { rapido = true; });
-      const arreglo = SOL.nuevas[g.id]; if (arreglo) { await p.click("#run"); await p.waitForFunction(() => !corriendo && !$("#msg").hidden); ok(`${g.id}: sin arreglarlo no avanza`, await p.locator("#pSig").isDisabled() && (await p.locator("#msg").innerText()).includes("nadie lo escucha")); await p.evaluate((x) => { prog.setup = limpiar(armar(x.setup), M); prog.dos = limpiar(armar(x.dos), M); cambiar(); }, arreglo); }
+      const arreglo = SOL.nuevas[g.id]; if (arreglo) { await p.click("#run"); await p.waitForFunction(() => !corriendo && !$("#msg").hidden); ok(`${g.id}: sin arreglarlo no avanza`, await p.locator("#pSig").isDisabled() && (await p.locator("#msg").innerText()).includes(i < 12 ? "nadie lo escucha" : "Aquí no hay ningún animal")); await p.evaluate((x) => { for (const k of ["setup", "fun", "dos"]) prog[k] = limpiar(armar(x[k]), M); cambiar(); }, arreglo); }
       if (g.n) await p.click(`[data-op="${g.buena}"]`); else await p.click("#run"); await p.waitForFunction(() => acabada); await p.evaluate(() => { rapido = false; });
       const m = await p.locator("#msg").innerText(); ok(`${g.id}: termina bien`, g.n ? m.startsWith("¡Bien!") : m.startsWith("Así"), m); await p.click("#pSig");
     }
     if (!i) ok("al abrir un ejercicio la tierra vacía se ve vacía", await p.evaluate(() => { abrir("m1"); return ["brote0_1", "tomate0_1"].every((g) => mundo.grupos[g].esc < 0.03); }));
-    if (i < info.length - 1) ok(`la unidad ${i + 2} sigue cerrada`, await cerrada(`u${i + 2}-0`));
+    if (i !== 11 && i < info.length - 1) ok(`la unidad ${i + 2} sigue cerrada`, await cerrada(`u${i + 2}-0`));
     for (const q of u.ejercicios) {
       ok(`${q.id} (${q.nivel}) se abre en su momento`, !(await cerrada(q.id))); await abrirEj(p, q.id);
       if (q.inicial) { const r = await p.evaluate(async () => { rapido = true; await iniciar(); rapido = false; return !$("#gano").hidden || !$("#preg").hidden; }); ok(`${q.id} no se gana sin arreglarlo`, !r); }
@@ -61,9 +61,10 @@ async function unidades(desde, hasta) { /* todo el camino: Aprende, fáciles, me
         await probar(p, { setup: SOL.nuevas[q.id] }); await responder(p, f(...await lineas(p))); await p.waitForSelector("#gano:not([hidden])"); r = { gana: true };
       }
       total += { facil: 10, media: 30, dificil: 50, extrema: 80 }[q.nivel]; ok(`${q.id} se gana con su solución y paga`, r.gana && await bolsa(p) === total, r.msg);
-      if (q.nivel === "media") ok(`con los fáciles y el medio se pasa la unidad ${i + 1}`, await p.evaluate((k) => pasada(k) && ganadas() === k + 1, i));
+      if (q.nivel === "media") ok(`con los fáciles y el medio se pasa la unidad ${i + 1}`, await p.evaluate((k) => pasada(k) && ganadas() === Math.min(k + 1, 12), i));
     }
   }
+  if (desde > 11) { await p.click("#bLibre"); ok("se llega a la reserva y conserva sus monedas", await p.evaluate(() => M.libre && !!M.bioma) && await bolsa(p) === total); await p.context().browser().close(); return; }
   await p.click("[data-m=libre]"); ok(`se llega a la granja de nivel ${hasta + 1}`, (await p.locator("#mCon").innerText()).includes(`Nivel ${hasta + 1}`)); await p.context().browser().close();
 }
 const PASO4 = con(4), GANABLE = 12 * 180;
@@ -174,6 +175,53 @@ async function decidirAMano() { /* arma un «si… si no» arrastrando, y compru
   await abrirEj(p, "u7d"); await p.click("#verCircuito"); ok("el circuito muestra solo las piezas del ejercicio", await p.evaluate(() => { const t = $("#planos").textContent; return t.includes("DHT11") && t.includes("LDR") && t.includes("simulado") && !t.includes("Sensor de humedad"); })); await p.click("#circuito form button"); await p.context().browser().close();
 }
 let malas2 = 0; const ok2 = (c) => { if (!c) malas2++; };
+/* ---------- Biomas ---------- */
+const LUGARES = ["selva", "sabana", "pantano"], enReserva = (p, b) => p.evaluate((x) => abrir("reserva-" + x), b);
+const cambiarDatos = async (p, d) => { await p.evaluate((x) => localStorage.setItem("granjaDrones.v2", JSON.stringify(x)), d); await p.reload(); await p.waitForTimeout(300); };
+async function reservas() { /* récords, álbum, animales sueltos y precios de los tres biomas */
+  const p = await abrir(1366, 768, con(15), { deviceScaleFactor: 1 }), nuevo = {}; let suma = 0;
+  ok("ninguna cosa de la tienda repite su clave", await p.evaluate(() => { const k = Object.values(TIENDA).flatMap(Object.keys); return new Set(k).size === k.length; }));
+  ok("cada bioma tiene 12 animales, en lugares distintos y dentro del mapa", await p.evaluate(() => BIOMAS.every((u) => { const l = Object.values(FAUNA).filter((a) => a.bioma === u.bioma).map((a) => `${a.x},${a.y}`); return l.length === 12 && new Set(l).size === 12 && l.every((q) => /^[0-7],[0-5]$/.test(q) && q !== "0,0"); })));
+  for (const b of LUGARES) { await enReserva(p, b); const r = await probar(p, Object.values(SOL.reservas[b])[0]); nuevo[b] = r.cosecha; suma += r.cosecha; ok(`${b}: con los primeros 4 animales da ${r.cosecha} y paga aparte su récord`, r.cosecha > 0 && await bolsa(p) === suma, JSON.stringify(r)); }
+  ok("el álbum guarda las 12 especies fotografiadas", await p.evaluate(() => guardado.album.length === 12)); await p.click("#bAlbum"); ok("el álbum muestra las que tiene y esconde las que faltan", await p.locator("#especies figure").count() === 12 && await p.locator("#especies .falta").count() === 8); await p.click("#album form button");
+  const datos = await p.evaluate(() => ({ ...guardado, compras: [FAUNA, ROBOTS, DECORADOS].flatMap(Object.keys), adornos: Object.keys(DECORADOS), robots: { selva: "libelula", sabana: "correcaminos", pantano: "brisa" }, album: [] })); await cambiarDatos(p, datos);
+  for (const b of LUGARES) {
+    await enReserva(p, b); const r = await probar(p, Object.values(SOL.reservas[b])[2]); ok(`${b}: con los 12 animales da ${r.cosecha}`, r.cosecha > 3 * nuevo[b], JSON.stringify(r)); await foto(p, `reserva-${b}`);
+    const precio = await p.evaluate((x) => [FAUNA, ROBOTS, DECORADOS].flatMap(Object.values).filter((c) => c.bioma === x).reduce((n, c) => n + c.precio, 0), b); ok(`${b}: no alcanza para todo: cuesta ${precio} y se ganan hasta ${180 + r.cosecha}`, precio > 1.3 * (180 + r.cosecha));
+    const mal = await p.evaluate(() => { const m = [], g = {}, f = { grupos: mundo.grupos, encender() {}, grupo: (k, v) => { g[k] = v; } }; for (const turno of [0, 130]) { estado.turno = turno; for (let t = 0; t < 90000; t += 700) { pasearB(f, estado, cosas, t); const l = Object.entries(g).filter(([, v]) => v.x !== undefined); if (l.length < 12) m.push("faltan"); l.forEach(([k, v], i) => { if (Math.abs(v.x) > 500 || Math.abs(v.y) > 400) m.push(k + " sale"); l.slice(i + 1).forEach(([q, w]) => { if (Math.hypot(v.x - w.x, v.y - w.y) < 45) m.push(k + " pegado a " + q); }); }); } } return [...new Set(m)]; }); ok(`${b}: los animales sueltos caminan sin salirse ni montarse`, !mal.length, mal.join());
+    const n = await p.evaluate(() => { let n; const c = Mundo3D.crear; Mundo3D.crear = (l, d) => { n = d.objetos.length; return c(l, d); }; montar(); Mundo3D.crear = c; return n; }); ok(`${b}: con todo comprado cabe en 9000 objetos (${n})`, n <= 9000);
+  }
+  ok("se completa el álbum de 36 especies", await p.evaluate(() => guardado.album.length === 36)); ok("los 36 animales y los 4 robots tienen retrato", await p.evaluate(() => new Set([...Object.keys(FAUNA), ...Object.keys(MAQUINA)].map((k) => retrato(k))).size === 40));
+  await p.waitForTimeout(1800); ok("en la reserva de noche oscurece", await p.evaluate(() => { estado.turno = 130; return new Promise((s) => setTimeout(() => s(dia < 0.7), 2500)); })); await foto(p, "reserva-noche");
+  await enReserva(p, "selva"); let r = await probar(p, { setup: ["xy:6:4", "foto"] }); ok("de día el jaguar duerme y no hay foto", r.cosecha === 0); r = await probar(p, { setup: ["xy:9:9", "foto"] }); ok("salirse del mapa no cuelga la reserva", r.gana && r.cosecha === 0, JSON.stringify(r));
+  r = await probar(p, { loop: ["foto"] }); ok("un «por siempre» sin animales termina el día", r.gana && r.turno >= 160, JSON.stringify(r)); await p.reload(); await p.waitForTimeout(300); ok("vuelve a abrir en el último bioma, con su récord", await p.evaluate(() => M.bioma === "selva" && guardado.records.selva > 100)); await p.context().browser().close();
+}
+async function tiendaBiomas() { /* qué abre cada cosa y qué se puede comprar */
+  const p = await abrir(1366, 768, con(9)); await p.click("#bUnidades"); ok("sin la unidad 10 la selva está cerrada", await p.evaluate(() => !!cierre(BIOMAS[0].aprende[0]))); await cambiarDatos(p, { ...con(10), monedas: 500 });
+  await p.click("#bUnidades"); await p.click("[data-zona=selva]"); ok("con la unidad 10 se abre la selva, y su reserva espera a «Aprende»", !(await p.evaluate(() => cierre(BIOMAS[0].aprende[0]))) && await p.evaluate(() => !!cierre(BIOMAS[0].reserva) && !!cierre(BIOMAS[1].aprende[0]))); await foto(p, "lugares"); await p.click("#mapa form button");
+  await p.click("#bEquipo"); await p.click("[data-puesto=selva]"); ok("antes de «Aprende» no se compran animales", await p.locator("[data-k=tucan]").isDisabled()); await p.click("#equipo form button");
+  await cambiarDatos(p, { ...con(10), aprendidas: [...Array(10).keys(), 12], monedas: 100 }); await enReserva(p, "selva"); await p.click("#bEquipo"); ok("la tienda abre en el puesto del bioma", await p.locator("[data-k=mariposa]").isEnabled() && await p.locator("[data-k=jaguar]").isDisabled() && await p.locator("[data-k=libelula]").isDisabled());
+  await p.click("[data-k=mariposa]"); await p.click("[data-k=mariposa]"); await p.click("#equipo form button"); ok("el animal comprado llega a la reserva", await bolsa(p) === 40 && await p.evaluate(() => cosas.some((q) => q[0] === "mariposa")));
+  await cambiarDatos(p, { ...con(13), monedas: 400 }); await enReserva(p, "selva"); await p.click("#bEquipo"); await p.click("[data-k=libelula]"); await p.click("[data-k=libelula]"); await p.click("[data-k=cascada]"); await p.click("[data-k=cascada]"); await foto(p, "tienda-selva"); await p.click("#equipo form button"); ok("el robot nuevo queda en uso y el adorno puesto", await p.evaluate(() => robotDe("selva") === "libelula" && guardado.adornos.includes("cascada")) && await bolsa(p) === 50);
+  await p.click("#bUnidades"); await p.click('[data-zona=""]'); await p.click("#lista .irA"); ok("se vuelve a la granja, con su propio dron", await p.evaluate(() => !M.bioma && M.libre && guardado.dron !== "libelula")); await p.context().browser().close();
+}
+async function posicionesAMano() { /* arma programas con posiciones como un alumno: toca, escribe y arrastra */
+  const p = await abrir(1366, 768, { ...con(12), aprendidas: [...Array(13).keys()] }), poner = async (f, v) => { const q = p.locator(`#wsp [data-f=${f}]`).last(); await q.fill(String(v)); await q.press("Tab"); }; await abrirEj(p, "u13a"); const pasos = armar(SOL.nuevas.u13a);
+  for (const b of pasos) { await p.click(`[data-new=${b.type}]`); if (b.type === "xy") { await poner("x", b.x); await poner("y", b.y); } }
+  ok("se arma una ruta tocando y escribiendo x, y", await p.evaluate(() => prog.setup.filter((b) => b.type === "xy").map((b) => `${b.x},${b.y}`).join("|")) === pasos.filter((b) => b.type === "xy").map((b) => `${b.x},${b.y}`).join("|")); const c = await p.locator("#codigo").innerText(); ok("la posición sale en Arduino", c.includes(`dron.irA(${pasos[0].x}, ${pasos[0].y});`) && c.includes("dron.foto();"), c);
+  await p.reload(); await p.waitForTimeout(300); ok("la ruta sigue al volver a abrir", await p.evaluate(() => M.id === "u13a" && prog.setup.length === 6)); await p.click("#run"); await p.waitForFunction(() => estado.c + estado.f > 0, null, { timeout: 20000 }); await p.click("#run"); await p.waitForTimeout(300); ok("«Detener» devuelve el dron al campamento", await p.evaluate(() => !corriendo && !estado.c && !estado.f));
+  await p.click("#veloz"); await p.click("#run"); await p.waitForSelector("#gano:not([hidden])", { timeout: 60000 }); ok("la ruta gana con animación y llena el álbum", await p.evaluate(() => guardado.album.length === 3)); await foto(p, "ruta");
+  await cambiarDatos(p, { ...con(14), aprendidas: [...Array(15).keys()], ganadas: [...con(14).ganadas, "u15a", "u15b"] }); await abrirEj(p, "m15"); await p.click("[data-raiz=fun]"); await p.click("[data-new=xyv]"); await p.locator("#wsp .hat").first().click(); ok("la receta de dos números se arma tocando su letrero", await p.evaluate(() => prog.fun.map((b) => b.type).join() === "xyv"), await p.evaluate(() => JSON.stringify(prog)));
+  await probar(p, de(SOL.nuevas.m15)); const d = await p.locator("#codigo").innerText(); ok("la receta sale como función de dos números", d.includes("void explorar(int x, int y) {") && d.includes("robot.irA(x, y);") && /explorar\(\d, \d\);/.test(d) && (d.match(/{/g) || []).length === (d.match(/}/g) || []).length, d);
+  const r = await probar(p, { setup: ["explorar:1:1"], fun: ["explorar:1:1"] }); ok("una receta de dos números que se llama a sí misma avisa", !r.gana && r.msg.includes("sí misma"), r.msg);
+  await abrirEj(p, "u13d"); await p.click("#verCircuito"); ok("el circuito usa el sensor de sonido en A5", (await p.locator("#planos").innerText()).includes("A5")); await foto(p, "circuito-sonido"); await p.click("#circuito form button"); await p.context().browser().close();
+}
+async function celularBiomas() {
+  const p = await abrir(390, 844, con(15), { isMobile: true, hasTouch: true }), cabe = () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), alto = async (q) => (await p.locator(q).boundingBox()).height;
+  for (const e of ["m13", "u13e", "m14", "u14e", "m15", "u15e"]) { await abrirEj(p, e); await probar(p, de(SOL.nuevas[e])); ok(`en el celular ${e} cabe con su programa`, await cabe() && await alto("#lienzo") > 100 && await alto("#wsp") > 80, `${await alto("#lienzo")} ${await alto("#wsp")}`); }
+  for (const b of LUGARES) { await enReserva(p, b); ok(`en el celular la reserva de ${b} cabe`, await cabe() && await alto("#lienzo") > 130 && await alto("#wsp") > 80, `${await alto("#lienzo")} ${await alto("#wsp")}`); ok(`en el celular se lee el menú en ${b}`, await p.evaluate(() => { const n = $("#misiones"); return n.scrollWidth <= n.clientWidth + 1; })); }
+  await foto(p, "celular-reserva"); await p.tap("#bAlbum"); await p.waitForTimeout(150); ok("en el celular el álbum cabe", await cabe() && await p.evaluate(() => $("#album").scrollWidth <= $("#album").clientWidth)); await foto(p, "celular-album"); await p.tap("#album form button"); await p.tap("#bEquipo"); await p.waitForTimeout(150); ok("en el celular la tienda del bioma cabe", await cabe() && await p.evaluate(() => $("#equipo").scrollWidth <= $("#equipo").clientWidth)); await p.context().browser().close();
+}
 async function granjaFotos() { /* la granja con todo comprado, solo para mirarla */
   if (!FOTOS) return; const p = await abrir(1366, 768, TODA); await p.click("[data-m=libre]"); await p.evaluate(() => { prog.setup = limpiar(armar(["sembrar:maiz", "sembrar:frutilla", "sembrar:girasol"]), M); montar(); });
   await p.evaluate(() => { const k = ["maiz", "frutilla", "girasol"]; estado.turno = 60; estado.celdas.forEach((f, i) => f.forEach((q, j) => { if (estado.mapa[i][j] === "T") Object.assign(q, { t: 2, q: k[(i + j) % 3], desde: 0 }); else if (ANIMALES[estado.mapa[i][j]] && j % 2) Object.assign(q, { t: 2, desde: 0 }); })); Object.assign(ve, { vuela: true, z: ALTO }); }); await p.waitForTimeout(3000); await foto(p, "libre-todo"); await p.click("[data-v=animales]"); await foto(p, "libre-animales"); await p.click("[data-v=huerto]"); await foto(p, "libre-huerto");
@@ -229,7 +277,7 @@ async function celular() {
 (async () => {
   if (!PARTES) execFileSync(process.execPath, [path.join(__dirname, "build.mjs")], { stdio: "inherit" });
   /* De 3 en 3 ventanas: con más, una computadora de 4 núcleos se ahoga y las esperas fallan */
-  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
+  const cola = [libre, unidades12, unidades34, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, tiendaBiomas, posicionesAMano, celularBiomas].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
   await Promise.all([una(), una(), una()]);
   ok("sin errores", !errores.length, errores.slice(0, 4).join(" | ")); ok("sin pedir nada a internet", !red.length, red.join(" "));
   console.log(fallas ? `\n${fallas} FALLA(S)` : "\n0 fallos"); process.exit(fallas ? 1 : 0);

@@ -87,11 +87,11 @@ mascotas y el avance guardado.
 3. Etapa B: unidades 5, 6 y 7. **Hecho.**
 4. Etapa C: unidades 8, 9 y 10. **Hecho.**
 5. Etapa D: unidades 11 y 12. **Hecho.**
-6. Expansión de biomas (parte 6), cuando el profesor la apruebe.
+6. Expansión de biomas (parte 6). **Hecha.**
 
 Al final de cada parte: pruebas en 0 fallos, capturas y revisión del profesor.
 
-## 6. Propuesta: expansión «Biomas» (falta aprobar)
+## 6. Expansión «Biomas» (aprobada y hecha: selva, sabana y pantano)
 
 Idea del profesor: salir de la granja hacia otros biomas, con **muchos más animales, como un zoológico pero sin jaulas**, otros drones y robots,
 **los mismos bloques** y más programas. Aquí el robot no avanza solo por casillas: se mueve **por posiciones**.
@@ -101,9 +101,9 @@ Se conecta con las variables (unidad 9): `ir a x, y` con x guardada en una varia
 
 | Bioma | Animales sueltos (12 por bioma) | Robot | Situaciones | Sensores |
 |---|---|---|---|---|
-| **Selva** (Amazonía) | Jaguar, mono, guacamayo, tucán, perezoso, tapir, capibara, boa, rana de colores, armadillo, mariposa morpho, águila arpía | Dron explorador | Contar animales, llevar fruta a los claros, encontrar un sendero | Sonido y luz (kit) |
-| **Sabana** | León, elefante, jirafa, cebra, rinoceronte, hipopótamo, avestruz, suricata, guepardo, búfalo, gacela, flamenco | Robot con ruedas | Llenar los bebederos, seguir huellas, avisar si hay humo | Temperatura (kit), llama (simulado) |
-| **Pantano** (manglar) | Cocodrilo, garza, tortuga, nutria, cangrejo, pelícano, iguana, mapache, ibis, delfín, manatí, rana | Robot anfibio | Medir el agua, limpiar basura, cuidar nidos cuando sube la marea | Nivel de agua e inclinación (kit) |
+| **Selva** (Amazonía) | Jaguar, mono, guacamayo, tucán, perezoso, tapir, capibara, boa, rana de colores, armadillo, mariposa morpho, águila arpía | Dron explorador | Fotografiar, dar de comer con carga limitada, encontrar por el sonido y contar | Sonido (kit) |
+| **Sabana** | León, elefante, jirafa, cebra, rinoceronte, hipopótamo, avestruz, suricata, guepardo, búfalo, gacela, flamenco | Robot con ruedas | Recorrer filas y diagonales, avisar si hay humo, llenar bebederos | Humo (simulado), nivel de agua (kit) |
+| **Pantano** (manglar) | Cocodrilo, garza, tortuga, nutria, cangrejo, pelícano, iguana, mapache, ibis, delfín, manatí, rana | Robot anfibio | Repartir comida, cuidar nidos cuando sube la marea | Nivel de agua (kit) |
 
 - **Sin jaulas ni corrales:** cada animal pasea por su zona (árboles, agua, pasto). Los límites son naturales: ríos, rocas y plantas.
 - **Los animales importan en el programa:** cada especie tiene posición, comida y horario. El alumno los busca, los cuenta, los alimenta y los cuida.
@@ -111,7 +111,6 @@ Se conecta con las variables (unidad 9): `ir a x, y` con x guardada en una varia
 - **Sin violencia:** nadie caza ni ataca, tampoco entre animales.
 - **Orden de cada bioma:** Aprende, 2 fáciles, 1 medio, 1 difícil ★ y 1 extremo ★★, y después una reserva libre para personalizar.
 - **Cómo se abre:** con la unidad 10 pasada, desde un mapa con la granja y los tres biomas. Las monedas son las mismas.
-- **Orden recomendado:** medir la velocidad en el laboratorio y construir la **selva** completa para probarla con alumnos antes de los otros dos.
+- **Conceptos:** selva, coordenadas; sabana, coordenadas con variables; pantano, función con dos números.
 
-La sabana es africana, porque los animales que se esperan ahí (león, jirafa, elefante) no viven en Ecuador. Si se prefiere solo fauna ecuatoriana, se cambia por el
-bosque seco de la Costa.
+La sabana es africana, por decisión del profesor.

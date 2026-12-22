@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 const leer = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const partes = {
   LETRA: leer("../aprende-a-programar/src/css/letra.css"), ESTILO: leer("src/estilo.css"),
-  JS: ["motor/codigo.js", "motor/mundo3d.js", "src/misiones.js", "src/bloques.js", "src/granja.js", "src/juego.js"].map(leer).join("\n"),
+  JS: ["motor/codigo.js", "motor/mundo3d.js", "src/misiones.js", "src/biomas.js", "src/bloques.js", "src/granja.js", "src/fauna.js", "src/juego.js"].map(leer).join("\n"),
 };
 /* El Banco apaga las sombras con más de 300 objetos; aquí el límite sube. Si la PC es lenta, el medidor del motor las apaga igual. */
 const limite = "def.objetos.length > 300";
@@ -11,6 +11,9 @@ if (partes.JS.split(limite).length !== 2) throw new Error("mundo3d.js cambió: b
 partes.JS = partes.JS.replace(limite, "def.objetos.length > 9000");
 const lejos = "Math.min(1100, cam.dist)"; if (!partes.JS.includes(lejos)) throw new Error("mundo3d.js cambió: buscar el límite de distancia de la cámara");
 partes.JS = partes.JS.replaceAll(lejos, "Math.min(2200, cam.dist)"); /* la granja es más grande que el banco */
+/* El motor hace redondas las esferas y los cilindros aunque tengan otro ancho. Con «oval» se respeta: así los animales no salen gordos */
+const forma = "const m = formaDe(o), c = hex(o.c)"; if (partes.JS.split(forma).length !== 2) throw new Error("mundo3d.js cambió: buscar dónde se arma cada forma");
+partes.JS = partes.JS.replace(forma, "const m = formaDe(o); if (o.oval) { const k = o.t[1] / o.t[0]; for (let i = 1; i < m.v.length; i += 3) { m.v[i] *= k; m.n[i] /= k; } } const c = hex(o.c)");
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
 writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");

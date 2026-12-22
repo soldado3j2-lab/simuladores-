@@ -12,6 +12,8 @@ archivo, se abre con doble clic y no usa internet.
 |---|---|
 | `motor/codigo.js`, `motor/mundo3d.js` | Copias exactas del Banco de Arduino (dic. 2026): bloques → C++ y motor 3D. No se editan aquí |
 | `src/misiones.js` | Las unidades («Aprende» y ejercicios), las reglas y las listas de la tienda (precios, valores, tiempos y qué unidad las abre) |
+| `src/biomas.js` | Selva, sabana y pantano: animales, robots, ejercicios, reglas y precios |
+| `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
 | `src/bloques.js` | Los bloques del dron y de la mascota |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
 | `src/juego.js`, `pagina.html`, `estilo.css` | La pantalla |
@@ -42,5 +44,12 @@ Tanque: más de 600 = lleno; con más de 750 se derrama. Lluvia: más de 500. El
 
 **Dos drones (unidad 11):** el programa del ayudante va en `prog.dos`, dentro de bloques «al recibir», y en Arduino sale como un segundo programa para
 otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se desconectan para subir el programa. En «Mi granja» los dos trabajan a la vez.
+
+**Biomas (después de la unidad 10):** la selva se abre al pasar la unidad 10; la sabana, al pasar la selva; el pantano, al pasar la sabana. Se cambia de
+lugar en el menú «Unidades». Enseñan coordenadas (`ir a x, y`), coordenadas con variables y una función con dos números (`explorar x, y`). El mapa va de
+x 0 a 7 y de y 0 a 5; el campamento está en (0, 0). Cada bioma tiene 12 animales sueltos y su reserva libre, que se abre al terminar su «Aprende» y lleva su propio
+récord. Las fotos llenan el álbum de especies. Sensores: sonido en A5 (kit) y humo en A3 (simulado); más de 500 = hay sonido o hay humo.
+
+**Animales delgados:** el motor dibuja redondas las esferas y los cilindros. `build.mjs` le agrega la opción `oval`, que usan solo los animales y robots de los biomas.
 
 **Diploma:** sale en «Unidades» al pasar las 12. El nombre se escribe ahí mismo y no se guarda.

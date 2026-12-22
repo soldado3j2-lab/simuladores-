@@ -231,10 +231,11 @@ const UNIDADES = [{
     { id: "u12e", nivel: "extrema", mezcla: "todo: mensajes, repetir hasta, si no, bomba, bucles y animales", titulo: "La gran granja", mapa: ["BTNSG", "BTNSO", "BTNSV"], ayuda: ["regar", "alimentar"], bloques: ["avanzar", "fila", "sembrar", "regar", "bombear", "cerrar", "abrir", "alimentar", "enviar", "recibir", "rep", "hasta", "sino"], maximo: 24, meta: "En las 3 filas: el primer dron siembra, llena el tanque (<b>más de 600</b>) y maneja el techo (llueve con <b>más de 500</b>). El ayudante riega y da comida. Caben 24 bloques entre los dos.", pista: "Haz primero solo el programa del primer dron y pruébalo en una fila. Después agrega los mensajes, de uno en uno.", logro: "Dos drones, cuatro máquinas y una granja que se cuida sola. ¡Eres ingeniero!" },
   ],
 }];
-UNIDADES.forEach((u, i) => {
+const numerar = (u, i) => {
   u.aprende.forEach((p, k) => Object.assign(p, { id: `u${i + 1}-${k}`, unidad: i, pagina: k, ejemplo: true, titulo: "Aprende: " + u.concepto, meta: p.texto }));
   u.ejercicios.forEach((q) => { q.unidad = i; });
-});
+};
+UNIDADES.forEach(numerar);
 const EJERCICIOS = UNIDADES.flatMap((u) => u.ejercicios);
 const LIBRE = {
   id: "libre", titulo: "Mi granja", libre: true, bloques: ["mover", "fila", "ir", "sembrar", "regar", "recoger", "alimentar", "recargar", "encender", "apagar", "entregar", "rep", "hasta", "si", "sino", "siy", "wait", "poner", "sumar", "mostrar", "trabajar", "repn", "enviar", "recibir", "mascota"],
@@ -243,14 +244,14 @@ const LIBRE = {
   pista: "Lo que pongas en «por siempre» se repite todo el día. Si se acaban las semillas o el agua, vuelve a la base y usa «recargar». Si algo no se puede hacer, el dron te avisa y sigue con el próximo bloque.",
 };
 /* Límites que usan los ejercicios. Un aparato se maneja en su casilla; en «Mi granja», desde cualquier parte */
-const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total"], CANASTA = 10, PREMIO = 20, LLUEVE = 500, MENSAJES = ["azul", "verde", "rojo"];
+const SEDE = { luz: "F", ventilador: "W" }, OSCURO = 400, SECO = 700, LLENO = 600, REBOSA = 750, VARIABLES = ["cuenta", "total", "x", "y"], CANASTA = 10, PREMIO = 20, LLUEVE = 500, MENSAJES = ["azul", "verde", "rojo"];
 /* El dron ayudante de «Mi granja». En los ejercicios con «ayuda» esas acciones solo las hace él */
 const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
 /* "bloque:opción", [veces, ...], ["wait", n], ["si:pregunta", ...], ["sino:pregunta", [sí], [no]] y ["siy:pregunta&pregunta", [sí], [no]]
    ["hasta:pregunta", ...], "poner:variable:número", "sumar:variable:número", "trabajar::número" y ["repn", ...] (repetir «número» veces)
    → bloques del motor, todavía sin id. Pregunta: humedad>700; con ! adelante es «no es»; & es «y», | es «o». */
 const armar = (l = []) => l.map((b) => {
-  if (typeof b === "string") { const [type, op, n] = b.split(":"); return { type, op, ...(n && { n: +n }) }; }
+  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; return { type, op, ...(n && { n: +n }) }; }
   if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
   if (b[0] === "repn") return { type: "repn", body: armar(b.slice(1)) };
   if (b[0] === "wait") return { type: "wait", s: b[1] };
@@ -276,6 +277,7 @@ function humedades(m, n) {
 }
 /* t: 0 vacía o con hambre, 1 sembrada, 2 regada o alimentada. pide: lo que hay que hacer ahí para ganar; listo: ya se hizo */
 function nuevoEstado(m, mapa, dron) {
+  if (m.bioma) return estadoBioma(m, dron);
   const letras = mapa.flat(), carga = m.libre ? dron : { mover: 1, semillas: m.carga ? m.carga[0] : letras.filter((t) => t === "T").length, agua: m.carga ? m.carga[1] : letras.filter((t) => "TDR".includes(t)).length }, hs = humedades(m, letras.filter((t) => "HDR".includes(t)).length), nF = letras.filter((t) => t === "F").length, nW = letras.filter((t) => t === "W").length, lluvias = [...(m.lluvias || lados(letras.filter((t) => t === "S").length).map((si) => junto(si, LLUEVE, 80, 960, 60)))];
   const luces = [...(m.luces || (m.unaOscura ? mapa.flatMap((f) => { const n = f.filter((t) => t === "F").length, k = azar(0, n); return Array.from({ length: n }, (_, i) => i !== k); }) : lados(nF)).map((claro) => junto(claro, OSCURO - 1, 60, 980, 60)))], aires = [...(m.aires || revolver(Array.from({ length: nW }, (_, i) => (i < 4 ? i : azar(0, 4)))).map((k) => [junto(k & 1, 30, 18, 38, 3), junto(k & 2, 70, 35, 93, 4)]))];
   const celda = (t) => { if (t === "M") return { t: 2, q: "tomate", desde: -999, madura: true, pide: "recoger" }; if (t === "H") return { t: 1, q: "tomate", h: hs.shift(), pide: "medir" }; if (t === "D") { const h = hs.shift(); return { t: 1, q: "tomate", h, pide: h > SECO ? "regar" : "" }; }
@@ -301,6 +303,7 @@ const conviene = (k, turno) => { const w = clima(turno); return k === "luz" ? w.
 /* Lee un sensor donde está el dron. Devuelve el número, o el porqué si ahí no se puede. En «Mi granja» una planta madura ya se bebió el agua */
 function leer(e, s) {
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s];
+  if (e.bioma && !e.libre) return (e[s] = q[s] || 40); /* lejos de todo, el sensor marca casi nada */
   if (s === "nivel") return (e.nivel = e.libre ? Math.round(e.agua / e.dron.agua * 1000) : q.nivel || 0); /* en «Mi granja», el tanque del dron */
   if (s === "humedad") { if (t !== "T" && !e.libre) return "El sensor tiene que tocar la tierra. Primero llega a una planta."; v = t !== "T" ? 1023 : e.libre ? (q.t === 2 && madurez(e, e.f, e.c) < 1 ? 320 : 880) : q.h || 880; }
   else v = e.libre ? clima(e.turno)[s] : q[s] === undefined ? { luz: 800, temp: 24, aire: 50, lluvia: 0 }[s] : q[s];
@@ -337,6 +340,7 @@ function hacer(e, que, dato, n) {
     const v = e[dato], i = e.mostrado.length; if (v > 9) return `El display tiene un solo dígito y ${dato} vale ${v}. Solo muestra del 0 al 9.`; e.display = v; e.mostrado.push(v);
     return !e.espera || v === e.espera[i] ? "" : i < e.espera.length ? `El display mostró ${v}, pero la cuenta correcta era ${e.espera[i]}.` : "El display ya había mostrado lo que se pedía. Sobra un «mostrar».";
   }
+  if (e.bioma) return enBioma(e, que, dato, n);
   e.turno++;
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c], animal = ANIMALES[t];
   if (que === "recargar") { if (t !== "B") return "Solo se puede recargar en la base."; e.semillas = e.dron.semillas; e.agua = e.dron.agua; return ""; }
@@ -378,6 +382,6 @@ function loQueFalta(m, e) {
   if (m.fijas && !e.celdas.flat().some((q) => q.h && q.t === 2)) { const n = e.celdas.flat().filter((q) => q.leida).length; return n === 8 ? "Ya tienes los 8 números. Ahora haz el programa que riega solo las 3 plantas con más de 700." : `Mediste ${n} de 8 plantas. Faltan ${8 - n}.`; }
   const n = (q) => pendientes(e, q).length, vacias = pendientes(e, "regar").filter((q) => !q.t).length, l = [];
   const pon = (k, texto) => { if (k) l.push(`${texto} ${k}`); };
-  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), "llenar tanques:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
+  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), e.bioma ? "llenar bebederos:" : "llenar tanques:"); pon(n("foto"), "tomar fotos:"); pon(n("avisar"), "avisar en"); pon(n("proteger"), "proteger nidos:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
   return `El programa terminó. Falta ${l.join(", ")}.`;
 }
