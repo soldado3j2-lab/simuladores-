@@ -1,0 +1,35 @@
+/* Mismos colores y letra que el Banco de Arduino del profesor */
+:root { --tinta: #1b1a5e; --texto: #2b3350; --suave: #5a6484; --borde: #d8deee; --fondo: #eef1fb; --papel: #fff; --azul: #1e1a78; --verde: #17803d; --ambar: #ffd23f; --rojo: #b3261e; --r: 16px; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 16px/1.4 "Atkinson Hyperlegible", system-ui, sans-serif; color: var(--texto); background: var(--fondo); display: flex; flex-direction: column; overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; min-height: 40px; border: 1.5px solid var(--borde); background: var(--papel); border-radius: 12px; padding: 6px 12px; font-weight: 700; color: var(--tinta); }
+button:hover { border-color: #9aa6cf; } button:active { transform: translateY(1px); }
+:focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
+header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; flex-wrap: wrap; }
+h1 { font-size: 21px; color: var(--tinta); } h1 small { font-size: 13px; font-weight: 700; background: var(--ambar); border-radius: 99px; padding: 2px 9px; vertical-align: 2px; }
+nav { display: flex; gap: 6px; } .tab { border-radius: 99px; padding: 6px 18px; } .tab.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+.chip { margin-left: auto; font-weight: 400; color: var(--texto); border-radius: 99px; } .chip b { font-variant-numeric: tabular-nums; } .chip.mal b { color: var(--rojo); } .chip.bien b { color: var(--verde); }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; gap: 12px; padding: 0 16px 14px; }
+main > section { background: var(--papel); border-radius: var(--r); min-height: 0; } #lado, #info { overflow: auto; padding: 14px; }
+#escena { position: relative; overflow: hidden; background: #b8e6ff; } #lienzo, #lienzo canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#ayuda { position: absolute; left: 12px; bottom: 10px; font-size: 13px; background: #ffffffd9; border-radius: 99px; padding: 3px 11px; pointer-events: none; }
+#camaras { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; } #camaras button { min-height: 36px; border-radius: 99px; } #camaras .on { background: var(--azul); color: #fff; }
+#cuenta { position: absolute; inset: 14px 0 auto; text-align: center; pointer-events: none; } #cuenta span { display: inline-block; background: var(--azul); color: #fff; font-weight: 700; font-size: 26px; border-radius: 99px; padding: 4px 22px; font-variant-numeric: tabular-nums; }
+h2 { font-size: 17px; color: var(--tinta); margin-bottom: 8px; } h3 { font-size: 15px; color: var(--tinta); margin: 16px 0 6px; display: flex; justify-content: space-between; gap: 8px; } h3 span { font-weight: 400; color: var(--suave); }
+.op { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; } .op button { padding: 5px 6px; line-height: 1.2; font-size: 15px; } .op button small { display: block; font-weight: 400; font-size: 13px; color: var(--suave); }
+.op .on, .rob .on { background: #e7e9ff; border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); } .op button:disabled { opacity: .45; cursor: not-allowed; }
+.que { font-size: 14px; color: var(--suave); margin-top: 5px; }
+.rob { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .rob button { text-align: left; display: flex; align-items: center; gap: 8px; } .pto { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+label.des { display: grid; grid-template-columns: 1fr auto; font-size: 15px; margin-top: 10px; } label.des b { font-variant-numeric: tabular-nums; } label.des input { grid-column: 1 / 3; width: 100%; height: 30px; accent-color: var(--azul); }
+.nom { width: 100%; border: 1.5px solid var(--borde); border-radius: 12px; padding: 7px 11px; } .cols { display: flex; gap: 7px; margin-top: 8px; } .cols button { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--borde); } .cols .on { box-shadow: 0 0 0 3px var(--azul); }
+.barra { height: 12px; background: #e6eaf6; border-radius: 99px; overflow: hidden; } .barra i { display: block; height: 100%; background: var(--azul); border-radius: 99px; } .barra.mal i { background: var(--rojo); }
+.fila { margin-top: 11px; font-size: 15px; } .fila p { display: flex; justify-content: space-between; } .fila b { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.av { background: #fff3cf; border-radius: 12px; padding: 9px 12px; font-size: 15px; margin-top: 12px; } .av.mal { background: #fde7e5; color: #7d1a14; }
+.ir { width: 100%; background: var(--verde); border-color: var(--verde); color: #fff; font-size: 19px; min-height: 52px; margin-top: 14px; } .ir.para { background: var(--rojo); border-color: var(--rojo); } .ir:disabled { opacity: .5; cursor: not-allowed; } .sec { width: 100%; margin-top: 8px; }
+.res { border: 1.5px solid var(--borde); border-radius: 12px; padding: 9px 11px; margin-top: 8px; } .res p:first-child { display: flex; align-items: center; gap: 8px; } .res b { color: var(--tinta); } .res .t { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; } .res .q { font-size: 14px; color: var(--suave); margin-top: 3px; } .res.gana { border-color: #d9a400; background: #fffaea; }
+.chk { display: flex; align-items: center; gap: 9px; min-height: 40px; } .chk input { width: 20px; height: 20px; accent-color: var(--azul); }
+dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width: min(620px, 94vw); max-height: 90vh; color: inherit; } dialog::backdrop { background: #10123c99; } pre { background: #12173a; color: #e8ecff; border-radius: 12px; padding: 14px; font: 14px/1.45 ui-monospace, Consolas, monospace; overflow: auto; max-height: 58vh; white-space: pre-wrap; margin-top: 8px; }
+@media (max-width: 1080px) { main { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } #info { grid-column: 1 / 3; max-height: 34vh; } }
+@media (max-width: 720px) { body { overflow: auto; height: auto; } main { display: flex; flex-direction: column; } #escena { order: -1; height: 52vh; flex: none; position: sticky; top: 0; z-index: 2; } #lado, #info { overflow: visible; max-height: none; } #ayuda { display: none; } .chip { margin-left: 0; } }

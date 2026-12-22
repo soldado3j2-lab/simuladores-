@@ -1,0 +1,58 @@
+"use strict";
+/* Programas hechos con los bloques del Banco de Arduino (los mismos datos que guarda su editor).
+   En la prueba técnica se eligen de esta lista; en la parte 2 el estudiante los arma con bloques.
+   Pines: motor izquierdo 5 y 6, motor derecho 9 y 10 (L293D); sensores IR: izquierdo 2, derecho 3, centro 4. Negro = ALTA. */
+const GIROS = {
+  suave: { nombre: "Suave", que: "La rueda de adentro baja su velocidad", k: 0.45 },
+  cerrado: { nombre: "Cerrado", que: "La rueda de adentro se detiene", k: 0 },
+  trompo: { nombre: "En su sitio", que: "La rueda de adentro va en reversa", k: -0.6 },
+};
+const bNum = (n) => ({ k: "num", n });
+const bMotor = (a, b, v) => [{ type: "pwm", pin: a, v: bNum(Math.max(0, v)) }, { type: "pwm", pin: b, v: bNum(Math.max(0, -v)) }];
+const bMover = (i, d) => [...bMotor(5, 6, Math.round(i)), ...bMotor(9, 10, Math.round(d))];
+const bNegro = (pin) => ({ l: { k: "dig", pin }, op: "==", r: { k: "alta" } });
+const bSi = (cond, si, no = []) => ({ type: "ifx", cond, then: si, other: no });
+const bLado = (n) => ({ type: "set", name: "lado", v: bNum(n) });
+const bEsLado = (n) => ({ l: { k: "var", name: "lado" }, op: "==", r: bNum(n) });
+
+const PROGRAMAS = {
+  zigzag: {
+    nombre: "Zigzag", pide: 1, que: "Sigue el borde de la línea: si ve negro gira a un lado, si ve blanco al otro.",
+    hacer: (r) => { const k = GIROS[r.giro].k; return { setup: [], loop: [bSi(bNegro(2), bMover(r.curva, r.curva * k), bMover(r.curva * k, r.curva))] }; },
+  },
+  basico: {
+    nombre: "Dos sensores", pide: 2, que: "Va recto. Si un sensor toca la línea, gira hacia ese lado.",
+    hacer: (r) => { const k = GIROS[r.giro].k; return { setup: [], loop: [bSi(bNegro(2), bMover(r.curva * k, r.curva), [bSi(bNegro(3), bMover(r.curva, r.curva * k), bMover(r.recta, r.recta))])] }; },
+  },
+  memoria: {
+    nombre: "Con memoria", pide: 3, que: "Guarda en una variable de qué lado vio la línea. Si la pierde, vuelve por ahí.",
+    hacer: (r) => {
+      const k = GIROS[r.giro].k;
+      return { setup: [bLado(0)], loop: [
+        bSi(bNegro(4), [bLado(0)], [bSi(bNegro(2), [bLado(1)], [bSi(bNegro(3), [bLado(2)])])]),
+        bSi(bEsLado(1), bMover(r.curva * k, r.curva), [bSi(bEsLado(2), bMover(r.curva, r.curva * k), bMover(r.recta, r.recta))]),
+      ] };
+    },
+  },
+};
+const programaDe = (r) => { const p = PROGRAMAS[r.programa].hacer(r); let n = 0; const id = (L) => L.forEach((b) => { b.id = ++n; [b.then, b.other, b.body].forEach((x) => x && id(x)); }); id(p.setup); id(p.loop); return p; };
+const codigoIno = (r) => Codigo.generar(programaDe(r)).texto.replace("Banco de Arduino", "Taller de Robots 3D");
+
+/* Corre el programa del Arduino al ritmo de la simulación. Cada bloque tarda US_BLOQUE, como en una placa de verdad:
+   así un programa largo reacciona un poco más tarde que uno corto. */
+const US_BLOQUE = 100;
+class Arduino {
+  constructor(prog, leer) {
+    this.reloj = 0; this.meta = 0; this.pwm = {}; this.error = "";
+    const yo = this;
+    const env = {
+      *bloque() { yo.reloj += US_BLOQUE; if (yo.reloj >= yo.meta) yield; }, *paso() {}, *esperar(ms) { yo.reloj += ms * 1000; yield; }, *tiempo(ms) { yo.reloj += ms * 1000; yield; },
+      *escribir(pin, v) { yo.pwm[pin] = v ? 255 : 0; }, *pwm(pin, v) { yo.pwm[pin] = Math.max(0, Math.min(255, v)); }, *imprimir() {},
+      pinSalida() {}, dispositivo() {}, comando() {}, leerDigital: leer, leerAnalogico: () => 0, ahora: () => yo.reloj / 1000,
+    };
+    const x = Codigo.interprete(prog, env);
+    this.hilo = (function* () { yield* x.setup(); for (;;) { yield* x.loop(); yo.reloj += 20; if (yo.reloj >= yo.meta) yield; } })();
+  }
+  hasta(us) { this.meta = us; while (this.reloj < us) this.hilo.next(); }
+  motor(a, b) { return ((this.pwm[a] || 0) - (this.pwm[b] || 0)) / 255; }
+}

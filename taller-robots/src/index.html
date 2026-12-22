@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taller de Robots 3D</title>
+<link rel="stylesheet" href="../motor/letras.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Taller de Robots 3D <small>prueba técnica</small></h1>
+  <nav aria-label="Pantallas"><button id="tArmar" class="tab">1 · Armar</button><button id="tCorrer" class="tab">2 · Correr</button></nav>
+  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> cuadros por segundo</button>
+</header>
+<main>
+  <section id="lado" aria-label="Opciones"></section>
+  <section id="escena"><div id="lienzo"></div><div id="camaras" role="group" aria-label="Cámara"></div><p id="ayuda">Arrastra para girar · rueda del mouse para acercar</p><div id="cuenta" aria-live="polite"></div></section>
+  <section id="info" aria-label="Resultados"></section>
+</main>
+<dialog id="dlg"><div id="dlgC"></div><form method="dialog"><button class="sec">Cerrar</button></form></dialog>
+<script src="../motor/motor.js"></script>
+<script src="../motor/codigo.js"></script>
+<script src="../motor/componentes.js"></script>
+<script src="../motor/mundo3d.js"></script>
+<script src="js/10-piezas.js"></script>
+<script src="js/20-programas.js"></script>
+<script src="js/30-pistas.js"></script>
+<script src="js/40-fisica.js"></script>
+<script src="js/50-robot3d.js"></script>
+<script src="js/60-app.js"></script>
+</body>
+</html>

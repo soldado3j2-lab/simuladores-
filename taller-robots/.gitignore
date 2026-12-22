@@ -1,0 +1,5 @@
+__pycache__/
+node_modules/
+# El motor del Banco de Arduino es del profesor: no se sube a este repositorio público sin su permiso (ver docs/PLAN.md)
+motor/
+dist/

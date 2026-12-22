@@ -1,0 +1,30 @@
+"""Une el Taller en un solo archivo que funciona sin internet: python build.py → dist/taller-robots.html
+Necesita motor/ (los módulos del Banco): python -I tools/sacar_motor.py <solo-arduino.html>"""
+import pathlib, re, sys
+
+RAIZ = pathlib.Path(__file__).resolve().parent
+SRC = RAIZ / "src"
+STRICT = '"use strict";\n'
+
+
+def leer(rel):
+    f = (SRC / rel).resolve()
+    if not f.is_file():
+        sys.exit(f"Falta {f}. Si es de motor/, corre primero tools/sacar_motor.py")
+    return f.read_text(encoding="utf-8")
+
+
+def js(m):
+    t = leer(m.group(1))
+    if "</script" in t.lower():
+        sys.exit(m.group(1) + " contiene </script")
+    return "<script>\n" + t + "</script>"
+
+
+html = leer("index.html")
+html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', lambda m: "<style>\n" + leer(m.group(1)) + "</style>", html)
+html = re.sub(r'<script src="([^"]+)"></script>', js, html)
+sal = RAIZ / "dist" / "taller-robots.html"
+sal.parent.mkdir(exist_ok=True)
+sal.write_text(html, encoding="utf-8")
+print("Listo:", sal.relative_to(RAIZ), len(html.encode()) // 1024, "KB")
