@@ -303,7 +303,7 @@ const conviene = (k, turno) => { const w = clima(turno); return k === "luz" ? w.
 /* Lee un sensor donde está el dron. Devuelve el número, o el porqué si ahí no se puede. En «Mi granja» una planta madura ya se bebió el agua */
 function leer(e, s) {
   const t = e.mapa[e.f][e.c], q = e.celdas[e.f][e.c]; let v; if (VARIABLES.includes(s)) return e[s];
-  if (e.bioma && !e.libre) return (e[s] = q[s] || 40); /* lejos de todo, el sensor marca casi nada */
+  if (e.bioma && s !== "luz") return (e[s] = leerB(e, q, s));
   if (s === "nivel") return (e.nivel = e.libre ? Math.round(e.agua / e.dron.agua * 1000) : q.nivel || 0); /* en «Mi granja», el tanque del dron */
   if (s === "humedad") { if (t !== "T" && !e.libre) return "El sensor tiene que tocar la tierra. Primero llega a una planta."; v = t !== "T" ? 1023 : e.libre ? (q.t === 2 && madurez(e, e.f, e.c) < 1 ? 320 : 880) : q.h || 880; }
   else v = e.libre ? clima(e.turno)[s] : q[s] === undefined ? { luz: 800, temp: 24, aire: 50, lluvia: 0 }[s] : q[s];
@@ -382,6 +382,6 @@ function loQueFalta(m, e) {
   if (m.fijas && !e.celdas.flat().some((q) => q.h && q.t === 2)) { const n = e.celdas.flat().filter((q) => q.leida).length; return n === 8 ? "Ya tienes los 8 números. Ahora haz el programa que riega solo las 3 plantas con más de 700." : `Mediste ${n} de 8 plantas. Faltan ${8 - n}.`; }
   const n = (q) => pendientes(e, q).length, vacias = pendientes(e, "regar").filter((q) => !q.t).length, l = [];
   const pon = (k, texto) => { if (k) l.push(`${texto} ${k}`); };
-  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), e.bioma ? "llenar bebederos:" : "llenar tanques:"); pon(n("foto"), "tomar fotos:"); pon(n("avisar"), "avisar en"); pon(n("proteger"), "proteger nidos:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
+  pon(vacias, "sembrar"); pon(n("regar") - vacias, "regar"); pon(n("recoger"), "recoger"); pon(n("medir"), "medir"); pon(n("alimentar"), "dar comida en"); pon(n("luz"), "arreglar la luz en"); pon(n("ventilador"), "arreglar el ventilador en"); pon(n("techo"), "arreglar el techo en"); pon(n("llenar"), e.bioma ? "llenar bebederos:" : "llenar tanques:"); pon(n("foto"), "tomar fotos:"); pon(n("cuidar"), "cuidar animales:"); pon(n("avisar"), "avisar en"); pon(n("proteger"), "proteger nidos:"); if (e.pedido) pon(e.pedido - e.canasta, "recoger canastas:"); if (!l.length) l.push("mostrar la cuenta en el display");
   return `El programa terminó. Falta ${l.join(", ")}.`;
 }

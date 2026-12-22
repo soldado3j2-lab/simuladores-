@@ -4,6 +4,7 @@ const icono = (d) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><p
 const ICONO = {
   avanzar: icono("M4 12h15M13 6l6 6-6 6"), mover: icono("M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"), fila: icono("M20 5v7H5M10 7l-5 5 5 5"),
   sembrar: icono("M12 21v-9M12 12c0-4-3-6-8-6 0 5 3 7 8 6zM12 10c0-4 3-6 8-6 0 5-3 7-8 6z"), regar: icono("M12 3.5s6.5 6.5 6.5 11a6.5 6.5 0 0 1-13 0c0-4.5 6.5-11 6.5-11z"),
+  dar: icono("M4 13h16a8 8 0 0 1-16 0zM12 13V6M12 6c-3 0-4-1-4-3 3 0 4 1 4 3zM12 8c3 0 4-1 4-3-3 0-4 1-4 3z"), cuidar: icono("M12 20C5 15 3 12 3 9a4.5 4.5 0 0 1 9-1.5 4.5 4.5 0 0 1 9 1.5c0 3-2 6-9 11z"), visitas: icono("M8 11a3 3 0 1 0-.01 0M2 20c0-4 2-6 6-6s6 2 6 6M16 11a2.5 2.5 0 1 0-.01 0M17 14c3 0 5 2 5 5"),
   recoger: icono("M4 10h16l-2 10H6zM8 10a4 4 0 0 1 8 0"), alimentar: icono("M4 12h16a8 8 0 0 1-16 0zM8 8V6M12 8V4M16 8V6"), recargar: icono("M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"),
   mascota: icono("M12 20c-4 0-6-2-5-4 1-3 3-4 5-4s4 1 5 4c1 2-1 4-5 4zM5 10v.01M9 6v.01M15 6v.01M19 10v.01"), rep: icono("M5 12a6 6 0 0 1 6-6h8M16 3l3 3-3 3M19 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3"), wait: icono("M12 4a8 8 0 1 0 .01 0M12 8v4l3 2"),
   si: icono("M12 3l8 9-8 9-8-9zM12 8v5M12 16v.01"), sino: icono("M12 3v5M12 8l-7 6v6M12 8l7 6v6M3 18l2 2 2-2M17 18l2 2 2-2"), siy: icono("M5 4l7 7 7-7M12 11v9M9 17l3 3 3-3"),
@@ -49,7 +50,7 @@ const cultivosAbiertos = () => Object.entries(CULTIVOS).map(([k, c]) => [k, c.no
 for (const [tipo, clase, texto, opciones, codigo] of [
   ["avanzar", "mov", "avanzar"], ["mover", "mov", "mover", () => Object.entries(LADOS)], ["ir", "mov", "ir a", () => [["base", "la base"], ["animales", "los animales"]], "irA"], ["fila", "mov", "siguiente fila", null, "siguienteFila"],
   ["sembrar", "gra", "sembrar", cultivosAbiertos], ["regar", "gra", "regar"], ["recoger", "gra", "recoger"], ["alimentar", "gra", "dar comida"], ["recargar", "gra", "recargar"], ["entregar", "gra", "entregar"],
-  ["foto", "gra", "tomar foto"], ["avisar", "gra", "avisar"], ["proteger", "gra", "proteger nido"],
+  ["foto", "gra", "tomar foto"], ["dar", "gra", "dar", () => Object.entries(COMIDAS), "alimentar"], ["cuidar", "gra", "cuidar", () => Object.entries(CUIDADOS).map(([k, c]) => [k, c.nombre])], ["avisar", "gra", "avisar"], ["proteger", "gra", "proteger nido"],
   ["mascota", "mas", "mi mascota", () => Object.entries(TRUCOS)],
 ]) Codigo.bloque({
   tipo, clase, paleta: texto, opciones, nuevo: () => (opciones ? { type: tipo, op: opciones()[0][0] } : { type: tipo }),
@@ -88,7 +89,7 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
 const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
 const sensoresDe = (m) => m.sensores || (m.bioma ? [] : Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde && !"xy".includes(k) : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k]?.test(m.mapa.join("")))));
 for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
-  const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
+  const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || M.bioma || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
     tipo, clase: "ctrl", paleta, campos: () => Object.fromEntries([...(dos ? [["j", UNE]] : []), ...ks.flatMap((k) => [["s" + k, sensores()], ["no" + k, dos ? NO : NO.slice(0, 1)], ["c" + k, CMP]])]), numeros: ks.map((k) => "v" + k),
     nuevo: () => { const l = sensores(), n = { type: tipo, ...(dos && { j: "y" }), body: [], ...(sino && { other: [] }) }; for (const k of ks) { const s = (dos && l.find(([q]) => q === (k === 1 ? "temp" : "aire")) || l[0])[0]; Object.assign(n, { ["s" + k]: s, ["no" + k]: "es", ["c" + k]: ">", ["v" + k]: SENSORES[s].inicio }); } return n; },

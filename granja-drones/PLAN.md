@@ -114,3 +114,19 @@ Se conecta con las variables (unidad 9): `ir a x, y` con x guardada en una varia
 - **Conceptos:** selva, coordenadas; sabana, coordenadas con variables; pantano, función con dos números.
 
 La sabana es africana, por decisión del profesor.
+
+### Zoológico sin jaulas (aprobado y hecho en los tres biomas)
+
+- **Cada especie necesita cosas distintas:** una de 6 comidas (fruta, hojas, pasto, pescado, carne, insectos) y uno de 4 cuidados.
+
+| Cuidado | El sensor avisa | Ejemplos |
+|---|---|---|
+| Bañar | temperatura > 30 | Elefante, capibara, garza |
+| Dar calor | temperatura < 22 | Iguana, boa, suricata |
+| Humedecer | humedad del aire < 60 | Ranas, armadillo, ibis |
+| Jugar | sonido > 500 | Mono, delfín, león |
+
+- **Bloques nuevos:** `dar` (con lista de comidas) y `cuidar` (con lista de cuidados). Si no es lo suyo, el animal no lo acepta y el juego dice por qué. Ninguno se enferma.
+- **Dónde se enseña:** una página más de «Aprende» en cada bioma (dos en la selva). Los fáciles y medios siguen simples; las necesidades entran en el difícil ★ de la selva, en los tres extremos ★★ y en la reserva.
+- **Visitantes:** cuando un animal tiene todo, llegan visitantes y cada uno paga 2 monedas. Durante el día se ve más gente en los senderos.
+- **Se ve:** entrada con boletería, senderos, bancas, puentes, un rincón distinto según el cuidado, letrero con nombre, dibujo de lo que falta y barra de bienestar.

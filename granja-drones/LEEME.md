@@ -50,6 +50,10 @@ lugar en el menú «Unidades». Enseñan coordenadas (`ir a x, y`), coordenadas 
 x 0 a 7 y de y 0 a 5; el campamento está en (0, 0). Cada bioma tiene 12 animales sueltos y su reserva libre, que se abre al terminar su «Aprende» y lleva su propio
 récord. Las fotos llenan el álbum de especies. Sensores: sonido en A5 (kit) y humo en A3 (simulado); más de 500 = hay sonido o hay humo.
 
+**Zoológico:** en `src/biomas.js`, cada animal tiene `come` y `cuida`; `COMIDAS` y `CUIDADOS` dicen qué sensor avisa y con qué número. En la reserva los sensores
+marcan lo que siente el animal que está ahí. `SANO` son los turnos que dura un cuidado y `PAGA` las monedas de cada visitante. Los letreros son HTML encima del 3D
+(`letreros()` en `src/juego.js`); si la vista está lejos o es un celular, solo se ven los dibujos y la barra.
+
 **Animales delgados:** el motor dibuja redondas las esferas y los cilindros. `build.mjs` le agrega la opción `oval`, que usan solo los animales y robots de los biomas.
 
 **Diploma:** sale en «Unidades» al pasar las 12. El nombre se escribe ahí mismo y no se guarda.

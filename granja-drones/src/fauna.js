@@ -98,6 +98,7 @@ function rodado(d, L, c, a, n, bajo) { const { caja, bola, cil, pon } = L, w = b
 const BARRAS = [[0, 1, 0], [0.5, 0.5, 1], [0.5, -0.5, 1], [0, -1, 0], [-0.5, -0.5, 1], [-0.5, 0.5, 1], [0, 0, 0]], CIFRA = [63, 6, 91, 79, 102, 109, 125, 7, 127, 111];
 function numeroSuelo({ caja }, n, x, y, z) { caja(x, y, 0, 40, 44, z, "#7A4C2C"); caja(x, y, z, 34, 38, 0.8, "#5A3526", { sin: true }); BARRAS.forEach(([a, b, v], i) => { if (CIFRA[n] >> i & 1) caja(x + a * 15, y + b * 11.5, z + 0.8, v ? 4.4 : 16, v ? 13 : 4.4, 1, "#FFF3D6", { sin: true, br: 0.9 }); }); }
 function letraSuelo({ caja, cil }, k, x, y) { cil(x, y, 0, 50, 50, 4, "#E2792B"); const m = { sin: true, br: 0.9 }; if (k === "x") for (const r of [45, -45]) caja(x, y, 4, 32, 5.6, 1, "#FFF9EC", { ...m, rz: r }); else { caja(x, y - 7, 4, 5.6, 16, 1, "#FFF9EC", m); for (const s of [-1, 1]) caja(x + s * 5.6, y + 7, 4, 5.6, 19, 1, "#FFF9EC", { ...m, rz: s * -36 }); } }
+const ALTURA = { jirafa: 128, elefante: 88, avestruz: 98, flamenco: 90, cebra: 80, gacela: 84, rinoceronte: 70, garza: 82, perezoso: 90, mono: 88, guacamayo: 88, tucan: 86, arpia: 92, ibis: 76, bufalo: 72, leon: 76, hipopotamo: 66, tapir: 66, suricata: 70 }; /* dónde flota lo que pide; los demás, 58 */
 const PRADO = { selva: "#4E9446", sabana: "#D6B667", pantano: "#7FA35A" };
 const VERDE_S = ["#2F7A3C", "#3B8C46", "#4C9E50", "#246634"];
 const BOSQUE = {
@@ -105,6 +106,29 @@ const BOSQUE = {
   sabana(x, y, k, i, { cil, bola }) { if (i % 6 === 3) { cil(x, y, 0, 42 * k, 42 * k, 74 * k, "#B08A6A", { r2: 28 * k }); for (let r = 0; r < 6; r++) { const a = r * 60; cil(x + Math.cos(a * R) * 17 * k, y + Math.sin(a * R) * 17 * k, 68 * k, 8 * k, 8 * k, 26 * k, "#B08A6A", { r2: 4 * k }); bola(x + Math.cos(a * R) * 28 * k, y + Math.sin(a * R) * 28 * k, 88 * k, 28 * k, 28 * k, 13 * k, "#8AA04A"); } return; } cil(x, y, 0, 8 * k, 8 * k, 56 * k, "#8A6242", { r2: 6 * k }); for (const s of [-1, 1]) cil(x + s * 12 * k, y, 40 * k, 5 * k, 5 * k, 30 * k, "#8A6242", { ry: s * 42 }); for (const [a, b, z, w] of [[0, 0, 64, 86], [-24, 6, 58, 50], [26, -6, 60, 52]]) bola(x + a * k, y + b * k, z * k, w * k, w * k, 17 * k, i % 2 ? "#7F9A3E" : "#93A848"); },
   pantano(x, y, k, i, { cil, bola }) { for (let r = 0; r < 6; r++) { const a = r * 60 + i * 20; cil(x + Math.cos(a * R) * 13 * k, y + Math.sin(a * R) * 13 * k, 0, 4 * k, 4 * k, 34 * k, "#7A5A42", { rz: a, ry: -36 }); } cil(x, y, 24 * k, 12 * k, 12 * k, 42 * k, "#7A5A42", { r2: 8 * k }); for (const [a, b, z, w, c] of [[0, 0, 56, 66, 0], [21, -9, 66, 42, 1], [-20, 8, 66, 44, 2]]) bola(x + a * k, y + b * k, z * k, w * k, w * k, w * 0.6 * k, ["#4F8A46", "#6A9E4E", "#3E7640"][(c + i) % 3]); },
 };
+/* Los senderos pasan entre las filas de animales: dos a lo ancho y uno que sube desde la entrada. Cada ruta es una línea por donde pasean los visitantes */
+const CAMINO = [1, 3], [XE] = lugarB(3.5, 0), yCamino = (f) => lugarB(0, f + 0.5)[1] + 12, ENTRADA = -478;
+const RUTAS = CAMINO.flatMap((f) => [-0.35, 7.3].map((c) => [[XE, ENTRADA], [XE, yCamino(f)], [lugarB(c, 0)[0], yCamino(f)]]));
+const VISITANTES = 12;
+/* Personas de una sola pieza articulada: zapatos, piernas, camiseta, brazos con manos, cuello, cara, pelo y a veces gorra o mochila */
+const ROPA = ["#D8466B", "#2F86A8", "#F2B632", "#5A9A4A", "#8A5AA8", "#E2792B"], PIEL = ["#8A5A3A", "#C98F62", "#E3B48A", "#6E452C"], PELO = ["#2B1D14", "#4A2E1C", "#1E1A1A", "#7A4A28"];
+function persona(g, L, i) {
+  const { cil, bola, caja } = L, c = ROPA[i % 6], p = PIEL[(i * 3) % 4], pelo = PELO[(i * 5 + 1) % 4], m = { ...g, br: 0.12 };
+  for (const s of [-1, 1]) { bola(1.5, s * 3.2, 0, 7, 4.2, 3.4, "#3A3230", m); cil(0, s * 3, 2, 4.6, 4.6, 13, i % 2 ? "#3E5A7A" : "#6A5A48", { ...m, r2: 5.2 }); cil(0.5, s * 6.4, 15.5, 3, 3, 12, i % 3 ? c : p, { ...m, rx: s * 14, r2: 4 }); bola(0.5, s * 6.6, 13.5, 3.4, 3.4, 3.6, p, m); }
+  cil(0, 0, 14, 8.5, 11, 15, c, { ...m, r2: 7.5 }); bola(0, 0, 25, 8, 12.5, 6, c, m); cil(0, 0, 29, 3.6, 3.6, 4, p, m); bola(0.6, 0, 31.5, 9.5, 9.5, 11, p, m); bola(-1.2, 0, 35, 10.6, 10.6, 8.6, pelo, m); if (i % 3 === 1) bola(-4, 0, 26, 6, 9, 13, pelo, m);
+  for (const s of [-1, 1]) bola(4.6, s * 2, 36.5, 1.3, 1.3, 1.7, OJO, m); if (i % 3 === 0) { cil(-0.4, 0, 39, 11.4, 11.4, 3.5, ROPA[(i + 2) % 6], { ...m, r2: 7 }); caja(5.5, 0, 39, 6, 8, 1.2, ROPA[(i + 2) % 6], m); } if (i % 4 === 2) bola(-6, 0, 15.5, 6, 9.5, 12, ROPA[(i + 3) % 6], m);
+}
+/* Lo que se ve en el plato: largo, ancho, alto y colores */
+const PLATO = { fruta: [9, 9, 8, ["#DB3B26", "#F2BE2E", "#5FA548"]], hojas: [15, 7, 3.5, ["#3F8E45", "#5FAF4E"]], pasto: [17, 3.5, 6, ["#A9C24A", "#8FAE3C"]], pescado: [16, 5, 5, ["#6FB4D6", "#A9C9D6"]], carne: [12, 9, 6, ["#C4543E", "#D9826A"]], insectos: [6, 4, 4, ["#4A2E1C", "#7A4C2C"]] };
+/* El rincón de cada especie: el suelo que le gusta, piedras atrás y lo que usa para su cuidado. «cui» aparece mientras está cuidado */
+function habitat(animal, x, y, i, mojado, { pivote, lapiz }) {
+  const { caja, cil, bola } = lapiz, L = x > XE - 80 && x < XE ? -1 : 1, X = x + L * 40 /* si el sendero le pasa al lado, sus cosas van al otro */, k = FAUNA[animal].cuida, plano = { sin: true, br: 0.05 }, g = { g: "cui" + i }; pivote("cui" + i, X, y + 34, 1);
+  if (!mojado) { cil(x, y, 0.3, 112, 112, 0.9, { bano: "#A98A5C", calor: "#E0C489", humedad: "#4F8A4C", juego: "#B9C46A" }[k], plano); for (let r = 0; r < 6; r++) { const a = 20 + r * 24; if (k === "bano" && Math.hypot(x + Math.cos(a * R) * 55 - X, Math.sin(a * R) * 52 - 34) < 32) continue; bola(x + Math.cos(a * R) * 55, y + Math.sin(a * R) * 52, -2, 14 + (r * 5) % 7, 12, 10 + (r * 3) % 5, r % 2 ? "#9A9284" : "#B3AA9A"); } }
+  if (k === "bano") { cil(X, y + 34, 0.5, 48, 48, 3, "#8D8578"); cil(X, y + 34, 3, 40, 40, 0.9, "#4AAAC8", { br: 1, sin: true }); for (const [a, b, w] of [[-9, 4, 12], [3, 9, 15], [9, -4, 12], [-3, -8, 10], [1, 1, 13]]) bola(X + a, y + 34 + b, 3, w, w, w * 0.8, "#F3FBFD", { ...g, br: 0.9, sin: true }); }
+  if (k === "calor") { bola(X, y + 34, -4, 40, 32, 17, "#A8957A"); cil(X + 14, y + 44, 0, 3, 3, 46, "#3A3230"); caja(X + 7, y + 44, 45, 17, 3, 3, "#3A3230"); cil(X, y + 44, 36, 15, 15, 10, "#CF5638", { r2: 6 }); bola(X, y + 44, 31, 10, 10, 9, "#FFCF70", { ...g, br: 1, sin: true }); cil(X, y + 40, 12, 36, 36, 1, "#FFD98A", { ...g, a: 0.5, sin: true }); }
+  if (k === "humedad") { for (let r = 0; r < 6; r++) caja(X + Math.cos(r * 60 * R) * 10, y + 36 + Math.sin(r * 60 * R) * 10, 7, 24, 7, 1.8, r % 2 ? "#2F7A3C" : "#5FAF4E", { rz: r * 60, ry: -30 }); for (const [a, b, z, w] of [[-10, 0, 18, 20], [6, 5, 22, 26], [14, -5, 17, 18]]) bola(X + a, y + 34 + b, z, w, w, w * 0.5, "#E3F1F4", { ...g, a: 0.75, sin: true }); }
+  if (k === "juego") { for (const s of [-1, 1]) cil(X + s * 15, y + 40, 0, 4, 4, 30, "#7A4C2C"); caja(X, y + 40, 28, 36, 4, 4, "#A8713C"); cil(X, y + 40, 10, 1.4, 1.4, 19, "#D9C48E"); cil(X, y + 40, 7, 15, 15, 4, "#3A3230"); bola(X - 15, y + 26, 0, 17, 17, 17, "#E0402E", g); cil(X - 15, y + 26, 7, 17.6, 17.6, 3, "#FFF9EC", g); }
+}
 /* H: { pivote, con, g0, lapiz } de «escena». q: { bioma, cosas, decorados } */
 function paisaje(q, { pivote, con, g0, lapiz }) {
   const { caja, cil, bola, pon } = lapiz, b = q.bioma, plano = { sin: true, br: 0.05 }, agua = new Set(AGUA[b]), [x0, y0] = lugarB(0, 0), [x1, y1] = lugarB(COLS - 1, FILAS - 1), mojado = (c, f) => agua.has(`${c},${f}`);
@@ -113,6 +137,16 @@ function paisaje(q, { pivote, con, g0, lapiz }) {
   /* La cuadrícula: caminitos finos, un punto en cada posición y los números */
   for (let c = 0; c < COLS; c++) { const [x] = lugarB(c, 0); caja(x, (y0 + y1) / 2, 3, 2.6, y1 - y0, 0.6, "#FFF3D6", { sin: true, a: 0.5 }); numeroSuelo(lapiz, c, x, y0 - 88, 4); }
   for (let f = 0; f < FILAS; f++) { const [, y] = lugarB(0, f); caja((x0 + x1) / 2, y, 3, x1 - x0, 2.6, 0.6, "#FFF3D6", { sin: true, a: 0.5 }); for (const x of [x0 - 86, x1 + 72]) numeroSuelo(lapiz, f, x, y, 4); for (let c = 0; c < COLS; c++) cil(lugarB(c, f)[0], y, 3, 13, 13, 0.9, "#FFF3D6", { sin: true, a: 0.85 }); }
+  /* Senderos de tierra, y puentes de madera donde hay agua */
+  const paso = (x, y, w, d) => { caja(x, y, 0.5, w + 8, d + 8, 0.6, "#8A6A45", plano); caja(x, y, 1.1, w, d, 0.7, b === "sabana" ? "#F0DDA8" : "#D9BE8A", plano); };
+  for (const f of CAMINO) { const y = yCamino(f), ag = Array.from({ length: COLS }, (_, c) => mojado(c, f) || mojado(c, f + 1)); paso((x0 + x1) / 2 - 8, y, x1 - x0 + 70, 26); ag.forEach((si, c) => { if (si) for (let k = 0; k < 8; k++) caja(lugarB(c, 0)[0] - 53 + k * 15.2, y, 1.8, 13, 32, 2.6, k % 2 ? "#B98652" : "#A8713C"); }); }
+  paso(XE, (ENTRADA + yCamino(3)) / 2, 28, yCamino(3) - ENTRADA);
+  /* La entrada: arco, boletería y macetas */
+  for (const s of [-1, 1]) { caja(XE + s * 30, ENTRADA + 6, 0, 9, 9, 50, "#7A4C2C"); bola(XE + s * 30, ENTRADA + 6, 48, 13, 13, 12, "#F2B632"); cil(XE + s * 45, ENTRADA + 2, 0, 13, 13, 11, "#CF5638", { r2: 16 }); bola(XE + s * 45, ENTRADA + 2, 9, 19, 19, 15, "#4C9E50"); }
+  caja(XE, ENTRADA + 6, 40, 70, 5, 14, "#2F7A45"); caja(XE, ENTRADA + 3, 43, 58, 1, 8, "#FFF3D6"); for (const [u, w] of [[0, 7], [-5, 3], [-2, 3], [2, 3], [5, 3]]) bola(XE + u, ENTRADA + 2, u ? 48 : 43.5, w, 1.5, u ? 3 : 5, "#CF5638");
+  con(XE + 88, ENTRADA + 8, 0, () => { caja(0, 0, 0, 34, 26, 32, "#E9DCC0"); caja(0, -13.5, 14, 20, 1, 13, "#5A3526"); caja(0, -16, 12, 26, 7, 2.4, "#A8713C"); for (let k = 0; k < 5; k++) caja(-16 + k * 8, -4, 32, 8, 42, 4, k % 2 ? "#FFF9EC" : "#CF5638", { rx: 10 }); });
+  for (const [c, f, s] of [[1, 1, 1], [5, 3, 1]]) { const [x] = lugarB(c + 0.5, 0), y = yCamino(f) + s * 21; caja(x, y, 7, 30, 8, 2, "#A8713C"); caja(x, y + 4, 11, 30, 2, 7, "#A8713C"); for (const t of [-1, 1]) caja(x + t * 12, y, 0, 3, 7, 7, "#3A3230"); }
+  for (let i = 0; i < VISITANTES; i++) { g0["visita" + i] = [0, 0, 0]; persona({ g: "visita" + i }, ovalado(lapiz), i); }
   letraSuelo(lapiz, "x", x1 + 72, y0 - 88); letraSuelo(lapiz, "y", x0 - 86, y1 + 64);
   /* Campamento en (0, 0): plataforma, carpa, bandera y comida */
   cil(x0, y0, 0, 74, 74, 4, "#8D8578"); cil(x0, y0, 4, 64, 64, 1.6, "#E9DCC0"); cil(x0, y0, 5.6, 48, 48, 0.8, "#CF5638", plano); cil(x0, y0, 6.4, 34, 34, 0.8, "#E9DCC0", plano);
@@ -120,7 +154,7 @@ function paisaje(q, { pivote, con, g0, lapiz }) {
   con(x0 - 32, y0 - 156, 0, () => { for (const s of [-1, 1]) caja(s * 15, 0, 15, 50, 62, 2.6, s > 0 ? "#E2792B" : "#CF5638", { ry: s * 52 }); caja(0, -31, 0, 14, 1.4, 27, "#3B2618"); cil(48, -10, 0, 3.4, 3.4, 74, "#7A4C2C"); caja(63, -10, 54, 28, 1.6, 18, PRADO[b] === "#D6B667" ? "#2F7A45" : "#F2B632", { br: 0.4 }); });
   /* Plantas bajas entre las posiciones, y el bosque alrededor */
   for (let c = 0; c < COLS - 1; c++) for (let f = 0; f < FILAS - 1; f++) {
-    const [x, y] = lugarB(c + 0.5, f + 0.5), i = c * 7 + f * 3; if (b !== "pantano" && [[0, 0], [1, 0], [0, 1], [1, 1]].some(([a, d]) => mojado(c + a, f + d))) continue;
+    const [x, y] = lugarB(c + 0.5, f + 0.5), i = c * 7 + f * 3; if (CAMINO.includes(f) || (c === 3 && f < 4)) continue; if (b !== "pantano" && [[0, 0], [1, 0], [0, 1], [1, 1]].some(([a, d]) => mojado(c + a, f + d))) continue;
     if (b === "selva") { if (i % 3) for (let r = 0; r < 6; r++) caja(x + Math.cos(r * 60 * R) * 9, y + Math.sin(r * 60 * R) * 9, 5, 22, 6.4, 1.8, r % 2 ? "#3B8C46" : "#5FAF4E", { rz: r * 60, ry: -26 }); else { cil(x, y, 0, 2.4, 2.4, 14, "#3B8C46"); bola(x, y, 12, 13, 13, 9, ["#E0402E", "#F2B632", "#D8466B"][i % 5 % 3]); } }
     if (b === "sabana") { if (i % 4) for (const a of [-7, -3, 1, 5]) caja(x + a, y + (a * 5) % 7, 0, 1.8, 1.8, 14 + (a & 3) * 3, "#B8923E", { ry: a * 3 }); else if (i % 8) bola(x, y, -3, 22, 18, 14, "#B09A7A"); else { cil(x, y, 0, 18, 18, 26, "#B5703E", { r2: 7 }); cil(x + 9, y + 3, 0, 10, 10, 15, "#B5703E", { r2: 4 }); } }
     if (b === "pantano") { if (c > 4) { if (i % 2) { cil(x, y, 2.8, 25, 25, 0.8, "#5FA550", plano); cil(x + 19, y + 9, 2.8, 16, 16, 0.8, "#6DB45C", plano); if (i % 4 === 1) bola(x, y, 3, 11, 11, 9, "#F3C6D2"); } } else if (i % 3 === 0) for (const [a, h] of [[-7, 26], [-2, 33], [4, 24], [8, 30]]) { cil(x + a, y + (h % 5), 0, 1.8, 1.8, h, "#6A8F3F"); cil(x + a, y + (h % 5), h - 5, 4.4, 4.4, 10, "#7A4C2C"); } else cil(x, y, 0.3, 46, 38, 0.8, "#6E8A4A", plano); }
@@ -130,7 +164,8 @@ function paisaje(q, { pivote, con, g0, lapiz }) {
   /* Lo que hay en cada posición */
   q.cosas.forEach(([que, c, f, quien], i) => {
     const [x, y] = lugarB(c, f), animal = FAUNA[que] ? que : quien, a = "fauna" + i; if (animal) { g0[a] = [0, 0, 0]; FORMA[animal].uno({ g: a }, ovalado(lapiz)); }
-    if (FAUNA[que] || que === "nido") { const p = "comidaB" + i; pivote(p, x - 34, y + 30, 1); cil(x - 34, y + 30, 1, 23, 23, 6, "#B98652", { g: p, r2: 27 }); for (const [u, v, k] of [[-4, 0, "#DB3B26"], [5, 3, "#F2BE2E"], [1, -5, "#5FA548"]]) bola(x - 34 + u, y + 30 + v, 5, 9, 9, 8, k, { g: p }); }
+    if (FAUNA[que]) habitat(que, x, y, i, mojado(c, f), { pivote, lapiz });
+    if (FAUNA[que] || que === "nido") { const p = "comidaB" + i; pivote(p, x - 34, y + 30, 1); cil(x - 34, y + 30, 1, 23, 23, 6, "#B98652", { g: p, r2: 27 }); const [a, d, h, cs] = PLATO[(FAUNA[que] || {}).come] || PLATO.fruta; [[-4, 0], [5, 3], [1, -5], [-2, 5]].forEach(([u, v], n) => bola(x - 34 + u, y + 30 + v, 5, a, d, h, cs[n % cs.length], { g: p, rz: n * 50 })); }
     if (que === "escondite") { for (let r = 0; r < 9; r++) { const w = r * 40; bola(x + Math.cos(w * R) * 31, y + Math.sin(w * R) * 31, -3, 27, 27, 24 + (r % 3) * 7, VERDE_S[r % 4]); } for (let r = 0; r < 6; r++) caja(x + Math.cos(r * 60 * R) * 20, y + Math.sin(r * 60 * R) * 20, 20, 30, 9, 2, "#5FAF4E", { rz: r * 60, ry: -30 }); const n = "nota" + i; pivote(n, x, y, 52); for (const [u, h] of [[-9, 0], [10, 7]]) { bola(x + u, y, 52 + h, 9, 7, 7, "#F2B632", { g: n, br: 1 }); cil(x + u + 3.4, y, 55 + h, 1.8, 1.8, 17, "#F2B632", { g: n, br: 1 }); caja(x + u + 7, y, 69 + h, 8, 1.8, 4, "#F2B632", { g: n, br: 1 }); } }
     if (que === "torre") { for (const s of [-1, 1]) for (const t of [-1, 1]) cil(x + 26 + s * 11, y + 24 + t * 11, 0, 3.6, 3.6, 48, "#7A4C2C", { r2: 3 }); caja(x + 26, y + 24, 46, 32, 32, 3, "#A8713C"); caja(x + 26, y + 24, 49, 20, 20, 15, "#D9B679"); pon("techo", x + 26, y + 24, 64, 32, 32, 14, "#5A3526"); caja(x + 26, y + 10, 50, 10, 4, 10, "#6E6A62", { id: "alarma" + i, ce: "#FF4B3A", luz: 34 }); const h = "humo" + i; pivote(h, x - 22, y + 26, 4); for (const [u, z, w] of [[0, 8, 20], [5, 24, 26], [-3, 42, 32]]) bola(x - 22 + u, y + 26, z, w, w, w * 0.8, "#8D8F94", { g: h, a: 0.7, sin: true }); for (const r of [0, 60, 120]) pon("cil", x - 22, y + 26, 0, 5, 5, 24, "#4E3A2A", { eje: "x", rz: r }); }
     if (que === "bebedero") { cil(x + 18, y + 18, 0, 72, 72, 4, "#8D8578"); cil(x + 18, y + 18, 4, 66, 66, 15, "#B5703E"); cil(x + 18, y + 18, 18.6, 58, 58, 0.8, "#6E4630"); for (let n = 0; n < 4; n++) { const k = `charco${i}_${n}`; pivote(k, x + 18, y + 18, 19 + n * 1.1); cil(x + 18, y + 18, 19 + n * 1.1, 34 + n * 8, 34 + n * 8, 1.1, "#4AAAC8", { g: k, br: 0.9, sin: true }); } }
@@ -151,14 +186,23 @@ const lugarRobot = (c, f) => { const [x, y] = lugarB(c, f); return estado && est
 function pasearB(mundo, e, cosas, t) {
   const lado = e.dron.tierra ? 22 : 0;
   cosas.forEach(([que, c, f, quien], i) => {
-    const k = FAUNA[que] ? que : quien; if (!k) return; const F = FORMA[k], q = e.celdas[f][c], escondido = que === "escondite", quieto1 = F.fijo || escondido || duerme(e, FAUNA[k]), r = quieto1 ? 0 : que === "nido" ? 4 : F.r || 10, s = t / (F.z ? 1700 : 5200) + i * 1.7, w = s + Math.sin(s * 2 + i) * 0.35, [x0, y0] = lugarB(c, f), [x, y] = que === "nido" ? [x0 - 24, y0 - 34] : [x0 + lado, y0 + lado];
+    const k = FAUNA[que] ? que : quien; if (!k) return; const F = FORMA[k], q = e.celdas[f][c], escondido = que === "escondite", quieto1 = F.fijo || escondido || duerme(e, FAUNA[k]), r = quieto1 ? 0 : que === "nido" ? 4 : F.r || 10, s = t / (F.z ? 1700 : 5200) + i * 1.7, w = s + Math.sin(s * 2 + i) * 0.35, [x0, y0] = lugarB(c, f), [x, y] = que === "nido" ? [x0 - 24, y0 - 34] : [x0 + (c === 3 ? -(lado || 12) : lado) /* junto a la columna 3 pasa el sendero */, y0 + lado];
     mundo.grupo("fauna" + i, { x: -x - Math.cos(w) * r, y: -y - Math.sin(w) * r * 0.7, z: F.z ? F.z + Math.sin(t / 230) * 6 : (escondido ? 12 : F.flota ? 2 + Math.sin(t / 700 + i) * 1.6 : AGUA[e.bioma].includes(`${c},${f}`) ? -1 : 2) + (quieto1 || F.flota ? 0 : Math.abs(Math.sin(t / 150 + i)) * 1.2), rz: quieto1 ? -0.9 - (i % 3) * 0.3 : Math.atan2(Math.cos(w) * 0.7, -Math.sin(w)) + (k === "cangrejo" ? Math.PI / 2 : 0), ry: F.z ? 0 : Math.sin(t / 900 + i) * 0.015, esc: que === "nido" ? 0.62 : escondido ? (q.foto ? 0.92 : 0.001) : 1, ver: escondido && !q.foto ? 0 : 1 });
   });
+}
+/* Los visitantes van y vienen por los senderos. Cada animal contento trae más gente durante el día */
+const cuantaGente = (e) => (e.libre ? Math.min(VISITANTES, 3 + Math.ceil(e.visitas / 4)) : 4);
+function gente(mundo, e, t) {
+  const n = cuantaGente(e);
+  for (let i = 0; i < VISITANTES; i++) {
+    const r = RUTAS[i % 4], a = Math.hypot(r[1][0] - r[0][0], r[1][1] - r[0][1]), l = a + Math.abs(r[2][0] - r[1][0]), d = (t * (0.022 + (i % 5) * 0.003) + i * 397) % (2 * l), va = d < l, s = va ? d : 2 * l - d, [p, q, k] = s < a ? [r[0], r[1], s / a] : [r[1], r[2], (s - a) / (l - a)], lado = (va ? 6 : -6), rumbo = Math.atan2(q[1] - p[1], q[0] - p[0]) + (va ? 0 : Math.PI);
+    mundo.grupo("visita" + i, { x: -(p[0] + (q[0] - p[0]) * k) - (s < a ? lado : 0), y: -(p[1] + (q[1] - p[1]) * k) - (s < a ? 0 : lado), z: 2 + Math.abs(Math.sin(t / 170 + i)) * 1.5, rz: rumbo, rx: Math.sin(t / 170 + i) * 0.05, esc: i % 5 === 3 ? 1 : 1.3, ver: i < n ? 1 : 0 });
+  }
 }
 /* Lo que cambia en cada posición: comida, notas, humo, agua, nidos tapados */
 function cambiosB(mundo, e, cosas, t, ir) {
   cosas.forEach(([que, c, f], i) => {
-    const q = e.celdas[f][c]; if (mundo.grupos["comidaB" + i]) ir("comidaB" + i, q.t === 2 && (!e.libre || e.turno - q.desde < FAUNA[q.animal].turnos) ? 1 : 0);
+    const q = e.celdas[f][c]; if (FAUNA[que]) ir("cui" + i, e.libre ? (duerme(e, FAUNA[que]) || falta(e, q).cuida ? 0 : 1) : q.cuidado ? 1 : 0); if (mundo.grupos["comidaB" + i]) ir("comidaB" + i, q.t === 2 && (!e.libre || e.turno - q.desde < FAUNA[q.animal].turnos) ? 1 : 0);
     if (que === "escondite") { ir("nota" + i, q.sonido > RUIDO && !q.foto ? 1 : 0); mundo.grupo("nota" + i, { z: 56 + Math.sin(t / 220 + i) * 5 }); }
     if (que === "torre") { ir("humo" + i, q.humo > HUMO ? 1 : 0); mundo.encender("alarma" + i, q.listo ? 0.6 + Math.sin(t / 120) * 0.4 : 0); }
     if (que === "bebedero") for (let n = 0; n < 4; n++) ir(`charco${i}_${n}`, q.nivel > 200 + n * 130 ? 1 : 0);
