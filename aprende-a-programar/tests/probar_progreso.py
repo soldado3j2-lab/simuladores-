@@ -74,7 +74,7 @@ prueba("portada: solo Robo Misiones (los demás juegos pausados) y el juego 2 gu
   const libro = $('rmLibro').offsetParent !== null, tarjetas = document.querySelectorAll('#courses .course').length;
   const islas = document.querySelectorAll('#rmIslas .rm-isla').length, abiertas = document.querySelectorAll('#rmIslas .rm-isla:not(.cerrada)').length;
   $('rmJugar').click(); const mapa = $('map').classList.contains('active') && GAME === 'robo';
-  return [r1 !== r2 && r2 === store.robot2 && libro && tarjetas === 0 && islas === 8 && abiertas === 1 && mapa && JUEGOS_PAUSADOS.length === 6,
+  return [r1 !== r2 && r2 === store.robot2 && libro && tarjetas === 0 && islas === 8 && abiertas === 1 && mapa && JUEGOS_PAUSADOS.length === 7,
     `libro=${libro} tarjetas=${tarjetas} islas=${islas} abiertas=${abiertas} mapa=${mapa}`];
 }
 """)

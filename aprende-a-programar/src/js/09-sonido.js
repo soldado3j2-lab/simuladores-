@@ -88,7 +88,7 @@ const MUSICA={
     A:[0,null,0,3,null,5,null,7,null,10,null,7,5,null,3,null], B:[12,null,10,null,7,null,5,7,null,null,3,null,5,null,null,null],
     bA:[0,0,0,0,5,5,3,3], bB:[-2,-2,-2,-2,0,0,0,0]},
 };
-const MUS_JUEGO={robo:'pradera',robo2:'fabrica',mina:'cueva',huerto:'pradera',brawl:'fabrica',futbol:'workshop',ciudad:'hielo'};
+const MUS_JUEGO={robo:'pradera',robo2:'fabrica',mina:'cueva',huerto:'pradera',brawl:'fabrica',futbol:'workshop',ciudad:'hielo',cocina:'pradera'};
 const MUS={pista:null,paso:0,t:0,timer:null,gain:null};
 const hz=n=>440*Math.pow(2,(n-69)/12);
 function musicaOn(){return store.sound&&store.music!==false;}

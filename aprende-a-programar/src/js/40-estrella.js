@@ -16,7 +16,7 @@ const PROG_CONCEPTO={
   cielo:{que:'bloques propios',como:'usa un bloque propio (definido por ti)',tipos:['f_call','f_callp']},
 };
 function progAnota(b){ if(b&&b.type){ PROG_USO.add(b.type); if(b.type==='tecla'&&b.args) PROG_USO.add('tecla:'+b.args.key); } }
-const progConcepto=lv=>GAME==='robo'&&lv&&!lv.free&&!lv.editor&&!lv.reto?PROG_CONCEPTO[lv.world]||null:null;
+const progConcepto=lv=>GAME==='cocina'?(lv&&!lv.free?CO_CONCEPTO[lv.world]||null:null):GAME==='robo'&&lv&&!lv.free&&!lv.editor&&!lv.reto?PROG_CONCEPTO[lv.world]||null:null;
 function progUsado(lv,uso){
   const c=progConcepto(lv); if(!c) return false; uso=uso||PROG_USO;
   return c.ok?c.ok(uso):c.tipos.some(t=>uso.has(t));

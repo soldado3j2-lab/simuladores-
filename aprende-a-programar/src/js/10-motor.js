@@ -258,6 +258,7 @@ function evalRep(p,r){
   if(r.type.startsWith('fu_')) return fuRep(p,r);
   if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type.startsWith('mi_')) return mnRep(p,r);
+  if(r.type.startsWith('co_')) return coRep(p,r);   // Cocina Bot (47-cocina.js)
   if(r.type.startsWith('n_')) return npRep(p,r);
   if(r.type.startsWith('pw_')) return pwRep(p,r);
   if(r.type.startsWith('ap_')) return apRep(p,r);   // taller de Aprende (44-aprende-taller.js)
@@ -268,6 +269,7 @@ function cond(p,c){
   if(!c) return false;
   PROG_USO.add(c.type);
   if(c.type.startsWith('ap_')) return apCond(p,c);
+  if(c.type.startsWith('co_')) return coCond(p,c);
   switch(c.type){
     case 'op_gt': return N(p,c,'a')>N(p,c,'b');
     case 'op_lt': return N(p,c,'a')<N(p,c,'b');
@@ -345,13 +347,13 @@ function* execBlock(p,b){
     case 'siempre': while(true){yield* execList(p,b.body||[]); yield;}
     case 'si': if(cond(p,b.cond)) yield* execList(p,b.body||[]); break;
     case 'sisino': if(cond(p,b.cond)) yield* execList(p,b.body||[]); else yield* execList(p,b.body2||[]); break;
-    case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
+    case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:GAME==='cocina'&&level.duel?[p]:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b); else if(b.type.startsWith('ap_')) yield* apAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('co_')) yield* coAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b); else if(b.type.startsWith('ap_')) yield* apAct(p,b);
   }
 }
-const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+const stacksOf=pi=>AV.on?avStacks(pi):GAME==='cocina'&&pi===9?coPractica():[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 // lv.pulso: teclas que NO se repiten solas al mantenerlas: su programa corre una vez por pulsación (Desafío del Hielo: el salto se arma con «repetir»)
 let PULSO=new WeakMap();
 const teclaPulso=(st,k)=>{ if(!level.pulso||!level.pulso.includes(k)) return true; if(PULSO.get(st)===keyPressT[k]) return false; PULSO.set(st,keyPressT[k]); return true; };
@@ -653,7 +655,7 @@ function finishLevel(title){
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
-const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):GAME==='apr'?apLoad(lv):loadWorld(lv);
+const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):GAME==='cocina'?coLoad(lv):GAME==='apr'?apLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();

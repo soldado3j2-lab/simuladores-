@@ -182,7 +182,7 @@ function exportarNotas(gs){
 }
 
 /* --- ver los programas de un grupo (solo lectura) --- */
-const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina'};
+const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina',robotK:'cocina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
 // ficha de habilidades que el grupo llenó en el nivel final de Robo Misiones (texto de alumnos: siempre con esc)
 function fichaPanel(f){

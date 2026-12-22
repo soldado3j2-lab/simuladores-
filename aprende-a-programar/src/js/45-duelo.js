@@ -1,14 +1,16 @@
 "use strict";
 /* =========================================================
-   CÓDIGO DE DUELO (Brawl Bots para 2, diciembre 2026)
+   CÓDIGO DE DUELO (Brawl Bots y Cocina Bot, diciembre 2026)
    Un grupo guarda su programa como un texto («DUELO-…») o un archivo .txt; en otra PC
    se carga como rival, SIN internet (se pasa por USB, por el chat del curso o se copia a mano).
    El programa del otro grupo va en la hoja 2 de «Mi robot» (robotB[2]): no borra al Jugador 2
    y no tiene pestaña, así que no se puede ver ni copiar, solo enfrentar.
    ========================================================= */
+// cada juego con duelo guarda su rival aparte (Brawl Bots en store.duelo, Cocina Bot en store.dueloK)
+const duClave=()=>GAME==='cocina'?'dueloK':'duelo', duJuego=()=>GAME==='cocina'?'cocina':'brawl';
 const DU_MAX_BLOQUES=500, DU_MAX_HONDO=25;
-const duRival=()=>{const d=store.duelo; return d&&['j2','practica','otro'].includes(d.rival)?d.rival:'j2';};
-const duNombre=()=>{const d=store.duelo; return d&&typeof d.nombre==='string'?d.nombre:'';};
+const duRival=()=>{const d=store[duClave()]; return d&&['j2','practica','otro'].includes(d.rival)?d.rival:'j2';};
+const duNombre=()=>{const d=store[duClave()]; return d&&typeof d.nombre==='string'?d.nombre:'';};
 const duLimpiaNombre=s=>String(s||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,20)||'Robot rival';
 // bloque → lista compacta [tipo, args, cuerpo, condición, cuerpo2, args-bloque] (lo mismo que lee buildSpec)
 function duSpec(b){
@@ -20,12 +22,12 @@ const duB64=t=>btoa(unescape(encodeURIComponent(t)));
 const duDeB64=t=>decodeURIComponent(escape(atob(t)));
 function duExportar(pi,nombre){
   const pilas=[...(robotOf()[pi]||[]),...((codeFor(level)[pi])||[])].filter(st=>st.blocks&&st.blocks.length);
-  const datos={j:'brawl',v:1,n:duLimpiaNombre(nombre),s:pilas.map(st=>st.blocks.map(duSpec))};
+  const datos={j:duJuego(),v:1,n:duLimpiaNombre(nombre),s:pilas.map(st=>st.blocks.map(duSpec))};
   const b=duB64(JSON.stringify(datos));
   return {codigo:'DUELO-'+b+'-'+duSuma(b), n:pilas.length};
 }
-// bloques que se aceptan: los de Brawl Bots (nada de otros juegos ni de teclas)
-function duPermitidos(){const s=new Set(BFREE.blocks); for(const l of BLEVELS) for(const t of l.blocks) s.add(t); s.delete('tecla'); return s;}
+// bloques que se aceptan: los del juego (nada de otros juegos ni de teclas)
+function duPermitidos(){const J=GAMES[duJuego()], s=new Set(GAME==='cocina'?[]:J.free.blocks); for(const l of J.levels) if(GAME!=='cocina'||l.duel) for(const t of l.blocks) s.add(t); s.delete('tecla'); return s;}
 function duLimpiar(spec,ok,cuenta,hondo){
   if(!Array.isArray(spec)||hondo>DU_MAX_HONDO||++cuenta.n>DU_MAX_BLOQUES) throw new Error('largo');
   const [t,a,body,cond,body2,ab]=spec;
@@ -43,10 +45,10 @@ function duLeer(texto){
   if(!m) throw new Error('Ese texto no es un código de duelo. Debe empezar con «DUELO-».');
   if(duSuma(m[1])!==m[2]) throw new Error('El código está incompleto o cambió una letra. Cópienlo otra vez, completo.');
   let d; try{ d=JSON.parse(duDeB64(m[1])); }catch(e){ throw new Error('No se pudo leer el código.'); }
-  if(!d||d.j!=='brawl'||!Array.isArray(d.s)) throw new Error('Este código no es de Brawl Bots.');
+  if(!d||d.j!==duJuego()||!Array.isArray(d.s)) throw new Error('Este código no es de '+GAMES[GAME].name+'.');
   const ok=duPermitidos(), cuenta={n:0};
   let pilas; try{ pilas=d.s.map(bl=>Array.isArray(bl)?bl.map(b=>duLimpiar(b,ok,cuenta,0)):[]).filter(bl=>bl.length); }
-  catch(e){ throw new Error(e.message==='largo'?'El programa es demasiado grande.':'El programa trae un bloque que no es de Brawl Bots.'); }
+  catch(e){ throw new Error(e.message==='largo'?'El programa es demasiado grande.':'El programa trae un bloque que no es de este juego.'); }
   if(!pilas.length) throw new Error('El código no trae ningún programa.');
   return {n:duLimpiaNombre(d.n), pilas};
 }
@@ -56,7 +58,7 @@ function duCargar(r){
   // variables que usa el programa (p. ej. «modo»)
   const vs=new Set(); const ver=b=>{if(!b) return; if(['v_set','v_chg','v_get'].includes(b.type)&&b.args.v) vs.add(String(b.args.v)); ver(b.cond); (b.body||[]).forEach(ver); (b.body2||[]).forEach(ver); if(b.argBlocks) for(const k in b.argBlocks) ver(b.argBlocks[k]);};
   R[2].forEach(st=>st.blocks.forEach(ver)); for(const v of vs) if(!store.vars.includes(v)) store.vars.push(v);
-  store.duelo={rival:'otro',nombre:r.n}; save();
+  store[duClave()]={rival:'otro',nombre:r.n}; save();
 }
 /* --- ventanas --- */
 function duVentanaCompartir(){
@@ -64,12 +66,12 @@ function duVentanaCompartir(){
   const pinta=()=>{const nom=$('duNom').value, r=duExportar(pi,nom); $('duCod').value=r.codigo; $('duInfo').textContent=r.n?`${r.n} programa${r.n>1?'s':''} del Jugador ${pi+1} · ${r.codigo.length} letras`:'⚠️ El Jugador '+(pi+1)+' todavía no tiene programa.';};
   modal(`<h3>📤 Compartir mi programa</h3>
     <p>Este código guarda el programa del <b>Jugador ${pi+1}</b> (la pestaña que está abierta). Otro grupo lo carga en su PC y su robot pelea contra el tuyo. No necesita internet.</p>
-    <label class="du-et">Nombre de tu robot <small>(un apodo, nunca tu nombre real)</small><input id="duNom" maxlength="20" value="${esc((store.duelo&&typeof store.duelo.mio==='string')?store.duelo.mio:'')}" placeholder="Rayo azul"></label>
+    <label class="du-et">Nombre de tu robot <small>(un apodo, nunca tu nombre real)</small><input id="duNom" maxlength="20" value="${esc((store[duClave()]&&typeof store[duClave()].mio==='string')?store[duClave()].mio:'')}" placeholder="Rayo azul"></label>
     <textarea id="duCod" class="du-cod" readonly rows="5"></textarea><p id="duInfo" class="du-info"></p>`,
     [['📋 Copiar','pill',()=>{const t=$('duCod'); t.select(); try{ (navigator.clipboard&&navigator.clipboard.writeText(t.value))||document.execCommand('copy'); }catch(e){ try{document.execCommand('copy');}catch(_){} } toast('📋 Código copiado');}],
      ['💾 Descargar archivo','pill',()=>{const nom=duLimpiaNombre($('duNom').value), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('duCod').value+'\n'],{type:'text/plain'})); a.download='duelo-'+nom.replace(/\s+/g,'-').toLowerCase()+'.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);}],
      ['Cerrar','big',()=>closeModal()]]);
-  $('duNom').oninput=()=>{store.duelo=Object.assign({},store.duelo||{},{mio:$('duNom').value.slice(0,20)}); save(); pinta();}; pinta();
+  $('duNom').oninput=()=>{store[duClave()]=Object.assign({},store[duClave()]||{},{mio:$('duNom').value.slice(0,20)}); save(); pinta();}; pinta();
 }
 function duVentanaCargar(){
   modal(`<h3>📥 Cargar el programa de otro grupo</h3>
@@ -90,6 +92,6 @@ function duPanel(){
 }
 function duConectar(){
   const m=$('mission'); if(!m) return;
-  m.querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>{store.duelo=Object.assign({},store.duelo||{},{rival:b.dataset.du}); save(); stopGame(); renderMission();});
+  m.querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>{store[duClave()]=Object.assign({},store[duClave()]||{},{rival:b.dataset.du}); save(); stopGame(); renderMission();});
   m.querySelectorAll('[data-dux]').forEach(b=>b.onclick=()=>b.dataset.dux==='sale'?duVentanaCompartir():duVentanaCargar());
 }

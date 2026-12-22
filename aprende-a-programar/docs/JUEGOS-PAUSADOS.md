@@ -19,6 +19,7 @@ y la de «Todas las soluciones» de `probar_profe.py`.
 | Brawl Bots | 10.º EGB | 8 misiones + batalla; el rival «Profe» es muy fácil | `13-brawl.js` |
 | Fútbol Bots | 1.º BGU | 7 misiones + partido; la misión 7 a veces se pierde por azar | `14-futbol.js` |
 | Ciudad Tycoon | 3.º BGU | 8 misiones con código Arduino | `15-ciudad.js` |
+| Cocina Bot (nuevo, para 2) | 9.º EGB | 16 misiones + 8 clientes exigentes + duelo; falta que el profe lo juegue (`?juego=cocina`) | `47-cocina.js` |
 | Robo Royale | 2.º BGU | nunca se empezó | — |
 
 Las ideas para esos juegos siguen en `docs/PLAN.md`.

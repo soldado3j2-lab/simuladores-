@@ -43,7 +43,7 @@ function isUnlocked(i){
 function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; return k; }
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
-const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
+const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️',cocina:'👩‍🍳'};
 function mundoArte(w){
   const W=GAMES[GAME].worlds[w]; if(!W||typeof ASSETS==='undefined') return null;
   const art=W.art||(typeof WNAME!=='undefined'&&WNAME[W.kind]); const svg=art&&ASSETS['bg_'+art+'_far']; if(!svg) return null;
@@ -56,16 +56,16 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio+(lv.dif?' · '+lv.dif:'');   // taller de Aprende (44-aprende-taller.js)
-  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2) return '👥 Cooperativo';
+  if(lv.boss) return GAME==='cocina'?'👑 Cliente exigente':'👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2&&GAME!=='cocina') return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
-  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
+  const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&(l.players!==2||GAME==='cocina')&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
 }
 function abrirMundo(w){MAPA.mundo=w; renderMap();}
 function renderMap(){
   if(typeof alAbrirMapa==='function') alAbrirMapa();   // 16-cuentas.js: botón de ranking y trae lo que jugó el equipo en otras PC
   $('teacherMode').checked=!!store.teacher;
-  $('mapTitle').textContent=GAMES[GAME].name;
+  $('mapTitle').textContent=GAMES[GAME].name; if($('btnAprende')) $('btnAprende').style.display=GAME==='cocina'?'none':'';   // Aprende de 9.º todavía no existe
   $('btnFreeMap').textContent=(GAMES[GAME].free.battle?'⚔️ ':'🧪 ')+GAMES[GAME].free.title; if(typeof edBotonMapa==='function') edBotonMapa();
   const g=$('levelGrid'); g.innerHTML='';
   const WD=GAMES[GAME].worlds, M=mundosDe();
@@ -78,7 +78,7 @@ function renderMap(){
       const c=document.createElement('button'); c.type='button'; c.className='wcard'+(abierto?'':' locked')+(todo?' done':''); c.dataset.w=m.w;
       c.style.setProperty('--wc',wd.color);
       const arte=mundoArte(m.w); if(arte) c.style.backgroundImage=arte; else c.classList.add('sin-arte');
-      c.innerHTML=`${arte?'':`<span class="w-icono">${ICONO_JUEGO[GAME]||'🎮'}</span>`}
+      c.innerHTML=`${arte?'':`<span class="w-icono">${wd.ico||ICONO_JUEGO[GAME]||'🎮'}</span>`}
         <div class="w-pie"><span class="wbadge">Mundo ${wd.n}</span><b>${wd.name}</b><small>${wd.desc||''}</small>
         <span class="w-prog">${abierto?`${todo?'⭐':'✓'} ${hechos}/${m.lvs.length}`:'🔒 Bloqueado'}</span></div>`;
       if(abierto) c.onclick=()=>abrirMundo(m.w);
@@ -103,7 +103,7 @@ function renderMap(){
         <div class="letq">${et}</div>
         <div class="ltitle">${lv.title}</div>
         <div class="chips">${lv.chips.map(x=>`<span class="chip">${x}</span>`).join('')}</div>
-        <div class="lstate">${locked?'🔒 Bloqueado':done?'Completado':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'🏃 Nivel largo · aprendes bloques nuevos':'🏃 Nivel largo'):lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
+        <div class="lstate">${locked?'🔒 Bloqueado':done?'Completado':lv.boss?(GAME==='cocina'?'Contra reloj: que quede feliz':'Una pantalla · vence al jefe'):lv.players===2?'Puzzle para 2 jugadores':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'🏃 Nivel largo · aprendes bloques nuevos':'🏃 Nivel largo'):lv.noKeys?'🤖 Teclado apagado':'Disponible'}</div>`;
       if(!locked) c.onclick=()=>abrirNivel(lv,i);
       g.appendChild(c);
     }
@@ -187,7 +187,7 @@ function renderTabs(){
   for(const p of quien){
     const b=document.createElement('button');
     b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
-    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${GAME==='cocina'?CO_COL[p]:colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }

@@ -108,7 +108,7 @@ button{font:inherit;cursor:pointer}
 .blist>.blk+.blk{margin-top:-1px}
 .cfoot{height:22px;background:var(--co);border:1px solid var(--co-d);border-radius:0 6px 6px 6px;margin-top:-1px}
 .rep{display:inline-flex;align-items:center;gap:6px;padding:5px 18px;min-height:32px;color:#fff;font-weight:700;font-size:13.5px;background:var(--se);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.12)}
-.rep select{max-width:74px;font:inherit;font-weight:700;color:#fff;background:rgba(0,0,0,.16);border:1px solid rgba(0,0,0,.2);border-radius:6px;padding:3px 4px;outline:none;cursor:pointer}
+.rep select{max-width:108px;font:inherit;font-weight:700;color:#fff;background:rgba(0,0,0,.16);border:1px solid rgba(0,0,0,.2);border-radius:6px;padding:3px 4px;outline:none;cursor:pointer}
 .rep select option{color:#1d1d1f;background:#fff}
 .slot{display:inline-block;width:62px;height:28px;background:rgba(0,0,0,.2);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
 .slot.hot{background:rgba(255,255,255,.85)}
@@ -325,7 +325,7 @@ button{font:inherit;cursor:pointer}
 .wcard.done .w-prog{background:#30d158;color:#fff}
 .wcard.locked{filter:grayscale(.85) brightness(.75);cursor:not-allowed}
 .wcard.locked:hover{transform:none}
-.wbanner{grid-column:1/-1;position:relative;min-height:170px;border-radius:24px;overflow:hidden;background-color:var(--wc);background-size:cover;background-position:center bottom;display:flex;align-items:flex-end;padding:18px 20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.wbanner{grid-column:1/-1;position:relative;min-height:190px;border-radius:24px;overflow:hidden;background-color:var(--wc);background-size:cover;background-position:center bottom;display:flex;align-items:flex-end;padding:18px 20px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .wbanner::before{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(10,12,30,.75),transparent 75%)}
 .wbanner>*{position:relative}
 .wbanner h3{margin:4px 0 2px;font-size:30px;letter-spacing:-.5px}

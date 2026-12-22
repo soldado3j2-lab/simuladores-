@@ -47,7 +47,7 @@ function demoIniciar(){
   startGame(); Object.assign(DEMO,{on:true,rec:level.demo,k:0,n:0,cur:new Set()});
   toast('🎬 La misión se juega sola con su grabación');
 }
-for(const nombre of ['update','mnUpdate','hbUpdate','brUpdate','fuUpdate','ctUpdate']){
+for(const nombre of ['update','mnUpdate','hbUpdate','brUpdate','fuUpdate','ctUpdate','coUpdate']){
   const f=window[nombre]; if(typeof f!=='function') continue;
   window[nombre]=function(){ demoPaso(); return f.apply(this,arguments); };
 }

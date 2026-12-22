@@ -11,7 +11,9 @@ function optsFor(type){
   if(type==='crop') return CROPOPTS;
   if(type==='target') return BTARGETS;
   if(type==='apboton') return AP_BOTONES;
-  if(type==='msg') return (GAME==='robo'||GAME==='apr')&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
+  if(type==='codish') return CO_DISH;
+  if(type==='coitem') return CO_ITEMS;
+  if(type==='msg') return GAME==='cocina'?MSGS_CO:(GAME==='robo'||GAME==='apr')&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;
@@ -33,7 +35,7 @@ function partsInto(el,b,d,mode){
       else{const s=document.createElement('span');s.className='slot';if(mode==='ws')slotOwner.set(s,{b,k:p.type==='cond'?null:p.k});el.appendChild(s);}
       continue;
     }
-    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir','snd','fx','apboton'].includes(p.type)){
+    if(['key','dir','crop','var','target','msg','fname','ftarget','fnamep','dev','mat','mdir','snd','fx','apboton','codish','coitem'].includes(p.type)){
       const s=document.createElement('select');
       for(const [c,l] of optsFor(p.type)){const o=document.createElement('option');o.value=c;o.textContent=l;s.appendChild(o);}
       if((p.type==='var'||p.type==='fname'||p.type==='fnamep')&&b.args[p.k]&&![...s.options].some(o=>o.value===b.args[p.k])){const o=document.createElement('option');o.value=b.args[p.k];o.textContent=b.args[p.k];s.appendChild(o);}

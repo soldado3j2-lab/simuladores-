@@ -301,6 +301,26 @@ Misiones:
 7. hu7: repetir hasta que monedas > 59, mercado.
 8. hu8: lluvia aleatoria con y, o, no.
 
+## 9.º · Cocina Bot (para 2, `GAME='cocina'`, objeto `CO`, archivo `src/js/47-cocina.js`)
+
+Cocina de 15 × 8 vista desde arriba, con plano cartesiano (x de 0 a 14, y de 0 abajo a 7 arriba). Dos robots cocineros, los dos programados. Se abre con `?juego=cocina` (fuera de la portada). Bloques `co_`, mapas con letras (leyenda al inicio del archivo), ids `ck<mundo><a|b|j>`.
+
+| Mundo | Nivel 1 | Nivel 2 | Cliente exigente (contra reloj) |
+|---|---|---|---|
+| 1 Primer día (teclado) | `ck1a` mover, coger, soltar | `ck1b` tabla y olla | `ck1j` Abuela Rosita, 100 s |
+| 2 El mapa de la cocina | `ck2a` «ir a x y» | `ck2b` una sola puerta: darse paso | `ck2j` La Inspectora, 25 s |
+| 3 Pedidos grandes | `ck3a` 3 bolones × 6 golpes | `ck3b` 2 ollas × 3 papas | `ck3j` Don Goloso, 35 s |
+| 4 La despensa | `ck4a` contar platos y anotarlos | `ck4b` dos bandejas tapadas y 5 compras | `ck4j` El Contador, 45 s |
+| 5 La caja | `ck5a` precio × cantidad | `ck5b` vuelto | `ck5j` Señor Propina, 60 s |
+| 6 Hora pico | `ck6a` «listo» | `ck6b` queso si (bolón o locro) y no alérgico | `ck6j` Doña Apuro, 60 s |
+| 7 En su punto | `ck7a` espesor de 80 a 100 | `ck7b` olla de tiempo variable que quema | `ck7j` Chef Perfección, 60 s |
+| 8 Restaurante propio | `ck8a` servir mesa (x) | `ck8b` pedido (cantidad) y campana | `ck8j` El gran servicio, 35 s |
+| 9 Batalla de cocinas | `ckduelo`: 90 s, dos cocinas iguales, mismos pedidos | | |
+
+**Reglas:** 3 quejas terminan la misión. «coger» y «soltar» esperan solos en los mundos automáticos, menos con `sinEspera` (hora pico). Si un robot no puede pasar durante 4 s, la misión se detiene y explica por qué. `memoria` limita los bloques de cada robot (obliga a repetir y a usar bloques propios).
+**Campos del nivel:** `ped` (pedidos fijos) o `azar`, `cola` (pedidos que se aceptan a la vez), `golpes`, `olla`, `coc`/`quema`, `licua`, `stock`/`compras`, `cobro`, `conQueso`, `campana`, `oculta`, `tiempo`, `monitor`.
+**Duelo:** igual que Brawl Bots (Jugador 2, robot de práctica o código de otro grupo; el rival se guarda en `store.dueloK`). Cada cocina usa x de 0 a 6, así el mismo programa sirve a los dos lados.
+
 ## 10.º · Brawl Bots (`GAME='brawl'`, objeto `BR`)
 
 Arena vista desde arriba (20×12).
