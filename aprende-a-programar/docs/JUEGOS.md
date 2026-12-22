@@ -326,6 +326,11 @@ Misiones:
    - bp4 «Duelo 1 contra 1» y bp5 «2 contra 2»: mejor de 3 rondas en arenas reflejadas (`ARENA`, `ARENA2`, `ARENA3`); sin reaparición; ronda de 45 s (si se acaba el tiempo, gana quien tiene más energía). Si el Jugador 2 no tiene programa, juega el **🤖 robot de práctica** (IA `hunter`).
 9. El rival **Profe** ya no es fácil (diciembre 2026): apunta adonde va a estar el robot, tiene 110 de energía y dispara más rápido. Gana 5 de 5 a la solución de ejemplo del modo batalla y unas 4 de 5 a la de br8.
 
+10. **Código de duelo** (`45-duelo.js`, diciembre 2026): en bp4 y bp5 se elige el rival del Jugador 1 (🟥 Jugador 2, 🤖 robot de práctica o 📥 otro grupo).
+    - «📤 Compartir mi programa» arma un texto `DUELO-…` (programa de la pestaña abierta, en base64 con una suma de control) y permite copiarlo o descargarlo como `.txt`. Va con un apodo del robot, nunca el nombre real.
+    - «📥 Cargar programa de otro grupo» acepta el texto o el archivo. Rechaza códigos cortados o cambiados, bloques que no son de Brawl Bots y programas de más de 500 bloques. El programa queda en la hoja 2 de «Mi robot» (`robotB[2]`, sin pestaña): no borra al Jugador 2 y no se puede ver, solo enfrentar.
+    - Funciona sin internet: el código se pasa por USB, por el chat del curso o copiándolo. Prueba: `python tests/probar_duelo.py`.
+
 **Probar sin mostrarlo a los alumnos:** Brawl Bots sigue fuera de la portada; se abre con `?juego=brawl` al final de la dirección (por ejemplo `aprende-a-programar.html?juego=brawl`). `python tests/probar_soluciones.py brawl` prueba un juego pausado si se pide por nombre.
 
 ## 1.º BGU · Fútbol Bots (`GAME='futbol'`, objeto `FB`)

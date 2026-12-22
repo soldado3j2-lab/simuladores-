@@ -1330,3 +1330,14 @@ body.apr-imprime #aprPrint{display:block}
 .apr-ficha .apr-var{color:#fff}
 @media print{ @page{size:A4;margin:12mm} body.apr-imprime *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 .apr-boton .apr-obj{width:70px;height:46px}
+
+/* código de duelo (Brawl Bots para 2, 45-duelo.js) */
+.duelo-panel{margin-top:10px;padding:10px 12px;border:2px dashed #c9a97a;border-radius:14px;background:#fff8e8}
+.duelo-panel .rivals{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.duelo-panel .pill[disabled]{opacity:.45;cursor:not-allowed}
+.duelo-btns{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.du-cod{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;border:2px solid #c9a97a;border-radius:10px;padding:8px;background:#fffdf6;color:#3B2618}
+.du-et{display:block;margin:8px 0;font-weight:700;color:#3B2618}
+.du-et input[type=text],.du-et input:not([type]){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:6px 10px;border:2px solid #c9a97a;border-radius:10px;font:inherit}
+.du-info{font-size:13px;color:#6b5a44;margin:4px 0 0}
+.du-err{color:#b3261e;font-weight:700;min-height:1.2em}

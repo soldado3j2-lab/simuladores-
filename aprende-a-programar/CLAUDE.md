@@ -54,6 +54,7 @@ tests/probar_progreso.py       ← progreso guardado, juego 2, mecánicas nuevas
 tests/test_assets.py           ← conversor de SVG
 tests/probar_servidor.js       ← lógica del servidor de cuentas (Node, con hoja simulada)
 tests/probar_cuentas.py        ← cuentas de grupo (crear, agregar compañeros), sincronización, ranking y panel (navegador, servidor simulado)
+tests/probar_duelo.py          ← código de duelo de Brawl Bots (exportar, leer, rechazar códigos malos, rival de otro grupo)
 tests/probar_profe.py          ← versión profe (soluciones cargadas, «Verla jugar», todas las soluciones)
 src/profe/profe.js             ← solo entra en dist/aprende-a-programar-profe.html (NO se sube a git ni a Pages)
 servidor/Codigo.gs             ← servidor de cuentas: Apps Script que el profesor pega en su hoja (guía: servidor/LEEME.md)

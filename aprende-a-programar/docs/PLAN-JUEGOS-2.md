@@ -1,6 +1,6 @@
 # Plan: juegos para 2 personas (9.º, 10.º y 3.º BGU) · aprobado, diciembre 2026
 
-> **Avance:** Brawl Bots para 2 ya tiene el mundo «Juego en pareja» (bp1 a bp5), el robot de práctica y el rival Profe más difícil (ver `docs/JUEGOS.md`). Falta: código de duelo entre PCs, arte nuevo y Aprende de 10.º.
+> **Avance:** Brawl Bots para 2 ya tiene el mundo «Juego en pareja» (bp1 a bp5), el robot de práctica y el rival Profe más difícil (ver `docs/JUEGOS.md`). El código de duelo entre PCs ya está (`45-duelo.js`). Falta: arte nuevo y Aprende de 10.º.
 
 **Elección del profesor:**
 - **9.º:** Cocina Bot (nuevo).

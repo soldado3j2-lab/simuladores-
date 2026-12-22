@@ -151,9 +151,10 @@ function brLoad(lv,sigueRonda){
   brRegiones();
   if(lv.duel){
     // duelo: el Jugador 1 (azul) contra el Jugador 2 (rojo); cada uno con «team» robots que usan su programa
-    const n=lv.team||1, sinJ2=!brTienePrograma(1);
+    const n=lv.team||1, md=typeof duRival==='function'?duRival():'j2', otro=md==='otro'&&(robotOf()[2]||[]).length>0, sinJ2=!otro&&(md==='practica'||!brTienePrograma(1));
+    const nomOtro=otro?duNombre().slice(0,14)||'Rival':'';
     for(let k=0;k<n;k++){const [x,y]=BR.spawnB[k]||[60,60]; const b=brMkBot('blue',x,y,0); b.name=n>1?'J1·'+(k+1):'J1'; players.push(b);}
-    for(let k=0;k<n;k++){const [x,y]=BR.spawnR[k]||[W-60,60]; const b=brMkBot('red',x,y,1,sinJ2?'hunter':null); b.facing=Math.PI; b.name=(n>1?'J2·'+(k+1):'J2')+(sinJ2?' 🤖':''); if(sinJ2) b.practica=true; players.push(b);}
+    for(let k=0;k<n;k++){const [x,y]=BR.spawnR[k]||[W-60,60]; const b=brMkBot('red',x,y,otro?2:1,sinJ2?'hunter':null); b.facing=Math.PI; b.name=otro?nomOtro+(n>1?' '+(k+1):''):(n>1?'J2·'+(k+1):'J2')+(sinJ2?' 🤖':''); if(sinJ2) b.practica=true; if(otro) b.otro=true; players.push(b);}
     BR.bg=brMakeBg(); return;
   }
   const nB=lv.team||1;
@@ -342,7 +343,7 @@ function brEntreRondas(){
   if(--R.fin>0) return;
   const termina=R.blue>=2||R.red>=2||R.n>=4;
   if(termina){
-    const t=R.blue>R.red?'🏆 ¡Ganó el Jugador 1!':R.red>R.blue?(players.some(p=>p.practica)?'🤖 Ganó el robot de práctica':'🏆 ¡Ganó el Jugador 2!'):'🤝 ¡Empate!';
+    const t=R.blue>R.red?'🏆 ¡Ganó el Jugador 1!':R.red>R.blue?(players.some(p=>p.practica)?'🤖 Ganó el robot de práctica':players.some(p=>p.otro)?'🏆 Ganó «'+duNombre()+'», el robot del otro grupo':'🏆 ¡Ganó el Jugador 2!'):'🤝 ¡Empate!';
     won=true; sfx('win'); setTimeout(()=>finishLevel(`${t} (${R.blue} – ${R.red})`),600); return;
   }
   R.n++; R.gana=null; brLoad(level,true); BR.time=0; threads=[]; startPending=true;
@@ -350,7 +351,7 @@ function brEntreRondas(){
 function brGoal(){
   const g=level.goal2;
   if(level.mode==='battle') return {done:BR.score.blue>=5,text:`🔵 ${BR.score.blue} – ${BR.score.red} 🔴`};
-  if(level.duel){const R=BR.ronda; return {done:false,text:`Ronda ${R.n+1} · 🟦 J1 ${R.blue} – ${R.red} J2 🟥`};}
+  if(level.duel){const R=BR.ronda; return {done:false,text:`Ronda ${R.n+1} · 🟦 J1 ${R.blue} – ${R.red} ${players.some(p=>p.otro)?duNombre().slice(0,14):players.some(p=>p.practica)?'🤖':'J2'} 🟥`};}
   if(!g) return {done:false,text:''};
   if(g.k==='gems') return {done:BR.gemsGot>=g.n,text:`💎 Gemas ${Math.min(BR.gemsGot,g.n)}/${g.n}`};
   if(g.k==='dummies') return {done:BR.ko>=g.n,text:`🎯 Muñecos ${Math.min(BR.ko,g.n)}/${g.n}`};
@@ -434,7 +435,7 @@ function brDraw(){
     const R=BR.ronda, left=Math.max(0,DUELO_SEG-Math.floor(BR.time/60));
     ctx.fillStyle='rgba(255,255,255,.9)'; rr(W/2-34,42,68,22,11); ctx.fill(); ctx.fillStyle='#1d1d1f'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText(`⏱ 0:${String(left).padStart(2,'0')}`,W/2,57);
     if(R.fin>0){ ctx.fillStyle='rgba(20,24,40,.7)'; rr(W/2-190,H/2-44,380,88,22); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 24px system-ui';
-      ctx.fillText(R.gana==='blue'?'🟦 Ronda para el Jugador 1':R.gana==='red'?'🟥 Ronda para el Jugador 2':'🤝 Ronda empatada',W/2,H/2-4);
+      ctx.fillText(R.gana==='blue'?'🟦 Ronda para el Jugador 1':R.gana==='red'?(players.some(p=>p.otro)?'🟥 Ronda para «'+duNombre().slice(0,14)+'»':'🟥 Ronda para el Jugador 2'):'🤝 Ronda empatada',W/2,H/2-4);
       ctx.font='bold 15px system-ui'; ctx.fillText(R.blue>=2||R.red>=2?'Fin del duelo':'Siguiente ronda en otra arena…',W/2,H/2+24); }
   }
   if(level.mode==='battle'){const left=Math.max(0,120-Math.floor(BR.time/60)); ctx.fillStyle='rgba(255,255,255,.9)'; rr(W/2-34,42,68,22,11); ctx.fill(); ctx.fillStyle='#1d1d1f'; ctx.font='bold 12px system-ui'; ctx.fillText(`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`,W/2,57);}

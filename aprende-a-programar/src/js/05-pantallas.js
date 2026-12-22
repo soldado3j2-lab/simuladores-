@@ -56,7 +56,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio+(lv.dif?' · '+lv.dif:'');   // taller de Aprende (44-aprende-taller.js)
-  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
+  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2) return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
@@ -170,7 +170,8 @@ function renderMission(){
   const nb=level.newBlocks.length?`<div class="m-new">✨ Bloque nuevo: ${level.newBlocks.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ')}</div>`:'';
   const RV=GAME==='futbol'?FRIVALS:RIVALS, rk=GAME==='futbol'?'frival':'rival';
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
-  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
+  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}${typeof duPanel==='function'?duPanel():''}`;
+  if(typeof duConectar==='function') duConectar();
   $('mission').querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>estVer(+b.dataset.est));
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();

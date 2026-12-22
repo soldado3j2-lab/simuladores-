@@ -1343,6 +1343,17 @@ body.apr-imprime #aprPrint{display:block}
 .apr-ficha .apr-var{color:#fff}
 @media print{ @page{size:A4;margin:12mm} body.apr-imprime *{-webkit-print-color-adjust:exact;print-color-adjust:exact} }
 .apr-boton .apr-obj{width:70px;height:46px}
+
+/* código de duelo (Brawl Bots para 2, 45-duelo.js) */
+.duelo-panel{margin-top:10px;padding:10px 12px;border:2px dashed #c9a97a;border-radius:14px;background:#fff8e8}
+.duelo-panel .rivals{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.duelo-panel .pill[disabled]{opacity:.45;cursor:not-allowed}
+.duelo-btns{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.du-cod{width:100%;box-sizing:border-box;font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;border:2px solid #c9a97a;border-radius:10px;padding:8px;background:#fffdf6;color:#3B2618}
+.du-et{display:block;margin:8px 0;font-weight:700;color:#3B2618}
+.du-et input[type=text],.du-et input:not([type]){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:6px 10px;border:2px solid #c9a97a;border-radius:10px;font:inherit}
+.du-info{font-size:13px;color:#6b5a44;margin:4px 0 0}
+.du-err{color:#b3261e;font-weight:700;min-height:1.2em}
 </style>
 </head>
 <body>
@@ -2972,7 +2983,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio+(lv.dif?' · '+lv.dif:'');   // taller de Aprende (44-aprende-taller.js)
-  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.players===2) return '👥 Cooperativo';
+  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2) return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
@@ -3086,7 +3097,8 @@ function renderMission(){
   const nb=level.newBlocks.length?`<div class="m-new">✨ Bloque nuevo: ${level.newBlocks.map(t=>`<span class="chip" style="background:${CATS[DEFS[t].cat].color};color:#fff">${blockText(t)}</span>`).join(' ')}</div>`:'';
   const RV=GAME==='futbol'?FRIVALS:RIVALS, rk=GAME==='futbol'?'frival':'rival';
   const rv=level.battle?`<div class="rivals">Rival: ${RV.map(([k,l])=>`<button class="pill${(store[rk]||RV[0][0])===k?' on':''}" data-r="${k}">${l}</button>`).join(' ')}</div>`:'';
-  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}`;
+  $('mission').innerHTML=`<div class="m-goal">${level.goal}</div><div class="m-exp">${level.explain}</div>${mandoHtml()}${nb}${typeof estLista==='function'&&level.stations?estLista():''}${rv}${typeof duPanel==='function'?duPanel():''}`;
+  if(typeof duConectar==='function') duConectar();
   $('mission').querySelectorAll('[data-est]').forEach(b=>b.onclick=()=>estVer(+b.dataset.est));
   $('mission').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{store[rk]=b.dataset.r;save();renderMission();stopGame();});
   if(typeof edPanel==='function') edPanel();
@@ -5474,9 +5486,10 @@ function brLoad(lv,sigueRonda){
   brRegiones();
   if(lv.duel){
     // duelo: el Jugador 1 (azul) contra el Jugador 2 (rojo); cada uno con «team» robots que usan su programa
-    const n=lv.team||1, sinJ2=!brTienePrograma(1);
+    const n=lv.team||1, md=typeof duRival==='function'?duRival():'j2', otro=md==='otro'&&(robotOf()[2]||[]).length>0, sinJ2=!otro&&(md==='practica'||!brTienePrograma(1));
+    const nomOtro=otro?duNombre().slice(0,14)||'Rival':'';
     for(let k=0;k<n;k++){const [x,y]=BR.spawnB[k]||[60,60]; const b=brMkBot('blue',x,y,0); b.name=n>1?'J1·'+(k+1):'J1'; players.push(b);}
-    for(let k=0;k<n;k++){const [x,y]=BR.spawnR[k]||[W-60,60]; const b=brMkBot('red',x,y,1,sinJ2?'hunter':null); b.facing=Math.PI; b.name=(n>1?'J2·'+(k+1):'J2')+(sinJ2?' 🤖':''); if(sinJ2) b.practica=true; players.push(b);}
+    for(let k=0;k<n;k++){const [x,y]=BR.spawnR[k]||[W-60,60]; const b=brMkBot('red',x,y,otro?2:1,sinJ2?'hunter':null); b.facing=Math.PI; b.name=otro?nomOtro+(n>1?' '+(k+1):''):(n>1?'J2·'+(k+1):'J2')+(sinJ2?' 🤖':''); if(sinJ2) b.practica=true; if(otro) b.otro=true; players.push(b);}
     BR.bg=brMakeBg(); return;
   }
   const nB=lv.team||1;
@@ -5665,7 +5678,7 @@ function brEntreRondas(){
   if(--R.fin>0) return;
   const termina=R.blue>=2||R.red>=2||R.n>=4;
   if(termina){
-    const t=R.blue>R.red?'🏆 ¡Ganó el Jugador 1!':R.red>R.blue?(players.some(p=>p.practica)?'🤖 Ganó el robot de práctica':'🏆 ¡Ganó el Jugador 2!'):'🤝 ¡Empate!';
+    const t=R.blue>R.red?'🏆 ¡Ganó el Jugador 1!':R.red>R.blue?(players.some(p=>p.practica)?'🤖 Ganó el robot de práctica':players.some(p=>p.otro)?'🏆 Ganó «'+duNombre()+'», el robot del otro grupo':'🏆 ¡Ganó el Jugador 2!'):'🤝 ¡Empate!';
     won=true; sfx('win'); setTimeout(()=>finishLevel(`${t} (${R.blue} – ${R.red})`),600); return;
   }
   R.n++; R.gana=null; brLoad(level,true); BR.time=0; threads=[]; startPending=true;
@@ -5673,7 +5686,7 @@ function brEntreRondas(){
 function brGoal(){
   const g=level.goal2;
   if(level.mode==='battle') return {done:BR.score.blue>=5,text:`🔵 ${BR.score.blue} – ${BR.score.red} 🔴`};
-  if(level.duel){const R=BR.ronda; return {done:false,text:`Ronda ${R.n+1} · 🟦 J1 ${R.blue} – ${R.red} J2 🟥`};}
+  if(level.duel){const R=BR.ronda; return {done:false,text:`Ronda ${R.n+1} · 🟦 J1 ${R.blue} – ${R.red} ${players.some(p=>p.otro)?duNombre().slice(0,14):players.some(p=>p.practica)?'🤖':'J2'} 🟥`};}
   if(!g) return {done:false,text:''};
   if(g.k==='gems') return {done:BR.gemsGot>=g.n,text:`💎 Gemas ${Math.min(BR.gemsGot,g.n)}/${g.n}`};
   if(g.k==='dummies') return {done:BR.ko>=g.n,text:`🎯 Muñecos ${Math.min(BR.ko,g.n)}/${g.n}`};
@@ -5757,7 +5770,7 @@ function brDraw(){
     const R=BR.ronda, left=Math.max(0,DUELO_SEG-Math.floor(BR.time/60));
     ctx.fillStyle='rgba(255,255,255,.9)'; rr(W/2-34,42,68,22,11); ctx.fill(); ctx.fillStyle='#1d1d1f'; ctx.font='bold 12px system-ui'; ctx.textAlign='center'; ctx.fillText(`⏱ 0:${String(left).padStart(2,'0')}`,W/2,57);
     if(R.fin>0){ ctx.fillStyle='rgba(20,24,40,.7)'; rr(W/2-190,H/2-44,380,88,22); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 24px system-ui';
-      ctx.fillText(R.gana==='blue'?'🟦 Ronda para el Jugador 1':R.gana==='red'?'🟥 Ronda para el Jugador 2':'🤝 Ronda empatada',W/2,H/2-4);
+      ctx.fillText(R.gana==='blue'?'🟦 Ronda para el Jugador 1':R.gana==='red'?(players.some(p=>p.otro)?'🟥 Ronda para «'+duNombre().slice(0,14)+'»':'🟥 Ronda para el Jugador 2'):'🤝 Ronda empatada',W/2,H/2-4);
       ctx.font='bold 15px system-ui'; ctx.fillText(R.blue>=2||R.red>=2?'Fin del duelo':'Siguiente ronda en otra arena…',W/2,H/2+24); }
   }
   if(level.mode==='battle'){const left=Math.max(0,120-Math.floor(BR.time/60)); ctx.fillStyle='rgba(255,255,255,.9)'; rr(W/2-34,42,68,22,11); ctx.fill(); ctx.fillStyle='#1d1d1f'; ctx.font='bold 12px system-ui'; ctx.fillText(`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`,W/2,57);}
@@ -13397,6 +13410,100 @@ function apDrawPuertaAB(){
     cols.forEach((c,k)=>apTexto(f[k]?'sí':'no',x0+cw*k+cw/2,y,14,'#3B2618','center'));
     if(r) apTexto(`${r.quiere?'abierta':'cerrada'} ${r.ok?'✓':'✗'}`,xp,y,14,r.ok?'#2f7d6d':'#c0392b','center'); else apTexto('…',xp,y,14,'#9a8a75','center'); });
   cajaPapel(28,78,tres?490:420,40,12); { const t=`Regla: la puerta se abre si ${level.reglaTxt}`; let f=17; ctx.font=`800 ${f}px ${LETRA_HUD}`; while(f>12&&ctx.measureText(t).width>(tres?460:390)){ f--; ctx.font=`800 ${f}px ${LETRA_HUD}`; } apTexto(t,44,104,f); }
+}
+/* =========================================================
+   CÓDIGO DE DUELO (Brawl Bots para 2, diciembre 2026)
+   Un grupo guarda su programa como un texto («DUELO-…») o un archivo .txt; en otra PC
+   se carga como rival, SIN internet (se pasa por USB, por el chat del curso o se copia a mano).
+   El programa del otro grupo va en la hoja 2 de «Mi robot» (robotB[2]): no borra al Jugador 2
+   y no tiene pestaña, así que no se puede ver ni copiar, solo enfrentar.
+   ========================================================= */
+const DU_MAX_BLOQUES=500, DU_MAX_HONDO=25;
+const duRival=()=>{const d=store.duelo; return d&&['j2','practica','otro'].includes(d.rival)?d.rival:'j2';};
+const duNombre=()=>{const d=store.duelo; return d&&typeof d.nombre==='string'?d.nombre:'';};
+const duLimpiaNombre=s=>String(s||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,20)||'Robot rival';
+// bloque → lista compacta [tipo, args, cuerpo, condición, cuerpo2, args-bloque] (lo mismo que lee buildSpec)
+function duSpec(b){
+  const ab={}; let hay=false; if(b.argBlocks) for(const k in b.argBlocks) if(b.argBlocks[k]){ab[k]=duSpec(b.argBlocks[k]); hay=true;}
+  return [b.type,b.args||{},b.body?b.body.map(duSpec):null,b.cond?duSpec(b.cond):null,b.body2?b.body2.map(duSpec):null,hay?ab:null];
+}
+const duSuma=t=>{let h=7; for(let i=0;i<t.length;i++) h=(h*31+t.charCodeAt(i))%65521; return h.toString(16).padStart(4,'0');};
+const duB64=t=>btoa(unescape(encodeURIComponent(t)));
+const duDeB64=t=>decodeURIComponent(escape(atob(t)));
+function duExportar(pi,nombre){
+  const pilas=[...(robotOf()[pi]||[]),...((codeFor(level)[pi])||[])].filter(st=>st.blocks&&st.blocks.length);
+  const datos={j:'brawl',v:1,n:duLimpiaNombre(nombre),s:pilas.map(st=>st.blocks.map(duSpec))};
+  const b=duB64(JSON.stringify(datos));
+  return {codigo:'DUELO-'+b+'-'+duSuma(b), n:pilas.length};
+}
+// bloques que se aceptan: los de Brawl Bots (nada de otros juegos ni de teclas)
+function duPermitidos(){const s=new Set(BFREE.blocks); for(const l of BLEVELS) for(const t of l.blocks) s.add(t); s.delete('tecla'); return s;}
+function duLimpiar(spec,ok,cuenta,hondo){
+  if(!Array.isArray(spec)||hondo>DU_MAX_HONDO||++cuenta.n>DU_MAX_BLOQUES) throw new Error('largo');
+  const [t,a,body,cond,body2,ab]=spec;
+  if(typeof t!=='string'||!DEFS[t]||!ok.has(t)) throw new Error('bloque');
+  const args={}; const claves=DEFS[t].parts.filter(p=>typeof p==='object'&&p.k).map(p=>p.k);
+  if(a&&typeof a==='object') for(const k of claves){const v=a[k]; if(typeof v==='number'&&isFinite(v)) args[k]=v; else if(typeof v==='string') args[k]=v.slice(0,30);}
+  const lista=xs=>Array.isArray(xs)?xs.map(x=>duLimpiar(x,ok,cuenta,hondo+1)):null;
+  let ab2=null; if(ab&&typeof ab==='object'){ab2={}; for(const k of claves) if(ab[k]) ab2[k]=duLimpiar(ab[k],ok,cuenta,hondo+1);}
+  return [t,args,lista(body),cond?duLimpiar(cond,ok,cuenta,hondo+1):null,lista(body2),ab2];
+}
+// texto → {n, pilas} o un error que se le puede mostrar al alumno
+function duLeer(texto){
+  const t=String(texto||'').replace(/\s+/g,'');
+  const m=/^DUELO-([A-Za-z0-9+/=]+)-([0-9a-f]{4})$/.exec(t);
+  if(!m) throw new Error('Ese texto no es un código de duelo. Debe empezar con «DUELO-».');
+  if(duSuma(m[1])!==m[2]) throw new Error('El código está incompleto o cambió una letra. Cópienlo otra vez, completo.');
+  let d; try{ d=JSON.parse(duDeB64(m[1])); }catch(e){ throw new Error('No se pudo leer el código.'); }
+  if(!d||d.j!=='brawl'||!Array.isArray(d.s)) throw new Error('Este código no es de Brawl Bots.');
+  const ok=duPermitidos(), cuenta={n:0};
+  let pilas; try{ pilas=d.s.map(bl=>Array.isArray(bl)?bl.map(b=>duLimpiar(b,ok,cuenta,0)):[]).filter(bl=>bl.length); }
+  catch(e){ throw new Error(e.message==='largo'?'El programa es demasiado grande.':'El programa trae un bloque que no es de Brawl Bots.'); }
+  if(!pilas.length) throw new Error('El código no trae ningún programa.');
+  return {n:duLimpiaNombre(d.n), pilas};
+}
+function duCargar(r){
+  const R=robotOf(); while(R.length<3) R.push([]);
+  R[2]=r.pilas.map((bl,k)=>({id:uid(),x:20,y:20+k*130,blocks:bl.map(buildSpec)}));
+  // variables que usa el programa (p. ej. «modo»)
+  const vs=new Set(); const ver=b=>{if(!b) return; if(['v_set','v_chg','v_get'].includes(b.type)&&b.args.v) vs.add(String(b.args.v)); ver(b.cond); (b.body||[]).forEach(ver); (b.body2||[]).forEach(ver); if(b.argBlocks) for(const k in b.argBlocks) ver(b.argBlocks[k]);};
+  R[2].forEach(st=>st.blocks.forEach(ver)); for(const v of vs) if(!store.vars.includes(v)) store.vars.push(v);
+  store.duelo={rival:'otro',nombre:r.n}; save();
+}
+/* --- ventanas --- */
+function duVentanaCompartir(){
+  const pi=curPlayer>1?0:curPlayer;
+  const pinta=()=>{const nom=$('duNom').value, r=duExportar(pi,nom); $('duCod').value=r.codigo; $('duInfo').textContent=r.n?`${r.n} programa${r.n>1?'s':''} del Jugador ${pi+1} · ${r.codigo.length} letras`:'⚠️ El Jugador '+(pi+1)+' todavía no tiene programa.';};
+  modal(`<h3>📤 Compartir mi programa</h3>
+    <p>Este código guarda el programa del <b>Jugador ${pi+1}</b> (la pestaña que está abierta). Otro grupo lo carga en su PC y su robot pelea contra el tuyo. No necesita internet.</p>
+    <label class="du-et">Nombre de tu robot <small>(un apodo, nunca tu nombre real)</small><input id="duNom" maxlength="20" value="${esc((store.duelo&&typeof store.duelo.mio==='string')?store.duelo.mio:'')}" placeholder="Rayo azul"></label>
+    <textarea id="duCod" class="du-cod" readonly rows="5"></textarea><p id="duInfo" class="du-info"></p>`,
+    [['📋 Copiar','pill',()=>{const t=$('duCod'); t.select(); try{ (navigator.clipboard&&navigator.clipboard.writeText(t.value))||document.execCommand('copy'); }catch(e){ try{document.execCommand('copy');}catch(_){} } toast('📋 Código copiado');}],
+     ['💾 Descargar archivo','pill',()=>{const nom=duLimpiaNombre($('duNom').value), a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([$('duCod').value+'\n'],{type:'text/plain'})); a.download='duelo-'+nom.replace(/\s+/g,'-').toLowerCase()+'.txt'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);}],
+     ['Cerrar','big',()=>closeModal()]]);
+  $('duNom').oninput=()=>{store.duelo=Object.assign({},store.duelo||{},{mio:$('duNom').value.slice(0,20)}); save(); pinta();}; pinta();
+}
+function duVentanaCargar(){
+  modal(`<h3>📥 Cargar el programa de otro grupo</h3>
+    <p>Peguen aquí su código de duelo o abran su archivo. Su robot pelea en lugar del <b>Jugador 2</b>; el programa del Jugador 2 no se borra.</p>
+    <textarea id="duPega" class="du-cod" rows="5" placeholder="DUELO-…"></textarea>
+    <label class="du-et">o abran el archivo <input id="duArch" type="file" accept=".txt,text/plain"></label><p id="duErr" class="du-err"></p>`,
+    [['Cancelar','pill',()=>closeModal()],
+     ['Cargar rival','big',()=>{ try{ const r=duLeer($('duPega').value); duCargar(r); closeModal(); stopGame(); renderMission(); toast(`📥 Rival cargado: ${r.n}`);} catch(e){ $('duErr').textContent='⚠️ '+e.message; } }]]);
+  $('duArch').onchange=e=>{const f=e.target.files&&e.target.files[0]; if(!f) return; if(f.size>200000){$('duErr').textContent='⚠️ Ese archivo es demasiado grande.'; return;} const rd=new FileReader(); rd.onload=()=>{$('duPega').value=String(rd.result||'');}; rd.readAsText(f);};
+}
+// panel en la misión de duelo: quién es el rival y los botones del código
+function duPanel(){
+  if(!level||!level.duel) return '';
+  const r=duRival(), hay=(robotOf()[2]||[]).length>0, nom=duNombre();
+  const pill=(k,et,dis)=>`<button class="pill${r===k?' on':''}" data-du="${k}"${dis?' disabled':''}>${et}</button>`;
+  return `<div class="duelo-panel"><div class="rivals"><b>Rival del Jugador 1:</b> ${pill('j2','🟥 Jugador 2')} ${pill('practica','🤖 Robot de práctica')} ${pill('otro',hay?'📥 '+esc(nom||'Otro grupo'):'📥 Otro grupo',!hay)}</div>
+    <div class="duelo-btns"><button class="pill" data-dux="sale">📤 Compartir mi programa</button> <button class="pill" data-dux="entra">📥 Cargar programa de otro grupo</button></div></div>`;
+}
+function duConectar(){
+  const m=$('mission'); if(!m) return;
+  m.querySelectorAll('[data-du]').forEach(b=>b.onclick=()=>{store.duelo=Object.assign({},store.duelo||{},{rival:b.dataset.du}); save(); stopGame(); renderMission();});
+  m.querySelectorAll('[data-dux]').forEach(b=>b.onclick=()=>b.dataset.dux==='sale'?duVentanaCompartir():duVentanaCargar());
 }
 const GAMES={
   robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
