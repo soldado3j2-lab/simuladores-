@@ -155,7 +155,7 @@ Orden de construcción:
 1. **Herramientas: hecho.** Deshacer, «Paso a paso», sonidos, explicación al tocar un bloque, `setup()` y `loop()` a la vista, y «Mi placa».
 2. **«Mi kit» y placa conectada: hecho, falta probarlo con un Arduino real.** La placa mueve el dron de la pantalla.
 3. **Módulo 2: hecho.** Son los talleres 1, 2 y 3 (lecciones 4, 5 y 6), entre las unidades 3 y 4, con la placa grande y una cinta de tiempo. Los números de lección cambiarán al final, cuando estén las 28.
-4. Módulo 3: agrega a la mesa un botón que se presiona y una perilla que se gira.
+4. **Módulo 3: hecho.** La lección 7 es la unidad 4; las lecciones 8 (botón) y 9 (perilla) son los talleres 4 y 5, que van después de ella.
 5. Módulos 4 y 5.
 6. Módulos 6 y 7.
 7. Módulo 8, repasos y música.

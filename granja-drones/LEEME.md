@@ -72,10 +72,13 @@ Tanque: más de 600 = lleno; con más de 750 se derrama. Lluvia: más de 500. El
 **Dos drones (unidad 11):** el programa del ayudante va en `prog.dos`, dentro de bloques «al recibir», y en Arduino sale como un segundo programa para
 otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se desconectan para subir el programa. En «Mi granja» los dos trabajan a la vez.
 
-**Talleres (después de la unidad 3):** la pantalla muestra la placa, sus LED y el zumbador en lugar de la granja. Lo que se pide es una cinta de tiempo (`una`: al iniciar; `cada`: lo que se
+**Talleres (1 a 3 después de la unidad 3; 4 y 5 después de la unidad 4):** la pantalla muestra la placa, sus LED y el zumbador en lugar de la granja. Lo que se pide es una cinta de tiempo (`una`: al iniciar; `cada`: lo que se
 repite; `"rojo+la:0.5"` es LED rojo y nota la durante medio segundo). El juego la compara cada décima con lo que hizo el programa y dice el primer segundo distinto. En `TODAS` van al final
 para no cambiar el número de las otras unidades en los avances guardados; el orden de verdad está en `RUTA` (`src/biomas.js`). No suben el nivel de la granja. Quien ya iba en la unidad 4 no está obligado a hacerlos.
-Pines: 8, 9 y 10 LED (con 220 Ω), 12 zumbador.
+Pines: 8, 9 y 10 LED (con 220 Ω), 12 zumbador, 4 y 5 botones a GND (`INPUT_PULLUP`: presionado es 0), A3 perilla. El brillo usa 9 y 10, que son PWM.
+
+En los talleres 4 y 5, lo que entra también está escrito: `toca` (cuándo se presiona cada botón) y `gira` (qué número da la perilla desde cada segundo). Así todos los intentos se revisan igual.
+Si el alumno toca un botón o la perilla mientras corre, manda su mano: el programa sigue hasta «Detener» y no se califica.
 
 **Biomas (después de la unidad 10):** la selva se abre al pasar la unidad 10; la sabana, al pasar la selva; el pantano, al pasar la sabana. Se cambia de
 lugar en el menú «Unidades». Enseñan coordenadas (`ir a x, y`), coordenadas con variables y una función con dos números (`explorar x, y`). El mapa va de
