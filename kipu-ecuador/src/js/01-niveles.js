@@ -6,6 +6,7 @@
 // radio: casetas y poleas solo obedecen a mensajes. palR/teclas: bloques y teclas de cada robot.
 // Obstáculos: t árbol, r roca, w llama, f frailejón, y capibara (se va en el turno «cap» de cada versión).
 // modo 'tecla': se maneja con el teclado programado. modo 'auto': corre solo, por turnos.
+// en: provincia vecina donde ocurre un desafío (los desafíos son opcionales).
 // traba: la placa deja abierto para siempre. v: versiones del nivel; el mismo programa gana en todas.
 const K=(k,...b)=>({t:'K',k,b}),G=(...b)=>({t:'G',b}),V=(m,...b)=>({t:'V',m,b}),mv=(d,n)=>({t:'mv',d,n}),sa=n=>({t:'sa',n}),re=()=>({t:'re'}),
  av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
@@ -17,7 +18,7 @@ const REMOTO=[['ArrowRight','derecha','der'],['ArrowLeft','izquierda','izq'],['A
 const MUNDOS=[
  {id:'mando',n:'Con mando',d:'Programa las teclas de tu robot y juega con tu pareja.'},
  {id:'solo',n:'Automático',d:'Arma los dos programas, pulsa ▶ y mira cómo trabajan solos.'}];
-const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b'},
+const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b',aprende:1},
  {id:'imbabura',w:0,n:'Imbabura, lago San Pablo',con:'esperar y mensajes',col:'#2a68b8',aprende:1},
  {id:'napo',w:1,n:'Napo, río y selva',con:'mensajes y repetir hasta que',col:'#1f7f78'}];
 const NIVELES=[
@@ -47,6 +48,13 @@ const NIVELES=[
  pal:['K','mv','sa','re'],v:[{m:'5t 5 5b 5p 5H 5H 5H 5H 5H 5 5s/1f 1 1 . . . . . . . ./1K 1 1 1m 3 1b 1 2 2q 1 1k/1S 1 1w . . . . . . . .'}],
  sol:TODO,bot:[['ir',1,2,'ir',1,1,'abre',0,0,'ir',2,1,'ir',2,2,'ir',3.1,2,'salta',4,2,'ir',5,2,'espera',25,0,'coge',0,0,'ir',6.1,2,'salta',7,2,'ir',8,2,'pasa',8.8,0,'ir',10,2],
   ['ir',1,3,'ir',1,2,'espera',60,0,'salta',1,1,'salta',1,0,'ir',2,0,'coge',0,0,'ir',3,0,'abre',1,0,'ir',10,0]]},
+{id:'s1',pr:'carchi',en:'sucumbios',modo:'tecla',th:'selva',n:'Desafío: solo dos teclas',pit:1.16,et:'Desafío',vacio:1,
+ g:'Sucumbíos. La humedad dañó los mandos: a cada uno le quedan dos teclas. Hay que avanzar, subir saltando y recoger.',
+ p:['Cuenten qué acciones necesita su robot. ¿Son más que las teclas que tienen?','Debajo de un «al presionar» caben varios bloques. ¿Qué dos acciones pueden ir juntas?','Ejemplo de otra cosa: al presionar la bocina → sonar → prender la luz. No hay teclas para volver: miren bien antes de dejar una placa.'],
+ teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],pal:['K','mv','sa','re'],v:[{m:'. . . 5t 5 5M 5k/1f . 3 3b 3 . ./1K 1 1p . . . ./. . . . . . ./1S 1m 1 . . . ./1t . 3 3b 3q . ./. . . 5f 5 5 5s'}],
+ sol:[[K('KeyD',mv('der',5),re()),K('KeyE',sa(8),mv('fon',5))],[K('ArrowRight',mv('der',5),re()),K('Enter',sa(8),mv('fre',5))]],
+ bot:[['hasta','KeyD',['x',2],'pasa',1.8,0,'hasta','KeyE',['z',1],'espera',30,0,'hasta','KeyD',['x',4],'hasta','KeyE',['z',0],'espera',30,0,'abre',1,0,'hasta','KeyD',['x',6]],
+  ['abre',0,0,'hasta','ArrowRight',['x',2],'hasta','Enter',['z',5],'espera',30,0,'hasta','ArrowRight',['x',4],'pasa',5.8,0,'hasta','Enter',['z',6],'espera',30,0,'hasta','ArrowRight',['x',6]]]},
 {id:'i1',pr:'imbabura',modo:'tecla',th:'lago',n:'Espérame',vacio:1,agua:1,
  g:'Kipu cuida el puente y solo tiene la tecla E. Cuando el puente está puesto, la reja azul de Sisa se cierra. ¿Qué debe hacer E?',
  p:['¿Qué pasa si E solo hace «abrir»? Pruébenlo y miren la reja.','Una sola tecla puede hacer varias cosas en orden. Entre abrir y cerrar tiene que pasar un tiempo.','Ejemplo de otra cosa: prender la luz → esperar 2 → apagar la luz. ¿Cuántos segundos necesita Sisa?'],
@@ -79,7 +87,7 @@ const NIVELES=[
  sol:suma(TODO,[K('KeyQ',en('jala')),V('listo',ab())],[K('KeyL',en('listo')),V('jala',jb())]),
  bot:[['ir',1,2,'ir',1,1,'sube',2.4,0,'ir',2,1,'ir',2,2,'ir',3,2,'tecla','KeyQ',0,'balsa',1,0,'ir',11,2,'pasa',9.8,0,'ir',12,2,'ir',12,3,'coge',0,0,'ir',12,2,'ir',13,2],
   ['ir',1,3,'ir',1,2,'espera',60,0,'salta',1,1,'salta',1,0,'ir',2,0,'coge',0,0,'ir',1,0,'balsa',1,0,'ir',1,1,'ir',1,3,'ir',2,3,'ir',2,4,'espera',90,0,'tecla','KeyL',0,'abre',0,0,'ir',12,4]]},
-{id:'e1',pr:'imbabura',modo:'tecla',th:'costa',n:'Desafío: control remoto',et:'Desafío',vacio:1,
+{id:'e1',pr:'imbabura',en:'esmeraldas',modo:'tecla',th:'costa',n:'Desafío: control remoto',et:'Desafío',vacio:1,
  g:'Esmeraldas. Sisa se quedó sin teclas y Kipu tiene el doble. Programen a Sisa para que se mueva solo con mensajes.',
  p:['¿Cuántas órdenes distintas necesita recibir Sisa?','Cada tecla de Kipu envía una orden. Cada orden tiene su propio «al recibir» en Sisa.','Mientras mantienes la tecla, el mensaje se envía una y otra vez. Por eso un solo «mover» basta.'],
  teclas:[['KeyD','KeyA','KeyW','KeyS','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','KeyE','KeyQ'],[]],msg:['derecha','izquierda','fondo','frente','salta'],

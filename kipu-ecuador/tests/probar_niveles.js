@@ -14,6 +14,7 @@ function jugar(L,progs,bots,seg=60){const S=T.nuevo(L);T.iniciarTecla(S,progs);c
    else if(k==='cierra'){if(!S.open[a])sig()}
    else if(k==='sube'){if(S.bots[1-i].y>a)sig()}
    else if(k==='balsa'){if(S.bal.lado===a&&!S.bal.mov&&q.n>10)sig()}
+   else if(k==='hasta'){const[ej,v]=c,s=q.s0??(q.s0=Math.sign(v-b[ej])||1);if((v-b[ej])*s>.05)S.teclas.add(a);else{q.s0=undefined;sig()}}
    else if(k==='espera'){if(q.n>a)sig()}});
   if(T.pasoTecla(S))return{r:'win',S,t:S.t}}return{r:'no',S}}
 for(const L of T.NIVELES){console.log(L.id,L.n);
@@ -38,6 +39,11 @@ console.log('El concepto es necesario');
 {const L=N('i5');let g=0;for(const[x,y,z]of[[2.7,.5,1],[2.7,2.5,0],[3.4,.5,2],[2.7,1.45,3]])for(let c=0;c<14;c+=1){const S=T.nuevo(L);T.iniciarTecla(S,[T.TODO[0].map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h),[]]);const b=S.bots[0];Object.assign(b,{x,y,z});for(let f=0;f<120;f++){S.teclas.clear();S.teclas.add('KeyD');if(f>=c)S.teclas.add('Space');T.pasoTecla(S);if(b.x>9.3){g++;break}}}ok(!g,'i5: el lago no se cruza saltando')}
 // c5: por abajo no se llega a la base de Sisa sin el puente
 {const L=N('c5');let g=0;for(const x of[4,5,6,7,8,9,10])for(let c=0;c<30;c+=3){const S=T.nuevo(L);T.iniciarTecla(S,T.TODO);const b=S.bots[1];Object.assign(b,{x,z:2,y:x===4?1.5:x===7||x===8?1:.5});for(let f=0;f<90;f++){S.teclas.clear();S.teclas.add('ArrowUp');if(f>=c)S.teclas.add('ArrowRight');S.teclas.add('Enter');T.pasoTecla(S);if(b.z<.6&&b.x>8.4&&b.suelo){g++;break}}}ok(!g,'c5: Sisa no llega sola desde abajo')}
+// s1: con un bloque por tecla faltan acciones; y sin fuerza no se sube
+{const L=N('s1'),uno=[T.mv('der',5),T.mv('fon',5),T.mv('fre',5),sa(8),T.re()];let g=0;for(const a of uno)for(const b of uno){const r=jugar(L,[[K('KeyD',a),K('KeyE',b)],L.sol[1]],L.bot,12);if(r.r==='win')g++;const q=jugar(L,[L.sol[0],[K('ArrowRight',a),K('Enter',b)]],L.bot,12);if(q.r==='win')g++}ok(!g,'s1: 50 programas de un bloque por tecla no ganan');
+ const f=n=>jugar(L,L.sol.map(p=>p.map(h=>({...h,b:h.b.map(x=>x.t==='sa'?sa(n):x)}))),L.bot,20).r;ok(f(6)!=='win'&&f(7)==='win','s1: fuerza 6 no alcanza y 7 sí')}
+// Aprende de Carchi: el simulador dice lo mismo que el juego
+{const src=require('fs').readFileSync(__dirname+'/../src/js/50-aprende.js','utf8'),al=new Function(src.match(/const alcanza=.*/)[0]+'return alcanza')();let mal2=0;for(const[alt,h]of[[2,.5],[3,1],[5,2]])for(let n=1;n<=8;n++){const S=T.nuevo({v:[{m:`1K 1 ${alt} ${alt}/1S . . .`}]});T.iniciarTecla(S,[[K('KeyD',sa(n),T.mv('der',5))],[]]);S.teclas.add('KeyD');for(let i=0;i<150&&S.bots[0].x<2.6;i++)T.pasoTecla(S);if((S.bots[0].x>=2.5)!==al(n,h))mal2++}ok(!mal2,'Aprende de Carchi: las 24 combinaciones de fuerza y altura coinciden con el juego')}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}

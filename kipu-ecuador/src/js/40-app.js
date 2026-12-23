@@ -71,7 +71,7 @@ function empezar(pausa,vi=0){if(!PR[0].length&&!PR[1].length){aviso('Los dos pro
 function acabar(t,c){juego=null;luces();boton();aviso(t,c)}
 function ganar(){const S=W.S;S.got.size<S.tot&&(juegoPiezas=false);if(VI<L.v.length-1){const p=VI+1;aviso(`Versión ${p} superada. Ahora la ${p+1}, con el mismo programa.`,'good');SON.re();const j=juego;j.sig=1.1;return}
  W.bots.forEach(b=>b.mood='happy');confeti();SON.gana();acabar('¡Llegaron los dos!','good');const c=PR.map(contar),d=L.sol.map(contar),bl=c[0]+c[1],id=d[0]+d[1],a=juegoPiezas,b=bl<=id,n=1+a+b;DBS.est[L.id]=Math.max(DBS.est[L.id]||0,n);guardar();const cur=L;
- setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=NIVELES[NIVELES.indexOf(L)+1];$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';$('win').hidden=false;$('wnext').focus()},1300)}
+ setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=despues();$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';$('win').hidden=false;$('wnext').focus()},1300)}
 let juegoPiezas=true;
 const NO={sincaseta:n=>`${n} no está en la caseta. Ahí se abre y se cierra el puente.`,sinpolea:n=>`${n} no está en la polea.`,radio:n=>`La antena de ${n} solo obedece a un mensaje de su compañero.`};
 const MAL={fin:'Los programas terminaron y falta alguien en su base. ¿Qué le falta a cada uno?',lim:'Se acabaron los turnos. ¿Quién esperó de más?'};
@@ -93,24 +93,27 @@ addEventListener('keyup',e=>{if(juego&&L.modo==='tecla'){juego.S.teclas.delete(e
 const DECOR={th:'mapa',modo:'mapa'};
 function ver(m){modo=m;juego=null;$('home').hidden=m!=='casa';$('app').className=m==='casa'?'full':'';for(const i of['top','ctl'])$(i).hidden=m==='casa';$('win').hidden=true;$('code').hidden=true;$('pb').hidden=false;$('bcod').textContent='Ver código';$('lin').hidden=true;cam.zm=1;if(m!=='casa'){cam.yaw=cam.sx=0;medir()}}
 function casa(){const de=L&&L.pr;L=DECOR;ver('casa');aviso('');cam.pit=.98;cam.yaw=0;armarMapa();const sg=siguiente();viajar(de||sg.pr,true);menu();if(de)elegirProv(de);mirar();saltarCam()}
-const siguiente=()=>NIVELES.find(l=>!DBS.est[l.id])||NIVELES[0];
+const despues=()=>NIVELES.slice(NIVELES.indexOf(L)+1).find(l=>!l.en);// los desafíos se eligen en el mapa
+const siguiente=()=>NIVELES.find(l=>!l.en&&!DBS.est[l.id])||NIVELES[0];
 const copia=p=>JSON.parse(JSON.stringify(p));
 // Trae de otros niveles los programas que se pueden usar aquí
 function heredar(ids){return[0,1].map(i=>{const pal=palDe(i),o=[],ok=l=>l.every(n=>pal.includes(n.t)&&(!n.b||ok(n.b))&&(!n.e||ok(n.e)));for(const id of ids)for(const h of(DBS.prog[id]||[[],[]])[i])if(ok([h])&&!o.some(q=>q.t===h.t&&q.k===h.k&&q.m===h.m))o.push(copia(h));return o})}
-function abrir(l){sinSombra=false;L=l;juegoPiezas=true;const i=NIVELES.indexOf(l),a=NIVELES[i-1];PR=DBS.prog[l.id]||(l.vacio?[[],[]]:heredar(l.hereda||[a.id]));hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.modo==='tecla'?.86:.78;cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
+function abrir(l){sinSombra=false;L=l;juegoPiezas=true;const i=NIVELES.indexOf(l),a=NIVELES[i-1];PR=DBS.prog[l.id]||(l.vacio?[[],[]]:heredar(l.hereda||[a.id]));hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.pit||(l.modo==='tecla'?.86:.78);cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
 function menu(){$('bplay').textContent=Object.keys(DBS.est).length?'Seguir jugando':'Jugar';$('bplay').onclick=()=>abrir(siguiente());
  $('pines').innerHTML=[...ORDEN].map((k,i)=>{const[id,nom]=TIERRA[k],l=NIVELES.filter(l=>l.pr===id),n=l.reduce((a,q)=>a+(DBS.est[q.id]||0),0),P=PROVS.find(p=>p.id===id);return`<button data-p="${id}" class="${l.length?'':'pronto'}${hecha(id)?' ok':''}" style="--c:${P?P.col:'#5b6475'}" aria-label="${i+1}, ${nom}: ${l.length?n+' de '+l.length*3+' estrellas':'muy pronto'}"><b>${i+1}</b><span>${nom}</span></button>`}).join('');ficha()}
+const botonNivel=(l,k,col)=>`<button data-l="${k}" style="background:${col}" aria-label="${esc(l.n)}, ${DBS.est[l.id]||0} estrellas" title="${esc(l.n)}"><span${l.et?' class="et"':''}>${l.et||NIVELES.filter(q=>q.pr===l.pr).indexOf(l)+1}</span><span class="st">${estrellas(DBS.est[l.id]||0)}</span></button>`;
 // Ficha de la provincia elegida
-function ficha(){const id=W.sel,w=$('wl');w.hidden=!id;for(const e of $('pines').children)e.setAttribute('aria-pressed',e.dataset.p===id);$('app').classList.toggle('ficha',!!id);$('home').classList.toggle('ficha',!!id);if(!id)return;const s=SITIO[id],p=PROVS.find(p=>p.id===id),r=RUTA[s.n];
+function ficha(){const id=W.sel,w=$('wl');w.hidden=!id;for(const e of $('pines').children)e.setAttribute('aria-pressed',e.dataset.p===id);$('app').classList.toggle('ficha',!!id);$('home').classList.toggle('ficha',!!id);if(!id)return;const s=SITIO[id],p=PROVS.find(p=>p.id===id),r=RUTA[s.n],vec=NIVELES.find(l=>l.en===id);
  w.innerHTML=`<header><h2>${s.nom}</h2><button class="ic" id="wx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>`+
  (r?`<p class="pr"><b>${MUNDOS[r[2]].n}.</b> ${p?p.con[0].toUpperCase()+p.con.slice(1):'Aquí aprenderán: '+r[1]}.</p>`:'')+
- (p?`<div class="g">${p.aprende?`<button data-a="${p.id}" class="apr" style="--c:${p.col}">Aprende</button>`:''}${NIVELES.map((l,k)=>l.pr===id?`<button data-l="${k}" style="background:${p.col}" aria-label="${esc(l.n)}, ${DBS.est[l.id]||0} estrellas" title="${esc(l.n)}"><span${l.et?' class="et"':''}>${l.et||NIVELES.filter(q=>q.pr===id).indexOf(l)+1}</span><span class="st">${estrellas(DBS.est[l.id]||0)}</span></button>`:'').join('')}</div>`:r?'<p class="aun">Todavía estamos construyendo esta provincia.</p>':'')+
+ (p?`<div class="g">${p.aprende?`<button data-a="${p.id}" class="apr" style="--c:${p.col}">Aprende</button>`:''}${NIVELES.map((l,k)=>l.pr===id?botonNivel(l,k,p.col):'').join('')}</div>`:r?'<p class="aun">Todavía estamos construyendo esta provincia.</p>':'')+
+ (vec?`<p class="pr"><b>Desafío opcional.</b> ${esc(vec.n.replace('Desafío: ','').replace(/^./,m=>m.toUpperCase()))}.</p><div class="g">${botonNivel(vec,NIVELES.indexOf(vec),PROVS.find(p=>p.id===vec.pr).col)}</div>`:'')+
  `<p class="ani"><b>Capital:</b> ${s.cap}.<br>${s.dato}</p>`;
  $('wx').onclick=()=>{const e=$('pines').querySelector(`[data-p="${id}"]`);elegirProv(null);if(e)e.focus()}}
 const TONO={sierra:392,costa:523,oriente:330,islas:440};
 function elegirProv(id){W.sel=id;if(id){const s=SITIO[id];W.brinco[id]=0;pip(TONO[s.reg],.09);pip(TONO[s.reg]*1.5,.14,'triangle',.1,.08);if(s.n>=0)viajar(id)}ficha();mirar()}
 let pista=0;
-$('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');if(b)abrir(NIVELES[b.dataset.l]);if(a)aprende()};
+$('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');if(b)abrir(NIVELES[b.dataset.l]);if(a)aprende(a.dataset.a)};
 $('pines').onclick=e=>{const b=e.target.closest('[data-p]');if(b)elegirProv(b.dataset.p)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modo==='casa'&&W.sel&&$('apr').hidden)elegirProv(null)});
 $('bhome').onclick=casa;$('bson').onclick=()=>{DBS.mudo=!DBS.mudo;guardar();icSon()};
@@ -121,7 +124,7 @@ $('brst').onclick=()=>parar();const vel=()=>$('bvel').textContent=String(DBS.vel
 $('bpis').onclick=()=>{aviso(`Pista ${pista+1} de ${L.p.length}: ${L.p[pista]}`);pista=(pista+1)%L.p.length;$('bpis').textContent=pista?'Otra pista':'Pista'};
 $('bdes').onclick=deshacer;$('bbor').onclick=()=>{if(sel)borrar();else{foto();PR[yo]=[];cambio()}};
 $('bcod').onclick=()=>{const c=$('code');c.hidden=!c.hidden;$('pb').hidden=!c.hidden;$('bcod').textContent=c.hidden?'Ver código':'Ver bloques';if(!c.hidden)codigo()};
-$('wrep').onclick=()=>{$('win').hidden=true;parar()};$('wnext').onclick=()=>{const s=NIVELES[NIVELES.indexOf(L)+1];s?abrir(s):casa()};
+$('wrep').onclick=()=>{$('win').hidden=true;parar()};$('wnext').onclick=()=>{const s=despues();s?abrir(s):casa()};
 // ---------- cámara
 const ptr=new Map;let pin=0;let tap=null;const zoom=k=>{if(W.mapa){cam.zm=Math.max(W.sel?.6:.24,Math.min(W.gen*1.15/cam.base,cam.zm*k));return}cam.zm=Math.max(.45,Math.min(1.7,cam.zm*k));cam.dist=cam.base*cam.zm};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);tap=ptr.size===1?[e.clientX,e.clientY]:null});
