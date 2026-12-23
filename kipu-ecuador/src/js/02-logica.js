@@ -3,11 +3,11 @@
 const OBST='trwf',DX=[0,1,0,-1],DZ=[-1,0,1,0],NOMBRE=['Kipu','Sisa'],YH=h=>h*.5;
 function leerMapa(m){return m.split('/').map(r=>r.trim().split(/\s+/).map(t=>{const q=/^(\d)(?:~(\d))?([a-zA-Z]?)$/.exec(t);return q?{h:+q[1],d:q[2]?+q[2]:0,o:q[3]}:null}))}
 function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
- G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSei'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o==='b')S.tot++}));ponerBalsa(S);return S}
+ G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o==='b')S.tot++}));ponerBalsa(S);return S}
 const celda=(S,x,z)=>S.G[z]&&S.G[z][x]||null;
-const canal=o=>'hmpcnei'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
+const canal=o=>'hmpcneigu'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
 const placa=c=>!!c&&(c.o==='p'||c.o==='q');
-const enBase=(S,b,x=b.x,z=b.z)=>{const c=celda(S,x,z);return !!c&&(c.o==='ks'[b.i]||c.o==='ei'[b.i])};
+const enBase=(S,b,x=b.x,z=b.z)=>{const c=celda(S,x,z);return !!c&&(c.o==='ks'[b.i]||c.o==='ei'[b.i]||b.i===1&&c.o==='v')};
 const contar=l=>l.reduce((a,n)=>a+1+contar(n.b||[])+contar(n.e||[]),0);
 
 // ---------- Modo automático: un turno = una acción por robot ----------
@@ -55,15 +55,23 @@ function pisar(S,pos){const on=[false,false];for(const[x,z]of pos){const c=celda
 function simular(L,progs,vi=0){const S=nuevo(L,vi);iniciarAuto(S,progs);for(;;){const r=turnoAuto(S);if(r.fin)return{r:r.fin,S}}}
 
 // ---------- Modo con mando: tiempo real, 60 pasos por segundo ----------
-const DT=1/60,GRAV=14,MED=.28,ALTO=.95,VEL=.55,DIR={der:[1,0],izq:[-1,0],fon:[0,-1],fre:[0,1]};
-function ponerBalsa(S){S.bal=null;const M=[];S.G.forEach((r,z)=>r.forEach((c,x)=>{if(c&&c.o==='a')M[0]=[x,z,YH(c.h)];if(c&&c.o==='A')M[1]=[x,z]}));if(M[0])S.bal={m:M,x:M[0][0],z:M[0][1],y:M[0][2],lado:0,mov:false,dx:0,dz:0};}
-function iniciarTecla(S,progs){S.t=0;S.progs=progs;S.teclas=new Set;S.hilos=[[],[]];S.ev=[];S.pal=[false,false];ponerBalsa(S);
+const DT=1/60,GRAV=14,MED=.28,ALTO=.95,VEL=.55,VUELTA=.3,DIR={der:[1,0],izq:[-1,0],fon:[0,-1],fre:[0,1]};
+function ponerBalsa(S){S.bal=null;S.giro=[0,0];const M=[];S.G.forEach((r,z)=>r.forEach((c,x)=>{if(c&&c.o==='a')M[0]=[x,z,YH(c.h)];if(c&&c.o==='A')M[1]=[x,z,YH(c.h)]}));if(M[0])S.bal={m:M,x:M[0][0],z:M[0][1],y:M[0][2],lado:0,mov:false,dx:0,dz:0};}
+function iniciarTecla(S,progs){S.t=0;S.progs=progs;S.teclas=new Set;S.hilos=[[],[]];S.ev=[];S.pal=[false,false];S.antes=new Set;S.usadas=new Set;ponerBalsa(S);
  S.bots=S.bots.map(b=>({i:b.i,x:b.x,z:b.z,y:YH(b.h),x0:b.x,z0:b.z,y0:YH(b.h),vx:0,vz:0,vy:0,a:Math.PI/2,suelo:true,sobre:null}));
- progs.forEach((p,i)=>p.forEach(h=>{if(h.t==='G')S.hilos[i].push({g:correrT(h.b,S,S.bots[i],h),h,w:0})}))}
+ progs.forEach((p,i)=>p.forEach(h=>{if(h.t==='G')S.hilos[i].push({g:correrT(h.b,S,S.bots[i],h,{}),h,w:0})}))}
+// Con «toque», una tecla larga (repetir, pasos, manivela) corre una vez por cada toque, no mientras se la mantiene
+const largo=l=>l.some(n=>'gm pa R'.split(' ').includes(n.t)||n.b&&largo(n.b));
 // «abrir», «cerrar» y «jalar» piden estar en el lugar y, con radio, haber empezado con un mensaje
-function sirve(S,b,h,lugar){const c=celda(S,Math.round(b.x),Math.round(b.z));if(!c||!c.o||!lugar.includes(c.o)){S.ev.push([lugar==='j'?'sinpolea':'sincaseta',b.i]);return null}if(S.L.radio&&h.t!=='V'){S.ev.push(['radio',b.i]);return null}return c}
-function* correrT(l,S,b,h){for(const n of l){
- if(n.t==='R')for(let i=0;i<n.n;i++){yield*correrT(n.b,S,b,h);yield DT}
+function sirve(S,b,h,lugar){const c=celda(S,Math.round(b.x),Math.round(b.z));if(!c||!c.o||!lugar.includes(c.o)){S.ev.push([lugar==='j'?'sinpolea':lugar[0]==='g'?'sinmani':'sincaseta',b.i]);return null}if(S.L.radio&&h.t!=='V'){S.ev.push(['radio',b.i]);return null}return c}
+// q: el programa que está corriendo. Las vueltas de manivela se cuentan por programa: si termina antes de completarlas, se pierden
+function* correrT(l,S,b,h,q){for(const n of l){
+ if(n.t==='R')for(let i=0;i<n.n;i++){yield*correrT(n.b,S,b,h,q);yield DT}
+ else if(n.t==='gm'){yield VUELTA;const c=sirve(S,b,h,'gGuvl');if(!c){q.v=0;continue}
+  const tele=c.o==='l',N=tele?S.L.vt:S.L.giros[canal(c.o)];if(tele?q.fin:S.pal[canal(c.o)])continue;q.v=(q.v||0)+1;q.en=tele?'l':canal(c.o);S.ev.push(['vuelta',b.i]);
+  if(q.v>=N){if(tele)q.fin=true;else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
+ else if(n.t==='pa'){// un paso: va al centro de la casilla de al lado y espera a tocar el piso
+  const d=DIR[n.d],tx=Math.round(b.x)+d[0],tz=Math.round(b.z)+d[1],lim=k=>Math.max(-2.8,Math.min(2.8,k/DT));let i=0;for(;i<70;i++){const dx=tx-b.x,dz=tz-b.z;if(Math.hypot(dx,dz)<.03&&b.suelo)break;b.vx+=lim(dx);b.vz+=lim(dz);yield DT}if(i===70)S.ev.push(['nollega',b.i])}
  else if(n.t==='es')yield n.n;
  else if(n.t==='mv'){const d=DIR[n.d];b.vx+=d[0]*n.n*VEL;b.vz+=d[1]*n.n*VEL}
  else if(n.t==='sa'){if(b.suelo){b.vy=Math.sqrt(2*GRAV*.16*n.n);b.suelo=false;S.ev.push(['salta',b.i])}}
@@ -88,13 +96,22 @@ function mover(S,b,dx,dy,dz){const C=cajas(S,b).filter(c=>!toca(b,c));
  b.suelo=false;b.sobre=null;b.y+=dy;for(const c of C)if(toca(b,c)){if(dy<=0){b.y=c[3];b.suelo=true;b.sobre=c[6]||null}else b.y=c[2]-ALTO;b.vy=0}}
 function pasoTecla(S){S.t+=DT;S.ev=[];const ms=S.msgs;S.msgs=[];
  for(const b of S.bots){b.vx=b.vz=0;const H=S.hilos[b.i];
-  for(const h of S.progs[b.i])if((h.t==='K'&&S.teclas.has(h.k)||h.t==='V'&&ms.some(q=>q.m===h.m&&q.de!==b.i))&&!H.some(q=>q.h===h))H.push({g:correrT(h.b,S,b,h),h,w:0});
-  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin)H.splice(j,1);else j++}
+  for(const h of S.progs[b.i])if((h.t==='K'&&S.teclas.has(h.k)||h.t==='V'&&ms.some(q=>q.m===h.m&&q.de!==b.i))&&!H.some(q=>q.h===h)){
+    if(S.L.toque&&h.t==='K'&&largo(h.b)&&S.antes.has(h.k))continue;
+    // con poca pila, cada programa sirve una sola vez por intento
+    if(S.L.una){if(S.usadas.has(h)){if(h.t==='K'&&!S.antes.has(h.k))S.ev.push(['sinpila',b.i]);continue}S.usadas.add(h)}
+    const q={h,w:0};q.g=correrT(h.b,S,b,h,q);H.push(q)}
+  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin){H.splice(j,1);if(q.v&&!q.fin)S.ev.push(['suelta',b.i,q.v,q.en==='l'?S.L.vt:S.L.giros[q.en]]);if(q.fin&&S.bal)S.bal.lado=1-S.bal.lado}else j++}
   const v=Math.hypot(b.vx,b.vz),mx=4.4;if(v>mx){b.vx*=mx/v;b.vz*=mx/v}if(v>.05)b.a=Math.atan2(b.vx,b.vz)}
+ S.antes=new Set(S.teclas);
+ // cuánto llevan giradas las manivelas (de 0 a 1)
+ if(S.L.giros)for(const k of[0,1])S.giro[k]=S.pal[k]?1:Math.max(0,...S.hilos.flat().filter(q=>q.en===k).map(q=>(q.v||0)/S.L.giros[k]));
+ // teleférico: la cabina avanza con cada vuelta y regresa si dejan de girar
+ if(S.bal&&S.L.vt){const B=S.bal,q=S.hilos.flat().find(q=>q.en==='l'&&q.v),u=B.u??(B.u=0),f=q?Math.min(1,q.v/S.L.vt):0,m=B.lado?1-f:f,d=m-u,k=Math.sign(d)*Math.min(Math.abs(d),(q?1/(S.L.vt*VUELTA)*1.3:.9)*DT),x=B.x,y=B.y,z=B.z,[a,c]=B.m;B.u=u+k;B.mov=Math.abs(d)>.001;for(const[e,i]of[['x',0],['z',1],['y',2]])B[e]=a[i]+(c[i]-a[i])*B.u;B.dx=B.x-x;B.dy=B.y-y;B.dz=B.z-z}
  // si quien jala deja la polea, la balsa se queda quieta hasta que alguien vuelva
- if(S.bal){const B=S.bal,[mx,mz]=B.m[B.lado],x=B.x,z=B.z,d=Math.hypot(mx-x,mz-z),k=Math.min(1,1.7*DT/(d||1));if(B.mov&&S.bots.some(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&c.o==='j'&&Math.abs(b.y-YH(c.h))<.3})){B.x+=(mx-x)*k;B.z+=(mz-z)*k;if(k===1)B.mov=false}B.dx=B.x-x;B.dz=B.z-z}
+ else if(S.bal){const B=S.bal,[mx,mz]=B.m[B.lado],x=B.x,z=B.z,d=Math.hypot(mx-x,mz-z),k=Math.min(1,1.7*DT/(d||1));if(B.mov&&S.bots.some(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&c.o==='j'&&Math.abs(b.y-YH(c.h))<.3})){B.x+=(mx-x)*k;B.z+=(mz-z)*k;if(k===1)B.mov=false}B.dx=B.x-x;B.dz=B.z-z}
  const orden=S.bots[0].sobre===S.bots[1]?[S.bots[1],S.bots[0]]:S.bots;
- for(const b of orden){const x=b.x,z=b.z,p=b.sobre;b.vy-=GRAV*DT;const cx=p?p.dx||0:0,cz=p?p.dz||0:0;mover(S,b,b.vx*DT+cx,b.vy*DT,b.vz*DT+cz);b.dx=b.x-x;b.dz=b.z-z;
-  if(b.y<(S.L.agua?-.5:-3.5)){S.ev.push(['cae',b.i]);Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null})}}
+ for(const b of orden){const x=b.x,z=b.z,p=b.sobre;if(p&&p.m&&p.dy)b.y=p.y;b.vy-=GRAV*DT;const cx=p?p.dx||0:0,cz=p?p.dz||0:0;mover(S,b,b.vx*DT+cx,b.vy*DT,b.vz*DT+cz);b.dx=b.x-x;b.dz=b.z-z;
+  if(b.y<(S.L.agua?-.5:-3.5)){S.ev.push(['cae',b.i]);Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.hilos[b.i]=[]}}
  pisar(S,S.bots.filter(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&Math.abs(b.y-YH(c.h))<.12}).map(b=>[Math.round(b.x),Math.round(b.z)]));
  return S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}

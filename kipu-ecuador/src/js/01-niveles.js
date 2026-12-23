@@ -7,9 +7,12 @@
 // Obstáculos: t árbol, r roca, w llama, f frailejón, y capibara (se va en el turno «cap» de cada versión).
 // modo 'tecla': se maneja con el teclado programado. modo 'auto': corre solo, por turnos.
 // en: provincia vecina donde ocurre un desafío (los desafíos son opcionales).
+// g G manivelas (A, B): abren cuando un solo programa da todas las vueltas · u manivela A donde empieza Kipu · v manivela B y base de Sisa
+// l rueda del teleférico (con vt; ahí a y A son las estaciones). giros: vueltas que pide cada manivela.
+// tope: cuántos bloques de cada clase tiene cada robot. una: cada programa sirve una vez por intento. toque: las teclas largas corren una vez por toque.
 // traba: la placa deja abierto para siempre. v: versiones del nivel; el mismo programa gana en todas.
 const K=(k,...b)=>({t:'K',k,b}),G=(...b)=>({t:'G',b}),V=(m,...b)=>({t:'V',m,b}),mv=(d,n)=>({t:'mv',d,n}),sa=n=>({t:'sa',n}),re=()=>({t:'re'}),
- av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
+ av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
 const MUEVE=[[K('KeyD',mv('der',5)),K('KeyA',mv('izq',5)),K('KeyW',mv('fon',5)),K('KeyS',mv('fre',5))],
  [K('ArrowRight',mv('der',5)),K('ArrowLeft',mv('izq',5)),K('ArrowUp',mv('fon',5)),K('ArrowDown',mv('fre',5))]];
 const TODO=[[...MUEVE[0],K('Space',sa(8)),K('KeyE',re())],[...MUEVE[1],K('Enter',sa(8)),K('KeyP',re())]];
@@ -20,6 +23,7 @@ const MUNDOS=[
  {id:'solo',n:'Automático',d:'Arma los dos programas, pulsa ▶ y mira cómo trabajan solos.'}];
 const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b',aprende:1},
  {id:'imbabura',w:0,n:'Imbabura, lago San Pablo',con:'esperar y mensajes',col:'#2a68b8',aprende:1},
+ {id:'pichincha',w:0,n:'Pichincha, Quito y el teleférico',con:'repetir',col:'#a2542b',aprende:1},
  {id:'napo',w:1,n:'Napo, río y selva',con:'mensajes y repetir hasta que',col:'#1f7f78'}];
 const NIVELES=[
 {id:'c1',pr:'carchi',modo:'tecla',th:'paramo',n:'Dos robots en el páramo',vacio:1,
@@ -94,6 +98,44 @@ const NIVELES=[
  palR:[['K','mv','en'],['V','mv','sa']],v:[{m:'1K 1 1m 1 1q 1 1k ./. . . 1r 1f 1r 1f ./1S 1r 1 1p 1 1M 1 3s/1 1 1 . . . . .'}],
  sol:[[MUEVE[0][0],...REMOTO.filter(r=>r[1]!=='izquierda').map(r=>K(r[0],en(r[1]))),K('Enter',en('salta'))],[...REMOTO.filter(r=>r[1]!=='izquierda').map(r=>V(r[1],mv(r[2],5))),V('salta',sa(8))]],
  bot:[['ir',1,0,'abre',0,0,'ir',4,0,'pasa',5.8,0,'ir',6,0],['ir',0,3,'ir',2,3,'ir',2,2,'ir',3,2,'abre',1,0,'ir',6.1,2,'salta',7,2]]},
+{id:'p1',pr:'pichincha',modo:'tecla',th:'quito',n:'La manivela',hereda:['c5'],toque:1,giros:[8,12],tope:{gm:2},
+ g:'La manivela amarilla pide 8 vueltas seguidas y la celeste, 12. Si el programa termina antes, la reja vuelve a bajar.',
+ p:['¿Cuántos bloques «dar vuelta» tienes? ¿Alcanzan?','«Repetir» hace muchas veces lo que tiene adentro. ¿Qué bloque va adentro y qué número va arriba?','Ejemplo de otra cosa: al presionar la tecla → repetir 20 → rebotar la pelota. Cada manivela pide su propio número.'],
+ pal:['K','mv','re','gm','R'],v:[{m:'1K 1 1g 1 1M 1b 1k/. 1t . . . 1f ./1S 1b 1m 1 1G 1 1s'}],
+ sol:suma(SINSALTO,[K('KeyQ',Re(8,gm()))],[K('KeyL',Re(12,gm()))]),
+ bot:[['ir',2,0,'tecla','KeyQ',0,'abre',1,0,'ir',5,0,'coge',0,0,'ir',6,0],['ir',1,2,'coge',0,0,'abre',0,0,'ir',4,2,'tecla','KeyL',0,'abre',1,0,'ir',6,2]]},
+{id:'p2',pr:'pichincha',modo:'tecla',th:'quito',n:'Las gradas de Quito',vacio:1,toque:1,una:1,tope:{sa:1,pa:2},
+ g:'Al control le queda poca pila: cada tecla sirve una sola vez. Suban sus gradas con un solo toque.',
+ p:['¿Qué dos cosas hace tu robot en cada grada? ¿Cuántas gradas son?','Dentro de «repetir» caben varios bloques: ese grupo es el que se repite completo.','Las gradas de Sisa son el doble de altas. Y cada uno abre la reja del otro: decidan quién va primero.'],
+ pal:['K','sa','pa','R'],v:[{m:'1K 2 3 4 5 6p 6M 6k/1f . . . . . . ./1S 1m 3 5 7q 7s . .'}],
+ sol:[[K('KeyD',Re(5,sa(4),pa('der'))),K('KeyE',Re(2,pa('der')))],[K('ArrowRight',Re(4,sa(7),pa('der'))),K('ArrowUp',pa('der'))]],
+ bot:[['tecla','KeyD',0,'abre',1,0,'espera',30,0,'tecla','KeyE',0],['abre',0,0,'espera',20,0,'tecla','ArrowRight',0,'pasa',6.8,0,'tecla','ArrowUp',0]]},
+{id:'p3',pr:'pichincha',modo:'tecla',th:'quito',n:'El teleférico',hereda:['c4'],toque:1,radio:1,vt:10,tope:{gm:2},
+ g:'La cabina recorre todo el cable con 10 vueltas seguidas. La rueda solo obedece a un mensaje del compañero.',
+ p:['El que va en la cabina no puede girar la rueda. ¿Cómo le pide que empiece?','Uno envía «sube». El otro, parado en la rueda, repite «dar vuelta» al recibirlo. Con menos de 10, la cabina regresa.','Arriba hay otra rueda. ¿Quién baja la cabina para el que se quedó, y quién se lo pide?'],
+ pal:['K','V','mv','re','en','gm','R'],msg:['sube','listo','ya crucé'],v:[{m:'1f 1l . . . . . . 7l 7b/1K 1 1a . . . . 7A 7 7k/1S 1b . . . . . . 7 7s'}],
+ sol:suma(SINSALTO,[K('KeyQ',en('sube')),V('sube',Re(10,gm()))],[K('KeyL',en('sube')),V('sube',Re(10,gm()))]),
+ bot:[['espera',80,0,'ir',2,1,'tecla','KeyQ',0,'balsa',1,0,'ir',8,1,'ir',8,0,'ir',9,0,'coge',0,0,'ir',8,0,'pasa',7.7,0,'ir',8,1,'ir',9,1],
+  ['ir',1,2,'coge',0,0,'ir',1,0,'balsa',1,0,'espera',200,0,'tecla','KeyL',0,'balsa',0,0,'espera',20,0,'ir',1,1,'ir',2,1,'tecla','KeyL',0,'balsa',1,0,'ir',8,1,'ir',8,2,'ir',9,2]]},
+{id:'p4',pr:'pichincha',modo:'tecla',th:'quito',n:'¿Adentro o afuera?',vacio:1,toque:1,una:1,giros:[8,6],tope:{gm:1,pa:1,sa:1},
+ g:'Kipu tiene una sola tecla y Sisa ninguna. El puente aparece recién con la última vuelta: ¿cuándo hay que avisar?',
+ p:['¿Qué pasa si el mensaje sale en la primera vuelta?','Lo que va adentro de «repetir» se hace en cada vuelta. Lo que va debajo se hace una sola vez, al final.','Ejemplo de otra cosa: repetir 5 → pintar una pared; y afuera, al final: «¡ya terminé!». Sisa también tiene una manivela al llegar.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','gm','R'],['V','sa','pa','en','gm','R']],v:[{m:'1u 1H 2H 3H 4H 5k/1f . . . . ./1t . . . . 1f/1S 1h 1h 1h 1h 1v'}],
+ sol:[[K('KeyE',Re(8,gm()),en('listo')),V('ya crucé',Re(5,sa(4),pa('der')))],[V('listo',Re(5,pa('der')),Re(6,gm()),en('ya crucé'))]],
+ bot:[['tecla','KeyE',0],[]]},
+{id:'p5',pr:'pichincha',modo:'tecla',th:'quito',n:'Gran reto: la cima del Rucu',et:'Reto',hereda:['c5','p3'],toque:1,radio:1,vt:10,giros:[8,8],tope:{gm:2},
+ g:'Arriba, una reja separa a Kipu de la otra rueda. Su manivela quedó abajo, con Sisa. Lleguen los dos a la cima.',
+ p:['¿Cuántas veces tiene que girar algo Sisa? ¿Y Kipu?','La rueda y la manivela obedecen solo a mensajes. Quien gira tiene que estar parado en el lugar correcto.','Primero la cabina, después la reja y después otra vez la cabina. Al final, dos gradas altas.'],
+ pal:['K','V','mv','sa','re','en','gm','R'],msg:['sube','listo','ya crucé'],v:[{m:'1f 1l . . . . . . 7b . . . ./1K 1 1a . . . . 7A 7 7m 7l 8 9k/1S 1 . . . . . . 7f . . 8 9s/1g 1b . . . . . . . . . . .'}],
+ sol:suma(TODO,[K('KeyQ',en('sube')),V('sube',Re(10,gm()))],[K('KeyL',en('sube')),V('sube',Re(10,gm()))]),
+ bot:[['espera',60,0,'ir',2,1,'tecla','KeyQ',0,'balsa',1,0,'ir',8,1,'ir',8,0,'coge',0,0,'ir',8,1,'espera',150,0,'tecla','KeyQ',0,'abre',0,0,'ir',10,1,'pasa',7.7,0,'salta',11,1,'salta',12,1],
+  ['ir',1,2,'ir',1,0,'balsa',1,0,'ir',1,3,'coge',0,0,'ir',0,3,'abre',0,0,'espera',120,0,'ir',0,2,'ir',1,2,'ir',1,1,'tecla','KeyL',0,'balsa',0,0,'espera',20,0,'ir',2,1,'tecla','KeyL',0,'balsa',1,0,'ir',9,1,'pasa',11.7,0,'ir',10,1,'salta',11,1,'ir',11,2,'salta',12,2]]},
+{id:'d1',pr:'pichincha',en:'santodomingo',modo:'tecla',th:'selva',n:'Desafío: el sendero del colibrí',et:'Desafío',vacio:1,toque:1,una:1,traba:1,tope:{sa:2,pa:4},pit:1.05,
+ g:'Santo Domingo. Un solo toque para los dos. Busquen en cada sendero el pedacito que se repite.',
+ p:['Recorre el sendero con el dedo y di en voz alta cada paso. ¿Desde dónde empieza a sonar igual?','Cada robot tiene su propio patrón: no tienen el mismo largo ni los mismos pasos.','La placa amarilla abre la reja de Sisa y la celeste, la de Kipu. Las placas quedan trabadas. ¿Quién avisa a quién?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','R'],['V','sa','pa','en','R']],v:[{m:'. . . . 5k ./. . . 4M 5 ./. . 3p 4 . 1f/. 2 3 . . ./1K 2 . . . ./1f . . . . ./1S 1m 1 . . ./. . 2 2 2q ./. . 1f . 3s .'}],
+ sol:[[K('KeyE',Re(2,sa(4),pa('der'),pa('fon')),en('listo')),V('ya crucé',Re(2,sa(4),pa('der'),pa('fon')))],[V('listo',Re(2,pa('der'),pa('der'),sa(4),pa('fre')),en('ya crucé'))]],
+ bot:[['tecla','KeyE',0],[]]},
 {id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',vacio:1,
  g:'Aquí no hay teclas. Pulsa ▶ y los dos programas corren a la vez, una acción por turno.',
  p:['Cuenta las casillas de tu robot, una por una.','La placa amarilla pone el puente de Kipu. La celeste, el de Sisa.','Mira la línea de tiempo: ¿en qué turno llega cada uno al puente?'],

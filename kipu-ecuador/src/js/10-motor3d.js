@@ -35,8 +35,11 @@ const TH={
  noche:{sky:'#0a1534',hor:'#4b63a0',sea:'#6b7fb4',mt:'#24365f',mt2:'#1d2c50',cap:'#8b93a8',cap2:'#7a8299',soil:'#4d5570',und:'#3b425a',sun:'#a9c0ff',amb:'#4a62a8',gnd:'#2c3350',dir:[-.45,.9,.4],si:.85,ai:.75,leaf:'#2d6b5a'}};
 TH.selva={sky:'#4aa3c9',hor:'#d9efd2',sea:'#e6f4e2',mt:'#4f8f7c',mt2:'#4c9a63',cap:'#5fae3a',cap2:'#549f35',soil:'#7a4a2c',und:'#5a3a26',sun:'#fff2c4',amb:'#a5d3bd',gnd:'#5f7a45',dir:[.45,.95,.5],si:2.4,ai:.85,leaf:'#2f8a3c',sno:0};
 TH.lago={sky:'#3c94d8',hor:'#d6ecf5',sea:'#eef7fa',mt:'#4f7f86',mt2:'#6faa6a',cap:'#7fc043',cap2:'#71b23b',soil:'#80553a',und:'#654430',sun:'#fff0cf',amb:'#a7cfe8',gnd:'#71885a',dir:[.4,.95,.55],si:2.45,ai:.85,leaf:'#3a8a4e',sno:.12};
+TH.quito={sky:'#3f8fd6',hor:'#dcebf5',sea:'#f4f7fb',mt:'#5d7a72',mt2:'#7da05c',cap:'#8fbf4a',cap2:'#84b344',soil:'#8d6244',und:'#6b4b37',sun:'#fff0d2',amb:'#a9c6e6',gnd:'#7d8a62',dir:[.42,.95,.5],si:2.5,ai:.85,leaf:'#4a8a46',sno:0};
 TH.costa={sky:'#2fa0dc',hor:'#d5f1f2',sea:'#d9f3f1',mt:'#5a9a8c',mt2:'#5fae74',cap:'#efd595',cap2:'#e7c981',soil:'#c39a5e',und:'#8f6d43',sun:'#fff1c8',amb:'#abd8e4',gnd:'#a89468',dir:[.5,.95,.4],si:2.3,ai:.85,leaf:'#2f9a46',sno:0};
 for(const k in TH)for(const j in TH[k])if(typeof TH[k][j]==='string')TH[k][j]=hex(TH[k][j]);
+// De día el mundo flota en el cielo: entre las nubes blancas se ve azul
+for(const k of['paramo','nevado','selva','lago','quito','costa']){const T=TH[k];T.nub=[1.12,1.11,1.1];T.nub2=T.sky.map((q,i)=>q*.35+[.24,.38,.58][i]);T.sea=T.sky.map((q,i)=>q*.6+T.hor[i]*.4);T.mt=T.mt.map((q,i)=>q*.4+T.sky[i]*.6);T.mt2=T.mt2.map((q,i)=>q*.4+T.sky[i]*.6)}
 const V3=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in mat4 m;layout(location=6)in vec4 c;`,F3=`#version 300 es
 precision highp float;precision highp sampler2DShadow;`;
@@ -77,19 +80,24 @@ function initGL(){
 function shadowSize(n){if(R.sm)gl.deleteTexture(R.sm);R.ss=n;R.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.sm);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,R.sm,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 // Listas de piezas: cada pieza es una malla + matriz + color + emisión
 let sinSombra=false;// se enciende solo en computadoras lentas
-let LIG=null;const LIGERO={ball:'bola',soft:'sua',cyl:'cil',box:'losa',cone:'con'};
-class Bag{constructor(){this.l={}}put(n,m,c,e=0){n=LIG&&LIG[n]||n;const a=this.l[n]||(this.l[n]=[]);a.push(...m,c[0],c[1],c[2],e)}clear(){for(const k in this.l)this.l[k].length=0}
+let LIG=null;const LEJOS={ball:'bolita',soft:'sua',cyl:'cil',box:'cubo',cone:'con'},LIGERO={ball:'bola',soft:'sua',cyl:'cil',box:'losa',cone:'con'};
+class Bag{constructor(){this.l={}}put(n,m,c,e=0){n=LIG&&LIG[n]||n;const a=this.l[n]||(this.l[n]=[]);a.push(...m,c[0],c[1],c[2],e)}clear(){for(const k in this.l)this.l[k].length=0;this.f=null}
+ // Para mundos grandes: guarda las piezas y sube solo las que se ven (dentro de la pantalla y de más de px puntos)
+ congelar(){this.f={};for(const n in this.l){const a=new Float32Array(this.l[n]),t=new Float32Array(a.length/20*2);for(let i=0;i<t.length;i+=2){const o=i*10,e=[0,4,8].map(k=>Math.hypot(a[o+k],a[o+k+1],a[o+k+2])).sort((x,y)=>y-x);t[i]=e[0];t[i+1]=e[1]}this.f[n]={a,t,b:new Float32Array(a.length)};this.l[n].length=0}}
+ recortar(set,m,as,k,px){for(const n in set){const F=this.f[n],g=set[n];if(!F){g.n=0;continue}const{a,t,b}=F;let c=0;for(let i=0,o=0;o<a.length;i+=2,o+=20){const x=a[o+12],y=a[o+13],z=a[o+14],w=m[3]*x+m[7]*y+m[11]*z+m[15],r=t[i]*1.6/w*2.9;if(w<.5||t[i+1]*k/w<px||Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12])/w>1.04+r/as||Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13])/w>1.04+r)continue;for(let j=0;j<20;j++)b[c+j]=a[o+j];c+=20}
+  g.n=c/20;if(c){gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,b.subarray(0,c),gl.DYNAMIC_DRAW)}}}
  up(set){for(const n in set){const a=this.l[n],g=set[n];g.n=a?a.length/20:0;if(g.n){gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW)}}}}
 const cam={yaw:.5,pit:.72,dist:14,t:[0,0,0],sx:0,sy:0,eye:[0,0,0]};
 function drawSet(s,skip){for(const n in s){const g=s[n];if(!g.n||n===skip)continue;gl.bindVertexArray(g.vao);gl.drawElementsInstanced(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0,g.n)}}
-function render(th,lights,rad,time){const T=TH[th],w=cv.width,h=cv.height,as=w/h,fy=Math.tan(.33),n=.5,f=140;
- const cp=Math.cos(cam.pit),e=[cam.t[0]+Math.sin(cam.yaw)*cp*cam.dist,cam.t[1]+Math.sin(cam.pit)*cam.dist,cam.t[2]+Math.cos(cam.yaw)*cp*cam.dist];cam.eye=e;const v=M.look(e,cam.t);
- const P=new Float32Array([1/(fy*as),0,0,0,0,1/fy,0,0,-cam.sx,-cam.sy,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),vp=M.mul(P,v);cam.vp=vp;cam.v=v;cam.fy=fy;cam.as=as;
+// Matriz de la cámara
+function camara(){const as=cv.width/cv.height,fy=Math.tan(.33),n=.5,f=190,cp=Math.cos(cam.pit),e=[cam.t[0]+Math.sin(cam.yaw)*cp*cam.dist,cam.t[1]+Math.sin(cam.pit)*cam.dist,cam.t[2]+Math.cos(cam.yaw)*cp*cam.dist],v=M.look(e,cam.t);cam.eye=e;cam.v=v;cam.fy=fy;cam.as=as;
+ cam.vp=M.mul(new Float32Array([1/(fy*as),0,0,0,0,1/fy,0,0,-cam.sx,-cam.sy,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),v)}
+function render(th,lights,rad,time){const T=TH[th],w=cv.width,h=cv.height;camara();const{as,fy,v,vp,eye:e}=cam;
  const l=Math.hypot(...T.dir),sd=T.dir.map(x=>x/l),lv=M.look([cam.t[0]+sd[0]*30,sd[1]*30,cam.t[2]+sd[2]*30],[cam.t[0],0,cam.t[2]]),lp=M.mul(new Float32Array([1/rad,0,0,0,0,1/rad,0,0,0,0,-2/59,0,0,0,-61/59,1]),lv);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.viewport(0,0,R.ss,R.ss);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.dep.p);gl.uniformMatrix4fv(R.dep.u.lp,false,lp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);if(!sinSombra){drawSet(R.st,'ball');drawSet(R.dy,'quad')}gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.viewport(0,0,R.ss,R.ss);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.dep.p);gl.uniformMatrix4fv(R.dep.u.lp,false,lp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);if(!sinSombra){drawSet(R.st,'ball');drawSet(R.dy,'quad');if(W.mapa)pintarSuelo()}gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
  const r=[v[0],v[4],v[8]],u=[v[1],v[5],v[9]],fw=[-v[2],-v[6],-v[10]];let s=R.sky;gl.useProgram(s.p);gl.disable(gl.DEPTH_TEST);gl.uniform3fv(s.u.r,r);gl.uniform3fv(s.u.u,u);gl.uniform3fv(s.u.f,fw);for(const k of['sky','hor','sea','mt','mt2'])gl.uniform3fv(s.u[k],T[k]);gl.uniform4f(s.u.k,fy*as,fy,-cam.sx,-cam.sy);gl.uniform1f(s.u.t,time);gl.uniform1f(s.u.nig,th==='noche'?1:0);gl.uniform1f(s.u.sno,T.sno===0?0:1);gl.bindVertexArray(R.ev);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
  s=R.main;gl.useProgram(s.p);gl.uniformMatrix4fv(s.u.vp,false,vp);gl.uniformMatrix4fv(s.u.lp,false,lp);gl.uniform3fv(s.u.eye,e);gl.uniform3fv(s.u.sd,sd);gl.uniform3fv(s.u.sc,T.sun.map(x=>x*T.si));gl.uniform3fv(s.u.amb,T.amb.map(x=>x*T.ai*1.25));gl.uniform3fv(s.u.gnd,T.gnd.map(x=>x*T.ai));gl.uniform3fv(s.u.hor,T.hor);gl.uniform1f(s.u.fogA,cam.dist+5);gl.uniform1f(s.u.tx,1/R.ss);gl.uniform2f(s.u.ho,...W.ho);
- const pl=new Float32Array(32);lights.slice(0,8).forEach((q,i)=>pl.set(q,i*4));gl.uniform4fv(s.u.pl,pl);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R.sm);gl.uniform1i(s.u.sm,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.uniform1i(s.u.hm,1);drawSet(R.st);drawSet(R.dy,'quad');
+ const pl=new Float32Array(32);lights.slice(0,8).forEach((q,i)=>pl.set(q,i*4));gl.uniform4fv(s.u.pl,pl);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,R.sm);gl.uniform1i(s.u.sm,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.uniform1i(s.u.hm,1);drawSet(R.st);drawSet(R.dy,'quad');if(W.mapa)pintarSuelo();pintarNubes(T,time,sd,lp);if(W.mapa)pintarMar(T,time,sd,lp);
  gl.activeTexture(gl.TEXTURE0);const q=R.dy.quad;if(q.n){s=R.glow;gl.useProgram(s.p);gl.uniformMatrix4fv(s.u.vp,false,vp);gl.uniform3fv(s.u.r,r);gl.uniform3fv(s.u.u,u);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.bindVertexArray(q.vao);gl.drawElementsInstanced(gl.TRIANGLES,q.c,gl.UNSIGNED_SHORT,0,q.n);gl.depthMask(true);gl.disable(gl.BLEND)}}

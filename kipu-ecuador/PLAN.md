@@ -6,7 +6,7 @@ Parte de «Kipu sobre las nubes».
 
 **Decidido por el profesor (23 de diciembre):** es para **10.º**; hay **dos mundos**, uno que se juega con teclado como Robo Misiones y otro automático; los dos estudiantes trabajan en **una misma PC**.
 
-**Avance:** se pueden jugar 15 niveles: Carchi e Imbabura completas (5 niveles, Aprende y desafío cada una) y 3 de Napo automáticos. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias como islas flotantes, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
+**Avance:** se pueden jugar 21 niveles: Carchi, Imbabura y Pichincha completas (5 niveles, Aprende y desafío cada una) y 3 de Napo automáticos. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias que flotan entre las nubes, con agua y playa junto a la costa, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
 
 ---
 
@@ -134,7 +134,7 @@ Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: pri
 
 ---
 
-## 7. Las dos primeras provincias, en detalle
+## 7. Las tres primeras provincias, en detalle
 
 ### 1. Carchi · eventos, secuencia y números (hecha)
 
@@ -161,6 +161,21 @@ Como los estudiantes están sentados juntos, podrían avisarse de palabra y no p
 | 4. Ida y vuelta | Sin «esperar»: un mensaje para abrir y otro para cerrar, primero para uno y después para el otro |
 | 5. Gran reto: cruzar el lago | Hombros para llegar a la polea, balsa para uno y puente para el otro |
 | Desafío (Esmeraldas): control remoto | Kipu maneja a los dos: Sisa se mueve solo con mensajes |
+
+### 3. Pichincha · repetir (hecha)
+
+Para que «repetir» sea obligatorio hay una **mochila**: solo caben 1 o 2 bloques de cada clase (el número sale en el bloque). Las vueltas de manivela se cuentan **por programa**: tocar la tecla muchas veces no sirve. En los niveles 2 y 4 y en el desafío, además, cada tecla funciona **una sola vez** («poca pila»); Reiniciar la recarga.
+
+| Nivel | Qué pasa |
+|---|---|
+| 1. La manivela | Una pide 8 vueltas y la otra 12. Si el programa termina antes, la reja vuelve a cerrarse |
+| 2. Las gradas de Quito | Dos bloques adentro de «repetir»: saltar y dar un paso. Cada uno abre la reja del otro |
+| 3. El teleférico | Uno gira la rueda 10 veces y el otro viaja en la cabina; arriba se cambian los papeles |
+| 4. ¿Adentro o afuera? | El mensaje va afuera de «repetir». Si va adentro, Sisa sale antes de que haya puente y se cae |
+| 5. Gran reto: la cima del Rucu | Cabina, reja y otra vez cabina, con mensajes, y dos gradas altas al final |
+| Desafío (Santo Domingo): el sendero del colibrí | Un solo toque para los dos. Hay que descubrir el patrón de cada sendero |
+
+La «piedra pesada» del punto 5 no se usó: con la manivela y el teleférico alcanza. Queda para otra provincia.
 
 Así se ven los programas en el mundo automático:
 
@@ -203,12 +218,14 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ## 9. Archivos y pruebas
 
-`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Carchi y de Imbabura).
+`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Carchi, Imbabura y Pichincha).
 
     python build.py                      → dist/kipu-ecuador.html
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto
     node tests/probar_pantalla.js DIR    juega en el navegador con clics y teclas; guarda capturas en DIR
 
-**Detalle del mapa:** 967 casillas, dos cordilleras con valle, 16 volcanes, 8 ríos, 8 carreteras con buses, 25 ciudades y unos 30 sitios conocidos. Todo se ubica por longitud y latitud en `03-mapa.js`, así que agregar algo es añadir una línea. Los ríos y carreteras están trazados a mano y son aproximados.
+**Detalle del mapa:** 2119 casillas, dos cordilleras con valle, 16 volcanes, 8 ríos, 8 carreteras con buses, 43 ciudades y unos 30 sitios conocidos. Todo se ubica por longitud y latitud en `03-mapa.js`, así que agregar algo es añadir una línea. Los ríos y carreteras están trazados a mano y son aproximados.
 
-**Forma del mapa:** sale de Natural Earth (dominio público), pasada a casillas de 0,235°. En esa fuente Napo y Tungurahua vienen con el nombre cambiado; está corregido y la prueba revisa que las 23 capitales continentales caigan en su provincia (o a una casilla). Galápagos está más cerca y a otra escala, como en los mapas escolares.
+**Cielo:** todo flota sobre un mar de nubes. El agua es solo una franja junto a la playa y alrededor de Galápagos, y se pierde entre las nubes. Las provincias están un poco separadas para que se distingan.
+
+**Forma del mapa:** sale de Natural Earth (dominio público), pasada a casillas de 0,1°. En esa fuente Napo y Tungurahua vienen con el nombre cambiado; está corregido y la prueba revisa que las 23 capitales continentales caigan en su provincia (o a una casilla). Galápagos está más cerca y a otra escala, como en los mapas escolares.

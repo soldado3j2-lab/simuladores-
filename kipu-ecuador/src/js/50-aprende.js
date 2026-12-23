@@ -2,6 +2,13 @@
 // Aprende de cada provincia: ideas, un simulador y tres preguntas. Los bloques de ejemplo nunca son la solución de un nivel.
 let AP=null;
 const bloques=(...l)=>`<div class="mini">${l.map(([k,t])=>`<div class="bl" style="--k:var(--${k})"><div class="hd">${t}</div></div>`).join('')}</div>`;
+const repe=(n,...l)=>`<div class="mini"><div class="bl box" style="--k:var(--ctl)"><div class="hd">repetir <b>${n}</b> veces</div><div class="in"><div class="list">${l.map(([k,t])=>`<div class="bl" style="--k:var(--${k})"><div class="hd">${t}</div></div>`).join('')}</div></div><div class="ft"></div></div></div>`;
+// Pichincha: pulseras de mullos. [veces, adentro, afuera]
+const COLM={R:['rojo','#cf2440'],A:['azul','#2563b8'],M:['amarillo','#f7b928']},PULSERAS=[[5,'RA',''],[3,'MMA','R'],[4,'ARRM','AA']],tejer=(n,d,f)=>[...Array(n).fill([...d]).flat(),...f];
+const mullos=(l,x=-1)=>[...l].map((c,i)=>`<i class="${c==='M'?'am':''}${i===x?' x':''}" style="--q:${COLM[c][1]}" title="${COLM[c][0]}">${c}</i>`).join(''),MULL=z=>Object.keys(COLM).map(c=>`<button data-z="${z+c}">+ ${COLM[c][0]}</button>`).join('')+`<button data-z="${z}-">Quitar</button>`;
+function probarPulsera(){const n=Math.max(1,Math.min(12,Math.round(+$('apv').value)||1)),y=tejer(n,AP.d,AP.f),m=tejer(...PULSERAS[AP.u]);$('apv').value=n;let x=m.findIndex((c,i)=>c!==y[i]);if(x<0&&y.length>m.length)x=m.length;$('pyo').innerHTML=mullos(y,x);
+ $('apr1').textContent=!y.length?'Todavía no hay mullos. Pon algunos adentro.':x<0?'¡Igualita!':x>=y.length?`Va bien, pero faltan mullos: tienes ${y.length} de ${m.length}.`:x>=m.length?`Sobran mullos: tienes ${y.length} y el modelo, ${m.length}.`:`El mullo ${x+1} es ${COLM[y[x]][0]} y en el modelo es ${COLM[m[x]][0]}.`;
+ if(x<0&&y.length)AP.hechas[AP.u]=1;const h=AP.hechas.filter(Boolean).length;$('aprt').textContent=`Pulseras listas: ${h} de ${PULSERAS.length}`}
 const LECCION={
 carchi:{t:'Teclas, orden y números',ir:'c1',
  cuerpo:()=>`<article><h2>Evento</h2><p>Un robot no hace nada hasta que algo pasa. Eso que pasa es un <b>evento</b>: aquí, que alguien apriete una tecla.</p><p><b>En la vida:</b> tocas el timbre y suena. Si nadie lo toca, no suena.</p><div class="dos">${bloques(['ev','al presionar <b>Q</b>'],['mov','mover <b>derecha 2</b>'])}<p>El bloque verde es el evento. Lo que va pegado debajo es lo que hace el robot.</p></div></article>
@@ -26,7 +33,22 @@ imbabura:{t:'Esperar y mensajes',ir:'i1',
  preg:[
  {q:'Una tecla hace «abrir puente → cerrar puente», sin nada en medio. ¿Qué pasa?',o:['El puente queda abierto','Se abre y se cierra tan rápido que nadie cruza','El robot espera solo'],b:1,r:'Los bloques corren uno tras otro sin pausa. Si algo debe durar, hay que decirlo con «esperar».'},
  {q:'Kipu envía «listo» y Sisa tiene «al recibir «ya crucé»». ¿Qué hace Sisa?',o:['Nada','Lo mismo que Kipu','Cruza el puente'],b:0,r:'El mensaje tiene que ser exactamente el mismo en los dos programas.'},
- {q:'Tu compañero a veces tarda 2 segundos y a veces 6. ¿Qué conviene?',o:['Esperar 2','Esperar 6','Que te avise con un mensaje'],b:2,r:'Con 2 a veces te adelantas y con 6 a veces pierdes tiempo. El mensaje llega justo a tiempo.'}]}};
+ {q:'Tu compañero a veces tarda 2 segundos y a veces 6. ¿Qué conviene?',o:['Esperar 2','Esperar 6','Que te avise con un mensaje'],b:2,r:'Con 2 a veces te adelantas y con 6 a veces pierdes tiempo. El mensaje llega justo a tiempo.'}]},
+pichincha:{t:'Repetir',ir:'p1',
+ cuerpo:()=>`<article><h2>Repetir</h2><p>Cuando algo se hace muchas veces igual, no se escribe muchas veces. Se escribe <b>una</b> y se dice <b>cuántas</b>.</p><p><b>En la vida:</b> la entrenadora dice «veinte rebotes». No dice «rebota, rebota, rebota…».</p><div class="dos">${repe(20,['acc','rebotar la pelota'])}<p>El número va arriba. Lo que se repite va <b>adentro</b>.</p></div></article>
+ <article><h2>Adentro o afuera</h2><p>Lo de adentro se hace en <b>cada</b> vuelta. Lo de abajo, ya afuera, se hace <b>una sola vez</b>, al final.</p><p><b>En la vida:</b> lavas 6 platos y después apagas la luz. No la apagas con cada plato.</p><div class="dos"><div>${repe(6,['acc','enjabonar'],['acc','enjuagar'])}${bloques(['acc','apagar la luz'])}</div><p>Adentro caben <b>varios</b> bloques: se repite el grupo completo, en orden.</p></div></article>
+ <article><h2>Pruébalo: copia la pulsera</h2><p>Busca el pedacito que se repite. Luego mira si al final sobra algo.</p>
+ <div class="op">${PULSERAS.map((_,i)=>`<button data-u="${i}">Pulsera ${i+1}</button>`).join('')}</div><div class="fil"><b>Modelo</b><div class="pul" id="pmo"></div></div>
+ <div class="fil"><label for="apv"><b>Repetir</b></label><div class="op" style="margin:0"><input id="apv" type="number" min="1" max="12" value="2"><span>veces</span></div>
+ <b>Adentro</b><div><div class="pul" id="pad"></div><div class="op">${MULL('d')}</div></div><b>Afuera</b><div><div class="pul" id="paf"></div><div class="op">${MULL('f')}</div></div></div>
+ <div class="op"><button class="pri" id="apb">Tejer</button></div><div class="fil"><b>La tuya</b><div class="pul" id="pyo"></div></div><p class="res" id="apr1" role="status"></p><p class="tabla" id="aprt"></p></article>`,
+ inicio(){AP.u=0;AP.d=[];AP.f=[];AP.hechas=[];const pon=()=>{$('aprc').querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===AP.u));$('pmo').innerHTML=mullos(tejer(...PULSERAS[AP.u]));$('pad').innerHTML=mullos(AP.d);$('paf').innerHTML=mullos(AP.f);$('pyo').innerHTML='';$('apr1').textContent=''};pon();
+  $('aprc').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{AP.u=+b.dataset.u;AP.d=[];AP.f=[];pon()});
+  $('aprc').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const[l,c]=b.dataset.z,q=AP[l],m=l==='d'?4:2;if(c==='-')q.pop();else if(q.length<m)q.push(c);const lleno=c!=='-'&&q.length>=m;pon();if(lleno)$('apr1').textContent=`Aquí caben hasta ${m}.`});$('apb').onclick=probarPulsera},
+ preg:[
+ {q:'Programa: repetir 4 → (saltar, dar un paso). Debajo, afuera: recoger. ¿Cuántas veces recoge?',o:['4','1','8'],b:1,r:'«Recoger» está afuera: se hace una vez, cuando terminan las repeticiones.'},
+ {q:'¿Cómo se acorta «paso, salto, paso, salto, paso, salto»?',o:['repetir 6 → (paso, salto)','repetir 3 → paso, y afuera salto','repetir 3 → (paso, salto)'],b:2,r:'El pedacito que se repite es «paso, salto» y aparece 3 veces.'},
+ {q:'Barres 9 gradas y al terminar tocas el timbre una vez. ¿Dónde va «tocar el timbre»?',o:['Afuera, debajo de «repetir»','Adentro, al final','Adentro, al principio'],b:0,r:'Adentro sonaría 9 veces.'}]}};
 function aprende(id){const Q=LECCION[id];AP={id,modo:'es',n:3,hist:[],resp:[]};$('apr').setAttribute('aria-label','Aprende: '+Q.t);
  $('aprc').innerHTML=`<header><button class="ic" id="apx" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${Q.t}</h1></header>
  ${Q.cuerpo()}

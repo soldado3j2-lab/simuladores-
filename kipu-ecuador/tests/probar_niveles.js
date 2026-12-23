@@ -44,6 +44,19 @@ console.log('El concepto es necesario');
  const f=n=>jugar(L,L.sol.map(p=>p.map(h=>({...h,b:h.b.map(x=>x.t==='sa'?sa(n):x)}))),L.bot,20).r;ok(f(6)!=='win'&&f(7)==='win','s1: fuerza 6 no alcanza y 7 sí')}
 // Aprende de Carchi: el simulador dice lo mismo que el juego
 {const src=require('fs').readFileSync(__dirname+'/../src/js/50-aprende.js','utf8'),al=new Function(src.match(/const alcanza=.*/)[0]+'return alcanza')();let mal2=0;for(const[alt,h]of[[2,.5],[3,1],[5,2]])for(let n=1;n<=8;n++){const S=T.nuevo({v:[{m:`1K 1 ${alt} ${alt}/1S . . .`}]});T.iniciarTecla(S,[[K('KeyD',sa(n),T.mv('der',5))],[]]);S.teclas.add('KeyD');for(let i=0;i<150&&S.bots[0].x<2.6;i++)T.pasoTecla(S);if((S.bots[0].x>=2.5)!==al(n,h))mal2++}ok(!mal2,'Aprende de Carchi: las 24 combinaciones de fuerza y altura coinciden con el juego')}
+// Pichincha: hace falta «repetir», y con el número justo
+{const cam=(p,f)=>p.map(q=>q.map(function m(n){const r={...n};if(n.b)r.b=n.b.flatMap(x=>f(m(x)));return r})),sol=id=>N(id).sol,ju=(id,p,s=20)=>jugar(N(id),p,N(id).bot,s).r;
+ for(const id of['p1','p2','p3','p4','p5','d1']){const L=N(id),n=(l,t)=>l.reduce((a,x)=>a+(x.t===t)+n(x.b||[],t),0);
+  ok(L.sol.every(p=>Object.entries(L.tope).every(([t,m])=>n(p,t)<=m)),`${id}: la solución cabe en la mochila`);
+  ok(ju(id,cam(sol(id),x=>x.t==='R'?x.b:[x]))!=='win',`${id}: sin repetir no se gana`);
+  ok(ju(id,cam(sol(id),x=>x.t==='R'?[{...x,n:x.n-1}]:[x]))!=='win',`${id}: con una repetición menos no se gana`);
+  // toda la mochila de vueltas en fila, sin «repetir»
+  if(L.tope.gm)ok(ju(id,cam(sol(id),x=>x.t==='R'&&x.b[0].t==='gm'?Array(L.tope.gm).fill(x.b[0]):[x]))!=='win',`${id}: con las vueltas en fila no alcanza`)}
+ // aplastar la tecla muchas veces no suma vueltas: cada programa cuenta las suyas
+ {const L=N('p1'),S=T.nuevo(L);T.iniciarTecla(S,[[K('KeyQ',T.gm(),T.gm())],[]]);S.bots[0].x=2;let v=0;for(let f=0;f<1200;f++){S.teclas.clear();if(f%50<5)S.teclas.add('KeyQ');T.pasoTecla(S);v+=S.ev.filter(e=>e[0]==='vuelta').length}ok(v>30&&!S.open[0],`p1: ${v} vueltas en toques sueltos no abren la reja`)}
+ {const L=N('p4'),p=sol('p4'),q=[[K('KeyE',T.Re(8,T.gm(),en('listo'))),p[0][1]],p[1]];ok(ju('p4',q)!=='win','p4: con el mensaje adentro, Sisa se cae')}
+ for(const id of['p3','p5'])ok(ju(id,sol(id).map(p=>p.map(h=>h.t==='V'?K('KeyE',...h.b):h)),40)!=='win',`${id}: la rueda no obedece a una tecla`);
+ for(const id of['p2','p4','d1'])for(const k of[2,3])ok(ju(id,cam(sol(id),x=>x.t==='sa'?[sa(k)]:[x]))!=='win',`${id}: con fuerza ${k} no se sube`)}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}
