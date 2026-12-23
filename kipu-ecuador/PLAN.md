@@ -206,4 +206,6 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto
     node tests/probar_pantalla.js DIR    juega en el navegador con clics y teclas; guarda capturas en DIR
 
+**Detalle del mapa:** 967 casillas, dos cordilleras con valle, 16 volcanes, 8 ríos, 8 carreteras con buses, 25 ciudades y unos 30 sitios conocidos. Todo se ubica por longitud y latitud en `03-mapa.js`, así que agregar algo es añadir una línea. Los ríos y carreteras están trazados a mano y son aproximados.
+
 **Forma del mapa:** sale de Natural Earth (dominio público), pasada a casillas de 0,235°. En esa fuente Napo y Tungurahua vienen con el nombre cambiado; está corregido y la prueba revisa que las 23 capitales continentales caigan en su provincia (o a una casilla). Galápagos está más cerca y a otra escala, como en los mapas escolares.

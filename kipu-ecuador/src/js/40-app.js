@@ -97,7 +97,7 @@ const siguiente=()=>NIVELES.find(l=>!DBS.est[l.id])||NIVELES[0];
 const copia=p=>JSON.parse(JSON.stringify(p));
 // Trae de otros niveles los programas que se pueden usar aquí
 function heredar(ids){return[0,1].map(i=>{const pal=palDe(i),o=[],ok=l=>l.every(n=>pal.includes(n.t)&&(!n.b||ok(n.b))&&(!n.e||ok(n.e)));for(const id of ids)for(const h of(DBS.prog[id]||[[],[]])[i])if(ok([h])&&!o.some(q=>q.t===h.t&&q.k===h.k&&q.m===h.m))o.push(copia(h));return o})}
-function abrir(l){L=l;juegoPiezas=true;const i=NIVELES.indexOf(l),a=NIVELES[i-1];PR=DBS.prog[l.id]||(l.vacio?[[],[]]:heredar(l.hereda||[a.id]));hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.modo==='tecla'?.86:.78;cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
+function abrir(l){sinSombra=false;L=l;juegoPiezas=true;const i=NIVELES.indexOf(l),a=NIVELES[i-1];PR=DBS.prog[l.id]||(l.vacio?[[],[]]:heredar(l.hereda||[a.id]));hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.modo==='tecla'?.86:.78;cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
 function menu(){$('bplay').textContent=Object.keys(DBS.est).length?'Seguir jugando':'Jugar';$('bplay').onclick=()=>abrir(siguiente());
  $('pines').innerHTML=[...ORDEN].map((k,i)=>{const[id,nom]=TIERRA[k],l=NIVELES.filter(l=>l.pr===id),n=l.reduce((a,q)=>a+(DBS.est[q.id]||0),0),P=PROVS.find(p=>p.id===id);return`<button data-p="${id}" class="${l.length?'':'pronto'}${hecha(id)?' ok':''}" style="--c:${P?P.col:'#5b6475'}" aria-label="${i+1}, ${nom}: ${l.length?n+' de '+l.length*3+' estrellas':'muy pronto'}"><b>${i+1}</b><span>${nom}</span></button>`}).join('');ficha()}
 // Ficha de la provincia elegida
@@ -105,7 +105,7 @@ function ficha(){const id=W.sel,w=$('wl');w.hidden=!id;for(const e of $('pines')
  w.innerHTML=`<header><h2>${s.nom}</h2><button class="ic" id="wx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>`+
  (r?`<p class="pr"><b>${MUNDOS[r[2]].n}.</b> ${p?p.con[0].toUpperCase()+p.con.slice(1):'Aquí aprenderán: '+r[1]}.</p>`:'')+
  (p?`<div class="g">${p.aprende?`<button data-a="${p.id}" class="apr" style="--c:${p.col}">Aprende</button>`:''}${NIVELES.map((l,k)=>l.pr===id?`<button data-l="${k}" style="background:${p.col}" aria-label="${esc(l.n)}, ${DBS.est[l.id]||0} estrellas" title="${esc(l.n)}"><span${l.et?' class="et"':''}>${l.et||NIVELES.filter(q=>q.pr===id).indexOf(l)+1}</span><span class="st">${estrellas(DBS.est[l.id]||0)}</span></button>`:'').join('')}</div>`:r?'<p class="aun">Todavía estamos construyendo esta provincia.</p>':'')+
- `<p class="ani">${s.dato}</p>`;
+ `<p class="ani"><b>Capital:</b> ${s.cap}.<br>${s.dato}</p>`;
  $('wx').onclick=()=>{const e=$('pines').querySelector(`[data-p="${id}"]`);elegirProv(null);if(e)e.focus()}}
 const TONO={sierra:392,costa:523,oriente:330,islas:440};
 function elegirProv(id){W.sel=id;if(id){const s=SITIO[id];W.brinco[id]=0;pip(TONO[s.reg],.09);pip(TONO[s.reg]*1.5,.14,'triangle',.1,.08);if(s.n>=0)viajar(id)}ficha();mirar()}
@@ -123,14 +123,14 @@ $('bdes').onclick=deshacer;$('bbor').onclick=()=>{if(sel)borrar();else{foto();PR
 $('bcod').onclick=()=>{const c=$('code');c.hidden=!c.hidden;$('pb').hidden=!c.hidden;$('bcod').textContent=c.hidden?'Ver código':'Ver bloques';if(!c.hidden)codigo()};
 $('wrep').onclick=()=>{$('win').hidden=true;parar()};$('wnext').onclick=()=>{const s=NIVELES[NIVELES.indexOf(L)+1];s?abrir(s):casa()};
 // ---------- cámara
-const ptr=new Map;let pin=0;let tap=null;const zoom=k=>{if(W.mapa){cam.zm=Math.max(W.sel?.7:.4,Math.min(W.gen*1.15/cam.base,cam.zm*k));return}cam.zm=Math.max(.45,Math.min(1.7,cam.zm*k));cam.dist=cam.base*cam.zm};
+const ptr=new Map;let pin=0;let tap=null;const zoom=k=>{if(W.mapa){cam.zm=Math.max(W.sel?.6:.24,Math.min(W.gen*1.15/cam.base,cam.zm*k));return}cam.zm=Math.max(.45,Math.min(1.7,cam.zm*k));cam.dist=cam.base*cam.zm};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);tap=ptr.size===1?[e.clientX,e.clientY]:null});
 cv.addEventListener('pointerleave',()=>{if(W)W.sobre=null});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p){if(W.mapa){W.sobre=provinciaEn(e.offsetX,e.offsetY);cv.title=W.sobre?SITIO[W.sobre].nom:'';cv.style.cursor=W.sobre?'pointer':''}return}if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>7)tap=null;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;if(ptr.size===2){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pin)zoom(pin/d);pin=d}else if(W.mapa){if(!tap){const k=cam.dist*.66/cv.clientHeight;W.foco[0]-=dx*k;W.foco[2]-=dy*k*1.2;acotar()}}else{cam.yaw-=dx*.007;if(L.modo==='tecla')cam.yaw=Math.max(-.5,Math.min(.7,cam.yaw));cam.pit=Math.max(.18,Math.min(1.45,cam.pit+dy*.006))}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{if(tap&&n==='pointerup'&&W.mapa)elegirProv(provinciaEn(e.offsetX,e.offsetY));tap=null;ptr.delete(e.pointerId);if(ptr.size<2)pin=0});cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
 let CAL=1;function medir(){const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(devicePixelRatio||1,1.75)*CAL;cv.width=Math.max(2,w*d|0);cv.height=Math.max(2,h*d|0);if(modo==='casa'){if(W&&W.mapa)mirar();return}cam.sx=0;cam.sy=L.modo==='auto'?.1:-.02;encuadrar()}
 let lt=0,len=0,fr=0,roto=false;function bucle(t){if(roto)return;requestAnimationFrame(bucle);const raw=(t-lt)/1000;lt=t;if(document.hidden)return;
- if(raw<.4){len+=raw;if(++fr===50){if(len/50>.03&&CAL>.5){CAL*=.75;if(R.ss>1024)shadowSize(1024);medir()}len=fr=0}}
+ if(raw<.4){len+=raw;if(++fr===50){if(len/50>.03&&CAL>.5){CAL*=.75;if(R.ss>1024)shadowSize(1024);medir()}else if(len/50>.045&&W.mapa)sinSombra=true;len=fr=0}}
  const dt=Math.min(.1,raw);tic(dt);(W.mapa?cuadroMapa:cuadro)(Math.min(.05,dt),t/1000)}
 if(!gl){$('hc').querySelector('p').textContent='Este navegador no puede mostrar gráficos 3D (WebGL2). Actualízalo o activa la aceleración por hardware.';$('bplay').hidden=$('wl').hidden=true}
 else{initGL();icSon();vel();casa();boton();new ResizeObserver(medir).observe(cv);requestAnimationFrame(bucle);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();roto=true});cv.addEventListener('webglcontextrestored',()=>{initGL();W.mapa?casa():armar(W.S);roto=false;requestAnimationFrame(bucle)})}

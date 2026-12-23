@@ -21,7 +21,8 @@ function lathe(name,pr,seg=20,e=2,flat=false){const P=[],N=[],I=[];const sup=a=>
  lathe('cyl',[[0,-.5],[.46,-.5],[.5,-.46],[.5,.46],[.46,.5],[0,.5]],20);lathe('cone',[[0,-.5],[.5,-.5],[.47,-.42],[.03,.48],[0,.5]],14);
  lathe('cono',[[0,-.5],[.5,-.5],[.34,-.18],[.2,.18],[.11,.44],[.07,.5],[0,.46]],16);lathe('nieve',[[0,.02],[.29,.02],[.25,.13],[.145,.42],[.09,.53],[0,.51]],16);
  // versiones ligeras para el mapa, donde hay cientos de piezas pequeñas
- const s2=[];for(let i=0;i<=7;i++){const a=-Math.PI/2+i/7*Math.PI;s2.push([Math.cos(a)*.5,Math.sin(a)*.5])}lathe('bola',s2,10);mk2('sua',.24,1);lathe('cil',[[0,-.5],[.5,-.5],[.5,.5],[0,.5]],10);lathe('con',[[0,-.5],[.5,-.5],[0,.5]],9);
+ const s2=[];for(let i=0;i<=7;i++){const a=-Math.PI/2+i/7*Math.PI;s2.push([Math.cos(a)*.5,Math.sin(a)*.5])}lathe('bola',s2,10);mk2('sua',.24,1);lathe('cil',[[0,-.5],[.5,-.5],[.5,.5],[0,.5]],10);const s3=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+i/5*Math.PI;s3.push([Math.cos(a)*.5,Math.sin(a)*.5])}lathe('bolita',s3,7);{const P=[],N=[],I=[];for(let ax=0;ax<3;ax++)for(const s of[-.5,.5]){const b=P.length/3;for(const u of[-.5,.5])for(const v of[-.5,.5]){const p=[0,0,0],n=[0,0,0];p[ax]=s;p[(ax+1)%3]=u;p[(ax+2)%3]=v;n[ax]=s*2;P.push(...p);N.push(...n)}I.push(b,b+1,b+3,b,b+3,b+2)}mesh('cubo',P,N,I)}
+ lathe('con',[[0,-.5],[.5,-.5],[0,.5]],9);
  lathe('rock',[[0,-.5],[.42,-.5],[.5,-.1],[.36,.32],[0,.5]],6,2,true);lathe('under',[[0,-.5],[.16,-.4],[.36,0],[.5,.42],[.5,.5],[0,.5]],7,2,true);
  lathe('roof',[[0,-.5],[.5,-.5],[.5,-.4],[0,.5]],4,2,true);
  const tr=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI*2;tr.push([.44+Math.cos(a)*.06,Math.sin(a)*.06])}lathe('ring',tr,28);
@@ -75,6 +76,7 @@ function initGL(){
  R={main,dep,sky,glow,st:set(),dy:set(),hm,fb:gl.createFramebuffer(),sm:null,ss:0,ev:gl.createVertexArray()};shadowSize(2048)}
 function shadowSize(n){if(R.sm)gl.deleteTexture(R.sm);R.ss=n;R.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.sm);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,R.sm,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 // Listas de piezas: cada pieza es una malla + matriz + color + emisión
+let sinSombra=false;// se enciende solo en computadoras lentas
 let LIG=null;const LIGERO={ball:'bola',soft:'sua',cyl:'cil',box:'losa',cone:'con'};
 class Bag{constructor(){this.l={}}put(n,m,c,e=0){n=LIG&&LIG[n]||n;const a=this.l[n]||(this.l[n]=[]);a.push(...m,c[0],c[1],c[2],e)}clear(){for(const k in this.l)this.l[k].length=0}
  up(set){for(const n in set){const a=this.l[n],g=set[n];g.n=a?a.length/20:0;if(g.n){gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW)}}}}
@@ -85,7 +87,7 @@ function render(th,lights,rad,time){const T=TH[th],w=cv.width,h=cv.height,as=w/h
  const P=new Float32Array([1/(fy*as),0,0,0,0,1/fy,0,0,-cam.sx,-cam.sy,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),vp=M.mul(P,v);cam.vp=vp;cam.v=v;cam.fy=fy;cam.as=as;
  const l=Math.hypot(...T.dir),sd=T.dir.map(x=>x/l),lv=M.look([cam.t[0]+sd[0]*30,sd[1]*30,cam.t[2]+sd[2]*30],[cam.t[0],0,cam.t[2]]),lp=M.mul(new Float32Array([1/rad,0,0,0,0,1/rad,0,0,0,0,-2/59,0,0,0,-61/59,1]),lv);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
- gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.viewport(0,0,R.ss,R.ss);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.dep.p);gl.uniformMatrix4fv(R.dep.u.lp,false,lp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);drawSet(R.st,'ball');drawSet(R.dy,'quad');gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.viewport(0,0,R.ss,R.ss);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.dep.p);gl.uniformMatrix4fv(R.dep.u.lp,false,lp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);if(!sinSombra){drawSet(R.st,'ball');drawSet(R.dy,'quad')}gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
  const r=[v[0],v[4],v[8]],u=[v[1],v[5],v[9]],fw=[-v[2],-v[6],-v[10]];let s=R.sky;gl.useProgram(s.p);gl.disable(gl.DEPTH_TEST);gl.uniform3fv(s.u.r,r);gl.uniform3fv(s.u.u,u);gl.uniform3fv(s.u.f,fw);for(const k of['sky','hor','sea','mt','mt2'])gl.uniform3fv(s.u[k],T[k]);gl.uniform4f(s.u.k,fy*as,fy,-cam.sx,-cam.sy);gl.uniform1f(s.u.t,time);gl.uniform1f(s.u.nig,th==='noche'?1:0);gl.uniform1f(s.u.sno,T.sno===0?0:1);gl.bindVertexArray(R.ev);gl.drawArrays(gl.TRIANGLES,0,3);gl.enable(gl.DEPTH_TEST);
  s=R.main;gl.useProgram(s.p);gl.uniformMatrix4fv(s.u.vp,false,vp);gl.uniformMatrix4fv(s.u.lp,false,lp);gl.uniform3fv(s.u.eye,e);gl.uniform3fv(s.u.sd,sd);gl.uniform3fv(s.u.sc,T.sun.map(x=>x*T.si));gl.uniform3fv(s.u.amb,T.amb.map(x=>x*T.ai*1.25));gl.uniform3fv(s.u.gnd,T.gnd.map(x=>x*T.ai));gl.uniform3fv(s.u.hor,T.hor);gl.uniform1f(s.u.fogA,cam.dist+5);gl.uniform1f(s.u.tx,1/R.ss);gl.uniform2f(s.u.ho,...W.ho);
