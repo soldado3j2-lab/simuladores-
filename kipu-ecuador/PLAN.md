@@ -1,8 +1,12 @@
-# Kipu y Sisa por el Ecuador · plan (propuesta, 23 de diciembre de 2026)
+# Kipu y Sisa por el Ecuador · plan (23 de diciembre de 2026)
 
 Juego 3D para aprender a programar con bloques, **siempre entre dos**. Dos robots, **Kipu** (poncho rojo) y **Sisa** (poncho azul, nombre por confirmar), recorren el Ecuador de norte a sur, del páramo a Galápagos. Cada provincia enseña **un concepto**.
 
-Parte de «Kipu sobre las nubes». Todavía no se ha construido nada: este documento es para aprobar o cambiar.
+Parte de «Kipu sobre las nubes».
+
+**Decidido por el profesor (23 de diciembre):** es para **10.º**; hay **dos mundos**, uno que se juega con teclado como Robo Misiones y otro automático; los dos estudiantes trabajan en **una misma PC**.
+
+**Avance:** ya se puede jugar una primera versión con 7 niveles: 4 de Carchi con mando y 3 de Napo automáticos.
 
 ---
 
@@ -24,10 +28,22 @@ Parte de «Kipu sobre las nubes». Todavía no se ha construido nada: este docum
 ## 2. Cómo se juega entre dos
 
 - **Cada estudiante programa un robot.** Hay dos pestañas: 🔴 Kipu y 🔵 Sisa. Al pulsar ▶, los dos programas corren **juntos**.
-- **El tiempo va por turnos.** En cada turno, cada robot hace una acción. Así todo es exacto: el mismo programa da siempre el mismo resultado en cualquier PC.
+- **En el mundo automático, el tiempo va por turnos.** En cada turno, cada robot hace una acción. Así todo es exacto: el mismo programa da siempre el mismo resultado en cualquier PC.
 - **Línea de tiempo.** Debajo del mundo se ven los dos programas turno a turno, uno sobre otro, como dos pistas de música. Ahí se ve quién llegó antes y quién tuvo que esperar.
 - **Se gana solo si llegan los dos.** No hay camino para uno solo.
 - **Los dos aprenden lo mismo.** Los robots son iguales; lo que cambia es el puesto. En la misión siguiente se cambian los papeles.
+
+### Los dos mundos
+
+| | 🎮 Con mando | ⚙️ Automático |
+|---|---|---|
+| Provincias | Carchi, Imbabura, Pichincha, Cotopaxi y Tungurahua | Napo, Chimborazo, Azuay, Guayas, Manabí y Galápagos |
+| Cómo se juega | Cada uno programa sus teclas y maneja su robot en tiempo real | Se pulsa ▶ y los robots trabajan solos |
+| Qué se programa | «al presionar D → mover derecha 5» | «al empezar → avanzar 3» |
+| Qué exige | Programar bien la habilidad y coordinarse | Pensar todo antes y avisarse con mensajes |
+| Teclas | Kipu: W A S D, espacio, E, Q. Sisa: flechas, Enter, P, L | Ninguna |
+
+La enseñanza sigue una sola línea: primero programan lo que controlan y después programan robots que deciden solos.
 
 ### Estrellas
 
@@ -43,7 +59,7 @@ Parte de «Kipu sobre las nubes». Todavía no se ha construido nada: este docum
 
 1. **Tres versiones de cada nivel.** El mismo programa debe ganar en las tres. En Imbabura cambian los tiempos (una llama tarda más o menos en dejar el paso), y por eso hacen falta mensajes. Desde Cotopaxi cambia también el terreno, y por eso hacen falta sensores.
 2. **Mochila con límite.** En repetir y en funciones solo caben cierto número de bloques. Copiar y pegar no alcanza.
-3. **Límite de turnos.** Esperar «por si acaso» hace perder. Hay que avisarse con mensajes.
+3. **Límite de turnos** (mundo automático). Esperar «por si acaso» hace perder. Hay que avisarse con mensajes.
 4. **Nadie sobra.** Ningún nivel se gana si uno de los robots se queda quieto.
 5. **La computadora lo comprueba.** Una prueba automática revisa cada nivel: con la solución gana; sin el concepto, no; con un solo robot, tampoco.
 
@@ -103,7 +119,7 @@ Cada provincia trae una o dos mecánicas nuevas y vuelve a usar las anteriores.
 
 ## 6. Cómo es cada provincia por dentro
 
-Es la misma idea de Robo Misiones, pero todo en pareja. Primero va el **📘 Aprende**: el concepto con un ejemplo de la vida y un simulador pequeño.
+Es la misma idea de Robo Misiones, pero todo en pareja. En el mundo con mando, los niveles usan placas, rejas y alturas; en el automático, además, cambian de versión. Primero va el **📘 Aprende**: el concepto con un ejemplo de la vida y un simulador pequeño.
 
 | Nivel | Para qué sirve | Programa |
 |---|---|---|
@@ -134,17 +150,17 @@ Aquí los caminos **ya vienen medidos** para que los dos lleguen a tiempo. Todav
 
 ### 2. Imbabura · esperar y mensajes
 
-Los caminos **ya no están medidos**. Por eso aparece «esperar», y después se descubre que contar turnos a ojo no basta.
+También es con mando: aquí un robot le manda mensajes al otro. El programa de ejemplo de abajo es el mismo ejercicio en automático, que ya está en Napo («¡Listo!»).
 
 | Nivel | Qué pasa |
 |---|---|
-| 1. Espérame | El puente está solo mientras Sisa pisa la placa. Kipu usa «esperar 3 turnos» |
+| 1. Espérame | El puente está solo mientras Sisa pisa la placa. Una tecla abre, **espera** y vuelve |
 | 2. ¡Listo! | Una llama le cierra el paso a Sisa, y cada vez tarda distinto en irse. Sisa espera sola detrás de ella, pero Kipu no puede saber cuánto. Ella **envía** «listo» y Kipu avanza **al recibirlo** |
 | 3. La balsa | Uno jala cuando el otro avisa que ya subió |
 | 4. Ida y vuelta | Dos puentes y dos mensajes: «cruza» y «ya crucé» |
-| 5. Gran reto: cruzar el lago | Balsa, puentes y hombros, sin turnos de sobra |
+| 5. Gran reto: cruzar el lago | Balsa, puentes y hombros en un mismo recorrido |
 
-Así se verían los programas del nivel 2:
+Así se ven los programas en el mundo automático:
 
 ```
 🔵 Sisa                         🔴 Kipu
@@ -167,7 +183,7 @@ al recibir «ya crucé»
 
 | Fase | Qué se hace | Qué puede revisar usted |
 |---|---|---|
-| **1. Base para dos** | Dos programas a la vez, turnos, mensajes, línea de tiempo y casillas con varios pisos | Un nivel de prueba con los dos robots |
+| **1. Base para dos** (primera versión hecha) | Dos programas a la vez, turnos, mensajes, línea de tiempo y casillas con varios pisos | Un nivel de prueba con los dos robots |
 | **2. Carchi e Imbabura** | 10 niveles, sus Aprende y sus desafíos | **Jugarlos con una pareja de estudiantes** antes de seguir |
 | **3. Pichincha a Tungurahua** | Repetir, sensores y lógica; terrenos que cambian | 15 niveles más |
 | **4. Napo a Azuay** | Repetir hasta que, repetir doble y variables | 15 niveles más |
@@ -183,8 +199,10 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ---
 
-## 9. Lo que necesito que decida
+## 9. Archivos y pruebas
 
-1. **¿Para qué curso es?** Recomiendo **1.º BGU**: su juego actual está pausado, y listas y funciones le quedan bien. Si es para 8.º o 9.º, terminaría en Azuay o Guayas.
-2. **¿Automático o con teclado?** Recomiendo **automático**: arman los dos programas, pulsan ▶ y miran. Así importa el programa y no los reflejos. Robo Misiones usa teclado.
-3. **¿Los dos en una misma PC?** Recomiendo que **sí**, por turnos en el editor, como en Robo Misiones. Con una PC cada uno haría falta internet o pasarse un código.
+`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `10-motor3d.js` · `20-modelos.js` · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques).
+
+    python build.py                      → dist/kipu-ecuador.html
+    node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto
+    node tests/probar_pantalla.js DIR    juega en el navegador con clics y teclas; guarda capturas en DIR
