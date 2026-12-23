@@ -6,7 +6,7 @@ Parte de «Kipu sobre las nubes».
 
 **Decidido por el profesor (23 de diciembre):** es para **10.º**; hay **dos mundos**, uno que se juega con teclado como Robo Misiones y otro automático; los dos estudiantes trabajan en **una misma PC**.
 
-**Avance:** ya se puede jugar una primera versión con 7 niveles: 4 de Carchi con mando y 3 de Napo automáticos.
+**Avance:** se pueden jugar 14 niveles: Carchi completa (5), Imbabura completa (5, con su Aprende y el desafío de Esmeraldas) y 3 de Napo automáticos. Carchi todavía no tiene Aprende ni desafío.
 
 ---
 
@@ -136,29 +136,28 @@ Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: pri
 
 ## 7. Las dos primeras provincias, en detalle
 
-### 1. Carchi · secuencia y números
-
-Aquí los caminos **ya vienen medidos** para que los dos lleguen a tiempo. Todavía no hace falta esperar.
+### 1. Carchi · eventos, secuencia y números (hecha)
 
 | Nivel | Qué pasa |
 |---|---|
-| 1. Dos robots en el páramo | Cada uno llega a su base. Se aprende avanzar (número) y girar |
-| 2. La reja del frailejón | Sisa pisa una placa y abre el camino de Kipu |
-| 3. Hombros | Kipu se pone junto al muro. Sisa sube sobre él y alcanza la pieza |
-| 4. Uno por uno | Kipu abre para Sisa y después Sisa abre para Kipu |
-| 5. Gran reto: la laguna de El Voladero | Placas, hombros y escalones en un mismo recorrido |
+| 1. Dos robots en el páramo | Cada uno programa sus cuatro teclas y llega a su base |
+| 2. Escalones de la montaña | Con la fuerza de fábrica no se sube: hay que cambiar el número |
+| 3. La reja del frailejón | Uno pisa la placa para que pase el otro, y luego se turnan |
+| 4. Hombros | Uno se sube en la cabeza del otro para pasar el muro |
+| 5. Gran reto: las lagunas de El Voladero | Uno va por arriba y el otro por abajo, y se abren el camino |
 
-### 2. Imbabura · esperar y mensajes
+### 2. Imbabura · esperar y mensajes (hecha)
 
-También es con mando: aquí un robot le manda mensajes al otro. El programa de ejemplo de abajo es el mismo ejercicio en automático, que ya está en Napo («¡Listo!»).
+Como los estudiantes están sentados juntos, podrían avisarse de palabra y no programar el mensaje. Por eso **las casetas y las poleas obedecen solo a mensajes del compañero** (niveles 3, 4 y 5), y en el 2 Sisa no tiene teclas.
 
 | Nivel | Qué pasa |
 |---|---|
-| 1. Espérame | El puente está solo mientras Sisa pisa la placa. Una tecla abre, **espera** y vuelve |
-| 2. ¡Listo! | Una llama le cierra el paso a Sisa, y cada vez tarda distinto en irse. Sisa espera sola detrás de ella, pero Kipu no puede saber cuánto. Ella **envía** «listo» y Kipu avanza **al recibirlo** |
-| 3. La balsa | Uno jala cuando el otro avisa que ya subió |
-| 4. Ida y vuelta | Dos puentes y dos mensajes: «cruza» y «ya crucé» |
-| 5. Gran reto: cruzar el lago | Balsa, puentes y hombros en un mismo recorrido |
+| 1. Espérame | Kipu solo tiene la tecla E: abrir → **esperar** → cerrar. Mientras el puente está puesto, la reja de Sisa sigue cerrada |
+| 2. ¡Listo! | Se cambian los papeles. Sisa solo puede empezar con **«al recibir»** |
+| 3. La balsa | Avanza mientras alguien jala en la polea. Hay que devolverla para el segundo |
+| 4. Ida y vuelta | Sin «esperar»: un mensaje para abrir y otro para cerrar, primero para uno y después para el otro |
+| 5. Gran reto: cruzar el lago | Hombros para llegar a la polea, balsa para uno y puente para el otro |
+| Desafío (Esmeraldas): control remoto | Kipu maneja a los dos: Sisa se mueve solo con mensajes |
 
 Así se ven los programas en el mundo automático:
 
@@ -201,7 +200,7 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ## 9. Archivos y pruebas
 
-`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `10-motor3d.js` · `20-modelos.js` · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques).
+`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `10-motor3d.js` · `20-modelos.js` · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Imbabura).
 
     python build.py                      → dist/kipu-ecuador.html
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto

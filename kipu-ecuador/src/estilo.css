@@ -107,3 +107,11 @@ h1,h2,p{margin:0}
 @media(max-width:860px),(max-aspect-ratio:1/1){#lin{left:8px;right:8px;bottom:58px;padding:5px 8px;font-size:12px}#lin i{height:16px;font-size:10px}#tabs{padding:6px 10px 0}#tabs button{min-height:44px;font-size:15px}#hc{width:auto}#ctl{gap:5px}#ctl button{padding:0 9px!important;font-size:14px}}
 @media(max-height:720px) and (min-width:861px){#hc h1{font-size:36px}#hc{gap:10px;padding:12px 0}}
 #pil{white-space:nowrap;flex:none}
+#wl .g{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}#wl .g .et{font-size:15px}#wl .g .apr{background:#fff;color:var(--c);box-shadow:inset 0 0 0 3px var(--c);font-size:16px}
+#apr{position:fixed;inset:0;z-index:20;background:var(--soft);overflow:auto;user-select:text;-webkit-user-select:text}
+#aprc{max-width:860px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:18px}#aprc header{display:flex;align-items:center;gap:12px}#aprc h1{font-size:30px;line-height:1.1;font-weight:800}#aprc h2{font-size:21px;margin-bottom:6px}
+#aprc article{background:#fff;border-radius:20px;padding:20px 22px}#aprc article p+p{margin-top:8px}#aprc .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}#aprc .mini{display:grid;justify-items:start;gap:2px;pointer-events:none}
+#aprc .tiras{background:#17202b;color:#e3ebf2;border-radius:14px;padding:12px 14px;margin:14px 0 10px;display:grid;gap:8px;font-weight:650}#aprc .tira{display:grid;grid-template-columns:50px 1fr;align-items:center;gap:8px}#aprc .tira div{height:30px;border-radius:7px;background:#2a3644;position:relative;overflow:hidden}#aprc .tira i{position:absolute;top:0;bottom:0;font-weight:650;font-size:14px;line-height:30px;font-style:normal;padding-left:8px;white-space:nowrap;overflow:hidden;color:#fff}
+#aprc .op{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}#aprc .op button[aria-pressed=true]{background:var(--ink);color:#fff}#aprc .op input{width:64px;min-height:44px;border:2px solid var(--line);border-radius:12px;text-align:center;font-weight:700}
+#aprc .bien{background:#ddf5df}#aprc .mal{background:#ffe9d6}#aprc .res{font-weight:650;min-height:24px}#aprc .tabla{font-variant-numeric:tabular-nums;color:var(--mut)}
+@media(max-width:640px){#aprc .dos{grid-template-columns:1fr}}

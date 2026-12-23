@@ -10,6 +10,10 @@ function jugar(L,progs,bots,seg=60){const S=T.nuevo(L);T.iniciarTecla(S,progs);c
    else if(k==='coge'){S.teclas.add(K[5]);if(q.n>3)sig()}
    else if(k==='abre'){if(S.open[a])sig()}
    else if(k==='pasa'){if(S.bots[1-i].x>a)sig()}
+   else if(k==='tecla'){if(q.n<=2)S.teclas.add(a);if(q.n>8)sig()}
+   else if(k==='cierra'){if(!S.open[a])sig()}
+   else if(k==='sube'){if(S.bots[1-i].y>a)sig()}
+   else if(k==='balsa'){if(S.bal.lado===a&&!S.bal.mov&&q.n>10)sig()}
    else if(k==='espera'){if(q.n>a)sig()}});
   if(T.pasoTecla(S))return{r:'win',S,t:S.t}}return{r:'no',S}}
 for(const L of T.NIVELES){console.log(L.id,L.n);
@@ -24,6 +28,16 @@ console.log('El concepto es necesario');
 {let g=0;for(let a=1;a<9;a++)for(let b=1;b<9;b++)for(let c=1;c<9;c++)for(let d=1;d<9;d++)if(N('n3').v.every((v,i)=>T.simular(N('n3'),[[G(av(a)),V('listo',av(b),en('ya'))],[G(av(c),en('listo')),V('ya',av(d))]],i).r==='win'))g++;ok(!g,'n3: 4096 programas con pasos contados no ganan')}
 {const flojo=T.TODO.map(p=>p.map(h=>h.b[0].t==='sa'?K(h.k,sa(3)):h));ok(jugar(N('c2'),flojo,N('c2').bot,30).r!=='win','c2: con la fuerza de fábrica (3) no se sube');
  ok(jugar(N('c4'),T.TODO,[['ir',1,2],N('c4').bot[1]],30).r!=='win','c4: sin subirse al compañero no se alcanza el muro')}
+{const L=N('i1'),{ab,ce}=T,g=[[ab()],[ab(),ce()],[ce(),ab()],[ab(),es(1),ce()]].map(b=>jugar(L,[[K('KeyE',...b)],L.sol[1]],L.bot,15).r);ok(!g.includes('win'),'i1: no gana sin «esperar» ni con 1 segundo');}
+{const L=N('i3'),{jb}=T,tec=L.sol.map((p,i)=>p.map(h=>h.t==='K'&&h.b[0].t==='en'?K(h.k,jb()):h)),L2={...L,bot:L.bot};
+ ok(jugar(L,tec,L2.bot,30).r!=='win','i3: la polea no obedece a una tecla');ok(jugar(L,[L.sol[0],L.sol[1].filter(h=>h.t!=='V')],L.bot,30).r!=='win','i3: enviarse el mensaje a uno mismo no sirve')}
+{const L=N('i3'),S=T.nuevo(L);T.iniciarTecla(S,L.sol);const b=S.bots[1];Object.assign(b,{x:1,z:0});S.teclas.add('KeyQ');for(let f=0;f<20;f++)T.pasoTecla(S);S.teclas.clear();const x1=S.bal.x;b.z=1;for(let f=0;f<60;f++)T.pasoTecla(S);const x2=S.bal.x;b.z=0;for(let f=0;f<300;f++)T.pasoTecla(S);
+ ok(x1>2&&Math.abs(x2-x1)<.05&&S.bal.x>5.9,'i3: la balsa se detiene si sueltan la polea y sigue al volver')}
+{const L=N('i4');ok(jugar(L,L.sol.map(p=>p.filter(h=>h.m!=='ya crucé')),L.bot,30).r!=='win','i4: con un solo mensaje no se pasa')}
+// Lago de i5: nadie lo cruza de un salto, ni desde el muro ni desde la balsa parada
+{const L=N('i5');let g=0;for(const[x,y,z]of[[2.7,.5,1],[2.7,2.5,0],[3.4,.5,2],[2.7,1.45,3]])for(let c=0;c<14;c+=1){const S=T.nuevo(L);T.iniciarTecla(S,[T.TODO[0].map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h),[]]);const b=S.bots[0];Object.assign(b,{x,y,z});for(let f=0;f<120;f++){S.teclas.clear();S.teclas.add('KeyD');if(f>=c)S.teclas.add('Space');T.pasoTecla(S);if(b.x>9.3){g++;break}}}ok(!g,'i5: el lago no se cruza saltando')}
+// c5: por abajo no se llega a la base de Sisa sin el puente
+{const L=N('c5');let g=0;for(const x of[4,5,6,7,8,9,10])for(let c=0;c<30;c+=3){const S=T.nuevo(L);T.iniciarTecla(S,T.TODO);const b=S.bots[1];Object.assign(b,{x,z:2,y:x===4?1.5:x===7||x===8?1:.5});for(let f=0;f<90;f++){S.teclas.clear();S.teclas.add('ArrowUp');if(f>=c)S.teclas.add('ArrowRight');S.teclas.add('Enter');T.pasoTecla(S);if(b.z<.6&&b.x>8.4&&b.suelo){g++;break}}}ok(!g,'c5: Sisa no llega sola desde abajo')}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}

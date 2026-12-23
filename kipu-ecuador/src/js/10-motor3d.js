@@ -30,6 +30,8 @@ const TH={
  nevado:{sky:'#2c7fd0',hor:'#cfe6f8',sea:'#ffffff',mt:'#6f97bf',mt2:'#a9c6dd',cap:'#f2f7fc',cap2:'#e3edf7',soil:'#6d7f95',und:'#54657b',sun:'#fff6e6',amb:'#a5c6ee',gnd:'#8fa5bf',dir:[.6,.8,.35],si:2.1,ai:.8,leaf:'#2f7d6a'},
  noche:{sky:'#0a1534',hor:'#4b63a0',sea:'#6b7fb4',mt:'#24365f',mt2:'#1d2c50',cap:'#8b93a8',cap2:'#7a8299',soil:'#4d5570',und:'#3b425a',sun:'#a9c0ff',amb:'#4a62a8',gnd:'#2c3350',dir:[-.45,.9,.4],si:.85,ai:.75,leaf:'#2d6b5a'}};
 TH.selva={sky:'#4aa3c9',hor:'#d9efd2',sea:'#e6f4e2',mt:'#4f8f7c',mt2:'#4c9a63',cap:'#5fae3a',cap2:'#549f35',soil:'#7a4a2c',und:'#5a3a26',sun:'#fff2c4',amb:'#a5d3bd',gnd:'#5f7a45',dir:[.45,.95,.5],si:2.4,ai:.85,leaf:'#2f8a3c',sno:0};
+TH.lago={sky:'#3c94d8',hor:'#d6ecf5',sea:'#eef7fa',mt:'#4f7f86',mt2:'#6faa6a',cap:'#7fc043',cap2:'#71b23b',soil:'#80553a',und:'#654430',sun:'#fff0cf',amb:'#a7cfe8',gnd:'#71885a',dir:[.4,.95,.55],si:2.45,ai:.85,leaf:'#3a8a4e',sno:.12};
+TH.costa={sky:'#2fa0dc',hor:'#d5f1f2',sea:'#d9f3f1',mt:'#5a9a8c',mt2:'#5fae74',cap:'#efd595',cap2:'#e7c981',soil:'#c39a5e',und:'#8f6d43',sun:'#fff1c8',amb:'#abd8e4',gnd:'#a89468',dir:[.5,.95,.4],si:2.3,ai:.85,leaf:'#2f9a46',sno:0};
 for(const k in TH)for(const j in TH[k])if(typeof TH[k][j]==='string')TH[k][j]=hex(TH[k][j]);
 const V3=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in mat4 m;layout(location=6)in vec4 c;`,F3=`#version 300 es

@@ -1,6 +1,6 @@
 "use strict";
 // ===== Mundo: islas, personajes y animación =====
-const C={};for(const[k,v]of Object.entries({w:'#f6f4ee',red:'#cf2440',yel:'#f7b928',teal:'#1f9c94',dk:'#1a2230',cy:'#62f0ff',wood:'#7a4e2e',rk:'#8d939c',am:'#ffb23e',gr:'#4fd06a',llama:'#f3e6cf',ll2:'#d9c4a0',pr:'#dfe6cf',tile:'#c4552f',R:'#e23b3b',Y:'#f6c531',B:'#2f7bea',st:'#c9ced6',bat:'#35b957',pale:'#a9c987',pink:'#ef6f9c',sis:'#2b62d6',capi:'#8a5a34',capi2:'#6b4326',hoja:'#3f9a3a'}))C[k]=hex(v);
+const C={};for(const[k,v]of Object.entries({w:'#f6f4ee',red:'#cf2440',yel:'#f7b928',teal:'#1f9c94',dk:'#1a2230',cy:'#62f0ff',wood:'#7a4e2e',rk:'#8d939c',am:'#ffb23e',gr:'#4fd06a',llama:'#f3e6cf',ll2:'#d9c4a0',pr:'#dfe6cf',tile:'#c4552f',R:'#e23b3b',Y:'#f6c531',B:'#2f7bea',st:'#c9ced6',bat:'#35b957',pale:'#a9c987',pink:'#ef6f9c',sis:'#2b62d6',capi:'#8a5a34',capi2:'#6b4326',hoja:'#3f9a3a',agua:'#2b8fc4',agua2:'#3aa3d2',totora:'#c9b458'}))C[k]=hex(v);
 const rnd=(a,b=0)=>{const s=Math.sin(a*127.1+b*311.7)*43758.5453;return s-Math.floor(s)};
 const SB=new Bag,DB=new Bag,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W=null; // mundo actual
