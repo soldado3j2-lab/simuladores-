@@ -15,10 +15,13 @@ function lathe(name,pr,seg=20,e=2,flat=false){const P=[],N=[],I=[];const sup=a=>
  for(let i=0;i<pr.length-1;i++)for(let j=0;j<seg;j++){const q=[pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],b=P.length/3;const dr=pr[i+1][0]-pr[i][0],dy=pr[i+1][1]-pr[i][1],l=Math.hypot(dr,dy)||1;
   q.forEach((v,k)=>{P.push(...v);const jj=flat?j+.5:j+(k>1?1:0),a=jj/seg*Math.PI*2;let c=Math.cos(a),s=Math.sin(a);if(e>2){c=Math.sign(c)*Math.abs(c)**(e-1);s=Math.sign(s)*Math.abs(s)**(e-1);const m=Math.hypot(c,s);c/=m;s/=m}N.push(c*dy/l,-dr/l,s*dy/l)});
   I.push(b,b+1,b+2,b,b+2,b+3)}mesh(name,P,N,I)}
-{const mk=(n,r)=>{const P=[],N=[],I=[],g=[-.5,-.5+r*.3,-.5+r,.5-r,.5-r*.3,.5],k=g.length;for(let ax=0;ax<3;ax++)for(const s of[-.5,.5]){const b=P.length/3;for(const u of g)for(const v of g){const p=[0,0,0];p[ax]=s;p[(ax+1)%3]=u;p[(ax+2)%3]=v;const q=p.map(t=>Math.max(-.5+r,Math.min(.5-r,t))),d=p.map((t,i)=>t-q[i]),l=Math.hypot(...d);N.push(...d.map(t=>t/l));P.push(...q.map((t,i)=>t+d[i]/l*r))}
-  for(let i=0;i<k-1;i++)for(let j=0;j<k-1;j++){const a=b+i*k+j;I.push(a,a+1,a+k+1,a,a+k+1,a+k)}}mesh(n,P,N,I)};mk('box',.06);mk('soft',.22);
+{const mk=(n,r,s)=>{const P=[],N=[],I=[],g=s?[-.5,-.5+r,.5-r,.5]:[-.5,-.5+r*.3,-.5+r,.5-r,.5-r*.3,.5],k=g.length;for(let ax=0;ax<3;ax++)for(const s of[-.5,.5]){const b=P.length/3;for(const u of g)for(const v of g){const p=[0,0,0];p[ax]=s;p[(ax+1)%3]=u;p[(ax+2)%3]=v;const q=p.map(t=>Math.max(-.5+r,Math.min(.5-r,t))),d=p.map((t,i)=>t-q[i]),l=Math.hypot(...d);N.push(...d.map(t=>t/l));P.push(...q.map((t,i)=>t+d[i]/l*r))}
+  for(let i=0;i<k-1;i++)for(let j=0;j<k-1;j++){const a=b+i*k+j;I.push(a,a+1,a+k+1,a,a+k+1,a+k)}}mesh(n,P,N,I)};mk('box',.06);mk('soft',.22);const mk2=mk;mk('losa',.05,1);
  const sp=[];for(let i=0;i<=12;i++){const a=-Math.PI/2+i/12*Math.PI;sp.push([Math.cos(a)*.5,Math.sin(a)*.5])}lathe('ball',sp,18);
  lathe('cyl',[[0,-.5],[.46,-.5],[.5,-.46],[.5,.46],[.46,.5],[0,.5]],20);lathe('cone',[[0,-.5],[.5,-.5],[.47,-.42],[.03,.48],[0,.5]],14);
+ lathe('cono',[[0,-.5],[.5,-.5],[.34,-.18],[.2,.18],[.11,.44],[.07,.5],[0,.46]],16);lathe('nieve',[[0,.02],[.29,.02],[.25,.13],[.145,.42],[.09,.53],[0,.51]],16);
+ // versiones ligeras para el mapa, donde hay cientos de piezas pequeñas
+ const s2=[];for(let i=0;i<=7;i++){const a=-Math.PI/2+i/7*Math.PI;s2.push([Math.cos(a)*.5,Math.sin(a)*.5])}lathe('bola',s2,10);mk2('sua',.24,1);lathe('cil',[[0,-.5],[.5,-.5],[.5,.5],[0,.5]],10);lathe('con',[[0,-.5],[.5,-.5],[0,.5]],9);
  lathe('rock',[[0,-.5],[.42,-.5],[.5,-.1],[.36,.32],[0,.5]],6,2,true);lathe('under',[[0,-.5],[.16,-.4],[.36,0],[.5,.42],[.5,.5],[0,.5]],7,2,true);
  lathe('roof',[[0,-.5],[.5,-.5],[.5,-.4],[0,.5]],4,2,true);
  const tr=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI*2;tr.push([.44+Math.cos(a)*.06,Math.sin(a)*.06])}lathe('ring',tr,28);
@@ -72,7 +75,8 @@ function initGL(){
  R={main,dep,sky,glow,st:set(),dy:set(),hm,fb:gl.createFramebuffer(),sm:null,ss:0,ev:gl.createVertexArray()};shadowSize(2048)}
 function shadowSize(n){if(R.sm)gl.deleteTexture(R.sm);R.ss=n;R.sm=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,R.sm);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,n,n);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE);gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,R.sm,0);gl.drawBuffers([gl.NONE]);gl.bindFramebuffer(gl.FRAMEBUFFER,null)}
 // Listas de piezas: cada pieza es una malla + matriz + color + emisión
-class Bag{constructor(){this.l={}}put(n,m,c,e=0){const a=this.l[n]||(this.l[n]=[]);a.push(...m,c[0],c[1],c[2],e)}clear(){for(const k in this.l)this.l[k].length=0}
+let LIG=null;const LIGERO={ball:'bola',soft:'sua',cyl:'cil',box:'losa',cone:'con'};
+class Bag{constructor(){this.l={}}put(n,m,c,e=0){n=LIG&&LIG[n]||n;const a=this.l[n]||(this.l[n]=[]);a.push(...m,c[0],c[1],c[2],e)}clear(){for(const k in this.l)this.l[k].length=0}
  up(set){for(const n in set){const a=this.l[n],g=set[n];g.n=a?a.length/20:0;if(g.n){gl.bindBuffer(gl.ARRAY_BUFFER,g.ib);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(a),gl.DYNAMIC_DRAW)}}}}
 const cam={yaw:.5,pit:.72,dist:14,t:[0,0,0],sx:0,sy:0,eye:[0,0,0]};
 function drawSet(s,skip){for(const n in s){const g=s[n];if(!g.n||n===skip)continue;gl.bindVertexArray(g.vao);gl.drawElementsInstanced(gl.TRIANGLES,g.c,gl.UNSIGNED_SHORT,0,g.n)}}
