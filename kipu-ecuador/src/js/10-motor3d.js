@@ -37,10 +37,13 @@ TH.selva={sky:'#4aa3c9',hor:'#d9efd2',sea:'#e6f4e2',mt:'#4f8f7c',mt2:'#4c9a63',c
 TH.lago={sky:'#3c94d8',hor:'#d6ecf5',sea:'#eef7fa',mt:'#4f7f86',mt2:'#6faa6a',cap:'#7fc043',cap2:'#71b23b',soil:'#80553a',und:'#654430',sun:'#fff0cf',amb:'#a7cfe8',gnd:'#71885a',dir:[.4,.95,.55],si:2.45,ai:.85,leaf:'#3a8a4e',sno:.12};
 TH.quito={sky:'#3f8fd6',hor:'#dcebf5',sea:'#f4f7fb',mt:'#5d7a72',mt2:'#7da05c',cap:'#8fbf4a',cap2:'#84b344',soil:'#8d6244',und:'#6b4b37',sun:'#fff0d2',amb:'#a9c6e6',gnd:'#7d8a62',dir:[.42,.95,.5],si:2.5,ai:.85,leaf:'#4a8a46',sno:0};
 TH.banos={sky:'#4a96cc',hor:'#e6e3d6',sea:'#f0efe6',mt:'#4f7d6a',mt2:'#5d9a63',cap:'#6fb043',cap2:'#64a33b',soil:'#5b4a45',und:'#443836',sun:'#ffe9c4',amb:'#a9c9d6',gnd:'#66784f',dir:[.5,.95,.42],si:2.5,ai:.85,leaf:'#2f8a44',sno:0};
+TH.riel={...TH.quito,sky:'#4a94d2',cap:'#c9b45c',cap2:'#bfa950',soil:'#96643f',und:'#6d472f',leaf:'#7a9a46'};
+TH.cuenca={...TH.quito,cap:'#86bd55',cap2:'#7ab24a',soil:'#a9684a',und:'#7c4a36'};
 TH.costa={sky:'#2fa0dc',hor:'#d5f1f2',sea:'#d9f3f1',mt:'#5a9a8c',mt2:'#5fae74',cap:'#efd595',cap2:'#e7c981',soil:'#c39a5e',und:'#8f6d43',sun:'#fff1c8',amb:'#abd8e4',gnd:'#a89468',dir:[.5,.95,.4],si:2.3,ai:.85,leaf:'#2f9a46',sno:0};
+TH.puerto={...TH.costa,cap:'#cfc7b4',cap2:'#c3baa5',soil:'#a58a6a',und:'#75604a'};TH.playa={...TH.costa};TH.islas={...TH.costa,cap:'#a9b06a',cap2:'#9da45f',soil:'#5a5054',und:'#403a40',leaf:'#5d9a4a'};
 for(const k in TH)for(const j in TH[k])if(typeof TH[k][j]==='string')TH[k][j]=hex(TH[k][j]);
 // De día el mundo flota en el cielo: entre las nubes blancas se ve azul
-for(const k of['paramo','nevado','selva','lago','quito','banos','costa']){const T=TH[k];T.nub=[1.12,1.11,1.1];T.nub2=T.sky.map((q,i)=>q*.35+[.24,.38,.58][i]);T.sea=T.sky.map((q,i)=>q*.6+T.hor[i]*.4);T.mt=T.mt.map((q,i)=>q*.4+T.sky[i]*.6);T.mt2=T.mt2.map((q,i)=>q*.4+T.sky[i]*.6)}
+for(const k of['paramo','nevado','selva','lago','quito','banos','riel','cuenca','puerto','playa','islas','costa']){const T=TH[k];T.nub=[1.12,1.11,1.1];T.nub2=T.sky.map((q,i)=>q*.35+[.24,.38,.58][i]);T.sea=T.sky.map((q,i)=>q*.6+T.hor[i]*.4);T.mt=T.mt.map((q,i)=>q*.4+T.sky[i]*.6);T.mt2=T.mt2.map((q,i)=>q*.4+T.sky[i]*.6)}
 const V3=`#version 300 es
 precision highp float;layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in mat4 m;layout(location=6)in vec4 c;`,F3=`#version 300 es
 precision highp float;precision highp sampler2DShadow;`;

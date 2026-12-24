@@ -83,6 +83,21 @@ console.log('El concepto es necesario');
  for(const id of['t1','t2','t3','t4','t5','z1']){const L=N(id);for(const[t,f]of[['solo la primera pregunta',sola],['solo la segunda pregunta',c=>c.c2],['«y» por «o» y al revés',c=>({...c,op:c.op==='y'?'o':'y'})]])for(const i of[0,1]){const p=[...L.sol];p[i]=cambia(p[i],f);if(JSON.stringify(p[i])===JSON.stringify(L.sol[i]))continue;ok(!todos(L,p),`${id}: ${NOM[i]} con ${t} no gana`)}}
  for(const id of['t3','t5']){const L=N(id),q=n=>[L.sol[0],cambia(L.sol[1],c=>({...c,c2:{...c.c2,n}}))];ok(!todos(L,q(45)),`${id}: esperar viento menor que 45 la suelta con viento`);
   let g=0;for(let s=0;s<=14;s++){const sis=L.sol[1].map(h=>({...h,b:h.b.map((b,i)=>i===1?es(s):b)}));if(todos(L,[L.sol[0],sis]))g++}ok(!g,`${id}: esperar un tiempo fijo (0 a 14 s) no sirve`)}}
+// Mundo automático, de Napo a Galápagos: ningún bloque sobra y nada se puede reemplazar por un número escrito
+{const gana=(L,p)=>L.v.every((v,i)=>T.simular(L,p,i).r==='win'),cp=x=>JSON.parse(JSON.stringify(x));
+ const hojas=(l,f)=>l.forEach((n,i)=>{f(l,i,n);for(const k of['b','e'])if(n[k])hojas(n[k],f)});
+ for(const L of T.NIVELES.filter(l=>l.modo==='auto'&&!['n1','n2','n3'].includes(l.id))){
+  // sin cada uno de sus bloques (en x3, sin el primer paso la lista lleva un 0 que no hace daño)
+  let n=0,sobra=[];for(const i of[0,1]){let tot=0;hojas(L.sol[i],()=>tot++);for(let k=0;k<tot;k++){const p=cp(L.sol);let c=0,q=null;hojas(p[i],(l,j,x)=>{if(c++===k)q=[l,j,x]});if(q[2].t==='G'||q[2].t==='V'||q[2].t==='F')continue;q[0].splice(q[1],1);n++;if(gana(L,p)&&L.id+q[2].t!=='x3av')sobra.push(NOM[i]+' '+q[2].t)}}
+  ok(!sobra.length,`${L.id}: no sobra ninguno de los ${n} bloques ${sobra.join(', ')}`);
+  // cada número con nombre, cambiado por números fijos
+  {let n=0,malos=[];for(const i of[0,1]){const sitios=p=>{const o=[];(function r(x){if(x&&typeof x==='object')for(const k in x){if('n a b'.includes(k)&&typeof x[k]==='string'&&k!=='')o.push([x,k]);r(x[k])}})(p);return o};const tot=sitios(cp(L.sol[i])).length;for(let k=0;k<tot;k++)for(let v=0;v<=40;v++){const p=cp(L.sol),[x,q]=sitios(p[i])[k],ant=x[q];x[q]=v;n++;if(gana(L,p))malos.push(`${NOM[i]} ${ant}→${v}`)}}
+   if(n)ok(!malos.length,`${L.id}: ${n} programas con un número fijo no ganan ${malos.join(', ')}`)}
+  if(L.max){ok(L.sol.every(p=>T.contar(p)<=L.max),`${L.id}: la solución cabe en ${L.max} bloques`);
+   // sin repetir ni funciones, todo escrito en fila
+   const fila=(P,l,e={})=>l.reduce((a,n)=>a+(n.t==='R'?(typeof n.n==='number'?n.n:e.n||1)*fila(P,n.b,e):n.t==='fn'?fila(P,P.find(h=>h.f===n.f).b,{n:typeof n.n==='number'?n.n:e.n}):n.t==='E'?1+Math.max(fila(P,n.b,e),fila(P,n.e,e)):1+(n.b?fila(P,n.b,e):0)),0);
+   // (en h4 y g5, a Sisa le repite el trabajo cada mensaje)
+   if(['chimborazo','guayas'].includes(L.pr))ok(L.sol['h4 g5'.includes(L.id)?'some':'every'](p=>p.filter(h=>h.t!=='F').reduce((a,h)=>a+1+fila(p,h.b),0)>L.max),`${L.id}: escrito en fila no cabe`)}}}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}

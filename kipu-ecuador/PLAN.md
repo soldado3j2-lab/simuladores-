@@ -6,7 +6,7 @@ Parte de «Kipu sobre las nubes».
 
 **Decidido por el profesor (23 de diciembre):** es para **10.º**; hay **dos mundos**, uno que se juega con teclado como Robo Misiones y otro automático; los dos estudiantes trabajan en **una misma PC**.
 
-**Avance:** se pueden jugar 27 niveles: Carchi, Imbabura, Pichincha y Cotopaxi completas (5 niveles, Aprende y desafío cada una) y 3 de Napo automáticos. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias que flotan entre las nubes, con agua y playa junto a la costa, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
+**Avance:** están hechos los **64 niveles**: 55 de la ruta y 9 desafíos, en las 11 provincias, cada una con su Aprende. Falta probarlos con estudiantes y en una PC del laboratorio. Faltan también «Crea tu provincia», las cuentas y las notas. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias que flotan entre las nubes, con agua y playa junto a la costa, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
 
 ---
 
@@ -134,7 +134,7 @@ Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: pri
 
 ---
 
-## 7. Las cuatro primeras provincias, en detalle
+## 7. Las provincias, en detalle
 
 ### 1. Carchi · eventos, secuencia y números (hecha)
 
@@ -192,6 +192,32 @@ Cada nivel tiene **tres caminos seguidos** y el mismo programa debe pasar los tr
 
 El hielo que hace resbalar no se usó: el nivel ya tiene bastante con grietas, muros de hielo y cuerda.
 
+### 5. Tungurahua · y, o, no (hecha)
+
+| Nivel | Qué pasa |
+|---|---|
+| 1. Guaytambos de Ambato | Cosechar si está maduro **y no** tiene gusano, con un solo «si» |
+| 2. La Mama Tungurahua | Saltar si hay grieta **o** lava, atados con la cuerda |
+| 3. La tarabita | «Esperar hasta que» esté cargada **y** el viento sea menor que 30 |
+| 4. El huerto del volcán | Una pregunta con «o» para caminar y otra con «y» para cosechar |
+| 5. Gran reto: el Pailón del Diablo | Tarabita, viento, lava y grietas |
+| Desafío (Pastaza): verde y sano | Al revés: **no** maduro **y no** con gusano; en el agua hay caimanes |
+
+### 6 a 11. Mundo automático (hechas)
+
+Casi todos los niveles cambian de versión y el mismo programa debe ganar en todas. En Chimborazo y Guayas, además, cada robot tiene un número máximo de bloques.
+
+| Provincia | Niveles | Lo nuevo |
+|---|---|---|
+| **Napo** · repetir hasta que | Ahora van solos · ¡Listo! · Hasta la orilla · La curva del río · Reto: la selva sin mapa · Desafío (Orellana) | Los largos cambian: nadie los puede contar |
+| **Chimborazo** · repetir dentro de repetir | Los rieles de Alausí · La Nariz del Diablo · Tramos sin medir · Una estación a la vez · Reto: subir al Chimborazo · Desafío (Bolívar) | «Poner pieza» y máximo de bloques |
+| **Azuay** · variables y cuentas | El número de la caja · Un número por radio · Sumar los sombreros · El pedido de sombreros · Reto: la balanza · Desafío (Loja) | Letreros, teclados con alarma y mensajes que llevan un número |
+| **Guayas** · funciones | Las gradas de Las Peñas · La grúa · Del camión al barco · Muelles · Reto: el puerto no para · Desafío (Santa Elena) | Funciones con «n», cargas y una plataforma donde uno deja y el otro toma |
+| **Manabí** · listas | El tejido de Montecristi · Ruta de ballenas · Listas de cualquier largo · Ida y vuelta · Reto: el mapa del pescador | La lista guarda colores, distancias y hasta órdenes |
+| **Galápagos** · proyecto final | San Cristóbal · Santa Cruz · Isabela · Fernandina · Final: todas a casa | Rescatar tortugas con todo lo aprendido |
+
+La canoa, las lianas y las agujas del tren no se usaron: los niveles ya tenían suficiente con lo de arriba.
+
 Así se ven los programas en el mundo automático:
 
 ```
@@ -233,7 +259,7 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ## 9. Archivos y pruebas
 
-`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Carchi, Imbabura, Pichincha y Cotopaxi).
+`src/js/01-niveles.js` (niveles con mando y los 3 primeros de Napo) · `05-niveles-auto.js` (de Napo a Galápagos) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (los 11 Aprende).
 
     python build.py                      → dist/kipu-ecuador.html
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto

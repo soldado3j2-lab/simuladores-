@@ -2,8 +2,12 @@
 // Reglas del juego, sin pantalla: las usan el juego y las pruebas.
 const OBST='trwf',DX=[0,1,0,-1],DZ=[-1,0,1,0],NOMBRE=['Kipu','Sisa'],YH=h=>h*.5;
 function leerMapa(m){return m.split('/').map(r=>r.trim().split(/\s+/).map(t=>{const q=/^(\d)(?:~(\d))?([a-zA-Z]?)$/.exec(t);return q?{h:+q[1],d:q[2]?+q[2]:0,o:q[3]}:null}))}
-function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,roto:new Set,hoyo:new Set,visto:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
- G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o===(L.meta||'b'))S.tot++}));ponerBalsa(S);return S}
+function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,pila:{},num:{},nn:0,tec:[[],[]],ent:0,zona:{},pal:[false,false],roto:new Set,hoyo:new Set,visto:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
+ G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o===(L.meta||'b')||c.o==='V'||c.o==='P')S.tot++;
+  if(c.o==='P')S.pila[x+','+z]=1;if(c.o==='d'&&v.num)S.num[x+','+z]=v.num[S.nn++]}));
+ S.bots.forEach(b=>{b.va={};b.li=[];b.lleva=0});if(L.modo==='auto'&&!v.lim)v.lim=limite(L,vi);ponerBalsa(S);return S}
+// Turnos que se dan si el nivel no dice cuántos: los de la solución y un poco más
+function limite(L,vi){const v=L.v[vi];v.lim=600;const n=simular(L,L.sol,vi).S.turno;v.lim=0;return Math.ceil(n*1.3)+6}
 const celda=(S,x,z)=>S.G[z]&&S.G[z][x]||null;
 const canal=o=>'hmpcneigu'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
 const placa=c=>!!c&&(c.o==='p'||c.o==='q');
@@ -25,20 +29,34 @@ const cerrada=(S,c)=>c&&c.o&&((OBST.includes(c.o))||esReja(c.o)&&!pasable(S,c.o)
 const SENS={
  piso(S,b){return pisos(S,celda(S,b.x+DX[b.d],b.z+DZ[b.d])).includes(b.h)},
  pared(S,b){const c=celda(S,b.x+DX[b.d],b.z+DZ[b.d]);return !!c&&(!!cerrada(S,c)||c.h>b.h)},
- base(S,b){return enBase(S,b)},placa(S,b){return placa(celda(S,b.x,b.z))}};
-const pregunta=(S,b,c)=>SENS[c.s](S,b)!==!!c.no;
-function* correr(l,S,b){for(const n of l){
- if(n.t==='R')for(let i=0;i<n.n;i++){yield{k:'v',n};yield*correr(n.b,S,b)}
- else if(n.t==='H')while(!pregunta(S,b,n.c)){yield{k:'v',n};yield*correr(n.b,S,b)}
- else if(n.t==='I'||n.t==='E'){yield{k:'v',n};if(pregunta(S,b,n.c))yield*correr(n.b,S,b);else if(n.e)yield*correr(n.e,S,b)}
- else if(n.t==='av'||n.t==='es')for(let i=0;i<n.n;i++)yield{k:n.t,n};
+ base(S,b){return enBase(S,b)},placa(S,b){return placa(celda(S,b.x,b.z))},
+ pieza(S,b){const c=celda(S,b.x,b.z),k=clave(b.x,b.z);return !!c&&(c.o==='b'&&!S.got.has(k)||(S.pila[k]||0)>0)},letrero(S,b){return clave(b.x,b.z) in S.num},destino(S,b){const c=celda(S,b.x,b.z);return !!c&&'XZ'.includes(c.o||'-')},teclado(S,b){const c=celda(S,b.x,b.z);return !!c&&'TY'.includes(c.o||'-')},
+ cmp(S,b,c,q){const x=valor(S,b,q,c.a),y=valor(S,b,q,c.b);return c.q==='<'?x<y:c.q==='>'?x>y:x===y}};
+const pregunta=(S,b,c,q)=>SENS[c.s](S,b,c,q)!==!!c.no;
+// Un número puede ser fijo, un nombre (variable, letrero, dato, n, elemento, largo) o una cuenta {a,op,b}
+// q: lo que solo existe dentro del programa que corre: dato del mensaje, n de la función y elemento de la lista
+function valor(S,b,q,x){if(typeof x==='number')return x;if(x&&typeof x==='object'){const m=valor(S,b,q,x.a),n=valor(S,b,q,x.b);return x.op==='-'?m-n:x.op==='*'?m*n:m+n}
+ return x==='letrero'?S.num[clave(b.x,b.z)]||0:x==='dato'?q.dato||0:x==='n'?q.n||0:x==='elemento'?q.el||0:x==='largo'?b.li.length:b.va[x]||0}
+const veces=(S,b,q,x)=>Math.max(0,Math.min(60,valor(S,b,q,x)));
+function* correr(l,S,b,q){for(const n of l){
+ if(n.t==='R')for(let i=0,m=veces(S,b,q,n.n);i<m;i++){yield{k:'v',n};yield*correr(n.b,S,b,q)}
+ else if(n.t==='H')while(!pregunta(S,b,n.c,q)){yield{k:'v',n};yield*correr(n.b,S,b,q)}
+ else if(n.t==='I'||n.t==='E'){yield{k:'v',n};if(pregunta(S,b,n.c,q))yield*correr(n.b,S,b,q);else if(n.e)yield*correr(n.e,S,b,q)}
+ else if(n.t==='P')for(const el of[...b.li]){yield{k:'v',n};yield*correr(n.b,S,b,{...q,el})}
+ else if(n.t==='fn'){yield{k:'v',n};const F=S.progs[b.i].find(h=>h.t==='F'&&h.f===n.f);if(F&&(q.prof||0)<12)yield*correr(F.b,S,b,{...q,n:n.n===undefined?0:valor(S,b,q,n.n),prof:(q.prof||0)+1})}
+ // las cuentas no gastan turno
+ else if(n.t==='va'||n.t==='su'){b.va[n.v]=valor(S,b,q,n.n)+(n.t==='su'?b.va[n.v]||0:0);yield{k:'v',n}}
+ else if(n.t==='vl'){b.li=[];yield{k:'v',n}}
+ else if(n.t==='ag'){if(b.li.length<30)b.li.push(valor(S,b,q,n.n));yield{k:'v',n}}
+ else if(n.t==='tc'||n.t==='ex')yield{k:n.t,n,x:valor(S,b,q,n.n)};
+ else if(n.t==='av'||n.t==='es')for(let i=0,m=veces(S,b,q,n.n);i<m;i++)yield{k:n.t,n};
  else yield{k:n.t,n}}}
-function iniciarAuto(S,progs){S.hilos=progs.map((p,i)=>p.filter(h=>h.t==='G').map(h=>({g:correr(h.b,S,S.bots[i]),h})));S.progs=progs;S.linea=[[],[]]}
+function iniciarAuto(S,progs){S.hilos=progs.map((p,i)=>p.filter(h=>h.t==='G').map(h=>({g:correr(h.b,S,S.bots[i],{}),h})));S.progs=progs;S.linea=[[],[]]}
 // Hace un turno. Devuelve qué hizo cada robot y si terminó: 'win', 'fall', 'fin', 'lim'
 function turnoAuto(S){S.turno++;if(S.v.cap&&S.turno>=S.v.cap)S.cap=true;const ev=[],env=[];
  // mensajes del turno anterior
- // (un robot no se escucha a sí mismo)
- for(const{m,de}of S.msgs)S.progs.forEach((p,i)=>i!==de&&p.forEach(h=>{if(h.t==='V'&&h.m===m&&!S.hilos[i].some(q=>q.h===h))S.hilos[i].push({g:correr(h.b,S,S.bots[i]),h})}));S.msgs=[];
+ // (un robot no se escucha a sí mismo; si está ocupado, el mensaje espera su turno)
+ for(const{m,de,x}of S.msgs)S.progs.forEach((p,i)=>i!==de&&p.forEach(h=>{if(h.t==='V'&&h.m===m&&S.hilos[i].length<12){if(Array.isArray(x))S.bots[i].li=[...x];S.hilos[i].push({g:correr(h.b,S,S.bots[i],{dato:Array.isArray(x)?0:x}),h})}}));S.msgs=[];
  let activo=false;
  S.bots.forEach((b,i)=>{let a=null;if(b.pend){a=b.pend;b.pend=null}else for(let j=0;j<S.hilos[i].length&&!a;){let q,v=0;const H=S.hilos[i][j];do q=H.g.next();while(!q.done&&q.value.k==='v'&&++v<60);if(q.done)S.hilos[i].splice(j,1);else a=q.value}
   const e={i,k:a?a.k:'',n:a&&a.n,x:b.x,z:b.z,h:b.h,d:b.d,tx:b.x,tz:b.z,th:b.h,td:b.d,res:'ok'};ev.push(e);if(!a)return;activo=true;
@@ -51,13 +69,20 @@ function turnoAuto(S){S.turno++;if(S.v.cap&&S.turno>=S.v.cap)S.cap=true;const ev
     else{b.h=h}
     if(e.res!=='choca'){b.x=x;b.z=z}}
    e.qx=x;e.qz=z}
-  else if(a.k==='re'){const id=b.x+','+b.z,c=celda(S,b.x,b.z);if(c.o==='b'&&!S.got.has(id))S.got.add(id);else e.res='nada'}
+  else if(a.k==='re'){const id=b.x+','+b.z,c=celda(S,b.x,b.z);if(c&&c.o==='b'&&!S.got.has(id))S.got.add(id);else e.res='nada'}
+  else if(a.k==='po'){const id=b.x+','+b.z,c=celda(S,b.x,b.z);if(c&&c.o==='V'&&!S.got.has(id))S.got.add(id);else e.res='nada'}
+  // tomar y dejar: una carga a la vez. Se deja en la plataforma (X) o en el destino (Z)
+  else if(a.k==='to'){const id=b.x+','+b.z;if(!b.lleva&&S.pila[id]>0){S.pila[id]--;b.lleva=1}else e.res='nada'}
+  else if(a.k==='de'){const id=b.x+','+b.z,c=celda(S,b.x,b.z);if(b.lleva&&c&&'XZ'.includes(c.o||'-')&&!(S.L.cabe&&c.o==='Z'&&S.zona[id])){b.lleva=0;if(c.o==='Z'){S.got.add('e'+S.ent++);S.zona[id]=(S.zona[id]||0)+1}else S.pila[id]=(S.pila[id]||0)+1}else e.res='nada'}
+  // teclear: la clave puede tener varios números, en orden. Un número equivocado hace sonar la alarma
+  else if(a.k==='tc'){const c=celda(S,b.x,b.z),k=c&&'TY'.indexOf(c.o||'-');e.x2=a.x;if(k>=0&&!S.pal[k]){const K=S.v.clave[k],t=S.tec[k];t.push(a.x);if(K[t.length-1]!==a.x)e.res='mal';else if(t.length===K.length)S.pal[k]=true}else e.res='nada'}
+  else if(a.k==='ex'){env.push({m:a.n.m,de:i,x:a.x});e.x2=a.x}else if(a.k==='el')env.push({m:a.n.m,de:i,x:[...b.li]})
   else if(a.k==='en')env.push({m:a.n.m,de:i});
   e.tx=b.x;e.tz=b.z;e.th=b.h;e.td=b.d});
  S.msgs=env;pisar(S,S.bots.map(b=>[b.x,b.z]));
  for(const b of S.bots){const c=celda(S,b.x,b.z);if(ev[b.i].res!=='cae'&&!pisos(S,c).includes(b.h))ev[b.i].res='cae'}
- ev.forEach((e,i)=>S.linea[i].push(e.res==='cae'?'cae':e.res==='espera'?'espera':e.k));
- let fin='';if(ev.some(e=>e.res==='cae'))fin='fall';else if(S.bots.every(b=>enBase(S,b)))fin='win';else if(!activo&&!env.length)fin='fin';else if(S.turno>=S.v.lim)fin='lim';
+ ev.forEach((e,i)=>S.linea[i].push(e.res==='cae'||e.res==='mal'?'cae':e.res==='espera'?'espera':e.k));
+ let fin='';if(ev.some(e=>e.res==='cae'))fin='fall';else if(ev.some(e=>e.res==='mal'))fin='mal';else if((!S.L.todo||S.got.size===S.tot)&&S.bots.every(b=>enBase(S,b)))fin='win';else if(!activo&&!env.length)fin='fin';else if(S.turno>=S.v.lim)fin='lim';
  return{ev,fin}}
 function pisar(S,pos){const on=[false,false];for(const[x,z]of pos){const c=celda(S,x,z);if(placa(c))on[canal(c.o)]=true}
  for(let i=0;i<2;i++)S.open[i]=on[i]||!!(S.pal&&S.pal[i])||!!S.L.traba&&S.open[i]}
