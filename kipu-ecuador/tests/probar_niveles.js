@@ -1,7 +1,7 @@
 // Cada nivel gana con su solución y no gana cuando falta un robot o el concepto.
 const T=require('./cargar.js');let mal=0;const ok=(c,t)=>{console.log((c?'  bien  ':'  MAL   ')+t);if(!c)mal++};
 // Robot de prueba: aprieta las teclas programadas para seguir una lista de pasos
-function jugar(L,progs,bots,seg=60){const S=T.nuevo(L);T.iniciarTecla(S,progs);const e=[0,0].map(()=>({i:0,n:0,sube:0}));
+function jugar(L,progs,bots,seg=60,vi=0){const S=T.nuevo(L,vi);T.iniciarTecla(S,progs);const e=[0,0].map(()=>({i:0,n:0,sube:0}));
  const tec=[['KeyD','KeyA','KeyW','KeyS','Space','KeyE'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','KeyP']];
  for(let f=0;f<seg*60;f++){S.teclas.clear();S.bots.forEach((b,i)=>{const P=bots[i]||[],q=e[i];if(q.i>=P.length)return;const[k,a,c]=P.slice(q.i,q.i+3),K=tec[i];q.n++;const sig=()=>{q.i+=3;q.n=0};
    const ir=()=>{const dx=a-b.x,dz=c-b.z;if(Math.abs(dx)>.07)S.teclas.add(dx>0?K[0]:K[1]);if(Math.abs(dz)>.07)S.teclas.add(dz<0?K[2]:K[3]);return Math.abs(dx)<=.07&&Math.abs(dz)<=.07};
@@ -21,7 +21,8 @@ for(const L of T.NIVELES){console.log(L.id,L.n);
  if(L.modo==='auto'){L.v.forEach((v,i)=>{const r=T.simular(L,L.sol,i);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana la versión ${i+1} en ${r.S.turno} turnos (límite ${v.lim}), piezas ${r.S.got.size}/${r.S.tot} ${r.r}`)});
   const gana=p=>L.v.every((v,i)=>T.simular(L,p,i).r==='win');
   ok(!gana([L.sol[0],[]]),'no gana con Sisa quieta');ok(!gana([[],L.sol[1]]),'no gana con Kipu quieto')}
- else{const r=jugar(L,L.sol,L.bot);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana jugando con las teclas en ${(r.t||0).toFixed(1)} s, piezas ${r.S.got.size}/${r.S.tot} ${r.r==='win'?'':JSON.stringify(r.S.bots.map(b=>[b.x,b.y,b.z].map(q=>+q.toFixed(2))))}`);
+ else{for(let i=1;i<L.v.length;i++){const r=jugar(L,L.sol,L.bot,60,i);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana el camino ${i+1} en ${(r.t||0).toFixed(1)} s ${r.r==='win'?'':JSON.stringify(r.S.bots.map(b=>[b.x,b.y,b.z].map(q=>+q.toFixed(2))))}`)}
+  const r=jugar(L,L.sol,L.bot);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana jugando con las teclas en ${(r.t||0).toFixed(1)} s, piezas ${r.S.got.size}/${r.S.tot} ${r.r==='win'?'':JSON.stringify(r.S.bots.map(b=>[b.x,b.y,b.z].map(q=>+q.toFixed(2))))}`);
   ok(jugar(L,[L.sol[0],[]],L.bot,30).r!=='win','no gana con Sisa sin programa');ok(jugar(L,[[],L.sol[1]],L.bot,30).r!=='win','no gana con Kipu sin programa')}}
 const N=id=>T.NIVELES.find(l=>l.id===id),{G,V,av,en,es,HQ,K,sa}=T;
 console.log('El concepto es necesario');
@@ -57,6 +58,24 @@ console.log('El concepto es necesario');
  {const L=N('p4'),p=sol('p4'),q=[[K('KeyE',T.Re(8,T.gm(),en('listo'))),p[0][1]],p[1]];ok(ju('p4',q)!=='win','p4: con el mensaje adentro, Sisa se cae')}
  for(const id of['p3','p5'])ok(ju(id,sol(id).map(p=>p.map(h=>h.t==='V'?K('KeyE',...h.b):h)),40)!=='win',`${id}: la rueda no obedece a una tecla`);
  for(const id of['p2','p4','d1'])for(const k of[2,3])ok(ju(id,cam(sol(id),x=>x.t==='sa'?[sa(k)]:[x]))!=='win',`${id}: con fuerza ${k} no se sube`)}
+// Cotopaxi: ningún programa sin preguntas sirve para los tres caminos
+{const{pa,sl,pi,Re,SN,Si}=T,todos=(L,p,s=25)=>L.v.every((v,i)=>jugar(L,p,L.bot,s,i).r==='win'),D='der';
+ // todas las filas de hasta 4 bloques, en una tecla. Se prueba cada robot con su compañero bien programado
+ for(const[id,B]of[['k1',[pa(D),pi(D)]],['k2',[pa(D),sl(D)]]]){const L=N(id);let filas=[[]],n=0,g=0;for(let k=1;k<=4;k++){filas=filas.flatMap(f=>B.map(b=>[...f,b]));for(const f of filas)for(const i of[0,1]){if(Object.entries(L.tope||{}).some(([t,m])=>f.filter(b=>b.t===t).length>m))continue;n++;const p=[...L.sol];p[i]=[K(L.teclas[i][0],...f)];if(todos(L,p))g++}}ok(!g,`${id}: ${n} programas sin «si» no ganan los tres caminos`)}
+ const L3=N('k3'),L4=N('k4'),L5=N('k5'),LR=N('r1');
+ {let n=0,g=0;for(const a of[[pa(D)],[sl(D)],[pa(D),sl(D)],[sl(D),pa(D)]])for(let k=3;k<=12;k++){n++;if(todos(L3,[[K('KeyE',en('listo'),Re(k,...a))],L3.sol[1]]))g++}for(const a of[[pa(D)],[pi(D),pa(D)],[pa(D),pi(D)]])for(let k=3;k<=12;k++){n++;if(todos(L3,[L3.sol[0],[V('listo',Re(k,...a))]]))g++}ok(!g,`k3: ${n} programas con «repetir» y sin «si» no ganan`)}
+ ok(!todos(L3,[[K('KeyE',...L3.sol[0][0].b.slice(1),en('listo'))],L3.sol[1]]),'k3: avisar al final no sirve, la cuerda frena a Kipu');
+ ok(!todos(L3,[[K('KeyE',en('listo'),SN('grieta',D,[sl(D)],[pa(D)]))],L3.sol[1]]),'k3: preguntar una sola vez no alcanza');
+ for(const k of[6,8])ok(!todos(L4,L4.sol.map(p=>p.map(h=>({...h,b:h.b.map(b=>b.t==='R'?{...b,n:k}:b)})))),`k4: con ${k} pasos no se llega`);
+ ok(!todos(L4,[L4.sol[0],[K('KeyP',en('listo'),L4.sol[1][0].b[0])]]),'k4: si avisa antes de la placa, Kipu se pierde');
+ {let g=0;for(let m=0;m<128;m++){const f=q=>[...Array(7)].map((_,i)=>pa(m>>i&1?q:D));if(todos(L4,[L4.sol[0],[K('KeyP',...f('fre'),en('listo'))]])||todos(L4,[[V('listo',...f('fon'))],L4.sol[1]]))g++}ok(!g,'k4: ninguno de los 128 caminos fijos sirve para los tres senderos')}
+ const sol5=x=>L5.sol.map(p=>p.map(h=>({...h,b:h.b.map(b=>b.t==='R'&&b.n===8?{...b,b:x}:b)})));
+ ok(!todos(L5,sol5([SN('grieta',D,[sl(D)],[pa(D)])])),'k5: sin preguntar por el hielo no se gana');ok(!todos(L5,sol5([Si('hielo',D,pi(D)),pa(D)])),'k5: sin preguntar por la grieta no se gana');ok(!todos(L5,sol5([SN('grieta',D,[sl(D)],[pi(D),pa(D)])])),'k5: picar siempre no sirve');
+ const solR=(...x)=>LR.sol.map(p=>p.map(h=>({...h,b:h.b.map(b=>b.t==='R'?{...b,b:x}:b)})));const paso=SN('grieta',D,[sl(D)],[pa(D)]);
+ ok(!todos(LR,solR(paso,T.re())),'r1: cosechar sin mirar corta una verde');ok(!todos(LR,solR(paso)),'r1: sin cosechar no se gana');ok(!todos(LR,[[K('KeyE',en('listo'),LR.sol[0][0].b[0])],LR.sol[1]]),'r1: si avisa antes de la placa, Sisa no pasa');
+ // la cuerda: nadie se aleja más de 3 y, si uno cae, regresa al último lugar firme
+ {const L=N('k2'),S=T.nuevo(L);T.iniciarTecla(S,L.sol);let m=0,sal=0;for(let f=0;f<900;f++){S.teclas.clear();if(f%50<3)S.teclas.add('KeyD');T.pasoTecla(S);m=Math.max(m,Math.hypot(S.bots[0].x-S.bots[1].x,S.bots[0].z-S.bots[1].z))}ok(m<3.15&&S.bots[0].x<2.4,'k2: sin Sisa, Kipu no pasa de la segunda casilla');
+  const Q=T.nuevo(L);T.iniciarTecla(Q,[[K('KeyD',pa(D))],[]]);for(let f=0;f<420;f++){Q.teclas.clear();if(f<300&&f%100<3)Q.teclas.add('KeyD');T.pasoTecla(Q);sal+=Q.ev.filter(e=>e[0]==='salva').length}ok(sal===2&&Math.abs(Q.bots[0].x-1)<.05&&Q.bots[0].suelo,`k2: cada vez que cae, la cuerda lo devuelve a la casilla firme (${sal} caídas)`)}}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}

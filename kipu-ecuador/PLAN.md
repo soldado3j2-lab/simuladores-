@@ -6,7 +6,7 @@ Parte de «Kipu sobre las nubes».
 
 **Decidido por el profesor (23 de diciembre):** es para **10.º**; hay **dos mundos**, uno que se juega con teclado como Robo Misiones y otro automático; los dos estudiantes trabajan en **una misma PC**.
 
-**Avance:** se pueden jugar 21 niveles: Carchi, Imbabura y Pichincha completas (5 niveles, Aprende y desafío cada una) y 3 de Napo automáticos. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias que flotan entre las nubes, con agua y playa junto a la costa, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
+**Avance:** se pueden jugar 27 niveles: Carchi, Imbabura, Pichincha y Cotopaxi completas (5 niveles, Aprende y desafío cada una) y 3 de Napo automáticos. La pantalla principal es el **mapa del Ecuador en 3D**: 24 provincias que flotan entre las nubes, con agua y playa junto a la costa, cada una con sus animales; Kipu y Sisa viajan por la ruta y los niveles se abren tocando la provincia.
 
 ---
 
@@ -93,7 +93,7 @@ Cada provincia trae una o dos mecánicas nuevas y vuelve a usar las anteriores.
 | 1 | **Carchi**, páramo de El Ángel | **Secuencia y números** | Placas y hombros | Entre frailejones, cada paso cuenta: «avanzar 3» no es «avanzar 4» |
 | 2 | **Imbabura**, lago San Pablo | **Esperar y mensajes** | Puente pisado y balsa | Uno espera en la orilla hasta que el otro avisa «¡listo!» |
 | 3 | **Pichincha**, Quito y el teleférico | **Repetir** | Manivela y piedra pesada | Gradas y vueltas de manivela: lo mismo muchas veces |
-| 4 | **Cotopaxi**, el volcán | **Sensores, si y si no** | Cordada, hielo y grietas | Las grietas cambian de lugar: hay que mirar antes de pisar |
+| 4 | **Cotopaxi**, el volcán | **Sensores, si y si no** | Cordada, bloques de hielo y grietas tapadas | Las grietas cambian de lugar: hay que mirar antes de pisar |
 | 5 | **Tungurahua**, Baños y las cascadas | **y, o, no** y comparaciones | Tarabita y compuertas | Sale solo si está cargada **y no** hay viento |
 | 6 | **Napo**, río y selva | **Repetir hasta que** | Canoa y lianas | Nadie sabe cuánto mide el río: se rema **hasta** ver la orilla |
 | 7 | **Chimborazo**, Nariz del Diablo | **Repetir dentro de repetir** | Tren y agujas | El zigzag repite tramos, y cada tramo repite pasos |
@@ -134,7 +134,7 @@ Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: pri
 
 ---
 
-## 7. Las tres primeras provincias, en detalle
+## 7. Las cuatro primeras provincias, en detalle
 
 ### 1. Carchi · eventos, secuencia y números (hecha)
 
@@ -177,6 +177,21 @@ Para que «repetir» sea obligatorio hay una **mochila**: solo caben 1 o 2 bloqu
 
 La «piedra pesada» del punto 5 no se usó: con la manivela y el teleférico alcanza. Queda para otra provincia.
 
+### 4. Cotopaxi · sensores, si y si no (hecha)
+
+Cada nivel tiene **tres caminos seguidos** y el mismo programa debe pasar los tres. Las grietas están tapadas por la nieve: el estudiante no las ve, pero el sensor sí. Además hay una sola tecla, así que quien decide es el programa. Los robots van **atados**: no pueden alejarse más de 3 casillas y, si uno cae, la cuerda lo devuelve a la última casilla firme.
+
+| Nivel | Qué pasa |
+|---|---|
+| 1. Muros de hielo | «Si hay hielo → picar». Picar donde no hay hielo abre un hoyo, así que hay que preguntar |
+| 2. La nieve engaña | «Si hay grieta → salto largo, si no → un paso» |
+| 3. La cordada | La pregunta va dentro de «repetir». Kipu tiene grietas y Sisa, hielo |
+| 4. El sendero cambia | El sendero dobla en otro lugar cada vez; el sensor decide hacia dónde. Empieza Sisa y le pone un puente a Kipu |
+| 5. Gran reto: la cumbre | Un «si» dentro de otro, más tres gradas al final |
+| Desafío (Los Ríos): la cosecha de cacao | Dos preguntas por paso: agua para avanzar y color para cosechar solo lo maduro |
+
+El hielo que hace resbalar no se usó: el nivel ya tiene bastante con grietas, muros de hielo y cuerda.
+
 Así se ven los programas en el mundo automático:
 
 ```
@@ -218,7 +233,7 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ## 9. Archivos y pruebas
 
-`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Carchi, Imbabura y Pichincha).
+`src/js/01-niveles.js` (niveles) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (Aprende de Carchi, Imbabura, Pichincha y Cotopaxi).
 
     python build.py                      → dist/kipu-ecuador.html
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto

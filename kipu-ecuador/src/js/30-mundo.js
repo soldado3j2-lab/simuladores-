@@ -8,9 +8,10 @@ function palma(b,m,s){for(let i=0;i<5;i++)b.put('cyl',M.mul(m,M.t(i*i*.014*s,(.1
 function totora(b,m){for(let i=0;i<13;i++){const a=i*2.4,r=.08+i*.02,h=.6+(i%4)*.16;b.put('cone',M.mul(m,M.t(Math.sin(a)*r,h/2,Math.cos(a)*r,a,.1,0,.07,h)),i%3?C.hoja:C.totora);if(i%3===0)b.put('cyl',M.mul(m,M.t(Math.sin(a)*r*1.3,h*.98,Math.cos(a)*r*1.3,0,0,0,.07,.2)),C.wood)}}
 function capibara(b,m,t){const p=(n,q,c)=>b.put(n,M.mul(m,q),c);for(const[x,z]of[[-.13,-.2],[.13,-.2],[-.13,.2],[.13,.2]])p('soft',M.t(x,.1,z,0,0,0,.11,.2,.11),C.capi2);p('soft',M.t(0,.33,-.02,0,0,0,.44,.4,.72),C.capi);const h=M.mul(m,M.t(0,.5,.38,calm?0:Math.sin(t)*.15,.08));const q=(n,x,c)=>b.put(n,M.mul(h,x),c);q('soft',M.t(0,0,.06,0,0,0,.28,.28,.38),C.capi);q('soft',M.t(0,-.03,.25,0,0,0,.22,.2,.08),C.capi2);for(const s of[-1,1]){q('ball',M.t(s*.11,.15,-.06,0,0,0,.08,.09,.05),C.capi2);q('ball',M.t(s*.13,.05,.1,0,0,0,.045,.05,.045),C.dk)}}
 function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...G0.map(r=>r.length)),cx=(nx-1)/2,cz=(nz-1)/2,T=TH[L.th],sel=L.th==='selva',cos=L.th==='costa',lag=L.th==='lago',agua=(X,Z,y,k)=>{SB.put('box',M.t(X,y-.62,Z,0,0,0,1,.7,1),k%2?C.agua:C.agua2,.12);SB.put('under',M.t(X,-1.3,Z,k,0,0,1.3,1.1,1.3),T.und)};
- W={S,L,nx,nz,cx,cz,T,X:x=>x-cx,Z:z=>z-cz,lights:[],cas:[],pol:[],balsa:null,bats:[],llam:[],goals:[],pan:[],bri:[],rej:[],man:[],capi:null,br:[0,0],parts:[],taken:{},decor,bots:[]};SB.clear();
+ W={S,L,nx,nz,cx,cz,T,X:x=>x-cx,Z:z=>z-cz,lights:[],cas:[],pol:[],balsa:null,bats:[],llam:[],goals:[],pan:[],bri:[],rej:[],man:[],hie:[],ver:[],med:[],capi:null,br:[0,0],parts:[],taken:{},decor,bots:[]};SB.clear();
  const hm=new Uint8Array(24*24);let top=0;
- for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const c=G0[z][x],X=x-cx,Z=z-cz,r=rnd(x+3,z+7);if(!c)continue;const y=YH(c.h),o=c.o;top=Math.max(top,y);
+ for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const c=G0[z][x],X=x-cx,Z=z-cz,r=rnd(x+3,z+7);if(!c)continue;const y=YH(c.h),o=c.o==='x'?'':c.o;top=Math.max(top,y);
+  if(S.hoyo.has(clave(x,z))||c.o==='x'&&S.visto.has(clave(x,z)))continue;// grieta abierta
   if(o&&'hH'.includes(o)){W.bri.push([X,Z,y,canal(o),!!(celda(S,x-1,z)||celda(S,x+1,z))]);if(L.agua){agua(X,Z,y,x+z);continue}SB.put('rock',M.t(X,-1.5-r*.4,Z,r*6,0,0,.7,.5,.7),T.und);continue}
   if(o&&AGUA.includes(o)){if(!L.vt)agua(X,Z,y,x+z);continue}
   hm[(z+12-Math.floor(cz+.5))*24+x+12-Math.floor(cx+.5)]=y/8*255;
@@ -24,18 +25,24 @@ function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...
   if(o==='t'&&L.th==='quito')house(SB,M.t(X,y,Z),x+z);else if(o==='t')sel?ceibo(SB,m,T,.95+r*.3):cos?palma(SB,m,1+r*.2):tree(SB,m,T,.95+r*.25);if(o==='f')sel||cos?helecho(SB,m):lag?totora(SB,m):frai(SB,m);
   if(o==='r'){SB.put('rock',M.t(X,y+.24,Z,r*6,0,0,.82,.62,.74),C.rk);SB.put('rock',M.t(X+.26,y+.12,Z+.24,r*9,0,0,.4,.3,.4),C.rk.map(k=>k*.85))}
   if(o==='w')W.llam.push([X,y,Z,x<cx?.9:-.7]);if(o==='y')W.capi={x:X,y,z:Z,k:0};
+  if(o==='z')W.hie.push([X,y,Z,x,z,r]);if(o==='B')W.ver.push([X,y,Z]);
   if(o==='b')W.bats.push([X,y,Z,x+','+z]);if(placa(c))W.pan.push([X,y,Z,canal(o)]);if(esReja(o))W.rej.push([X,y,Z,canal(o),anchoReja(S,x,z),'nN'.includes(o)]);if(o&&'cCei'.includes(o))W.cas.push([X,y,Z,canal(o)]);if(o==='j')W.pol.push([X,y,Z]);
   if(o&&'gGuvl'.includes(o))W.man.push([X,y,Z,o==='l'?2:canal(o),o==='l'?L.vt:L.giros[canal(o)]]);
   if(o&&'kseiv'.includes(o)){const q='ke'.includes(o)?0:1;SB.put('cyl',M.t(X,y+.03,Z,0,0,0,.86,.08),C.w);SB.put('cyl',M.t(X,y+.06,Z,0,0,0,.68,.06),q?C.sis:C.red);W.goals.push([X,y,Z,q])}}
  const R0=Math.hypot(nx,nz)/2;for(let i=0;i<5;i++){const a=2.1+i*1.02,d=R0+4.6+rnd(i,nx)*3;islet(SB,Math.sin(a)*d*1.15,-1.4-rnd(i,4)*1.6,Math.cos(a)*d,.9+rnd(i,9)*.6,T,i*1.3)}
+ // el Cotopaxi, detrás de los caminos de nieve
+ if(L.th==='nevado'){const vx=-R0*.42-1.2,vz=-R0*.75-3.6;SB.put('cone',M.t(vx,-4.4,vz,0,0,0,9.5,6.6,9.5),hex('#7d8ca6'));SB.put('cone',M.t(vx,-2.5,vz,.3,0,0,4.9,3.4,4.9),C.w);for(let i=0;i<9;i++){const a=i*.7;SB.put('ball',M.t(vx+Math.sin(a)*2.05,-3.75-(i%2)*.35,vz+Math.cos(a)*2.05,a,0,0,1,1.1+(i%3)*.3,.7),C.w)}}
  // mar de nubes debajo y algunas cerca de la isla
- NUB=[];for(let i=0;i<46;i++){const a=i*2.399,d=2+i*.52;if(rnd(i,8)>.3)nube(Math.sin(a)*d*1.25,-4.6-rnd(i,1)*1.6,Math.cos(a)*d,1.5+rnd(i,2)*1,6,i)}for(let i=0;i<9;i++){const a=i*.7+.4,d=R0+2.4+rnd(i,5)*2.4;nube(Math.sin(a)*d*1.2,-1.7-rnd(i,6)*1.2,Math.cos(a)*d,.55+rnd(i,7)*.5,6,i+50)}subirNubes();
+ NUB=[];for(let i=0;i<46;i++){const a=i*2.399,d=2+i*.52;if(rnd(i,8)>.3)nube(Math.sin(a)*d*1.25,-4.6-rnd(i,1)*1.6,Math.cos(a)*d,1.5+rnd(i,2)*1,6,i)}for(let i=0;i<9;i++){const a=i*.7+.4,d=R0+2.4+rnd(i,5)*2.4;nube(Math.sin(a)*d*1.2,-1.7-rnd(i,6)*1.2,Math.cos(a)*d,.55+rnd(i,7)*.5,6,i+50)}if(L.th==='nevado')for(let i=0;i<3;i++)nube(-R0*.42-1.2+i*.5,-.55+i*.42,-R0*.75-3.6,.26+i*.13,4,i+80);subirNubes();
  W.R=R0;W.top=top;SB.up(R.st);gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,24,24,0,gl.RED,gl.UNSIGNED_BYTE,hm);
  W.ho=[12-Math.floor(cx+.5)+cx+.5,12-Math.floor(cz+.5)+cz+.5];poner(S)}
+// Se abrió una grieta: se vuelve a armar el terreno sin esa casilla y todo lo demás sigue igual
+function reabrir(){const o=W;armar(o.S);for(const k of['bots','parts','br','taken','med','gm'])W[k]=o[k]}
 // Coloca los dos robots donde dicen las reglas
 function poner(S){W.S=S;W.taken={};W.parts=[];if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
-function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0]}
+function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0]}
 function polvo(x,y,z){if(!calm)for(let i=0;i<6;i++){const a=i/6*6.28;W.parts.push({m:'ball',p:[x,y+.05,z],v:[Math.sin(a)*.9,.6,Math.cos(a)*.9],l:.45,L:.45,c:C.w,s:.14,g:1})}}
+function astillas(x,y,z){if(!calm)for(let i=0;i<14;i++){const a=i*2.4;W.parts.push({m:'box',p:[x,y+rnd(i,3)*.5,z],v:[Math.sin(a)*1.6,1.5+rnd(i,5)*1.6,Math.cos(a)*1.6],l:.7,L:.7,c:i%2?[.6,.88,1]:C.w,s:.17,g:7,r:i+1})}}
 function confeti(){if(calm)return;const c=[C.red,C.yel,C.sis,C.B,C.w];for(const b of W.bots)for(let i=0;i<60;i++)W.parts.push({m:'box',p:[b.x,b.y+.8,b.z],v:[(Math.random()-.5)*5,3.5+Math.random()*4,(Math.random()-.5)*5],l:2.4,L:2.4,c:c[i%5],s:.11,g:7,r:Math.random()*9})}
 // Anima lo que hizo un robot en un turno
 function animarTurno(e,dur){const B=W.bots[e.i],a0=(2-e.d)*Math.PI/2,y0=YH(e.h),x0=W.X(e.x),z0=W.Z(e.z),x1=W.X(e.tx),z1=W.Z(e.tz),y1=YH(e.th),J=e.k==='sj',A={t:0,dur};B.a=a0;B.x=x0;B.z=z0;B.y=y0;
@@ -46,6 +53,8 @@ function animarTurno(e,dur){const B=W.bots[e.i],a0=(2-e.d)*Math.PI/2,y0=YH(e.h),
  else if(e.k==='en')A.f=t=>{B.arm=Math.sin(t*Math.PI)*1.1;B.globo=t<1?1:0};else return;
  if(e.res==='cae'){const f=A.f;A.dur=dur*2.4;A.f=t=>{f(Math.min(1,t*2.4));const q=Math.max(0,t-.4)/.6;B.y-=q*q*7;B.sc=1-q*.35;B.mood='sad'}}
  B.an=A}
+// Mazorca de cacao en su mata
+function mazorca(m,c,s){const p=(n,q,k,e=0)=>DB.put(n,M.mul(m,q),k,e);p('cyl',M.t(0,.3,0,0,0,0,.07,.6),C.wood);for(let i=0;i<4;i++)p('ball',M.mul(M.t(0,.6,0,i*1.57,1.1),M.t(0,.24,0,0,0,0,.2,.5,.05)),C.hoja);for(const q of[-1,1]){p('ball',M.t(q*.17,.34,.1,0,0,q*.25,.2*s,.36*s,.2*s),c,.15);p('cyl',M.t(q*.13,.54,.08,0,0,q*.4,.03,.12),C.wood)}}
 function cuadro(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t(x,y,z,0,0,0,s,h,s),c,a),S=W.S,CC=CAN();
  for(const B of W.bots){const A=B.an;if(A){A.t=Math.min(1,A.t+dt/A.dur);A.f(A.t);if(A.t>=1){B.an=null;B.walk=B.arm=B.nod=B.globo=0}}}
  for(let i=0;i<2;i++)W.br[i]+=((S.open[i]?1:S.giro[i]*.45)-W.br[i])*Math.min(1,dt*9);
@@ -62,7 +71,14 @@ function cuadro(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t
  else if(S.bal){const B=S.bal,X=W.X(B.x),Z=W.Z(B.z),y=B.y;for(let i=0;i<5;i++)DB.put('cyl',M.t(X,y-.1,Z+(i-2)*.2,0,0,Math.PI/2,.2,1),i%2?C.wood:C.totora);for(const q of[-1,1])DB.put('box',M.t(X+q*.36,y+.0,Z,0,0,0,.07,.05,.96),C.dk);
   const[a,c]=B.m,x0=W.X(a[0])-.5,x1=W.X(c[0])+.5;DB.put('cyl',M.t((x0+x1)/2,y+.02,Z-.46,0,0,Math.PI/2,.035,x1-x0),C.w)}
  for(const[X,y,Z,c]of W.pan){const on=S.open[c];DB.put('cyl',M.t(X,y+.03,Z,0,0,0,.84,.08),C.st);DB.put('cyl',M.t(X,y+(on?.05:.09),Z,0,0,0,.62,.09),CC[c],on?.9:.4);g(X,y+.2,Z,.75,CC[c],on?.5:.2)}
- for(const[X,y,Z,id]of W.bats){let k=W.taken[id],s=1,up=0;if(k>=1||k===undefined&&S.got.has(id))continue;if(k!==undefined){s=1-k*.6;up=k*.9}const m=M.t(X,y+.36+up+(calm?0:Math.sin(time*2.4+X)*.05),Z,calm?0:time*1.6,0,.22,s);
+ // bloques de hielo
+ for(const[X,y,Z,x,z,r]of W.hie)if(!S.roto.has(clave(x,z))){const a=[.42,.78,.98],b=[.72,.92,1];DB.put('box',M.t(X,y+.5,Z,r*.5,0,0,.72,1,.72),a,.25);DB.put('box',M.t(X+.1,y+1.05,Z-.05,r*3,.1,.08,.5,.5,.5),b,.3);DB.put('box',M.t(X-.22,y+.3,Z+.24,r*5,0,.1,.4,.6,.36),b,.3)}
+ for(const[X,y,Z]of W.ver)mazorca(M.t(X,y,Z),[.22,.62,.16],.8);
+ // lo que acaba de medir cada sensor: un haz hasta la casilla y un aro (amarillo = sí)
+ W.med=W.med.filter(q=>(q.t-=dt)>0);for(const q of W.med){const B=W.bots[q.i],c=q.si?C.yel:C.st,k=q.t/.6;for(let j=1;j<5;j++)DB.put('ball',M.t(B.x+(q.X-B.x)*j/5,B.y+.5+(q.y+.15-B.y-.5)*j/5,B.z+(q.Z-B.z)*j/5,0,0,0,.09),c,.9);DB.put('ring',M.t(q.X,q.y+.12,q.Z,0,0,0,.95-k*.2,.8,.95-k*.2),c,.9);if(q.si)g(q.X,q.y+.2,q.Z,1,C.yel,.5*k)}
+ // cuerda entre los dos
+ if(S.L.cuerda){const[a,b]=W.bots,d=Math.hypot(a.x-b.x,a.z-b.z),n=22,t=d>S.L.cuerda-.25,f=Math.max(0,S.L.cuerda-d)*.16;for(let i=1;i<n;i++){const u=i/n;DB.put('ball',M.t(a.x+(b.x-a.x)*u,a.y+.3+(b.y-a.y)*u-Math.sin(u*Math.PI)*f,a.z+(b.z-a.z)*u,0,0,0,.085),t?C.red:i%2?C.am:C.w,.25)}}
+ for(const[X,y,Z,id]of W.bats){let k=W.taken[id],s=1,up=0;if(k>=1||k===undefined&&S.got.has(id))continue;if(k!==undefined){s=1-k*.6;up=k*.9}if(S.L.todas){mazorca(M.t(X,y+up,Z,0,0,0,s),[1,.72,.08],1);g(X,y+.45,Z,.7,C.yel,.3);continue}const m=M.t(X,y+.36+up+(calm?0:Math.sin(time*2.4+X)*.05),Z,calm?0:time*1.6,0,.22,s);
   DB.put('cyl',M.mul(m,M.t(0,0,0,0,0,0,.24,.36)),C.bat,.15);DB.put('cyl',M.mul(m,M.t(0,.1,0,0,0,0,.25,.13)),C.dk);DB.put('cyl',M.mul(m,M.t(0,.2,0,0,0,0,.1,.07)),C.st);DB.put('box',M.mul(m,M.t(0,-.05,.115,0,0,0,.05,.13,.03)),C.w,.6);DB.put('box',M.mul(m,M.t(0,-.05,.115,0,0,0,.13,.05,.03)),C.w,.6);g(X,y+.36,Z,.6,C.gr,.3)}
  for(const[X,y,Z,i]of W.goals){const b=calm?.3:time*.45%1,c=i?C.cy:C.am;for(let j=0;j<2;j++){const q=(b+j*.5)%1;DB.put('ring',M.t(X,y+.1+q*.8,Z,0,0,0,.8-q*.3,.5,.8-q*.3),i?C.sis:C.red,.9)}g(X,y+.55,Z,.8,c,.25,1.4)}
  for(const l of W.llam)llama(DB,M.t(l[0],l[1],l[2],l[3]),time+l[0]);

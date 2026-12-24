@@ -2,12 +2,17 @@
 // Reglas del juego, sin pantalla: las usan el juego y las pruebas.
 const OBST='trwf',DX=[0,1,0,-1],DZ=[-1,0,1,0],NOMBRE=['Kipu','Sisa'],YH=h=>h*.5;
 function leerMapa(m){return m.split('/').map(r=>r.trim().split(/\s+/).map(t=>{const q=/^(\d)(?:~(\d))?([a-zA-Z]?)$/.exec(t);return q?{h:+q[1],d:q[2]?+q[2]:0,o:q[3]}:null}))}
-function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
+function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,roto:new Set,hoyo:new Set,visto:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
  G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o==='b')S.tot++}));ponerBalsa(S);return S}
 const celda=(S,x,z)=>S.G[z]&&S.G[z][x]||null;
 const canal=o=>'hmpcneigu'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
 const placa=c=>!!c&&(c.o==='p'||c.o==='q');
 const enBase=(S,b,x=b.x,z=b.z)=>{const c=celda(S,x,z);return !!c&&(c.o==='ks'[b.i]||c.o==='ei'[b.i]||b.i===1&&c.o==='v')};
+// Lo que mide un sensor en el modo con mando. grieta: adelante no hay piso · hielo: hay un bloque de hielo · madura: está sobre una mazorca madura
+const clave=(x,z)=>x+','+z,hueco=(S,x,z)=>{const c=celda(S,x,z);return !c||c.o==='x'||S.hoyo.has(clave(x,z))||!!c.o&&(AGUA.includes(c.o)||'hH'.includes(c.o)&&!S.open[canal(c.o)])};
+const hayHielo=(S,x,z)=>{const c=celda(S,x,z);return !!c&&c.o==='z'&&!S.roto.has(clave(x,z))};
+function mira(S,b,c){const x=Math.round(b.x),z=Math.round(b.z),[dx,dz]=DIR[c.d||'der'],X=c.s==='madura'?x:x+dx,Z=c.s==='madura'?z:z+dz,q=celda(S,X,Z),r=c.s==='grieta'?hueco(S,X,Z):c.s==='hielo'?hayHielo(S,X,Z):!!q&&q.o==='b'&&!S.got.has(clave(X,Z));
+ if(c.s==='grieta'&&r)S.visto.add(clave(X,Z));S.ev.push(['mide',b.i,X,Z,r]);return r!==!!c.no}
 const contar=l=>l.reduce((a,n)=>a+1+contar(n.b||[])+contar(n.e||[]),0);
 
 // ---------- Modo automático: un turno = una acción por robot ----------
@@ -61,7 +66,10 @@ function iniciarTecla(S,progs){S.t=0;S.progs=progs;S.teclas=new Set;S.hilos=[[],
  S.bots=S.bots.map(b=>({i:b.i,x:b.x,z:b.z,y:YH(b.h),x0:b.x,z0:b.z,y0:YH(b.h),vx:0,vz:0,vy:0,a:Math.PI/2,suelo:true,sobre:null}));
  progs.forEach((p,i)=>p.forEach(h=>{if(h.t==='G')S.hilos[i].push({g:correrT(h.b,S,S.bots[i],h,{}),h,w:0})}))}
 // Con «toque», una tecla larga (repetir, pasos, manivela) corre una vez por cada toque, no mientras se la mantiene
-const largo=l=>l.some(n=>'gm pa R'.split(' ').includes(n.t)||n.b&&largo(n.b));
+const largo=l=>l.some(n=>'gm pa sl pi R'.split(' ').includes(n.t)||n.b&&largo(n.b)||n.e&&largo(n.e));
+// Cordada: el robot espera (hasta 3 s, o menos si el otro ya no hace nada) si el paso lo aleja demasiado de su compañero
+function* cuerda(S,b,x,z){const o=S.bots[1-b.i];if(!S.L.cuerda)return true;for(let i=0;i<180;i++){if(Math.hypot(x-o.x,z-o.z)<=S.L.cuerda+.1)return true;if(i===20)S.ev.push(['cuerda',b.i]);if(i>30&&!S.hilos[o.i].length)return false;yield DT}return false}
+const alInicio=(S,b)=>{Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.corta=(S.corta||[]).concat(b.i)};
 // «abrir», «cerrar» y «jalar» piden estar en el lugar y, con radio, haber empezado con un mensaje
 function sirve(S,b,h,lugar){const c=celda(S,Math.round(b.x),Math.round(b.z));if(!c||!c.o||!lugar.includes(c.o)){S.ev.push([lugar==='j'?'sinpolea':lugar[0]==='g'?'sinmani':'sincaseta',b.i]);return null}if(S.L.radio&&h.t!=='V'){S.ev.push(['radio',b.i]);return null}return c}
 // q: el programa que está corriendo. Las vueltas de manivela se cuentan por programa: si termina antes de completarlas, se pierden
@@ -70,12 +78,18 @@ function* correrT(l,S,b,h,q){for(const n of l){
  else if(n.t==='gm'){yield VUELTA;const c=sirve(S,b,h,'gGuvl');if(!c){q.v=0;continue}
   const tele=c.o==='l',N=tele?S.L.vt:S.L.giros[canal(c.o)];if(tele?q.fin:S.pal[canal(c.o)])continue;q.v=(q.v||0)+1;q.en=tele?'l':canal(c.o);S.ev.push(['vuelta',b.i]);
   if(q.v>=N){if(tele)q.fin=true;else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
- else if(n.t==='pa'){// un paso: va al centro de la casilla de al lado y espera a tocar el piso
-  const d=DIR[n.d],tx=Math.round(b.x)+d[0],tz=Math.round(b.z)+d[1],lim=k=>Math.max(-2.8,Math.min(2.8,k/DT));let i=0;for(;i<70;i++){const dx=tx-b.x,dz=tz-b.z;if(Math.hypot(dx,dz)<.03&&b.suelo)break;b.vx+=lim(dx);b.vz+=lim(dz);yield DT}if(i===70)S.ev.push(['nollega',b.i])}
+ else if(n.t==='I'||n.t==='E'){yield .12;if(mira(S,b,n.c))yield*correrT(n.b,S,b,h,q);else if(n.e)yield*correrT(n.e,S,b,h,q)}
+ else if(n.t==='pi'){// picar: rompe el hielo de adelante; donde no hay hielo, abre un hoyo en la nieve
+  yield .3;const d=DIR[n.d],x=Math.round(b.x)+d[0],z=Math.round(b.z)+d[1],c=celda(S,x,z);if(hayHielo(S,x,z)){S.roto.add(clave(x,z));S.ev.push(['pica',b.i,x,z])}else if(c&&(!c.o||c.o==='z')&&c.h===Math.round(b.y*2)){S.hoyo.add(clave(x,z));S.ev.push(['hoyo',b.i,x,z])}}
+ else if(n.t==='pa'||n.t==='sl'){// un paso: va al centro de la casilla de al lado y espera a tocar el piso
+  const d=DIR[n.d],sx=Math.round(b.x),sz=Math.round(b.z);let tx=sx+d[0],tz=sz+d[1];const largo2=n.t==='sl',vm=largo2?3.9:2.8,lim=k=>Math.max(-vm,Math.min(vm,k/DT));if(largo2){tx+=d[0];tz+=d[1]}if(!(yield*cuerda(S,b,tx,tz)))continue;if(largo2&&b.suelo){b.vy=3.9;b.suelo=false;S.ev.push(['salta',b.i]);yield DT}
+  let i=0,qx=b.x,qz=b.z,qu=0;for(;i<70;i++){qu=b.suelo&&Math.hypot(b.x-qx,b.z-qz)<.004?qu+1:0;qx=b.x;qz=b.z;if(qu>14){i=70;break}const dx=tx-b.x,dz=tz-b.z;if(Math.hypot(dx,dz)<.03&&b.suelo)break;b.vx+=lim(dx);b.vz+=lim(dz);yield DT}if(i===70&&!enBase(S,b,sx,sz))S.ev.push(['nollega',b.i])}
  else if(n.t==='es')yield n.n;
  else if(n.t==='mv'){const d=DIR[n.d];b.vx+=d[0]*n.n*VEL;b.vz+=d[1]*n.n*VEL}
  else if(n.t==='sa'){if(b.suelo){b.vy=Math.sqrt(2*GRAV*.16*n.n);b.suelo=false;S.ev.push(['salta',b.i])}}
- else if(n.t==='re'){S.G.forEach((r,z)=>r.forEach((c,x)=>{const id=x+','+z;if(c&&c.o==='b'&&!S.got.has(id)&&Math.hypot(x-b.x,z-b.z)<.75&&Math.abs(b.y-YH(c.h))<.6){S.got.add(id);S.ev.push(['coge',b.i])}}))}
+ else if(n.t==='re'){S.G.forEach((r,z)=>r.forEach((c,x)=>{const id=x+','+z;if(c&&c.o==='b'&&!S.got.has(id)&&Math.hypot(x-b.x,z-b.z)<.75&&Math.abs(b.y-YH(c.h))<.6){S.got.add(id);S.ev.push(['coge',b.i])}}));
+  // cortar una mazorca verde: hay que volver a empezar
+  const c=celda(S,Math.round(b.x),Math.round(b.z));if(c&&c.o==='B'){S.ev.push(['verde',b.i]);alInicio(S,b)}}
  else if(n.t==='en'){S.msgs.push({m:n.m,de:b.i});S.ev.push(['envia',b.i])}
  else if(n.t==='ab'||n.t==='ce'){const c=sirve(S,b,h,'cCei');if(c&&S.pal[canal(c.o)]!==(n.t==='ab')){S.pal[canal(c.o)]=n.t==='ab';S.ev.push(['palanca',b.i])}}
  else if(n.t==='jb'){const B=S.bal;if(sirve(S,b,h,'j')&&B&&!B.mov){B.lado=1-B.lado;B.mov=true;S.ev.push(['palanca',b.i])}}}}
@@ -83,9 +97,9 @@ function* correrT(l,S,b,h,q){for(const n of l){
 function anchoReja(S,x,z){const enX=!!(celda(S,x-1,z)||celda(S,x+1,z)),libre=k=>{const c=enX?celda(S,x,z+k):celda(S,x+k,z);return !c||!!c.o&&(AGUA+'hH').includes(c.o)};let a=0,b=0;while(a<2&&libre(-a-1))a++;while(b<2&&libre(b+1))b++;return{enX,a:-a-.5,b:b+.5}}
 // cajas sólidas cerca del robot: [x0,x1,y0,y1,z0,z1]
 function cajas(S,b){const o=[],X=Math.round(b.x),Z=Math.round(b.z);
- for(let z=Z-1;z<=Z+1;z++)for(let x=X-1;x<=X+1;x++){const c=celda(S,x,z);if(!c)continue;const y=YH(c.h),q=(a,e,m=.5)=>o.push([x-m,x+m,a,e,z-m,z+m]);
+ for(let z=Z-1;z<=Z+1;z++)for(let x=X-1;x<=X+1;x++){const c=celda(S,x,z);if(!c||c.o==='x'||S.hoyo.has(clave(x,z)))continue;const y=YH(c.h),q=(a,e,m=.5)=>o.push([x-m,x+m,a,e,z-m,z+m]);
   if(c.o&&'hH'.includes(c.o)){if(S.open[canal(c.o)])q(y-.14,y)}else if(!c.o||!AGUA.includes(c.o))q(-9,y);
-  if(c.d)q(YH(c.d)-.18,YH(c.d));if(c.o&&OBST.includes(c.o))q(y,y+1.7,.42);}
+  if(c.d)q(YH(c.d)-.18,YH(c.d));if(c.o&&OBST.includes(c.o)||hayHielo(S,x,z))q(y,y+1.7,.42);}
  S.G.forEach((r,z)=>r.forEach((c,x)=>{if(!c||!esReja(c.o)||pasable(S,c.o))return;const w=anchoReja(S,x,z),y=YH(c.h);o.push(w.enX?[x-.5,x+.5,y,y+1.7,z+w.a,z+w.b]:[x+w.a,x+w.b,y,y+1.7,z-.5,z+.5])}));
  if(S.bal){const B=S.bal;o.push([B.x-.48,B.x+.48,B.y-.2,B.y,B.z-.48,B.z+.48,B])}
  const p=S.bots[1-b.i];o.push([p.x-MED,p.x+MED,p.y,p.y+ALTO,p.z-MED,p.z+MED,p]);return o}
@@ -112,6 +126,10 @@ function pasoTecla(S){S.t+=DT;S.ev=[];const ms=S.msgs;S.msgs=[];
  else if(S.bal){const B=S.bal,[mx,mz]=B.m[B.lado],x=B.x,z=B.z,d=Math.hypot(mx-x,mz-z),k=Math.min(1,1.7*DT/(d||1));if(B.mov&&S.bots.some(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&c.o==='j'&&Math.abs(b.y-YH(c.h))<.3})){B.x+=(mx-x)*k;B.z+=(mz-z)*k;if(k===1)B.mov=false}B.dx=B.x-x;B.dz=B.z-z}
  const orden=S.bots[0].sobre===S.bots[1]?[S.bots[1],S.bots[0]]:S.bots;
  for(const b of orden){const x=b.x,z=b.z,p=b.sobre;if(p&&p.m&&p.dy)b.y=p.y;b.vy-=GRAV*DT;const cx=p?p.dx||0:0,cz=p?p.dz||0:0;mover(S,b,b.vx*DT+cx,b.vy*DT,b.vz*DT+cz);b.dx=b.x-x;b.dz=b.z-z;
-  if(b.y<(S.L.agua?-.5:-3.5)){S.ev.push(['cae',b.i]);Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.hilos[b.i]=[]}}
+  {const X=Math.round(b.x),Z=Math.round(b.z),c=celda(S,X,Z);if(c&&c.o==='x'&&b.y<YH(c.h)-.05)S.visto.add(clave(X,Z))}
+  if(b.y<(S.L.agua?-.5:-3.5)){// atados: si el compañero está firme, la cuerda lo devuelve al último lugar seguro
+   const o=S.bots[1-b.i],s=S.L.cuerda&&o.suelo&&b.firme;S.ev.push([s?'salva':'cae',b.i]);alInicio(S,b);if(s)Object.assign(b,{x:s[0],y:s[1],z:s[2]})}
+  else if(S.L.cuerda&&b.suelo&&!b.sobre&&!hueco(S,Math.round(b.x),Math.round(b.z)))b.firme=[Math.round(b.x),b.y,Math.round(b.z)]}
+ for(const i of S.corta||[])S.hilos[i]=[];S.corta=null;
  pisar(S,S.bots.filter(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&Math.abs(b.y-YH(c.h))<.12}).map(b=>[Math.round(b.x),Math.round(b.z)]));
- return S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}
+ return(!S.L.todas||S.got.size===S.tot)&&S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}

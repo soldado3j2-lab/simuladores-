@@ -1,5 +1,5 @@
 // Juega de verdad en el navegador: arma programas con clics, usa teclas y toma capturas en la carpeta que se le pase.
-// Un segundo argumento elige solo un grupo: teclado, carchi, pichincha, manivela, lago, vistas, auto, mapa o cel.
+// Un segundo argumento elige solo un grupo: teclado, carchi, pichincha, manivela, cotopaxi, cordada, lago, vistas, vistas2, auto, mapa o cel.
 const{chromium}=require('playwright'),path=require('path'),out=process.argv[2]||'.';let mal=0;const ok=(c,t)=>{console.log((c?'  bien  ':'  MAL   ')+t);if(!c)mal++};
 (async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),url='file://'+path.join(__dirname,'../dist/kipu-ecuador.html');
 // aquí no hay tarjeta gráfica: se juega con poca resolución y se sube solo para las capturas
@@ -15,7 +15,9 @@ const teclado=async()=>{const p=await nueva({width:1366,height:768});await foto(
  for(const[e,t]of[['x',2],['z',0],['x',4],['z',1],['x',6]])await ir(0,e,t);await foto(p,'c1-jugando');for(const[e,t]of[['x',2],['z',3],['x',5],['z',4],['x',7]])await ir(1,e,t);
  await p.waitForSelector('#win:not([hidden])',{timeout:15000});ok((await p.textContent('#wt')).includes('perfecto'),'c1: se gana con las teclas reales');await foto(p,'c1-gana');
  await p.close()};
-const vistas=async()=>{const p=await nueva({width:1366,height:768});for(const n of['c2','c3','c4','c5','s1','p1','p2','p3','p4','p5','d1','i1','i2','i3','i4','i5','e1']){await p.evaluate(n=>{const l=NIVELES.find(l=>l.id===n);DBS.prog[n]=copia(l.sol);abrir(l)},n);await p.waitForTimeout(250);await foto(p,n)}
+const recorre=async(p,ids)=>{for(const n of ids){await p.evaluate(n=>{const l=NIVELES.find(l=>l.id===n);DBS.prog[n]=copia(l.sol);abrir(l)},n);await p.waitForTimeout(250);await foto(p,n)}};
+const vistas2=async()=>{const p=await nueva({width:1366,height:768});await recorre(p,['p1','p2','p3','p4','p5','d1','k1','k2','k3','k4','k5','r1']);ok(true,'Pichincha y Cotopaxi se abren sin errores');await p.close()};
+const vistas=async()=>{const p=await nueva({width:1366,height:768});await recorre(p,['c2','c3','c4','c5','s1','i1','i2','i3','i4','i5','e1']);
  // lo que se trae de otros niveles
  ok(await p.evaluate(()=>{delete DBS.prog.i3;abrir(NIVELES.find(l=>l.id==='i3'));return PR.every(q=>q.length===4&&q.every(h=>h.b[0].t==='mv'))}),'i3: trae las teclas de mover y deja fuera saltar y recoger');
  await p.close()};
@@ -51,6 +53,23 @@ const manivela=async()=>{const p=await nueva({width:1366,height:768});
  await p.evaluate(()=>{const l=NIVELES.find(l=>l.id==='p4'),s=copia(l.sol);s[0][0].b[0].n=3;DBS.prog.p4=s;abrir(l)});await p.click('#run');await p.keyboard.press('e',{delay:200});await p.waitForSelector('#say.bad:has-text("3 de 8")',{timeout:20000});ok(true,'p4: con 3 vueltas dice «3 de 8»');
  // p3: la cabina a medio camino con Kipu adentro
  await p.evaluate(()=>{const l=NIVELES.find(l=>l.id==='p3');DBS.prog.p3=copia(l.sol);abrir(l)});await p.click('#run');await p.evaluate(()=>{const[k,s]=juego.S.bots;Object.assign(k,{x:2,z:1});Object.assign(s,{x:1,z:0})});await p.keyboard.press('q',{delay:200});await p.waitForFunction(()=>juego.S.bal.u>.5,null,{timeout:20000});await foto(p,'p3-cabina');await p.waitForFunction(()=>juego.S.bal.lado===1&&juego.S.bots[0].y>3.4,null,{timeout:20000});ok(true,'p3: la cabina sube con Kipu adentro');await p.close()};
+const cotopaxi=async()=>{const p=await nueva({width:1366,height:768});await p.evaluate(()=>elegirProv('cotopaxi'));await p.click('[data-a="cotopaxi"]');
+ const reglas=async(u,r)=>{await p.click(`[data-u="${u}"]`);for(const k in r)await p.selectOption(`[data-r="${k}"]`,r[k]);await p.click('#apb');return p.textContent('#apr1')};
+ ok(!(await reglas(0,{s1:'roja',d1:'1',d3:'1'})).includes('Las 8')&&(await reglas(0,{s1:'roja',d1:'1',d3:'2'})).includes('Las 8')&&(await reglas(1,{s1:'marchita',d1:'a',d3:'1'})).includes('Las 8')&&!(await reglas(2,{s1:'roja',d1:'1',s2:'marchita',d2:'a',d3:'2'})).includes('Las 8')&&(await reglas(2,{s1:'marchita',d1:'a',s2:'roja',d2:'1',d3:'2'})).includes('Las 8')&&(await p.textContent('#aprt')).includes('3 de 3'),'Aprende Cotopaxi: la florícola responde bien');await foto(p,'apr-cotopaxi');
+ for(const[q,o]of[[0,1],[1,0],[2,2]])await p.click(`[data-q="${q}"][data-o="${o}"]`);ok(await p.locator('#apq .bien').count()===3,'Aprende Cotopaxi: las tres preguntas responden');await p.click('#apj');ok(await p.evaluate(()=>L.id==='k1'),'Aprende lleva a Cotopaxi');
+ // k2: se arma con clics y arrastrando, y se juega con dos teclas en los tres caminos
+ await p.evaluate(()=>abrir(NIVELES.find(l=>l.id==='k2')));
+ for(const i of[0,1]){await p.click('#t'+i);for(const t of['K','E','sl'])await p.click(`#pal [data-t="${t}"]`);const a=await p.locator('#pal [data-t="pa"]').boundingBox(),b=await p.locator('#ws .in .list').nth(1).boundingBox();await p.mouse.move(a.x+20,a.y+14);await p.mouse.down();await p.mouse.move(b.x+30,b.y+10,{steps:6});await p.mouse.move(b.x+22,b.y+18,{steps:3});await p.mouse.up()}
+ ok(await p.evaluate(()=>JSON.stringify(PR)===JSON.stringify(L.sol)),'k2: la solución se arma con clics y arrastrando');await p.click('#bcod');ok((await p.textContent('#code')).includes('if (leerPiso(DERECHA) == HIGH)'),'k2: el código muestra el sensor');await p.click('#bcod');
+ await p.click('#run');let f=0;for(let i=0;i<150&&await p.isHidden('#win');i++){await p.keyboard.press('d',{delay:60});await p.keyboard.press('ArrowRight',{delay:60});await p.waitForTimeout(150);if(!f&&await p.evaluate(()=>juego&&VI===1&&juego.S.bots[0].x>3.5)){f=1;await foto(p,'k2-jugando')}}
+ ok(await p.isVisible('#win')&&(await p.textContent('#wt')).includes('perfecto'),'k2: se ganan los tres caminos con teclas reales');await p.close()};
+const cordada=async()=>{const p=await nueva({width:1366,height:768}),va=async(id,f)=>{await p.evaluate(([id,f])=>{const l=NIVELES.find(l=>l.id===id),s=copia(l.sol);if(f)new Function('s',f)(s);DBS.prog[id]=s;abrir(l)},[id,f]);await p.click('#run')};
+ // si Kipu no pregunta, cae y se explica
+ await va('k3','s[0][0].b[1].b=[{t:"pa",d:"der"}]');await p.keyboard.press('e',{delay:200});await p.waitForSelector('#say.bad:has-text("se cayó")',{timeout:20000});ok(true,'k3: sin preguntar se cae y se explica');await foto(p,'k3-cae');
+ // el gran reto entero: un toque por camino
+ await va('k5');for(let v=0;v<3;v++){await p.waitForFunction(v=>juego&&VI===v&&!juego.sig,v,{timeout:25000});await p.keyboard.press('e',{delay:200});if(v===1){await p.waitForFunction(()=>juego.S.bots[0].x>3.5,null,{timeout:20000});await foto(p,'k5-jugando')}}
+ await p.waitForSelector('#win:not([hidden])',{timeout:30000});ok((await p.textContent('#wt')).includes('perfecto'),'k5: se gana con un toque en cada camino');
+ await va('r1');await p.keyboard.press('e',{delay:200});await p.waitForFunction(()=>juego.S.open[0]&&juego.S.bots[1].x>3,null,{timeout:25000});await foto(p,'r1-jugando');await p.waitForFunction(()=>VI===1,null,{timeout:25000});ok(true,'r1: el primer camino se cosecha completo');await p.close()};
 const lago=async()=>{const p=await nueva({width:1366,height:768});await p.click('[data-p="imbabura"]');await p.click('[data-a="imbabura"]');
  await p.fill('#apn','3');await p.evaluate(()=>probarEspera(5));ok((await p.textContent('#apr1')).includes('antes de tiempo'),'Aprende: esperar 3 no alcanza si tarda 5');
  await p.click('[data-m="ms"]');for(let i=0;i<5;i++)await p.click('#apb');ok((await p.textContent('#aprt')).includes('5 de 5'),'Aprende: con el mensaje siempre llega a tiempo');
@@ -81,4 +100,4 @@ const mapa=async()=>{const p=await nueva({width:1366,height:768});
  await p.keyboard.press('Escape');ok(await p.isHidden('#wl'),'mapa: Escape cierra la ficha');await p.evaluate(()=>elegirProv('galapagos'));await p.waitForTimeout(1500);await foto(p,'mapa-galapagos');await p.evaluate(()=>elegirProv('manabi'));await p.waitForTimeout(1500);await foto(p,'mapa-manabi');await p.evaluate(()=>elegirProv('chimborazo'));await p.waitForTimeout(1500);await foto(p,'mapa-chimborazo');
  await p.evaluate(()=>{for(const l of NIVELES)if(l.pr==='carchi')DBS.est[l.id]=3;abrir(NIVELES[0])});await p.click('#bhome');ok(await p.locator('#pines .ok').count()===1&&(await p.textContent('#wl h2'))==='Carchi','mapa: al volver muestra la provincia y marca lo ganado');await p.close()};
 const cel=async()=>{const p=await nueva({width:390,height:800});await foto(p,'cel-casa');await p.evaluate(()=>elegirProv('imbabura'));await p.waitForTimeout(1200);await foto(p,'cel-mapa');await p.evaluate(()=>{const l=NIVELES.find(l=>l.id==='n1');DBS.prog.n1=copia(l.sol);abrir(l)});await p.waitForTimeout(400);await foto(p,'cel-n1');ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'celular: nada se sale');await p.close()};
-const r=await Promise.allSettled(Object.entries({teclado,carchi,pichincha,manivela,lago,vistas,auto,mapa,cel}).filter(([k])=>!process.argv[3]||process.argv[3].split(',').includes(k)).map(([,f])=>f()));r.forEach(q=>q.reason&&ok(false,q.reason.message));await b.close();console.log(mal?mal+' fallos':'Todo bien');process.exit(mal?1:0)})();
+const r=await Promise.allSettled(Object.entries({teclado,carchi,pichincha,manivela,cotopaxi,cordada,lago,vistas,vistas2,auto,mapa,cel}).filter(([k])=>!process.argv[3]||process.argv[3].split(',').includes(k)).map(([,f])=>f()));r.forEach(q=>q.reason&&ok(false,q.reason.message));await b.close();console.log(mal?mal+' fallos':'Todo bien');process.exit(mal?1:0)})();

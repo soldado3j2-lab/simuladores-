@@ -124,7 +124,7 @@ h1,h2,p{margin:0}
 @media(max-width:860px),(max-aspect-ratio:1/1){#pines .solo span{display:none}#pines .pronto span,#pines button span{display:inline}#pines .solo span{display:none}#pines .otra,#pines .pronto{font-size:11px}#rot .pais{font-size:12px}}
 
 .tp{font-style:normal;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:#1c2230;border-radius:9px;padding:1px 8px;white-space:nowrap}#pal .agot{opacity:.5}
-#aprc .pul{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:32px}#aprc .pul i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--q);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}#aprc .pul i.am{color:#1c2230}#aprc .pul i.x{outline:3px solid #1c2230;outline-offset:1px}#aprc .fil{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:4px 12px;align-items:center;margin-top:10px}
+#aprc .pul{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:32px}#aprc .pul i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--q);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}#aprc .pul i.am{color:#1c2230}#aprc .pul i.x{outline:3px solid #1c2230;outline-offset:1px}#aprc .flo{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#aprc .flo figure{margin:0;width:74px;border-radius:14px;background:#f1f4f7;padding:8px 4px;text-align:center;font-size:13px;font-weight:650}#aprc .flo figure.x{outline:3px solid #a3172d}#aprc .flo svg{width:40px;height:52px}#aprc .rg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-weight:650}#aprc .rg select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff}#aprc .fil{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:4px 12px;align-items:center;margin-top:10px}
 </style></head><body>
 <div id="app" class="full"><section id="stage" aria-label="Mundo 3D"><canvas id="c"></canvas>
  <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
@@ -153,13 +153,16 @@ h1,h2,p{margin:0}
 // g G manivelas (A, B): abren cuando un solo programa da todas las vueltas · u manivela A donde empieza Kipu · v manivela B y base de Sisa
 // l rueda del teleférico (con vt; ahí a y A son las estaciones). giros: vueltas que pide cada manivela.
 // tope: cuántos bloques de cada clase tiene cada robot. una: cada programa sirve una vez por intento. toque: las teclas largas corren una vez por toque.
+// x grieta tapada por la nieve (se ve como piso) · z bloque de hielo, se rompe con «picar» · B mazorca verde (b, en un nivel con «todas», es madura)
+// cuerda: distancia máxima entre los dos. todas: hay que recoger todo para ganar. sens: preguntas que ofrece el nivel.
 // traba: la placa deja abierto para siempre. v: versiones del nivel; el mismo programa gana en todas.
 const K=(k,...b)=>({t:'K',k,b}),G=(...b)=>({t:'G',b}),V=(m,...b)=>({t:'V',m,b}),mv=(d,n)=>({t:'mv',d,n}),sa=n=>({t:'sa',n}),re=()=>({t:'re'}),
- av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
+ av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),sl=d=>({t:'sl',d}),pi=d=>({t:'pi',d}),Si=(s,d,...b)=>({t:'I',c:{s,no:0,d},b}),SN=(s,d,b,e)=>({t:'E',c:{s,no:0,d},b,e}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
 const MUEVE=[[K('KeyD',mv('der',5)),K('KeyA',mv('izq',5)),K('KeyW',mv('fon',5)),K('KeyS',mv('fre',5))],
  [K('ArrowRight',mv('der',5)),K('ArrowLeft',mv('izq',5)),K('ArrowUp',mv('fon',5)),K('ArrowDown',mv('fre',5))]];
 const TODO=[[...MUEVE[0],K('Space',sa(8)),K('KeyE',re())],[...MUEVE[1],K('Enter',sa(8)),K('KeyP',re())]];
 const SINSALTO=TODO.map(p=>p.filter(h=>h.b[0].t!=='sa')),suma=(p,k,s)=>[[...p[0],...k],[...p[1],...s]];
+const TOCAR=k=>Array(16).fill(['tecla',k,0,'espera',55,0]).flat();
 const REMOTO=[['ArrowRight','derecha','der'],['ArrowLeft','izquierda','izq'],['ArrowUp','fondo','fon'],['ArrowDown','frente','fre']];
 const MUNDOS=[
  {id:'mando',n:'Con mando',d:'Programa las teclas de tu robot y juega con tu pareja.'},
@@ -167,7 +170,11 @@ const MUNDOS=[
 const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b',aprende:1},
  {id:'imbabura',w:0,n:'Imbabura, lago San Pablo',con:'esperar y mensajes',col:'#2a68b8',aprende:1},
  {id:'pichincha',w:0,n:'Pichincha, Quito y el teleférico',con:'repetir',col:'#a2542b',aprende:1},
+ {id:'cotopaxi',w:0,n:'Cotopaxi, el volcán',con:'sensores, si y si no',col:'#3f6f9e',aprende:1},
  {id:'napo',w:1,n:'Napo, río y selva',con:'mensajes y repetir hasta que',col:'#1f7f78'}];
+// Dos carriles, uno por robot, con una fila vacía en medio. Cada texto es lo que hay entre el inicio y la base: . piso, x grieta, z hielo…
+const carriles=(k,s,h=2,fin='')=>[[k,'K','k'],['','',''],[s,'S','s']].map(([c,a,b])=>c?[h+a,...[...c].map(q=>q==='.'?h:h+q),...(fin?fin.split(' '):[]),(fin?h+fin.split(' ').length+1:h)+b,(fin?h+fin.split(' ').length+1:h)+'r'].join(' '):'.').join('/');
+const EXPLORA=()=>SN('grieta','der',[sl('der')],[Si('hielo','der',pi('der')),pa('der')]);
 const NIVELES=[
 {id:'c1',pr:'carchi',modo:'tecla',th:'paramo',n:'Dos robots en el páramo',vacio:1,
  g:'Cada uno programa cuatro teclas para mover su robot. Lleguen los dos a su base.',
@@ -279,6 +286,39 @@ const NIVELES=[
  teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','R'],['V','sa','pa','en','R']],v:[{m:'. . . . 5k ./. . . 4M 5 ./. . 3p 4 . 1f/. 2 3 . . ./1K 2 . . . ./1f . . . . ./1S 1m 1 . . ./. . 2 2 2q ./. . 1f . 3s .'}],
  sol:[[K('KeyE',Re(2,sa(4),pa('der'),pa('fon')),en('listo')),V('ya crucé',Re(2,sa(4),pa('der'),pa('fon')))],[V('listo',Re(2,pa('der'),pa('der'),sa(4),pa('fre')),en('ya crucé'))]],
  bot:[['tecla','KeyE',0],[]]},
+{id:'k1',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Muros de hielo',vacio:1,toque:1,cuerda:3,sens:['hielo'],tope:{pa:1,pi:1},
+ g:'Una sola tecla por robot. El hielo cambia de lugar en cada camino. Van atados: si uno se adelanta, la cuerda lo frena.',
+ p:['¿Qué pasa si picas donde no hay hielo? Pruébalo y mira la nieve.','El robot tiene que preguntar antes de picar. Lo que va dentro de «si» se hace solo cuando la respuesta es sí.','Ejemplo de otra cosa: al presionar → si llueve → abrir el paraguas; y debajo, siempre: caminar.'],
+ teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','pi','I'],v:[{m:carriles('.z..z..','..z..z.')},{m:carriles('z..z.z.','.zz...z')},{m:carriles('..zz..z','z...z..')}],
+ sol:[[K('KeyD',Si('hielo','der',pi('der')),pa('der'))],[K('ArrowRight',Si('hielo','der',pi('der')),pa('der'))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
+{id:'k2',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La nieve engaña',vacio:1,toque:1,cuerda:3,sens:['grieta'],
+ g:'Hay grietas tapadas por la nieve. Tú no las ves, pero el sensor sí. Con una sola tecla por robot, crucen los tres caminos.',
+ p:['¿Qué debe hacer el robot cuando hay grieta? ¿Y cuando no?','«Si no» es el otro camino: se hace cuando la respuesta es no. Nunca se hacen los dos.','Ejemplo de otra cosa: si está verde → cruzar; si no → quedarse en la vereda.'],
+ teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','sl','I','E'],v:[{m:carriles('.x..x..','..x..x.')},{m:carriles('x..x..x','.x...x.')},{m:carriles('..x.x..','x.x...x')}],
+ sol:[[K('KeyD',SN('grieta','der',[sl('der')],[pa('der')]))],[K('ArrowRight',SN('grieta','der',[sl('der')],[pa('der')]))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
+{id:'k3',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La cordada',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:1,sl:1,pi:1},
+ g:'Un solo toque para los dos. Por el lado de Kipu hay grietas y por el de Sisa, hielo. Siguen atados.',
+ p:['Cada robot tiene un problema distinto. ¿Qué tiene que preguntar cada uno?','Hay que preguntar en cada paso, no una sola vez. ¿Qué bloque de Pichincha sirve?','Kipu no puede ir lejos sin Sisa. ¿Conviene avisarle al final o antes de empezar?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','pi','en','R','I','E'],['V','pa','sl','pi','en','R','I','E']],v:[{m:carriles('.x..x..x.','..z..zz..')},{m:carriles('x..x.x...','z.z....z.')},{m:carriles('...x..x..','.z..z.z.z')}],
+ sol:[[K('KeyE',en('listo'),Re(10,SN('grieta','der',[sl('der')],[pa('der')])))],[V('listo',Re(10,Si('hielo','der',pi('der')),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
+{id:'k4',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'El sendero cambia',vacio:1,toque:1,una:1,traba:1,sens:['grieta'],tope:{pa:2},pit:1.05,lejos:1.14,
+ g:'Ahora empieza Sisa. El sendero dobla en otro lugar cada vez, pero siempre tiene 7 pasos. La placa de Sisa pone un puente para Kipu.',
+ p:['Si a la derecha no hay piso, ¿hacia dónde sigue el sendero de cada uno?','Kipu sube hacia el fondo y Sisa baja hacia el frente. La pregunta es la misma; lo que cambia es la respuesta.','Si Kipu sale antes de que exista el puente, su sensor lo ve como un vacío. ¿Cuándo le avisas?'],
+ teclas:[[],['KeyP']],palR:[['V','pa','en','R','I','E'],['K','V','pa','en','R','I','E']],
+ v:[{m:'. . . 2 2k/. . 2 2 ./. . 2h . ./2K 2 2 . ./. . . . ./2S 2 . . ./. 2 2 2p ./. . . 2 ./. . . 2 2s'},{m:'. . . . 2k/. . . . 2/2 2 2h 2 2/2K . . . ./. . . . ./2S . . . ./2 2 2p . ./. . 2 . ./. . 2 2 2s'},{m:'. . 2 2 2k/. . 2 . ./. 2h 2 . ./2K 2 . . ./. . . . ./2S 2 2 . ./. . 2 . ./. . 2p 2 ./. . . 2 2s'}],
+ sol:[[V('listo',Re(7,SN('grieta','der',[pa('fon')],[pa('der')])))],[K('KeyP',Re(7,SN('grieta','der',[pa('fre')],[pa('der')])),en('listo'))]],bot:[[],['tecla','KeyP',0]]},
+{id:'k5',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Gran reto: la cumbre',et:'Reto',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:2,sl:1,pi:1,sa:1},
+ g:'Grietas tapadas, hielo y, al final, tres gradas hasta la cumbre. Un solo toque, atados y por tres rutas distintas.',
+ p:['En cada paso puede haber grieta, hielo o nada. ¿Cuántas preguntas son?','Dentro de «si no» cabe otro «si». Primero lo más peligroso.','Las gradas son iguales en las tres rutas: ahí no hace falta preguntar.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','sl','pi','en','R','I','E'],['V','sa','pa','sl','pi','en','R','I','E']],
+ v:[{m:carriles('.x.z..x.','z..x..z.',2,'3 4')},{m:carriles('z.x..z..','.x..zx..',2,'3 4')},{m:carriles('x..zz.x.','.zx...x.',2,'3 4')}],
+ sol:[[K('KeyE',en('listo'),Re(8,EXPLORA()),Re(3,sa(4),pa('der')))],[V('listo',Re(8,EXPLORA()),Re(3,sa(4),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
+{id:'r1',pr:'cotopaxi',en:'losrios',modo:'tecla',th:'costa',n:'Desafío: la cosecha de cacao',et:'Desafío',vacio:1,toque:1,una:1,traba:1,agua:1,todas:1,sens:['grieta','madura'],tope:{pa:1,sl:1,re:1},
+ g:'Los Ríos. Cosechen todas las mazorcas maduras (amarillas). Si cortan una verde, ese robot vuelve al inicio. La placa de Kipu pone el puente de Sisa.',
+ p:['Son dos preguntas en cada paso: una para avanzar y otra para cosechar.','¿La pregunta de la mazorca va antes o después de moverse? ¿Adentro o afuera del otro «si»?','Un solo toque: ¿quién le avisa a quién, y cuándo?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
+ v:[{m:'1K 1b 1o 1B 1 1b 1o 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1b 1h 1h 1 1o 1b 1s 1r'},{m:'1K 1o 1b 1b 1o 1 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1 1o 1B 1h 1h 1b 1b 1s 1r'},{m:'1K 1B 1b 1 1o 1b 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1h 1h 1b 1o 1b 1B 1s 1r'}],
+ sol:[[K('KeyE',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())),en('listo'))],[V('listo',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())))]],bot:[['tecla','KeyE',0],[]]},
 {id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',vacio:1,
  g:'Aquí no hay teclas. Pulsa ▶ y los dos programas corren a la vez, una acción por turno.',
  p:['Cuenta las casillas de tu robot, una por una.','La placa amarilla pone el puente de Kipu. La celeste, el de Sisa.','Mira la línea de tiempo: ¿en qué turno llega cada uno al puente?'],
@@ -305,12 +345,17 @@ const RUTA=[['Carchi','eventos y números',0],['Imbabura','esperar y mensajes',0
 // Reglas del juego, sin pantalla: las usan el juego y las pruebas.
 const OBST='trwf',DX=[0,1,0,-1],DZ=[-1,0,1,0],NOMBRE=['Kipu','Sisa'],YH=h=>h*.5;
 function leerMapa(m){return m.split('/').map(r=>r.trim().split(/\s+/).map(t=>{const q=/^(\d)(?:~(\d))?([a-zA-Z]?)$/.exec(t);return q?{h:+q[1],d:q[2]?+q[2]:0,o:q[3]}:null}))}
-function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
+function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,roto:new Set,hoyo:new Set,visto:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
  G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o==='b')S.tot++}));ponerBalsa(S);return S}
 const celda=(S,x,z)=>S.G[z]&&S.G[z][x]||null;
 const canal=o=>'hmpcneigu'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
 const placa=c=>!!c&&(c.o==='p'||c.o==='q');
 const enBase=(S,b,x=b.x,z=b.z)=>{const c=celda(S,x,z);return !!c&&(c.o==='ks'[b.i]||c.o==='ei'[b.i]||b.i===1&&c.o==='v')};
+// Lo que mide un sensor en el modo con mando. grieta: adelante no hay piso · hielo: hay un bloque de hielo · madura: está sobre una mazorca madura
+const clave=(x,z)=>x+','+z,hueco=(S,x,z)=>{const c=celda(S,x,z);return !c||c.o==='x'||S.hoyo.has(clave(x,z))||!!c.o&&(AGUA.includes(c.o)||'hH'.includes(c.o)&&!S.open[canal(c.o)])};
+const hayHielo=(S,x,z)=>{const c=celda(S,x,z);return !!c&&c.o==='z'&&!S.roto.has(clave(x,z))};
+function mira(S,b,c){const x=Math.round(b.x),z=Math.round(b.z),[dx,dz]=DIR[c.d||'der'],X=c.s==='madura'?x:x+dx,Z=c.s==='madura'?z:z+dz,q=celda(S,X,Z),r=c.s==='grieta'?hueco(S,X,Z):c.s==='hielo'?hayHielo(S,X,Z):!!q&&q.o==='b'&&!S.got.has(clave(X,Z));
+ if(c.s==='grieta'&&r)S.visto.add(clave(X,Z));S.ev.push(['mide',b.i,X,Z,r]);return r!==!!c.no}
 const contar=l=>l.reduce((a,n)=>a+1+contar(n.b||[])+contar(n.e||[]),0);
 
 // ---------- Modo automático: un turno = una acción por robot ----------
@@ -364,7 +409,10 @@ function iniciarTecla(S,progs){S.t=0;S.progs=progs;S.teclas=new Set;S.hilos=[[],
  S.bots=S.bots.map(b=>({i:b.i,x:b.x,z:b.z,y:YH(b.h),x0:b.x,z0:b.z,y0:YH(b.h),vx:0,vz:0,vy:0,a:Math.PI/2,suelo:true,sobre:null}));
  progs.forEach((p,i)=>p.forEach(h=>{if(h.t==='G')S.hilos[i].push({g:correrT(h.b,S,S.bots[i],h,{}),h,w:0})}))}
 // Con «toque», una tecla larga (repetir, pasos, manivela) corre una vez por cada toque, no mientras se la mantiene
-const largo=l=>l.some(n=>'gm pa R'.split(' ').includes(n.t)||n.b&&largo(n.b));
+const largo=l=>l.some(n=>'gm pa sl pi R'.split(' ').includes(n.t)||n.b&&largo(n.b)||n.e&&largo(n.e));
+// Cordada: el robot espera (hasta 3 s, o menos si el otro ya no hace nada) si el paso lo aleja demasiado de su compañero
+function* cuerda(S,b,x,z){const o=S.bots[1-b.i];if(!S.L.cuerda)return true;for(let i=0;i<180;i++){if(Math.hypot(x-o.x,z-o.z)<=S.L.cuerda+.1)return true;if(i===20)S.ev.push(['cuerda',b.i]);if(i>30&&!S.hilos[o.i].length)return false;yield DT}return false}
+const alInicio=(S,b)=>{Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.corta=(S.corta||[]).concat(b.i)};
 // «abrir», «cerrar» y «jalar» piden estar en el lugar y, con radio, haber empezado con un mensaje
 function sirve(S,b,h,lugar){const c=celda(S,Math.round(b.x),Math.round(b.z));if(!c||!c.o||!lugar.includes(c.o)){S.ev.push([lugar==='j'?'sinpolea':lugar[0]==='g'?'sinmani':'sincaseta',b.i]);return null}if(S.L.radio&&h.t!=='V'){S.ev.push(['radio',b.i]);return null}return c}
 // q: el programa que está corriendo. Las vueltas de manivela se cuentan por programa: si termina antes de completarlas, se pierden
@@ -373,12 +421,18 @@ function* correrT(l,S,b,h,q){for(const n of l){
  else if(n.t==='gm'){yield VUELTA;const c=sirve(S,b,h,'gGuvl');if(!c){q.v=0;continue}
   const tele=c.o==='l',N=tele?S.L.vt:S.L.giros[canal(c.o)];if(tele?q.fin:S.pal[canal(c.o)])continue;q.v=(q.v||0)+1;q.en=tele?'l':canal(c.o);S.ev.push(['vuelta',b.i]);
   if(q.v>=N){if(tele)q.fin=true;else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
- else if(n.t==='pa'){// un paso: va al centro de la casilla de al lado y espera a tocar el piso
-  const d=DIR[n.d],tx=Math.round(b.x)+d[0],tz=Math.round(b.z)+d[1],lim=k=>Math.max(-2.8,Math.min(2.8,k/DT));let i=0;for(;i<70;i++){const dx=tx-b.x,dz=tz-b.z;if(Math.hypot(dx,dz)<.03&&b.suelo)break;b.vx+=lim(dx);b.vz+=lim(dz);yield DT}if(i===70)S.ev.push(['nollega',b.i])}
+ else if(n.t==='I'||n.t==='E'){yield .12;if(mira(S,b,n.c))yield*correrT(n.b,S,b,h,q);else if(n.e)yield*correrT(n.e,S,b,h,q)}
+ else if(n.t==='pi'){// picar: rompe el hielo de adelante; donde no hay hielo, abre un hoyo en la nieve
+  yield .3;const d=DIR[n.d],x=Math.round(b.x)+d[0],z=Math.round(b.z)+d[1],c=celda(S,x,z);if(hayHielo(S,x,z)){S.roto.add(clave(x,z));S.ev.push(['pica',b.i,x,z])}else if(c&&(!c.o||c.o==='z')&&c.h===Math.round(b.y*2)){S.hoyo.add(clave(x,z));S.ev.push(['hoyo',b.i,x,z])}}
+ else if(n.t==='pa'||n.t==='sl'){// un paso: va al centro de la casilla de al lado y espera a tocar el piso
+  const d=DIR[n.d],sx=Math.round(b.x),sz=Math.round(b.z);let tx=sx+d[0],tz=sz+d[1];const largo2=n.t==='sl',vm=largo2?3.9:2.8,lim=k=>Math.max(-vm,Math.min(vm,k/DT));if(largo2){tx+=d[0];tz+=d[1]}if(!(yield*cuerda(S,b,tx,tz)))continue;if(largo2&&b.suelo){b.vy=3.9;b.suelo=false;S.ev.push(['salta',b.i]);yield DT}
+  let i=0,qx=b.x,qz=b.z,qu=0;for(;i<70;i++){qu=b.suelo&&Math.hypot(b.x-qx,b.z-qz)<.004?qu+1:0;qx=b.x;qz=b.z;if(qu>14){i=70;break}const dx=tx-b.x,dz=tz-b.z;if(Math.hypot(dx,dz)<.03&&b.suelo)break;b.vx+=lim(dx);b.vz+=lim(dz);yield DT}if(i===70&&!enBase(S,b,sx,sz))S.ev.push(['nollega',b.i])}
  else if(n.t==='es')yield n.n;
  else if(n.t==='mv'){const d=DIR[n.d];b.vx+=d[0]*n.n*VEL;b.vz+=d[1]*n.n*VEL}
  else if(n.t==='sa'){if(b.suelo){b.vy=Math.sqrt(2*GRAV*.16*n.n);b.suelo=false;S.ev.push(['salta',b.i])}}
- else if(n.t==='re'){S.G.forEach((r,z)=>r.forEach((c,x)=>{const id=x+','+z;if(c&&c.o==='b'&&!S.got.has(id)&&Math.hypot(x-b.x,z-b.z)<.75&&Math.abs(b.y-YH(c.h))<.6){S.got.add(id);S.ev.push(['coge',b.i])}}))}
+ else if(n.t==='re'){S.G.forEach((r,z)=>r.forEach((c,x)=>{const id=x+','+z;if(c&&c.o==='b'&&!S.got.has(id)&&Math.hypot(x-b.x,z-b.z)<.75&&Math.abs(b.y-YH(c.h))<.6){S.got.add(id);S.ev.push(['coge',b.i])}}));
+  // cortar una mazorca verde: hay que volver a empezar
+  const c=celda(S,Math.round(b.x),Math.round(b.z));if(c&&c.o==='B'){S.ev.push(['verde',b.i]);alInicio(S,b)}}
  else if(n.t==='en'){S.msgs.push({m:n.m,de:b.i});S.ev.push(['envia',b.i])}
  else if(n.t==='ab'||n.t==='ce'){const c=sirve(S,b,h,'cCei');if(c&&S.pal[canal(c.o)]!==(n.t==='ab')){S.pal[canal(c.o)]=n.t==='ab';S.ev.push(['palanca',b.i])}}
  else if(n.t==='jb'){const B=S.bal;if(sirve(S,b,h,'j')&&B&&!B.mov){B.lado=1-B.lado;B.mov=true;S.ev.push(['palanca',b.i])}}}}
@@ -386,9 +440,9 @@ function* correrT(l,S,b,h,q){for(const n of l){
 function anchoReja(S,x,z){const enX=!!(celda(S,x-1,z)||celda(S,x+1,z)),libre=k=>{const c=enX?celda(S,x,z+k):celda(S,x+k,z);return !c||!!c.o&&(AGUA+'hH').includes(c.o)};let a=0,b=0;while(a<2&&libre(-a-1))a++;while(b<2&&libre(b+1))b++;return{enX,a:-a-.5,b:b+.5}}
 // cajas sólidas cerca del robot: [x0,x1,y0,y1,z0,z1]
 function cajas(S,b){const o=[],X=Math.round(b.x),Z=Math.round(b.z);
- for(let z=Z-1;z<=Z+1;z++)for(let x=X-1;x<=X+1;x++){const c=celda(S,x,z);if(!c)continue;const y=YH(c.h),q=(a,e,m=.5)=>o.push([x-m,x+m,a,e,z-m,z+m]);
+ for(let z=Z-1;z<=Z+1;z++)for(let x=X-1;x<=X+1;x++){const c=celda(S,x,z);if(!c||c.o==='x'||S.hoyo.has(clave(x,z)))continue;const y=YH(c.h),q=(a,e,m=.5)=>o.push([x-m,x+m,a,e,z-m,z+m]);
   if(c.o&&'hH'.includes(c.o)){if(S.open[canal(c.o)])q(y-.14,y)}else if(!c.o||!AGUA.includes(c.o))q(-9,y);
-  if(c.d)q(YH(c.d)-.18,YH(c.d));if(c.o&&OBST.includes(c.o))q(y,y+1.7,.42);}
+  if(c.d)q(YH(c.d)-.18,YH(c.d));if(c.o&&OBST.includes(c.o)||hayHielo(S,x,z))q(y,y+1.7,.42);}
  S.G.forEach((r,z)=>r.forEach((c,x)=>{if(!c||!esReja(c.o)||pasable(S,c.o))return;const w=anchoReja(S,x,z),y=YH(c.h);o.push(w.enX?[x-.5,x+.5,y,y+1.7,z+w.a,z+w.b]:[x+w.a,x+w.b,y,y+1.7,z-.5,z+.5])}));
  if(S.bal){const B=S.bal;o.push([B.x-.48,B.x+.48,B.y-.2,B.y,B.z-.48,B.z+.48,B])}
  const p=S.bots[1-b.i];o.push([p.x-MED,p.x+MED,p.y,p.y+ALTO,p.z-MED,p.z+MED,p]);return o}
@@ -415,9 +469,13 @@ function pasoTecla(S){S.t+=DT;S.ev=[];const ms=S.msgs;S.msgs=[];
  else if(S.bal){const B=S.bal,[mx,mz]=B.m[B.lado],x=B.x,z=B.z,d=Math.hypot(mx-x,mz-z),k=Math.min(1,1.7*DT/(d||1));if(B.mov&&S.bots.some(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&c.o==='j'&&Math.abs(b.y-YH(c.h))<.3})){B.x+=(mx-x)*k;B.z+=(mz-z)*k;if(k===1)B.mov=false}B.dx=B.x-x;B.dz=B.z-z}
  const orden=S.bots[0].sobre===S.bots[1]?[S.bots[1],S.bots[0]]:S.bots;
  for(const b of orden){const x=b.x,z=b.z,p=b.sobre;if(p&&p.m&&p.dy)b.y=p.y;b.vy-=GRAV*DT;const cx=p?p.dx||0:0,cz=p?p.dz||0:0;mover(S,b,b.vx*DT+cx,b.vy*DT,b.vz*DT+cz);b.dx=b.x-x;b.dz=b.z-z;
-  if(b.y<(S.L.agua?-.5:-3.5)){S.ev.push(['cae',b.i]);Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.hilos[b.i]=[]}}
+  {const X=Math.round(b.x),Z=Math.round(b.z),c=celda(S,X,Z);if(c&&c.o==='x'&&b.y<YH(c.h)-.05)S.visto.add(clave(X,Z))}
+  if(b.y<(S.L.agua?-.5:-3.5)){// atados: si el compañero está firme, la cuerda lo devuelve al último lugar seguro
+   const o=S.bots[1-b.i],s=S.L.cuerda&&o.suelo&&b.firme;S.ev.push([s?'salva':'cae',b.i]);alInicio(S,b);if(s)Object.assign(b,{x:s[0],y:s[1],z:s[2]})}
+  else if(S.L.cuerda&&b.suelo&&!b.sobre&&!hueco(S,Math.round(b.x),Math.round(b.z)))b.firme=[Math.round(b.x),b.y,Math.round(b.z)]}
+ for(const i of S.corta||[])S.hilos[i]=[];S.corta=null;
  pisar(S,S.bots.filter(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&Math.abs(b.y-YH(c.h))<.12}).map(b=>[Math.round(b.x),Math.round(b.z)]));
- return S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}
+ return(!S.L.todas||S.got.size===S.tot)&&S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}
 </script>
 <script>
 "use strict";
@@ -786,9 +844,10 @@ function palma(b,m,s){for(let i=0;i<5;i++)b.put('cyl',M.mul(m,M.t(i*i*.014*s,(.1
 function totora(b,m){for(let i=0;i<13;i++){const a=i*2.4,r=.08+i*.02,h=.6+(i%4)*.16;b.put('cone',M.mul(m,M.t(Math.sin(a)*r,h/2,Math.cos(a)*r,a,.1,0,.07,h)),i%3?C.hoja:C.totora);if(i%3===0)b.put('cyl',M.mul(m,M.t(Math.sin(a)*r*1.3,h*.98,Math.cos(a)*r*1.3,0,0,0,.07,.2)),C.wood)}}
 function capibara(b,m,t){const p=(n,q,c)=>b.put(n,M.mul(m,q),c);for(const[x,z]of[[-.13,-.2],[.13,-.2],[-.13,.2],[.13,.2]])p('soft',M.t(x,.1,z,0,0,0,.11,.2,.11),C.capi2);p('soft',M.t(0,.33,-.02,0,0,0,.44,.4,.72),C.capi);const h=M.mul(m,M.t(0,.5,.38,calm?0:Math.sin(t)*.15,.08));const q=(n,x,c)=>b.put(n,M.mul(h,x),c);q('soft',M.t(0,0,.06,0,0,0,.28,.28,.38),C.capi);q('soft',M.t(0,-.03,.25,0,0,0,.22,.2,.08),C.capi2);for(const s of[-1,1]){q('ball',M.t(s*.11,.15,-.06,0,0,0,.08,.09,.05),C.capi2);q('ball',M.t(s*.13,.05,.1,0,0,0,.045,.05,.045),C.dk)}}
 function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...G0.map(r=>r.length)),cx=(nx-1)/2,cz=(nz-1)/2,T=TH[L.th],sel=L.th==='selva',cos=L.th==='costa',lag=L.th==='lago',agua=(X,Z,y,k)=>{SB.put('box',M.t(X,y-.62,Z,0,0,0,1,.7,1),k%2?C.agua:C.agua2,.12);SB.put('under',M.t(X,-1.3,Z,k,0,0,1.3,1.1,1.3),T.und)};
- W={S,L,nx,nz,cx,cz,T,X:x=>x-cx,Z:z=>z-cz,lights:[],cas:[],pol:[],balsa:null,bats:[],llam:[],goals:[],pan:[],bri:[],rej:[],man:[],capi:null,br:[0,0],parts:[],taken:{},decor,bots:[]};SB.clear();
+ W={S,L,nx,nz,cx,cz,T,X:x=>x-cx,Z:z=>z-cz,lights:[],cas:[],pol:[],balsa:null,bats:[],llam:[],goals:[],pan:[],bri:[],rej:[],man:[],hie:[],ver:[],med:[],capi:null,br:[0,0],parts:[],taken:{},decor,bots:[]};SB.clear();
  const hm=new Uint8Array(24*24);let top=0;
- for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const c=G0[z][x],X=x-cx,Z=z-cz,r=rnd(x+3,z+7);if(!c)continue;const y=YH(c.h),o=c.o;top=Math.max(top,y);
+ for(let z=0;z<nz;z++)for(let x=0;x<nx;x++){const c=G0[z][x],X=x-cx,Z=z-cz,r=rnd(x+3,z+7);if(!c)continue;const y=YH(c.h),o=c.o==='x'?'':c.o;top=Math.max(top,y);
+  if(S.hoyo.has(clave(x,z))||c.o==='x'&&S.visto.has(clave(x,z)))continue;// grieta abierta
   if(o&&'hH'.includes(o)){W.bri.push([X,Z,y,canal(o),!!(celda(S,x-1,z)||celda(S,x+1,z))]);if(L.agua){agua(X,Z,y,x+z);continue}SB.put('rock',M.t(X,-1.5-r*.4,Z,r*6,0,0,.7,.5,.7),T.und);continue}
   if(o&&AGUA.includes(o)){if(!L.vt)agua(X,Z,y,x+z);continue}
   hm[(z+12-Math.floor(cz+.5))*24+x+12-Math.floor(cx+.5)]=y/8*255;
@@ -802,18 +861,24 @@ function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...
   if(o==='t'&&L.th==='quito')house(SB,M.t(X,y,Z),x+z);else if(o==='t')sel?ceibo(SB,m,T,.95+r*.3):cos?palma(SB,m,1+r*.2):tree(SB,m,T,.95+r*.25);if(o==='f')sel||cos?helecho(SB,m):lag?totora(SB,m):frai(SB,m);
   if(o==='r'){SB.put('rock',M.t(X,y+.24,Z,r*6,0,0,.82,.62,.74),C.rk);SB.put('rock',M.t(X+.26,y+.12,Z+.24,r*9,0,0,.4,.3,.4),C.rk.map(k=>k*.85))}
   if(o==='w')W.llam.push([X,y,Z,x<cx?.9:-.7]);if(o==='y')W.capi={x:X,y,z:Z,k:0};
+  if(o==='z')W.hie.push([X,y,Z,x,z,r]);if(o==='B')W.ver.push([X,y,Z]);
   if(o==='b')W.bats.push([X,y,Z,x+','+z]);if(placa(c))W.pan.push([X,y,Z,canal(o)]);if(esReja(o))W.rej.push([X,y,Z,canal(o),anchoReja(S,x,z),'nN'.includes(o)]);if(o&&'cCei'.includes(o))W.cas.push([X,y,Z,canal(o)]);if(o==='j')W.pol.push([X,y,Z]);
   if(o&&'gGuvl'.includes(o))W.man.push([X,y,Z,o==='l'?2:canal(o),o==='l'?L.vt:L.giros[canal(o)]]);
   if(o&&'kseiv'.includes(o)){const q='ke'.includes(o)?0:1;SB.put('cyl',M.t(X,y+.03,Z,0,0,0,.86,.08),C.w);SB.put('cyl',M.t(X,y+.06,Z,0,0,0,.68,.06),q?C.sis:C.red);W.goals.push([X,y,Z,q])}}
  const R0=Math.hypot(nx,nz)/2;for(let i=0;i<5;i++){const a=2.1+i*1.02,d=R0+4.6+rnd(i,nx)*3;islet(SB,Math.sin(a)*d*1.15,-1.4-rnd(i,4)*1.6,Math.cos(a)*d,.9+rnd(i,9)*.6,T,i*1.3)}
+ // el Cotopaxi, detrás de los caminos de nieve
+ if(L.th==='nevado'){const vx=-R0*.42-1.2,vz=-R0*.75-3.6;SB.put('cone',M.t(vx,-4.4,vz,0,0,0,9.5,6.6,9.5),hex('#7d8ca6'));SB.put('cone',M.t(vx,-2.5,vz,.3,0,0,4.9,3.4,4.9),C.w);for(let i=0;i<9;i++){const a=i*.7;SB.put('ball',M.t(vx+Math.sin(a)*2.05,-3.75-(i%2)*.35,vz+Math.cos(a)*2.05,a,0,0,1,1.1+(i%3)*.3,.7),C.w)}}
  // mar de nubes debajo y algunas cerca de la isla
- NUB=[];for(let i=0;i<46;i++){const a=i*2.399,d=2+i*.52;if(rnd(i,8)>.3)nube(Math.sin(a)*d*1.25,-4.6-rnd(i,1)*1.6,Math.cos(a)*d,1.5+rnd(i,2)*1,6,i)}for(let i=0;i<9;i++){const a=i*.7+.4,d=R0+2.4+rnd(i,5)*2.4;nube(Math.sin(a)*d*1.2,-1.7-rnd(i,6)*1.2,Math.cos(a)*d,.55+rnd(i,7)*.5,6,i+50)}subirNubes();
+ NUB=[];for(let i=0;i<46;i++){const a=i*2.399,d=2+i*.52;if(rnd(i,8)>.3)nube(Math.sin(a)*d*1.25,-4.6-rnd(i,1)*1.6,Math.cos(a)*d,1.5+rnd(i,2)*1,6,i)}for(let i=0;i<9;i++){const a=i*.7+.4,d=R0+2.4+rnd(i,5)*2.4;nube(Math.sin(a)*d*1.2,-1.7-rnd(i,6)*1.2,Math.cos(a)*d,.55+rnd(i,7)*.5,6,i+50)}if(L.th==='nevado')for(let i=0;i<3;i++)nube(-R0*.42-1.2+i*.5,-.55+i*.42,-R0*.75-3.6,.26+i*.13,4,i+80);subirNubes();
  W.R=R0;W.top=top;SB.up(R.st);gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,24,24,0,gl.RED,gl.UNSIGNED_BYTE,hm);
  W.ho=[12-Math.floor(cx+.5)+cx+.5,12-Math.floor(cz+.5)+cz+.5];poner(S)}
+// Se abrió una grieta: se vuelve a armar el terreno sin esa casilla y todo lo demás sigue igual
+function reabrir(){const o=W;armar(o.S);for(const k of['bots','parts','br','taken','med','gm'])W[k]=o[k]}
 // Coloca los dos robots donde dicen las reglas
 function poner(S){W.S=S;W.taken={};W.parts=[];if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
-function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0]}
+function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0]}
 function polvo(x,y,z){if(!calm)for(let i=0;i<6;i++){const a=i/6*6.28;W.parts.push({m:'ball',p:[x,y+.05,z],v:[Math.sin(a)*.9,.6,Math.cos(a)*.9],l:.45,L:.45,c:C.w,s:.14,g:1})}}
+function astillas(x,y,z){if(!calm)for(let i=0;i<14;i++){const a=i*2.4;W.parts.push({m:'box',p:[x,y+rnd(i,3)*.5,z],v:[Math.sin(a)*1.6,1.5+rnd(i,5)*1.6,Math.cos(a)*1.6],l:.7,L:.7,c:i%2?[.6,.88,1]:C.w,s:.17,g:7,r:i+1})}}
 function confeti(){if(calm)return;const c=[C.red,C.yel,C.sis,C.B,C.w];for(const b of W.bots)for(let i=0;i<60;i++)W.parts.push({m:'box',p:[b.x,b.y+.8,b.z],v:[(Math.random()-.5)*5,3.5+Math.random()*4,(Math.random()-.5)*5],l:2.4,L:2.4,c:c[i%5],s:.11,g:7,r:Math.random()*9})}
 // Anima lo que hizo un robot en un turno
 function animarTurno(e,dur){const B=W.bots[e.i],a0=(2-e.d)*Math.PI/2,y0=YH(e.h),x0=W.X(e.x),z0=W.Z(e.z),x1=W.X(e.tx),z1=W.Z(e.tz),y1=YH(e.th),J=e.k==='sj',A={t:0,dur};B.a=a0;B.x=x0;B.z=z0;B.y=y0;
@@ -824,6 +889,8 @@ function animarTurno(e,dur){const B=W.bots[e.i],a0=(2-e.d)*Math.PI/2,y0=YH(e.h),
  else if(e.k==='en')A.f=t=>{B.arm=Math.sin(t*Math.PI)*1.1;B.globo=t<1?1:0};else return;
  if(e.res==='cae'){const f=A.f;A.dur=dur*2.4;A.f=t=>{f(Math.min(1,t*2.4));const q=Math.max(0,t-.4)/.6;B.y-=q*q*7;B.sc=1-q*.35;B.mood='sad'}}
  B.an=A}
+// Mazorca de cacao en su mata
+function mazorca(m,c,s){const p=(n,q,k,e=0)=>DB.put(n,M.mul(m,q),k,e);p('cyl',M.t(0,.3,0,0,0,0,.07,.6),C.wood);for(let i=0;i<4;i++)p('ball',M.mul(M.t(0,.6,0,i*1.57,1.1),M.t(0,.24,0,0,0,0,.2,.5,.05)),C.hoja);for(const q of[-1,1]){p('ball',M.t(q*.17,.34,.1,0,0,q*.25,.2*s,.36*s,.2*s),c,.15);p('cyl',M.t(q*.13,.54,.08,0,0,q*.4,.03,.12),C.wood)}}
 function cuadro(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t(x,y,z,0,0,0,s,h,s),c,a),S=W.S,CC=CAN();
  for(const B of W.bots){const A=B.an;if(A){A.t=Math.min(1,A.t+dt/A.dur);A.f(A.t);if(A.t>=1){B.an=null;B.walk=B.arm=B.nod=B.globo=0}}}
  for(let i=0;i<2;i++)W.br[i]+=((S.open[i]?1:S.giro[i]*.45)-W.br[i])*Math.min(1,dt*9);
@@ -840,7 +907,14 @@ function cuadro(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t
  else if(S.bal){const B=S.bal,X=W.X(B.x),Z=W.Z(B.z),y=B.y;for(let i=0;i<5;i++)DB.put('cyl',M.t(X,y-.1,Z+(i-2)*.2,0,0,Math.PI/2,.2,1),i%2?C.wood:C.totora);for(const q of[-1,1])DB.put('box',M.t(X+q*.36,y+.0,Z,0,0,0,.07,.05,.96),C.dk);
   const[a,c]=B.m,x0=W.X(a[0])-.5,x1=W.X(c[0])+.5;DB.put('cyl',M.t((x0+x1)/2,y+.02,Z-.46,0,0,Math.PI/2,.035,x1-x0),C.w)}
  for(const[X,y,Z,c]of W.pan){const on=S.open[c];DB.put('cyl',M.t(X,y+.03,Z,0,0,0,.84,.08),C.st);DB.put('cyl',M.t(X,y+(on?.05:.09),Z,0,0,0,.62,.09),CC[c],on?.9:.4);g(X,y+.2,Z,.75,CC[c],on?.5:.2)}
- for(const[X,y,Z,id]of W.bats){let k=W.taken[id],s=1,up=0;if(k>=1||k===undefined&&S.got.has(id))continue;if(k!==undefined){s=1-k*.6;up=k*.9}const m=M.t(X,y+.36+up+(calm?0:Math.sin(time*2.4+X)*.05),Z,calm?0:time*1.6,0,.22,s);
+ // bloques de hielo
+ for(const[X,y,Z,x,z,r]of W.hie)if(!S.roto.has(clave(x,z))){const a=[.42,.78,.98],b=[.72,.92,1];DB.put('box',M.t(X,y+.5,Z,r*.5,0,0,.72,1,.72),a,.25);DB.put('box',M.t(X+.1,y+1.05,Z-.05,r*3,.1,.08,.5,.5,.5),b,.3);DB.put('box',M.t(X-.22,y+.3,Z+.24,r*5,0,.1,.4,.6,.36),b,.3)}
+ for(const[X,y,Z]of W.ver)mazorca(M.t(X,y,Z),[.22,.62,.16],.8);
+ // lo que acaba de medir cada sensor: un haz hasta la casilla y un aro (amarillo = sí)
+ W.med=W.med.filter(q=>(q.t-=dt)>0);for(const q of W.med){const B=W.bots[q.i],c=q.si?C.yel:C.st,k=q.t/.6;for(let j=1;j<5;j++)DB.put('ball',M.t(B.x+(q.X-B.x)*j/5,B.y+.5+(q.y+.15-B.y-.5)*j/5,B.z+(q.Z-B.z)*j/5,0,0,0,.09),c,.9);DB.put('ring',M.t(q.X,q.y+.12,q.Z,0,0,0,.95-k*.2,.8,.95-k*.2),c,.9);if(q.si)g(q.X,q.y+.2,q.Z,1,C.yel,.5*k)}
+ // cuerda entre los dos
+ if(S.L.cuerda){const[a,b]=W.bots,d=Math.hypot(a.x-b.x,a.z-b.z),n=22,t=d>S.L.cuerda-.25,f=Math.max(0,S.L.cuerda-d)*.16;for(let i=1;i<n;i++){const u=i/n;DB.put('ball',M.t(a.x+(b.x-a.x)*u,a.y+.3+(b.y-a.y)*u-Math.sin(u*Math.PI)*f,a.z+(b.z-a.z)*u,0,0,0,.085),t?C.red:i%2?C.am:C.w,.25)}}
+ for(const[X,y,Z,id]of W.bats){let k=W.taken[id],s=1,up=0;if(k>=1||k===undefined&&S.got.has(id))continue;if(k!==undefined){s=1-k*.6;up=k*.9}if(S.L.todas){mazorca(M.t(X,y+up,Z,0,0,0,s),[1,.72,.08],1);g(X,y+.45,Z,.7,C.yel,.3);continue}const m=M.t(X,y+.36+up+(calm?0:Math.sin(time*2.4+X)*.05),Z,calm?0:time*1.6,0,.22,s);
   DB.put('cyl',M.mul(m,M.t(0,0,0,0,0,0,.24,.36)),C.bat,.15);DB.put('cyl',M.mul(m,M.t(0,.1,0,0,0,0,.25,.13)),C.dk);DB.put('cyl',M.mul(m,M.t(0,.2,0,0,0,0,.1,.07)),C.st);DB.put('box',M.mul(m,M.t(0,-.05,.115,0,0,0,.05,.13,.03)),C.w,.6);DB.put('box',M.mul(m,M.t(0,-.05,.115,0,0,0,.13,.05,.03)),C.w,.6);g(X,y+.36,Z,.6,C.gr,.3)}
  for(const[X,y,Z,i]of W.goals){const b=calm?.3:time*.45%1,c=i?C.cy:C.am;for(let j=0;j<2;j++){const q=(b+j*.5)%1;DB.put('ring',M.t(X,y+.1+q*.8,Z,0,0,0,.8-q*.3,.5,.8-q*.3),i?C.sis:C.red,.9)}g(X,y+.55,Z,.8,c,.25,1.4)}
  for(const l of W.llam)llama(DB,M.t(l[0],l[1],l[2],l[3]),time+l[0]);
@@ -1058,21 +1132,23 @@ const guardar=()=>{try{localStorage.setItem('kipuecuador_v1',JSON.stringify(DBS)
 const estrella=on=>`<svg viewBox="0 0 24 24"><path fill="${on?'#ffc52e':'rgba(20,28,45,.22)'}" d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`,estrellas=n=>[1,2,3].map(i=>estrella(i<=n)).join('');
 // ---------- sonido
 let AC=null;function pip(f,d=.1,ty='triangle',v=.12,w=0){if(DBS.mudo)return;try{AC=AC||new AudioContext();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+w;o.type=ty;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const SON={av:()=>pip(300,.06),sj:()=>{pip(330,.09);pip(520,.12,'triangle',.1,.08)},salta:()=>{pip(330,.09);pip(520,.12,'triangle',.08,.06)},gi:()=>pip(400,.05),gd:()=>pip(400,.05),re:()=>{pip(660,.1);pip(990,.16,'triangle',.12,.08)},coge:()=>SON.re(),en:()=>{pip(740,.08,'sine');pip(1100,.14,'sine',.1,.09)},choca:()=>pip(120,.14,'square',.06),envia:()=>SON.en(),palanca:()=>{pip(220,.1,'square',.05);pip(440,.16,'triangle',.1,.08)},sincaseta:()=>SON.choca(),sinpolea:()=>SON.choca(),sinmani:()=>SON.choca(),sinpila:()=>SON.choca(),nollega:()=>SON.choca(),vuelta:()=>pip(260+Math.random()*40,.06,'square',.035),radio:()=>SON.choca(),cae:()=>{for(let i=0;i<5;i++)pip(420-i*70,.12,'triangle',.1,i*.09)},gana:()=>[523,659,784,1047].forEach((f,i)=>pip(f,.25,'triangle',.13,i*.11)),suelta:()=>SON.choca(),pone:()=>pip(700,.04,'triangle',.06)};
+const SON={av:()=>pip(300,.06),sj:()=>{pip(330,.09);pip(520,.12,'triangle',.1,.08)},salta:()=>{pip(330,.09);pip(520,.12,'triangle',.08,.06)},gi:()=>pip(400,.05),gd:()=>pip(400,.05),re:()=>{pip(660,.1);pip(990,.16,'triangle',.12,.08)},coge:()=>SON.re(),en:()=>{pip(740,.08,'sine');pip(1100,.14,'sine',.1,.09)},choca:()=>pip(120,.14,'square',.06),envia:()=>SON.en(),palanca:()=>{pip(220,.1,'square',.05);pip(440,.16,'triangle',.1,.08)},sincaseta:()=>SON.choca(),sinpolea:()=>SON.choca(),sinmani:()=>SON.choca(),sinpila:()=>SON.choca(),nollega:()=>SON.choca(),mide:()=>pip(900,.05,'sine',.05),pica:()=>{pip(1500,.05,'square',.05);pip(700,.12,'triangle',.09,.04)},hoyo:()=>pip(110,.25,'square',.06),cuerda:()=>pip(240,.1,'triangle',.08),salva:()=>{pip(300,.1);pip(450,.16,'triangle',.1,.1)},verde:()=>SON.choca(),vuelta:()=>pip(260+Math.random()*40,.06,'square',.035),radio:()=>SON.choca(),cae:()=>{for(let i=0;i<5;i++)pip(420-i*70,.12,'triangle',.1,i*.09)},gana:()=>[523,659,784,1047].forEach((f,i)=>pip(f,.25,'triangle',.13,i*.11)),suelta:()=>SON.choca(),pone:()=>pip(700,.04,'triangle',.06)};
 const icSon=()=>{$('bson').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="${DBS.mudo?'M16 9.5l5 5M21 9.5l-5 5':'M15.5 9a4.5 4.5 0 010 6M18.3 6.5a8 8 0 010 11'}"/></svg>`;$('bson').setAttribute('aria-label',DBS.mudo?'Activar sonido':'Silenciar')};
 // ---------- bloques
 const TEC=[[['KeyD','D'],['KeyA','A'],['KeyW','W'],['KeyS','S'],['Space','Espacio'],['KeyE','E'],['KeyQ','Q']],[['ArrowRight','→'],['ArrowLeft','←'],['ArrowUp','↑'],['ArrowDown','↓'],['Enter','Enter'],['KeyP','P'],['KeyL','L']]];
 const MSG=['listo','ya crucé','ayuda'],DIRN=[['der','derecha'],['izq','izquierda'],['fon','al fondo'],['fre','al frente']],
  COND=[['piso','hay piso adelante'],['-piso','no hay piso adelante'],['pared','hay pared adelante'],['placa','estoy en una placa'],['base','estoy en mi base']];
-const BL={K:['ev','al presionar'],G:['ev','al empezar'],V:['ev','al recibir'],mv:['mov','mover'],sa:['mov','saltar fuerza'],pa:['mov','dar un paso'],av:['mov','avanzar'],gi:['mov','girar izquierda'],gd:['mov','girar derecha'],sj:['mov','saltar'],re:['acc','recoger pieza'],en:['acc','enviar'],ab:['acc','abrir puente'],ce:['acc','cerrar puente'],jb:['acc','jalar balsa'],gm:['acc','dar vuelta'],es:['ctl','esperar'],R:['ctl','repetir'],H:['ctl','repetir hasta que'],I:['ctl','si'],E:['ctl','si']};
+const BL={K:['ev','al presionar'],G:['ev','al empezar'],V:['ev','al recibir'],mv:['mov','mover'],sa:['mov','saltar fuerza'],pa:['mov','dar un paso'],sl:['mov','salto largo'],av:['mov','avanzar'],gi:['mov','girar izquierda'],gd:['mov','girar derecha'],sj:['mov','saltar'],re:['acc','recoger pieza'],en:['acc','enviar'],ab:['acc','abrir puente'],ce:['acc','cerrar puente'],jb:['acc','jalar balsa'],gm:['acc','dar vuelta'],pi:['acc','picar'],es:['ctl','esperar'],R:['ctl','repetir'],H:['ctl','repetir hasta que'],I:['ctl','si'],E:['ctl','si']};
 const NTEC=Object.fromEntries(TEC.flat()),tecs=()=>L.teclas&&L.teclas[yo]?L.teclas[yo].map(k=>[k,NTEC[k]]):TEC[yo],msgs=()=>L.msg||MSG,palDe=i=>L.palR?L.palR[i]:L.pal;
+// Preguntas de los sensores en el mundo con mando: las que ofrece el nivel, y a dónde apunta el sensor
+const PREG={grieta:()=>L.agua?'hay agua':'hay grieta',hielo:()=>'hay hielo',madura:()=>'está madura'},condT=()=>L.sens.flatMap(s=>[[s,PREG[s]()],['-'+s,'no '+PREG[s]()]]);
 const CAT={ev:'Eventos',mov:'Movimiento',acc:'Acción',ctl:'Control'},SOMB=t=>'KGV'.includes(t);
 let L=null,PR=[[],[]],yo=0,sel=null,hist=[],modo='casa',juego=null,VI=0;
-const nuevoB=t=>{const n={t};if(t==='K'){const u=PR[yo].filter(h=>h.t==='K').map(h=>h.k);const T=tecs();n.k=(T.find(k=>!u.includes(k[0]))||T[0])[0]}if(t==='V'||t==='en'){const u=PR[yo].filter(h=>h.t==='V').map(h=>h.m);n.m=t==='V'&&msgs().find(m=>!u.includes(m))||msgs()[0]}if(t==='mv'){n.d='der';n.n=5}if(t==='pa')n.d='der';if(t==='sa')n.n=3;if(t==='av'||t==='es')n.n=1;if(t==='R')n.n=3;if('HIE'.includes(t))n.c={s:'piso',no:0};if('RHIE'.includes(t)||SOMB(t))n.b=[];if(t==='E')n.e=[];return n};
+const nuevoB=t=>{const n={t};if(t==='K'){const u=PR[yo].filter(h=>h.t==='K').map(h=>h.k);const T=tecs();n.k=(T.find(k=>!u.includes(k[0]))||T[0])[0]}if(t==='V'||t==='en'){const u=PR[yo].filter(h=>h.t==='V').map(h=>h.m);n.m=t==='V'&&msgs().find(m=>!u.includes(m))||msgs()[0]}if(t==='mv'){n.d='der';n.n=5}if('pa sl pi'.includes(t))n.d='der';if(t==='sa')n.n=3;if(t==='av'||t==='es')n.n=1;if(t==='R')n.n=3;if('HIE'.includes(t))n.c=L.sens?{s:L.sens[0],no:0,d:'der'}:{s:'piso',no:0};if('RHIE'.includes(t)||SOMB(t))n.b=[];if(t==='E')n.e=[];return n};
 const ops=(o,v)=>o.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join(''),lista=(f,o,v,et)=>`<select data-f="${f}" aria-label="${et}">${ops(o,v)}</select>`;
 const LIM={mv:[1,8],sa:[1,8],av:[1,20],es:[1,30],R:[1,50]};
 function campos(n,pal){const nu=(d='')=>pal?`<b>${n.n}</b>${d}`:`<input type="number" inputmode="numeric" min="${LIM[n.t][0]}" max="${LIM[n.t][1]}" data-f="n" value="${n.n}" aria-label="Número">${d}`;
- switch(n.t){case'K':return pal?'<b>tecla</b>':lista('k',tecs(),n.k,'Tecla');case'V':case'en':return pal?'<b>mensaje</b>':lista('m',msgs().map(m=>[m,'«'+m+'»']),n.m,'Mensaje');case'mv':return(pal?'':lista('d',DIRN,n.d,'Dirección'))+nu();case'pa':return pal?'':lista('d',DIRN,n.d,'Dirección');case'sa':case'av':return nu();case'es':return nu(L.modo==='auto'?' turnos':' s');case'R':return nu(' veces');case'H':case'I':case'E':return pal?(n.t==='E'?'<b>/ si no</b>':''):lista('c',COND,(n.c.no?'-':'')+n.c.s,'Pregunta')}return''}
+ switch(n.t){case'K':return pal?'<b>tecla</b>':lista('k',tecs(),n.k,'Tecla');case'V':case'en':return pal?'<b>mensaje</b>':lista('m',msgs().map(m=>[m,'«'+m+'»']),n.m,'Mensaje');case'mv':return(pal?'':lista('d',DIRN,n.d,'Dirección'))+nu();case'pa':case'sl':case'pi':return pal?'':lista('d',DIRN,n.d,'Dirección');case'sa':case'av':return nu();case'es':return nu(L.modo==='auto'?' turnos':' s');case'R':return nu(' veces');case'H':case'I':case'E':return pal?(n.t==='E'?'<b>/ si no</b>':''):L.sens?lista('c',condT(),(n.c.no?'-':'')+n.c.s,'Pregunta')+(n.c.s==='madura'?'':lista('cd',DIRN,n.c.d,'Hacia dónde mide')):lista('c',COND,(n.c.no?'-':'')+n.c.s,'Pregunta')}return''}
 const els=new Map;
 function el(n,pal){const[cat,tx]=BL[n.t],e=document.createElement('div'),caja=!!n.b,so=SOMB(n.t);e.className='bl'+(caja?' box':'')+(so?' hat':'')+(n===sel?' sel':'');e.style.setProperty('--k',`var(--${cat})`);e._n=n;e.tabIndex=0;
  const h=document.createElement('div');h.className='hd';h.innerHTML=`<span>${tx}</span>`+campos(n,pal);e.append(h);if(pal){e.setAttribute('role','button');e.setAttribute('aria-label','Agregar '+tx);return e}
@@ -1106,17 +1182,17 @@ addEventListener('pointermove',e=>{if(!dr||e.pointerId!==dr.id)return;if(!dr.g){
  if(at){dr.to=at;marca.style.left=at.x-wr.left+w.scrollLeft+'px';marca.style.top=at.y-wr.top+w.scrollTop-3+'px';w.append(marca)}});
 function soltar(e,no){if(!dr||e.pointerId!==dr.id)return;const d=dr;dr=null;marca.remove();if(!d.g){if(no)return;if(d.pal)agregar(d.b.dataset.t);else{sel=sel===d.b._n?null:d.b._n;pintar()}return}d.g.remove();d.b.classList.remove('src');if(no||d.pal&&(!d.to||lleno(d.b.dataset.t)))return;foto();const n=d.pal?nuevoB(d.b.dataset.t):d.b._n;if(!d.pal){const[a,i]=busca(n);a.splice(i,1)}if(d.to){const l=d.to.l;l.splice(d.to.n?l.indexOf(d.to.n):l.length,0,n);SON.pone()}sel=null;cambio()}
 addEventListener('pointerup',e=>soltar(e));addEventListener('pointercancel',e=>soltar(e,true));
-$('ws').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const n=e.target.closest('.bl')._n;foto();if(f==='n')n.n=Math.max(LIM[n.t][0],Math.min(LIM[n.t][1],Math.round(+e.target.value)||1));else if(f==='c'){const v=e.target.value;n.c={s:v.replace('-',''),no:v[0]==='-'?1:0}}else n[f]=e.target.value;cambio()});
+$('ws').addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const n=e.target.closest('.bl')._n;foto();if(f==='n')n.n=Math.max(LIM[n.t][0],Math.min(LIM[n.t][1],Math.round(+e.target.value)||1));else if(f==='c'){const v=e.target.value;n.c={s:v.replace('-',''),no:v[0]==='-'?1:0,...(L.sens&&{d:n.c.d||'der'})}}else if(f==='cd')n.c={...n.c,d:e.target.value};else n[f]=e.target.value;cambio()});
 // ---------- código Arduino
-const QC={piso:'digitalRead(INFRARROJO) == HIGH',pared:'leerDistancia() < 10',placa:'enPlaca()',base:'enBase()'},pre=c=>c.no?`!(${QC[c.s]})`:QC[c.s],PINT=k=>'TECLA_'+({ArrowRight:'DERECHA',ArrowLeft:'IZQUIERDA',ArrowUp:'ARRIBA',ArrowDown:'ABAJO',Space:'ESPACIO',Enter:'ENTER'}[k]||k.slice(3));
-function gen(l,p,d=0){const v='ijkmn'[d%5],b=q=>gen(q,p+'  ',d+1);return l.map(n=>p+({mv:()=>`mover(${{der:'DERECHA',izq:'IZQUIERDA',fon:'FONDO',fre:'FRENTE'}[n.d]}, ${n.n});`,sa:()=>`saltar(${n.n});`,pa:()=>`paso(${{der:'DERECHA',izq:'IZQUIERDA',fon:'FONDO',fre:'FRENTE'}[n.d]});`,gm:()=>'darVuelta();',av:()=>`avanzar(${n.n});`,gi:()=>'girarIzquierda();',gd:()=>'girarDerecha();',sj:()=>'saltar();',re:()=>'recogerPieza();',ab:()=>'abrirPuente();',ce:()=>'cerrarPuente();',jb:()=>'jalarBalsa();',en:()=>`Serial.println("${n.m}");`,es:()=>L.modo==='auto'?`delay(${n.n} * TURNO);`:`delay(${n.n*1000});`,R:()=>`for (int ${v} = 0; ${v} < ${n.n}; ${v}++) {\n${b(n.b)}${p}}`,H:()=>`while (!(${pre(n.c)})) {\n${b(n.b)}${p}}`,I:()=>`if (${pre(n.c)}) {\n${b(n.b)}${p}}`,E:()=>`if (${pre(n.c)}) {\n${b(n.b)}${p}} else {\n${b(n.e||[])}${p}}`}[n.t])()+'\n').join('')}
+const QC={piso:'digitalRead(INFRARROJO) == HIGH',pared:'leerDistancia() < 10',placa:'enPlaca()',base:'enBase()'},DIRA={der:'DERECHA',izq:'IZQUIERDA',fon:'FONDO',fre:'FRENTE'},QT={grieta:d=>`leerPiso(${DIRA[d]}) == HIGH`,hielo:d=>`leerDistancia(${DIRA[d]}) < 10`,madura:()=>'leerColor() == AMARILLO'},pre=c=>{const q=QT[c.s]?QT[c.s](c.d):QC[c.s];return c.no?`!(${q})`:q},PINT=k=>'TECLA_'+({ArrowRight:'DERECHA',ArrowLeft:'IZQUIERDA',ArrowUp:'ARRIBA',ArrowDown:'ABAJO',Space:'ESPACIO',Enter:'ENTER'}[k]||k.slice(3));
+function gen(l,p,d=0){const v='ijkmn'[d%5],b=q=>gen(q,p+'  ',d+1);return l.map(n=>p+({mv:()=>`mover(${{der:'DERECHA',izq:'IZQUIERDA',fon:'FONDO',fre:'FRENTE'}[n.d]}, ${n.n});`,sa:()=>`saltar(${n.n});`,pa:()=>`paso(${{der:'DERECHA',izq:'IZQUIERDA',fon:'FONDO',fre:'FRENTE'}[n.d]});`,gm:()=>'darVuelta();',sl:()=>`saltoLargo(${DIRA[n.d]});`,pi:()=>`picar(${DIRA[n.d]});`,av:()=>`avanzar(${n.n});`,gi:()=>'girarIzquierda();',gd:()=>'girarDerecha();',sj:()=>'saltar();',re:()=>'recogerPieza();',ab:()=>'abrirPuente();',ce:()=>'cerrarPuente();',jb:()=>'jalarBalsa();',en:()=>`Serial.println("${n.m}");`,es:()=>L.modo==='auto'?`delay(${n.n} * TURNO);`:`delay(${n.n*1000});`,R:()=>`for (int ${v} = 0; ${v} < ${n.n}; ${v}++) {\n${b(n.b)}${p}}`,H:()=>`while (!(${pre(n.c)})) {\n${b(n.b)}${p}}`,I:()=>`if (${pre(n.c)}) {\n${b(n.b)}${p}}`,E:()=>`if (${pre(n.c)}) {\n${b(n.b)}${p}} else {\n${b(n.e||[])}${p}}`}[n.t])()+'\n').join('')}
 function codigo(){const P=PR[yo],s=`void setup() {\n  Serial.begin(9600);\n${P.filter(h=>h.t==='G').map(h=>gen(h.b,'  ')).join('')}}\n\nvoid loop() {\n${P.some(h=>h.t==='V')?'  String mensaje = leerMensaje();\n':''}${P.map(h=>h.t==='K'?`  if (digitalRead(${PINT(h.k)}) == LOW) {\n${gen(h.b,'    ')}  }\n`:h.t==='V'?`  if (mensaje == "${h.m}") {\n${gen(h.b,'    ')}  }\n`:'').join('')}}\n`;
  $('code').innerHTML=`<s>// La placa de ${NOMBRE[yo]}, escrita como en Arduino</s>\n\n`+esc(s).replace(/\b(void|int|String|for|while|if|else)\b/g,'<i>$1</i>')}
 // ---------- jugar
 const aviso=(t,c='')=>{const s=$('say');s.hidden=!t;s.className='hud '+c;s.textContent=t};
 const LT={av:'↑',gi:'↶',gd:'↷',sj:'⤴',re:'✚',en:'✉',es:'…',espera:'…',cae:'✕','':''};
 function linea(){const t=$('lin');t.hidden=modo!=='jugar'||L.modo!=='auto';if(t.hidden)return;const S=W.S,l=S.linea||[[],[]],n=S.v.lim;t.style.setProperty('--n',n);t.innerHTML=`<b>Turno ${S.turno} de ${n}</b>`+(L.v.length>1?`<b class="ver">Versión ${VI+1} de ${L.v.length}</b>`:'')+[0,1].map(i=>`<div class="fila f${i}"><span>${NOMBRE[i]}</span>${Array.from({length:n},(_,j)=>`<i class="${j<l[i].length&&l[i][j]?'on '+l[i][j]:''}${j===S.turno-1?' ya':''}">${j<l[i].length?LT[l[i][j]]||'':''}</i>`).join('')}</div>`).join('')}
-function hud(){const S=W.S;$('pil').hidden=!S.tot;$('pil').textContent=`Piezas ${S.got.size} de ${S.tot}`;linea()}
+function hud(){const S=W.S,vs=L.modo==='tecla'&&L.v.length>1;$('pil').hidden=!S.tot&&!vs;$('pil').textContent=[vs&&`Camino ${VI+1} de ${L.v.length}`,S.tot&&`${L.todas?'Mazorcas':'Piezas'} ${S.got.size} de ${S.tot}`].filter(Boolean).join(' · ');linea()}
 const boton=()=>{const on=juego&&!juego.pausa;$('run').innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="${on?'M4 4h16v16H4z':'M6 3.5v17l15.5-8.5z'}"/></svg>`+(on?'Detener':juego?'Continuar':L&&L.modo==='tecla'?'Jugar':'Ejecutar');$('app').classList.toggle('jugando',!!on)};
 function iniciarEstado(){const S=nuevo(L,VI);armar(S);hud();encuadrar();return S}
 function luces(){document.querySelectorAll('.act').forEach(e=>e.classList.remove('act'))}
@@ -1126,19 +1202,20 @@ function empezar(pausa,vi=0){if(!PR[0].length&&!PR[1].length){aviso('Los dos pro
  juego={S,ac:0,pausa,uno:false,esp:.25};if(L.modo==='tecla')iniciarTecla(S,PR);else iniciarAuto(S,PR);
  aviso(f>=0?`Ojo: ${NOMBRE[f]} no tiene programa. Este nivel necesita a los dos.`:L.modo==='tecla'?'¡A jugar! Usen las teclas que programaron.':L.g,f>=0?'bad':'');boton();linea();return true}
 function acabar(t,c){juego=null;luces();boton();aviso(t,c)}
-function ganar(){const S=W.S;S.got.size<S.tot&&(juegoPiezas=false);if(VI<L.v.length-1){const p=VI+1;aviso(`Versión ${p} superada. Ahora la ${p+1}, con el mismo programa.`,'good');SON.re();const j=juego;j.sig=1.1;return}
+function ganar(){const S=W.S;S.got.size<S.tot&&(juegoPiezas=false);if(VI<L.v.length-1){const p=VI+1;aviso(L.modo==='tecla'?`¡Camino ${p} listo! Ahora el ${p+1}, con el mismo programa.`:`Versión ${p} superada. Ahora la ${p+1}, con el mismo programa.`,'good');SON.re();const j=juego;j.sig=1.1;return}
  W.bots.forEach(b=>b.mood='happy');confeti();SON.gana();acabar('¡Llegaron los dos!','good');const c=PR.map(contar),d=L.sol.map(contar),bl=c[0]+c[1],id=d[0]+d[1],a=juegoPiezas,b=bl<=id,n=1+a+b;DBS.est[L.id]=Math.max(DBS.est[L.id]||0,n);guardar();const cur=L;
  setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=despues();$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';$('win').hidden=false;$('wnext').focus()},1300)}
 let juegoPiezas=true;
-const NO={sincaseta:n=>`${n} no está en la caseta. Ahí se abre y se cierra el puente.`,sinpolea:n=>`${n} no está en la polea.`,sinmani:n=>`${n} no está parado en una manivela.`,sinpila:n=>`Poca pila: esa tecla de ${n} ya se usó. Con Reiniciar vuelven a empezar.`,nollega:n=>`${n} no pudo completar el paso: algo le cierra el camino.`,suelta:(n,v,N)=>`${n} dio ${v} de ${N} vueltas y soltó la manivela. Todo regresó.`,radio:n=>`La antena de ${n} solo obedece a un mensaje de su compañero.`};
+const NO={sincaseta:n=>`${n} no está en la caseta. Ahí se abre y se cierra el puente.`,sinpolea:n=>`${n} no está en la polea.`,sinmani:n=>`${n} no está parado en una manivela.`,sinpila:n=>`Poca pila: esa tecla de ${n} ya se usó. Con Reiniciar vuelven a empezar.`,nollega:n=>`${n} no pudo completar el paso: algo le cierra el camino.`,hoyo:n=>`${n} picó donde no había hielo y se abrió un hoyo. Con Reiniciar se arregla.`,cuerda:n=>`La cuerda frenó a ${n}: está muy lejos de su compañero.`,salva:n=>`${n} cayó en una grieta. La cuerda sostuvo la caída.`,verde:n=>`${n} cortó una mazorca verde y volvió al inicio.`,suelta:(n,v,N)=>`${n} dio ${v} de ${N} vueltas y soltó la manivela. Todo regresó.`,radio:n=>`La antena de ${n} solo obedece a un mensaje de su compañero.`};
 const MAL={fin:'Los programas terminaron y falta alguien en su base. ¿Qué le falta a cada uno?',lim:'Se acabaron los turnos. ¿Quién esperó de más?'};
 function iluminar(ev){luces();const n=ev[yo].n,e=n&&els.get(n);if(e){e.classList.add('act');const w=$('ws'),r=e.getBoundingClientRect(),q=w.getBoundingClientRect();if(r.top<q.top||r.top+40>q.bottom)w.scrollTop+=r.top-q.top-60}}
 function tic(dt){const j=juego;if(!j)return;if(j.sig){j.sig-=dt;if(j.sig<=0){const p=j.pausa;empezar(p,VI+1)}return}
- if(L.modo==='tecla'){j.ac=Math.min(.1,j.ac+dt);while(j.ac>=DT){j.ac-=DT;const g=pasoTecla(j.S);for(const[k,i,v,N]of j.S.ev){const u=j.ult||(j.ult={}),cl=k+i;if(j.S.t-(u[cl]??-9)>.35||'salta vuelta'.includes(k)){SON[k]();if(NO[k])aviso(NO[k](NOMBRE[i],v,N),'bad')}if(k==='vuelta')W.bots[i].gira=.32;u[cl]=j.S.t;if(k==='envia')W.bots[i].globoT=.4;if(k==='coge')hud();if(k==='salta')polvo(W.bots[i].x,W.bots[i].y,W.bots[i].z);if(k==='cae')aviso(`${NOMBRE[i]} se cayó${L.agua?' al agua':''} y volvió al inicio.`,'bad')}
+ if(L.modo==='tecla'){j.ac=Math.min(.1,j.ac+dt);while(j.ac>=DT){j.ac-=DT;const g=pasoTecla(j.S);for(const[k,i,v,N,si]of j.S.ev){const u=j.ult||(j.ult={}),cl=k+i;if(j.S.t-(u[cl]??-9)>.35||'salta vuelta'.includes(k)){SON[k]();if(NO[k])aviso(NO[k](NOMBRE[i],v,N),'bad')}if(k==='vuelta')W.bots[i].gira=.32;if(k==='mide'){const c=celda(j.S,v,N);W.med.push({i,X:W.X(v),Z:W.Z(N),y:c?YH(c.h):W.bots[i].y,si,t:.6})}if(k==='pica'||k==='hoyo'){W.bots[i].gira=.2;astillas(W.X(v),W.bots[i].y+(k==='pica'?.6:0),W.Z(N))}if('cae salva verde'.includes(k))j.cayo=[NOMBRE[i],k];u[cl]=j.S.t;if(k==='envia')W.bots[i].globoT=.4;if(k==='coge')hud();if(k==='salta')polvo(W.bots[i].x,W.bots[i].y,W.bots[i].z);if(k==='cae')aviso(`${NOMBRE[i]} se cayó${L.agua?' al agua':''} y volvió al inicio.`,'bad')}
+   {const n=j.S.visto.size+j.S.hoyo.size;if(n!==(j.nh||0)){j.nh=n;reabrir()}}
    j.S.bots.forEach((b,i)=>{const B=W.bots[i],v=Math.hypot(b.vx,b.vz);B.x=W.X(b.x);B.y=b.y;B.z=W.Z(b.z);let d=b.a-B.a;d=Math.atan2(Math.sin(d),Math.cos(d));B.a+=d*.25;B.fa=(B.fa||0)+v*DT*7;if(B.gira>0){B.gira-=DT;B.arm=.7+Math.sin(j.S.t*21)*.45;if(B.gira<=0)B.arm=0}B.walk=v>.1&&b.suelo?Math.sin(B.fa):b.suelo?0:.6});
    if(g){ganar();return}
    // con poca pila: si ya corrió todo y nadie se mueve, se explica en vez de dejarlos esperando
-   if(L.una){const S=j.S;j.qu=S.usadas.size&&!S.hilos.flat().length&&!S.msgs.length&&S.bots.every(b=>b.suelo)&&!S.progs.flat().some(h=>h.t==='K'&&!S.usadas.has(h))?(j.qu||0)+DT:0;if(j.qu>1.2){W.bots.forEach(b=>b.mood='sad');SON.choca();acabar(MAL.fin,'bad');return}}}return}
+   if(L.una){const S=j.S;j.qu=S.usadas.size&&!S.hilos.flat().length&&!S.msgs.length&&S.bots.every(b=>b.suelo)&&!S.progs.flat().some(h=>h.t==='K'&&!S.usadas.has(h))?(j.qu||0)+DT:0;if(j.qu>1.2){W.bots.forEach(b=>b.mood='sad');SON.choca();acabar(j.cayo?(j.cayo[1]==='verde'?`${j.cayo[0]} cortó una mazorca verde. ¿Qué tenía que preguntar antes?`:`${j.cayo[0]} se cayó y su programa se detuvo. ¿Qué tenía que preguntar antes de ese paso?`):L.todas&&S.bots.every(b=>enBase(S,b,Math.round(b.x),Math.round(b.z)))?'Llegaron, pero faltan mazorcas maduras.':MAL.fin,'bad');return}}}return}
  if(j.fin||j.pausa&&!j.uno)return;j.esp-=dt*DBS.vel;if(j.esp>0||W.bots.some(b=>b.an))return;j.uno=false;const r=turnoAuto(j.S),d=.42/DBS.vel;j.esp=.46;r.ev.forEach(e=>{animarTurno(e,d);const s=e.res==='choca'?'choca':e.res==='ok'?e.k:'';if(SON[s])SON[s]()});iluminar(r.ev);hud();
  const q=r.ev.find(e=>e.res==='choca');if(q)aviso(`${NOMBRE[q.i]} chocó y perdió un turno.`,'bad');
  if(r.fin==='win'){j.sig=null;setTimeout(()=>{if(juego===j)ganar()},450/DBS.vel);j.fin=true}else if(r.fin==='fall'){const c=r.ev.find(e=>e.res==='cae');SON.cae();acabar(`${NOMBRE[c.i]} se cayó en el turno ${j.S.turno}. Mira la línea de tiempo: ¿el puente ya estaba puesto?`,'bad')}
@@ -1211,6 +1288,17 @@ const mullos=(l,x=-1)=>[...l].map((c,i)=>`<i class="${c==='M'?'am':''}${i===x?' 
 function probarPulsera(){const n=Math.max(1,Math.min(12,Math.round(+$('apv').value)||1)),y=tejer(n,AP.d,AP.f),m=tejer(...PULSERAS[AP.u]);$('apv').value=n;let x=m.findIndex((c,i)=>c!==y[i]);if(x<0&&y.length>m.length)x=m.length;$('pyo').innerHTML=mullos(y,x);
  $('apr1').textContent=!y.length?'Todavía no hay mullos. Pon algunos adentro.':x<0?'¡Igualita!':x>=y.length?`Va bien, pero faltan mullos: tienes ${y.length} de ${m.length}.`:x>=m.length?`Sobran mullos: tienes ${y.length} y el modelo, ${m.length}.`:`El mullo ${x+1} es ${COLM[y[x]][0]} y en el modelo es ${COLM[m[x]][0]}.`;
  if(x<0&&y.length)AP.hechas[AP.u]=1;const h=AP.hechas.filter(Boolean).length;$('aprt').textContent=`Pulseras listas: ${h} de ${PULSERAS.length}`}
+const cuando=(t,p,a,b)=>{const u=([k,x])=>`<div class="in"><div class="list"><div class="bl" style="--k:var(--${k})"><div class="hd">${x}</div></div></div></div>`;return`<div class="mini"><div class="bl box" style="--k:var(--ctl)"><div class="hd">${t} <b>${p}</b></div>${u(a)}${b?'<div class="mid">si no</div>'+u(b):''}<div class="ft"></div></div></div>`};
+// Cotopaxi: clasificar rosas. Una flor tiene color (r roja, b blanca) y puede estar marchita. Regla: si s1 → d1; si no, si s2 → d2; si no → d3
+const VE={roja:['es roja',f=>f.c==='r'],blanca:['es blanca',f=>f.c==='b'],marchita:['está marchita',f=>f.m]},VA={1:'caja 1',2:'caja 2',a:'abono'};
+const PEDIDOS=[{t:'Las rojas van a la caja 1. Todas las demás, a la caja 2.',f:f=>f.c==='r'?'1':'2',n:1},{t:'Las marchitas van al abono. Todas las demás, a la caja 1.',f:f=>f.m?'a':'1',n:1},{t:'Las marchitas van al abono. De las buenas, las rojas a la caja 1 y las blancas a la caja 2.',f:f=>f.m?'a':f.c==='r'?'1':'2',n:2}];
+const reglaVacia=()=>({s1:'blanca',d1:'1',s2:'blanca',d2:'1',d3:'1'}),clasifica=(r,n,f)=>VE[r.s1][1](f)?r.d1:n>1&&VE[r.s2][1](f)?r.d2:r.d3;
+const ocho=()=>{const o=[['r',0],['b',0],['r',1],['b',1]];for(let i=0;i<4;i++)o.push([Math.random()<.5?'r':'b',Math.random()<.3?1:0]);return o.map(q=>[Math.random(),q]).sort((a,b)=>a[0]-b[0]).map(([,[c,m]])=>({c,m:!!m}))};
+function pintarRegla(){const P=PEDIDOS[AP.u],s=(k,o)=>`<select data-r="${k}" aria-label="${k[0]==='s'?'Pregunta':'Destino'}">${Object.entries(o).map(([v,t])=>`<option value="${v}"${AP.r[k]===v?' selected':''}>${Array.isArray(t)?t[0]:t}</option>`).join('')}</select>`;$('aprc').querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.u===AP.u));$('fpe').textContent=P.t;
+ $('frg').innerHTML=`<div class="rg">si ${s('s1',VE)} → ${s('d1',VA)}</div>`+(P.n>1?`<div class="rg">si no, si ${s('s2',VE)} → ${s('d2',VA)}</div>`:'')+`<div class="rg">si no → ${s('d3',VA)}</div>`;$('ffl').innerHTML='';$('apr1').textContent=''}
+const rosa=f=>`<svg viewBox="0 0 40 52" aria-hidden="true"><g${f.m?' transform="rotate(38 20 44)"':''}><path d="M20 50V24" stroke="${f.m?'#8a7a4a':'#3f9a3a'}" stroke-width="3.5"/><path d="M20 38q9-9 13-3-5 7-13 3z" fill="${f.m?'#a08f5a':'#4fae46'}"/><circle cx="20" cy="15" r="12" fill="${f.c==='r'?(f.m?'#8d4a4a':'#cf2440'):f.m?'#cbbf9d':'#fff'}" stroke="${f.c==='r'?'#7d1022':'#a9a28e'}" stroke-width="2"/><path d="M13 15q7-9 14 0-7 8-10 1" fill="none" stroke="${f.c==='r'?'#7d1022':'#a9a28e'}" stroke-width="2"/></g></svg>`;
+function pasarFlores(F=ocho()){const P=PEDIDOS[AP.u],o=F.map(f=>[f,clasifica(AP.r,P.n,f),P.f(f)]),m=o.filter(q=>q[1]!==q[2]);$('ffl').innerHTML=o.map(([f,d,b])=>`<figure class="${d===b?'':'x'}">${rosa(f)}<figcaption>${VA[d]}</figcaption></figure>`).join('');
+ const d=f=>`${f.c==='r'?'roja':'blanca'} ${f.m?'marchita':'buena'}`;$('apr1').textContent=m.length?`${8-m.length} de 8 bien. Una ${d(m[0][0])} fue a ${VA[m[0][1]]} y debía ir a ${VA[m[0][2]]}.`:'¡Las 8 en su lugar!';if(!m.length)AP.hechas[AP.u]=1;$('aprt').textContent=`Pedidos listos: ${AP.hechas.filter(Boolean).length} de ${PEDIDOS.length}`}
 const LECCION={
 carchi:{t:'Teclas, orden y números',ir:'c1',
  cuerpo:()=>`<article><h2>Evento</h2><p>Un robot no hace nada hasta que algo pasa. Eso que pasa es un <b>evento</b>: aquí, que alguien apriete una tecla.</p><p><b>En la vida:</b> tocas el timbre y suena. Si nadie lo toca, no suena.</p><div class="dos">${bloques(['ev','al presionar <b>Q</b>'],['mov','mover <b>derecha 2</b>'])}<p>El bloque verde es el evento. Lo que va pegado debajo es lo que hace el robot.</p></div></article>
@@ -1250,7 +1338,18 @@ pichincha:{t:'Repetir',ir:'p1',
  preg:[
  {q:'Programa: repetir 4 → (saltar, dar un paso). Debajo, afuera: recoger. ¿Cuántas veces recoge?',o:['4','1','8'],b:1,r:'«Recoger» está afuera: se hace una vez, cuando terminan las repeticiones.'},
  {q:'¿Cómo se acorta «paso, salto, paso, salto, paso, salto»?',o:['repetir 6 → (paso, salto)','repetir 3 → paso, y afuera salto','repetir 3 → (paso, salto)'],b:2,r:'El pedacito que se repite es «paso, salto» y aparece 3 veces.'},
- {q:'Barres 9 gradas y al terminar tocas el timbre una vez. ¿Dónde va «tocar el timbre»?',o:['Afuera, debajo de «repetir»','Adentro, al final','Adentro, al principio'],b:0,r:'Adentro sonaría 9 veces.'}]}};
+ {q:'Barres 9 gradas y al terminar tocas el timbre una vez. ¿Dónde va «tocar el timbre»?',o:['Afuera, debajo de «repetir»','Adentro, al final','Adentro, al principio'],b:0,r:'Adentro sonaría 9 veces.'}]},
+cotopaxi:{t:'Sensores, si y si no',ir:'k1',
+ cuerpo:()=>`<article><h2>Sensor</h2><p>Un sensor mide algo del mundo y se lo cuenta al robot. Así responde una pregunta de <b>sí</b> o <b>no</b> en ese momento.</p><p><b>En la vida:</b> la puerta del centro comercial. Un sensor le dice si hay alguien delante.</p></article>
+ <article><h2>Si</h2><p>Lo que va dentro de «si» se hace <b>solo cuando la respuesta es sí</b>. Si es no, el robot se lo salta y sigue con lo de abajo.</p><p><b>En la vida:</b> si llueve, abro el paraguas. Llueva o no, camino al colegio.</p><div class="dos"><div>${cuando('si','llueve',['acc','abrir el paraguas'])}${bloques(['mov','caminar al colegio'])}</div><p>«Caminar» está afuera: se hace siempre.</p></div></article>
+ <article><h2>Si no</h2><p>«Si no» es el otro camino. Se hace <b>uno de los dos</b>, nunca los dos.</p><p><b>En la vida:</b> si el semáforo está verde, cruzo. Si no, me quedo en la vereda.</p><div class="dos">${cuando('si','está verde',['mov','cruzar'],['ctl','quedarme en la vereda'])}<p>El robot pregunta una vez y sigue. Si algo cambia en cada paso, hay que <b>volver a preguntar</b>.</p></div></article>
+ <article><h2>Pruébalo: la florícola</h2><p>En Cotopaxi se cultivan rosas. Un sensor mira cada flor en la banda. Arma las reglas del pedido y prueba con flores distintas.</p>
+ <div class="op">${PEDIDOS.map((_,i)=>`<button data-u="${i}">Pedido ${i+1}</button>`).join('')}</div><p id="fpe" style="font-weight:650;margin-top:12px"></p><div id="frg"></div><div class="op"><button class="pri" id="apb">Pasar 8 flores</button></div><div class="flo" id="ffl"></div><p class="res" id="apr1" role="status"></p><p class="tabla" id="aprt"></p></article>`,
+ inicio(){AP.u=0;AP.hechas=[];AP.r=reglaVacia();pintarRegla();$('aprc').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{AP.u=+b.dataset.u;AP.r=reglaVacia();pintarRegla()});$('frg').onchange=e=>{AP.r[e.target.dataset.r]=e.target.value;$('apr1').textContent='';$('ffl').innerHTML=''};$('apb').onclick=()=>pasarFlores()},
+ preg:[
+ {q:'Programa: si hay basura → recogerla; debajo, afuera: avanzar. No hay basura. ¿Qué hace el robot?',o:['Nada','Avanza','Recoge y avanza'],b:1,r:'La respuesta fue no, así que se salta «recoger». «Avanzar» está afuera y se hace siempre.'},
+ {q:'Con «si… si no…», ¿cuántos de los dos caminos se hacen cada vez?',o:['Uno solo','Los dos, en orden','Depende del robot'],b:0,r:'La respuesta es sí o es no. Se hace un solo camino.'},
+ {q:'Un robot riega 10 plantas y cada una puede estar seca o húmeda. ¿Dónde va la pregunta?',o:['Una vez, antes de empezar','Al final, después de regar','Adentro de «repetir», en cada planta'],b:2,r:'Cada planta puede ser distinta: hay que preguntar en cada una.'}]}};
 function aprende(id){const Q=LECCION[id];AP={id,modo:'es',n:3,hist:[],resp:[]};$('apr').setAttribute('aria-label','Aprende: '+Q.t);
  $('aprc').innerHTML=`<header><button class="ic" id="apx" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>${Q.t}</h1></header>
  ${Q.cuerpo()}

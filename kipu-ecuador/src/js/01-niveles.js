@@ -10,13 +10,16 @@
 // g G manivelas (A, B): abren cuando un solo programa da todas las vueltas · u manivela A donde empieza Kipu · v manivela B y base de Sisa
 // l rueda del teleférico (con vt; ahí a y A son las estaciones). giros: vueltas que pide cada manivela.
 // tope: cuántos bloques de cada clase tiene cada robot. una: cada programa sirve una vez por intento. toque: las teclas largas corren una vez por toque.
+// x grieta tapada por la nieve (se ve como piso) · z bloque de hielo, se rompe con «picar» · B mazorca verde (b, en un nivel con «todas», es madura)
+// cuerda: distancia máxima entre los dos. todas: hay que recoger todo para ganar. sens: preguntas que ofrece el nivel.
 // traba: la placa deja abierto para siempre. v: versiones del nivel; el mismo programa gana en todas.
 const K=(k,...b)=>({t:'K',k,b}),G=(...b)=>({t:'G',b}),V=(m,...b)=>({t:'V',m,b}),mv=(d,n)=>({t:'mv',d,n}),sa=n=>({t:'sa',n}),re=()=>({t:'re'}),
- av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
+ av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),sl=d=>({t:'sl',d}),pi=d=>({t:'pi',d}),Si=(s,d,...b)=>({t:'I',c:{s,no:0,d},b}),SN=(s,d,b,e)=>({t:'E',c:{s,no:0,d},b,e}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
 const MUEVE=[[K('KeyD',mv('der',5)),K('KeyA',mv('izq',5)),K('KeyW',mv('fon',5)),K('KeyS',mv('fre',5))],
  [K('ArrowRight',mv('der',5)),K('ArrowLeft',mv('izq',5)),K('ArrowUp',mv('fon',5)),K('ArrowDown',mv('fre',5))]];
 const TODO=[[...MUEVE[0],K('Space',sa(8)),K('KeyE',re())],[...MUEVE[1],K('Enter',sa(8)),K('KeyP',re())]];
 const SINSALTO=TODO.map(p=>p.filter(h=>h.b[0].t!=='sa')),suma=(p,k,s)=>[[...p[0],...k],[...p[1],...s]];
+const TOCAR=k=>Array(16).fill(['tecla',k,0,'espera',55,0]).flat();
 const REMOTO=[['ArrowRight','derecha','der'],['ArrowLeft','izquierda','izq'],['ArrowUp','fondo','fon'],['ArrowDown','frente','fre']];
 const MUNDOS=[
  {id:'mando',n:'Con mando',d:'Programa las teclas de tu robot y juega con tu pareja.'},
@@ -24,7 +27,11 @@ const MUNDOS=[
 const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b',aprende:1},
  {id:'imbabura',w:0,n:'Imbabura, lago San Pablo',con:'esperar y mensajes',col:'#2a68b8',aprende:1},
  {id:'pichincha',w:0,n:'Pichincha, Quito y el teleférico',con:'repetir',col:'#a2542b',aprende:1},
+ {id:'cotopaxi',w:0,n:'Cotopaxi, el volcán',con:'sensores, si y si no',col:'#3f6f9e',aprende:1},
  {id:'napo',w:1,n:'Napo, río y selva',con:'mensajes y repetir hasta que',col:'#1f7f78'}];
+// Dos carriles, uno por robot, con una fila vacía en medio. Cada texto es lo que hay entre el inicio y la base: . piso, x grieta, z hielo…
+const carriles=(k,s,h=2,fin='')=>[[k,'K','k'],['','',''],[s,'S','s']].map(([c,a,b])=>c?[h+a,...[...c].map(q=>q==='.'?h:h+q),...(fin?fin.split(' '):[]),(fin?h+fin.split(' ').length+1:h)+b,(fin?h+fin.split(' ').length+1:h)+'r'].join(' '):'.').join('/');
+const EXPLORA=()=>SN('grieta','der',[sl('der')],[Si('hielo','der',pi('der')),pa('der')]);
 const NIVELES=[
 {id:'c1',pr:'carchi',modo:'tecla',th:'paramo',n:'Dos robots en el páramo',vacio:1,
  g:'Cada uno programa cuatro teclas para mover su robot. Lleguen los dos a su base.',
@@ -136,6 +143,39 @@ const NIVELES=[
  teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','R'],['V','sa','pa','en','R']],v:[{m:'. . . . 5k ./. . . 4M 5 ./. . 3p 4 . 1f/. 2 3 . . ./1K 2 . . . ./1f . . . . ./1S 1m 1 . . ./. . 2 2 2q ./. . 1f . 3s .'}],
  sol:[[K('KeyE',Re(2,sa(4),pa('der'),pa('fon')),en('listo')),V('ya crucé',Re(2,sa(4),pa('der'),pa('fon')))],[V('listo',Re(2,pa('der'),pa('der'),sa(4),pa('fre')),en('ya crucé'))]],
  bot:[['tecla','KeyE',0],[]]},
+{id:'k1',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Muros de hielo',vacio:1,toque:1,cuerda:3,sens:['hielo'],tope:{pa:1,pi:1},
+ g:'Una sola tecla por robot. El hielo cambia de lugar en cada camino. Van atados: si uno se adelanta, la cuerda lo frena.',
+ p:['¿Qué pasa si picas donde no hay hielo? Pruébalo y mira la nieve.','El robot tiene que preguntar antes de picar. Lo que va dentro de «si» se hace solo cuando la respuesta es sí.','Ejemplo de otra cosa: al presionar → si llueve → abrir el paraguas; y debajo, siempre: caminar.'],
+ teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','pi','I'],v:[{m:carriles('.z..z..','..z..z.')},{m:carriles('z..z.z.','.zz...z')},{m:carriles('..zz..z','z...z..')}],
+ sol:[[K('KeyD',Si('hielo','der',pi('der')),pa('der'))],[K('ArrowRight',Si('hielo','der',pi('der')),pa('der'))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
+{id:'k2',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La nieve engaña',vacio:1,toque:1,cuerda:3,sens:['grieta'],
+ g:'Hay grietas tapadas por la nieve. Tú no las ves, pero el sensor sí. Con una sola tecla por robot, crucen los tres caminos.',
+ p:['¿Qué debe hacer el robot cuando hay grieta? ¿Y cuando no?','«Si no» es el otro camino: se hace cuando la respuesta es no. Nunca se hacen los dos.','Ejemplo de otra cosa: si está verde → cruzar; si no → quedarse en la vereda.'],
+ teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','sl','I','E'],v:[{m:carriles('.x..x..','..x..x.')},{m:carriles('x..x..x','.x...x.')},{m:carriles('..x.x..','x.x...x')}],
+ sol:[[K('KeyD',SN('grieta','der',[sl('der')],[pa('der')]))],[K('ArrowRight',SN('grieta','der',[sl('der')],[pa('der')]))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
+{id:'k3',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La cordada',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:1,sl:1,pi:1},
+ g:'Un solo toque para los dos. Por el lado de Kipu hay grietas y por el de Sisa, hielo. Siguen atados.',
+ p:['Cada robot tiene un problema distinto. ¿Qué tiene que preguntar cada uno?','Hay que preguntar en cada paso, no una sola vez. ¿Qué bloque de Pichincha sirve?','Kipu no puede ir lejos sin Sisa. ¿Conviene avisarle al final o antes de empezar?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','pi','en','R','I','E'],['V','pa','sl','pi','en','R','I','E']],v:[{m:carriles('.x..x..x.','..z..zz..')},{m:carriles('x..x.x...','z.z....z.')},{m:carriles('...x..x..','.z..z.z.z')}],
+ sol:[[K('KeyE',en('listo'),Re(10,SN('grieta','der',[sl('der')],[pa('der')])))],[V('listo',Re(10,Si('hielo','der',pi('der')),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
+{id:'k4',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'El sendero cambia',vacio:1,toque:1,una:1,traba:1,sens:['grieta'],tope:{pa:2},pit:1.05,lejos:1.14,
+ g:'Ahora empieza Sisa. El sendero dobla en otro lugar cada vez, pero siempre tiene 7 pasos. La placa de Sisa pone un puente para Kipu.',
+ p:['Si a la derecha no hay piso, ¿hacia dónde sigue el sendero de cada uno?','Kipu sube hacia el fondo y Sisa baja hacia el frente. La pregunta es la misma; lo que cambia es la respuesta.','Si Kipu sale antes de que exista el puente, su sensor lo ve como un vacío. ¿Cuándo le avisas?'],
+ teclas:[[],['KeyP']],palR:[['V','pa','en','R','I','E'],['K','V','pa','en','R','I','E']],
+ v:[{m:'. . . 2 2k/. . 2 2 ./. . 2h . ./2K 2 2 . ./. . . . ./2S 2 . . ./. 2 2 2p ./. . . 2 ./. . . 2 2s'},{m:'. . . . 2k/. . . . 2/2 2 2h 2 2/2K . . . ./. . . . ./2S . . . ./2 2 2p . ./. . 2 . ./. . 2 2 2s'},{m:'. . 2 2 2k/. . 2 . ./. 2h 2 . ./2K 2 . . ./. . . . ./2S 2 2 . ./. . 2 . ./. . 2p 2 ./. . . 2 2s'}],
+ sol:[[V('listo',Re(7,SN('grieta','der',[pa('fon')],[pa('der')])))],[K('KeyP',Re(7,SN('grieta','der',[pa('fre')],[pa('der')])),en('listo'))]],bot:[[],['tecla','KeyP',0]]},
+{id:'k5',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Gran reto: la cumbre',et:'Reto',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:2,sl:1,pi:1,sa:1},
+ g:'Grietas tapadas, hielo y, al final, tres gradas hasta la cumbre. Un solo toque, atados y por tres rutas distintas.',
+ p:['En cada paso puede haber grieta, hielo o nada. ¿Cuántas preguntas son?','Dentro de «si no» cabe otro «si». Primero lo más peligroso.','Las gradas son iguales en las tres rutas: ahí no hace falta preguntar.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','sl','pi','en','R','I','E'],['V','sa','pa','sl','pi','en','R','I','E']],
+ v:[{m:carriles('.x.z..x.','z..x..z.',2,'3 4')},{m:carriles('z.x..z..','.x..zx..',2,'3 4')},{m:carriles('x..zz.x.','.zx...x.',2,'3 4')}],
+ sol:[[K('KeyE',en('listo'),Re(8,EXPLORA()),Re(3,sa(4),pa('der')))],[V('listo',Re(8,EXPLORA()),Re(3,sa(4),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
+{id:'r1',pr:'cotopaxi',en:'losrios',modo:'tecla',th:'costa',n:'Desafío: la cosecha de cacao',et:'Desafío',vacio:1,toque:1,una:1,traba:1,agua:1,todas:1,sens:['grieta','madura'],tope:{pa:1,sl:1,re:1},
+ g:'Los Ríos. Cosechen todas las mazorcas maduras (amarillas). Si cortan una verde, ese robot vuelve al inicio. La placa de Kipu pone el puente de Sisa.',
+ p:['Son dos preguntas en cada paso: una para avanzar y otra para cosechar.','¿La pregunta de la mazorca va antes o después de moverse? ¿Adentro o afuera del otro «si»?','Un solo toque: ¿quién le avisa a quién, y cuándo?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
+ v:[{m:'1K 1b 1o 1B 1 1b 1o 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1b 1h 1h 1 1o 1b 1s 1r'},{m:'1K 1o 1b 1b 1o 1 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1 1o 1B 1h 1h 1b 1b 1s 1r'},{m:'1K 1B 1b 1 1o 1b 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1h 1h 1b 1o 1b 1B 1s 1r'}],
+ sol:[[K('KeyE',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())),en('listo'))],[V('listo',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())))]],bot:[['tecla','KeyE',0],[]]},
 {id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',vacio:1,
  g:'Aquí no hay teclas. Pulsa ▶ y los dos programas corren a la vez, una acción por turno.',
  p:['Cuenta las casillas de tu robot, una por una.','La placa amarilla pone el puente de Kipu. La celeste, el de Sisa.','Mira la línea de tiempo: ¿en qué turno llega cada uno al puente?'],
