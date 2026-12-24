@@ -26,7 +26,7 @@ function trazar(){if(CASILLAS)return;CASILLAS=[];GR=new Map;const mete=(R,s,ox,o
  for(const c of CASILLAS){c.V=VEC.map(d=>vecina(c,d)||null);c.costa=c.V.map((q,i)=>!q&&(c.k==='i'||!!esMar(c.cx+VEC[i][0],c.f+VEC[i][1])));c.mar=c.costa.includes(true)}
  for(const c of CASILLAS){const r=reg(c.k),b=ALTURA[r];// dos cordilleras a los lados y el valle en medio; las estribaciones bajan hacia la Costa y el Oriente
   const y=r==='sierra'?b+.5*Math.exp(-((dm(c,no)-2.4)**2)/2.6)+rnd(c.cx,c.f)*.12:r==='islas'?b+rnd(c.cx,c.f)*.08:b+.5*Math.exp(-dm(c,sie)/1.9)+rnd(c.cx,c.f)*.07;c.y=Math.round(y/.06)*.06;
-  c.golfo=(c.k==='j'||c.k==='g')&&c.cx>8&&c.f>38;if(c.mar){c.y=.1;c.playa=!c.golfo||rnd(c.cx,c.f*3)<.25}else if(r==='costa'){const d=c.V.some(q=>q&&q.mar);if(d){c.y=.18;c.palmar=1}}}
+  c.golfo=(c.k==='j'||c.k==='g')&&c.cx>8&&c.f>38||c.k==='h'&&c.cx+.5>(-79.25-LO0)/PASO;if(c.mar){c.y=.1;c.playa=!c.golfo||rnd(c.cx,c.f*3)<.25}else if(r==='costa'){const d=c.V.some(q=>q&&q.mar);if(d){c.y=.18;c.palmar=1}}}
  for(const k in TIERRA){const[id,nom,re,ani,dato,cap]=TIERRA[k],t=CASILLAS.filter(c=>c.k===k),mx=t.reduce((a,c)=>a+c.x,0)/t.length,mz=t.reduce((a,c)=>a+c.z,0)/t.length;
   // se separan un poco para que cada provincia sea su propia isla
   const ex=k==='i'?0:(mx-2)*.05,ez=k==='i'?0:mz*.05;t.forEach(c=>{c.x+=ex;c.z+=ez});SITIO[id]={k,id,nom,reg:re,ani,dato,cap,t,mx:mx+ex,mz:mz+ez,n:ORDEN.indexOf(k),lug:[]}}
@@ -56,6 +56,10 @@ function iglesia(x,y,z,s){px('cubo',x,y+.09*s,z-.05*s,.15*s,.18*s,.26*s,C.w);px(
 function pino(x,y,z,s){px('cubo',x,y+.04*s,z,.035*s,.1*s,.035*s,C.wood);px('con',x,y+.15*s,z,.2*s,.18*s,.2*s,'#3f8f46');px('con',x,y+.25*s,z,.14*s,.15*s,.14*s,'#57aa52')}
 function arbol(x,y,z,s,c){px('cubo',x,y+.09*s,z,.045*s,.2*s,.045*s,C.wood);px('bolita',x,y+.24*s,z,.28*s,.2*s,.28*s,c);px('bolita',x+.05*s,y+.32*s,z+.03*s,.18*s,.15*s,.18*s,col(c).map(v=>v*1.35))}
 function palmita(x,y,z,s){for(let i=0;i<3;i++)px('cubo',x+i*i*.008*s,y+(.05+i*.09)*s,z,.04*s,.1*s,.04*s,i%2?C.wood:C.ll2);for(let i=0;i<6;i++)SB.put('bolita',M.mul(M.t(x+.03*s,y+.29*s,z,i*1.05,1.25,0),M.t(0,.1*s,0,0,0,0,.06*s,.24*s,.02*s)),i%2?C.hoja:C.pale)}
+// Copa ancha y árbol gigante de la Amazonía
+const VJ=['#2f8a3c','#3c9a44','#267a3a','#4aa548'];
+function copon(x,y,z,s,k){const c=col(VJ[(k%4+4)%4]);px('cubo',x,y-.1*s,z,.12*s,.7*s,.12*s,C.wood);px('bolita',x,y+.25*s,z,1.5*s,.72*s,1.4*s,c);for(let i=0;i<2;i++)px('bolita',x+Math.sin(i*2.1+k)*.45*s,y+(.38+i*.07)*s,z+Math.cos(i*2.1+k)*.42*s,.85*s,.6*s,.8*s,c.map(v=>v*(1+i*.18)))}
+function ceibon(x,y,z,s,k){const t=col('#b09a78');px('cil',x,y+.4*s,z,.11*s,.85*s,.11*s,t);for(let i=0;i<3;i++)px('con',x+Math.sin(i*2.1)*.05*s,y+.1*s,z+Math.cos(i*2.1)*.05*s,.12*s,.26*s,.12*s,t);copon(x,y+.72*s,z,.62*s,k)}
 function mata(x,y,z,s,c){for(let i=0;i<4;i++)SB.put('bolita',M.mul(M.t(x,y,z,i*1.57+.5,.55,0),M.t(0,.09*s,0,0,0,0,.08*s,.22*s,.02*s)),i%2?C.hoja:col(c||'#8ccf4d'))}
 const DIBUJO={
  mitad(c){px('roof',c.x,c.y+.06,c.z,.5,.14,.5,C.st,0,Math.PI/4);px('cubo',c.x,c.y+.24,c.z,.15,.36,.15,'#d9c79c');px('bola',c.x,c.y+.49,c.z,.17,.17,.17,C.yel);px('cubo',c.x,c.y+.012,c.z,.48,.02,.035,C.red,.3)},
@@ -121,7 +125,8 @@ function pintarMar(T,time,sd,lp){const s=R.mar;if(!s)return;gl.useProgram(s.p);g
 // Mar de nubes debajo, nubes pegadas al borde del país y otras alrededor del agua
 function nublar(){NUB=[];const F=campoAgua();let k=0;for(let z=-40;z<32;z+=5)for(let x=-52;x<46;x+=5.8){k++;const X=x+(rnd(k,1)-.5)*3,Z=z+(rnd(k,2)-.5)*3,[d]=F.en(X,Z);if(d<.05&&CASILLAS.filter(c=>Math.hypot(c.x-X,c.z-Z)<2.4).length>45)continue;if(rnd(k,9)<.86)nube(X,-3.6-rnd(k,3)*1.8,Z,1.5+rnd(k,4)*1.3,7,k)}
  for(let z=-22;z<24;z+=1.45)for(let x=-34;x<24;x+=1.55){k++;const X=x+(rnd(k,1)-.5)*1.2,Z=z+(rnd(k,2)-.5)*1.2,[d,w]=F.en(X,Z),r=rnd(k,3);if(d<.35||w>.45)continue;if(w>.02||d<1.3){if(r<.5)nube(X,-.66-rnd(k,4)*.35,Z,.5+rnd(k,5)*.34,6,k)}else if(d<5&&r<.2)nube(X,-1.5-rnd(k,4)*.9,Z,.8+rnd(k,5)*.7,7,k)}
- for(const[x,z,s]of[[-34,-12,1.2],[-20,-13,1],[-31,4,1],[-13,-20,1.1],[-14,17,1.2],[12,-17,1.1],[19,-12,1.3],[25,0,1.2],[20,13,1.3],[11,16,1],[-24,18,1.2]])nube(x,.5,z,s,8,x*3+z);subirNubes()}
+ for(const[x,z,s]of[[-34,-12,1.2],[-20,-13,1],[-31,4,1],[-13,-20,1.1],[-14,17,1.2],[12,-17,1.1],[19,-12,1.3],[25,0,1.2],[20,13,1.3],[11,16,1],[-24,18,1.2]])nube(x,.5,z,s,8,x*3+z);for(const c of CASILLAS)if(reg0(c)==='oriente'&&!c.an&&!c.u&&rnd(c.cx*5,c.f*9)<.05)nube(c.x,c.y+.62,c.z,.2+rnd(c.f,c.cx)*.12,5,c.cx+c.f);subirNubes()}
+const reg0=c=>TIERRA[c.k][2];
 function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:'mapa'},lights:[],R:18,ani:[],humo:[],parts:[],brinco:{},sel:null,rob:null,movil:[]};
  gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,24,24,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(576));const paramo=col('#8a8f4a'),monte=col('#4f9a48');
  for(const id in SITIO){const S=SITIO[id],base=col(S.tin),su=S.reg==='costa'||S.reg==='islas'?TH.costa:TH.paramo;
@@ -137,13 +142,15 @@ function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:
  mallaSuelo();mallaAgua();
  // la piedra que cuelga debajo de cada isla
  for(const c of CASILLAS){const d=c.V.filter(q=>q&&q.k===c.k).length,r=rnd(c.cx+3,c.f+7);if(d<4)SB.put('under',M.t(c.x,-.42-.12*d-r*.25,c.z,r*6,0,0,c.s*1.5,.55+d*.24+r*.5,c.s*1.5),(c.playa?TH.costa:TH.paramo).und.map(q=>q*(.9+r*.2)))}
+ // la selva sigue más allá del borde: copas que se asoman entre las nubes
+ for(const c of CASILLAS)if(reg0(c)==='oriente')c.V.forEach((q,i)=>{if(q)return;const[a,b]=VEC[i];for(let j=0;j<2;j++){const u=rnd(c.cx+j,c.f*3+i),d=.42+j*.6+u*.25;copon(c.x+a*d+(b?(u-.5)*.6:0),-.5-j*.4-u*.2,c.z+b*d+(a?(u-.5)*.6:0),.52+j*.16+u*.2,c.cx+c.f+j)}});
  for(const id in SITIO){const S=SITIO[id];
   // vegetación y cultivos
   for(const c of S.t){if(c.u||c.an)continue;const r=rnd(c.cx*3+1,c.f*5+2),q=rnd(c.f*7,c.cx*3),n=c.s,X=(a,b)=>[c.x+a*n,c.y,c.z+b*n];
    if(c.palmar){if(r<.6){palmita(...X(-.18,-.12),1.15);palmita(...X(.18,.14),.95)}else if(r<.75){mata(...X(-.1,.1),.9,'#a5d65a');mata(...X(.2,-.15),.7)}else if(r<.86)casita(c.x,c.y,c.z,1,c.cx)}
    else if(c.playa){if(r<.42)palmita(...X(.1,-.1),1.1);else if(r<.55)px('bolita',c.x,c.y+.02,c.z,.07,.05,.09,C.w);else if(r<.63){px('cubo',c.x,c.y+.09,c.z,.015,.18,.015,C.w);px('con',c.x,c.y+.19,c.z,.22,.08,.22,['#ef5f8f','#2f8bff','#ffc52e'][c.f%3])}}
    else if(c.mar&&c.golfo)for(let i=0;i<3;i++){const x=c.x+(i-1)*.15,z=c.z+(rnd(i,c.cx+c.f)-.5)*.3;for(const k of[-1,1])px('cubo',x+k*.03,c.y+.05,z,.015,.13,.015,C.wood,0,0,0,k*.4);px('bolita',x,c.y+.17,z,.24,.17,.22,i%2?'#3f8a4a':'#2f7a44')}// manglar
-   else if(S.reg==='oriente'){const k=c.y>.5?1:r<.7?2:0;for(let i=0;i<k+(r<.2?1:0);i++)arbol(...X([-.24,.22,.02][i]+(q-.5)*.12,[-.2,.12,.3][i]),.9+rnd(i,c.cx+c.f)*.55,['#2f8a3c','#3c9a44','#267a3a'][(c.cx+i)%3]);if(!k||r<.1)mata(...X(.2,-.2),.8)}
+   else if(S.reg==='oriente'){if(r>.93&&c.y<.6){ceibon(c.x,c.y,c.z,1+q*.35,c.cx+c.f);continue}const k=c.y>.5?1:r<.7?2:0;if(r<.3&&c.y<.6)copon(c.x,c.y+.17,c.z,.36+q*.16,c.cx+c.f);else for(let i=0;i<k+(r<.2?1:0);i++)arbol(...X([-.24,.22,.02][i]+(q-.5)*.12,[-.2,.12,.3][i]),.9+rnd(i,c.cx+c.f)*.55,['#2f8a3c','#3c9a44','#267a3a'][(c.cx+i)%3]);if(!k||r<.1)mata(...X(.2,-.2),.8)}
    else if(S.reg==='costa'){if(r<.27){const K=S.k==='m'||S.k==='j'?['#9fd66a','#8fd0c8']:['#7cbf4a','#c9cf62'];for(let i=0;i<4;i++)px('cubo',c.x,c.y+.02,c.z+(i-1.5)*.115,.42,.04,.06,K[i%2])}else if(r<.44)arbol(...X(q-.5,.1),1.05,'#4c9a3a');else if(r<.72){palmita(...X(-.15,.1),1.1);if(q>.5)palmita(...X(.22,.2),.85);mata(...X(.2,-.15),.8)}else if(r<.77)casita(c.x+.05,c.y,c.z,1,c.cx)}
    else if(S.reg==='islas'){if(r<.5)for(const[x,h]of[[0,.24],[.07,.14],[-.07,.17]])px('cil',c.x+x,c.y+h/2,c.z+x*.4,.05,h,.05,'#5a9a4a');else if(r<.7)px('rock',c.x,c.y+.05,c.z,.2,.13,.16,'#5b524c')}
    else if(c.y>1.12){if(r<.5)for(let i=0;i<3;i++)px('con',c.x+(i-1)*.13,c.y+.05,c.z+(rnd(i,c.cx)-.5)*.3,.05,.12,.05,'#cbbf62');else if(r<.64)px('rock',c.x,c.y+.05,c.z,.22,.14,.18,C.rk);else if(S.k==='c')frai(SB,M.t(c.x,c.y,c.z,q*6,0,0,.42))}
@@ -174,7 +181,7 @@ function rotulos(){const o=[];const pon=(q,t,p,cl)=>o.push({p:q,t,pr:p,cl}); pon
 const portrait=()=>cv.clientWidth<=860||cv.clientWidth<cv.clientHeight;
 function acotar(){const f=W.foco;f[0]=Math.max(-26,Math.min(16,f[0]));f[2]=Math.max(-15,Math.min(15,f[2]))}
 function mirar(){// general o de cerca sobre la provincia elegida
- const as=cv.clientWidth/Math.max(1,cv.clientHeight),p=portrait(),s=W.sel&&SITIO[W.sel];W.gen=p?Math.max(48,15.5/(.342*as)):Math.max(49,24/(.342*as));W.pit=s?.8:.98;W.foco=s?[s.mx,s.c.y,s.mz]:p?[3,0,0]:[-4.2,0,1.4];cam.base=s?Math.max(9.5,Math.min(27,s.r*(p?3:2.7)+4.8)):W.gen;cam.zm=1;W.sx=s&&!p?-.34:0;W.sy=p?(s?.36:-.02):-.03;if(calm||!W.lista)saltarCam()}
+ const as=cv.clientWidth/Math.max(1,cv.clientHeight),p=portrait(),s=W.sel&&SITIO[W.sel];W.gen=p?Math.max(48,15.5/(.342*as)):Math.max(51,24.6/(.342*as));W.pit=s?.8:.98;W.foco=s?[s.mx,s.c.y,s.mz]:p?[3,0,0]:[-4.2,0,2];cam.base=s?Math.max(9.5,Math.min(27,s.r*(p?3:2.7)+4.8)):W.gen;cam.zm=1;W.sx=s&&!p?-.34:0;W.sy=p?(s?.36:-.02):-.03;if(calm||!W.lista)saltarCam()}
 function saltarCam(){cam.t=[...W.foco];cam.dist=cam.base*cam.zm;cam.sx=W.sx;cam.sy=W.sy;cam.pit=W.pit;W.lista=true}
 function aPantalla(x,y,z){const m=cam.vp,w=m[3]*x+m[7]*y+m[11]*z+m[15];return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5)*cv.clientWidth,(.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5)*cv.clientHeight,w]}
 function provinciaEn(px,py){if(!cam.v)return null;const v=cam.v,nx=px/cv.clientWidth*2-1-cam.sx,ny=1-py/cv.clientHeight*2-cam.sy,X=nx*cam.fy*cam.as,Y=ny*cam.fy,d=[0,1,2].map(i=>v[i*4]*X+v[i*4+1]*Y-v[i*4+2]);let o=null;

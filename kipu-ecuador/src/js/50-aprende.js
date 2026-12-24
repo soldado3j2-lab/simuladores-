@@ -32,9 +32,9 @@ const campoN=(id,et,v=1)=>`<label for="${id}"><b>${et}</b></label><input id="${i
 const fichas=(l,m=[])=>l.map((q,i)=>`<i class="${m.includes(i)?'x':''}" style="--q:#1d7a78">${q}</i>`).join('');
 // Napo: remar en un río de ancho desconocido, contando o preguntando
 const rema=(modo,n,ancho)=>modo==='h'?ancho:n;
-// Chimborazo: cuántas veces suena lo de adentro
+// Orellana: cuántas veces suena lo de adentro
 const campana=(a,b,c)=>a*(b+c);
-// Azuay: programa de tres renglones con una caja
+// Morona Santiago: programa de tres renglones con una caja
 const corre3=P=>{let caja=0;const o=[];for(const[op,n]of P){caja=op==='='?n:op==='+'?caja+n:op==='-'?caja-n:caja*n;o.push(caja)}return o};
 // Guayas: la función «torre(n)» apila n cajas. Manabí: índice y recorrido de una lista
 const LISTA_M=[4,1,3,2];
@@ -55,12 +55,12 @@ const LECCION_AUTO=()=>{
  {q:'¿Cuándo conviene «repetir hasta que» en lugar de «repetir 5 veces»?',o:['Cuando quiero ir más rápido','Cuando no sé cuántas veces hacen falta','Siempre'],b:1,r:'Si ya sabes el número, «repetir» con número es más claro.'},
  {q:'«Repetir hasta que hay pared → avanzar». El robot ya está frente a una pared. ¿Qué hace?',o:['Avanza una vez y choca','No avanza: la respuesta ya es sí','Gira'],b:1,r:'Primero pregunta y después, si hace falta, repite.'},
  {q:'«Repetir hasta que estoy en mi base → esperar 1». ¿Qué pasa?',o:['Llega a la base esperando','Se queda esperando para siempre','Avanza solo'],b:1,r:'Esperar no lo acerca a la base, así que la respuesta nunca cambia.'}]},
- chimborazo:{t:'Repetir dentro de repetir',ir:'h1',cuerpo:()=>`<article><h2>Un grupo que tiene grupos</h2><p>Dentro de «repetir» puede ir otro «repetir». Por cada vuelta de afuera se hacen <b>todas</b> las de adentro.</p><p><b>En la vida:</b> 5 días de clases con 7 horas cada uno son 35 horas.</p><div class="dos">${rep('repetir <b>2</b> veces',den('repetir <b>3</b> veces',bl('acc','aplaudir')),bl('acc','saltar'))}<p>Suena: aplauso, aplauso, aplauso, salto. Y todo otra vez. Son 6 aplausos y 2 saltos.</p></div></article>
+ orellana:{t:'Repetir dentro de repetir',ir:'h1',cuerpo:()=>`<article><h2>Un grupo que tiene grupos</h2><p>Dentro de «repetir» puede ir otro «repetir». Por cada vuelta de afuera se hacen <b>todas</b> las de adentro.</p><p><b>En la vida:</b> 5 días de clases con 7 horas cada uno son 35 horas.</p><div class="dos">${rep('repetir <b>2</b> veces',den('repetir <b>3</b> veces',bl('acc','aplaudir')),bl('acc','saltar'))}<p>Suena: aplauso, aplauso, aplauso, salto. Y todo otra vez. Son 6 aplausos y 2 saltos.</p></div></article>
  <article><h2>¿Qué va adentro y qué va afuera?</h2><p>Busca primero lo más pequeño que se repite. Eso va adentro. Lo que pasa <b>una vez por grupo</b>, como girar en la esquina, va afuera del pequeño y dentro del grande.</p></article>${chim.html}`,inicio:chim.inicio,preg:[
  {q:'«Repetir 3 → (repetir 2 → aplaudir), saltar». ¿Cuántos saltos hay?',o:['6','3','1'],b:1,r:'Saltar está en el de afuera: una vez por cada vuelta grande.'},
  {q:'¿Y cuántos aplausos?',o:['5','6','2'],b:1,r:'Son 3 grupos de 2.'},
  {q:'Un robot dibuja un cuadrado: avanza varias casillas y gira en cada esquina. ¿Dónde va «girar»?',o:['Dentro del repetir pequeño','Después del pequeño, dentro del grande','Afuera de los dos'],b:1,r:'Si girara en cada casilla, daría vueltas en el mismo sitio.'}]},
- azuay:{t:'Variables y cuentas',ir:'a1',cuerpo:()=>`<article><h2>Una caja con nombre</h2><p>Una <b>variable</b> guarda un número para usarlo después. Tiene nombre y adentro cabe uno solo.</p><p><b>En la vida:</b> el marcador de un partido. Se llama «goles» y su número cambia.</p><div class="dos">${bloques(['dat','poner <b>goles</b> en <b>0</b>'],['dat','sumar a <b>goles</b> <b>1</b>'],['dat','sumar a <b>goles</b> <b>1</b>'])}<p><b>Poner</b> borra lo que había. <b>Sumar</b> agrega a lo que había. Al final, goles vale 2.</p></div></article>
+ morona:{t:'Variables y cuentas',ir:'a1',cuerpo:()=>`<article><h2>Una caja con nombre</h2><p>Una <b>variable</b> guarda un número para usarlo después. Tiene nombre y adentro cabe uno solo.</p><p><b>En la vida:</b> el marcador de un partido. Se llama «goles» y su número cambia.</p><div class="dos">${bloques(['dat','poner <b>goles</b> en <b>0</b>'],['dat','sumar a <b>goles</b> <b>1</b>'],['dat','sumar a <b>goles</b> <b>1</b>'])}<p><b>Poner</b> borra lo que había. <b>Sumar</b> agrega a lo que había. Al final, goles vale 2.</p></div></article>
  <article><h2>Mandar un número</h2><p>Un mensaje también puede llevar un número. Quien lo recibe lo encuentra en <b>dato recibido</b>.</p><p><b>En la vida:</b> «Compra pan» no alcanza. «Compra <b>6</b> panes», sí.</p></article>${az.html}`,inicio:az.inicio,preg:[
  {q:'Poner [edad] en 10. Poner [edad] en 15. ¿Cuánto vale edad?',o:['25','15','10'],b:1,r:'«Poner» borra lo anterior. En la caja cabe un solo número.'},
  {q:'El robot lee un letrero, avanza 3 y ahí necesita el número. ¿Qué debió hacer?',o:['Leerlo otra vez desde lejos','Guardarlo en una variable antes de avanzar','Adivinarlo'],b:1,r:'Fuera del letrero ya no lo ve. La variable lo recuerda.'},
@@ -95,7 +95,7 @@ carchi:{t:'Teclas, orden y números',ir:'c1',
  {q:'Programaste «al presionar D → mover derecha 5». Nadie aprieta D. ¿Qué hace el robot?',o:['Se mueve a la derecha','Nada: espera el evento','Se mueve más lento'],b:1,r:'El programa de una tecla empieza solo cuando pasa su evento.'},
  {q:'Tu robot salta con fuerza 3 y no llega al escalón. ¿Qué cambias primero?',o:['La tecla','El número','El color del bloque'],b:1,r:'La tecla sí funciona, porque el robot saltó. Lo que falta es fuerza, y eso lo dice el número.'},
  {q:'Quieres que una sola tecla haga saltar y recoger. ¿Cómo lo armas?',o:['Los dos bloques debajo del mismo «al presionar»','No se puede: una tecla hace una cosa','Aprietas la tecla dos veces'],b:0,r:'Debajo de un evento caben varios bloques, y corren en orden.'}]},
-imbabura:{t:'Esperar y mensajes',ir:'i1',
+esmeraldas:{t:'Esperar y mensajes',ir:'i1',
  cuerpo:()=>`<article><h2>Esperar</h2><p>Un programa va de arriba abajo, sin pausas. «Esperar» lo detiene unos segundos y después sigue.</p><p><b>En la vida:</b> la puerta del Trole se abre, espera a que suba la gente y se cierra.</p><div class="dos">${bloques(['ev','al presionar <b>Q</b>'],['acc','prender luz'],['ctl','esperar <b>2</b> s'],['acc','apagar luz'])}<p>Sirve cuando <b>sabes</b> cuánto va a tardar algo.</p></div></article>
  <article><h2>Mensajes</h2><p>Un robot envía una palabra. El otro la estaba esperando y empieza su programa.</p><p><b>En la vida:</b> no cuentas los segundos hasta que salga el pan. El panadero te llama cuando está listo.</p><div class="dos">${bloques(['ev','al presionar <b>Q</b>'],['acc','enviar <b>«ayuda»</b>'])}${bloques(['ev','al recibir <b>«ayuda»</b>'],['mov','mover <b>derecha 5</b>'])}</div><p style="margin-top:12px">Sirve cuando <b>no sabes</b> cuánto va a tardar el otro.</p></article>
  <article><h2>Pruébalo</h2><p>Sisa va a la polea y cada vez tarda distinto. Kipu debe subir a la balsa <b>después</b> de que ella llegue, sin perder más de un segundo.</p>

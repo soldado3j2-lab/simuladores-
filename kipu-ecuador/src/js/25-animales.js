@@ -31,6 +31,7 @@ function ave(b,m,t,o){const p=pieza(b,m),l=o.l??.14,y=l+.2,v=o.v&&!calm?Math.sin
  const n=o.n||0;if(n)for(let i=0;i<4;i++)p('ball',M.t(0,y+.12+i*n/4,.14+Math.sin(i*1.1)*.05,0,0,0,.12,.17,.12),o.cn||o.c);
  const h=M.mul(m,M.t(0,y+.26+n,.15,calm?0:Math.sin(t*1.1)*.35,0,0,1)),q=pieza(b,h);q('ball',M.t(0,0,0,0,0,0,o.hs||.28),o.cc||o.c);if(o.cara)q('ball',M.t(0,-.02,.06,0,0,0,.23,.22,.2),o.cara);ojos(q,.085,.03,.11,.055);
  const P=o.pl||.12,G=o.pg||.09;q('cone',M.t(0,-.03,.12+P*.5,0,Math.PI/2+(o.pc||0),0,G,P+.06,G),o.pico);if(o.bolsa)q('ball',M.t(0,-.09,.12+P*.45,0,0,0,.09,.11,P*.8),o.bolsa);if(o.collar)q('ball',M.t(0,-.14,-.03,0,0,0,.27,.1,.27),C.w);if(o.cresta)for(let i=0;i<3;i++)q('cone',M.t(0,.15,-.02-i*.05,0,-.4-i*.3,0,.05,.17),o.cresta)}
+const vuela=(b,m,t,r,o)=>{const a=calm?.6:t*.45;ave(b,M.mul(m,M.t(Math.sin(a)*r,calm?0:Math.sin(t*.9)*.2,Math.cos(a)*r,a+Math.PI/2)),t,o)};
 const FAUNA={
  conejo:(b,m,t)=>cuatro(b,m,t,{c:'#9a7552',panza:'#d9c3a2',h:'#ead9bf',o:'larga',k:'bola',l:.1,L:.46,g:.36,w:.33,hl:.25}),
  oso:(b,m,t)=>cuatro(b,m,t,{c:'#2b2a30',h:'#e3c9a0',ant:'#e9d3ad',o:'redonda',l:.16,L:.62,g:.5,w:.42,k:''}),
@@ -58,6 +59,10 @@ const FAUNA={
  mono:(b,m,t)=>{const p=pieza(b,m),c='#5a3a26',w='#f3dfc0';for(const k of[-1,1]){p('soft',M.t(k*.15,.09,.08,0,0,0,.16,.16,.26),c);p('soft',M.t(k*.25,.32,.02,0,-.3,k*(.35+(k>0&&!calm?Math.max(0,Math.sin(t*.9))*2.1:0)),.1,.34,.1),c)}p('soft',M.t(0,.28,0,0,0,0,.34,.42,.3),c);p('ball',M.t(0,.28,.1,0,0,0,.24,.3,.16),w);for(let i=0;i<7;i++)p('ball',M.t(Math.sin(i*.75)*.14+.05,.12+i*.09,-.22-Math.cos(i*.6)*.09,0,0,0,.09),c);
   const q=pieza(b,M.mul(m,M.t(0,.63,.03,calm?0:Math.sin(t*1.2)*.3,0,calm?0:Math.sin(t*1.6)*.1)));q('soft',M.t(0,0,0,0,0,0,.38,.34,.32),c);q('ball',M.t(0,-.02,.1,0,0,0,.32,.3,.18),w);for(const k of[-1,1])q('ball',M.t(k*.21,0,0,0,0,0,.14,.15,.07),w);ojos(q,.075,.02,.175,.06);cachetes(q,.12,-.06,.15);q('ball',M.t(0,-.05,.19,0,0,0,.05,.035,.03),C.dk)},
  mariposa:(b,m,t)=>{for(let i=0;i<3;i++){const u=t*.8+i*2.1,a=calm?.5:Math.abs(Math.sin(t*9+i))*1.1,x=M.mul(m,M.t(Math.sin(u)*.4,.55+i*.22+Math.sin(u*1.7)*.12,Math.cos(u)*.35,u+1.6,-.4,0,.8)),p=pieza(b,x);p('ball',M.t(0,0,0,0,0,0,.05,.05,.26),C.dk);for(const k of[-1,1]){const A=M.mul(x,M.t(0,0,0,0,0,k*a)),q=pieza(b,A),c=['#2f8bff','#ff8a2b','#ef5fb0'][i];q('ball',M.t(k*.15,0,.07,k*.4,0,0,.28,.02,.24),c,.25);q('ball',M.t(k*.12,0,-.1,0,0,0,.2,.02,.18),c,.25);q('ball',M.t(k*.2,.008,.08,0,0,0,.09,.02,.09),C.w,.3)}}},
+ // aves que dan vueltas en el paisaje de los niveles
+ guacamayo:(b,m,t)=>vuela(b,m,t,1.6,{c:'#e0352f',p:'#e0352f',a:'#f7b928',a2:'#2f6fd8',k:'#d8432f',pico:'#30343c',A:.3,v:1}),
+ tayo:(b,m,t)=>vuela(b,m,t*1.2,1.4,{c:'#8a5a34',p:'#b07a48',a:'#6b4326',a2:'#8a5a34',pico:'#e8d2a8',A:.34,v:1}),
+ gaviota:(b,m,t)=>vuela(b,m,t*.8,2,{c:'#fdfdfd',p:'#fdfdfd',a:'#c9d3dd',a2:'#4a5564',pico:'#f7b928',A:.36,v:1}),
  delfin:(b,m,t)=>salto(b,m,t,'#f29bb5','#fbd3dc',.62,1.1),
  ballena:(b,m,t)=>salto(b,m,t*.5,'#3d5f86','#eef4f8',1.7,1)};
 // Delfín y ballena: salen, giran en el aire y vuelven a entrar

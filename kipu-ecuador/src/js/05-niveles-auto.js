@@ -5,8 +5,8 @@
 // max: bloques que tiene cada robot en total. todo: hay que completar todas las piezas, huecos y cargas. mar: lo vacío es agua.
 // vars: variables del nivel · at: números con nombre que ofrece · oper: cuentas que ofrece · cond: preguntas que ofrece · fun: nombres de funciones · par: la función recibe n
 PROVS[PROVS.length-1].aprende=1;
-PROVS.push({id:'chimborazo',w:1,n:'Chimborazo, la Nariz del Diablo',con:'repetir dentro de repetir',col:'#8a5a2b',aprende:1},
- {id:'azuay',w:1,n:'Azuay, Cuenca y sus ríos',con:'variables y cuentas',col:'#b0413e',aprende:1},
+PROVS.push({id:'orellana',w:1,n:'Orellana, las copas del Yasuní',con:'repetir dentro de repetir',col:'#4f7a26',aprende:1},
+ {id:'morona',w:1,n:'Morona Santiago, la Cueva de los Tayos',con:'variables y cuentas',col:'#6f55b5',aprende:1},
  {id:'guayas',w:1,n:'Guayas, el puerto de Guayaquil',con:'funciones',col:'#2f6fb0',aprende:1},
  {id:'manabi',w:1,n:'Manabí, Montecristi y las ballenas',con:'listas',col:'#c07a1e',aprende:1},
  {id:'galapagos',w:1,n:'Galápagos, el gran rescate',con:'todo junto: el proyecto final',col:'#2d8a6b',aprende:1});
@@ -27,7 +27,7 @@ const REC=()=>[av(1),re()],PON=()=>[av(1),PO()];
 // ---------- Napo
 const SIGUE=(giro,s='pared',no=0)=>({t:'E',c:{s,no},b:[giro],e:[av(1)]});
 const N4=(a,b,w,c,k)=>terreno([0,0,'r',`1K 1*${a} 1t`],[a,0,'d',`. 1*${b} 1p 1*2 1H 1k`],[0,2,'d',`1S 1 1h*${w} 1*${c} 1t`],[0,1+2+w+c,'r',`. 1*${k} 1q 1 1s`]);
-// ---------- Chimborazo
+// ---------- Orellana
 const H1=[[Re(3,Re(4,...PON()),gd()),av(2)],[av(2),Re(3,Re(3,...REC()),gi()),av(1)]],
  H2=[[av(2),Re(2,Re(3,...PON()),gd(),av(2),gd(),Re(3,...PON()),gi(),av(2),gi())],[Re(3,Re(2,...REC()),gi(),av(1),gd()),av(1)]],
  H5=[[Re(4,Re(2,...PON()),sj()),av(4)],[av(2),Re(3,Re(3,Re(2,...REC()),gi(),av(1),gd()),gi()),av(1)]],
@@ -53,64 +53,64 @@ DOS('n5','napo','selva','Gran reto: la selva sin mapa','Nadie sabe cuántas curv
  ['No se puede escribir una curva por cada curva. ¿Qué hace el robot en cada paso: girar o avanzar? ¿De qué depende?','Una pregunta puede ir dentro de «repetir hasta que».','Ejemplo de otra cosa: repetir hasta llegar a casa → si el semáforo está en rojo, esperar; si no, caminar.'],
  {et:'Reto',pal:['G','V','av','gi','gd','en','H','E'],traba:1,v:[[[5,4,3],[4,3,2,2]],[[4,5,3,2],[5,3]],[[3,4],[5,4,3,2]]].map(([a,b])=>({m:terreno(vueltas(0,0,1,1,a,'K','k',{1:'h',[a[0]+1]:'q'}),vueltas(8,6,1,-1,b,'S','s',{5:'p',6:'M'}))})),
  sol:[[V('listo',HQ('placa',0,SIGUE(gd())),en('ya crucé'),HQ('base',0,SIGUE(gd())))],[G(HQ('placa',0,SIGUE(gi())),en('listo')),V('ya crucé',HQ('base',0,SIGUE(gi())))]]});
-DOS('o1','napo','selva','Desafío: huellas en el Yasuní','Orellana. Sin árboles que avisen: donde se acaba el piso, el camino dobla. Recojan todas las piezas del camino.',
+DOS('o1','napo','selva','Desafío: huellas en el Podocarpus','Zamora Chinchipe. Sin árboles que avisen: donde se acaba el piso, el camino dobla. Recojan todas las piezas del camino.',
  ['¿Qué pregunta avisa que el camino dobla?','En cada paso hay dos decisiones: una para moverse y otra para recoger.','Kipu dobla a la derecha y Sisa, a la izquierda. ¿Quién necesita a quién?'],
- {en:'orellana',et:'Desafío',pal:['G','V','av','gi','gd','re','en','H','I','E'],cond:['piso','pieza','base'],todo:1,traba:1,max:9,
+ {en:'zamora',et:'Desafío',pal:['G','V','av','gi','gd','re','en','H','I','E'],cond:['piso','pieza','base'],todo:1,traba:1,max:9,
  v:[[[5,4,3],{2:'b',6:'b',7:'p',10:'b'},[4,3,2],{1:'h',3:'b',5:'b'}],[[4,5,3,2],{1:'b',4:'b',8:'p',11:'b'},[5,3],{1:'h',2:'b',6:'b'}],[[3,4],{3:'b',5:'p',6:'b'},[5,4,3,2],{1:'h',5:'b',7:'b',10:'b'}]].map(([a,m,b,q])=>({m:terreno(vueltas(0,0,1,1,a,'K','k',m,false),vueltas(8,6,1,-1,b,'S','s',q,false))})),
  sol:[[G(HQ('base',0,SIGUE(gd(),'piso',1),SA('pieza',0,re())),en('listo'))],[V('listo',HQ('base',0,SIGUE(gi(),'piso',1),SA('pieza',0,re())))]]});
 
-DOS('h1','chimborazo','riel','Los rieles de Alausí','El tren necesita sus rieles. Kipu pone uno en cada marca y Sisa recoge las piezas. Hay pocos bloques.',
+DOS('h1','orellana','copas','La pasarela entre las copas','A la pasarela le faltan tablas. Kipu pone una en cada hueco y Sisa recoge las piezas. Hay pocos bloques.',
  ['¿Qué se repite en cada casilla? ¿Y qué se repite en cada lado?','Un «repetir» puede ir dentro de otro: el de adentro hace un lado y el de afuera, todos los lados.','Ejemplo de otra cosa: repetir 5 días → repetir 3 veces → comer. ¿Cuántas comidas son?'],
  {pal:['G','V','av','gi','gd','po','re','en','R'],palR:[['G','V','av','gi','gd','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,max:9,v:[{m:terreno(trazado(H1[0],0,0,1,'K','k',{13:'p'}),trazado(H1[1],7,4,1,'S','s',{1:'m'}))}],
  sol:[[G(...H1[0],en('listo'))],[V('listo',...H1[1])]]});
-DOS('h2','chimborazo','riel','La Nariz del Diablo','El tren baja en zigzag. Esta vez empieza Sisa, y su placa abre la reja de Kipu.',
+DOS('h2','orellana','copas','Zigzag entre los árboles','La pasarela rodea los troncos en zigzag. Esta vez empieza Sisa, y su placa abre la reja de Kipu.',
  ['Sigue el zigzag con el dedo. ¿Desde dónde vuelve a ser igual?','Una vuelta completa del zigzag tiene dos tramos: uno de ida y uno de regreso.','Dentro del «repetir» de afuera caben dos «repetir», uno por tramo.'],
  {palR:[['G','V','av','gi','gd','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,max:15,v:[{m:terreno(trazado(H2[0],0,0,1,'K','k',{1:'m'}),trazado(H2[1],7,8,1,'S','s',{3:'p'}))}],
  sol:[[V('listo',...H2[0])],[G(...H2[1],en('listo'))]]});
-DOS('h3','chimborazo','riel','Tramos sin medir','Los lados cambian de largo en cada versión, pero siempre son tres. Al final de cada lado hay un árbol.',
+DOS('h3','orellana','copas','Tramos sin medir','Los lados cambian de largo en cada versión, pero siempre son tres. Al final de cada lado hay un árbol.',
  ['El de afuera sabe cuántas veces. El de adentro no: ¿qué pregunta le sirve?','Adentro va «repetir hasta que»; afuera, «repetir».','Después del tercer lado todavía falta un pedacito hasta la base.'],
  {palR:[['G','V','av','gi','gd','po','en','R','H'],['G','V','av','gi','gd','re','en','R','H']],cond:['pared','base'],todo:1,traba:1,max:11,
  v:[[4,5,2,3],[3,6,3,2],[5,4,2,4]].map(([a,b,c,d])=>({m:terreno(vueltas(0,0,1,1,[a,b,a,2],'K','k',{[a*2+b+1]:'p'},true,'V'),vueltas(8,6,1,-1,[2,d,c,1],'S','s',{1:'h'},true,'b'))})),
  sol:[[G(Re(3,HQ('pared',0,av(1),PO()),gd()),av(2),en('listo'))],[V('listo',Re(3,HQ('pared',0,av(1),re()),gi()),av(1))]]});
-DOS('h4','chimborazo','riel','Una estación a la vez','Aquí las placas no se quedan pisadas: el puente dura mientras Kipu está encima. Hay tres estaciones iguales.',
- ['¿Qué hacen los dos en una sola estación? Resuelvan primero esa.','Kipu avisa una vez por estación. ¿Dónde va «enviar»: adentro o afuera del «repetir»?','Si Kipu se va muy rápido, el puente desaparece. Cuenten los turnos de Sisa.'],
+DOS('h4','orellana','copas','Un mirador a la vez','Aquí las placas no se quedan pisadas: el puente dura mientras Kipu está encima. Hay tres miradores iguales.',
+ ['¿Qué hacen los dos en un solo mirador? Resuelvan primero esa.','Kipu avisa una vez por mirador. ¿Dónde va «enviar»: adentro o afuera del «repetir»?','Si Kipu se va muy rápido, el puente desaparece. Cuenten los turnos de Sisa.'],
  {palR:[['G','V','av','po','en','es','R'],['G','V','av','re','en','es','R']],todo:1,max:10,v:[{m:terreno([0,0,'r','1K 1V 1V 1p 1V 1V 1p 1V 1V 1p 1 1k'],[0,2,'r','1S 1h 1b 1b 1h 1b 1b 1h 1b 1b 1s'])}],msg:['listo','fin'],
  sol:[[G(Re(3,Re(2,...PON()),av(1),en('listo'),es(3)),av(2),en('fin'))],[V('listo',av(1),Re(2,...REC())),V('fin',av(1))]]});
-DOS('h5','chimborazo','riel','Gran reto: subir al Chimborazo','Kipu pone rieles hasta la cumbre, con gradas. Desde arriba le abre a Sisa, y ella le pone el último puente.',
+DOS('h5','orellana','copas','Gran reto: la copa del ceibo gigante','Kipu pone tablas hasta lo más alto, con gradas. Desde arriba le abre a Sisa, y ella le pone el último puente.',
  ['Miren la forma del camino de Sisa: hay un grupo que se repite, y dentro de él hay otro.','Puede haber un «repetir» dentro de otro que ya está dentro de otro.','«Saltar» sube una grada y avanza una casilla.'],
  {et:'Reto',palR:[['G','V','av','sj','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,max:15,v:[{m:terreno(trazado(H5[0],0,0,1,'K','k',{13:'p',15:'H'}),trazado(H5[1],2,11,1,'S','s',{1:'m',5:'q'}))}],msg:['listo','ya crucé'],
  sol:[[G(...H5[0].slice(0,1),av(1),en('listo')),V('ya crucé',av(3))],[V('listo',...H5[1],en('ya crucé'))]]});
-DOS('l1','chimborazo','riel','Desafío: el telar de Salinas','Bolívar. Cada lado del dibujo tiene su propio largo. Con tan pocos bloques, solo sirve repetir bien.',
+DOS('l1','orellana','riel','Desafío: la Nariz del Diablo','Chimborazo. El tren necesita sus rieles y cada lado del zigzag tiene su propio largo. Con tan pocos bloques, solo sirve repetir bien.',
  ['Un grupo puede tener dos partes que se repiten distinto número de veces.','Escriban primero el grupo sin el «repetir» de afuera y prueben si termina mirando hacia donde debe.','¿Dónde empieza Sisa y qué la detiene?'],
- {en:'bolivar',et:'Desafío',palR:[['G','V','av','gi','gd','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,max:13,v:[{m:terreno(trazado(L1[0],0,0,1,'K','k',{16:'p'}),trazado(L1[1],8,3,1,'S','s',{1:'m'}))}],
+ {en:'chimborazo',et:'Desafío',palR:[['G','V','av','gi','gd','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,max:13,v:[{m:terreno(trazado(L1[0],0,0,1,'K','k',{16:'p'}),trazado(L1[1],8,3,1,'S','s',{1:'m'}))}],
  sol:[[G(...L1[0],en('listo'))],[V('listo',...L1[1])]]});
 
 const MSN=['número','puerta','listo'];
-DOS('a1','azuay','cuenca','El número de la caja','En el letrero hay un número y más adelante lo pide un teclado. El número cambia en cada versión.',
+DOS('a1','morona','tayos','El número de la cueva','En el letrero hay un número y más adelante lo pide un teclado. El número cambia en cada versión.',
  ['Cuando el robot llega al teclado, ya no está sobre el letrero. ¿Dónde guarda el número?','Una variable es una caja con nombre: primero se guarda y después se usa.','Ejemplo de otra cosa: poner [edad] en 15. Más tarde, cada vez que digas «edad», vale 15.'],
  {pal:['G','V','av','tc','en','va'],vars:['caja'],at:['caja','letrero'],v:[[7,3],[4,9],[12,5]].map(q=>({num:q,clave:[[q[0]],[q[1]]],m:terreno([0,0,'r','1K 1 1d 1 1 1T 1 1M 1 1k'],[0,2,'r','1S 1 1m 1d 1 1 1Y 1 1s'])})),
  sol:[[G(av(2),PV('caja','letrero'),av(3),TC('caja'),en('listo')),V('ya crucé',av(4))],[V('listo',av(3),PV('caja','letrero'),av(3),TC('caja'),en('ya crucé'),av(2))]]});
-DOS('a2','azuay','cuenca','Un número por radio','Cada uno ve el número que necesita el otro. Empieza Sisa.',
+DOS('a2','morona','tayos','Un número por radio','Cada uno ve el número que necesita el otro. Empieza Sisa.',
  ['¿Quién ve el número y quién tiene el teclado?','«Enviar con número» lleva el número en el mensaje. Quien lo recibe lo encuentra en «dato recibido».','Son dos envíos: uno de Sisa a Kipu y otro de Kipu a Sisa.'],
  {pal:['G','V','av','tc','en','ex'],msg:MSN,at:['letrero','dato'],v:[[8,3],[5,11],[14,6]].map(([s,k])=>({num:[k,s],clave:[[s],[k]],m:terreno([0,0,'r','1K 1 1T 1 1d 1 1M 1 1k'],[0,2,'r','1S 1 1d 1 1m 1 1Y 1 1s'])})),
  sol:[[V('número',av(2),TC('dato'),av(2),EX('número','letrero')),V('puerta',av(4))],[G(av(2),EX('número','letrero')),V('número',av(4),TC('dato'),en('puerta'),av(2))]]});
-DOS('a3','azuay','cuenca','Sumar los sombreros','Kipu suma los sombreros de los cuatro letreros. Sisa cuenta cuántos pasos da desde el teclado hasta la placa.',
+DOS('a3','morona','tayos','Sumar los tayos','Los tayos son aves de cueva. Kipu suma los que dicen los cuatro letreros. Sisa cuenta cuántos pasos da desde el teclado hasta la placa.',
  ['Para sumar sobre la marcha, la variable empieza en 0 y crece en cada paso.','«Sumar a total» no borra lo que había: le agrega.','Contar es sumar 1 cada vez. ¿Dónde va ese bloque?'],
  {pal:['G','V','av','tc','en','ex','va','su','R','H'],msg:MSN,vars:['total','cuenta'],at:['total','cuenta','letrero','dato'],cond:['placa','base'],
  v:[[[3,5,2,4],3],[[6,1,7,2],5],[[2,9,4,8],2]].map(([a,n])=>({num:a,clave:[[a.reduce((x,y)=>x+y)],[n+2]],m:terreno([0,0,'r',`1K ${LEE(4)} 1 1Y 1M 1 1k`],[0,2,'r',`1S 1 1T 1m 1*${n} 1p 1 1s`])})),
  sol:[[G(Re(4,av(1),SU('total','letrero')),EX('número','total')),V('número',av(2),TC('dato'),av(3))],[V('número',av(2),TC('dato'),HQ('placa',0,av(1),SU('cuenta',1)),EX('número','cuenta'),av(2))]]});
-DOS('a4','azuay','cuenca','El pedido de sombreros','Primer letrero: cuántas cajas hay. Segundo: cuántos sombreros trae cada una. Sisa sabe cuántos se vendieron.',
+DOS('a4','morona','tayos','El pedido de guayusa','Primer letrero: cuántas canastas hay. Segundo: cuántos atados de guayusa trae cada una. Sisa sabe cuántos se vendieron.',
  ['¿Qué cuenta da el total: sumar, restar o multiplicar?','El primer teclado pide el total. El segundo, los que quedan después de vender.','Para restar hacen falta los dos números: uno está guardado y el otro llega por mensaje.'],
  {pal:['G','V','av','tc','en','ex','va'],msg:MSN,vars:['caja','total'],at:['caja','total','letrero','dato'],oper:1,v:[[3,4,5],[2,9,7],[5,6,12]].map(([c,s,w])=>({num:[c,s,w],clave:[[c*s],[c*s-w]],m:terreno([0,0,'r','1K 1 1d 1 1d 1 1Y 1M 1 1k'],[0,2,'r','1S 1 1T 1m 1 1d 1 1s'])})),
  sol:[[G(av(2),PV('caja','letrero'),av(2),PV('total',op('caja','*','letrero')),EX('número','total')),V('número',av(2),TC(op('total','-','dato')),av(3))],[V('número',av(2),TC('dato'),av(3),EX('número','letrero'),av(2))]]});
-DOS('a5','azuay','cuenca','Gran reto: la balanza del mercado','Kipu carga hasta que el total pase de 20. Sisa debe pararse en la placa que está a tantos pasos como letreros leyó Kipu.',
+DOS('a5','morona','tayos','Gran reto: la balanza de la cueva','Kipu carga hasta que el total pase de 20. Sisa debe pararse en la placa que está a tantos pasos como letreros leyó Kipu.',
  ['Kipu lleva dos variables a la vez: una suma los números y la otra cuenta los letreros.','«Repetir hasta que total sea mayor que 20».','La placa solo sirve mientras Sisa está encima. ¿Cómo sabe ella cuándo irse?'],
  {et:'Reto',pal:['G','V','av','en','ex','va','su','H'],msg:MSN,vars:['total','cuenta'],at:['total','cuenta','letrero','dato'],cond:['base','cmp'],
  v:[[9,7,8,3,6,5],[4,5,3,6,7,9],[12,8,5,9,3,4]].map(a=>{let t=0,n=0;while(t<=20)t+=a[n++];return{num:a,m:terreno([0,0,'r',`1K ${LEE(6)} 1 1m 1 1k`],[0,2,'r',`1S 1*${n-1} 1p 1*${8-n} 1s`])}}),
  sol:[[G(HC(CM('total','>',20),av(1),SU('total','letrero'),SU('cuenta',1)),EX('número','cuenta')),V('puerta',HQ('base',0,av(1)),en('listo'))],[V('número',av('dato'),en('puerta')),V('listo',HQ('base',0,av(1)))]]});
-DOS('w1','azuay','cuenca','Desafío: cuentas cruzadas','Loja. El teclado de Kipu pide la suma de los dos totales; el de Sisa, la diferencia: el de Kipu menos el de ella.',
+DOS('w1','morona','cuenca','Desafío: cuentas cruzadas','Azuay. El teclado de Kipu pide la suma de los dos totales; el de Sisa, la diferencia: el de Kipu menos el de ella.',
  ['Cada uno suma sus propios letreros. ¿Cuántos números hay que enviar en total?','Si Kipu manda su total primero, ¿qué tiene Sisa para restar?','Sisa contesta con su total antes de teclear.'],
- {en:'loja',et:'Desafío',pal:['G','V','av','tc','en','ex','va','su','R'],msg:MSN,vars:['total'],at:['total','letrero','dato'],oper:1,max:12,
+ {en:'azuay',et:'Desafío',pal:['G','V','av','tc','en','ex','va','su','R'],msg:MSN,vars:['total'],at:['total','letrero','dato'],oper:1,max:12,
  v:[[[6,4,7,5,3],[2,1,4,3,2]],[[9,8,2,6,5],[4,3,5,1,6]],[[3,10,4,8,7],[5,2,2,6,1]]].map(([a,b])=>{const s=l=>l.reduce((x,y)=>x+y);return{num:[...a,...b],clave:[[s(a)-s(b)],[s(a)+s(b)]],m:terreno([0,0,'r',`1K ${LEE(5)} 1Y 1M 1 1k`],[0,2,'r',`1S ${LEE(5)} 1T 1m 1 1s`])}}),
  sol:[[G(Re(5,av(1),SU('total','letrero')),EX('número','total')),V('número',av(1),TC(op('total','+','dato')),av(3))],[G(Re(5,av(1),SU('total','letrero'))),V('número',EX('número','total'),av(1),TC(op('dato','-','total')),av(3))]]});
 

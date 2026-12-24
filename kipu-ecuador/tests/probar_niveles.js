@@ -97,7 +97,7 @@ console.log('El concepto es necesario');
    // sin repetir ni funciones, todo escrito en fila
    const fila=(P,l,e={})=>l.reduce((a,n)=>a+(n.t==='R'?(typeof n.n==='number'?n.n:e.n||1)*fila(P,n.b,e):n.t==='fn'?fila(P,P.find(h=>h.f===n.f).b,{n:typeof n.n==='number'?n.n:e.n}):n.t==='E'?1+Math.max(fila(P,n.b,e),fila(P,n.e,e)):1+(n.b?fila(P,n.b,e):0)),0);
    // (en h4 y g5, a Sisa le repite el trabajo cada mensaje)
-   if(['chimborazo','guayas'].includes(L.pr))ok(L.sol['h4 g5'.includes(L.id)?'some':'every'](p=>p.filter(h=>h.t!=='F').reduce((a,h)=>a+1+fila(p,h.b),0)>L.max),`${L.id}: escrito en fila no cabe`)}}}
+   if(['orellana','guayas'].includes(L.pr))ok(L.sol['h4 g5'.includes(L.id)?'some':'every'](p=>p.filter(h=>h.t!=='F').reduce((a,h)=>a+1+fila(p,h.b),0)>L.max),`${L.id}: escrito en fila no cabe`)}}}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}

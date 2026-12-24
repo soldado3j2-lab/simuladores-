@@ -91,7 +91,7 @@ h1,h2,p{margin:0}
 #tabs small{font-size:13px;font-weight:550}#tabs button[aria-selected=true]{background:var(--c);color:#fff}
 #ws.kip{box-shadow:inset 4px 0 0 var(--kip)}#ws.sis{box-shadow:inset 4px 0 0 var(--sis)}
 .bl.hat{background:none;padding:0;min-height:0;border-radius:0;color:#fff;margin-bottom:20px}.hat::after{display:none}.bl.hat>.hd{border-radius:20px 20px 7px 7px;width:max-content;min-height:42px;padding:5px 14px}.bl.hat>.hd::after{left:16px}#pal .bl.hat{margin-bottom:0}
-.list.top:empty::before{display:none}.vacio{color:var(--mut);max-width:26ch;font-weight:500}#ws .bl select{max-width:190px}
+.list.top:empty::before{display:none}.vacio{color:var(--mut);max-width:26ch;font-weight:500}#ws .bl select{max-width:190px;field-sizing:content}
 #win ul{gap:8px}#win li{display:flex;gap:8px;align-items:center}#win li svg{width:20px;height:20px;flex:none}
 @media(max-width:860px),(max-aspect-ratio:1/1){#lin{left:8px;right:8px;bottom:58px;padding:5px 8px;font-size:12px}#lin i{height:16px;font-size:10px}#tabs{padding:6px 10px 0}#tabs button{min-height:44px;font-size:15px}#ctl{gap:5px}#ctl button{padding:0 9px!important;font-size:14px}}
 #pal>*{flex:none}#panel .bl select.cx{width:24px;padding:0;color:transparent;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%231c2230' stroke-width='2'/%3E%3C/svg%3E") center/11px no-repeat}#aprc .rg input{width:64px;min-height:40px;font-size:16px;font-weight:650;text-align:center;border:1.5px solid var(--line);border-radius:12px}#panel .bl select.cx option{color:#1c2230}
