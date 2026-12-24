@@ -11,10 +11,14 @@
 // l rueda del teleférico (con vt; ahí a y A son las estaciones). giros: vueltas que pide cada manivela.
 // tope: cuántos bloques de cada clase tiene cada robot. una: cada programa sirve una vez por intento. toque: las teclas largas corren una vez por toque.
 // x grieta tapada por la nieve (se ve como piso) · z bloque de hielo, se rompe con «picar» · B mazorca verde (b, en un nivel con «todas», es madura)
+// Frutas (con «todas»): b madura sana · B verde sana · W madura con gusano · U verde con gusano. meta: cuál se cosecha (b si no se dice)
+// L lava. tar: viento desde el que la tarabita no debe salir (a, A y la polea j); viento: km/h de cada versión, uno cada 1,2 s. logica: preguntas dobles.
 // cuerda: distancia máxima entre los dos. todas: hay que recoger todo para ganar. sens: preguntas que ofrece el nivel.
 // traba: la placa deja abierto para siempre. v: versiones del nivel; el mismo programa gana en todas.
 const K=(k,...b)=>({t:'K',k,b}),G=(...b)=>({t:'G',b}),V=(m,...b)=>({t:'V',m,b}),mv=(d,n)=>({t:'mv',d,n}),sa=n=>({t:'sa',n}),re=()=>({t:'re'}),
  av=n=>({t:'av',n}),gi=()=>({t:'gi'}),gd=()=>({t:'gd'}),ab=()=>({t:'ab'}),ce=()=>({t:'ce'}),jb=()=>({t:'jb'}),gm=()=>({t:'gm'}),pa=d=>({t:'pa',d}),sl=d=>({t:'sl',d}),pi=d=>({t:'pi',d}),Si=(s,d,...b)=>({t:'I',c:{s,no:0,d},b}),SN=(s,d,b,e)=>({t:'E',c:{s,no:0,d},b,e}),Re=(n,...b)=>({t:'R',n,b}),en=m=>({t:'en',m}),es=n=>({t:'es',n}),HQ=(s,no,...b)=>({t:'H',c:{s,no},b});
+// Preguntas con «y», «o», «no»: At(sensor, 1 si va negada), Y(a, b), O(a, b)
+const At=(s,no=0,n)=>({s,no,d:'der',...(n&&{n})}),Y=(a,b)=>({...a,op:'y',c2:b}),O=(a,b)=>({...a,op:'o',c2:b}),SiC=(c,...b)=>({t:'I',c,b}),SNC=(c,b,e)=>({t:'E',c,b,e}),EH=c=>({t:'eh',c}),so=()=>({t:'so'});
 const MUEVE=[[K('KeyD',mv('der',5)),K('KeyA',mv('izq',5)),K('KeyW',mv('fon',5)),K('KeyS',mv('fre',5))],
  [K('ArrowRight',mv('der',5)),K('ArrowLeft',mv('izq',5)),K('ArrowUp',mv('fon',5)),K('ArrowDown',mv('fre',5))]];
 const TODO=[[...MUEVE[0],K('Space',sa(8)),K('KeyE',re())],[...MUEVE[1],K('Enter',sa(8)),K('KeyP',re())]];
@@ -28,6 +32,7 @@ const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, sec
  {id:'imbabura',w:0,n:'Imbabura, lago San Pablo',con:'esperar y mensajes',col:'#2a68b8',aprende:1},
  {id:'pichincha',w:0,n:'Pichincha, Quito y el teleférico',con:'repetir',col:'#a2542b',aprende:1},
  {id:'cotopaxi',w:0,n:'Cotopaxi, el volcán',con:'sensores, si y si no',col:'#3f6f9e',aprende:1},
+ {id:'tungurahua',w:0,n:'Tungurahua, Baños y las cascadas',con:'y, o, no',col:'#a8443a',aprende:1},
  {id:'napo',w:1,n:'Napo, río y selva',con:'mensajes y repetir hasta que',col:'#1f7f78'}];
 // Dos carriles, uno por robot, con una fila vacía en medio. Cada texto es lo que hay entre el inicio y la base: . piso, x grieta, z hielo…
 const carriles=(k,s,h=2,fin='')=>[[k,'K','k'],['','',''],[s,'S','s']].map(([c,a,b])=>c?[h+a,...[...c].map(q=>q==='.'?h:h+q),...(fin?fin.split(' '):[]),(fin?h+fin.split(' ').length+1:h)+b,(fin?h+fin.split(' ').length+1:h)+'r'].join(' '):'.').join('/');
@@ -176,6 +181,42 @@ const NIVELES=[
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
  v:[{m:'1K 1b 1o 1B 1 1b 1o 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1b 1h 1h 1 1o 1b 1s 1r'},{m:'1K 1o 1b 1b 1o 1 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1 1o 1B 1h 1h 1b 1b 1s 1r'},{m:'1K 1B 1b 1 1o 1b 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1h 1h 1b 1o 1b 1B 1s 1r'}],
  sol:[[K('KeyE',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())),en('listo'))],[V('listo',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())))]],bot:[['tecla','KeyE',0],[]]},
+{id:'t1',pr:'tungurahua',modo:'tecla',th:'banos',n:'Guaytambos de Ambato',vacio:1,toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['madura','gusano'],tope:{pa:1,re:1,I:1},
+ g:'Cosechen solo los guaytambos maduros y sin gusano. Cada robot tiene un solo «si». La placa de Kipu pone el puente de Sisa.',
+ p:['¿Qué dos cosas tienen que ser ciertas para cosechar?','«Y» pide que las dos respuestas sean sí. Con «no» cambias una pregunta por su contraria.','Ejemplo de otra cosa: entro al estadio si tengo entrada y no está lleno.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','re','en','R','I'],['V','pa','re','en','R','I']],
+ v:[{m:'1K 1b 1 1W 1B 1b 1U 1p 1k 1r/. . . . . . . . . ./1S 1B 1b 1h 1h 1W 1 1b 1s 1r'},{m:'1K 1W 1b 1U 1 1B 1b 1p 1k 1r/. . . . . . . . . ./1S 1b 1W 1 1B 1h 1h 1b 1s 1r'},{m:'1K 1 1B 1b 1b 1W 1U 1p 1k 1r/. . . . . . . . . ./1S 1U 1h 1h 1b 1b 1B 1W 1s 1r'}],
+ sol:[[K('KeyE',Re(8,pa('der'),SiC(Y(At('madura'),At('gusano',1)),re())),en('listo'))],[V('listo',Re(8,pa('der'),SiC(Y(At('madura'),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
+{id:'t2',pr:'tungurahua',modo:'tecla',th:'banos',n:'La Mama Tungurahua',vacio:1,toque:1,una:1,cuerda:3,logica:1,sens:['grieta','lava'],tope:{pa:1,sl:1,E:1},
+ g:'El volcán dejó lava en el camino y abrió grietas que la ceniza tapa. Van atados. Un solo «si» por robot.',
+ p:['¿Qué hace el robot si hay grieta? ¿Y si hay lava?','«O» dice que sí cuando al menos una de las dos es cierta.','Ejemplo de otra cosa: no salgo a jugar si llueve o tengo deberes. Y recuerda qué pasó en la cordada: ¿quién avisa y cuándo?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','en','R','E'],['V','pa','sl','en','R','E']],
+ v:[{m:carriles('.x..L..x.','..L..x...')},{m:carriles('L..x.L...','.x.L...L.')},{m:carriles('..L..x.L.','x..x.L...')}],
+ sol:[[K('KeyE',en('listo'),Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))]],bot:[['tecla','KeyE',0],[]]},
+{id:'t3',pr:'tungurahua',modo:'tecla',th:'banos',n:'La tarabita',vacio:1,toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','reja','cargada','viento'],
+ g:'Sisa suelta la tarabita desde la polea. Debe salir con Kipu adentro y con el viento a menos de 30. El viento cambia a cada rato.',
+ p:['«Esperar hasta que» detiene el programa hasta que la respuesta sea sí. ¿Qué dos cosas debe esperar Sisa?','Kipu nunca sabe cuánto tarda la cabina. ¿Qué ve su sensor mientras viaja? ¿Y al llegar?','Kipu da 6 pasos en total, pero antes de cada uno tiene que esperar a que haya piso. Sisa también espera frente a su reja.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','en','R','eh'],['V','pa','so','en','R','eh']],
+ v:[{m:'1K 1 1 1a . . . . 1A 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[12,48,41,24,52,38,18,44]},{m:'1K 1a . . . . 1A 1 1 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[36,52,22,44,55,16,41,35]},{m:'1K 1 1a . . . . 1A 1 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[38,21,46,35,19,50,43,26]}],
+ sol:[[K('KeyE',en('listo'),Re(6,EH(At('grieta',1)),pa('der')))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,30))),so(),EH(At('reja',1)),Re(3,pa('der')))]],bot:[['tecla','KeyE',0],[]]},
+{id:'t4',pr:'tungurahua',modo:'tecla',th:'banos',n:'El huerto del volcán',vacio:1,toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
+ g:'Lava, grietas tapadas por ceniza y guaytambos que cosechar. Un «si no» para caminar y un «si» para cosechar.',
+ p:['Son dos preguntas dobles. ¿Cuál usa «y» y cuál usa «o»?','Prueba en voz alta: «salto si hay… o hay…», «cosecho si está… y no tiene…».','Kipu va primero: su placa pone el puente de Sisa.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
+ v:[{m:'1K 1b 1L 1W 1b 1x 1B 1 1p 1k 1r/. . . . . . . . . . ./1S 1x 1b 1h 1h 1U 1L 1b 1 1s 1r'},{m:'1K 1x 1b 1U 1L 1b 1 1W 1p 1k 1r/. . . . . . . . . . ./1S 1b 1W 1x 1b 1h 1h 1B 1b 1s 1r'},{m:'1K 1B 1b 1x 1b 1 1L 1U 1p 1k 1r/. . . . . . . . . . ./1S 1L 1W 1b 1x 1 1b 1h 1h 1s 1r'}],
+ sol:[[K('KeyE',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura'),At('gusano',1)),re())),en('listo'))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura'),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
+{id:'t5',pr:'tungurahua',modo:'tecla',th:'banos',n:'Gran reto: el Pailón del Diablo',et:'Reto',vacio:1,toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','lava','reja','cargada','viento'],tope:{sl:1,E:1,so:1},
+ g:'Tarabita, viento, lava y grietas tapadas. Un solo toque para llegar los dos, por tres rutas distintas.',
+ p:['Divídanlo en partes: antes de la cabina, en la cabina y después. ¿Qué espera cada uno en cada parte?','Al bajar, Kipu ya no puede «esperar a que haya piso»: ahí hay grietas de verdad.','Sisa queda detrás de una reja hasta que Kipu pisa la placa. Después, su camino también tiene lava y grietas.'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','en','R','E','eh'],['V','pa','sl','so','en','R','E','eh']],
+ v:[{m:'1K 1 1a . . . . 1A 1 1x 1 1L 1 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1 1L 1 1x 1 1s 1r . . . . .',viento:[14,45,38,22,50,41,17,36]},{m:'1K 1 1a . . . . 1A 1 1 1L 1 1x 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1x 1 1 1L 1 1s 1r . . . . .',viento:[42,37,20,53,34,25,48,39]},{m:'1K 1 1a . . . . 1A 1 1L 1 1x 1 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1 1 1x 1 1L 1s 1r . . . . .',viento:[33,24,51,40,18,37,46,12]}],
+ sol:[[K('KeyE',en('listo'),pa('der'),pa('der'),EH(At('grieta',1)),Re(7,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,30))),so(),EH(At('reja',1)),Re(7,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))]],bot:[['tecla','KeyE',0],[]]},
+{id:'z1',pr:'tungurahua',en:'pastaza',modo:'tecla',th:'selva',n:'Desafío: verde y sano',et:'Desafío',vacio:1,toque:1,una:1,traba:1,todas:1,agua:1,meta:'B',fruta:'Plátanos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
+ g:'Pastaza. Esta vez se cosecha al revés: solo plátanos verdes y sin gusano. En el agua hay caimanes: ni agua ni caimán se pisan.',
+ p:['Digan con sus palabras qué plátano sirve. ¿Cuántas veces dijeron «no»?','No hay un sensor de «verde». ¿Qué pregunta tienen y cómo le dan la vuelta?','Un solo toque: ¿quién va primero?'],
+ teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
+ v:[{m:'1K 1B 1o 1W 1b 1B 1L 1U 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1B 1h 1h 1L 1W 1B 1 1s 1r'},{m:'1K 1L 1B 1U 1o 1B 1 1b 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1o 1U 1B 1h 1h 1b 1B 1s 1r'},{m:'1K 1b 1B 1L 1B 1W 1o 1 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1o 1U 1B 1b 1L 1B 1h 1h 1s 1r'}],
+ sol:[[K('KeyE',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura',1),At('gusano',1)),re())),en('listo'))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura',1),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
 {id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',vacio:1,
  g:'Aquí no hay teclas. Pulsa ▶ y los dos programas corren a la vez, una acción por turno.',
  p:['Cuenta las casillas de tu robot, una por una.','La placa amarilla pone el puente de Kipu. La celeste, el de Sisa.','Mira la línea de tiempo: ¿en qué turno llega cada uno al puente?'],

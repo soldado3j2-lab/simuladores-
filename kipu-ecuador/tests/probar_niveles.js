@@ -24,7 +24,7 @@ for(const L of T.NIVELES){console.log(L.id,L.n);
  else{for(let i=1;i<L.v.length;i++){const r=jugar(L,L.sol,L.bot,60,i);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana el camino ${i+1} en ${(r.t||0).toFixed(1)} s ${r.r==='win'?'':JSON.stringify(r.S.bots.map(b=>[b.x,b.y,b.z].map(q=>+q.toFixed(2))))}`)}
   const r=jugar(L,L.sol,L.bot);ok(r.r==='win'&&r.S.got.size===r.S.tot,`gana jugando con las teclas en ${(r.t||0).toFixed(1)} s, piezas ${r.S.got.size}/${r.S.tot} ${r.r==='win'?'':JSON.stringify(r.S.bots.map(b=>[b.x,b.y,b.z].map(q=>+q.toFixed(2))))}`);
   ok(jugar(L,[L.sol[0],[]],L.bot,30).r!=='win','no gana con Sisa sin programa');ok(jugar(L,[[],L.sol[1]],L.bot,30).r!=='win','no gana con Kipu sin programa')}}
-const N=id=>T.NIVELES.find(l=>l.id===id),{G,V,av,en,es,HQ,K,sa}=T;
+const NOM=['Kipu','Sisa'],N=id=>T.NIVELES.find(l=>l.id===id),{G,V,av,en,es,HQ,K,sa}=T;
 console.log('El concepto es necesario');
 {let g=0;for(let n=1;n<=30;n++)for(let m=1;m<=30;m++)if(N('n2').v.every((v,i)=>T.simular(N('n2'),[[G(av(2),es(n),av(4))],[G(av(4),es(m),av(2))]],i).r==='win'))g++;ok(!g,'n2: 900 combinaciones de «esperar» sin mensajes no ganan')}
 {let g=0;for(let a=1;a<9;a++)for(let b=1;b<9;b++)for(let c=1;c<9;c++)for(let d=1;d<9;d++)if(N('n3').v.every((v,i)=>T.simular(N('n3'),[[G(av(a)),V('listo',av(b),en('ya'))],[G(av(c),en('listo')),V('ya',av(d))]],i).r==='win'))g++;ok(!g,'n3: 4096 programas con pasos contados no ganan')}
@@ -76,6 +76,13 @@ console.log('El concepto es necesario');
  // la cuerda: nadie se aleja más de 3 y, si uno cae, regresa al último lugar firme
  {const L=N('k2'),S=T.nuevo(L);T.iniciarTecla(S,L.sol);let m=0,sal=0;for(let f=0;f<900;f++){S.teclas.clear();if(f%50<3)S.teclas.add('KeyD');T.pasoTecla(S);m=Math.max(m,Math.hypot(S.bots[0].x-S.bots[1].x,S.bots[0].z-S.bots[1].z))}ok(m<3.15&&S.bots[0].x<2.4,'k2: sin Sisa, Kipu no pasa de la segunda casilla');
   const Q=T.nuevo(L);T.iniciarTecla(Q,[[K('KeyD',pa(D))],[]]);for(let f=0;f<420;f++){Q.teclas.clear();if(f<300&&f%100<3)Q.teclas.add('KeyD');T.pasoTecla(Q);sal+=Q.ev.filter(e=>e[0]==='salva').length}ok(sal===2&&Math.abs(Q.bots[0].x-1)<.05&&Q.bots[0].suelo,`k2: cada vez que cae, la cuerda lo devuelve a la casilla firme (${sal} caídas)`)}}
+// Tungurahua: con una sola pregunta, o cambiando «y» por «o», no alcanza
+{const{pa,sl,At,Y,O,SiC,SNC,EH,so}=T,todos=(L,p,s=30)=>L.v.every((v,i)=>jugar(L,p,L.bot,s,i).r==='win'),
+ // cambia cada pregunta doble del programa por f(pregunta)
+ cambia=(p,f)=>p.map(h=>(function m(n){const r={...n};if(n.c&&n.c.op)r.c=f(n.c);if(n.b)r.b=n.b.map(m);if(n.e)r.e=n.e.map(m);return r})(h)),sola=c=>{const{op,c2,...a}=c;return a};
+ for(const id of['t1','t2','t3','t4','t5','z1']){const L=N(id);for(const[t,f]of[['solo la primera pregunta',sola],['solo la segunda pregunta',c=>c.c2],['«y» por «o» y al revés',c=>({...c,op:c.op==='y'?'o':'y'})]])for(const i of[0,1]){const p=[...L.sol];p[i]=cambia(p[i],f);if(JSON.stringify(p[i])===JSON.stringify(L.sol[i]))continue;ok(!todos(L,p),`${id}: ${NOM[i]} con ${t} no gana`)}}
+ for(const id of['t3','t5']){const L=N(id),q=n=>[L.sol[0],cambia(L.sol[1],c=>({...c,c2:{...c.c2,n}}))];ok(!todos(L,q(45)),`${id}: esperar viento menor que 45 la suelta con viento`);
+  let g=0;for(let s=0;s<=14;s++){const sis=L.sol[1].map(h=>({...h,b:h.b.map((b,i)=>i===1?es(s):b)}));if(todos(L,[L.sol[0],sis]))g++}ok(!g,`${id}: esperar un tiempo fijo (0 a 14 s) no sirve`)}}
 // Atajos: saltar por el costado de la reja con la mayor fuerza y velocidad
 for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3.6],['c4',0,2.2,4,3.6]]){const L=N(id),mv10=T.TODO.map(p=>p.map(h=>h.b[0].t==='mv'?K(h.k,{...h.b[0],n:8}):h)),k=i?['ArrowRight','ArrowUp','ArrowDown','Enter']:['KeyD','KeyW','KeyS','Space'];let g=0,n=0;
  for(const lado of[1,2])for(let a=0;a<=40;a+=4)for(let c=8;c<=52;c+=4)for(let s=0;s<=12;s+=4){const S=T.nuevo(L);T.iniciarTecla(S,mv10);const b=S.bots[i];b.x=x0;b.z=z0;n++;for(let f=0;f<80;f++){S.teclas.clear();if(f>=s)S.teclas.add(k[3]);if(f<a)S.teclas.add(k[lado]);else if(f>=c)S.teclas.add(k[3-lado]);if(f>=a*.5)S.teclas.add(k[0]);T.pasoTecla(S);if(b.x>xm&&b.suelo){g++;break}}}
