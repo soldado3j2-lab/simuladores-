@@ -125,12 +125,27 @@ Es la misma idea de Robo Misiones, pero todo en pareja. En el mundo con mando, l
 
 | Nivel | Para qué sirve | Programa |
 |---|---|---|
-| **1. Conocer** | El concepto solo, con ayuda | Empieza vacío |
-| **2. Practicar** | Lo mismo sin ayuda y **con los papeles cambiados** | Empieza vacío |
+| **1. Conocer** | El concepto solo, con ayuda | Lo nuevo, de cero |
+| **2. Practicar** | Lo mismo sin ayuda y **con los papeles cambiados** | Lo nuevo, otra vez de cero |
 | **3. Mezclar** | El concepto con una mecánica de una provincia anterior | Se guarda lo aprendido |
 | **4. Pensar** | El concepto con dos mecánicas a la vez | Se guarda lo aprendido |
 | **5. Gran reto** | El examen. En lugar de un jefe, vence al lugar: cruzar el estero, subir el volcán, bajar el río | Se guarda lo aprendido |
-| **🪙 Desafío** | Opcional y difícil, en la provincia vecina | Desde cero |
+| **🪙 Desafío** | Opcional y difícil, en la provincia vecina | Casi todo de cero |
+
+**Lo que ya saben viene listo.** Cada cosa nueva se programa de cero unas 2 o 3 veces y después aparece puesta, para no repetir por repetir (`src/js/06-listo.js`):
+
+| Qué | Se programa de cero en | Después |
+|---|---|---|
+| Mover | Carchi 1 y 2 (en el 2, solo fondo y frente) | Siempre viene listo |
+| Recoger | Carchi 2 y 3 | Siempre viene listo |
+| Saltar | Carchi 2 y 4 | Siempre viene listo |
+| Gradas con «repetir» | Pichincha 2 | Listas para Kipu en el 4 y para los dos en la cumbre del Cotopaxi |
+| «Si hay grieta… si no…» | Cotopaxi 2, 3 y 5 | Viene listo desde Los Ríos; falta completar la pregunta |
+| «grieta o lava» | Tungurahua 2 y 4 | Viene listo en el Pailón |
+| Función «traer» | Guayas 2 y 5 | Lista en Guayas 3, Isabela y el proyecto final |
+| Leer letreros en una lista | Manabí 1, 2, 3 y 5, por turnos entre los dos | Lista en Manabí 4 (Kipu) y en el proyecto final |
+
+Mover, saltar y recoger vienen con la tecla y el número que cada uno eligió en el último nivel que ganó. Todo se puede cambiar. «Vaciar» borra lo nuevo y deja lo que ya saben. Con lo que viene listo no se completa ningún nivel, salvo el gran reto de Carchi, que es para jugar.
 
 Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: primero una pregunta, luego una idea y al final un ejemplo parecido. Nunca dan la respuesta.
 

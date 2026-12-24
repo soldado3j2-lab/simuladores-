@@ -104,4 +104,18 @@ for(const[id,i,x0,z0,xm]of[['c3',0,3.2,0,4.6],['c3',1,2.2,2,3.6],['c4',0,2.2,3,3
  ok(!g,`${id}: ${n} saltos no rodean la reja de ${i?'Sisa':'Kipu'}`)}
 // Límite: el salto más fuerte, solo, contra el muro de «Hombros»
 {const L=N('c4'),S=T.nuevo(L);T.iniciarTecla(S,T.TODO);let y=0;S.teclas.add('Space');for(let f=0;f<60;f++){T.pasoTecla(S);y=Math.max(y,S.bots[0].y)}ok(y<2.45&&y>1.6,`salto máximo ${y.toFixed(2)}, muro 2.50`)}
+// Lo que ya saben viene listo: es parte de la solución, no alcanza para ganar y nada se practica de cero más de 3 veces
+{console.log('Lo que ya saben viene listo');const cab=(a,b)=>{let j=0;return a.every(x=>{while(j<b.length&&!igual(x,b[j]))j++;return j++<b.length})},
+  preg=(p,q)=>{if(!p||JSON.stringify(p)===JSON.stringify(q))return true;const{op,c2,...r}=q;return JSON.stringify(p)===JSON.stringify(r)},
+  igual=(x,y)=>x.t===y.t&&['k','m','f','d','n','v'].every(k=>JSON.stringify(x[k])===JSON.stringify(y[k]))&&preg(x.c,y.c)&&cab(x.b||[],y.b||[])&&cab(x.e||[],y.e||[]);
+ const cero={},malos=[],solos=[];
+ for(const L of T.NIVELES){const p=T.listoDe(L);p.forEach((q,i)=>{if(!q.every(h=>L.sol[i].some(y=>igual(h,y))))malos.push(L.id)});
+  const gana=L.modo==='auto'?L.v.every((v,i)=>T.simular(L,p,i).r==='win'):L.v.every((v,i)=>(r=>r.r==='win'&&r.S.got.size===r.S.tot)(jugar(L,p,L.bot,25,i)));if(gana)solos.push(L.id);
+  if(!L.en)['mv','sa','re'].forEach(t=>[0,1].forEach(i=>{const c=l=>l.filter(h=>h.t==='K'&&h.b.length===1&&h.b[0].t===t).length;if(c(L.sol[i])>c(p[i]))(cero[t+i]=cero[t+i]||[]).push(L.id)}))}
+ ok(!malos.length,'lo que viene listo es parte de la solución '+malos);ok(String(solos)==='c5','con lo que viene listo no se completa ningún nivel, salvo c5, que es para jugar: '+solos);
+ ok(Object.values(cero).every(l=>l.length===2),'mover, saltar y recoger se programan de cero en 2 niveles: '+JSON.stringify(cero));
+ // cada uno conserva su tecla y su número, y dos cosas nunca caen en la misma tecla
+ const mio=[[K('KeyE',T.mv('der',7)),K('KeyA',T.mv('izq',7)),K('KeyW',T.mv('fon',7)),K('KeyS',T.mv('fre',7)),K('KeyD',T.re())],[]],tec=[['KeyD','KeyA','KeyW','KeyS','Space','KeyE','KeyQ'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','KeyP','KeyL']];
+ const r=T.traer(N('c5'),[mio],tec);ok(r[0][0].k==='KeyE'&&r[0][0].b[0].n===7&&r[0].find(h=>h.b[0].t==='re').k==='KeyD'&&r[1].length===6,'cada uno conserva sus teclas y sus números');
+ const cruz=T.traer(N('c5'),[[[K('KeyD',sa(6))],[]],mio],tec)[0].map(h=>h.k);ok(new Set(cruz).size===6,'dos cosas no caen en la misma tecla '+cruz)}
 console.log(mal?mal+' fallos':'Todo bien');process.exit(mal?1:0);

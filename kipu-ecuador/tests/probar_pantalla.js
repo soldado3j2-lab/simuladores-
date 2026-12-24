@@ -22,7 +22,7 @@ const ganan=(...prs)=>async()=>{const p=await nueva({width:1366,height:768});con
  for(const n of ids){const r=await p.evaluate(async n=>{const l=NIVELES.find(l=>l.id===n),r0=render;render=()=>{};DBS.vel=30;DBS.prog[n]=copia(l.sol);abrir(l);$('run').click();for(let i=0;i<9000&&(juego||W.S.turno===0);i++){tic(.05);cuadro(.05,i*.05);ponerRotulos();if(i%20===0)await new Promise(r=>setTimeout(r,0))}render=r0;const ds=$('say').textContent;codigo();const c=$('code').textContent;return[DBS.est[n]===3,ds,/undefined|NaN|\[object/.test(c+$('ws').textContent+$('num').textContent)]},n);if(!r[0]||r[2])malos.push(n+': '+r[1]+(r[2]?' (texto roto)':''));await p.evaluate(()=>{$('win').hidden=true})}
  ok(!malos.length,`${prs.join(', ')}: los ${ids.length} niveles se ganan con 3 estrellas en la pantalla ${malos.join(' | ')}`);await p.close()};
 const gana1=ganan('napo','orellana'),gana2=ganan('morona','guayas'),gana3=ganan('manabi','galapagos');
-const datos=async()=>{const p=await nueva({width:1366,height:768}),w=p.locator('#ws'),abre=id=>p.evaluate(id=>{DBS.prog[id]=undefined;abrir(NIVELES.find(l=>l.id===id))},id),pon=async(...l)=>{for(const t of l)await p.click(`#pal [data-t="${t}"]`)};
+const datos=async()=>{const p=await nueva({width:1366,height:768}),w=p.locator('#ws'),abre=id=>p.evaluate(id=>{DBS.prog[id]=undefined;abrir(NIVELES.find(l=>l.id===id));PR=[[],[]];pintar()},id),pon=async(...l)=>{for(const t of l)await p.click(`#pal [data-t="${t}"]`)};
  await abre('a4');await pon('G','va');await w.locator('[data-f="x:n:a"]').selectOption('caja');await w.locator('[data-f="x:n:o"]').selectOption('*');await w.locator('[data-f="x:n:b"]').selectOption('letrero');await w.locator('[data-f="v"]').selectOption('total');
  ok(await p.evaluate(()=>JSON.stringify(PR[0][0].b[0].n)==='{"a":"caja","op":"*","b":"letrero"}'&&PR[0][0].b[0].v==='total'),'a4: la cuenta caja × letrero se arma con los menús');await p.click('#bcod');ok((await p.textContent('#code')).includes('total = caja * leerLetrero();'),'a4: el código muestra la cuenta');await p.click('#bcod');
  await w.locator('[data-f="x:n:o"]').selectOption('');ok(await p.evaluate(()=>PR[0][0].b[0].n==='caja'),'a4: la cuenta se puede quitar');
@@ -42,6 +42,13 @@ const vistas2=async()=>{const p=await nueva({width:1366,height:768});await recor
 const vistas=async()=>{const p=await nueva({width:1366,height:768});await recorre(p,['c2','c3','c4','c5','s1','i1','i2','i3','i4','i5','e1']);
  // lo que se trae de otros niveles
  ok(await p.evaluate(()=>{delete DBS.prog.i3;abrir(NIVELES.find(l=>l.id==='i3'));return PR.every(q=>q.length===4&&q.every(h=>h.b[0].t==='mv'))}),'i3: trae las teclas de mover y deja fuera saltar y recoger');
+ // lo que ya programaron viene listo, con su tecla y su número, y «Vaciar» nunca los deja sin eso
+ await p.evaluate(()=>{DBS.prog={};DBS.est={c2:1};DBS.prog.c2=copia(NIVELES.find(l=>l.id==='c2').sol);const q=DBS.prog.c2[0];q[0].b[0].n=7;q.find(h=>h.b[0].t==='re').k='KeyQ';abrir(NIVELES.find(l=>l.id==='c4'))});
+ ok(await p.evaluate(()=>PR[0].length===5&&PR[0][0].b[0].n===7&&PR[0][4].k==='KeyQ'&&!DBS.prog.c4),'c4: vienen mover y recoger como los programó Kipu');await foto(p,'listo-c4');
+ await p.click('#pal [data-t="sa"]');ok((await p.textContent('#say')).includes('ya están listas')&&await p.evaluate(()=>contar(PR[0])===10),'c4: lo nuevo no se pega por error a una tecla lista');
+ await p.click('#pal [data-t="K"]');await p.click('#pal [data-t="sa"]');ok(await p.evaluate(()=>contar(PR[0])===12&&!DBS.prog.c4[0][5].y),'c4: se agrega saltar');await foto(p,'listo-c4b');
+ await p.locator('#ws').click({position:{x:5,y:5}});await p.evaluate(()=>{sel=null;pintar()});await p.click('#bbor');ok(await p.evaluate(()=>contar(PR[0])===10),'c4: «Vaciar» deja lo que ya saben');
+ for(const n of['c2','c3','c5','i1','i2','p1','p5','k5','t2','t5','g3','x5']){await p.evaluate(n=>{delete DBS.prog[n];abrir(NIVELES.find(l=>l.id===n));if(n==='i1'||n==='g5')elegir(1)},n);await foto(p,'listo-'+n)}
  await p.close()};
 const carchi=async()=>{const p=await nueva({width:1366,height:768});await p.click('[data-p="carchi"]');await p.click('[data-a="carchi"]');await p.screenshot({path:path.join(out,'apr-carchi0.png')});
  const prueba=async(e,f)=>{await p.click(`[data-e="${e}"]`);await p.fill('#apf',String(f));await p.click('#apb');return p.textContent('#apr1')};

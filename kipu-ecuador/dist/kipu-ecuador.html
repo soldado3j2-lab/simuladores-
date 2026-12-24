@@ -127,6 +127,10 @@ h1,h2,p{margin:0}
 
 .tp{font-style:normal;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:#1c2230;border-radius:9px;padding:1px 8px;white-space:nowrap}#pal .agot{opacity:.5}
 #aprc .pul{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;min-height:32px}#aprc .pul i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:14px;color:#fff;background:var(--q);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}#aprc .pul i.am{color:#1c2230}#aprc .pul i.x{outline:3px solid #1c2230;outline-offset:1px}#aprc .flo{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}#aprc .flo figure{margin:0;width:74px;border-radius:14px;background:#f1f4f7;padding:8px 4px;text-align:center;font-size:13px;font-weight:650}#aprc .flo figure.x{outline:3px solid #a3172d}#aprc .flo svg{width:40px;height:52px}#aprc .rg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font-weight:650}#aprc .rg select{min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff}.bl>.hd.cp{flex-wrap:wrap;max-width:300px;padding-top:6px;padding-bottom:6px}#aprc table{border-collapse:collapse;margin-top:12px;width:100%;max-width:560px}#aprc td,#aprc th{padding:7px 8px;text-align:left;border-bottom:1px solid var(--line)}#aprc td button{min-width:74px}#aprc .fil{display:grid;grid-template-columns:minmax(96px,auto) 1fr;gap:4px 12px;align-items:center;margin-top:10px}
+/* lo que ya saben viene listo, en una sola línea */
+.yasabe{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e4f5e8;color:#1d5a34;font-weight:650;font-size:15px;line-height:1.35;max-width:34ch}
+.bl.hat.ya>.hd::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#2f7d4f;font-size:13px;font-weight:900;flex:none}
+#ws .bl.hat.fila{display:flex;align-items:center;margin-bottom:7px}#ws .bl.hat.fila>.hd{border-radius:20px 7px 7px 20px;padding:5px 9px}#ws .bl.hat.fila>.hd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#ws .bl.hat.fila>.hd::after,#ws .bl.hat.fila>.list>.bl>.hd::after{display:none}#ws .bl.hat.fila>.list>.bl{margin:0 0 0 3px}#ws .bl.hat.fila>.list>.bl+.bl{margin-top:2px}#ws .bl.hat.fila+.bl.hat:not(.fila){margin-top:16px}
 </style></head><body>
 <div id="app" class="full"><section id="stage" aria-label="Mundo 3D"><canvas id="c"></canvas>
  <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
@@ -183,23 +187,23 @@ const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, sec
 const carriles=(k,s,h=2,fin='')=>[[k,'K','k'],['','',''],[s,'S','s']].map(([c,a,b])=>c?[h+a,...[...c].map(q=>q==='.'?h:h+q),...(fin?fin.split(' '):[]),(fin?h+fin.split(' ').length+1:h)+b,(fin?h+fin.split(' ').length+1:h)+'r'].join(' '):'.').join('/');
 const EXPLORA=()=>SN('grieta','der',[sl('der')],[Si('hielo','der',pi('der')),pa('der')]);
 const NIVELES=[
-{id:'c1',pr:'carchi',modo:'tecla',th:'paramo',n:'Dos robots en el páramo',vacio:1,
+{id:'c1',pr:'carchi',modo:'tecla',th:'paramo',n:'Dos robots en el páramo',
  g:'Cada uno programa cuatro teclas para mover su robot. Lleguen los dos a su base.',
  p:['¿Qué debe pasar cuando aprietas una tecla? Mira el bloque «al presionar».','Hace falta un «al presionar» por cada dirección: derecha, izquierda, fondo y frente.','Ejemplo de otra tecla: al presionar Q → mover derecha 5. Haz las tuyas igual.'],
  pal:['K','mv'],v:[{m:'. 1f 1 1 1 . . ./1K 1 1 1r 1 1 1k ./. 1t 1r . . . 1f ./. 1f 1 1 1 1 . ./1S 1 1 1r 1 1 1 1s/. . 1w . 1t 1 1f .'}],
  sol:MUEVE,bot:[['ir',2,1,'ir',2,0,'ir',4,0,'ir',4,1,'ir',6,1],['ir',2,4,'ir',2,3,'ir',5,3,'ir',5,4,'ir',7,4]]},
-{id:'c2',pr:'carchi',modo:'tecla',th:'paramo',n:'Escalones de la montaña',vacio:1,
- g:'Ahora hay escalones y piezas. Programen «saltar» y «recoger». Cambien el número hasta que el salto alcance.',
+{id:'c2',pr:'carchi',modo:'tecla',th:'paramo',n:'Escalones de la montaña',
+ g:'Ahora hay escalones y piezas. Falta programar fondo y frente, «saltar» y «recoger». Cambien el número hasta que el salto alcance.',
  p:['¿Tu robot salta pero no llega? Mira el número del bloque.','El número es la fuerza. Unos escalones son el doble de altos que otros.','Prueba subir la fuerza de 1 en 1 y mira hasta dónde llega.'],
  pal:['K','mv','sa','re'],v:[{m:'. 1f . 2t . 5f ./1K 1 2 2b 3 5 5k/. 1t . . . . ./1S 1 3 3b 2 4 4s/. 1w . . . 4f .'}],
  sol:TODO,bot:[['ir',1.15,1,'salta',2.2,1,'ir',3,1,'coge',0,0,'salta',4,1,'salta',5.2,1,'ir',6,1],['ir',1.15,3,'salta',2.2,3,'ir',3,3,'coge',0,0,'ir',4,3,'salta',5.2,3,'ir',6,3]]},
 {id:'c3',pr:'carchi',modo:'tecla',th:'paramo',n:'La reja del frailejón',
- g:'La reja se abre solo mientras alguien pisa la placa de su color. ¿Quién abre primero?',
+ g:'La reja se abre solo mientras alguien pisa la placa de su color. ¿Quién abre primero? Programen «recoger» para las piezas.',
  p:['¿Qué reja abre cada placa? Fíjate en los colores.','Uno se queda quieto en la placa mientras el otro pasa. Después se turnan.','Kipu puede llegar a la placa amarilla sin ayuda. Empiecen por ahí.'],
- pal:['K','mv','sa','re'],v:[{m:'1K 1 1p 1 1M 1b 1k/. 1f . . . 1t ./1S 1 1b 1m 1 1q 1s'}],
- sol:TODO,bot:[['ir',2,0,'abre',1,0,'ir',5,0,'coge',0,0,'ir',6,0],['ir',2,2,'coge',0,0,'abre',0,0,'ir',5,2,'pasa',4.8,0,'ir',6,2]]},
+ pal:['K','mv','re'],v:[{m:'1K 1 1p 1 1M 1b 1k/. 1f . . . 1t ./1S 1 1b 1m 1 1q 1s'}],
+ sol:SINSALTO,bot:[['ir',2,0,'abre',1,0,'ir',5,0,'coge',0,0,'ir',6,0],['ir',2,2,'coge',0,0,'abre',0,0,'ir',5,2,'pasa',4.8,0,'ir',6,2]]},
 {id:'c4',pr:'carchi',modo:'tecla',th:'paramo',n:'Hombros',
- g:'El muro es demasiado alto para uno solo. Un robot puede subirse en la cabeza del otro.',
+ g:'Programen «saltar» otra vez. El muro es demasiado alto para uno solo, pero un robot puede subirse en la cabeza del otro.',
  p:['¿Hasta dónde llega el salto más fuerte? ¿Y si empieza desde más arriba?','Uno se queda quieto junto al muro. El otro salta a su cabeza y desde ahí salta otra vez.','Arriba hay una placa: el que sube le abre la reja al que se quedó abajo.'],
  pal:['K','mv','sa','re'],v:[{m:'5t 5 5b 5p 5s/1f 1 1 . ./1K 1 1 5 ./1S 1 1 1m 1k/. 1t 1b . .'}],
  sol:TODO,bot:[['ir',2,2,'ir',2,1,'abre',0,0,'ir',2,4,'coge',0,0,'ir',2,3,'ir',4,3],['ir',1,3,'ir',1,1,'espera',90,0,'salta',2,1,'salta',2,0,'coge',0,0,'ir',3,0,'pasa',3.7,0,'ir',4,0]]},
@@ -209,170 +213,170 @@ const NIVELES=[
  pal:['K','mv','sa','re'],v:[{m:'5t 5 5b 5p 5H 5H 5H 5H 5H 5 5s/1f 1 1 . . . . . . . ./1K 1 1 1m 3 1b 1 2 2q 1 1k/1S 1 1w . . . . . . . .'}],
  sol:TODO,bot:[['ir',1,2,'ir',1,1,'abre',0,0,'ir',2,1,'ir',2,2,'ir',3.1,2,'salta',4,2,'ir',5,2,'espera',25,0,'coge',0,0,'ir',6.1,2,'salta',7,2,'ir',8,2,'pasa',8.8,0,'ir',10,2],
   ['ir',1,3,'ir',1,2,'espera',60,0,'salta',1,1,'salta',1,0,'ir',2,0,'coge',0,0,'ir',3,0,'abre',1,0,'ir',10,0]]},
-{id:'s1',pr:'carchi',en:'sucumbios',modo:'tecla',th:'selva',n:'Desafío: solo dos teclas',pit:1.16,et:'Desafío',vacio:1,
+{id:'s1',pr:'carchi',en:'sucumbios',modo:'tecla',th:'selva',n:'Desafío: solo dos teclas',pit:1.16,et:'Desafío',
  g:'Sucumbíos. La humedad dañó los mandos: a cada uno le quedan dos teclas. Hay que avanzar, subir saltando y recoger.',
  p:['Cuenten qué acciones necesita su robot. ¿Son más que las teclas que tienen?','Debajo de un «al presionar» caben varios bloques. ¿Qué dos acciones pueden ir juntas?','Ejemplo de otra cosa: al presionar la bocina → sonar → prender la luz. No hay teclas para volver: miren bien antes de dejar una placa.'],
  teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],pal:['K','mv','sa','re'],v:[{m:'. . . 5t 5 5M 5k/1f . 3 3b 3 . ./1K 1 1p . . . ./. . . . . . ./1S 1m 1 . . . ./1t . 3 3b 3q . ./. . . 5f 5 5 5s'}],
  sol:[[K('KeyD',mv('der',5),re()),K('KeyE',sa(8),mv('fon',5))],[K('ArrowRight',mv('der',5),re()),K('Enter',sa(8),mv('fre',5))]],
  bot:[['hasta','KeyD',['x',2],'pasa',1.8,0,'hasta','KeyE',['z',1],'espera',30,0,'hasta','KeyD',['x',4],'hasta','KeyE',['z',0],'espera',30,0,'abre',1,0,'hasta','KeyD',['x',6]],
   ['abre',0,0,'hasta','ArrowRight',['x',2],'hasta','Enter',['z',5],'espera',30,0,'hasta','ArrowRight',['x',4],'pasa',5.8,0,'hasta','Enter',['z',6],'espera',30,0,'hasta','ArrowRight',['x',6]]]},
-{id:'i1',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Espérame',vacio:1,agua:1,
+{id:'i1',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Espérame',agua:1,
  g:'Kipu cuida el puente y solo tiene la tecla E. Cuando el puente está puesto, la reja azul de Sisa se cierra. ¿Qué debe hacer E?',
  p:['¿Qué pasa si E solo hace «abrir»? Pruébenlo y miren la reja.','Una sola tecla puede hacer varias cosas en orden. Entre abrir y cerrar tiene que pasar un tiempo.','Ejemplo de otra cosa: prender la luz → esperar 2 → apagar la luz. ¿Cuántos segundos necesita Sisa?'],
  teclas:[['KeyE'],null],palR:[['K','ab','ce','es'],['K','mv']],v:[{m:'. 1f 1e 1 1t . . . . ./. . . . . . . . . 1s/1S 1 1h 1h 1h 1h 1h 1 1n 1'}],
- sol:[[K('KeyE',ab(),es(4),ce())],[K('ArrowRight',mv('der',5)),K('ArrowUp',mv('fon',5))]],bot:[['espera',30,0,'tecla','KeyE',0],['ir',1,2,'abre',0,0,'ir',7,2,'cierra',0,0,'ir',9,2,'ir',9,1]]},
-{id:'i2',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'¡Listo!',vacio:1,agua:1,
+ sol:[[K('KeyE',ab(),es(4),ce())],MUEVE[1]],bot:[['espera',30,0,'tecla','KeyE',0],['ir',1,2,'abre',0,0,'ir',7,2,'cierra',0,0,'ir',9,2,'ir',9,1]]},
+{id:'i2',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'¡Listo!',agua:1,
  g:'Cambian los papeles: ahora Sisa cuida el puente, pero no tiene ninguna tecla. Solo puede reaccionar a los mensajes de Kipu.',
  p:['Si Sisa no tiene teclas, ¿qué evento le queda?','Una tecla de Kipu puede «enviar» un mensaje. El programa de Sisa empieza con «al recibir» ese mismo mensaje.','Revisen que los dos usen el mismo mensaje. Lo que hace Sisa después se parece a lo que hizo Kipu en el nivel anterior.'],
  palR:[['K','mv','re','en'],['V','ab','ce','es']],v:[{m:'1K 1 . . . . . 1b 1n 1k/. 1 1h 1h 1h 1h 1h 1 . ./. 1w . . 1i 1t . 1f . .'}],
- sol:[[K('KeyD',mv('der',5)),K('KeyW',mv('fon',5)),K('KeyS',mv('fre',5)),K('KeyE',re()),K('KeyQ',en('listo'))],[V('listo',ab(),es(4),ce())]],
+ sol:[[...MUEVE[0],K('KeyE',re()),K('KeyQ',en('listo'))],[V('listo',ab(),es(4),ce())]],
  bot:[['ir',1,0,'ir',1,1,'tecla','KeyQ',0,'abre',0,0,'ir',7,1,'ir',7,0,'coge',0,0,'cierra',0,0,'ir',9,0],[]]},
-{id:'i3',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'La balsa',hereda:['c4'],agua:1,radio:1,
+{id:'i3',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'La balsa',agua:1,radio:1,
  g:'La balsa avanza mientras alguien jala la cuerda en la polea. La polea solo obedece a un mensaje del compañero.',
  p:['El que va en la balsa no puede jalar. ¿Cómo le avisa al que está en la polea?','Uno envía «jala» y el otro, parado en la polea, hace «jalar balsa» al recibirlo.','Después de cruzar, la balsa queda del otro lado. ¿Quién la devuelve y quién se lo pide?'],
  pal:['K','V','mv','en','jb'],msg:['jala','listo','ya crucé'],v:[{m:'1f 1j 1o 1o 1o 1o 1o 1j 1t/1K 1 1a 1o 1o 1o 1A 1 1k/1S 1 1o 1o 1o 1o 1o 1 1s'}],
  sol:suma(MUEVE,[K('KeyQ',en('jala')),V('jala',jb())],[K('KeyL',en('jala')),V('jala',jb())]),
  bot:[['espera',90,0,'ir',2,1,'tecla','KeyQ',0,'balsa',1,0,'ir',7,1,'ir',7,0,'pasa',6.7,0,'espera',60,0,'ir',7,1,'ir',8,1],
   ['ir',1,2,'ir',1,0,'balsa',1,0,'espera',120,0,'tecla','KeyL',0,'balsa',0,0,'ir',1,1,'ir',2,1,'tecla','KeyL',0,'balsa',1,0,'ir',7,1,'ir',7,2,'ir',8,2]]},
-{id:'i4',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Ida y vuelta',hereda:['c4'],agua:1,radio:1,
+{id:'i4',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Ida y vuelta',agua:1,radio:1,
  g:'Primero Kipu le abre a Sisa y después Sisa le abre a Kipu. Hoy no hay «esperar»: hacen falta dos mensajes distintos.',
  p:['¿Cómo sabe el que cuida el puente que el otro ya terminó de cruzar?','Un mensaje para abrir y otro para cerrar. Cada mensaje tiene su propio «al recibir».','Los dos robots pueden tener el mismo programa: los dos cruzan y los dos cuidan.'],
  pal:['K','V','mv','re','en','ab','ce'],v:[{m:'1K 1b 1c 1H 1H 1H 1H 1 1N 1k/. 1o 1o 1o 1o 1o 1o 1o 1o ./1S 1b 1h 1h 1h 1h 1 1n 1C 1s'}],
  sol:suma(SINSALTO,[K('KeyQ',en('listo')),K('Space',en('ya crucé')),V('listo',ab()),V('ya crucé',ce())],[K('KeyL',en('listo')),K('Enter',en('ya crucé')),V('listo',ab()),V('ya crucé',ce())]),
  bot:[['ir',1,0,'coge',0,0,'ir',2,0,'pasa',7.9,0,'espera',20,0,'tecla','KeyQ',0,'abre',1,0,'ir',7,0,'tecla','Space',0,'cierra',1,0,'ir',9,0],
   ['ir',1,2,'coge',0,0,'espera',60,0,'tecla','KeyL',0,'abre',0,0,'ir',6,2,'tecla','Enter',0,'cierra',0,0,'ir',8,2,'pasa',8.7,0,'ir',9,2]]},
-{id:'i5',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Gran reto: cruzar el estero',et:'Reto',hereda:['c4'],agua:1,radio:1,
+{id:'i5',pr:'esmeraldas',modo:'tecla',th:'manglar',n:'Gran reto: cruzar el estero',et:'Reto',agua:1,radio:1,
  g:'La polea está sobre el muro y la caseta del puente está al otro lado. Lleguen los dos. Ya saben todo lo que hace falta.',
  p:['¿Quién puede subir a la polea y quién va en la balsa?','El que cruza primero puede poner el puente para el que se quedó.','Hacen falta dos mensajes: uno para la polea y otro para la caseta.'],
  pal:['K','V','mv','sa','re','en','ab','ce','jb'],msg:['jala','listo','ya crucé'],v:[{m:'5t 5j 5b 1o 1o 1o 1o 1o 1o 1o 1f 1 1t ./1f 1 1 1o 1o 1o 1o 1o 1o 1o 1 1 1 ./1K 1 1 1a 1o 1o 1o 1o 1o 1A 1 1c 1 1k/1S 1 1 1o 1o 1o 1o 1o 1o 1o 1 1 1b ./. 1w 1 1h 1h 1h 1h 1h 1h 1h 1 1 1s .'}],
  sol:suma(TODO,[K('KeyQ',en('jala')),V('listo',ab())],[K('KeyL',en('listo')),V('jala',jb())]),
  bot:[['ir',1,2,'ir',1,1,'sube',2.4,0,'ir',2,1,'ir',2,2,'ir',3,2,'tecla','KeyQ',0,'balsa',1,0,'ir',11,2,'pasa',9.8,0,'ir',12,2,'ir',12,3,'coge',0,0,'ir',12,2,'ir',13,2],
   ['ir',1,3,'ir',1,2,'espera',60,0,'salta',1,1,'salta',1,0,'ir',2,0,'coge',0,0,'ir',1,0,'balsa',1,0,'ir',1,1,'ir',1,3,'ir',2,3,'ir',2,4,'espera',90,0,'tecla','KeyL',0,'abre',0,0,'ir',12,4]]},
-{id:'e1',pr:'esmeraldas',en:'imbabura',modo:'tecla',th:'lago',n:'Desafío: control remoto',et:'Desafío',vacio:1,
+{id:'e1',pr:'esmeraldas',en:'imbabura',modo:'tecla',th:'lago',n:'Desafío: control remoto',et:'Desafío',
  g:'Imbabura. Sisa se quedó sin teclas y Kipu tiene el doble. Programen a Sisa para que se mueva solo con mensajes.',
  p:['¿Cuántas órdenes distintas necesita recibir Sisa?','Cada tecla de Kipu envía una orden. Cada orden tiene su propio «al recibir» en Sisa.','Mientras mantienes la tecla, el mensaje se envía una y otra vez. Por eso un solo «mover» basta.'],
  teclas:[['KeyD','KeyA','KeyW','KeyS','ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter','KeyE','KeyQ'],[]],msg:['derecha','izquierda','fondo','frente','salta'],
  palR:[['K','mv','en'],['V','mv','sa']],v:[{m:'1K 1 1m 1 1q 1 1k ./. . . 1r 1f 1r 1f ./1S 1r 1 1p 1 1M 1 3s/1 1 1 . . . . .'}],
  sol:[[MUEVE[0][0],...REMOTO.filter(r=>r[1]!=='izquierda').map(r=>K(r[0],en(r[1]))),K('Enter',en('salta'))],[...REMOTO.filter(r=>r[1]!=='izquierda').map(r=>V(r[1],mv(r[2],5))),V('salta',sa(8))]],
  bot:[['ir',1,0,'abre',0,0,'ir',4,0,'pasa',5.8,0,'ir',6,0],['ir',0,3,'ir',2,3,'ir',2,2,'ir',3,2,'abre',1,0,'ir',6.1,2,'salta',7,2]]},
-{id:'p1',pr:'pichincha',modo:'tecla',th:'quito',n:'La manivela',hereda:['c5'],toque:1,giros:[8,12],tope:{gm:2},
+{id:'p1',pr:'pichincha',modo:'tecla',th:'quito',n:'La manivela',toque:1,giros:[8,12],tope:{gm:2},
  g:'La manivela amarilla pide 8 vueltas seguidas y la celeste, 12. Si el programa termina antes, la reja vuelve a bajar.',
  p:['¿Cuántos bloques «dar vuelta» tienes? ¿Alcanzan?','«Repetir» hace muchas veces lo que tiene adentro. ¿Qué bloque va adentro y qué número va arriba?','Ejemplo de otra cosa: al presionar la tecla → repetir 20 → rebotar la pelota. Cada manivela pide su propio número.'],
  pal:['K','mv','re','gm','R'],v:[{m:'1K 1 1g 1 1M 1b 1k/. 1t . . . 1f ./1S 1b 1m 1 1G 1 1s'}],
  sol:suma(SINSALTO,[K('KeyQ',Re(8,gm()))],[K('KeyL',Re(12,gm()))]),
  bot:[['ir',2,0,'tecla','KeyQ',0,'abre',1,0,'ir',5,0,'coge',0,0,'ir',6,0],['ir',1,2,'coge',0,0,'abre',0,0,'ir',4,2,'tecla','KeyL',0,'abre',1,0,'ir',6,2]]},
-{id:'p2',pr:'pichincha',modo:'tecla',th:'quito',n:'Las gradas de Quito',vacio:1,toque:1,una:1,tope:{sa:1,pa:2},
+{id:'p2',pr:'pichincha',modo:'tecla',th:'quito',n:'Las gradas de Quito',toque:1,una:1,tope:{sa:1,pa:2},
  g:'Al control le queda poca pila: cada tecla sirve una sola vez. Suban sus gradas con un solo toque.',
  p:['¿Qué dos cosas hace tu robot en cada grada? ¿Cuántas gradas son?','Dentro de «repetir» caben varios bloques: ese grupo es el que se repite completo.','Las gradas de Sisa son el doble de altas. Y cada uno abre la reja del otro: decidan quién va primero.'],
  pal:['K','sa','pa','R'],v:[{m:'1K 2 3 4 5 6p 6M 6k/1f . . . . . . ./1S 1m 3 5 7q 7s . .'}],
  sol:[[K('KeyD',Re(5,sa(4),pa('der'))),K('KeyE',Re(2,pa('der')))],[K('ArrowRight',Re(4,sa(7),pa('der'))),K('ArrowUp',pa('der'))]],
  bot:[['tecla','KeyD',0,'abre',1,0,'espera',30,0,'tecla','KeyE',0],['abre',0,0,'espera',20,0,'tecla','ArrowRight',0,'pasa',6.8,0,'tecla','ArrowUp',0]]},
-{id:'p3',pr:'pichincha',modo:'tecla',th:'quito',n:'El teleférico',hereda:['c4'],toque:1,radio:1,vt:10,tope:{gm:2},
+{id:'p3',pr:'pichincha',modo:'tecla',th:'quito',n:'El teleférico',toque:1,radio:1,vt:10,tope:{gm:2},
  g:'La cabina recorre todo el cable con 10 vueltas seguidas. La rueda solo obedece a un mensaje del compañero.',
  p:['El que va en la cabina no puede girar la rueda. ¿Cómo le pide que empiece?','Uno envía «sube». El otro, parado en la rueda, repite «dar vuelta» al recibirlo. Con menos de 10, la cabina regresa.','Arriba hay otra rueda. ¿Quién baja la cabina para el que se quedó, y quién se lo pide?'],
  pal:['K','V','mv','re','en','gm','R'],msg:['sube','listo','ya crucé'],v:[{m:'1f 1l . . . . . . 7l 7b/1K 1 1a . . . . 7A 7 7k/1S 1b . . . . . . 7 7s'}],
  sol:suma(SINSALTO,[K('KeyQ',en('sube')),V('sube',Re(10,gm()))],[K('KeyL',en('sube')),V('sube',Re(10,gm()))]),
  bot:[['espera',80,0,'ir',2,1,'tecla','KeyQ',0,'balsa',1,0,'ir',8,1,'ir',8,0,'ir',9,0,'coge',0,0,'ir',8,0,'pasa',7.7,0,'ir',8,1,'ir',9,1],
   ['ir',1,2,'coge',0,0,'ir',1,0,'balsa',1,0,'espera',200,0,'tecla','KeyL',0,'balsa',0,0,'espera',20,0,'ir',1,1,'ir',2,1,'tecla','KeyL',0,'balsa',1,0,'ir',8,1,'ir',8,2,'ir',9,2]]},
-{id:'p4',pr:'pichincha',modo:'tecla',th:'quito',n:'¿Adentro o afuera?',vacio:1,toque:1,una:1,giros:[8,6],tope:{gm:1,pa:1,sa:1},
+{id:'p4',pr:'pichincha',modo:'tecla',th:'quito',n:'¿Adentro o afuera?',toque:1,una:1,giros:[8,6],tope:{gm:1,pa:1,sa:1},
  g:'Kipu tiene una sola tecla y Sisa ninguna. El puente aparece recién con la última vuelta: ¿cuándo hay que avisar?',
  p:['¿Qué pasa si el mensaje sale en la primera vuelta?','Lo que va adentro de «repetir» se hace en cada vuelta. Lo que va debajo se hace una sola vez, al final.','Ejemplo de otra cosa: repetir 5 → pintar una pared; y afuera, al final: «¡ya terminé!». Sisa también tiene una manivela al llegar.'],
  teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','gm','R'],['V','sa','pa','en','gm','R']],v:[{m:'1u 1H 2H 3H 4H 5k/1f . . . . ./1t . . . . 1f/1S 1h 1h 1h 1h 1v'}],
  sol:[[K('KeyE',Re(8,gm()),en('listo')),V('ya crucé',Re(5,sa(4),pa('der')))],[V('listo',Re(5,pa('der')),Re(6,gm()),en('ya crucé'))]],
  bot:[['tecla','KeyE',0],[]]},
-{id:'p5',pr:'pichincha',modo:'tecla',th:'quito',n:'Gran reto: la cima del Rucu',et:'Reto',hereda:['c5','p3'],toque:1,radio:1,vt:10,giros:[8,8],tope:{gm:2},
+{id:'p5',pr:'pichincha',modo:'tecla',th:'quito',n:'Gran reto: la cima del Rucu',et:'Reto',toque:1,radio:1,vt:10,giros:[8,8],tope:{gm:2},
  g:'Arriba, una reja separa a Kipu de la otra rueda. Su manivela quedó abajo, con Sisa. Lleguen los dos a la cima.',
  p:['¿Cuántas veces tiene que girar algo Sisa? ¿Y Kipu?','La rueda y la manivela obedecen solo a mensajes. Quien gira tiene que estar parado en el lugar correcto.','Primero la cabina, después la reja y después otra vez la cabina. Al final, dos gradas altas.'],
  pal:['K','V','mv','sa','re','en','gm','R'],msg:['sube','listo','ya crucé'],v:[{m:'1f 1l . . . . . . 7b . . . ./1K 1 1a . . . . 7A 7 7m 7l 8 9k/1S 1 . . . . . . 7f . . 8 9s/1g 1b . . . . . . . . . . .'}],
  sol:suma(TODO,[K('KeyQ',en('sube')),V('sube',Re(10,gm()))],[K('KeyL',en('sube')),V('sube',Re(10,gm()))]),
  bot:[['espera',60,0,'ir',2,1,'tecla','KeyQ',0,'balsa',1,0,'ir',8,1,'ir',8,0,'coge',0,0,'ir',8,1,'espera',150,0,'tecla','KeyQ',0,'abre',0,0,'ir',10,1,'pasa',7.7,0,'salta',11,1,'salta',12,1],
   ['ir',1,2,'ir',1,0,'balsa',1,0,'ir',1,3,'coge',0,0,'ir',0,3,'abre',0,0,'espera',120,0,'ir',0,2,'ir',1,2,'ir',1,1,'tecla','KeyL',0,'balsa',0,0,'espera',20,0,'ir',2,1,'tecla','KeyL',0,'balsa',1,0,'ir',9,1,'pasa',11.7,0,'ir',10,1,'salta',11,1,'ir',11,2,'salta',12,2]]},
-{id:'d1',pr:'pichincha',en:'santodomingo',modo:'tecla',th:'selva',n:'Desafío: el sendero del colibrí',et:'Desafío',vacio:1,toque:1,una:1,traba:1,tope:{sa:2,pa:4},pit:1.05,
+{id:'d1',pr:'pichincha',en:'santodomingo',modo:'tecla',th:'selva',n:'Desafío: el sendero del colibrí',et:'Desafío',toque:1,una:1,traba:1,tope:{sa:2,pa:4},pit:1.05,
  g:'Santo Domingo. Un solo toque para los dos. Busquen en cada sendero el pedacito que se repite.',
  p:['Recorre el sendero con el dedo y di en voz alta cada paso. ¿Desde dónde empieza a sonar igual?','Cada robot tiene su propio patrón: no tienen el mismo largo ni los mismos pasos.','La placa amarilla abre la reja de Sisa y la celeste, la de Kipu. Las placas quedan trabadas. ¿Quién avisa a quién?'],
  teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','en','R'],['V','sa','pa','en','R']],v:[{m:'. . . . 5k ./. . . 4M 5 ./. . 3p 4 . 1f/. 2 3 . . ./1K 2 . . . ./1f . . . . ./1S 1m 1 . . ./. . 2 2 2q ./. . 1f . 3s .'}],
  sol:[[K('KeyE',Re(2,sa(4),pa('der'),pa('fon')),en('listo')),V('ya crucé',Re(2,sa(4),pa('der'),pa('fon')))],[V('listo',Re(2,pa('der'),pa('der'),sa(4),pa('fre')),en('ya crucé'))]],
  bot:[['tecla','KeyE',0],[]]},
-{id:'k1',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Muros de hielo',vacio:1,toque:1,cuerda:3,sens:['hielo'],tope:{pa:1,pi:1},
+{id:'k1',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Muros de hielo',toque:1,cuerda:3,sens:['hielo'],tope:{pa:1,pi:1},
  g:'Una sola tecla por robot. El hielo cambia de lugar en cada camino. Van atados: si uno se adelanta, la cuerda lo frena.',
  p:['¿Qué pasa si picas donde no hay hielo? Pruébalo y mira la nieve.','El robot tiene que preguntar antes de picar. Lo que va dentro de «si» se hace solo cuando la respuesta es sí.','Ejemplo de otra cosa: al presionar → si llueve → abrir el paraguas; y debajo, siempre: caminar.'],
  teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','pi','I'],v:[{m:carriles('.z..z..','..z..z.')},{m:carriles('z..z.z.','.zz...z')},{m:carriles('..zz..z','z...z..')}],
  sol:[[K('KeyD',Si('hielo','der',pi('der')),pa('der'))],[K('ArrowRight',Si('hielo','der',pi('der')),pa('der'))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
-{id:'k2',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La nieve engaña',vacio:1,toque:1,cuerda:3,sens:['grieta'],
+{id:'k2',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La nieve engaña',toque:1,cuerda:3,sens:['grieta'],
  g:'Hay grietas tapadas por la nieve. Tú no las ves, pero el sensor sí. Con una sola tecla por robot, crucen los tres caminos.',
  p:['¿Qué debe hacer el robot cuando hay grieta? ¿Y cuando no?','«Si no» es el otro camino: se hace cuando la respuesta es no. Nunca se hacen los dos.','Ejemplo de otra cosa: si está verde → cruzar; si no → quedarse en la vereda.'],
  teclas:[['KeyD'],['ArrowRight']],pal:['K','pa','sl','I','E'],v:[{m:carriles('.x..x..','..x..x.')},{m:carriles('x..x..x','.x...x.')},{m:carriles('..x.x..','x.x...x')}],
  sol:[[K('KeyD',SN('grieta','der',[sl('der')],[pa('der')]))],[K('ArrowRight',SN('grieta','der',[sl('der')],[pa('der')]))]],bot:[TOCAR('KeyD'),TOCAR('ArrowRight')]},
-{id:'k3',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La cordada',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:1,sl:1,pi:1},
+{id:'k3',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'La cordada',toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:1,sl:1,pi:1},
  g:'Un solo toque para los dos. Por el lado de Kipu hay grietas y por el de Sisa, hielo. Siguen atados.',
  p:['Cada robot tiene un problema distinto. ¿Qué tiene que preguntar cada uno?','Hay que preguntar en cada paso, no una sola vez. ¿Qué bloque de Pichincha sirve?','Kipu no puede ir lejos sin Sisa. ¿Conviene avisarle al final o antes de empezar?'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','pi','en','R','I','E'],['V','pa','sl','pi','en','R','I','E']],v:[{m:carriles('.x..x..x.','..z..zz..')},{m:carriles('x..x.x...','z.z....z.')},{m:carriles('...x..x..','.z..z.z.z')}],
  sol:[[K('KeyE',en('listo'),Re(10,SN('grieta','der',[sl('der')],[pa('der')])))],[V('listo',Re(10,Si('hielo','der',pi('der')),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
-{id:'k4',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'El sendero cambia',vacio:1,toque:1,una:1,traba:1,sens:['grieta'],tope:{pa:2},pit:1.05,lejos:1.14,
+{id:'k4',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'El sendero cambia',toque:1,una:1,traba:1,sens:['grieta'],tope:{pa:2},pit:1.05,lejos:1.14,
  g:'Ahora empieza Sisa. El sendero dobla en otro lugar cada vez, pero siempre tiene 7 pasos. La placa de Sisa pone un puente para Kipu.',
  p:['Si a la derecha no hay piso, ¿hacia dónde sigue el sendero de cada uno?','Kipu sube hacia el fondo y Sisa baja hacia el frente. La pregunta es la misma; lo que cambia es la respuesta.','Si Kipu sale antes de que exista el puente, su sensor lo ve como un vacío. ¿Cuándo le avisas?'],
  teclas:[[],['KeyP']],palR:[['V','pa','en','R','I','E'],['K','V','pa','en','R','I','E']],
  v:[{m:'. . . 2 2k/. . 2 2 ./. . 2h . ./2K 2 2 . ./. . . . ./2S 2 . . ./. 2 2 2p ./. . . 2 ./. . . 2 2s'},{m:'. . . . 2k/. . . . 2/2 2 2h 2 2/2K . . . ./. . . . ./2S . . . ./2 2 2p . ./. . 2 . ./. . 2 2 2s'},{m:'. . 2 2 2k/. . 2 . ./. 2h 2 . ./2K 2 . . ./. . . . ./2S 2 2 . ./. . 2 . ./. . 2p 2 ./. . . 2 2s'}],
  sol:[[V('listo',Re(7,SN('grieta','der',[pa('fon')],[pa('der')])))],[K('KeyP',Re(7,SN('grieta','der',[pa('fre')],[pa('der')])),en('listo'))]],bot:[[],['tecla','KeyP',0]]},
-{id:'k5',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Gran reto: la cumbre',et:'Reto',vacio:1,toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:2,sl:1,pi:1,sa:1},
+{id:'k5',pr:'cotopaxi',modo:'tecla',th:'nevado',n:'Gran reto: la cumbre',et:'Reto',toque:1,una:1,cuerda:3,sens:['grieta','hielo'],tope:{pa:2,sl:1,pi:1,sa:1},
  g:'Grietas tapadas, hielo y, al final, tres gradas hasta la cumbre. Un solo toque, atados y por tres rutas distintas.',
  p:['En cada paso puede haber grieta, hielo o nada. ¿Cuántas preguntas son?','Dentro de «si no» cabe otro «si». Primero lo más peligroso.','Las gradas son iguales en las tres rutas: ahí no hace falta preguntar.'],
  teclas:[['KeyE'],[]],palR:[['K','V','sa','pa','sl','pi','en','R','I','E'],['V','sa','pa','sl','pi','en','R','I','E']],
  v:[{m:carriles('.x.z..x.','z..x..z.',2,'3 4')},{m:carriles('z.x..z..','.x..zx..',2,'3 4')},{m:carriles('x..zz.x.','.zx...x.',2,'3 4')}],
  sol:[[K('KeyE',en('listo'),Re(8,EXPLORA()),Re(3,sa(4),pa('der')))],[V('listo',Re(8,EXPLORA()),Re(3,sa(4),pa('der')))]],bot:[['tecla','KeyE',0],[]]},
-{id:'r1',pr:'cotopaxi',en:'losrios',modo:'tecla',th:'costa',n:'Desafío: la cosecha de cacao',et:'Desafío',vacio:1,toque:1,una:1,traba:1,agua:1,todas:1,sens:['grieta','madura'],tope:{pa:1,sl:1,re:1},
+{id:'r1',pr:'cotopaxi',en:'losrios',modo:'tecla',th:'costa',n:'Desafío: la cosecha de cacao',et:'Desafío',toque:1,una:1,traba:1,agua:1,todas:1,sens:['grieta','madura'],tope:{pa:1,sl:1,re:1},
  g:'Los Ríos. Cosechen todas las mazorcas maduras (amarillas). Si cortan una verde, ese robot vuelve al inicio. La placa de Kipu pone el puente de Sisa.',
  p:['Son dos preguntas en cada paso: una para avanzar y otra para cosechar.','¿La pregunta de la mazorca va antes o después de moverse? ¿Adentro o afuera del otro «si»?','Un solo toque: ¿quién le avisa a quién, y cuándo?'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
  v:[{m:'1K 1b 1o 1B 1 1b 1o 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1b 1h 1h 1 1o 1b 1s 1r'},{m:'1K 1o 1b 1b 1o 1 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1 1o 1B 1h 1h 1b 1b 1s 1r'},{m:'1K 1B 1b 1 1o 1b 1B 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1h 1h 1b 1o 1b 1B 1s 1r'}],
  sol:[[K('KeyE',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())),en('listo'))],[V('listo',Re(8,SN('grieta','der',[sl('der')],[pa('der')]),Si('madura','der',re())))]],bot:[['tecla','KeyE',0],[]]},
-{id:'t1',pr:'tungurahua',modo:'tecla',th:'banos',n:'Guaytambos de Ambato',vacio:1,toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['madura','gusano'],tope:{pa:1,re:1,I:1},
+{id:'t1',pr:'tungurahua',modo:'tecla',th:'banos',n:'Guaytambos de Ambato',toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['madura','gusano'],tope:{pa:1,re:1,I:1},
  g:'Cosechen solo los guaytambos maduros y sin gusano. Cada robot tiene un solo «si». La placa de Kipu pone el puente de Sisa.',
  p:['¿Qué dos cosas tienen que ser ciertas para cosechar?','«Y» pide que las dos respuestas sean sí. Con «no» cambias una pregunta por su contraria.','Ejemplo de otra cosa: entro al estadio si tengo entrada y no está lleno.'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','re','en','R','I'],['V','pa','re','en','R','I']],
  v:[{m:'1K 1b 1 1W 1B 1b 1U 1p 1k 1r/. . . . . . . . . ./1S 1B 1b 1h 1h 1W 1 1b 1s 1r'},{m:'1K 1W 1b 1U 1 1B 1b 1p 1k 1r/. . . . . . . . . ./1S 1b 1W 1 1B 1h 1h 1b 1s 1r'},{m:'1K 1 1B 1b 1b 1W 1U 1p 1k 1r/. . . . . . . . . ./1S 1U 1h 1h 1b 1b 1B 1W 1s 1r'}],
  sol:[[K('KeyE',Re(8,pa('der'),SiC(Y(At('madura'),At('gusano',1)),re())),en('listo'))],[V('listo',Re(8,pa('der'),SiC(Y(At('madura'),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
-{id:'t2',pr:'tungurahua',modo:'tecla',th:'banos',n:'La Mama Tungurahua',vacio:1,toque:1,una:1,cuerda:3,logica:1,sens:['grieta','lava'],tope:{pa:1,sl:1,E:1},
+{id:'t2',pr:'tungurahua',modo:'tecla',th:'banos',n:'La Mama Tungurahua',toque:1,una:1,cuerda:3,logica:1,sens:['grieta','lava'],tope:{pa:1,sl:1,E:1},
  g:'El volcán dejó lava en el camino y abrió grietas que la ceniza tapa. Van atados. Un solo «si» por robot.',
  p:['¿Qué hace el robot si hay grieta? ¿Y si hay lava?','«O» dice que sí cuando al menos una de las dos es cierta.','Ejemplo de otra cosa: no salgo a jugar si llueve o tengo deberes. Y recuerda qué pasó en la cordada: ¿quién avisa y cuándo?'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','en','R','E'],['V','pa','sl','en','R','E']],
  v:[{m:carriles('.x..L..x.','..L..x...')},{m:carriles('L..x.L...','.x.L...L.')},{m:carriles('..L..x.L.','x..x.L...')}],
  sol:[[K('KeyE',en('listo'),Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))]],bot:[['tecla','KeyE',0],[]]},
-{id:'t3',pr:'tungurahua',modo:'tecla',th:'banos',n:'La tarabita',vacio:1,toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','reja','cargada','viento'],
+{id:'t3',pr:'tungurahua',modo:'tecla',th:'banos',n:'La tarabita',toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','reja','cargada','viento'],
  g:'Sisa suelta la tarabita desde la polea. Debe salir con Kipu adentro y con el viento a menos de 30. El viento cambia a cada rato.',
  p:['«Esperar hasta que» detiene el programa hasta que la respuesta sea sí. ¿Qué dos cosas debe esperar Sisa?','Kipu nunca sabe cuánto tarda la cabina. ¿Qué ve su sensor mientras viaja? ¿Y al llegar?','Kipu da 6 pasos en total, pero antes de cada uno tiene que esperar a que haya piso. Sisa también espera frente a su reja.'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','en','R','eh'],['V','pa','so','en','R','eh']],
  v:[{m:'1K 1 1 1a . . . . 1A 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[12,48,41,24,52,38,18,44]},{m:'1K 1a . . . . 1A 1 1 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[36,52,22,44,55,16,41,35]},{m:'1K 1 1a . . . . 1A 1 1 1p 1k 1r/. . . . . . . . . . . . ./. . . . . . . . . . . . ./1S 1j 1m 1 1s 1r . . . . . . .',viento:[38,21,46,35,19,50,43,26]}],
  sol:[[K('KeyE',en('listo'),Re(6,EH(At('grieta',1)),pa('der')))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,30))),so(),EH(At('reja',1)),Re(3,pa('der')))]],bot:[['tecla','KeyE',0],[]]},
-{id:'t4',pr:'tungurahua',modo:'tecla',th:'banos',n:'El huerto del volcán',vacio:1,toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
+{id:'t4',pr:'tungurahua',modo:'tecla',th:'banos',n:'El huerto del volcán',toque:1,una:1,traba:1,todas:1,fruta:'Guaytambos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
  g:'Lava, grietas tapadas por ceniza y guaytambos que cosechar. Un «si no» para caminar y un «si» para cosechar.',
  p:['Son dos preguntas dobles. ¿Cuál usa «y» y cuál usa «o»?','Prueba en voz alta: «salto si hay… o hay…», «cosecho si está… y no tiene…».','Kipu va primero: su placa pone el puente de Sisa.'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
  v:[{m:'1K 1b 1L 1W 1b 1x 1B 1 1p 1k 1r/. . . . . . . . . . ./1S 1x 1b 1h 1h 1U 1L 1b 1 1s 1r'},{m:'1K 1x 1b 1U 1L 1b 1 1W 1p 1k 1r/. . . . . . . . . . ./1S 1b 1W 1x 1b 1h 1h 1B 1b 1s 1r'},{m:'1K 1B 1b 1x 1b 1 1L 1U 1p 1k 1r/. . . . . . . . . . ./1S 1L 1W 1b 1x 1 1b 1h 1h 1s 1r'}],
  sol:[[K('KeyE',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura'),At('gusano',1)),re())),en('listo'))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura'),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
-{id:'t5',pr:'tungurahua',modo:'tecla',th:'banos',n:'Gran reto: el Pailón del Diablo',et:'Reto',vacio:1,toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','lava','reja','cargada','viento'],tope:{sl:1,E:1,so:1},
+{id:'t5',pr:'tungurahua',modo:'tecla',th:'banos',n:'Gran reto: el Pailón del Diablo',et:'Reto',toque:1,una:1,traba:1,tar:30,logica:1,sens:['grieta','lava','reja','cargada','viento'],tope:{sl:1,E:1,so:1},
  g:'Tarabita, viento, lava y grietas tapadas. Un solo toque para llegar los dos, por tres rutas distintas.',
  p:['Divídanlo en partes: antes de la cabina, en la cabina y después. ¿Qué espera cada uno en cada parte?','Al bajar, Kipu ya no puede «esperar a que haya piso»: ahí hay grietas de verdad.','Sisa queda detrás de una reja hasta que Kipu pisa la placa. Después, su camino también tiene lava y grietas.'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','en','R','E','eh'],['V','pa','sl','so','en','R','E','eh']],
  v:[{m:'1K 1 1a . . . . 1A 1 1x 1 1L 1 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1 1L 1 1x 1 1s 1r . . . . .',viento:[14,45,38,22,50,41,17,36]},{m:'1K 1 1a . . . . 1A 1 1 1L 1 1x 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1x 1 1 1L 1 1s 1r . . . . .',viento:[42,37,20,53,34,25,48,39]},{m:'1K 1 1a . . . . 1A 1 1L 1 1x 1 1p 1k 1r/. . . . . . . . . . . . . . ./. . . . . . . . . . . . . . ./1S 1j 1m 1 1 1x 1 1L 1s 1r . . . . .',viento:[33,24,51,40,18,37,46,12]}],
  sol:[[K('KeyE',en('listo'),pa('der'),pa('der'),EH(At('grieta',1)),Re(7,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,30))),so(),EH(At('reja',1)),Re(7,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')])))]],bot:[['tecla','KeyE',0],[]]},
-{id:'z1',pr:'tungurahua',en:'pastaza',modo:'tecla',th:'selva',n:'Desafío: verde y sano',et:'Desafío',vacio:1,toque:1,una:1,traba:1,todas:1,agua:1,meta:'B',fruta:'Plátanos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
+{id:'z1',pr:'tungurahua',en:'pastaza',modo:'tecla',th:'selva',n:'Desafío: verde y sano',et:'Desafío',toque:1,una:1,traba:1,todas:1,agua:1,meta:'B',fruta:'Plátanos',logica:1,sens:['grieta','lava','madura','gusano'],tope:{pa:1,sl:1,re:1,E:1,I:1},
  g:'Pastaza. Esta vez se cosecha al revés: solo plátanos verdes y sin gusano. En el agua hay caimanes: ni agua ni caimán se pisan.',
  p:['Digan con sus palabras qué plátano sirve. ¿Cuántas veces dijeron «no»?','No hay un sensor de «verde». ¿Qué pregunta tienen y cómo le dan la vuelta?','Un solo toque: ¿quién va primero?'],
  teclas:[['KeyE'],[]],palR:[['K','V','pa','sl','re','en','R','I','E'],['V','pa','sl','re','en','R','I','E']],
  v:[{m:'1K 1B 1o 1W 1b 1B 1L 1U 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1b 1B 1h 1h 1L 1W 1B 1 1s 1r'},{m:'1K 1L 1B 1U 1o 1B 1 1b 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1B 1o 1U 1B 1h 1h 1b 1B 1s 1r'},{m:'1K 1b 1B 1L 1B 1W 1o 1 1p 1k 1r/1o 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o/1S 1o 1U 1B 1b 1L 1B 1h 1h 1s 1r'}],
  sol:[[K('KeyE',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura',1),At('gusano',1)),re())),en('listo'))],[V('listo',Re(9,SNC(O(At('grieta'),At('lava')),[sl('der')],[pa('der')]),SiC(Y(At('madura',1),At('gusano',1)),re())))]],bot:[['tecla','KeyE',0],[]]},
-{id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',vacio:1,
+{id:'n1',pr:'napo',modo:'auto',th:'selva',n:'Ahora van solos',
  g:'Aquí no hay teclas. Pulsa ▶ y los dos programas corren a la vez, una acción por turno.',
  p:['Cuenta las casillas de tu robot, una por una.','La placa amarilla pone el puente de Kipu. La celeste, el de Sisa.','Mira la línea de tiempo: ¿en qué turno llega cada uno al puente?'],
  pal:['G','av','gi','gd','re'],traba:1,d:[1,1],v:[{m:'1S 1 1p . . . 1s/. . 1 . . . 1H/. 1t 1b 1 1 1 1/1f . . . 1t . ./1K 1b 1 1h 1h 1q 1k',lim:20}],
  sol:[[G(av(1),re(),av(5))],[G(av(2),gd(),av(2),re(),gi(),av(4),gi(),av(2))]]},
-{id:'n2',pr:'napo',modo:'auto',th:'selva',n:'¡Listo!',vacio:1,
+{id:'n2',pr:'napo',modo:'auto',th:'selva',n:'¡Listo!',
  g:'Un capibara le cierra el paso a Sisa y cada vez tarda distinto en irse. Kipu necesita que ella le avise.',
  p:['¿Cómo sabe Kipu que el puente ya está puesto?','Sisa puede «enviar» un mensaje cuando pisa la placa. Kipu empieza con «al recibir».','Si Sisa se va de la placa, el puente desaparece. Kipu también debe avisar cuando ya cruzó.'],
  pal:['G','V','av','gi','gd','re','en','es'],d:[1,1],v:[2,6,10].map((c,i)=>({m:'1S 1 1y 1 1p 1 1s/. 1t . . 1f . ./1K 1 1b 1h 1h 1 1k',cap:c,lim:[13,17,21][i]})),
  sol:[[G(av(2),re()),V('listo',av(4),en('ya crucé'))],[G(av(4),en('listo')),V('ya crucé',av(2))]]},
-{id:'n3',pr:'napo',modo:'auto',th:'selva',n:'Hasta la orilla',vacio:1,
+{id:'n3',pr:'napo',modo:'auto',th:'selva',n:'Hasta la orilla',
  g:'El río cambia de ancho en cada versión. No sirve contar casillas: repitan hasta que pase algo.',
  p:['¿Qué le puede avisar a Sisa que ya llegó a la placa?','«Repetir hasta que» pregunta antes de cada paso. Pon un solo «avanzar» adentro.','Ejemplo en otro lugar: repetir hasta que hay pared → avanzar. Así se llega a un muro sin contar.'],
  pal:['G','V','av','gi','gd','en','es','H'],d:[1,1],v:[
@@ -429,7 +433,7 @@ const BRAZOS=(x,z,s,L,pt,ob)=>L.flatMap((n,i)=>[[x+i*2,z,'1'+pt],...Array.from({
 function ruta(l,x,z,d,ini,fin,marcas){return trazado(l.map(n=>n===1?av(1):n===2?gi():gd()),x,z,d,ini,fin,marcas)}
 const LEE=n=>`1d*${n}`,INTERPRETA=()=>PC(SE(CM('elemento','=',1),[av(1)],[SE(CM('elemento','=',2),[gi()],[gd()])]));
 const TRAE=[av('n'),TO(),gd(),gd(),av('n'),DE(),gd(),gd()];
-const DOS=(id,pr,th,n,g,p,o)=>NIVELES.push({id,pr,modo:'auto',th,n,vacio:1,d:[1,1],g,p,...o});
+const DOS=(id,pr,th,n,g,p,o)=>NIVELES.push({id,pr,modo:'auto',th,n,d:[1,1],g,p,...o});
 
 DOS('n4','napo','selva','La curva del río','El río dobla y nunca mide lo mismo. Donde hay un árbol adelante, el camino gira.',
  ['¿Qué ve el robot cuando llega a la curva?','Un tramo termina cuando hay pared adelante; el otro, cuando está en la placa. Son dos preguntas distintas.','La placa de Kipu pone el puente de Sisa, y la de Sisa, el de Kipu. ¿Quién avisa a quién?'],
@@ -576,6 +580,44 @@ DOS('x5','galapagos','islas','Proyecto final: todas a casa','Kipu lee dónde est
  v:[[2,4],[1,3,5],[5,2,4]].map(a=>({num:a,m:terreno([8,0,'d',`1K ${LEE(a.length)} 1q 1*${4-a.length} 1`],[8,6,'l',`1 ${[1,2,3,4,5].map(i=>a.includes(i)?'1P':'1').join(' ')} 1k`],[9,6,'r',`1X 1S ${a.map(()=>'1Z').join(' ')} 1*${3-a.length} 1s`])})),
  d:[2,3],sol:[[G(av(1),HQ('placa',0,AG('letrero'),av(1)),av(op(5,'-','largo')),gd(),PC(FN('traer','elemento')),en('fin'),HQ('base',0,av(1))),FU('traer',av('n'),TO(),gd(),gd(),av(op('n','+',1)),DE(),en('listo'),gd(),gd(),av(1))],[V('listo',SU('cuenta',1),FN('llevar','cuenta')),V('fin',gd(),gd(),HQ('base',0,av(1))),FU('llevar',av(1),TO(),gd(),gd(),av(op('n','+',1)),DE(),gd(),gd(),av('n'))]]});
 NIVELES.find(l=>l.id==='x5').at.push('largo');
+</script>
+
+<script>
+"use strict";
+// Lo que ya saben viene listo. Regla: cada cosa nueva se programa de cero unas 2 o 3 veces y después aparece puesta.
+// Cada fila sale de la solución del nivel: s son los programas de Kipu y Sisa; se dejan solo las partes ya practicadas.
+// Los niveles que no están aquí empiezan vacíos porque todo lo que piden es nuevo o recién se practica por segunda vez.
+const LISTO=(()=>{const con=(h,...b)=>({...h,b}),mvs=p=>p.filter(h=>h.b[0].t==='mv'),de=(...t)=>s=>s.map(p=>p.filter(h=>h.t==='K'&&t.includes(h.b[0].t))),
+ // cuáles programas completos vienen listos, por su lugar en la solución
+ enteros=(a,b)=>s=>[a.map(i=>s[0][i]),b.map(i=>s[1][i])],
+ // los primeros n bloques de un programa
+ inicio=(h,n)=>con(h,...h.b.slice(0,n)),
+ // un «repetir» con parte de lo que lleva adentro
+ rep=(r,...b)=>({...r,b}),sola=n=>{const{op,c2,...c}=n.c;return{...n,c}};
+return{
+ c2:s=>s.map(p=>mvs(p).slice(0,2)),c3:de('mv'),c4:de('mv','re'),c5:de('mv','sa','re'),
+ i1:s=>[[],mvs(s[1])],i2:de('mv','re'),i3:de('mv'),i4:de('mv','re'),i5:de('mv','sa','re'),e1:s=>[mvs(s[0]),[]],
+ p1:de('mv','re'),p3:de('mv','re'),p4:enteros([1],[]),p5:s=>s.map(p=>p.filter(h=>h.t==='K')),
+ k5:([[k],[v]])=>[[con(k,k.b[0],rep(k.b[1]),k.b[2])],[con(v,rep(v.b[0]),v.b[1])]],
+ r1:s=>s.map(([h])=>[con(h,rep(h.b[0],h.b[0].b[0]))]),
+ t1:s=>s.map(([h])=>[con(h,rep(h.b[0],h.b[0].b[0]))]),
+ t2:([[k],[v]])=>[[con(k,k.b[0],rep(k.b[1],sola(k.b[1].b[0])))],[con(v,rep(v.b[0],sola(v.b[0].b[0])))]],
+ t4:s=>s.map(([h])=>[con(h,rep(h.b[0],sola(h.b[0].b[0])),...h.b.slice(1))]),
+ t5:([[k],[v]])=>[[con(k,k.b[0],k.b[1],k.b[2],k.b[4])],[con(v,v.b[0],v.b[4])]],
+ z1:s=>s.map(([h])=>[con(h,rep(h.b[0],h.b[0].b[0]),...h.b.slice(1))]),
+ n4:enteros([1],[]),h4:enteros([],[1]),h5:enteros([1],[]),
+ a1:enteros([1],[]),a2:enteros([1],[]),a4:s=>[[],[inicio(s[1][0],3)]],a5:enteros([1],[1]),w1:s=>[[inicio(s[0][0],1)],[s[1][0]]],
+ g3:enteros([1],[]),g5:enteros([],[2]),
+ m1:enteros([1],[]),m2:enteros([],[1]),m3:enteros([1],[]),m4:enteros([0],[]),m5:enteros([],[1]),
+ x2:enteros([2],[1]),x3:enteros([1],[1]),x4:enteros([1],[]),x5:s=>[[inicio(s[0][0],2),s[0][1]],[s[1][1],s[1][2]]]}})();
+const listoDe=l=>LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+// Las teclas sencillas (mover, saltar, recoger) vienen como cada uno las programó: su tecla y su número
+const sencillo=h=>h.t==='K'&&h.b.length===1&&['mv','sa','re'].includes(h.b[0].t);
+// ganados: los programas de los niveles que ya ganaron, del más nuevo al más viejo. teclas: las que cada robot puede usar aquí
+function traer(l,ganados,teclas){return listoDe(l).map((p,i)=>{const us=[],fijas=p.filter(h=>h.t==='K'&&!sencillo(h)).map(h=>h.k);
+ return p.map(h=>{let r=h;if(sencillo(h)){const b=h.b[0];let m;for(const g of ganados){m=g[i].find(q=>sencillo(q)&&q.b[0].t===b.t&&q.b[0].d===b.d);if(m)break}
+   if(m){const k=[m.k,h.k,...teclas[i]].find(k=>teclas[i].includes(k)&&!us.includes(k)&&!fijas.includes(k))||h.k;r={t:'K',k,b:[{...m.b[0]}]}}us.push(r.k)}
+  return{...r,y:1}})})}
 </script>
 <script>
 "use strict";
@@ -1558,23 +1600,27 @@ function cambiaC(c,f,v){const dos=f.includes('2');if(f==='op'){const{op,c2,...a}
 function campos(n,pal){const nu=(d='')=>!pal&&L.at&&'av es R tc ex ag su va fn'.split(' ').includes(n.t)?campoX('n',n.n)+d:nu0(d),nu0=(d='')=>pal?`<b>${n.n}</b>${d}`:`<input type="number" inputmode="numeric" min="${LIM[n.t][0]}" max="${LIM[n.t][1]}" data-f="n" value="${n.n}" aria-label="Número">${d}`;
  const msj=()=>pal?'<b>mensaje</b>':lista('m',msgs().map(m=>[m,'«'+m+'»']),n.m,'Mensaje'),fun=()=>pal?'':L.fun.length>1?lista('f',L.fun.map(f=>[f,f]),n.f,'Función'):`<b>${n.f}</b>`;
  switch(n.t){case'ex':return pal?'<b>número</b>':msj()+' con '+nu();case'el':return pal?'':'en '+msj();case'tc':case'ag':return pal?'':nu();case'va':case'su':return pal?`<b>variable</b>`:lista('v',L.vars.map(v=>[v,v]),n.v,'Variable')+(n.t==='va'?' en ':' ')+nu();case'F':return pal?'<b>función</b>':fun()+(L.par?' con <b>n</b>':'');case'fn':return pal?'<b>función</b>':fun()+(L.par?' con n = '+nu():'');case'K':return pal?'<b>tecla</b>':lista('k',tecs(),n.k,'Tecla');case'V':case'en':return pal?'<b>mensaje</b>':lista('m',msgs().map(m=>[m,'«'+m+'»']),n.m,'Mensaje');case'mv':return(pal?'':lista('d',DIRN,n.d,'Dirección'))+nu();case'pa':case'sl':case'pi':return pal?'':lista('d',DIRN,n.d,'Dirección');case'sa':case'av':return nu();case'es':return nu(L.modo==='auto'?' turnos':' s');case'R':return nu(' veces');case'eh':case'H':case'I':case'E':return pal?(n.t==='E'?'<b>/ si no</b>':''):L.sens?campoP(n):n.c.s==='cmp'?lista('c',condA(),'cmp','Pregunta')+uno('c.a','a',n.c.a)+lista('q',[['>','mayor que'],['<','menor que'],['=','igual a']],n.c.q,'Comparación')+uno('c.b','a',n.c.b):lista('c',condA(),(n.c.no?'-':'')+n.c.s,'Pregunta')}return''}
+// Cuenta qué viene puesto y qué falta
+const notaListo=()=>{const p=PR[yo].filter(h=>h.y),q=listoDe(L).map((r,i)=>JSON.stringify(r)===JSON.stringify(L.sol[i])),mv=l=>l.filter(h=>sencillo(h)&&h.b[0].t==='mv').length,n=[['mv','mover'],['sa','saltar'],['re','recoger']].filter(([t])=>p.some(h=>sencillo(h)&&h.b[0].t===t)).map(r=>r[1]);
+ return q[yo]?`Todo lo de ${NOMBRE[yo]} ya viene listo.`+(q[1-yo]?' Ahora piensen quién va primero.':` Lo nuevo está en el programa de ${NOMBRE[1-yo]}.`):mv(p)<mv(L.sol[yo])?'Una parte de mover ya viene lista. Programen lo que falta.':p.every(sencillo)?`Ya saben ${n.length>1?n.slice(0,-1).join(', ')+' y '+n[n.length-1]:n[0]}: aquí viene listo. Programen lo nuevo.`:'Lo que ya saben viene listo. Completen lo que falta.'};
 const els=new Map;
-function el(n,pal){const[cat,tx]=BL[n.t],e=document.createElement('div'),caja=!!n.b,so=SOMB(n.t);e.className='bl'+(caja?' box':'')+(so?' hat':'')+(n===sel?' sel':'');e.style.setProperty('--k',`var(--${cat})`);e._n=n;e.tabIndex=0;
+function el(n,pal){const[cat,tx]=BL[n.t],e=document.createElement('div'),caja=!!n.b,so=SOMB(n.t);e.className='bl'+(caja?' box':'')+(so?' hat':'')+(n.y&&!pal?' ya'+(sencillo(n)?' fila':''):'')+(n===sel?' sel':'');e.style.setProperty('--k',`var(--${cat})`);e._n=n;e.tabIndex=0;
  const h=document.createElement('div');h.className='hd'+(!pal&&(n.c&&(L.logica||n.c.s==='cmp')||L.at&&n.n&&typeof n.n==='object')?' cp':'');h.innerHTML=`<span>${n.t==='re'?nomB('re'):tx}</span>`+campos(n,pal);e.append(h);if(pal){e.setAttribute('role','button');e.setAttribute('aria-label','Agregar '+tx);return e}
  if(caja){const w=l=>{const d=document.createElement('div');d.className='in';d.append(elLista(l));return d};if(so)e.append(elLista(n.b));else{e.append(w(n.b));if(n.e){const m=document.createElement('div');m.className='mid';m.textContent='si no';e.append(m,w(n.e))}const f=document.createElement('div');f.className='ft';e.append(f)}}
  els.set(n,e);return e}
 function elLista(l){const d=document.createElement('div');d.className='list';d._l=l;l.forEach(n=>d.append(el(n)));return d}
 function pintar(){els.clear();const w=$('ws'),st=w.scrollTop;w.textContent='';w.className=yo?'sis':'kip';const top=elLista(PR[yo]);top.classList.add('top');w.append(top);
+ if(PR[yo].some(h=>h.y)){const p=document.createElement('p');p.className='yasabe';p.textContent=notaListo();w.prepend(p)}
  if(!PR[yo].length){const p=document.createElement('p');p.className='vacio';p.textContent=`${NOMBRE[yo]} todavía no tiene programa. Toca un bloque de Eventos.`;w.append(p)}
  w.scrollTop=st;const c=PR.map(contar),id=L.sol.map(contar);for(const i of[0,1]){const b=$('t'+i);b.setAttribute('aria-selected',i===yo);b.querySelector('small').textContent=`${c[i]} ${c[i]===1?'bloque':'bloques'}${L.max?` de ${L.max}`:''}, ideal ${id[i]}`;b.classList.toggle('lleno',!!L.max&&c[i]>=L.max)}
- $('bdes').disabled=!hist.length;$('bbor').disabled=!c[yo];$('bbor').textContent=sel?'Borrar':'Vaciar';if(!$('code').hidden)codigo();topes();DBS.prog[L.id]=PR;guardar()}
+ $('bdes').disabled=!hist.length;$('bbor').disabled=!c[yo]&&!LISTO[L.id];$('bbor').textContent=sel?'Borrar':c[yo]?'Vaciar':'Traer lo listo';if(!$('code').hidden)codigo();topes();if(hist.length||DBS.prog[L.id])DBS.prog[L.id]=PR;guardar()}
 // Mochila: cuántos bloques de cada clase le quedan a este robot
 const cuantos=(l,t)=>l.reduce((a,n)=>a+(n.t===t)+cuantos(n.b||[],t)+cuantos(n.e||[],t),0),quedan=t=>{const m=(L.tope||{})[t];return m===undefined?99:m-cuantos(PR[yo],t)};
 function topes(){for(const e of $('pal').querySelectorAll('[data-t]')){const t=e.dataset.t,q=quedan(t);if(q>90)continue;let s=e.querySelector('.tp');if(!s){s=document.createElement('i');s.className='tp';e.querySelector('.hd').append(s)}s.textContent='×'+q;e.classList.toggle('agot',q<1);e.setAttribute('aria-label',`Agregar ${nomB(t)}, ${q>0?'quedan '+q:'no quedan'}`)}}
 const lleno=t=>{if(L.max&&contar(PR[yo])>=L.max){aviso(`${NOMBRE[yo]} ya usó sus ${L.max} bloques. ¿Qué parte se repite?`,'bad');SON.choca();return true}if(quedan(t)>0)return false;aviso(`Ya no te quedan bloques «${nomB(t)}». ¿Cómo haces más con los que tienes?`,'bad');SON.choca();return true};
 const foto=()=>{hist.push(JSON.stringify([PR,yo]));if(hist.length>60)hist.shift()},cambio=()=>{if(juego)parar();pintar()};
 function busca(n,l){for(const a of l?[l]:[PR[yo]])for(let i=0;i<a.length;i++){if(a[i]===n)return[a,i];for(const k of['b','e'])if(a[i][k]){const r=busca(n,a[i][k]);if(r)return r}}return null}
-function agregar(t){const so=SOMB(t);if(!so&&!PR[yo].length){aviso('Primero pon un bloque de Eventos: ahí se pegan los demás.','bad');return}if(lleno(t))return;foto();const n=nuevoB(t);
+function agregar(t){const so=SOMB(t);if(!so&&!PR[yo].length){aviso('Primero pon un bloque de Eventos: ahí se pegan los demás.','bad');return}if(lleno(t))return;{const u=PR[yo][PR[yo].length-1];if(!so&&!(sel&&busca(sel))&&u.y&&sencillo(u)){aviso('Esas teclas ya están listas. Para lo nuevo, pon primero un bloque de Eventos.','bad');return}}foto();const n=nuevoB(t);
  if(so)PR[yo].push(n);else if(sel&&busca(sel)){if(sel.b&&(!sel.b.length||SOMB(sel.t)))sel.b.push(n);else{const[a,i]=busca(sel);a.splice(i+1,0,n)}}else PR[yo][PR[yo].length-1].b.push(n);
  sel=n;SON.pone();cambio();els.get(n).scrollIntoView({block:'nearest'})}
 function borrar(){const f=sel&&busca(sel);if(!f)return;foto();f[0].splice(f[1],1);sel=null;cambio()}
@@ -1618,7 +1664,7 @@ function empezar(pausa,vi=0){if(!PR[0].length&&!PR[1].length){aviso('Los dos pro
  aviso(f>=0?`Ojo: ${NOMBRE[f]} no tiene programa. Este nivel necesita a los dos.`:L.modo==='tecla'?'¡A jugar! Usen las teclas que programaron.':L.g,f>=0?'bad':'');boton();linea();return true}
 function acabar(t,c){juego=null;luces();boton();aviso(t,c)}
 function ganar(){const S=W.S;S.got.size<S.tot&&(juegoPiezas=false);if(VI<L.v.length-1){const p=VI+1;aviso(L.modo==='tecla'?`¡Camino ${p} listo! Ahora el ${p+1}, con el mismo programa.`:`Versión ${p} superada. Ahora la ${p+1}, con el mismo programa.`,'good');SON.re();const j=juego;j.sig=1.1;return}
- W.bots.forEach(b=>b.mood='happy');confeti();SON.gana();acabar('¡Llegaron los dos!','good');const c=PR.map(contar),d=L.sol.map(contar),bl=c[0]+c[1],id=d[0]+d[1],a=juegoPiezas,b=bl<=id,n=1+a+b;DBS.est[L.id]=Math.max(DBS.est[L.id]||0,n);guardar();const cur=L;
+ W.bots.forEach(b=>b.mood='happy');confeti();SON.gana();acabar('¡Llegaron los dos!','good');const c=PR.map(contar),d=L.sol.map(contar),bl=c[0]+c[1],id=d[0]+d[1],a=juegoPiezas,b=bl<=id,n=1+a+b;DBS.prog[L.id]=PR;DBS.est[L.id]=Math.max(DBS.est[L.id]||0,n);guardar();const cur=L;
  setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=despues();$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';$('win').hidden=false;$('wnext').focus()},1300)}
 let juegoPiezas=true;
 const NO={sincaseta:n=>`${n} no está en la caseta. Ahí se abre y se cierra el puente.`,sinpolea:n=>`${n} no está en la polea.`,sinmani:n=>`${n} no está parado en una manivela.`,sinpila:n=>`Poca pila: esa tecla de ${n} ya se usó. Con Reiniciar vuelven a empezar.`,nollega:n=>`${n} no pudo completar el paso: algo le cierra el camino.`,hoyo:n=>`${n} picó donde no había hielo y se abrió un hoyo. Con Reiniciar se arregla.`,cuerda:n=>`La cuerda frenó a ${n}: está muy lejos de su compañero.`,salva:n=>`${n} cayó en una grieta. La cuerda sostuvo la caída.`,verde:n=>`${n} cosechó una que no debía y volvió al inicio.`,sopla:()=>'¡Mucho viento! La tarabita se sacudió y no salió.',suelta:(n,v,N)=>`${n} dio ${v} de ${N} vueltas y soltó la manivela. Todo regresó.`,radio:n=>`La antena de ${n} solo obedece a un mensaje de su compañero.`};
@@ -1649,9 +1695,9 @@ function casa(){const de=L&&L.pr;L=DECOR;ver('casa');aviso('');cam.pit=.98;cam.y
 const despues=()=>NIVELES.slice(NIVELES.indexOf(L)+1).find(l=>!l.en);// los desafíos se eligen en el mapa
 const siguiente=()=>NIVELES.find(l=>!l.en&&!DBS.est[l.id])||NIVELES[0];
 const copia=p=>JSON.parse(JSON.stringify(p));
-// Trae de otros niveles los programas que se pueden usar aquí
-function heredar(ids){return[0,1].map(i=>{const pal=palDe(i),o=[],ok=l=>l.every(n=>pal.includes(n.t)&&(!n.b||ok(n.b))&&(!n.e||ok(n.e)));for(const id of ids)for(const h of(DBS.prog[id]||[[],[]])[i])if(ok([h])&&!o.some(q=>q.t===h.t&&q.k===h.k&&q.m===h.m))o.push(copia(h));return o})}
-function abrir(l){sinSombra=false;L=l;juegoPiezas=true;const i=NIVELES.indexOf(l),a=NIVELES[i-1];PR=DBS.prog[l.id]||(l.vacio?[[],[]]:heredar(l.hereda||[a.id]));hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.pit||(l.modo==='tecla'?.86:.78);cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
+// Lo que ya saben viene listo, con las teclas y los números que cada uno eligió en los niveles que ya ganó
+const listos=()=>{const n=NIVELES.indexOf(L);return traer(L,NIVELES.slice(0,n).reverse().filter(l=>DBS.est[l.id]&&DBS.prog[l.id]).map(l=>DBS.prog[l.id]),[0,1].map(i=>(L.teclas&&L.teclas[i]||TEC[i].map(q=>q[0]))))},traido=i=>LISTO[L.id]?listos()[i]:[];
+function abrir(l){sinSombra=false;L=l;juegoPiezas=true;PR=listos().map((q,i)=>{const g=DBS.prog[l.id];return g&&g[i].length?g[i]:q});hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.pit||(l.modo==='tecla'?.86:.78);cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
 function menu(){$('bplay').textContent=Object.keys(DBS.est).length?'Seguir jugando':'Jugar';$('bplay').onclick=()=>abrir(siguiente());
  const pin=(k,i)=>{const[id,nom]=TIERRA[k],l=NIVELES.filter(l=>l.pr===id),n=l.reduce((a,q)=>a+(DBS.est[q.id]||0),0),P=PROVS.find(p=>p.id===id),r=i>=0;return`<button data-p="${id}" class="solo ${l.length?'':r?'pronto':'otra'}${hecha(id)?' ok':''}" style="--c:${P?P.col:'#5b6475'}" aria-label="${r?i+1+', ':''}${nom}${r?': '+(l.length?n+' de '+l.length*3+' estrellas':'muy pronto'):''}">${r?`<b>${i+1}</b>`:''}<span>${CORTO[id]||nom}</span></button>`};
  // primero las que ya se juegan: sus nombres tienen prioridad cuando no caben todos
@@ -1677,7 +1723,7 @@ $('run').onclick=()=>{if(juego){if(juego.pausa){juego.pausa=false;boton()}else p
 $('bpaso').onclick=()=>{if(!juego){juegoPiezas=true;if(!empezar(true))return}juego.pausa=true;juego.uno=true;juego.esp=0;boton()};
 $('brst').onclick=()=>parar();const vel=()=>$('bvel').textContent=String(DBS.vel).replace('.',',')+'×';$('bvel').onclick=()=>{DBS.vel={1:2,2:4,4:.5}[DBS.vel]||1;guardar();vel()};
 $('bpis').onclick=()=>{aviso(`Pista ${pista+1} de ${L.p.length}: ${L.p[pista]}`);pista=(pista+1)%L.p.length;$('bpis').textContent=pista?'Otra pista':'Pista'};
-$('bdes').onclick=deshacer;$('bbor').onclick=()=>{if(sel)borrar();else{foto();PR[yo]=[];cambio()}};
+$('bdes').onclick=deshacer;$('bbor').onclick=()=>{if(sel)borrar();else{foto();PR[yo]=traido(yo);cambio()}};
 $('bcod').onclick=()=>{const c=$('code');c.hidden=!c.hidden;$('pb').hidden=!c.hidden;$('bcod').textContent=c.hidden?'Ver código':'Ver bloques';if(!c.hidden)codigo()};
 $('wrep').onclick=()=>{$('win').hidden=true;parar()};$('wnext').onclick=()=>{const s=despues();s?abrir(s):casa()};
 // ---------- cámara

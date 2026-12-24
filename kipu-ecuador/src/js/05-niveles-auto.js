@@ -43,7 +43,7 @@ const BRAZOS=(x,z,s,L,pt,ob)=>L.flatMap((n,i)=>[[x+i*2,z,'1'+pt],...Array.from({
 function ruta(l,x,z,d,ini,fin,marcas){return trazado(l.map(n=>n===1?av(1):n===2?gi():gd()),x,z,d,ini,fin,marcas)}
 const LEE=n=>`1d*${n}`,INTERPRETA=()=>PC(SE(CM('elemento','=',1),[av(1)],[SE(CM('elemento','=',2),[gi()],[gd()])]));
 const TRAE=[av('n'),TO(),gd(),gd(),av('n'),DE(),gd(),gd()];
-const DOS=(id,pr,th,n,g,p,o)=>NIVELES.push({id,pr,modo:'auto',th,n,vacio:1,d:[1,1],g,p,...o});
+const DOS=(id,pr,th,n,g,p,o)=>NIVELES.push({id,pr,modo:'auto',th,n,d:[1,1],g,p,...o});
 
 DOS('n4','napo','selva','La curva del río','El río dobla y nunca mide lo mismo. Donde hay un árbol adelante, el camino gira.',
  ['¿Qué ve el robot cuando llega a la curva?','Un tramo termina cuando hay pared adelante; el otro, cuando está en la placa. Son dos preguntas distintas.','La placa de Kipu pone el puente de Sisa, y la de Sisa, el de Kipu. ¿Quién avisa a quién?'],
