@@ -4,7 +4,7 @@ const TIPOS = {
   mover: ["mover ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 150 }, d: { k: "num", n: 150 } })],
   parar: ["detener ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 0 }, d: { k: "num", n: 0 } })],
   wait: ["esperar", "ctrl", () => ({ type: "wait", s: 1 })],
-  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(circuitoDe(robotAct().cables, robotAct().sensores).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
+  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(circuitoDe(robotAct().cables, robotAct().sensores, robotAct().controlador).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
   rep: ["repetir veces", "ctrl", () => ({ type: "rep", n: 3, body: [] })],
   set: ["poner variable", "var", () => ({ type: "set", name: variablesDe(progAct())[0] || "lado", v: { k: "num", n: 0 } })],
   add: ["sumar a variable", "var", () => ({ type: "add", name: variablesDe(progAct())[0] || "contador", n: 1 })],
@@ -18,7 +18,7 @@ const fijoEd = () => !!(mis && mis.prog === "fijo");
 const opc = (v, L) => L.map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(t)}</option>`).join("");
 const etiquetaPin = (p, c, n) => { const s = c.pinSensor[p]; return s ? `pin ${p} · ${nombreSensor(s, n).replace(/^Sensor (del )?/, "") || "sensor"}` : "pin " + p; };
 function htmlBloques(p, r) {
-  const c = circuitoDe(r.cables, r.sensores), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
+  const c = circuitoDe(r.cables, r.sensores, r.controlador), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
   /* Un valor: número, o una variable si ya hay alguna; con «dig», también lo que lee un pin */
   const val = (v, f, t, a, b, dig) => { const O = [...(dig ? selPin() : []), ...(dig === 2 ? [] : [["n", "número"]]), ...vars(v)], k = v.k === "num" ? "n" : v.k === "dig" ? "p:" + v.pin : "v:" + v.name; return `${O.length > 1 ? `<select data-v="${f}" aria-label="${t}: tipo" ${dis} class="${v.k === "num" ? "mini" : ""}">${opc(k, O)}</select>` : ""}${v.k === "num" ? `<input type="number" data-n="${f}" min="${a}" max="${b}" value="${v.n}" aria-label="${t}" ${dis}>` : ""}`; };
   const pila = (L, k) => `<div class="pila ${ed.pila === k && ed.sel == null ? "aqui" : ""}" data-p="${k}">${L.map(uno).join("") || '<span class="vacia">Pon bloques aquí</span>'}</div>`;
@@ -107,7 +107,7 @@ document.addEventListener("keydown", (e) => { if (pantalla !== "programar" || fi
 
 /* ---------- Prueba en vivo ---------- */
 function infoProgramar(el) {
-  const c = corredores[0], r = c.r, k = circuitoDe(r.cables, r.sensores), S = sensoresDe(r), id = campoAct();
+  const c = corredores[0], r = c.r, k = circuitoDe(r.cables, r.sensores, r.controlador), S = sensoresDe(r), id = campoAct();
   el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(PISTAS).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
     ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}">${c.fin === "llego" ? (mis && mis.campo && faltaEnMision(mis, r.prog)) || `¡Llegó en ${coma(c.t, 2)} s!` : porque(c)}</p>` : ""}
     <h3>Sensores en vivo</h3>${S.map((s) => { const n = "s" + s.pin, p = k.pinDe(n); return `<p class="viv"><span>${esc(nombreSensor(n, r.sensores))}<small>${p ? "pin " + p : "sin pin"}${k.sen[n] ? "" : " · apagado"}</small></span><b data-viv="${n}">–</b></p>`; }).join("")}

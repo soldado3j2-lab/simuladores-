@@ -4,7 +4,7 @@ const QUIETO = 0.7; /* segundos detenido para dar por cumplida una meta de «par
 const PASO = 1 / 200, TIEMPO_MAX = 60, FUERA = 25, PERDIDO = 6;
 class Corredor {
   constructor(robot, pista) {
-    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = circuitoDe(robot.cables || cablesBase(robot.sensores), robot.sensores);
+    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = circuitoDe(robot.cables || cablesBase(robot.sensores, robot.controlador), robot.sensores, robot.controlador);
     const s = pista.salida; this.a = s.a; const atras = pista.abierta ? 0 : robot.avance; this.x = s.x - Math.cos(s.a) * atras; this.y = s.y - Math.sin(s.a) * atras; /* los sensores empiezan sobre la salida */
     this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0; this.tq = 0;
     this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin));

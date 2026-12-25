@@ -58,7 +58,8 @@ dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width:
 .tab3 { flex: 1; min-height: 0; overflow: auto; } #tablero { width: 100%; height: 100%; display: block; background: #eaf0f7; user-select: none; -webkit-user-select: none; } #tablero text { font: 700 11px "Atkinson Hyperlegible", sans-serif; text-anchor: middle; fill: #fff; pointer-events: none; } #tablero .n { font-size: 14px; } #tablero .d { font-size: 13.5px; fill: var(--texto); }
 .pt { cursor: pointer; outline: none; } .pt .t { fill: transparent; } .pt .c { stroke: #0006; stroke-width: 1.5; } .pt:hover .c, .pt:focus-visible .c { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 0 2px #1b1a5e); } .pt:focus-visible .t { stroke: #5b8def; stroke-width: 3; } .pt.sel .c { stroke: var(--ambar); stroke-width: 5; } .pt.guia .t { fill: #ffd23f; opacity: .55; animation: late 1.1s ease-in-out infinite; } @keyframes late { 50% { opacity: .95; } }
 .cab { cursor: pointer; } .cab path { fill: none; stroke-linecap: round; } .cab path:first-child { opacity: .75; } .cab:hover path:nth-child(2), .cab.on path:nth-child(2) { stroke-width: 7; } .cab.on path:first-child { stroke: var(--ambar); stroke-width: 13; opacity: 1; } #hilo { stroke: var(--azul); stroke-width: 4; stroke-dasharray: 7 6; pointer-events: none; }
-.rev { width: 100%; display: flex; gap: 9px; text-align: left; font-weight: 400; font-size: 15px; line-height: 1.3; margin-top: 6px; padding: 8px 10px; color: var(--texto); } .rev i { font-style: normal; font-weight: 700; flex: none; width: 18px; text-align: center; } .rev.ok i { color: var(--verde); } .rev.falta { background: #fff8e3; } .rev.mal { background: #fde7e5; color: #7d1a14; } .real { margin-top: 16px; font-size: 14.5px; } .real summary { cursor: pointer; font-weight: 700; color: var(--tinta); padding: 6px 0; } .real p { margin-top: 6px; }
+.rev { width: 100%; display: flex; gap: 9px; text-align: left; font-weight: 400; font-size: 15px; line-height: 1.3; margin-top: 6px; padding: 8px 10px; color: var(--texto); } .rev i { font-style: normal; font-weight: 700; flex: none; width: 18px; text-align: center; } .rev.ok i { color: var(--verde); } .rev.falta { background: #fff8e3; } .rev.mal { background: #fde7e5; color: #7d1a14; }
+.ctls { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 6px 0 8px; } .ctls button { padding: 6px 8px; min-height: 44px; } .ctls small { display: block; font-weight: 400; font-size: 13px; } .ctls .on { border-color: var(--azul); box-shadow: inset 0 0 0 1.5px var(--azul); background: #e7e9ff; } .ctls ~ h2 { margin-top: 16px; } .pasos ~ h2, .ir + h2 { margin-top: 16px; }
 /* Programar */
 #bloques { flex: 1; min-height: 0; overflow: auto; padding: 12px 14px 60px; background: radial-gradient(#d5dcf0 1.2px, transparent 1.3px) 0 0 / 20px 20px #f7f9ff; border-radius: 0 0 var(--r) var(--r); } .pm { font-size: 14.5px; margin-bottom: 12px; line-height: 2; } .pm select { min-height: 30px; border: 1.5px solid var(--borde); border-radius: 8px; background: #fff; }
 .bq { --c: #2e6fce; background: var(--c); color: #fff; border: 0; border-radius: 9px; padding: 6px 10px; margin: 4px 0; font-weight: 700; font-size: 15px; width: fit-content; max-width: 100%; box-shadow: inset 0 -2px 0 #0003; position: relative; } div.bq:not(.c) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; } #bloques .bq:not(.evt) { cursor: grab; }
@@ -1722,12 +1723,12 @@ if (typeof module !== "undefined") module.exports = Mundo3D;
 const PRESUPUESTO = 100;
 const PIEZAS = {
   chasis: {
-    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; se agarra menos en las curvas", cuesta: 15, masa: 0.25, largo: 0.13, ancho: 0.10, via: 0.13, agarre: -0.03 },
-    largo: { nombre: "Largo", que: "Estable y con espacio para todo; le cuesta girar", cuesta: 10, masa: 0.31, largo: 0.20, ancho: 0.11, via: 0.14, agarre: 0.07 },
-    ancho: { nombre: "Ancho", que: "Muy firme en las curvas; pesado", cuesta: 20, masa: 0.38, largo: 0.16, ancho: 0.15, via: 0.17, agarre: 0.17 },
-    redondo: { nombre: "Redondo", que: "Gira parejo, sin esquinas que se enganchen; peso medio", cuesta: 10, masa: 0.30, largo: 0.15, ancho: 0.14, via: 0.15, agarre: 0.09 },
-    flecha: { nombre: "Flecha", que: "Punta liviana: cambia de dirección rápido; poco agarre atrás", cuesta: 15, masa: 0.27, largo: 0.15, ancho: 0.10, via: 0.14, agarre: 0.03 },
-    cuatro: { nombre: "4 × 4", que: "Cuatro motores: el doble de fuerza y pasa mejor la tierra; pesa más y le cuesta girar", cuesta: 30, masa: 0.45, largo: 0.19, ancho: 0.14, via: 0.16, agarre: 0.08, motores: 4 },
+    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; se agarra menos en las curvas", cuesta: 10, masa: 0.25, largo: 0.13, ancho: 0.10, via: 0.13, agarre: -0.03 },
+    largo: { nombre: "Largo", que: "Estable y con espacio para todo; le cuesta girar", cuesta: 5, masa: 0.31, largo: 0.20, ancho: 0.11, via: 0.14, agarre: 0.07 },
+    ancho: { nombre: "Ancho", que: "Muy firme en las curvas; pesado", cuesta: 15, masa: 0.38, largo: 0.16, ancho: 0.15, via: 0.17, agarre: 0.17 },
+    redondo: { nombre: "Redondo", que: "Gira parejo, sin esquinas que se enganchen; peso medio", cuesta: 5, masa: 0.30, largo: 0.15, ancho: 0.14, via: 0.15, agarre: 0.09 },
+    flecha: { nombre: "Flecha", que: "Punta liviana: cambia de dirección rápido; poco agarre atrás", cuesta: 10, masa: 0.27, largo: 0.15, ancho: 0.10, via: 0.14, agarre: 0.03 },
+    cuatro: { nombre: "4 × 4", que: "Cuatro motores: el doble de fuerza y pasa mejor la tierra; pesa más y le cuesta girar", cuesta: 25, masa: 0.45, largo: 0.19, ancho: 0.14, via: 0.16, agarre: 0.08, motores: 4 },
   },
   ruedas: {
     chicas: { nombre: "Chicas", que: "52 mm. Arrancan y frenan con fuerza; menos velocidad y sufren en la tierra", cuesta: 5, radio: 0.026, agarre: 0.70, masa: 0.022 },
@@ -1744,7 +1745,15 @@ const PIEZAS = {
   bateria: {
     nueve: { nombre: "9 V", que: "Muy liviana y barata, pero entrega poca corriente: los motores pierden fuerza", cuesta: 5, masa: 0.05, volt: 1, fuerza: 0.78 },
     pilas: { nombre: "4 pilas AA", que: "6 voltios. Buena fuerza; es la más pesada", cuesta: 10, masa: 0.115, volt: 1, fuerza: 1 },
-    litio: { nombre: "2 de litio", que: "7,4 voltios: más velocidad y más fuerza; cara. En el robot real, úsala con tu profesor", cuesta: 25, masa: 0.1, volt: 1.14, fuerza: 1.14 },
+    litio: { nombre: "2 de litio", que: "7,4 voltios: más velocidad y más fuerza; cara", cuesta: 25, masa: 0.1, volt: 1.14, fuerza: 1.14 },
+  },
+  /* Controlador de motores. volt y fuerza: cuánto llega al motor; fuerza4: lo mismo con los cuatro motores del 4 × 4, que piden el doble.
+     et: cómo se llama cada pin en esa placa. extra: pines X1, X2… que también van a 5V: [nombre, a quién enciende (ab = todo, a = OUT1 y OUT2, b = OUT3 y OUT4), para qué] */
+  controlador: {
+    l298: { nombre: "L298N", que: "Aguanta mucha corriente, ideal para cuatro motores. Pesado, porque lleva un disipador. El más fácil de conectar", cuesta: 5, masa: 0.028, volt: 1, fuerza: 1, fuerza4: 1, et: {}, extra: [] },
+    l293: { nombre: "L293D", que: "Gratis y liviano. Da poca corriente: los motores empujan menos, sobre todo si son cuatro", cuesta: 0, masa: 0.008, volt: 1, fuerza: 0.82, fuerza4: 0.42, et: { "+12V": "VS", OUT1: "1Y", OUT2: "2Y", OUT3: "3Y", OUT4: "4Y", IN1: "1A", IN2: "2A", IN3: "3A", IN4: "4A" }, extra: [["VSS", "ab", "enciende el chip"], ["EN1", "a", "activa las salidas 1Y y 2Y"], ["EN2", "b", "activa las salidas 3Y y 4Y"]] },
+    drv: { nombre: "DRV8833", que: "Muy liviano y desperdicia poca energía: algo más de velocidad. No da abasto con cuatro motores", cuesta: 10, masa: 0.003, volt: 1.06, fuerza: 0.95, fuerza4: 0.5, et: { "+12V": "VM" }, extra: [["EEP", "ab", "despierta la placa"]] },
+    tb: { nombre: "TB6612", que: "El más eficiente: más velocidad y más fuerza. Es caro, lleva más cables y pierde fuerza con cuatro motores", cuesta: 15, masa: 0.004, volt: 1.09, fuerza: 1.05, fuerza4: 0.66, et: { "+12V": "VM", IN1: "AIN1", IN2: "AIN2", IN3: "BIN1", IN4: "BIN2", OUT1: "AO1", OUT2: "AO2", OUT3: "BO1", OUT4: "BO2" }, extra: [["VCC", "ab", "enciende el chip"], ["STBY", "ab", "saca la placa del modo dormido"], ["PWMA", "a", "activa las salidas AO1 y AO2"], ["PWMB", "b", "activa las salidas BO1 y BO2"]] },
   },
   apoyo: {
     patin: { nombre: "Patín", que: "Un pedazo de MDF pulido. Gratis, pero roza y frena", cuesta: 0, masa: 0.003, roce: 0.5, freno: 2.5 },
@@ -1781,31 +1790,32 @@ function limpiarRobot(r) {
     nombre: String(r.nombre ?? "Mi robot").replace(/[<>&"'`]/g, "").trim().slice(0, 16) || "Mi robot",
     color: COLORES.includes(r.color) ? r.color : COLORES[0], color2: COLORES.includes(r.color2) ? r.color2 : COLORES[7],
     chasis: de(PIEZAS.chasis, r.chasis, "largo"), ruedas: de(PIEZAS.ruedas, r.ruedas, "medianas"), motores: de(PIEZAS.motores, r.motores, "rapidos"),
-    bateria: de(PIEZAS.bateria, r.bateria, "pilas"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
+    bateria: de(PIEZAS.bateria, r.bateria, "pilas"), controlador: de(PIEZAS.controlador, r.controlador, "l298"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
     cara: de(ESTILO.cara, r.cara, "feliz"), arriba: de(ESTILO.arriba, r.arriba, "nada"), herramienta: de(ESTILO.herramienta, r.herramienta, "nada"), material: de(ESTILO.material, r.material, "mdf"),
     sensores: num("sensores", 2), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
   /* Programa y cables propios; sin ellos (null) es un robot de ejemplo: usa «programa» y la conexión base */
-  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores) : null;
+  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores, q.controlador) : null;
   return q;
 }
 const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;
 /* El 4 × 4 se apoya en sus cuatro ruedas: no paga ni usa rueda de apoyo */
-const costo = (r) => ["chasis", "ruedas", "motores", "bateria"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
+const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
 
+/* La masa del L298N ya está contada dentro de la del chasis: los demás controladores descuentan la diferencia */
 /* Lo que la física necesita, calculado una vez a partir de las piezas */
 function fichaDe(r) {
-  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], c4 = es4(r), nr = c4 ? 4 : 2;
+  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], d = PIEZAS.controlador[r.controlador], c4 = es4(r), nr = c4 ? 4 : 2;
   const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
-  const masa = c.masa + nr * w.masa + b.masa + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 : 1);
+  const masa = c.masa + nr * w.masa + b.masa + (d.masa - PIEZAS.controlador.l298.masa) + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 * d.fuerza4 : d.fuerza), volt = b.volt * d.volt;
   return {
-    masa, via: c.via, radio: w.radio, giro: m.giro * b.volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
+    masa, via: c.via, radio: w.radio, giro: m.giro * volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
     /* inercia: el cuerpo, más lo que va lejos del eje (sensores en su brazo, cara y herramienta adelante) */
     inercia: (masa * (c.largo * c.largo + c.ancho * c.ancho)) / 8 + r.sensores * 0.012 * brazo * brazo + adelante * (c.largo * 0.6) ** 2,
     roce: c4 ? 0.06 : a.roce, freno: c4 ? 6 : a.freno, /* freno: cuánto se opone a girar (en el 4 × 4 las ruedas se arrastran de lado) */
     tierra: (1.5 * 0.0325) / w.radio * (c4 ? 0.55 : 1), /* cuánto lo frena la tierra (m/s²) */
-    vmax: m.giro * b.volt * w.radio, empuje: (2 * par) / w.radio / masa, estilo,
+    vmax: m.giro * volt * w.radio, empuje: (2 * par) / w.radio / masa, estilo,
   };
 }
 /* Dónde está cada sensor respecto al eje de las ruedas (x adelante, y a la izquierda, en metros), con su pin */
@@ -1930,19 +1940,22 @@ const esPropio = (p) => cuentaBloques(p, "mover") > 0 && !Object.keys(PROGRAMAS)
 const PIEZAS_C = {
   bat: { nombre: "Batería", pines: ["+", "−"], cabe: 2 },
   uno: { nombre: "Arduino", pines: [...PINES.map(String), "5V", "GND1", "GND2", "VIN"] },
-  drv: { nombre: "Controlador", pines: ["+12V", "GND", "IN1", "IN2", "IN3", "IN4", "OUT1", "OUT2", "OUT3", "OUT4"] },
+  drv: { nombre: "Controlador", pines: ["+12V", "GND", "IN1", "IN2", "IN3", "IN4", "OUT1", "OUT2", "OUT3", "OUT4", "X1", "X2", "X3", "X4"] },
   mi: { nombre: "Motor izquierdo", pines: ["+", "−"] }, md: { nombre: "Motor derecho", pines: ["+", "−"] },
   s2: { nombre: "Sensor izquierdo", pines: ["+", "−", "OUT"] }, s3: { nombre: "Sensor derecho", pines: ["+", "−", "OUT"] }, s4: { nombre: "Sensor del centro", pines: ["+", "−", "OUT"] },
   "r+": { nombre: "Riel +", riel: 10 }, "r-": { nombre: "Riel −", riel: 10 },
 };
 for (let c = 1; c <= 10; c++) PIEZAS_C["c" + c] = { nombre: "Columna " + c, riel: 3 };
 const DOBLES = new Set(["bat:+", "bat:−", "drv:+12V", "drv:GND"]); /* bornes con tornillo: entran dos cables */
+/* Controlador del robot y cómo se llama un pin en su placa */
+const ctlDe = (k) => PIEZAS.controlador[k] || PIEZAS.controlador.l298;
+const etDrv = (b, k) => { const c = ctlDe(k); return b[0] === "X" ? (c.extra[+b[1] - 1] || ["—"])[0] : c.et[b] || b; };
 const existePunto = (id) => { if (typeof id !== "string") return false; const i = id.indexOf(":"), a = id.slice(0, i), b = id.slice(i + 1); if (!Object.prototype.hasOwnProperty.call(PIEZAS_C, a)) return false; const q = PIEZAS_C[a]; return q.riel ? /^([1-9]|10)$/.test(b) && +b <= q.riel : q.pines.includes(b); };
 const nombreSensor = (id, n) => (n === 1 ? "Sensor" : PIEZAS_C[id].nombre);
-function nombrePunto(id, n = 2) {
+function nombrePunto(id, n = 2, ctl = "l298") {
   const i = id.indexOf(":"), a = id.slice(0, i), b = id.slice(i + 1), q = PIEZAS_C[a]; if (q.riel) return a[0] === "r" ? q.nombre.toLowerCase() + " del protoboard" : q.nombre.toLowerCase() + " del protoboard";
   if (a === "uno") return /^\d/.test(b) && b !== "5V" ? `pin ${b} del Arduino` : `${b.replace(/GND\d/, "GND")} del Arduino`;
-  if (a === "drv") return `${b} del controlador`; if (a === "bat") return `${b} de la batería`;
+  if (a === "drv") return `${etDrv(b, ctl)} del controlador`; if (a === "bat") return `${b} de la batería`;
   return `${b} del ${(a[0] === "s" ? nombreSensor(a, n) : q.nombre).toLowerCase()}`;
 }
 const redDe = (id) => { const i = id.indexOf(":"), a = id.slice(0, i); return PIEZAS_C[a].riel ? a : id.startsWith("uno:GND") ? "uno:GND" : id; };
@@ -1950,34 +1963,36 @@ const haySensor = (id, n) => id === "s2" || (id === "s3" && n > 1) || (id === "s
 const COL_CABLE = ["#D7262B", "#20242B", "#2E6FCE", "#23A455", "#E08A00", "#8A4FD6", "#E2559A", "#0E8C9B"];
 
 /* Deja solo cables válidos: puntos que existen, piezas que el robot tiene y sin meter dos cables en un agujero de uno */
-function limpiarCables(L, sensores) {
-  const uso = new Map(), R = []; if (!Array.isArray(L)) return R;
+function limpiarCables(L, sensores, ctl = "l298") {
+  const uso = new Map(), R = [], nx = ctlDe(ctl).extra.length; if (!Array.isArray(L)) return R;
   for (const w of L) {
     if (!Array.isArray(w) || R.length >= 60 || !existePunto(w[0]) || !existePunto(w[1]) || redDe(w[0]) === redDe(w[1])) continue;
-    if ([w[0], w[1]].some((p) => /^s\d:/.test(p) && !haySensor(p.slice(0, 2), sensores)) || [w[0], w[1]].some((p) => (uso.get(p) || 0) >= (DOBLES.has(p) ? 2 : 1))) continue;
+    if ([w[0], w[1]].some((p) => /^s\d:/.test(p) && !haySensor(p.slice(0, 2), sensores)) || [w[0], w[1]].some((p) => p.startsWith("drv:X") && +p[5] > nx) || [w[0], w[1]].some((p) => (uso.get(p) || 0) >= (DOBLES.has(p) ? 2 : 1))) continue;
     for (const p of [w[0], w[1]]) uso.set(p, (uso.get(p) || 0) + 1); R.push([w[0], w[1], COL_CABLE.includes(w[2]) ? w[2] : COL_CABLE[2]]);
   }
   return R;
 }
 /* Conexión de los robots de ejemplo, y la que siguen las misiones guiadas */
-function cablesBase(sensores) {
+function cablesBase(sensores, ctl = "l298") {
   const [R, N, A, V, M, L] = COL_CABLE, W = [["bat:+", "drv:+12V", R], ["bat:−", "drv:GND", N], ["drv:+12V", "uno:VIN", R], ["drv:GND", "uno:GND1", N],
     ["mi:+", "drv:OUT1", R], ["mi:−", "drv:OUT2", N], ["md:+", "drv:OUT3", R], ["md:−", "drv:OUT4", N], ["uno:5", "drv:IN1", M], ["uno:6", "drv:IN2", L], ["uno:9", "drv:IN3", A], ["uno:10", "drv:IN4", V], ["uno:5V", "r+:1", R], ["uno:GND2", "r-:1", N]];
   ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)).forEach((s, i) => W.push([s + ":+", "r+:" + (i + 3), R], [s + ":−", "r-:" + (i + 3), N], [s + ":OUT", "uno:" + (i + 2), [V, A, M][i]]));
+  ctlDe(ctl).extra.forEach((_, i) => W.push(["drv:X" + (i + 1), "r+:" + (i + 7), R]));
   return W;
 }
 
 /* Calcula el circuito una vez; «motor» se llama en cada paso de la simulación */
-function circuitoDe(cables, sensores) {
+function circuitoDe(cables, sensores, ctl = "l298") {
   const par = new Map(), raiz = (a) => { while (par.has(a) && par.get(a) !== a) a = par.get(a); return a; }, red = (id) => raiz(redDe(id));
   for (const [a, b] of cables) { const x = red(a), y = red(b); if (x !== y) par.set(x, y); }
-  const S = ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)), mal = [], une = (a, b) => red(a) === red(b), di = (id) => nombrePunto(id, sensores);
+  const S = ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)), mal = [], une = (a, b) => red(a) === red(b), di = (id) => nombrePunto(id, sensores, ctl), et = (b) => etDrv(b, ctl), X = ctlDe(ctl).extra.map(([n, para, que], i) => ({ id: "drv:X" + (i + 1), n, para, que }));
   const pon = (t, ...p) => { if (!mal.some((m) => m.t === t)) mal.push({ t, p }); };
   /* 1. Lo que quema algo: con uno de estos no se enciende nada */
   if (une("bat:+", "bat:−")) pon("Cortocircuito: el + y el − de la batería están unidos. En la vida real se calienta y se puede dañar.", "bat:+", "bat:−");
   else {
     if (une("bat:+", "uno:GND1") || (une("bat:−", "uno:VIN"))) pon("El Arduino está al revés: el + de la batería va a VIN y el − a GND.", "uno:VIN", "uno:GND1");
-    if (une("bat:+", "drv:GND") || une("bat:−", "drv:+12V")) pon("El controlador está al revés: el + de la batería va a +12V y el − a GND.", "drv:+12V", "drv:GND");
+    if (une("bat:+", "drv:GND") || une("bat:−", "drv:+12V")) pon(`El controlador está al revés: el + de la batería va a ${et("+12V")} y el − a GND.`, "drv:+12V", "drv:GND");
+    for (const x of X) if (une("bat:+", x.id)) pon(`${x.n} del controlador recibe el voltaje de la batería y se puede quemar. Va a 5V.`, x.id);
     if (une("bat:+", "uno:5V")) pon("La batería llega al pin 5V del Arduino y lo puede quemar. Va a VIN.", "uno:5V");
   }
   if (une("uno:5V", "uno:GND1") || une("uno:5V", "bat:−")) pon("Cortocircuito: 5V y GND del Arduino están unidos.", "uno:5V", "uno:GND1");
@@ -1987,7 +2002,7 @@ function circuitoDe(cables, sensores) {
   for (const p of PINES) {
     for (const [f, n] of FUERZA) if (une(pin(p), f)) pon(`El pin ${p} del Arduino está unido directo a ${n}. Se puede dañar: quita ese cable.`, pin(p), f);
     for (const m of ["mi:+", "mi:−", "md:+", "md:−"]) if (une(pin(p), m)) pon(`El pin ${p} está unido directo a un motor. Un pin da 40 mA y el motor pide mucho más: usa el controlador.`, pin(p), m);
-    for (const o of OUT) if (une(pin(p), o)) pon(`El pin ${p} está unido a ${di(o)}: ahí sale la fuerza del motor. Los pines van a IN1, IN2, IN3 e IN4.`, pin(p), o);
+    for (const o of OUT) if (une(pin(p), o)) pon(`El pin ${p} está unido a ${di(o)}: ahí sale la fuerza del motor. Los pines van a ${et("IN1")}, ${et("IN2")}, ${et("IN3")} y ${et("IN4")}.`, pin(p), o);
   }
   for (const s of S) {
     for (const [f, n] of FUERZA) if (une(s + ":OUT", f)) pon(`OUT del ${nombreSensor(s, sensores).toLowerCase()} está unido a ${n}. OUT va a un pin del Arduino.`, s + ":OUT", f);
@@ -1997,28 +2012,31 @@ function circuitoDe(cables, sensores) {
   }
   /* 2. Qué está encendido */
   const sano = !mal.length, ard = sano && une("bat:+", "uno:VIN") && une("bat:−", "uno:GND1"), drv = sano && une("bat:+", "drv:+12V") && une("bat:−", "drv:GND"), sen = {}, pinSensor = {};
+  /* El 5V sale del Arduino: sin él, los pines extra no encienden nada */
+  const faltaX = X.filter((x) => !(ard && une(x.id, "uno:5V"))), mitad = (m) => drv && !faltaX.some((x) => x.para === "ab" || x.para === m), on = [mitad("a"), mitad("b")];
   for (const s of S) { sen[s] = ard && une(s + ":+", "uno:5V") && une(s + ":−", "uno:GND1"); for (const p of PINES) if (une(s + ":OUT", pin(p))) pinSensor[p] = s; }
   /* 3. De dónde recibe cada entrada del controlador y a qué salida va cada pata de los motores */
   const ent = [1, 2, 3, 4].map((k) => { const id = "drv:IN" + k, p = PINES.filter((x) => une(pin(x), id)); return p.length ? { p } : { v: une(id, "uno:5V") ? 1 : 0 }; });
   const pata = (id) => { const k = OUT.findIndex((o) => une(o, id)); return k < 0 ? null : k; }, mot = { i: [pata("mi:+"), pata("mi:−")], d: [pata("md:+"), pata("md:−")] };
   const nivel = (k, pwm) => { const e = ent[k]; if (!e.p) return e.v; let v = 0; for (const p of e.p) { const x = pwm[p] || 0; v = Math.max(v, PINES_PWM.includes(p) ? x / 255 : x >= 128 ? 1 : 0); } return v; };
-  return { mal, ard, drv, sen, pinSensor, ent, mot, une, pinDe: (s) => PINES.find((p) => pinSensor[p] === s), motor(l, pwm) { const [a, b] = mot[l]; return !drv || a == null || b == null ? 0 : nivel(a, pwm) - nivel(b, pwm); } };
+  return { mal, ard, drv, on, faltaX, et, sen, pinSensor, ent, mot, une, pinDe: (s) => PINES.find((p) => pinSensor[p] === s), motor(l, pwm) { const [a, b] = mot[l]; return a == null || b == null || !on[a >> 1] || !on[b >> 1] ? 0 : nivel(a, pwm) - nivel(b, pwm); } };
 }
 
 /* Revisión que ve el estudiante. e: "ok", "falta" (no puede competir), "mal" (daña algo) u "ojo" (funciona, pero conviene mirarlo) */
 function revisar(r) {
-  const prog = r.prog || limpiarProg({}), c = circuitoDe(r.cables || [], r.sensores), L = [], pon = (e, t, p = []) => L.push({ e, t, p }), [a, b, d, f] = prog.pm, S = ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores));
+  const prog = r.prog || limpiarProg({}), c = circuitoDe(r.cables || [], r.sensores, r.controlador), L = [], pon = (e, t, p = []) => L.push({ e, t, p }), [a, b, d, f] = prog.pm, S = ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores));
   for (const m of c.mal) pon("mal", m.t, m.p);
   if (!c.mal.length) {
     pon(c.ard ? "ok" : "falta", c.ard ? "El Arduino está encendido." : "El Arduino no tiene energía: VIN va al + de la batería y GND al −.", c.ard ? [] : ["uno:VIN", "uno:GND1"]);
-    pon(c.drv ? "ok" : "falta", c.drv ? "El controlador está encendido." : "El controlador no tiene energía: +12V va al + de la batería y GND al −.", c.drv ? [] : ["drv:+12V", "drv:GND"]);
+    pon(c.drv ? "ok" : "falta", c.drv ? "El controlador tiene energía." : `El controlador no tiene energía: ${c.et("+12V")} va al + de la batería y GND al −.`, c.drv ? [] : ["drv:+12V", "drv:GND"]);
+    for (const x of c.faltaX) pon("falta", `Falta unir ${x.n} del controlador con 5V: ${x.que}.`, [x.id, "r+:7"]);
     for (const [l, n, id, ad, at] of [["i", "izquierdo", "mi", a, b], ["d", "derecho", "md", d, f]]) {
-      const k = c.mot[l], otro = l === "i" ? "d" : "i"; if (k[0] == null || k[1] == null) { pon("falta", `Al motor ${n} le falta un cable: sus dos patas van a dos salidas OUT.`, [id + ":+", id + ":−"]); continue; }
+      const k = c.mot[l], otro = l === "i" ? "d" : "i"; if (k[0] == null || k[1] == null) { pon("falta", `Al motor ${n} le falta un cable: sus dos patas van a dos salidas (${c.et("OUT1")} a ${c.et("OUT4")}).`, [id + ":+", id + ":−"]); continue; }
       const gira = (x, p) => { const [u, v] = c.mot[x], q = (z) => (c.ent[z].p ? +c.ent[z].p.includes(p) : c.ent[z].v); return u == null || v == null ? 0 : q(u) - q(v); }, u = gira(l, ad), w = gira(l, at);
       if (u === 1 && w === -1) pon("ok", `El motor ${n} obedece a los pines ${ad} y ${at}.`);
       else if (u === -1 && w === 1) pon("falta", `El motor ${n} gira al revés: intercambia sus dos cables.`, [id + ":+", id + ":−"]);
-      else if (gira(otro, ad) && gira(otro, at)) pon("falta", `Los pines ${ad} y ${at} deben mover el motor ${n}, pero mueven el otro. Revisa los cables IN o los pines del programa.`, ["uno:" + ad, "uno:" + at]);
-      else pon("falta", `El motor ${n} no recibe órdenes de los pines ${ad} y ${at}. Une esos pines con las entradas IN${k[0] + 1} e IN${k[1] + 1}.`, ["uno:" + ad, "uno:" + at, "drv:IN" + (k[0] + 1), "drv:IN" + (k[1] + 1)]);
+      else if (gira(otro, ad) && gira(otro, at)) pon("falta", `Los pines ${ad} y ${at} deben mover el motor ${n}, pero mueven el otro. Revisa los cables de entrada o los pines del programa.`, ["uno:" + ad, "uno:" + at]);
+      else pon("falta", `El motor ${n} no recibe órdenes de los pines ${ad} y ${at}. Une esos pines con las entradas ${c.et("IN" + (k[0] + 1))} y ${c.et("IN" + (k[1] + 1))}.`, ["uno:" + ad, "uno:" + at, "drv:IN" + (k[0] + 1), "drv:IN" + (k[1] + 1)]);
     }
     const lee = pinesLeidos(prog);
     for (const s of S) { const n = nombreSensor(s, r.sensores), p = c.pinDe(s); if (c.sen[s] && p) pon("ok", `${n}: encendido y en el pin ${p}.`); else { const usa = lee.length && p && lee.includes(p); pon(usa ? "falta" : "ojo", c.sen[s] ? `${n}: falta unir OUT con un pin del Arduino.` : `${n}: sin energía. + va a 5V y − va a GND.`, c.sen[s] ? [s + ":OUT"] : [s + ":+", s + ":−"]); } }
@@ -2085,7 +2103,7 @@ const QUIETO = 0.7; /* segundos detenido para dar por cumplida una meta de «par
 const PASO = 1 / 200, TIEMPO_MAX = 60, FUERA = 25, PERDIDO = 6;
 class Corredor {
   constructor(robot, pista) {
-    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = circuitoDe(robot.cables || cablesBase(robot.sensores), robot.sensores);
+    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = circuitoDe(robot.cables || cablesBase(robot.sensores, robot.controlador), robot.sensores, robot.controlador);
     const s = pista.salida; this.a = s.a; const atras = pista.abierta ? 0 : robot.avance; this.x = s.x - Math.cos(s.a) * atras; this.y = s.y - Math.sin(s.a) * atras; /* los sensores empiezan sobre la salida */
     this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0; this.tq = 0;
     this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin));
@@ -2306,8 +2324,9 @@ function robot3d(r, k, fino = true, sep = 0) {
   if (r.bateria === "nueve") { M.caja([bx - 0.2, 0, z1], [4.5, 2.6, 1.75], { c: "#2B2F3A", br: 0.6 }); M.caja([bx - 1.6, 0, z1 + 0.01], [1.5, 2.64, 1.77], ORO); espejo((s) => M.cil(0.35, 0.35, "x", [bx + 2.05, s * 0.6, z1 + 0.9], ACERO, 8)); }
   else if (r.bateria === "pilas") { M.caja([bx, 0, z1], [5.9, 3.2, 0.35], NEGRO); espejo((s) => M.caja([bx + s * 2.9, 0, z1], [0.2, 3.2, 2.4], NEGRO)); for (const [y, z, i] of [[0.78, 1, 0], [-0.78, 1, 1], [0.78, 2.45, 1], [-0.78, 2.45, 0]]) { const x0 = bx - 2.6; M.cil(0.7, 5, "x", [x0, y, z1 + z], { c: "#2B2F3A", br: 0.7 }); M.torno([[0.71, 0], [0.72, 0], [0.72, 1.7], [0.71, 1.7]], fino ? 18 : 10, "x", [x0 + (i ? 3.25 : 0.05), y, z1 + z], ORO); M.cil(0.25, 0.2, "x", [i ? x0 + 5 : x0 - 0.2, y, z1 + z], ACERO, 6); } }
   else { M.caja([bx, 0, z1], [7.1, 4, 0.5], NEGRO); espejo((s) => { M.cil(0.9, 6.5, "x", [bx - 3.25, s * 0.96, z1 + 1.15], { c: s > 0 ? "#3B7DD8" : "#4FB3D9", br: 0.6 }); M.caja([bx + s * 3.45, 0, z1], [0.2, 4, 1.7], NEGRO); }); }
-  /* Controlador de motores (tipo L298N) entre los pisos */
-  const xd = c4 ? 5 : xU - 2.4; if (xd - 1.6 > bx + Lb / 2 - 0.3) { M.caja([xd, 0, z1 + 0.35], [3, 3.2, 0.16], { c: "#B3262E", br: 0.4 }); M.caja([xd, 0, z1 + 0.5], [1.9, 0.7, 0.4], NEGRO); espejo((s) => M.caja([xd, s * 1.25, z1 + 0.5], [2, 0.6, 0.8], { c: "#2E8B57", br: 0.4 })); }
+  /* Controlador de motores entre los pisos */
+  const xd = c4 ? 5 : xU - 2.4; if (xd - 1.6 > bx + Lb / 2 - 0.3) { const kc = r.controlador, C = { l298: ["#B3262E", 3, 3.2], l293: ["#1F4FA8", 2.8, 3.2], drv: ["#5E2F8F", 1.9, 2.4], tb: ["#23613A", 2.1, 2.6] }[kc]; M.caja([xd, 0, z1 + 0.35], [C[1], C[2], 0.16], { c: C[0], br: 0.4 });
+    if (kc === "l298") { M.caja([xd, 0, z1 + 0.5], [1.9, 0.7, 1.7], { c: "#2B2F3A", br: 0.4 }); espejo((s) => M.caja([xd, s * 1.25, z1 + 0.5], [2, 0.6, 0.8], { c: "#2E8B57", br: 0.4 })); } else { M.caja([xd, 0, z1 + 0.5], kc === "l293" ? [1.9, 0.7, 0.4] : [0.7, 0.6, 0.15], NEGRO); espejo((s) => M.caja([xd, s * (C[2] / 2 - 0.2), z1 + 0.5], [C[1] - 0.4, 0.25, 0.35], ORO)); } }
   /* Separadores con sus tornillos */
   const pos = [[xU - 1.2, w(xU - 1.2) - 0.75], [xr + 1.3, w(xr + 1.3) - 0.75]]; capa(0, 0, 7.5); for (const [x, y] of pos) espejo((s) => { M.cil(0.3, 4, "z", [x, s * y, zb + e], ORO, 6); });
   capa(0, 0, 11); for (const [x, y] of pos) espejo((s) => tornillo(x, s * y, zt));
@@ -2380,6 +2399,7 @@ function icono(campo, k, r) {
   if (campo === "ruedas") { const a = aroDe(k); return svg(-4.8, -4.8, 9.6, 9.6, p([circulo(0, 0, a.R, 36), circulo(0, 0, a.ri, 36)], "#2A2D33") + p([circulo(0, 0, a.ri, 36), ...a.H], r.color2, 'stroke="#0003" stroke-width=".1"') + `<circle r=".45" fill="#8a93a0"/>`); }
   if (campo === "motores") return svg(-2, -2, 9, 4, caja(-1.4, -1.2, 4, 2.4, COLOR_MOTOR[k], 0.5) + caja(2.6, -1, 2.3, 2, "#B9C0CA", 0.3) + caja(4.9, -0.7, 0.7, 1.4, "#EEF1F5", 0.2) + `<circle r=".45" fill="#fff" stroke="#0004" stroke-width=".15"/>`);
   if (campo === "bateria") return svg(-4, -2.2, 8, 4.4, k === "nueve" ? caja(-2.4, -1.3, 4.6, 2.6, "#2B2F3A") + caja(-2.4, -1.3, 1.5, 2.6, "#D8B04A") + caja(2.2, -0.9, 0.4, 0.6, "#9aa3af", 0.1) + caja(2.2, 0.3, 0.4, 0.6, "#9aa3af", 0.1) : k === "pilas" ? caja(-3.2, -1.8, 6.4, 3.6, "#22262E") + [-0.85, 0.85].map((y, i) => caja(-2.7, y - 0.7, 5.4, 1.4, "#3a4050", 0.6) + caja(i ? 0.9 : -2.7, y - 0.7, 1.8, 1.4, "#D8B04A", 0.6)).join("") : caja(-3.7, -2, 7.4, 4, "#22262E") + caja(-3.3, -1.8, 6.6, 1.7, "#3B7DD8", 0.7) + caja(-3.3, 0.1, 6.6, 1.7, "#4FB3D9", 0.7));
+  if (campo === "controlador") { const c = { l298: "#B3262E", l293: "#1F4FA8", drv: "#5E2F8F", tb: "#23613A" }[k], g = k === "drv" || k === "tb" ? 1.45 : 1.9; return svg(-4, -2.2, 8, 4.4, caja(-g * 1.4, -g, g * 2.8, g * 2, c, 0.25) + (k === "l298" ? caja(-1.4, -1, 2.8, 2, "#23262E", 0.1) + [-0.9, -0.3, 0.3, 0.9].map((x) => caja(x - 0.1, -1, 0.2, 2, "#5a6070", 0)).join("") + caja(-2.4, -1.5, 0.6, 3, "#2E8B57", 0.1) + caja(1.8, -1.5, 0.6, 3, "#2E8B57", 0.1) : (k === "l293" ? caja(-1.5, -0.6, 3, 1.2, "#15181E", 0.1) : caja(-0.6, -0.5, 1.2, 1, "#15181E", 0.1)) + [-1, 1].map((s) => Array.from({ length: k === "drv" ? 5 : 7 }, (_, i, A) => `<circle cx="${((i + 0.5) / 7 - 0.5) * g * 2.6 + (k === "drv" ? 0.5 : 0)}" cy="${s * (g - 0.35)}" r=".17" fill="#E9C46A"/>`).join("")).join(""))); }
   if (campo === "apoyo") return svg(-2.4, -2.6, 4.8, 3, caja(-2, -2.5, 4, 0.4, MD, 0.1) + (k === "patin" ? p([redondear([[-1.6, 2.1], [-1.2, 0.5, 0.7], [0, 0, 0.8], [1.2, 0.5, 0.7], [1.6, 2.1]])], MD, 'stroke="#6B4424" stroke-width=".12"') : k === "bola" ? caja(-1.1, -2.1, 2.2, 1.3, "#9AA3AF", 0.2) + '<circle cy="-.8" r=".8" fill="#E8ECF2" stroke="#7b8594" stroke-width=".12"/>' : p([[[0.6, 2.1], [-0.6, 2.1], [-0.9, 0.7], [-0.3, 0.7]]], "#9AA3AF") + '<circle cx="-.6" cy="-.8" r=".8" fill="#22262E"/><circle cx="-.6" cy="-.8" r=".25" fill="#cfd5dd"/>'));
   if (campo === "cara") { const c = caraDe(k); return svg(-4.2, -8.2, 8.4, 8.6, caja(-3, -4.4, 6, 4, "#15181E", 0) + p([c.C, ...c.H], r.color) + (c.visor ? "" : c.ojos.map(([x, y, q]) => `<circle cx="${x}" cy="${-y}" r="${q * 0.93}" fill="#fff"/><circle cx="${x}" cy="${-y}" r="${q * 0.45}" fill="#14171C"/>`).join(""))); }
   const suelo = caja(-5, 0, 10, 0.4, MD, 0.1), uno = caja(-3.4, -1.2, 6.8, 0.9, "#0B7F8E", 0.2);
@@ -2424,15 +2444,21 @@ function escenaPista(id, robots) {
    donde: pantalla en la que empieza. campo: pista o campo de misión. prog: "aparte" (programa solo de esa misión), "robot" (el del robot) o "fijo".
    pasos: guía; cada uno se marca solo cuando ok() es verdad. bloques: los que aparecen. exige(prog): "" o lo que falta. */
 const pCable = (t, a, b) => ({ t, p: [a, b], ve: "conectar", ok: (k) => k.c.une(a, b) });
+/* Los pasos con los nombres de pin del controlador que lleva el robot. En las dos primeras misiones se suman sus pines extra, si tiene */
+function pasosDe(m, r) {
+  if (!m.pasos) return null; const n = (b) => etDrv(b, r.controlador), X = ctlDe(r.controlador).extra, P = m.pasos.map((s) => (typeof s.t === "function" ? { ...s, t: s.t(n) } : s));
+  if (m.extras && X.length) { const E = [pCable("Une 5V del Arduino con el riel + del protoboard.", "uno:5V", "r+:1"), ...X.map(([a, , q], i) => pCable(`Une ${a} del controlador con el riel +: ${q}.`, "drv:X" + (i + 1), "r+:" + (i + 7)))]; P.splice(m.id === "energia" ? P.length : 0, 0, ...E); }
+  return P;
+}
 const enBucle = (k, f) => { let si = false; recorreProg({ setup: [], loop: k.prog.loop }, (b) => { if (f(b)) si = true; }); return si; };
 const MISIONES = [
-  { id: "energia", nombre: "Enciende el robot", donde: "conectar", aprende: "La energía sale del + y vuelve por el −. Sin los dos caminos nada funciona.",
+  { id: "energia", extras: true, nombre: "Enciende el robot", donde: "conectar", aprende: "La energía sale del + y vuelve por el −. Sin los dos caminos nada funciona.",
     meta: "Lleva la energía de la batería al Arduino y al controlador de motores.",
-    pasos: [pCable("Une + de la batería con +12V del controlador.", "bat:+", "drv:+12V"), pCable("Une − de la batería con GND del controlador.", "bat:−", "drv:GND"), pCable("Une +12V del controlador con VIN del Arduino. En ese borne entran dos cables.", "drv:+12V", "uno:VIN"), pCable("Une GND del controlador con un GND del Arduino.", "drv:GND", "uno:GND1")],
-    gana: (k) => k.c.ard && k.c.drv },
-  { id: "ruedas", nombre: "Mueve las ruedas", donde: "conectar", campo: "recta", prog: "aparte", bloques: ["mover", "wait"], aprende: "El pin da la orden y el controlador da la fuerza. «mover» usa PWM: 0 es quieto y 255 es todo.",
+    pasos: [pCable((n) => `Une + de la batería con ${n("+12V")} del controlador.`, "bat:+", "drv:+12V"), pCable("Une − de la batería con GND del controlador.", "bat:−", "drv:GND"), pCable((n) => `Une ${n("+12V")} del controlador con VIN del Arduino. En ese borne entran dos cables.`, "drv:+12V", "uno:VIN"), pCable("Une GND del controlador con un GND del Arduino.", "drv:GND", "uno:GND1")],
+    gana: (k) => k.c.ard && k.c.on[0] && k.c.on[1] },
+  { id: "ruedas", extras: true, nombre: "Mueve las ruedas", donde: "conectar", campo: "recta", prog: "aparte", bloques: ["mover", "wait"], aprende: "El pin da la orden y el controlador da la fuerza. «mover» usa PWM: 0 es quieto y 255 es todo.",
     meta: "Conecta los motores y haz que el robot llegue al círculo verde.",
-    pasos: [pCable("Une + del motor izquierdo con OUT1.", "mi:+", "drv:OUT1"), pCable("Une − del motor izquierdo con OUT2.", "mi:−", "drv:OUT2"), pCable("Une + del motor derecho con OUT3.", "md:+", "drv:OUT3"), pCable("Une − del motor derecho con OUT4.", "md:−", "drv:OUT4"), pCable("Une el pin 5 con IN1.", "uno:5", "drv:IN1"), pCable("Une el pin 6 con IN2.", "uno:6", "drv:IN2"), pCable("Une el pin 9 con IN3.", "uno:9", "drv:IN3"), pCable("Une el pin 10 con IN4.", "uno:10", "drv:IN4"),
+    pasos: [pCable((n) => `Une + del motor izquierdo con ${n("OUT1")}.`, "mi:+", "drv:OUT1"), pCable((n) => `Une − del motor izquierdo con ${n("OUT2")}.`, "mi:−", "drv:OUT2"), pCable((n) => `Une + del motor derecho con ${n("OUT3")}.`, "md:+", "drv:OUT3"), pCable((n) => `Une − del motor derecho con ${n("OUT4")}.`, "md:−", "drv:OUT4"), pCable((n) => `Une el pin 5 con ${n("IN1")}.`, "uno:5", "drv:IN1"), pCable((n) => `Une el pin 6 con ${n("IN2")}.`, "uno:6", "drv:IN2"), pCable((n) => `Une el pin 9 con ${n("IN3")}.`, "uno:9", "drv:IN3"), pCable((n) => `Une el pin 10 con ${n("IN4")}.`, "uno:10", "drv:IN4"),
       { t: "Pasa a Programar y pon «mover ruedas» dentro de «repetir siempre», con el mismo número en las dos ruedas.", ve: "programar", ok: (k) => enBucle(k, (b) => b.type === "mover" && b.i.k === "num" && b.i.n > 0 && b.i.n === b.d.n) }] },
   { id: "parar", nombre: "Gira y detente", donde: "programar", campo: "giro", prog: "aparte", bloques: ["mover", "wait"], aprende: "Las órdenes se cumplen en fila. Una rueda sigue con la última orden hasta que le des otra.",
     meta: "Avanza, gira a la izquierda y detente dentro del círculo verde.",
@@ -2493,18 +2519,19 @@ const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progA
 const campoAct = () => (mis && mis.campo) || idPista;
 /* Deshacer: c = cables, p = programa */
 const hist = { c: [], p: [] }, recuerda = (k, v) => { hist[k].push(JSON.stringify(v)); if (hist[k].length > 40) hist[k].shift(); };
-function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
+function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
 function ponProg(p, sinHist, campo) { if (!sinHist) recuerda("p", progAct()); p = limpiarProg(p); if (mis && mis.prog === "aparte") av.prog[mis.id] = p; else mio.prog = p; guardar(); if (campo) pintaLuego(); else pintaProg(); }
 function pintaProg() { ed.luego = 0; if (pantalla !== "programar") return; if (corriendo || corredores[0]?.fin) corriendo = false; montarPista(); $("#cuenta").textContent = ""; entraProgramar(); info(); }
 function deshacer(k) { const v = hist[k].pop(); if (!v) return; if (k === "c") ponCables(JSON.parse(v), true); else { ed.sel = null; ponProg(JSON.parse(v), true); } }
 
 /* ---------- Misiones ---------- */
-const estadoMis = () => { const r = robotAct(); return { r, prog: r.prog, c: circuitoDe(r.cables, r.sensores) }; };
+const estadoMis = () => { const r = robotAct(); return { r, prog: r.prog, c: circuitoDe(r.cables, r.sensores, r.controlador) }; };
 const pasoListo = (s, k) => !!s.ok(k);
-const siguientePaso = () => { const k = estadoMis(); return (mis && mis.pasos && mis.pasos.find((s) => !pasoListo(s, k))) || {}; };
+const pasosMis = () => (mis && pasosDe(mis, robotAct())) || [];
+const siguientePaso = (P = pasosMis()) => { const k = estadoMis(); return P.find((s) => !pasoListo(s, k)) || {}; };
 function panelPasos(donde) {
-  if (!mis || !mis.pasos) return ""; const k = estadoMis(), sig = siguientePaso(), otro = sig.ve && sig.ve !== donde, L = donde === "programar" ? mis.pasos.filter((s) => s === sig) : mis.pasos, hechos = mis.pasos.filter((s) => pasoListo(s, k)).length;
-  return `<h2>Paso a paso</h2>${L.length < mis.pasos.length ? `<p class="que">${hechos} de ${mis.pasos.length} pasos listos${sig.t ? "" : ". Ahora toca Probar."}</p>` : ""}<ol class="pasos" style="counter-reset:p ${L.length === 1 ? mis.pasos.indexOf(sig) : 0}">${L.map((s) => { const ok = pasoListo(s, k); return `<li class="${ok ? "ok" : s === sig ? "sig" : ""}">${s.t}</li>`; }).join("")}</ol>${otro ? `<button class="ir" data-ir="${sig.ve}">${sig.ve === "programar" ? "Ir a programar" : "Ir a conectar"}</button>` : !sig.t && donde === "conectar" && mis.campo ? '<button class="ir" data-ir="programar">Ir a probar</button>' : ""}`;
+  if (!mis || !mis.pasos) return ""; const k = estadoMis(), P = pasosMis(), sig = siguientePaso(P), otro = sig.ve && sig.ve !== donde, L = donde === "programar" ? P.filter((s) => s === sig) : P, hechos = P.filter((s) => pasoListo(s, k)).length;
+  return `<h2>Paso a paso</h2>${L.length < P.length ? `<p class="que">${hechos} de ${P.length} pasos listos${sig.t ? "" : ". Ahora toca Probar."}</p>` : ""}<ol class="pasos" style="counter-reset:p ${L.length === 1 ? P.indexOf(sig) : 0}">${L.map((s) => { const ok = pasoListo(s, k); return `<li class="${ok ? "ok" : s === sig ? "sig" : ""}">${s.t}</li>`; }).join("")}</ol>${otro ? `<button class="ir" data-ir="${sig.ve}">${sig.ve === "programar" ? "Ir a programar" : "Ir a conectar"}</button>` : !sig.t && donde === "conectar" && mis.campo ? '<button class="ir" data-ir="programar">Ir a probar</button>' : ""}`;
 }
 function barraMision() {
   const el = $("#mision"); el.hidden = !mis; if (!mis) return;
@@ -2584,7 +2611,7 @@ function terminar() {
 const pz = (campo, tabla, r, fijo, col = 3) => `<div class="pz c${col}">${Object.entries(tabla).map(([k, v]) => `<button data-op="${campo}" data-v="${k}" class="${r[campo] === k ? "on" : ""}" ${fijo ? "disabled" : ""} aria-pressed="${r[campo] === k}">${icono(campo, k, r)}<span>${v.nombre}</span><small>${v.cuesta != null ? v.cuesta + " puntos" : v.masa ? Math.round(v.masa * 1000) + " g" : "0 g"}</small></button>`).join("")}</div>${tabla[r[campo]].que ? `<p class="que">${tabla[r[campo]].que}.</p>` : ""}`;
 const colores = (campo, t, r, fijo) => `<h3>${t}</h3><div class="cols">${COLORES.map((c) => `<button data-color="${c}" data-campo="${campo}" class="${c === r[campo] ? "on" : ""}" style="background:${c}" ${fijo ? "disabled" : ""} aria-label="Color ${c}"></button>`).join("")}</div>`;
 const PEST = {
-  base: ["Base", (r, x) => `<h3>Chasis</h3>${pz("chasis", PIEZAS.chasis, r, x)}<h3>Batería</h3>${pz("bateria", PIEZAS.bateria, r, x)}<h3>Material <span>solo cambia el peso</span></h3>${pz("material", ESTILO.material, r, x)}`],
+  base: ["Base", (r, x) => `<h3>Chasis</h3>${pz("chasis", PIEZAS.chasis, r, x)}<h3>Batería</h3>${pz("bateria", PIEZAS.bateria, r, x)}<h3>Controlador de motores <span>cada uno se conecta distinto</span></h3>${pz("controlador", PIEZAS.controlador, r, x, 2)}<h3>Material <span>solo cambia el peso</span></h3>${pz("material", ESTILO.material, r, x)}`],
   mover: ["Ruedas", (r, x) => `<h3>Ruedas</h3>${pz("ruedas", PIEZAS.ruedas, r, x)}<h3>Motores</h3>${pz("motores", PIEZAS.motores, r, x)}<h3>Apoyo de adelante</h3>${es4(r) ? '<p class="que">El 4 × 4 se apoya en sus cuatro ruedas: no lleva.</p>' : pz("apoyo", PIEZAS.apoyo, r, x)}`],
   ver: ["Sensores", (r, x) => `<h3>Sensores IR <span>${CUESTA_SENSOR} puntos cada uno</span></h3><div class="op">${[1, 2, 3].map((n) => `<button data-sen="${n}" class="${r.sensores === n ? "on" : ""}" ${x ? "disabled" : ""}>${n}</button>`).join("")}</div>${r.sensores > 1 ? des("separacion", "Separación", " cm", r, x) : ""}${des("avance", "Distancia a las ruedas", " cm", r, x)}<p class="que">Lejos de las ruedas ven antes la curva, pero el robot se mueve más bruscamente. Los ojos se encienden cuando su sensor ve la línea.</p>`],
   estilo: ["Estilo", (r, x) => `<p class="que">No cuesta puntos, pero pesa: un robot más pesado arranca más lento.</p><h3>Cara</h3>${pz("cara", ESTILO.cara, r, x)}<h3>Encima</h3>${pz("arriba", ESTILO.arriba, r, x)}<h3>Adelante</h3>${pz("herramienta", ESTILO.herramienta, r, x)}${r.herramienta === "nada" ? "" : '<p class="que">En las carreras va levantada y solo pesa. Servirá para empujar y cargar en otros retos.</p>'}${colores("color", "Color principal", r, x)}${colores("color2", "Color de los aros y detalles", r, x)}`],
@@ -2648,7 +2675,7 @@ document.addEventListener("click", (e) => {
   else if (b.id === "bIr") correr(); else if (b.id === "bPc") reporte(); else if (d.cam) ponerCamara(d.cam);
   else if (d.ver) { ver = +d.ver; montarTaller(); lado(); info(); }
   else if (d.pista) { idPista = d.pista; montarPista(); lado(); info(); }
-  else if (d.op) cambia(d.op, d.v); else if (d.sen) cambia("sensores", +d.sen); else if (d.color) cambia(d.campo, d.color);
+  else if (d.ctl) { mio = limpiarMio({ ...mio, controlador: d.ctl }); hist.c = []; guardar(); entraConectar(); barraMision(); revisaMision(); } else if (d.op) cambia(d.op, d.v); else if (d.sen) cambia("sensores", +d.sen); else if (d.color) cambia(d.campo, d.color);
   else if (d.pest) { pest = d.pest; lado(); $("#lado").scrollTop = 0; } else if (d.sep) { sep = +d.sep; mundo._taller = false; montarTaller(); botonesCamara(); }
   else if (d.copia) { mio = limpiarMio({ ...EJEMPLOS_R[ver - 1], nombre: mio.nombre, prog: mio.prog, cables: mio.cables }); ver = 0; guardar(); montarTaller(); lado(); info(); }
   else if (d.ino) { const r = d.ino === "act" ? robotAct() : todos()[ver]; $("#dlgC").innerHTML = `<h2>Código Arduino de ${esc(r.nombre)}</h2><p>Es el mismo programa, listo para el Arduino IDE. Usa los mismos pines que tus conexiones. Negro = HIGH.</p><pre></pre><button class="sec" data-pc="1">Copiar</button>`; $("#dlgC pre").textContent = codigoIno(r); abreDlg(); }
@@ -2673,32 +2700,35 @@ const cx = { sel: null, cable: -1, guia: [], raton: null };
 const TAB = [1000, 640];
 /* Dónde queda cada punto: x, y, y hacia dónde sale el cable */
 function puntosTablero(r) {
-  const P = new Map(), pon = (id, x, y, nx, ny, t) => P.set(id, { id, x, y, nx, ny, t });
+  const P = new Map(), e = (b) => etDrv(b, r.controlador), pon = (id, x, y, nx, ny, t) => P.set(id, { id, x, y, nx, ny, t });
   ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores)).forEach((s) => { const x0 = { s2: 46, s4: 206, s3: 366 }[s]; ["+", "−", "OUT"].forEach((n, j) => pon(s + ":" + n, x0 + 28 + j * 38, 104, 0, 1, n)); });
   for (let c = 1; c <= 10; c++) { const x = 566 + (c - 1) * 40; pon("r-:" + c, x, 112, 0, 1, "−"); pon("r+:" + c, x, 138, 0, 1, "+"); for (let f = 1; f <= 3; f++) pon(`c${c}:${f}`, x, 12 + f * 24, 0, 1, ""); }
   [...PINES].reverse().forEach((p, i) => pon("uno:" + p, 78 + i * 38, 262, 0, -1, String(p))); [["5V", "5V"], ["GND1", "GND"], ["GND2", "GND"], ["VIN", "VIN"]].forEach(([n, t], i) => pon("uno:" + n, 240 + i * 62, 430, 0, 1, t));
-  [1, 2, 3, 4].forEach((k) => { pon("drv:IN" + k, 622 + (k - 1) * 40, 262, 0, -1, "IN" + k); pon("drv:OUT" + k, 774, 292 + (k - 1) * 36, 1, 0, "OUT" + k); }); pon("drv:+12V", 640, 430, 0, 1, "+12V"); pon("drv:GND", 712, 430, 0, 1, "GND");
+  [1, 2, 3, 4].forEach((k) => { pon("drv:IN" + k, 622 + (k - 1) * 40, 262, 0, -1, e("IN" + k)); pon("drv:OUT" + k, 774, 292 + (k - 1) * 36, 1, 0, e("OUT" + k)); }); pon("drv:+12V", 640, 430, 0, 1, e("+12V")); ctlDe(r.controlador).extra.forEach((x, i) => { pon("drv:X" + (i + 1), 614, 298 + i * 27, -1, 0, x[0]); P.get("drv:X" + (i + 1)).carril = 586 - i * 9; }); pon("drv:GND", 712, 430, 0, 1, "GND");
   pon("mi:+", 866, 226, -1, 0, "+"); pon("mi:−", 866, 264, -1, 0, "−"); pon("md:+", 866, 398, -1, 0, "+"); pon("md:−", 866, 436, -1, 0, "−"); pon("bat:+", 470, 566, 0, -1, "+"); pon("bat:−", 540, 566, 0, -1, "−");
   return P;
 }
-const curvaCable = (a, b) => { const l = Math.max(34, Math.min(120, Math.hypot(a.x - b.x, a.y - b.y) * 0.42)); return `M${a.x} ${a.y}C${a.x + a.nx * l} ${a.y + a.ny * l} ${b.x + b.nx * l} ${b.y + b.ny * l} ${b.x} ${b.y}`; };
+/* Los pines extra del controlador suben por el pasillo entre las dos placas, para no tapar los nombres */
+const curvaCable = (a, b) => { if (b.carril) [a, b] = [b, a]; if (a.carril && b.id && b.y < 230) return `M${a.x} ${a.y}C${a.carril} ${a.y} ${a.carril} ${a.y} ${a.carril} ${a.y - 24}L${a.carril} 250C${a.carril} 180 ${b.x} ${b.y + 90} ${b.x} ${b.y}`; const l = Math.max(34, Math.min(120, Math.hypot(a.x - b.x, a.y - b.y) * 0.42)); return `M${a.x} ${a.y}C${a.x + a.nx * l} ${a.y + a.ny * l} ${b.x + b.nx * l} ${b.y + b.ny * l} ${b.x} ${b.y}`; };
+const PLACA_C = { l298: ["#B3262E", "#23803F"], l293: ["#1F4FA8", "#15181E"], drv: ["#5E2F8F", "#15181E"], tb: ["#23613A", "#15181E"] };
 function dibujoTablero(r, P, c) {
   const caja = (x, y, w, h, f, q = 10, m = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}" ${m}/>`, txt = (x, y, t, q = "") => `<text x="${x}" y="${y}" ${q}>${t}</text>`, luz = (x, y, on, col = "#4CE07A") => `<circle cx="${x}" cy="${y}" r="6" fill="${on ? col : "#0005"}" ${on ? `style="filter:drop-shadow(0 0 5px ${col})"` : ""}/>`;
   let s = "";
   for (const id of ["s2", "s3", "s4"]) if (haySensor(id, r.sensores)) { const x = P.get(id + ":+").x - 28; s += caja(x, 22, 132, 92, "#1D4C9E") + `<circle cx="${x + 34}" cy="44" r="11" fill="#E8EDF2"/><circle cx="${x + 62}" cy="44" r="11" fill="#15171B"/>` + luz(x + 112, 40, c.sen[id], "#FF6A5E") + txt(x + 66, 76, nombreSensor(id, r.sensores).replace("Sensor ", "").replace("del centro", "Centro").replace(/^./, (q) => q.toUpperCase()), 'class="n"'); }
   s += caja(536, 12, 424, 148, "#F7F7F3", 8, 'stroke="#C9CDD8"') + txt(800, 588, "Protoboard: un riel entero es un solo punto.", 'class="d"') + txt(800, 608, "Cada columna también.", 'class="d"') + `<path d="M548 98H948" stroke="#2E6FCE" stroke-width="2"/><path d="M548 152H948" stroke="#D7262B" stroke-width="2"/>` + txt(548, 117, "−", 'class="d" style="font-size:17px"') + txt(548, 143, "+", 'class="d" style="font-size:17px;fill:#b3261e"');
   s += caja(46, 234, 480, 224, "#0B7F8E", 12) + caja(62, 250, 450, 26, "#15181E", 5) + caja(218, 418, 230, 24, "#15181E", 5) + caja(30, 318, 56, 54, "#B9C0CA", 5) + caja(240, 340, 150, 30, "#15181E", 4) + txt(286, 322, "ARDUINO UNO", 'class="n" style="font-size:19px"') + luz(430, 355, c.ard) + txt(448, 360, "ON", 'class="n" style="text-anchor:start"');
-  s += caja(596, 234, 196, 224, "#B3262E", 12) + caja(606, 250, 152, 26, "#15181E", 5) + caja(764, 278, 22, 146, "#23803F", 4) + caja(618, 418, 122, 24, "#23803F", 4) + caja(646, 304, 76, 66, "#23262E", 5) + `<path d="M656 304v66M668 304v66M680 304v66M692 304v66M704 304v66" stroke="#4a4f5c" stroke-width="4"/>` + txt(676, 403, "L298N", 'class="n"') + luz(616, 330, c.drv) + txt(676, 387, "Controlador", 'class="n" style="font-size:12.5px"');
+  const k = ctlDe(r.controlador), nx = k.extra.length, [fondo, borne] = PLACA_C[r.controlador]; s += caja(596, 234, 196, 224, fondo, 12) + caja(606, 250, 152, 26, "#15181E", 5) + caja(764, 278, 22, 146, borne, 4) + caja(618, 418, 122, 24, borne, 4) + (nx ? caja(603, 286, 22, nx * 27 - 3, "#15181E", 4) : "");
+  s += (r.controlador === "l298" ? caja(646, 304, 76, 66, "#23262E", 5) + `<path d="M656 304v66M668 304v66M680 304v66M692 304v66M704 304v66" stroke="#4a4f5c" stroke-width="4"/>` : r.controlador === "l293" ? `<path d="M676 300v68M716 300v68" stroke="#C9CDD8" stroke-width="7" stroke-dasharray="5 6"/>` + caja(679, 296, 34, 76, "#15181E", 3) + `<circle cx="696" cy="303" r="3.5" fill="#4a4f5c"/>` : `<path d="M678 312v44M714 312v44" stroke="#C9CDD8" stroke-width="6" stroke-dasharray="3 3.8"/>` + caja(681, 310, 30, 48, "#15181E", 3)) + txt(694, 388, "Controlador", 'class="n" style="font-size:11.5px"') + txt(694, 404, k.nombre, 'class="n"') + luz(776, 254, c.on[0] && c.on[1]);
   for (const [id, y, t] of [["mi", 204, "Motor izquierdo"], ["md", 376, "Motor derecho"]]) s += caja(866, y, 74, 84, COLOR_MOTOR[r.motores]) + caja(940, y + 14, 34, 56, "#C3C9D2", 6) + txt(908, y + 104, (es4(r) ? t.replace("Motor", "2 motores").replace("izquierdo", "izq.").replace("derecho", "der.") : t), 'class="d"');
   s += caja(420, 552, 170, 74, "#22262E") + caja(434, 590, 142, 26, { nueve: "#E8751A", pilas: "#D8B04A", litio: "#3B7DD8" }[r.bateria], 8) + txt(505, 609, "Batería: " + PIEZAS.bateria[r.bateria].nombre, 'class="d" style="fill:#14161c"');
   return s;
 }
 function pintaTablero() {
-  const r = robotAct(), P = puntosTablero(r), c = circuitoDe(r.cables, r.sensores), W = r.cables, uso = new Set(W.flatMap((w) => [w[0], w[1]]));
+  const r = robotAct(), P = puntosTablero(r), c = circuitoDe(r.cables, r.sensores, r.controlador), W = r.cables, uso = new Set(W.flatMap((w) => [w[0], w[1]]));
   const cab = W.map((w, i) => { const a = P.get(w[0]), b = P.get(w[1]); if (!a || !b) return ""; const d = curvaCable(a, b); return `<g class="cab ${i === cx.cable ? "on" : ""}" data-cable="${i}"><path d="${d}" stroke="#fff" stroke-width="7"/><path d="${d}" stroke="${w[2]}" stroke-width="4.5"/><path d="${d}" stroke="transparent" stroke-width="14"/></g>`; }).join("");
   const pts = [...P.values()].map((p) => { const col = /^(r\+|bat:\+|drv:\+)|:5V|:VIN|:\+$/.test(p.id) ? "#F2645C" : /^r-|:−$|GND/.test(p.id) ? "#8FA0C4" : "#E9C46A", riel = /^[rc]\d*[+-]?:/.test(p.id) && !p.id.startsWith("drv"), ty = p.ny > 0 ? -13 : p.ny < 0 ? 21 : 4.5, tx = p.nx ? -p.nx * 17 : 0;
-    return `<g class="pt ${uso.has(p.id) ? "uso" : ""} ${cx.sel === p.id ? "sel" : ""} ${cx.guia.includes(p.id) || cx.guia.some((g) => /^r[+-]/.test(g) && redDe(g) === redDe(p.id)) ? "guia" : ""}" data-pt="${p.id}" tabindex="${riel ? -1 : 0}" role="button" aria-label="${nombrePunto(p.id, r.sensores)}"><circle class="t" cx="${p.x}" cy="${p.y}" r="${riel ? 12 : 17}"/><circle class="c" cx="${p.x}" cy="${p.y}" r="${riel ? 5.5 : 8}" fill="${riel ? (p.id[0] === "r" ? col : "#5d6475") : col}"/>${riel ? "" : `<text x="${p.x + tx}" y="${p.y + ty}" ${p.nx ? `style="text-anchor:${p.nx > 0 ? "end" : "start"}"` : ""}>${p.t}${p.id.startsWith("uno:") && PINES_PWM.includes(+p.t) ? "~" : ""}</text>`}</g>`; }).join("");
-  const w = W[cx.cable], barra = w ? `<b>Cable:</b> ${esc(nombrePunto(w[0], r.sensores))} → ${esc(nombrePunto(w[1], r.sensores))} <span class="cols">${COL_CABLE.map((k) => `<button data-colc="${k}" class="${k === w[2] ? "on" : ""}" style="background:${k}" aria-label="Color del cable"></button>`).join("")}</span><button data-quita="1">Quitar cable</button>` : cx.sel ? `<b>${esc(nombrePunto(cx.sel, r.sensores).replace(/^./, (q) => q.toUpperCase()))}</b> elegido. Ahora toca el otro punto.` : cx.msg ? `<span class="malo">${esc(cx.msg)}</span>` : "Toca un punto y luego otro para unirlos. Toca un cable para quitarlo.";
+    return `<g class="pt ${uso.has(p.id) ? "uso" : ""} ${cx.sel === p.id ? "sel" : ""} ${cx.guia.includes(p.id) || cx.guia.some((g) => /^r[+-]/.test(g) && redDe(g) === redDe(p.id)) ? "guia" : ""}" data-pt="${p.id}" tabindex="${riel ? -1 : 0}" role="button" aria-label="${nombrePunto(p.id, r.sensores, r.controlador)}"><circle class="t" cx="${p.x}" cy="${p.y}" r="${riel ? 12 : 17}"/><circle class="c" cx="${p.x}" cy="${p.y}" r="${riel ? 5.5 : 8}" fill="${riel ? (p.id[0] === "r" ? col : "#5d6475") : col}"/>${riel ? "" : `<text x="${p.x + tx}" y="${p.y + ty}" ${p.nx ? `style="text-anchor:${p.nx > 0 ? "end" : "start"}"` : ""}>${p.t}${p.id.startsWith("uno:") && PINES_PWM.includes(+p.t) ? "~" : ""}</text>`}</g>`; }).join("");
+  const w = W[cx.cable], barra = w ? `<b>Cable:</b> ${esc(nombrePunto(w[0], r.sensores, r.controlador))} → ${esc(nombrePunto(w[1], r.sensores, r.controlador))} <span class="cols">${COL_CABLE.map((k) => `<button data-colc="${k}" class="${k === w[2] ? "on" : ""}" style="background:${k}" aria-label="Color del cable"></button>`).join("")}</span><button data-quita="1">Quitar cable</button>` : cx.sel ? `<b>${esc(nombrePunto(cx.sel, r.sensores, r.controlador).replace(/^./, (q) => q.toUpperCase()))}</b> elegido. Ahora toca el otro punto.` : cx.msg ? `<span class="malo">${esc(cx.msg)}</span>` : "Toca un punto y luego otro para unirlos. Toca un cable para quitarlo.";
   const h = $("#hoja"), sx = h.scrollLeft, sy = h.scrollTop;
   h.innerHTML = `<div class="barraC"><p aria-live="polite">${barra}</p><span class="der"><button data-deshacer="c" ${hist.c.length ? "" : "disabled"}>Deshacer</button><button data-vaciar="c" ${W.length ? "" : "disabled"}>Quitar todos</button></span></div>
     <div class="tab3"><svg id="tablero" viewBox="0 0 ${TAB[0]} ${TAB[1]}" aria-label="Tablero de conexiones">${dibujoTablero(r, P, c)}${cab}<path id="hilo" fill="none"/>${pts}</svg></div>`; h.scrollLeft = sx; h.scrollTop = sy;
@@ -2710,7 +2740,7 @@ function unir(a, b) {
   if (a === b) return pintaTablero();
   if (redDe(a) === redDe(b)) { cx.msg = "Esos dos puntos ya están unidos por dentro: no hace falta un cable."; return pintaTablero(); }
   const lleno = [a, b].find((p) => W.filter((w) => w[0] === p || w[1] === p).length >= (DOBLES.has(p) ? 2 : 1));
-  if (lleno) { cx.msg = `En ${nombrePunto(lleno, r.sensores)} ya no entra otro cable. Quita el que está, o reparte con el protoboard.`; return pintaTablero(); }
+  if (lleno) { cx.msg = `En ${nombrePunto(lleno, r.sensores, r.controlador)} ya no entra otro cable. Quita el que está, o reparte con el protoboard.`; return pintaTablero(); }
   ponCables([...W, [a, b, colorCable(a, b, W.length)]]);
 }
 /* ---------- Panel de la izquierda: guía de la misión y revisión ---------- */
@@ -2718,9 +2748,9 @@ const ICO = { ok: "✓", falta: "○", mal: "⚠", ojo: "👁" };
 function ladoConectar(el) {
   const r = robotAct(), q = revisar(r), guia = mis && mis.pasos, L = guia ? q.L.filter((x) => x.e === "mal") : mis && mis.sinRevision ? [] : q.L;
   cx.guia = guia ? siguientePaso().p || [] : cx.guia;
-  el.innerHTML = `${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
-    ${!guia && q.listo && !(mis && mis.sinRevision) ? '<button class="ir" data-ir="programar">Ir a programar</button>' : ""}
-    <details class="real"><summary>Para armarlo de verdad</summary><p>Conecta la batería al final, cuando ya revisaste todo. Los motores, el controlador, las ruedas y la batería no vienen en tu kit: pídelos a tu profesor.</p><p>Con 4 pilas AA la energía llega justa a VIN. Si el Arduino se reinicia, usa 2 baterías de litio o el cable USB.</p></details>`;
+  const cual = mis && mis.robot ? "" : `<h2>Controlador</h2><div class="ctls">${Object.entries(PIEZAS.controlador).map(([k, v]) => `<button data-ctl="${k}" class="${k === r.controlador ? "on" : ""}" aria-pressed="${k === r.controlador}">${v.nombre}<small>${v.cuesta} puntos</small></button>`).join("")}</div>${guia ? "" : `<p class="que">${ctlDe(r.controlador).que}.</p>`}`;
+  el.innerHTML = `${guia ? "" : cual}${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
+    ${!guia && q.listo && !(mis && mis.sinRevision) ? '<button class="ir" data-ir="programar">Ir a programar</button>' : ""}${guia ? cual : ""}`;
 }
 function entraConectar() { cx.sel = null; cx.cable = -1; cx.msg = ""; cx.guia = []; ladoConectar($("#lado")); pintaTablero(); }
 const puntoEn = (e) => { const q = document.elementFromPoint(e.clientX, e.clientY), g = q && q.closest && q.closest("[data-pt]"); return g ? g.dataset.pt : null; };
@@ -2743,7 +2773,7 @@ const TIPOS = {
   mover: ["mover ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 150 }, d: { k: "num", n: 150 } })],
   parar: ["detener ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 0 }, d: { k: "num", n: 0 } })],
   wait: ["esperar", "ctrl", () => ({ type: "wait", s: 1 })],
-  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(circuitoDe(robotAct().cables, robotAct().sensores).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
+  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(circuitoDe(robotAct().cables, robotAct().sensores, robotAct().controlador).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
   rep: ["repetir veces", "ctrl", () => ({ type: "rep", n: 3, body: [] })],
   set: ["poner variable", "var", () => ({ type: "set", name: variablesDe(progAct())[0] || "lado", v: { k: "num", n: 0 } })],
   add: ["sumar a variable", "var", () => ({ type: "add", name: variablesDe(progAct())[0] || "contador", n: 1 })],
@@ -2757,7 +2787,7 @@ const fijoEd = () => !!(mis && mis.prog === "fijo");
 const opc = (v, L) => L.map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(t)}</option>`).join("");
 const etiquetaPin = (p, c, n) => { const s = c.pinSensor[p]; return s ? `pin ${p} · ${nombreSensor(s, n).replace(/^Sensor (del )?/, "") || "sensor"}` : "pin " + p; };
 function htmlBloques(p, r) {
-  const c = circuitoDe(r.cables, r.sensores), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
+  const c = circuitoDe(r.cables, r.sensores, r.controlador), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
   /* Un valor: número, o una variable si ya hay alguna; con «dig», también lo que lee un pin */
   const val = (v, f, t, a, b, dig) => { const O = [...(dig ? selPin() : []), ...(dig === 2 ? [] : [["n", "número"]]), ...vars(v)], k = v.k === "num" ? "n" : v.k === "dig" ? "p:" + v.pin : "v:" + v.name; return `${O.length > 1 ? `<select data-v="${f}" aria-label="${t}: tipo" ${dis} class="${v.k === "num" ? "mini" : ""}">${opc(k, O)}</select>` : ""}${v.k === "num" ? `<input type="number" data-n="${f}" min="${a}" max="${b}" value="${v.n}" aria-label="${t}" ${dis}>` : ""}`; };
   const pila = (L, k) => `<div class="pila ${ed.pila === k && ed.sel == null ? "aqui" : ""}" data-p="${k}">${L.map(uno).join("") || '<span class="vacia">Pon bloques aquí</span>'}</div>`;
@@ -2846,7 +2876,7 @@ document.addEventListener("keydown", (e) => { if (pantalla !== "programar" || fi
 
 /* ---------- Prueba en vivo ---------- */
 function infoProgramar(el) {
-  const c = corredores[0], r = c.r, k = circuitoDe(r.cables, r.sensores), S = sensoresDe(r), id = campoAct();
+  const c = corredores[0], r = c.r, k = circuitoDe(r.cables, r.sensores, r.controlador), S = sensoresDe(r), id = campoAct();
   el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(PISTAS).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
     ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}">${c.fin === "llego" ? (mis && mis.campo && faltaEnMision(mis, r.prog)) || `¡Llegó en ${coma(c.t, 2)} s!` : porque(c)}</p>` : ""}
     <h3>Sensores en vivo</h3>${S.map((s) => { const n = "s" + s.pin, p = k.pinDe(n); return `<p class="viv"><span>${esc(nombreSensor(n, r.sensores))}<small>${p ? "pin " + p : "sin pin"}${k.sen[n] ? "" : " · apagado"}</small></span><b data-viv="${n}">–</b></p>`; }).join("")}

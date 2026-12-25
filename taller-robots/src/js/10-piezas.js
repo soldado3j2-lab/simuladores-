@@ -5,12 +5,12 @@
 const PRESUPUESTO = 100;
 const PIEZAS = {
   chasis: {
-    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; se agarra menos en las curvas", cuesta: 15, masa: 0.25, largo: 0.13, ancho: 0.10, via: 0.13, agarre: -0.03 },
-    largo: { nombre: "Largo", que: "Estable y con espacio para todo; le cuesta girar", cuesta: 10, masa: 0.31, largo: 0.20, ancho: 0.11, via: 0.14, agarre: 0.07 },
-    ancho: { nombre: "Ancho", que: "Muy firme en las curvas; pesado", cuesta: 20, masa: 0.38, largo: 0.16, ancho: 0.15, via: 0.17, agarre: 0.17 },
-    redondo: { nombre: "Redondo", que: "Gira parejo, sin esquinas que se enganchen; peso medio", cuesta: 10, masa: 0.30, largo: 0.15, ancho: 0.14, via: 0.15, agarre: 0.09 },
-    flecha: { nombre: "Flecha", que: "Punta liviana: cambia de dirección rápido; poco agarre atrás", cuesta: 15, masa: 0.27, largo: 0.15, ancho: 0.10, via: 0.14, agarre: 0.03 },
-    cuatro: { nombre: "4 × 4", que: "Cuatro motores: el doble de fuerza y pasa mejor la tierra; pesa más y le cuesta girar", cuesta: 30, masa: 0.45, largo: 0.19, ancho: 0.14, via: 0.16, agarre: 0.08, motores: 4 },
+    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; se agarra menos en las curvas", cuesta: 10, masa: 0.25, largo: 0.13, ancho: 0.10, via: 0.13, agarre: -0.03 },
+    largo: { nombre: "Largo", que: "Estable y con espacio para todo; le cuesta girar", cuesta: 5, masa: 0.31, largo: 0.20, ancho: 0.11, via: 0.14, agarre: 0.07 },
+    ancho: { nombre: "Ancho", que: "Muy firme en las curvas; pesado", cuesta: 15, masa: 0.38, largo: 0.16, ancho: 0.15, via: 0.17, agarre: 0.17 },
+    redondo: { nombre: "Redondo", que: "Gira parejo, sin esquinas que se enganchen; peso medio", cuesta: 5, masa: 0.30, largo: 0.15, ancho: 0.14, via: 0.15, agarre: 0.09 },
+    flecha: { nombre: "Flecha", que: "Punta liviana: cambia de dirección rápido; poco agarre atrás", cuesta: 10, masa: 0.27, largo: 0.15, ancho: 0.10, via: 0.14, agarre: 0.03 },
+    cuatro: { nombre: "4 × 4", que: "Cuatro motores: el doble de fuerza y pasa mejor la tierra; pesa más y le cuesta girar", cuesta: 25, masa: 0.45, largo: 0.19, ancho: 0.14, via: 0.16, agarre: 0.08, motores: 4 },
   },
   ruedas: {
     chicas: { nombre: "Chicas", que: "52 mm. Arrancan y frenan con fuerza; menos velocidad y sufren en la tierra", cuesta: 5, radio: 0.026, agarre: 0.70, masa: 0.022 },
@@ -27,7 +27,15 @@ const PIEZAS = {
   bateria: {
     nueve: { nombre: "9 V", que: "Muy liviana y barata, pero entrega poca corriente: los motores pierden fuerza", cuesta: 5, masa: 0.05, volt: 1, fuerza: 0.78 },
     pilas: { nombre: "4 pilas AA", que: "6 voltios. Buena fuerza; es la más pesada", cuesta: 10, masa: 0.115, volt: 1, fuerza: 1 },
-    litio: { nombre: "2 de litio", que: "7,4 voltios: más velocidad y más fuerza; cara. En el robot real, úsala con tu profesor", cuesta: 25, masa: 0.1, volt: 1.14, fuerza: 1.14 },
+    litio: { nombre: "2 de litio", que: "7,4 voltios: más velocidad y más fuerza; cara", cuesta: 25, masa: 0.1, volt: 1.14, fuerza: 1.14 },
+  },
+  /* Controlador de motores. volt y fuerza: cuánto llega al motor; fuerza4: lo mismo con los cuatro motores del 4 × 4, que piden el doble.
+     et: cómo se llama cada pin en esa placa. extra: pines X1, X2… que también van a 5V: [nombre, a quién enciende (ab = todo, a = OUT1 y OUT2, b = OUT3 y OUT4), para qué] */
+  controlador: {
+    l298: { nombre: "L298N", que: "Aguanta mucha corriente, ideal para cuatro motores. Pesado, porque lleva un disipador. El más fácil de conectar", cuesta: 5, masa: 0.028, volt: 1, fuerza: 1, fuerza4: 1, et: {}, extra: [] },
+    l293: { nombre: "L293D", que: "Gratis y liviano. Da poca corriente: los motores empujan menos, sobre todo si son cuatro", cuesta: 0, masa: 0.008, volt: 1, fuerza: 0.82, fuerza4: 0.42, et: { "+12V": "VS", OUT1: "1Y", OUT2: "2Y", OUT3: "3Y", OUT4: "4Y", IN1: "1A", IN2: "2A", IN3: "3A", IN4: "4A" }, extra: [["VSS", "ab", "enciende el chip"], ["EN1", "a", "activa las salidas 1Y y 2Y"], ["EN2", "b", "activa las salidas 3Y y 4Y"]] },
+    drv: { nombre: "DRV8833", que: "Muy liviano y desperdicia poca energía: algo más de velocidad. No da abasto con cuatro motores", cuesta: 10, masa: 0.003, volt: 1.06, fuerza: 0.95, fuerza4: 0.5, et: { "+12V": "VM" }, extra: [["EEP", "ab", "despierta la placa"]] },
+    tb: { nombre: "TB6612", que: "El más eficiente: más velocidad y más fuerza. Es caro, lleva más cables y pierde fuerza con cuatro motores", cuesta: 15, masa: 0.004, volt: 1.09, fuerza: 1.05, fuerza4: 0.66, et: { "+12V": "VM", IN1: "AIN1", IN2: "AIN2", IN3: "BIN1", IN4: "BIN2", OUT1: "AO1", OUT2: "AO2", OUT3: "BO1", OUT4: "BO2" }, extra: [["VCC", "ab", "enciende el chip"], ["STBY", "ab", "saca la placa del modo dormido"], ["PWMA", "a", "activa las salidas AO1 y AO2"], ["PWMB", "b", "activa las salidas BO1 y BO2"]] },
   },
   apoyo: {
     patin: { nombre: "Patín", que: "Un pedazo de MDF pulido. Gratis, pero roza y frena", cuesta: 0, masa: 0.003, roce: 0.5, freno: 2.5 },
@@ -64,31 +72,32 @@ function limpiarRobot(r) {
     nombre: String(r.nombre ?? "Mi robot").replace(/[<>&"'`]/g, "").trim().slice(0, 16) || "Mi robot",
     color: COLORES.includes(r.color) ? r.color : COLORES[0], color2: COLORES.includes(r.color2) ? r.color2 : COLORES[7],
     chasis: de(PIEZAS.chasis, r.chasis, "largo"), ruedas: de(PIEZAS.ruedas, r.ruedas, "medianas"), motores: de(PIEZAS.motores, r.motores, "rapidos"),
-    bateria: de(PIEZAS.bateria, r.bateria, "pilas"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
+    bateria: de(PIEZAS.bateria, r.bateria, "pilas"), controlador: de(PIEZAS.controlador, r.controlador, "l298"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
     cara: de(ESTILO.cara, r.cara, "feliz"), arriba: de(ESTILO.arriba, r.arriba, "nada"), herramienta: de(ESTILO.herramienta, r.herramienta, "nada"), material: de(ESTILO.material, r.material, "mdf"),
     sensores: num("sensores", 2), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
   /* Programa y cables propios; sin ellos (null) es un robot de ejemplo: usa «programa» y la conexión base */
-  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores) : null;
+  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores, q.controlador) : null;
   return q;
 }
 const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;
 /* El 4 × 4 se apoya en sus cuatro ruedas: no paga ni usa rueda de apoyo */
-const costo = (r) => ["chasis", "ruedas", "motores", "bateria"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
+const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
 
+/* La masa del L298N ya está contada dentro de la del chasis: los demás controladores descuentan la diferencia */
 /* Lo que la física necesita, calculado una vez a partir de las piezas */
 function fichaDe(r) {
-  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], c4 = es4(r), nr = c4 ? 4 : 2;
+  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], d = PIEZAS.controlador[r.controlador], c4 = es4(r), nr = c4 ? 4 : 2;
   const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
-  const masa = c.masa + nr * w.masa + b.masa + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 : 1);
+  const masa = c.masa + nr * w.masa + b.masa + (d.masa - PIEZAS.controlador.l298.masa) + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 * d.fuerza4 : d.fuerza), volt = b.volt * d.volt;
   return {
-    masa, via: c.via, radio: w.radio, giro: m.giro * b.volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
+    masa, via: c.via, radio: w.radio, giro: m.giro * volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
     /* inercia: el cuerpo, más lo que va lejos del eje (sensores en su brazo, cara y herramienta adelante) */
     inercia: (masa * (c.largo * c.largo + c.ancho * c.ancho)) / 8 + r.sensores * 0.012 * brazo * brazo + adelante * (c.largo * 0.6) ** 2,
     roce: c4 ? 0.06 : a.roce, freno: c4 ? 6 : a.freno, /* freno: cuánto se opone a girar (en el 4 × 4 las ruedas se arrastran de lado) */
     tierra: (1.5 * 0.0325) / w.radio * (c4 ? 0.55 : 1), /* cuánto lo frena la tierra (m/s²) */
-    vmax: m.giro * b.volt * w.radio, empuje: (2 * par) / w.radio / masa, estilo,
+    vmax: m.giro * volt * w.radio, empuje: (2 * par) / w.radio / masa, estilo,
   };
 }
 /* Dónde está cada sensor respecto al eje de las ruedas (x adelante, y a la izquierda, en metros), con su pin */

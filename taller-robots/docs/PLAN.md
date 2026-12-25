@@ -33,7 +33,10 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 2. **Programar y conectar (hecha, 25-dic-2026).** El profesor eligió: misiones hechas desde cero, conexiones guiadas al inicio y libres después, y para competir
    se exigen conexiones correctas y programa propio (un ejemplo sin cambios no vale). Hay editor de bloques, tablero de conexiones (Arduino, protoboard, controlador
    tipo L298N, motores, sensores y batería) que se comporta como los cables puestos, prueba con sensores en vivo y 8 misiones: enciende, mueve las ruedas,
-   gira y detente, el robot ve, sigue la línea, no la pierdas, el robot dañado y primera carrera. **Por confirmar:** si el controlador del colegio es un L298N.
+   gira y detente, el robot ve, sigue la línea, no la pierdas, el robot dañado y primera carrera.
+   Todo es virtual (decisión del profesor, 25-dic-2026), así que se elige entre cuatro controladores, cada uno con su costo, su efecto en la carrera y su conexión:
+   L298N (5 puntos, el mejor con cuatro motores), L293D (0, débil), DRV8833 (10, liviano y rápido) y TB6612 (15, el más rápido y el de más cables).
+   Los pines extra (`extra` en `PIEZAS.controlador`) van a 5V; al sumar los controladores, cada chasis bajó 5 puntos para que el presupuesto siga en 100.
 3. **Exportar robots y sumo.** Archivo o código del robot, sin internet; aquí los robots sí se empujan (peso y agarre cuentan distinto). La pala, el montacargas y la pinza hoy solo se ven y pesan: su uso llega aquí.
 4. **Los demás robots:** explorador (IR), buscador de luz (LDR), agricultor (humedad de suelo), rescatista (termistor, DHT11), todoterreno (inclinación, agua), obediente (sonido).
 5. **Torneo del curso, lecciones de Aprende y nota.**
@@ -63,7 +66,7 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
     node tests/probar_taller.js          simulación
     node tests/probar_piezas.js          dibujo de todas las piezas
     node tests/probar_misiones.js        conexiones y las 8 misiones con su solución
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,carrera,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 El modelo es simplificado (motor de corriente continua, inercia y agarre): sirve para comparar robots, no para predecir el tiempo exacto de uno real.

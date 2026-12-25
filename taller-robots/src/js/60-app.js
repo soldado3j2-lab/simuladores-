@@ -26,18 +26,19 @@ const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progA
 const campoAct = () => (mis && mis.campo) || idPista;
 /* Deshacer: c = cables, p = programa */
 const hist = { c: [], p: [] }, recuerda = (k, v) => { hist[k].push(JSON.stringify(v)); if (hist[k].length > 40) hist[k].shift(); };
-function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
+function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
 function ponProg(p, sinHist, campo) { if (!sinHist) recuerda("p", progAct()); p = limpiarProg(p); if (mis && mis.prog === "aparte") av.prog[mis.id] = p; else mio.prog = p; guardar(); if (campo) pintaLuego(); else pintaProg(); }
 function pintaProg() { ed.luego = 0; if (pantalla !== "programar") return; if (corriendo || corredores[0]?.fin) corriendo = false; montarPista(); $("#cuenta").textContent = ""; entraProgramar(); info(); }
 function deshacer(k) { const v = hist[k].pop(); if (!v) return; if (k === "c") ponCables(JSON.parse(v), true); else { ed.sel = null; ponProg(JSON.parse(v), true); } }
 
 /* ---------- Misiones ---------- */
-const estadoMis = () => { const r = robotAct(); return { r, prog: r.prog, c: circuitoDe(r.cables, r.sensores) }; };
+const estadoMis = () => { const r = robotAct(); return { r, prog: r.prog, c: circuitoDe(r.cables, r.sensores, r.controlador) }; };
 const pasoListo = (s, k) => !!s.ok(k);
-const siguientePaso = () => { const k = estadoMis(); return (mis && mis.pasos && mis.pasos.find((s) => !pasoListo(s, k))) || {}; };
+const pasosMis = () => (mis && pasosDe(mis, robotAct())) || [];
+const siguientePaso = (P = pasosMis()) => { const k = estadoMis(); return P.find((s) => !pasoListo(s, k)) || {}; };
 function panelPasos(donde) {
-  if (!mis || !mis.pasos) return ""; const k = estadoMis(), sig = siguientePaso(), otro = sig.ve && sig.ve !== donde, L = donde === "programar" ? mis.pasos.filter((s) => s === sig) : mis.pasos, hechos = mis.pasos.filter((s) => pasoListo(s, k)).length;
-  return `<h2>Paso a paso</h2>${L.length < mis.pasos.length ? `<p class="que">${hechos} de ${mis.pasos.length} pasos listos${sig.t ? "" : ". Ahora toca Probar."}</p>` : ""}<ol class="pasos" style="counter-reset:p ${L.length === 1 ? mis.pasos.indexOf(sig) : 0}">${L.map((s) => { const ok = pasoListo(s, k); return `<li class="${ok ? "ok" : s === sig ? "sig" : ""}">${s.t}</li>`; }).join("")}</ol>${otro ? `<button class="ir" data-ir="${sig.ve}">${sig.ve === "programar" ? "Ir a programar" : "Ir a conectar"}</button>` : !sig.t && donde === "conectar" && mis.campo ? '<button class="ir" data-ir="programar">Ir a probar</button>' : ""}`;
+  if (!mis || !mis.pasos) return ""; const k = estadoMis(), P = pasosMis(), sig = siguientePaso(P), otro = sig.ve && sig.ve !== donde, L = donde === "programar" ? P.filter((s) => s === sig) : P, hechos = P.filter((s) => pasoListo(s, k)).length;
+  return `<h2>Paso a paso</h2>${L.length < P.length ? `<p class="que">${hechos} de ${P.length} pasos listos${sig.t ? "" : ". Ahora toca Probar."}</p>` : ""}<ol class="pasos" style="counter-reset:p ${L.length === 1 ? P.indexOf(sig) : 0}">${L.map((s) => { const ok = pasoListo(s, k); return `<li class="${ok ? "ok" : s === sig ? "sig" : ""}">${s.t}</li>`; }).join("")}</ol>${otro ? `<button class="ir" data-ir="${sig.ve}">${sig.ve === "programar" ? "Ir a programar" : "Ir a conectar"}</button>` : !sig.t && donde === "conectar" && mis.campo ? '<button class="ir" data-ir="programar">Ir a probar</button>' : ""}`;
 }
 function barraMision() {
   const el = $("#mision"); el.hidden = !mis; if (!mis) return;
@@ -117,7 +118,7 @@ function terminar() {
 const pz = (campo, tabla, r, fijo, col = 3) => `<div class="pz c${col}">${Object.entries(tabla).map(([k, v]) => `<button data-op="${campo}" data-v="${k}" class="${r[campo] === k ? "on" : ""}" ${fijo ? "disabled" : ""} aria-pressed="${r[campo] === k}">${icono(campo, k, r)}<span>${v.nombre}</span><small>${v.cuesta != null ? v.cuesta + " puntos" : v.masa ? Math.round(v.masa * 1000) + " g" : "0 g"}</small></button>`).join("")}</div>${tabla[r[campo]].que ? `<p class="que">${tabla[r[campo]].que}.</p>` : ""}`;
 const colores = (campo, t, r, fijo) => `<h3>${t}</h3><div class="cols">${COLORES.map((c) => `<button data-color="${c}" data-campo="${campo}" class="${c === r[campo] ? "on" : ""}" style="background:${c}" ${fijo ? "disabled" : ""} aria-label="Color ${c}"></button>`).join("")}</div>`;
 const PEST = {
-  base: ["Base", (r, x) => `<h3>Chasis</h3>${pz("chasis", PIEZAS.chasis, r, x)}<h3>Batería</h3>${pz("bateria", PIEZAS.bateria, r, x)}<h3>Material <span>solo cambia el peso</span></h3>${pz("material", ESTILO.material, r, x)}`],
+  base: ["Base", (r, x) => `<h3>Chasis</h3>${pz("chasis", PIEZAS.chasis, r, x)}<h3>Batería</h3>${pz("bateria", PIEZAS.bateria, r, x)}<h3>Controlador de motores <span>cada uno se conecta distinto</span></h3>${pz("controlador", PIEZAS.controlador, r, x, 2)}<h3>Material <span>solo cambia el peso</span></h3>${pz("material", ESTILO.material, r, x)}`],
   mover: ["Ruedas", (r, x) => `<h3>Ruedas</h3>${pz("ruedas", PIEZAS.ruedas, r, x)}<h3>Motores</h3>${pz("motores", PIEZAS.motores, r, x)}<h3>Apoyo de adelante</h3>${es4(r) ? '<p class="que">El 4 × 4 se apoya en sus cuatro ruedas: no lleva.</p>' : pz("apoyo", PIEZAS.apoyo, r, x)}`],
   ver: ["Sensores", (r, x) => `<h3>Sensores IR <span>${CUESTA_SENSOR} puntos cada uno</span></h3><div class="op">${[1, 2, 3].map((n) => `<button data-sen="${n}" class="${r.sensores === n ? "on" : ""}" ${x ? "disabled" : ""}>${n}</button>`).join("")}</div>${r.sensores > 1 ? des("separacion", "Separación", " cm", r, x) : ""}${des("avance", "Distancia a las ruedas", " cm", r, x)}<p class="que">Lejos de las ruedas ven antes la curva, pero el robot se mueve más bruscamente. Los ojos se encienden cuando su sensor ve la línea.</p>`],
   estilo: ["Estilo", (r, x) => `<p class="que">No cuesta puntos, pero pesa: un robot más pesado arranca más lento.</p><h3>Cara</h3>${pz("cara", ESTILO.cara, r, x)}<h3>Encima</h3>${pz("arriba", ESTILO.arriba, r, x)}<h3>Adelante</h3>${pz("herramienta", ESTILO.herramienta, r, x)}${r.herramienta === "nada" ? "" : '<p class="que">En las carreras va levantada y solo pesa. Servirá para empujar y cargar en otros retos.</p>'}${colores("color", "Color principal", r, x)}${colores("color2", "Color de los aros y detalles", r, x)}`],
@@ -181,7 +182,7 @@ document.addEventListener("click", (e) => {
   else if (b.id === "bIr") correr(); else if (b.id === "bPc") reporte(); else if (d.cam) ponerCamara(d.cam);
   else if (d.ver) { ver = +d.ver; montarTaller(); lado(); info(); }
   else if (d.pista) { idPista = d.pista; montarPista(); lado(); info(); }
-  else if (d.op) cambia(d.op, d.v); else if (d.sen) cambia("sensores", +d.sen); else if (d.color) cambia(d.campo, d.color);
+  else if (d.ctl) { mio = limpiarMio({ ...mio, controlador: d.ctl }); hist.c = []; guardar(); entraConectar(); barraMision(); revisaMision(); } else if (d.op) cambia(d.op, d.v); else if (d.sen) cambia("sensores", +d.sen); else if (d.color) cambia(d.campo, d.color);
   else if (d.pest) { pest = d.pest; lado(); $("#lado").scrollTop = 0; } else if (d.sep) { sep = +d.sep; mundo._taller = false; montarTaller(); botonesCamara(); }
   else if (d.copia) { mio = limpiarMio({ ...EJEMPLOS_R[ver - 1], nombre: mio.nombre, prog: mio.prog, cables: mio.cables }); ver = 0; guardar(); montarTaller(); lado(); info(); }
   else if (d.ino) { const r = d.ino === "act" ? robotAct() : todos()[ver]; $("#dlgC").innerHTML = `<h2>Código Arduino de ${esc(r.nombre)}</h2><p>Es el mismo programa, listo para el Arduino IDE. Usa los mismos pines que tus conexiones. Negro = HIGH.</p><pre></pre><button class="sec" data-pc="1">Copiar</button>`; $("#dlgC pre").textContent = codigoIno(r); abreDlg(); }

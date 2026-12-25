@@ -5,19 +5,22 @@
 const PIEZAS_C = {
   bat: { nombre: "Batería", pines: ["+", "−"], cabe: 2 },
   uno: { nombre: "Arduino", pines: [...PINES.map(String), "5V", "GND1", "GND2", "VIN"] },
-  drv: { nombre: "Controlador", pines: ["+12V", "GND", "IN1", "IN2", "IN3", "IN4", "OUT1", "OUT2", "OUT3", "OUT4"] },
+  drv: { nombre: "Controlador", pines: ["+12V", "GND", "IN1", "IN2", "IN3", "IN4", "OUT1", "OUT2", "OUT3", "OUT4", "X1", "X2", "X3", "X4"] },
   mi: { nombre: "Motor izquierdo", pines: ["+", "−"] }, md: { nombre: "Motor derecho", pines: ["+", "−"] },
   s2: { nombre: "Sensor izquierdo", pines: ["+", "−", "OUT"] }, s3: { nombre: "Sensor derecho", pines: ["+", "−", "OUT"] }, s4: { nombre: "Sensor del centro", pines: ["+", "−", "OUT"] },
   "r+": { nombre: "Riel +", riel: 10 }, "r-": { nombre: "Riel −", riel: 10 },
 };
 for (let c = 1; c <= 10; c++) PIEZAS_C["c" + c] = { nombre: "Columna " + c, riel: 3 };
 const DOBLES = new Set(["bat:+", "bat:−", "drv:+12V", "drv:GND"]); /* bornes con tornillo: entran dos cables */
+/* Controlador del robot y cómo se llama un pin en su placa */
+const ctlDe = (k) => PIEZAS.controlador[k] || PIEZAS.controlador.l298;
+const etDrv = (b, k) => { const c = ctlDe(k); return b[0] === "X" ? (c.extra[+b[1] - 1] || ["—"])[0] : c.et[b] || b; };
 const existePunto = (id) => { if (typeof id !== "string") return false; const i = id.indexOf(":"), a = id.slice(0, i), b = id.slice(i + 1); if (!Object.prototype.hasOwnProperty.call(PIEZAS_C, a)) return false; const q = PIEZAS_C[a]; return q.riel ? /^([1-9]|10)$/.test(b) && +b <= q.riel : q.pines.includes(b); };
 const nombreSensor = (id, n) => (n === 1 ? "Sensor" : PIEZAS_C[id].nombre);
-function nombrePunto(id, n = 2) {
+function nombrePunto(id, n = 2, ctl = "l298") {
   const i = id.indexOf(":"), a = id.slice(0, i), b = id.slice(i + 1), q = PIEZAS_C[a]; if (q.riel) return a[0] === "r" ? q.nombre.toLowerCase() + " del protoboard" : q.nombre.toLowerCase() + " del protoboard";
   if (a === "uno") return /^\d/.test(b) && b !== "5V" ? `pin ${b} del Arduino` : `${b.replace(/GND\d/, "GND")} del Arduino`;
-  if (a === "drv") return `${b} del controlador`; if (a === "bat") return `${b} de la batería`;
+  if (a === "drv") return `${etDrv(b, ctl)} del controlador`; if (a === "bat") return `${b} de la batería`;
   return `${b} del ${(a[0] === "s" ? nombreSensor(a, n) : q.nombre).toLowerCase()}`;
 }
 const redDe = (id) => { const i = id.indexOf(":"), a = id.slice(0, i); return PIEZAS_C[a].riel ? a : id.startsWith("uno:GND") ? "uno:GND" : id; };
@@ -25,34 +28,36 @@ const haySensor = (id, n) => id === "s2" || (id === "s3" && n > 1) || (id === "s
 const COL_CABLE = ["#D7262B", "#20242B", "#2E6FCE", "#23A455", "#E08A00", "#8A4FD6", "#E2559A", "#0E8C9B"];
 
 /* Deja solo cables válidos: puntos que existen, piezas que el robot tiene y sin meter dos cables en un agujero de uno */
-function limpiarCables(L, sensores) {
-  const uso = new Map(), R = []; if (!Array.isArray(L)) return R;
+function limpiarCables(L, sensores, ctl = "l298") {
+  const uso = new Map(), R = [], nx = ctlDe(ctl).extra.length; if (!Array.isArray(L)) return R;
   for (const w of L) {
     if (!Array.isArray(w) || R.length >= 60 || !existePunto(w[0]) || !existePunto(w[1]) || redDe(w[0]) === redDe(w[1])) continue;
-    if ([w[0], w[1]].some((p) => /^s\d:/.test(p) && !haySensor(p.slice(0, 2), sensores)) || [w[0], w[1]].some((p) => (uso.get(p) || 0) >= (DOBLES.has(p) ? 2 : 1))) continue;
+    if ([w[0], w[1]].some((p) => /^s\d:/.test(p) && !haySensor(p.slice(0, 2), sensores)) || [w[0], w[1]].some((p) => p.startsWith("drv:X") && +p[5] > nx) || [w[0], w[1]].some((p) => (uso.get(p) || 0) >= (DOBLES.has(p) ? 2 : 1))) continue;
     for (const p of [w[0], w[1]]) uso.set(p, (uso.get(p) || 0) + 1); R.push([w[0], w[1], COL_CABLE.includes(w[2]) ? w[2] : COL_CABLE[2]]);
   }
   return R;
 }
 /* Conexión de los robots de ejemplo, y la que siguen las misiones guiadas */
-function cablesBase(sensores) {
+function cablesBase(sensores, ctl = "l298") {
   const [R, N, A, V, M, L] = COL_CABLE, W = [["bat:+", "drv:+12V", R], ["bat:−", "drv:GND", N], ["drv:+12V", "uno:VIN", R], ["drv:GND", "uno:GND1", N],
     ["mi:+", "drv:OUT1", R], ["mi:−", "drv:OUT2", N], ["md:+", "drv:OUT3", R], ["md:−", "drv:OUT4", N], ["uno:5", "drv:IN1", M], ["uno:6", "drv:IN2", L], ["uno:9", "drv:IN3", A], ["uno:10", "drv:IN4", V], ["uno:5V", "r+:1", R], ["uno:GND2", "r-:1", N]];
   ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)).forEach((s, i) => W.push([s + ":+", "r+:" + (i + 3), R], [s + ":−", "r-:" + (i + 3), N], [s + ":OUT", "uno:" + (i + 2), [V, A, M][i]]));
+  ctlDe(ctl).extra.forEach((_, i) => W.push(["drv:X" + (i + 1), "r+:" + (i + 7), R]));
   return W;
 }
 
 /* Calcula el circuito una vez; «motor» se llama en cada paso de la simulación */
-function circuitoDe(cables, sensores) {
+function circuitoDe(cables, sensores, ctl = "l298") {
   const par = new Map(), raiz = (a) => { while (par.has(a) && par.get(a) !== a) a = par.get(a); return a; }, red = (id) => raiz(redDe(id));
   for (const [a, b] of cables) { const x = red(a), y = red(b); if (x !== y) par.set(x, y); }
-  const S = ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)), mal = [], une = (a, b) => red(a) === red(b), di = (id) => nombrePunto(id, sensores);
+  const S = ["s2", "s3", "s4"].filter((s) => haySensor(s, sensores)), mal = [], une = (a, b) => red(a) === red(b), di = (id) => nombrePunto(id, sensores, ctl), et = (b) => etDrv(b, ctl), X = ctlDe(ctl).extra.map(([n, para, que], i) => ({ id: "drv:X" + (i + 1), n, para, que }));
   const pon = (t, ...p) => { if (!mal.some((m) => m.t === t)) mal.push({ t, p }); };
   /* 1. Lo que quema algo: con uno de estos no se enciende nada */
   if (une("bat:+", "bat:−")) pon("Cortocircuito: el + y el − de la batería están unidos. En la vida real se calienta y se puede dañar.", "bat:+", "bat:−");
   else {
     if (une("bat:+", "uno:GND1") || (une("bat:−", "uno:VIN"))) pon("El Arduino está al revés: el + de la batería va a VIN y el − a GND.", "uno:VIN", "uno:GND1");
-    if (une("bat:+", "drv:GND") || une("bat:−", "drv:+12V")) pon("El controlador está al revés: el + de la batería va a +12V y el − a GND.", "drv:+12V", "drv:GND");
+    if (une("bat:+", "drv:GND") || une("bat:−", "drv:+12V")) pon(`El controlador está al revés: el + de la batería va a ${et("+12V")} y el − a GND.`, "drv:+12V", "drv:GND");
+    for (const x of X) if (une("bat:+", x.id)) pon(`${x.n} del controlador recibe el voltaje de la batería y se puede quemar. Va a 5V.`, x.id);
     if (une("bat:+", "uno:5V")) pon("La batería llega al pin 5V del Arduino y lo puede quemar. Va a VIN.", "uno:5V");
   }
   if (une("uno:5V", "uno:GND1") || une("uno:5V", "bat:−")) pon("Cortocircuito: 5V y GND del Arduino están unidos.", "uno:5V", "uno:GND1");
@@ -62,7 +67,7 @@ function circuitoDe(cables, sensores) {
   for (const p of PINES) {
     for (const [f, n] of FUERZA) if (une(pin(p), f)) pon(`El pin ${p} del Arduino está unido directo a ${n}. Se puede dañar: quita ese cable.`, pin(p), f);
     for (const m of ["mi:+", "mi:−", "md:+", "md:−"]) if (une(pin(p), m)) pon(`El pin ${p} está unido directo a un motor. Un pin da 40 mA y el motor pide mucho más: usa el controlador.`, pin(p), m);
-    for (const o of OUT) if (une(pin(p), o)) pon(`El pin ${p} está unido a ${di(o)}: ahí sale la fuerza del motor. Los pines van a IN1, IN2, IN3 e IN4.`, pin(p), o);
+    for (const o of OUT) if (une(pin(p), o)) pon(`El pin ${p} está unido a ${di(o)}: ahí sale la fuerza del motor. Los pines van a ${et("IN1")}, ${et("IN2")}, ${et("IN3")} y ${et("IN4")}.`, pin(p), o);
   }
   for (const s of S) {
     for (const [f, n] of FUERZA) if (une(s + ":OUT", f)) pon(`OUT del ${nombreSensor(s, sensores).toLowerCase()} está unido a ${n}. OUT va a un pin del Arduino.`, s + ":OUT", f);
@@ -72,28 +77,31 @@ function circuitoDe(cables, sensores) {
   }
   /* 2. Qué está encendido */
   const sano = !mal.length, ard = sano && une("bat:+", "uno:VIN") && une("bat:−", "uno:GND1"), drv = sano && une("bat:+", "drv:+12V") && une("bat:−", "drv:GND"), sen = {}, pinSensor = {};
+  /* El 5V sale del Arduino: sin él, los pines extra no encienden nada */
+  const faltaX = X.filter((x) => !(ard && une(x.id, "uno:5V"))), mitad = (m) => drv && !faltaX.some((x) => x.para === "ab" || x.para === m), on = [mitad("a"), mitad("b")];
   for (const s of S) { sen[s] = ard && une(s + ":+", "uno:5V") && une(s + ":−", "uno:GND1"); for (const p of PINES) if (une(s + ":OUT", pin(p))) pinSensor[p] = s; }
   /* 3. De dónde recibe cada entrada del controlador y a qué salida va cada pata de los motores */
   const ent = [1, 2, 3, 4].map((k) => { const id = "drv:IN" + k, p = PINES.filter((x) => une(pin(x), id)); return p.length ? { p } : { v: une(id, "uno:5V") ? 1 : 0 }; });
   const pata = (id) => { const k = OUT.findIndex((o) => une(o, id)); return k < 0 ? null : k; }, mot = { i: [pata("mi:+"), pata("mi:−")], d: [pata("md:+"), pata("md:−")] };
   const nivel = (k, pwm) => { const e = ent[k]; if (!e.p) return e.v; let v = 0; for (const p of e.p) { const x = pwm[p] || 0; v = Math.max(v, PINES_PWM.includes(p) ? x / 255 : x >= 128 ? 1 : 0); } return v; };
-  return { mal, ard, drv, sen, pinSensor, ent, mot, une, pinDe: (s) => PINES.find((p) => pinSensor[p] === s), motor(l, pwm) { const [a, b] = mot[l]; return !drv || a == null || b == null ? 0 : nivel(a, pwm) - nivel(b, pwm); } };
+  return { mal, ard, drv, on, faltaX, et, sen, pinSensor, ent, mot, une, pinDe: (s) => PINES.find((p) => pinSensor[p] === s), motor(l, pwm) { const [a, b] = mot[l]; return a == null || b == null || !on[a >> 1] || !on[b >> 1] ? 0 : nivel(a, pwm) - nivel(b, pwm); } };
 }
 
 /* Revisión que ve el estudiante. e: "ok", "falta" (no puede competir), "mal" (daña algo) u "ojo" (funciona, pero conviene mirarlo) */
 function revisar(r) {
-  const prog = r.prog || limpiarProg({}), c = circuitoDe(r.cables || [], r.sensores), L = [], pon = (e, t, p = []) => L.push({ e, t, p }), [a, b, d, f] = prog.pm, S = ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores));
+  const prog = r.prog || limpiarProg({}), c = circuitoDe(r.cables || [], r.sensores, r.controlador), L = [], pon = (e, t, p = []) => L.push({ e, t, p }), [a, b, d, f] = prog.pm, S = ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores));
   for (const m of c.mal) pon("mal", m.t, m.p);
   if (!c.mal.length) {
     pon(c.ard ? "ok" : "falta", c.ard ? "El Arduino está encendido." : "El Arduino no tiene energía: VIN va al + de la batería y GND al −.", c.ard ? [] : ["uno:VIN", "uno:GND1"]);
-    pon(c.drv ? "ok" : "falta", c.drv ? "El controlador está encendido." : "El controlador no tiene energía: +12V va al + de la batería y GND al −.", c.drv ? [] : ["drv:+12V", "drv:GND"]);
+    pon(c.drv ? "ok" : "falta", c.drv ? "El controlador tiene energía." : `El controlador no tiene energía: ${c.et("+12V")} va al + de la batería y GND al −.`, c.drv ? [] : ["drv:+12V", "drv:GND"]);
+    for (const x of c.faltaX) pon("falta", `Falta unir ${x.n} del controlador con 5V: ${x.que}.`, [x.id, "r+:7"]);
     for (const [l, n, id, ad, at] of [["i", "izquierdo", "mi", a, b], ["d", "derecho", "md", d, f]]) {
-      const k = c.mot[l], otro = l === "i" ? "d" : "i"; if (k[0] == null || k[1] == null) { pon("falta", `Al motor ${n} le falta un cable: sus dos patas van a dos salidas OUT.`, [id + ":+", id + ":−"]); continue; }
+      const k = c.mot[l], otro = l === "i" ? "d" : "i"; if (k[0] == null || k[1] == null) { pon("falta", `Al motor ${n} le falta un cable: sus dos patas van a dos salidas (${c.et("OUT1")} a ${c.et("OUT4")}).`, [id + ":+", id + ":−"]); continue; }
       const gira = (x, p) => { const [u, v] = c.mot[x], q = (z) => (c.ent[z].p ? +c.ent[z].p.includes(p) : c.ent[z].v); return u == null || v == null ? 0 : q(u) - q(v); }, u = gira(l, ad), w = gira(l, at);
       if (u === 1 && w === -1) pon("ok", `El motor ${n} obedece a los pines ${ad} y ${at}.`);
       else if (u === -1 && w === 1) pon("falta", `El motor ${n} gira al revés: intercambia sus dos cables.`, [id + ":+", id + ":−"]);
-      else if (gira(otro, ad) && gira(otro, at)) pon("falta", `Los pines ${ad} y ${at} deben mover el motor ${n}, pero mueven el otro. Revisa los cables IN o los pines del programa.`, ["uno:" + ad, "uno:" + at]);
-      else pon("falta", `El motor ${n} no recibe órdenes de los pines ${ad} y ${at}. Une esos pines con las entradas IN${k[0] + 1} e IN${k[1] + 1}.`, ["uno:" + ad, "uno:" + at, "drv:IN" + (k[0] + 1), "drv:IN" + (k[1] + 1)]);
+      else if (gira(otro, ad) && gira(otro, at)) pon("falta", `Los pines ${ad} y ${at} deben mover el motor ${n}, pero mueven el otro. Revisa los cables de entrada o los pines del programa.`, ["uno:" + ad, "uno:" + at]);
+      else pon("falta", `El motor ${n} no recibe órdenes de los pines ${ad} y ${at}. Une esos pines con las entradas ${c.et("IN" + (k[0] + 1))} y ${c.et("IN" + (k[1] + 1))}.`, ["uno:" + ad, "uno:" + at, "drv:IN" + (k[0] + 1), "drv:IN" + (k[1] + 1)]);
     }
     const lee = pinesLeidos(prog);
     for (const s of S) { const n = nombreSensor(s, r.sensores), p = c.pinDe(s); if (c.sen[s] && p) pon("ok", `${n}: encendido y en el pin ${p}.`); else { const usa = lee.length && p && lee.includes(p); pon(usa ? "falta" : "ojo", c.sen[s] ? `${n}: falta unir OUT con un pin del Arduino.` : `${n}: sin energía. + va a 5V y − va a GND.`, c.sen[s] ? [s + ":OUT"] : [s + ":+", s + ":−"]); } }

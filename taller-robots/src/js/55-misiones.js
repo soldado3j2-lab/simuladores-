@@ -3,15 +3,21 @@
    donde: pantalla en la que empieza. campo: pista o campo de misión. prog: "aparte" (programa solo de esa misión), "robot" (el del robot) o "fijo".
    pasos: guía; cada uno se marca solo cuando ok() es verdad. bloques: los que aparecen. exige(prog): "" o lo que falta. */
 const pCable = (t, a, b) => ({ t, p: [a, b], ve: "conectar", ok: (k) => k.c.une(a, b) });
+/* Los pasos con los nombres de pin del controlador que lleva el robot. En las dos primeras misiones se suman sus pines extra, si tiene */
+function pasosDe(m, r) {
+  if (!m.pasos) return null; const n = (b) => etDrv(b, r.controlador), X = ctlDe(r.controlador).extra, P = m.pasos.map((s) => (typeof s.t === "function" ? { ...s, t: s.t(n) } : s));
+  if (m.extras && X.length) { const E = [pCable("Une 5V del Arduino con el riel + del protoboard.", "uno:5V", "r+:1"), ...X.map(([a, , q], i) => pCable(`Une ${a} del controlador con el riel +: ${q}.`, "drv:X" + (i + 1), "r+:" + (i + 7)))]; P.splice(m.id === "energia" ? P.length : 0, 0, ...E); }
+  return P;
+}
 const enBucle = (k, f) => { let si = false; recorreProg({ setup: [], loop: k.prog.loop }, (b) => { if (f(b)) si = true; }); return si; };
 const MISIONES = [
-  { id: "energia", nombre: "Enciende el robot", donde: "conectar", aprende: "La energía sale del + y vuelve por el −. Sin los dos caminos nada funciona.",
+  { id: "energia", extras: true, nombre: "Enciende el robot", donde: "conectar", aprende: "La energía sale del + y vuelve por el −. Sin los dos caminos nada funciona.",
     meta: "Lleva la energía de la batería al Arduino y al controlador de motores.",
-    pasos: [pCable("Une + de la batería con +12V del controlador.", "bat:+", "drv:+12V"), pCable("Une − de la batería con GND del controlador.", "bat:−", "drv:GND"), pCable("Une +12V del controlador con VIN del Arduino. En ese borne entran dos cables.", "drv:+12V", "uno:VIN"), pCable("Une GND del controlador con un GND del Arduino.", "drv:GND", "uno:GND1")],
-    gana: (k) => k.c.ard && k.c.drv },
-  { id: "ruedas", nombre: "Mueve las ruedas", donde: "conectar", campo: "recta", prog: "aparte", bloques: ["mover", "wait"], aprende: "El pin da la orden y el controlador da la fuerza. «mover» usa PWM: 0 es quieto y 255 es todo.",
+    pasos: [pCable((n) => `Une + de la batería con ${n("+12V")} del controlador.`, "bat:+", "drv:+12V"), pCable("Une − de la batería con GND del controlador.", "bat:−", "drv:GND"), pCable((n) => `Une ${n("+12V")} del controlador con VIN del Arduino. En ese borne entran dos cables.`, "drv:+12V", "uno:VIN"), pCable("Une GND del controlador con un GND del Arduino.", "drv:GND", "uno:GND1")],
+    gana: (k) => k.c.ard && k.c.on[0] && k.c.on[1] },
+  { id: "ruedas", extras: true, nombre: "Mueve las ruedas", donde: "conectar", campo: "recta", prog: "aparte", bloques: ["mover", "wait"], aprende: "El pin da la orden y el controlador da la fuerza. «mover» usa PWM: 0 es quieto y 255 es todo.",
     meta: "Conecta los motores y haz que el robot llegue al círculo verde.",
-    pasos: [pCable("Une + del motor izquierdo con OUT1.", "mi:+", "drv:OUT1"), pCable("Une − del motor izquierdo con OUT2.", "mi:−", "drv:OUT2"), pCable("Une + del motor derecho con OUT3.", "md:+", "drv:OUT3"), pCable("Une − del motor derecho con OUT4.", "md:−", "drv:OUT4"), pCable("Une el pin 5 con IN1.", "uno:5", "drv:IN1"), pCable("Une el pin 6 con IN2.", "uno:6", "drv:IN2"), pCable("Une el pin 9 con IN3.", "uno:9", "drv:IN3"), pCable("Une el pin 10 con IN4.", "uno:10", "drv:IN4"),
+    pasos: [pCable((n) => `Une + del motor izquierdo con ${n("OUT1")}.`, "mi:+", "drv:OUT1"), pCable((n) => `Une − del motor izquierdo con ${n("OUT2")}.`, "mi:−", "drv:OUT2"), pCable((n) => `Une + del motor derecho con ${n("OUT3")}.`, "md:+", "drv:OUT3"), pCable((n) => `Une − del motor derecho con ${n("OUT4")}.`, "md:−", "drv:OUT4"), pCable((n) => `Une el pin 5 con ${n("IN1")}.`, "uno:5", "drv:IN1"), pCable((n) => `Une el pin 6 con ${n("IN2")}.`, "uno:6", "drv:IN2"), pCable((n) => `Une el pin 9 con ${n("IN3")}.`, "uno:9", "drv:IN3"), pCable((n) => `Une el pin 10 con ${n("IN4")}.`, "uno:10", "drv:IN4"),
       { t: "Pasa a Programar y pon «mover ruedas» dentro de «repetir siempre», con el mismo número en las dos ruedas.", ve: "programar", ok: (k) => enBucle(k, (b) => b.type === "mover" && b.i.k === "num" && b.i.n > 0 && b.i.n === b.d.n) }] },
   { id: "parar", nombre: "Gira y detente", donde: "programar", campo: "giro", prog: "aparte", bloques: ["mover", "wait"], aprende: "Las órdenes se cumplen en fila. Una rueda sigue con la última orden hasta que le des otra.",
     meta: "Avanza, gira a la izquierda y detente dentro del círculo verde.",
