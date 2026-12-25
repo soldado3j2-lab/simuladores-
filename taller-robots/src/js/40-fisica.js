@@ -11,14 +11,16 @@ class Corredor {
   leerSensores() { const c = Math.cos(this.a), s = Math.sin(this.a); for (const q of this.sen) q.ve = this.p.negro(this.x + (c * q.x - s * q.y) * 100, this.y + (s * q.x + c * q.y) * 100); }
   paso() {
     if (this.fin) return;
-    const f = this.f, h = PASO; this.n++; this.t = this.n * h; this.leerSensores(); this.ard.hasta(this.t * 1e6);
+    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); this.ard.hasta(this.t * 1e6);
     /* Motor de corriente continua: empuja según lo que falta para la velocidad que pide el programa; si pide menos, frena */
-    const vi = this.v - (this.w * f.via) / 2, vd = this.v + (this.w * f.via) / 2, tope = (f.agarre * f.masa * G) / 2;
+    const vi = this.v - (this.w * f.via) / 2, vd = this.v + (this.w * f.via) / 2, mu = f.agarre * (tierra ? 0.8 : 1), tope = (mu * f.traccion * f.masa * G) / 2;
     const F = (u, v) => Math.max(-tope, Math.min(tope, (f.par * (u - v / f.vmax)) / f.radio));
     const Fi = F(this.ard.motor(5, 6), vi), Fd = F(this.ard.motor(9, 10), vd);
-    this.v += ((Fi + Fd) / f.masa) * h; this.w += (((Fd - Fi) * f.via) / 2 / f.inercia) * h; this.w -= this.w * 2.5 * h;
+    this.v += ((Fi + Fd) / f.masa) * h; this.w += (((Fd - Fi) * f.via) / 2 / f.inercia) * h; this.w -= this.w * f.freno * h;
+    /* Lo que roza: la rueda de apoyo siempre y la tierra cuando pasa por ella */
+    const roza = (f.roce + (tierra ? f.tierra : 0)) * h; this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), roza);
     /* Agarre: si la curva pide más fuerza que la que dan las ruedas, el robot derrapa y no gira todo lo que quiere */
-    const lim = (f.agarre * G * 0.35) / Math.max(0.05, Math.abs(this.v)); this.derrapa = Math.abs(this.w) > lim && Math.abs(this.v) > 0.15 ? 1 : 0; if (this.derrapa) { this.w = Math.sign(this.w) * lim; this.v -= this.v * 1.5 * h; }
+    const lim = (mu * G * 0.35) / Math.max(0.05, Math.abs(this.v)); this.derrapa = Math.abs(this.w) > lim && Math.abs(this.v) > 0.15 ? 1 : 0; if (this.derrapa) { this.w = Math.sign(this.w) * lim; this.v -= this.v * 1.5 * h; }
     this.a += this.w * h; this.x += Math.cos(this.a) * this.v * h * 100; this.y += Math.sin(this.a) * this.v * h * 100;
     this.gi += (vi / f.radio) * h; this.gd += (vd / f.radio) * h; if (this.v > this.punta) this.punta = this.v;
     this.avanza();

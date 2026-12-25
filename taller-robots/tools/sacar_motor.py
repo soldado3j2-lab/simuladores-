@@ -20,6 +20,19 @@ def a_generadores(js, nombre):
     return re.sub(r"\bawait\s+", "yield* ", js)
 
 
+def con_mallas(js):
+    """El Taller corta sus propias placas (src/js/45-corte.js): si un objeto ya trae su malla «m», Mundo3D la dibuja tal cual."""
+    antes = "const formaDe = (o) => {"
+    if js.count(antes) != 1:
+        sys.exit("mundo3d.js: no encontré formaDe; revisar a mano")
+    js = js.replace(antes, antes + " if (o.m) return o.m;")
+    # Con más de 300 objetos Mundo3D apaga las sombras. Una carrera de cinco robots pasa un poco; si la PC es lenta, su medidor igual las apaga.
+    tope = "def.objetos.length > 300"
+    if js.count(tope) != 1:
+        sys.exit("mundo3d.js: no encontré el tope de 300 objetos; revisar a mano")
+    return js.replace(tope, "def.objetos.length > (def.tope || 300)")
+
+
 def main():
     html = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
     DEST.mkdir(exist_ok=True)
@@ -31,6 +44,8 @@ def main():
                 nombre = faltan.pop(marca)
                 if nombre in ("codigo.js", "componentes.js"):
                     js = a_generadores(js, nombre)
+                if nombre == "mundo3d.js":
+                    js = con_mallas(js)
                 (DEST / nombre).write_text(js.strip() + "\n", encoding="utf-8")
                 print(nombre, len(js))
                 break

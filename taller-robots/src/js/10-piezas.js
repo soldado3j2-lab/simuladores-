@@ -1,53 +1,92 @@
 "use strict";
 /* Piezas del robot. Medidas en metros y kilos; las de la pantalla, en centímetros.
-   Cada pieza tiene ventajas y desventajas: no debe haber una que sea la mejor en todo (lo revisa tests/probar_taller.js). */
-const PRESUPUESTO = 85;
+   Cada pieza que cuesta puntos tiene ventajas y desventajas: no debe haber una que sea la mejor en todo (lo revisa tests/probar_taller.js).
+   Las de estilo cuestan 0 puntos, pero pesan. Para agregar una pieza: una entrada aquí y su dibujo en 50-robot3d.js. */
+const PRESUPUESTO = 100;
 const PIEZAS = {
   chasis: {
-    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; batería pequeña y poco agarre", cuesta: 15, masa: 0.34, largo: 0.12, ancho: 0.10, via: 0.13, agarre: -0.06, bateria: 0.88 },
-    largo: { nombre: "Largo", que: "Batería mediana; le cuesta girar", cuesta: 15, masa: 0.42, largo: 0.18, ancho: 0.11, via: 0.14, agarre: 0.05, bateria: 1 },
-    ancho: { nombre: "Ancho", que: "Batería grande y firme en las curvas; pesado", cuesta: 20, masa: 0.52, largo: 0.14, ancho: 0.14, via: 0.17, agarre: 0.16, bateria: 1.14 },
+    compacto: { nombre: "Compacto", que: "Liviano y gira rápido; se agarra menos en las curvas", cuesta: 15, masa: 0.25, largo: 0.13, ancho: 0.10, via: 0.13, agarre: -0.03 },
+    largo: { nombre: "Largo", que: "Estable y con espacio para todo; le cuesta girar", cuesta: 10, masa: 0.31, largo: 0.20, ancho: 0.11, via: 0.14, agarre: 0.07 },
+    ancho: { nombre: "Ancho", que: "Muy firme en las curvas; pesado", cuesta: 20, masa: 0.38, largo: 0.16, ancho: 0.15, via: 0.17, agarre: 0.17 },
+    redondo: { nombre: "Redondo", que: "Gira parejo, sin esquinas que se enganchen; peso medio", cuesta: 10, masa: 0.30, largo: 0.15, ancho: 0.14, via: 0.15, agarre: 0.09 },
+    flecha: { nombre: "Flecha", que: "Punta liviana: cambia de dirección rápido; poco agarre atrás", cuesta: 15, masa: 0.27, largo: 0.15, ancho: 0.10, via: 0.14, agarre: 0.03 },
+    cuatro: { nombre: "4 × 4", que: "Cuatro motores: el doble de fuerza y pasa mejor la tierra; pesa más y le cuesta girar", cuesta: 30, masa: 0.45, largo: 0.19, ancho: 0.14, via: 0.16, agarre: 0.08, motores: 4 },
   },
   ruedas: {
-    chicas: { nombre: "Chicas", que: "Arrancan y frenan con fuerza; menos velocidad", cuesta: 5, radio: 0.026, agarre: 0.72, masa: 0.02 },
-    medianas: { nombre: "Medianas", que: "Equilibradas", cuesta: 15, radio: 0.033, agarre: 0.58, masa: 0.035 },
-    grandes: { nombre: "Grandes", que: "Más velocidad; tardan en arrancar", cuesta: 20, radio: 0.045, agarre: 0.52, masa: 0.06 },
+    chicas: { nombre: "Chicas", que: "52 mm. Arrancan y frenan con fuerza; menos velocidad y sufren en la tierra", cuesta: 5, radio: 0.026, agarre: 0.70, masa: 0.022 },
+    finas: { nombre: "Finas", que: "65 mm de MDF con liga. Muy livianas y baratas; resbalan", cuesta: 5, radio: 0.0325, agarre: 0.47, masa: 0.014 },
+    medianas: { nombre: "Medianas", que: "65 mm, las del kit de carrito. Equilibradas", cuesta: 10, radio: 0.0325, agarre: 0.58, masa: 0.035 },
+    anchas: { nombre: "Anchas", que: "65 mm con tacos. Las que más se agarran; pesadas", cuesta: 15, radio: 0.0325, agarre: 0.74, masa: 0.058 },
+    grandes: { nombre: "Grandes", que: "90 mm. Más velocidad y pasan bien la tierra; tardan en arrancar", cuesta: 25, radio: 0.045, agarre: 0.54, masa: 0.055 },
   },
   motores: {
-    fuertes: { nombre: "Fuertes", que: "Reductora 1:120: lentos, con mucha fuerza", cuesta: 20, giro: 13, par: 0.062 },
+    fuertes: { nombre: "Fuertes", que: "Reductora 1:120: lentos, con mucha fuerza", cuesta: 15, giro: 14.5, par: 0.062 },
+    medios: { nombre: "Medios", que: "Reductora 1:90: un punto intermedio", cuesta: 20, giro: 17, par: 0.044 },
     rapidos: { nombre: "Rápidos", que: "Reductora 1:48: veloces, con poca fuerza", cuesta: 25, giro: 21, par: 0.030 },
   },
+  bateria: {
+    nueve: { nombre: "9 V", que: "Muy liviana y barata, pero entrega poca corriente: los motores pierden fuerza", cuesta: 5, masa: 0.05, volt: 1, fuerza: 0.78 },
+    pilas: { nombre: "4 pilas AA", que: "6 voltios. Buena fuerza; es la más pesada", cuesta: 10, masa: 0.115, volt: 1, fuerza: 1 },
+    litio: { nombre: "2 de litio", que: "7,4 voltios: más velocidad y más fuerza; cara. En el robot real, úsala con tu profesor", cuesta: 25, masa: 0.1, volt: 1.14, fuerza: 1.14 },
+  },
+  apoyo: {
+    patin: { nombre: "Patín", que: "Un pedazo de MDF pulido. Gratis, pero roza y frena", cuesta: 0, masa: 0.003, roce: 0.5, freno: 2.5 },
+    bola: { nombre: "Bola", que: "Rueda en cualquier dirección", cuesta: 5, masa: 0.009, roce: 0.12, freno: 2.5 },
+    giratoria: { nombre: "Giratoria", que: "La que menos roza en las rectas; en las curvas tarda en acomodarse", cuesta: 5, masa: 0.016, roce: 0.03, freno: 5 },
+  },
+};
+/* Estilo: no cuesta puntos, pero cada gramo cuenta. «x» es dónde queda el peso respecto al eje (metros) */
+const ESTILO = {
+  cara: {
+    feliz: { nombre: "Feliz", masa: 0.012 }, antenas: { nombre: "Antenas", masa: 0.014 }, cuernos: { nombre: "Cuernos", masa: 0.014 }, gato: { nombre: "Gato", masa: 0.013 },
+    sapo: { nombre: "Sapo", masa: 0.014 }, visor: { nombre: "Visor", masa: 0.012 }, monstruo: { nombre: "Monstruo", masa: 0.014 },
+  },
+  arriba: {
+    nada: { nombre: "Nada", masa: 0 }, cabina: { nombre: "Cabina", masa: 0.04 }, jaula: { nombre: "Jaula", masa: 0.045 }, aleron: { nombre: "Alerón", masa: 0.018 },
+    cupula: { nombre: "Tapa clara", masa: 0.03 }, bandera: { nombre: "Bandera", masa: 0.006 },
+  },
+  herramienta: {
+    nada: { nombre: "Nada", masa: 0 }, pala: { nombre: "Pala", masa: 0.03 }, parachoques: { nombre: "Parachoques", masa: 0.016 }, montacargas: { nombre: "Montacargas", masa: 0.065 }, pinza: { nombre: "Pinza", masa: 0.045 },
+  },
+  material: { mdf: { nombre: "MDF", masa: 0 }, pintado: { nombre: "MDF pintado", masa: 0.005 }, acrilico: { nombre: "Acrílico", masa: 0.035 } },
 };
 const CUESTA_SENSOR = 10;
 const RANGOS = { sensores: [1, 3], separacion: [2, 7], avance: [5, 15], recta: [60, 255], curva: [60, 255] };
-const COLORES = ["#D7262B", "#2E6FCE", "#23A455", "#E08A00", "#7A3FC2", "#0E8C9B"];
-const G = 9.8;
+const COLORES = ["#D7262B", "#2E6FCE", "#23A455", "#E08A00", "#7A3FC2", "#0E8C9B", "#E2559A", "#F5C518", "#2B2F3A", "#F2F2EE"];
+const G = 9.8, EJE4 = 0.056; /* EJE4: del centro del 4 × 4 a cada par de ruedas */
 
 /* Deja un robot válido, venga de donde venga (memoria del navegador o, más adelante, un archivo de otro grupo). */
 function limpiarRobot(r) {
   r = r && typeof r === "object" ? r : {};
-  const de = (tabla, v, x) => (Object.prototype.hasOwnProperty.call(tabla, v) ? v : x);
+  const de = (tabla, v, x) => (typeof v === "string" && Object.prototype.hasOwnProperty.call(tabla, v) ? v : x);
   const num = (k, x) => { const n = Math.round(Number(r[k])); return Number.isFinite(n) ? Math.max(RANGOS[k][0], Math.min(RANGOS[k][1], n)) : x; };
   const q = {
     nombre: String(r.nombre ?? "Mi robot").replace(/[<>&"'`]/g, "").trim().slice(0, 16) || "Mi robot",
-    color: COLORES.includes(r.color) ? r.color : COLORES[0],
+    color: COLORES.includes(r.color) ? r.color : COLORES[0], color2: COLORES.includes(r.color2) ? r.color2 : COLORES[7],
     chasis: de(PIEZAS.chasis, r.chasis, "largo"), ruedas: de(PIEZAS.ruedas, r.ruedas, "medianas"), motores: de(PIEZAS.motores, r.motores, "rapidos"),
+    bateria: de(PIEZAS.bateria, r.bateria, "pilas"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
+    cara: de(ESTILO.cara, r.cara, "feliz"), arriba: de(ESTILO.arriba, r.arriba, "nada"), herramienta: de(ESTILO.herramienta, r.herramienta, "nada"), material: de(ESTILO.material, r.material, "mdf"),
     sensores: num("sensores", 2), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
   return q;
 }
-const costo = (r) => PIEZAS.chasis[r.chasis].cuesta + PIEZAS.ruedas[r.ruedas].cuesta + PIEZAS.motores[r.motores].cuesta + r.sensores * CUESTA_SENSOR;
+const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;
+/* El 4 × 4 se apoya en sus cuatro ruedas: no paga ni usa rueda de apoyo */
+const costo = (r) => ["chasis", "ruedas", "motores", "bateria"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
 
 /* Lo que la física necesita, calculado una vez a partir de las piezas */
 function fichaDe(r) {
-  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores];
-  const masa = c.masa + 2 * w.masa + r.sensores * 0.012, brazo = r.avance / 100;
+  const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], c4 = es4(r), nr = c4 ? 4 : 2;
+  const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
+  const masa = c.masa + nr * w.masa + b.masa + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 : 1);
   return {
-    masa, via: c.via, radio: w.radio, giro: m.giro * c.bateria, par: m.par * c.bateria, agarre: w.agarre + c.agarre,
-    /* inercia: el cuerpo más los sensores al final del brazo */
-    inercia: (masa * (c.largo * c.largo + c.ancho * c.ancho)) / 7 + r.sensores * 0.012 * brazo * brazo,
-    vmax: m.giro * c.bateria * w.radio, empuje: (2 * m.par * c.bateria) / w.radio / masa,
+    masa, via: c.via, radio: w.radio, giro: m.giro * b.volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
+    /* inercia: el cuerpo, más lo que va lejos del eje (sensores en su brazo, cara y herramienta adelante) */
+    inercia: (masa * (c.largo * c.largo + c.ancho * c.ancho)) / 8 + r.sensores * 0.012 * brazo * brazo + adelante * (c.largo * 0.6) ** 2,
+    roce: c4 ? 0.06 : a.roce, freno: c4 ? 6 : a.freno, /* freno: cuánto se opone a girar (en el 4 × 4 las ruedas se arrastran de lado) */
+    tierra: (1.5 * 0.0325) / w.radio * (c4 ? 0.55 : 1), /* cuánto lo frena la tierra (m/s²) */
+    vmax: m.giro * b.volt * w.radio, empuje: (2 * par) / w.radio / masa, estilo,
   };
 }
 /* Dónde está cada sensor respecto al eje de las ruedas (x adelante, y a la izquierda, en metros), con su pin */

@@ -1,12 +1,13 @@
 "use strict";
 /* Pistas: puntos en centímetros de una mesa de 240 × 170 (el centro es 0,0). Salen de una curva cerrada; la línea es cinta negra de 2,4 cm.
    Para agregar otra basta una entrada más. «esquinas» une los puntos con rectas y redondea las esquinas con ese radio; «salida» es dónde
-   está la meta, en centímetros desde el comienzo de la curva (que quede en un tramo recto). */
+   está la meta, en centímetros desde el comienzo de la curva (que quede en un tramo recto). «tierra» son manchas [x, y, radio] que frenan y resbalan. */
 const MESA = [240, 170], CINTA = 2.4;
 const PISTAS = {
   ovalo: { nombre: "Óvalo", que: "Rectas largas y curvas abiertas", salida: 100, esquinas: 42, puntos: [[-100, -62], [100, -62], [100, 62], [-100, 62]] },
   serpiente: { nombre: "Serpiente", que: "Una curva tras otra", salida: 12, puntos: [[-95, -55], [-60, -66], [-32, -38], [-4, -10], [24, -38], [52, -66], [92, -52], [98, -8], [70, 16], [84, 50], [48, 64], [18, 38], [-10, 64], [-42, 58], [-52, 24], [-86, 12], [-104, -22]] },
   esquinas: { nombre: "Esquinas", que: "Giros de 90 grados muy cerrados", salida: 32, esquinas: 5, puntos: [[-100, -62], [0, -62], [0, -20], [55, -20], [55, -62], [100, -62], [100, 62], [30, 62], [30, 20], [-35, 20], [-35, 62], [-100, 62]] },
+  campo: { nombre: "Campo", que: "Tramos de tierra que frenan y resbalan: importan la fuerza y el tamaño de las ruedas", salida: 60, esquinas: 24, tierra: [[-32, 64, 26], [4, 60, 24], [96, 2, 27], [30, -34, 25], [-8, -30, 24], [-100, 22, 22]], puntos: [[100, -62], [100, 62], [-100, 62], [-100, -20], [-62, -62], [-30, -30], [40, -30], [62, -62]] },
 };
 function curvaCerrada(p) {
   const P = p.puntos, n = P.length, C = [];
@@ -30,6 +31,6 @@ function pistaLista(id) {
   for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let s = resto; for (; s < l; s += 1) E.push([a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l]); resto = s - l; }
   const R = 4, W = MESA[0] * R, H = MESA[1] * R, m = new Uint8Array(W * H), r = (CINTA / 2) * R;
   for (const [x, y] of E) { const cx = (x + MESA[0] / 2) * R, cy = (y + MESA[1] / 2) * R; for (let j = Math.floor(cy - r); j <= cy + r; j++) for (let i = Math.floor(cx - r); i <= cx + r; i++) if (i >= 0 && j >= 0 && i < W && j < H && (i - cx) ** 2 + (j - cy) ** 2 <= r * r) m[j * W + i] = 1; }
-  const k0 = PISTAS[id].salida, giraE = E.slice(k0).concat(E.slice(0, k0)), [p, q] = [giraE[0], giraE[3]];
-  return (listas[id] = { id, ejes: giraE, curva: C, largo: giraE.length, negro: (x, y) => { const i = Math.floor((x + MESA[0] / 2) * R), j = Math.floor((y + MESA[1] / 2) * R); return i >= 0 && j >= 0 && i < W && j < H ? m[j * W + i] : 0; }, salida: { x: p[0], y: p[1], a: Math.atan2(q[1] - p[1], q[0] - p[0]) } });
+  const k0 = PISTAS[id].salida, T = PISTAS[id].tierra || [], giraE = E.slice(k0).concat(E.slice(0, k0)), [p, q] = [giraE[0], giraE[3]];
+  return (listas[id] = { id, enTierra: (x, y) => T.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r), ejes: giraE, curva: C, largo: giraE.length, negro: (x, y) => { const i = Math.floor((x + MESA[0] / 2) * R), j = Math.floor((y + MESA[1] / 2) * R); return i >= 0 && j >= 0 && i < W && j < H ? m[j * W + i] : 0; }, salida: { x: p[0], y: p[1], a: Math.atan2(q[1] - p[1], q[0] - p[0]) } });
 }
