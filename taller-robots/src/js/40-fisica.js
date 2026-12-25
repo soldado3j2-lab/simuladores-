@@ -1,21 +1,24 @@
 "use strict";
 /* Un robot corriendo en una pista. Paso fijo de 1/200 s y ningún número al azar: el mismo robot da el mismo tiempo en cualquier PC. */
+const QUIETO = 0.7; /* segundos detenido para dar por cumplida una meta de «parar aquí» */
 const PASO = 1 / 200, TIEMPO_MAX = 60, FUERA = 25, PERDIDO = 6;
 class Corredor {
   constructor(robot, pista) {
-    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 }));
-    const s = pista.salida; this.a = s.a; this.x = s.x - Math.cos(s.a) * robot.avance; this.y = s.y - Math.sin(s.a) * robot.avance; /* los sensores empiezan sobre la salida */
-    this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0;
-    this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => { const q = this.sen.find((z) => z.pin === pin); return q ? q.ve : 0; });
+    this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = circuitoDe(robot.cables || cablesBase(robot.sensores), robot.sensores);
+    const s = pista.salida; this.a = s.a; const atras = pista.abierta ? 0 : robot.avance; this.x = s.x - Math.cos(s.a) * atras; this.y = s.y - Math.sin(s.a) * atras; /* los sensores empiezan sobre la salida */
+    this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0; this.tq = 0;
+    this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin));
   }
   leerSensores() { const c = Math.cos(this.a), s = Math.sin(this.a); for (const q of this.sen) q.ve = this.p.negro(this.x + (c * q.x - s * q.y) * 100, this.y + (s * q.x + c * q.y) * 100); }
+  /* Lo que lee un pin: su sensor, si está encendido. Un pin suelto lee cualquier cosa, como en la placa real (aquí cambia solo, pero siempre igual) */
+  lee(pin) { const id = this.cto.pinSensor[pin]; if (id && this.cto.sen[id]) { for (const q of this.sen) if ("s" + q.pin === id) return q.ve; } return ((this.n >> 5) + pin) % 3 === 0 ? 1 : 0; }
   paso() {
     if (this.fin) return;
-    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); this.ard.hasta(this.t * 1e6);
+    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); if (this.cto.ard) this.ard.hasta(this.t * 1e6);
     /* Motor de corriente continua: empuja según lo que falta para la velocidad que pide el programa; si pide menos, frena */
     const vi = this.v - (this.w * f.via) / 2, vd = this.v + (this.w * f.via) / 2, mu = f.agarre * (tierra ? 0.8 : 1), tope = (mu * f.traccion * f.masa * G) / 2;
     const F = (u, v) => Math.max(-tope, Math.min(tope, (f.par * (u - v / f.vmax)) / f.radio));
-    const Fi = F(this.ard.motor(5, 6), vi), Fd = F(this.ard.motor(9, 10), vd);
+    const Fi = F((this.ui = this.cto.motor("i", this.ard.pwm)), vi), Fd = F((this.ud = this.cto.motor("d", this.ard.pwm)), vd);
     this.v += ((Fi + Fd) / f.masa) * h; this.w += (((Fd - Fi) * f.via) / 2 / f.inercia) * h; this.w -= this.w * f.freno * h;
     /* Lo que roza: la rueda de apoyo siempre y la tierra cuando pasa por ella */
     const roza = (f.roce + (tierra ? f.tierra : 0)) * h; this.v -= Math.sign(this.v) * Math.min(Math.abs(this.v), roza);
@@ -28,9 +31,13 @@ class Corredor {
   }
   /* Avance sobre la línea: busca el punto más cercano solo un poco adelante, así nadie gana cortando camino */
   avanza() {
+    if (this.p.abierta) { /* campo de misión: llegar a un lugar o detenerse en él */
+      const m = this.p.meta, k = this.r.avance / 2, d = Math.hypot(this.x + Math.cos(this.a) * k - m.x, this.y + Math.sin(this.a) * k - m.y), va = m.negro ? this.sen.some((s) => s.ve) : d < m.r, q = va && (!m.quieto || (Math.abs(this.v) < 0.02 && Math.abs(this.w) < 0.1));
+      this.tq = q ? this.tq + PASO : 0; this.tp = Math.abs(this.v) < 0.005 && Math.abs(this.w) < 0.02 ? (this.tp || 0) + PASO : 0; if (this.tq > (m.quieto ? QUIETO : 0)) this.fin = "llego"; else if (Math.abs(this.x) > MESA[0] / 2 || Math.abs(this.y) > MESA[1] / 2) this.fin = "fuera"; else if (this.tp > 3) this.fin = "quieto"; else if (this.t > 20) this.fin = "tiempo"; return;
+    }
     const E = this.p.ejes, n = E.length, px = this.x + Math.cos(this.a) * this.r.avance, py = this.y + Math.sin(this.a) * this.r.avance; let mejor = 1e9, mi = this.i;
     for (let k = Math.max(0, this.i - 8); k <= this.i + 14; k++) { const e = E[k % n], d = (e[0] - px) ** 2 + (e[1] - py) ** 2; if (d < mejor) { mejor = d; mi = k; } }
-    if (mi > this.i) { this.i = mi; this.tAv = this.t; } if (this.i >= n) this.fin = "llego"; else if (mejor > FUERA * FUERA) this.fin = "fuera"; else if (this.t - this.tAv > PERDIDO) this.fin = "perdido"; /* lleva mucho sin avanzar: da vueltas en el mismo sitio */
+    if (mi > this.i) { this.i = mi; this.tAv = this.t; } if (this.i >= n) this.fin = "llego"; else if (mejor > FUERA * FUERA) this.fin = "fuera"; else if (this.punta < 0.01 && this.t > 3) this.fin = "quieto"; else if (this.t - this.tAv > PERDIDO) this.fin = "perdido"; /* lleva mucho sin avanzar: da vueltas en el mismo sitio */
   }
   get avance() { return Math.min(1, this.i / this.p.largo); }
 }

@@ -69,6 +69,8 @@ function limpiarRobot(r) {
     sensores: num("sensores", 2), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
+  /* Programa y cables propios; sin ellos (null) es un robot de ejemplo: usa «programa» y la conexión base */
+  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores) : null;
   return q;
 }
 const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;

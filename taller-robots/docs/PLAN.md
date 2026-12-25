@@ -30,8 +30,10 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 
 1. **Prueba técnica (hecha).** Armar, correr contra cuatro robots de ejemplo en cuatro pistas, código Arduino, informe de cuadros por segundo de la PC.
    El programa se elige de una lista y se ajusta.
-2. **Seguidor de línea completo.** Editor de bloques, conexiones en el protoboard con el motor del Banco (el robot no arranca si está mal conectado),
-   sensores en vivo, misiones de aprendizaje.
+2. **Programar y conectar (hecha, 25-dic-2026).** El profesor eligió: misiones hechas desde cero, conexiones guiadas al inicio y libres después, y para competir
+   se exigen conexiones correctas y programa propio (un ejemplo sin cambios no vale). Hay editor de bloques, tablero de conexiones (Arduino, protoboard, controlador
+   tipo L298N, motores, sensores y batería) que se comporta como los cables puestos, prueba con sensores en vivo y 8 misiones: enciende, mueve las ruedas,
+   gira y detente, el robot ve, sigue la línea, no la pierdas, el robot dañado y primera carrera. **Por confirmar:** si el controlador del colegio es un L298N.
 3. **Exportar robots y sumo.** Archivo o código del robot, sin internet; aquí los robots sí se empujan (peso y agarre cuentan distinto). La pala, el montacargas y la pinza hoy solo se ven y pesan: su uso llega aquí.
 4. **Los demás robots:** explorador (IR), buscador de luz (LDR), agricultor (humedad de suelo), rescatista (termistor, DHT11), todoterreno (inclinación, agua), obediente (sonido).
 5. **Torneo del curso, lecciones de Aprende y nota.**
@@ -50,17 +52,18 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 - **`motor/` y `dist/` sí se suben:** el profesor dio permiso el 25-dic-2026. El archivo `solo-arduino.html` completo no se sube.
 - Enlace corto: `/taller/`, que abre `dist/taller-robots.html`. No está en la portada mientras sea prueba técnica.
 - El intérprete de bloques se convierte de `async` a generadores para que el tiempo lo mande la simulación.
-- **Pendiente:** su Banco completo ya tiene «Laboratorio de robots» y «Competencia» (`carros.js`), que no vienen en ese archivo. Verlos antes de la parte 2 para no repetir trabajo.
+- Las misiones se hicieron desde cero: el profesor decidió no pasar su Banco completo.
 
 ## Archivos y pruebas
 
-`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `30-pistas.js` · `40-fisica.js` · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `60-app.js` (pantalla).
+`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `30-pistas.js` · `40-fisica.js` · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `62-conectar.js` (tablero) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
 
     python -I tools/sacar_motor.py <solo-arduino.html>
     python build.py                      → dist/taller-robots.html
     node tests/probar_taller.js          simulación
     node tests/probar_piezas.js          dibujo de todas las piezas
-    node tests/probar_pantalla.js        navegador (unos 2 minutos)
+    node tests/probar_misiones.js        conexiones y las 8 misiones con su solución
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,carrera,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 El modelo es simplificado (motor de corriente continua, inercia y agarre): sirve para comparar robots, no para predecir el tiempo exacto de uno real.

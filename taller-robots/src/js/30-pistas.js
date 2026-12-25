@@ -9,6 +9,18 @@ const PISTAS = {
   esquinas: { nombre: "Esquinas", que: "Giros de 90 grados muy cerrados", salida: 32, esquinas: 5, puntos: [[-100, -62], [0, -62], [0, -20], [55, -20], [55, -62], [100, -62], [100, 62], [30, 62], [30, 20], [-35, 20], [-35, 62], [-100, 62]] },
   campo: { nombre: "Campo", que: "Tramos de tierra que frenan y resbalan: importan la fuerza y el tamaño de las ruedas", salida: 60, esquinas: 24, tierra: [[-32, 64, 26], [4, 60, 24], [96, 2, 27], [30, -34, 25], [-8, -30, 24], [-100, 22, 22]], puntos: [[100, -62], [100, 62], [-100, 62], [-100, -20], [-62, -62], [-30, -30], [40, -30], [62, -62]] },
 };
+/* Campos de misión: sin vuelta que dar. «salida» es [x, y, ángulo] del robot; «cintas», rayas negras [x1, y1, x2, y2, ancho];
+   «meta»: llegar a un círculo, detenerse en él (quieto) o detenerse sobre negro (negro) */
+const ARENAS = {
+  recta: { nombre: "Recta", salida: [-90, 0, 0], cintas: [], meta: { x: 60, y: 0, r: 14 } },
+  giro: { nombre: "Esquina", salida: [-80, -45, 0], cintas: [], meta: { x: 10, y: 40, r: 20, quieto: true } },
+  franja: { nombre: "Franja negra", salida: [-90, 0, 0], cintas: [[50, -40, 50, 40, 16]], meta: { x: 50, y: 0, r: 14, quieto: true, negro: true } },
+};
+const datosPista = (id) => (Object.prototype.hasOwnProperty.call(ARENAS, id) ? ARENAS[id] : PISTAS[id]);
+function arenaLista(id) {
+  const p = ARENAS[id], [x, y, a] = p.salida;
+  return { id, abierta: true, meta: p.meta, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
+}
 function curvaCerrada(p) {
   const P = p.puntos, n = P.length, C = [];
   if (p.esquinas) {
@@ -26,7 +38,7 @@ function curvaCerrada(p) {
 /* Pista lista para simular: centros cada 1 cm y un mapa de la cinta cada 0,25 cm (leer un sensor es mirar una casilla) */
 const listas = {};
 function pistaLista(id) {
-  if (listas[id]) return listas[id];
+  if (listas[id]) return listas[id]; if (Object.prototype.hasOwnProperty.call(ARENAS, id)) return (listas[id] = arenaLista(id));
   const C = curvaCerrada(PISTAS[id]), E = []; let resto = 0;
   for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let s = resto; for (; s < l; s += 1) E.push([a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l]); resto = s - l; }
   const R = 4, W = MESA[0] * R, H = MESA[1] * R, m = new Uint8Array(W * H), r = (CINTA / 2) * R;

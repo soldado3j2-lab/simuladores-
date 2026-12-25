@@ -91,7 +91,7 @@ function robot3d(r, k, fino = true, sep = 0) {
   if (r.bateria === "nueve") { M.caja([bx - 0.2, 0, z1], [4.5, 2.6, 1.75], { c: "#2B2F3A", br: 0.6 }); M.caja([bx - 1.6, 0, z1 + 0.01], [1.5, 2.64, 1.77], ORO); espejo((s) => M.cil(0.35, 0.35, "x", [bx + 2.05, s * 0.6, z1 + 0.9], ACERO, 8)); }
   else if (r.bateria === "pilas") { M.caja([bx, 0, z1], [5.9, 3.2, 0.35], NEGRO); espejo((s) => M.caja([bx + s * 2.9, 0, z1], [0.2, 3.2, 2.4], NEGRO)); for (const [y, z, i] of [[0.78, 1, 0], [-0.78, 1, 1], [0.78, 2.45, 1], [-0.78, 2.45, 0]]) { const x0 = bx - 2.6; M.cil(0.7, 5, "x", [x0, y, z1 + z], { c: "#2B2F3A", br: 0.7 }); M.torno([[0.71, 0], [0.72, 0], [0.72, 1.7], [0.71, 1.7]], fino ? 18 : 10, "x", [x0 + (i ? 3.25 : 0.05), y, z1 + z], ORO); M.cil(0.25, 0.2, "x", [i ? x0 + 5 : x0 - 0.2, y, z1 + z], ACERO, 6); } }
   else { M.caja([bx, 0, z1], [7.1, 4, 0.5], NEGRO); espejo((s) => { M.cil(0.9, 6.5, "x", [bx - 3.25, s * 0.96, z1 + 1.15], { c: s > 0 ? "#3B7DD8" : "#4FB3D9", br: 0.6 }); M.caja([bx + s * 3.45, 0, z1], [0.2, 4, 1.7], NEGRO); }); }
-  /* Driver L293D entre los pisos */
+  /* Controlador de motores (tipo L298N) entre los pisos */
   const xd = c4 ? 5 : xU - 2.4; if (xd - 1.6 > bx + Lb / 2 - 0.3) { M.caja([xd, 0, z1 + 0.35], [3, 3.2, 0.16], { c: "#B3262E", br: 0.4 }); M.caja([xd, 0, z1 + 0.5], [1.9, 0.7, 0.4], NEGRO); espejo((s) => M.caja([xd, s * 1.25, z1 + 0.5], [2, 0.6, 0.8], { c: "#2E8B57", br: 0.4 })); }
   /* Separadores con sus tornillos */
   const pos = [[xU - 1.2, w(xU - 1.2) - 0.75], [xr + 1.3, w(xr + 1.3) - 0.75]]; capa(0, 0, 7.5); for (const [x, y] of pos) espejo((s) => { M.cil(0.3, 4, "z", [x, s * y, zb + e], ORO, 6); });
@@ -183,11 +183,17 @@ function escenaPista(id, robots) {
   const p = pistaLista(id), [W, H] = MESA, O = [{ f: "caja", p: [0, 0, -6], t: [W, H, 6], c: "#F4F3EE", sin: true }], grupos = { linea: [0, 0, 0] }, s = p.salida;
   for (const [x, y, a, b] of [[0, H / 2 + 1.5, W + 6, 3], [0, -H / 2 - 1.5, W + 6, 3], [W / 2 + 1.5, 0, 3, H], [-W / 2 - 1.5, 0, 3, H]]) O.push({ f: "caja", p: [x, y, -6], t: [a, b, 9], c: "#C99B5F", tex: "madera" });
   /* Tierra: manchas con borde irregular y piedritas lejos de la línea (siempre en el mismo lugar) */
-  const mt = new Modelo(false); (PISTAS[id].tierra || []).forEach(([x, y, r], i) => {
+  const mt = new Modelo(false); (datosPista(id).tierra || []).forEach(([x, y, r], i) => {
     const az = (n) => { const v = Math.sin((i + 1) * 91.7 + n * 47.3) * 9999; return v - Math.floor(v); }, C = Array.from({ length: 34 }, (_, j) => { const a = (j / 34) * PI2, q = r * (1 + 0.045 * Math.sin(a * 5 + i) + 0.03 * Math.sin(a * 9 + i * 2)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }).map(([a, b]) => [Math.max(-W / 2, Math.min(W / 2, a)), Math.max(-H / 2, Math.min(H / 2, b))]);
     mt.placa(C, [], "xy", [0, 0, -0.2], 0.215 + i * 0.004, { c: "#A9743F", br: 0.02, tex: "asfalto", sin: true }, "#7A4F28");
     for (let j = 0; j < 26; j++) { const a = az(j) * PI2, q = Math.sqrt(az(j + 40)) * r * 0.92, u = x + Math.cos(a) * q, v = y + Math.sin(a) * q; if (Math.abs(u) > W / 2 - 2 || Math.abs(v) > H / 2 - 2 || p.ejes.some((e) => (e[0] - u) ** 2 + (e[1] - v) ** 2 < 100)) continue; const t = 0.5 + az(j + 80) * 0.9; mt.torno([[t, 0], [t * 0.8, t * 0.6], [0, t * 0.8]], 6, "z", [u, v, 0], { c: ["#8A6A4A", "#9C9489", "#6F5A44"][j % 3], br: 0.05 }); }
   }); O.push(...mt.objetos());
+  if (p.abierta) { /* campo de misión: rayas y un círculo de meta */
+    const m = p.meta; if (!m.negro) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    for (const [x1, y1, x2, y2, w] of p.cintas) O.push({ f: "caja", p: [(x1 + x2) / 2, (y1 + y2) / 2, 0], t: [Math.hypot(x2 - x1, y2 - y1), w, 0.08], c: "#15171B", br: 0, rz: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, sin: true });
+    robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
+    return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: 1.12, dist: 300, centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
+  }
   O.push({ f: "cable", p: [0, 0, 0], t: [1, 1, 1], r: CINTA, c: "#15171B", g: "linea", sin: true, br: 0, pts: p.curva.concat([p.curva[0]]).map(([x, y]) => [x, y, 0]) });
   /* meta a cuadros, cruzada a la línea, y un arco */
   const ca = Math.cos(s.a), sa = Math.sin(s.a), en = (u, v) => [s.x + ca * u - sa * v, s.y + sa * u + ca * v], rz = (s.a * 180) / Math.PI;
