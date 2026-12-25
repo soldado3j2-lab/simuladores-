@@ -1,5 +1,5 @@
 """
-Saca de «solo-arduino.html» (el Banco del profesor) los módulos que usa el Taller y los deja en motor/ (no se sube a git).
+Saca de «solo-arduino.html» (el Banco del profesor) los módulos que usa el Taller y los deja en motor/ (se sube a git con permiso del profesor; el archivo completo no).
 
     python -I tools/sacar_motor.py <ruta de solo-arduino.html>
 
