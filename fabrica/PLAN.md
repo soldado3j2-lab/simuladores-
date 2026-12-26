@@ -3,19 +3,29 @@
 Estado: **propuesta, falta que el profesor la apruebe.** El nombre y el producto son una sugerencia. Aquí no van soluciones: el repositorio es público.
 
 **Decidido por el profesor (26-dic-2026):** 3.º BGU · tipo tycoon, con zonas que se desbloquean · maqueta 3D como la granja de drones ·
-la enseñanza empieza desde cero · se juega virtual y también con el kit real conectado · cintas, brazos robots, seguidores de línea y sensores.
+la enseñanza empieza desde cero · se juega virtual y también con el kit real conectado · cintas, brazos robots, seguidores de línea y sensores ·
+**un solo código maestro para toda la fábrica, sin simular la electrónica de cada máquina, para que las PC no se pongan lentas.**
 
 ## 1. La idea
 
-El alumno recibe un galpón casi vacío y lo convierte en una fábrica automática. Cada máquina tiene su propio Arduino, y **el programa que él hizo
-es el que la mueve**. Al ganar una zona, su programa se queda trabajando ahí mientras él programa la siguiente. Al final, toda la fábrica
-funciona sola con sus programas.
+El alumno recibe un galpón casi vacío y lo convierte en una fábrica automática. Toda la fábrica obedece a **un solo código maestro**, que él va
+escribiendo por partes. Al ganar una zona, su parte se suma al código maestro y esa máquina queda trabajando sola mientras él programa la
+siguiente. Al final, la fábrica entera funciona sola con su código.
 
 **Por qué chocolate:** el cacao es ecuatoriano y su proceso real usa casi todos los sensores del kit: humedad al secar, temperatura al tostar,
 nivel en el tanque, luz para clasificar y conteo al empacar. No hay que inventar para qué sirve cada sensor.
 
-**En qué se diferencia de la granja:** allá se programa un dron que obedece órdenes (`avanzar`, `regar`). Aquí se programa **la placa**:
-pines, entradas y salidas, como en una máquina de verdad.
+**En qué se diferencia de la granja:** allá se programa un dron que obedece órdenes (`avanzar`, `regar`). Aquí se programa **una fábrica
+completa**: sensores que avisan, máquinas que reaccionan y todo a la vez.
+
+### El código maestro
+
+- **Una parte por zona:** `clasificar`, `tostar`, `empacar`… El alumno abre una sola parte a la vez; las demás siguen trabajando.
+- **Los bloques usan nombres, no pines:** «si `luz del grano` < 400, `compuerta` a la derecha». En la fábrica no hay cables, voltajes ni protoboard.
+- **Cada sensor es un número** que sale de lo que pasa en la fábrica: el grano que está debajo, la temperatura del horno, el nivel del tanque.
+- **Las partes no se estorban:** el juego las corre por turnos, así que un `esperar` en una zona no detiene a las otras. En un Arduino real sí
+  las detendría; eso se explica y se resuelve en la zona 11.
+- **La electrónica va aparte y es opcional:** «En tu placa» abre el circuito y el código Arduino con pines de **una sola zona**, con la fábrica en pausa.
 
 ## 2. Las zonas
 
@@ -37,12 +47,12 @@ Cada zona enseña **un concepto**, con una máquina y una pieza del kit. Se abre
 | 9 | Empaque | Cajas de 6 barras | Variables: contar y volver a cero | Display y sensor de obstáculos |
 | 10 | Paletizado | **Brazo robot con ángulos** | Funciones con números: `mover(base, altura)` | Potenciómetro, para mover el brazo a mano |
 | | **Nave 4. La fábrica piensa** | | | |
-| 11 | Dos a la vez | Moldes y túnel de frío | Tiempo sin parar (`millis`) | LED y botón |
+| 11 | Dos a la vez | Moldes y túnel de frío | Dos cosas en una misma parte, sin parar (`millis`) | LED y botón |
 | 12 | Línea completa | Llenar, tapar, sellar, avería | Estados y paro de emergencia | Botones, inclinación y sonido |
-| 13 | Despacho | Robot, brazo y camión | Mensajes entre dos Arduinos | Dos placas |
+| 13 | Despacho | Robot, brazo y camión | Mensajes: una zona avisa a otra | Zumbador y botón |
 | 14 | Fábrica automática | Todo junto | Proyecto final y diploma | Lo que elija el alumno |
 
-Motores, cinta, horno, bomba y brazos son **simulados**, porque el kit no los trae. En la mesa, un LED en ese mismo pin muestra cuándo la placa los prende.
+Motores, cinta, horno, bomba y brazos existen solo en la pantalla, porque el kit no los trae. En la mesa, un LED muestra cuándo se prenden.
 
 ## 3. Cómo es cada zona
 
@@ -53,7 +63,7 @@ Igual que la granja, que ya está aprobada:
 3. **Instalar:** la máquina entra en «Mi fábrica» con el programa del alumno. Puede mejorarlo cuando quiera.
 4. **En tu placa** (opcional): el circuito en el protoboard para armarlo de verdad.
 
-En las zonas 1 a 7 el circuito viene armado. Desde la 8 lo conecta el alumno en el protoboard.
+Para pasar una zona nunca hace falta armar un circuito.
 
 ## 4. «Mi fábrica»: la parte tycoon
 
@@ -72,21 +82,30 @@ En las zonas 1 a 7 el circuito viene armado. Desde la 8 lo conecta el alumno en 
 Se reutiliza lo hecho en la granja («Mi kit», Chrome o Edge, cable USB), con los mismos pines y el mismo programa puente donde se pueda:
 
 - **Rápida:** los sensores reales mueven la fábrica de la pantalla. Se tapa el LDR y la compuerta cambia; se gira la perilla y la cinta acelera.
-- **De verdad:** la placa lleva el programa del alumno y manda sobre la máquina de la pantalla.
+- **De verdad:** la placa lleva la parte de una zona y manda sobre esa máquina; el código maestro del juego mueve las demás.
+
+Siempre es **una sola placa** conectada, aunque la fábrica tenga las 14 zonas.
 
 Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión todavía no se ha probado con un Arduino real**; conviene probarla antes de la nave 2.
 
 ## 6. Cómo se construye
 
 - Carpeta `fabrica/`, un solo HTML sin internet, avance propio en el navegador y enlace corto. No cambia los otros juegos.
-- Del Banco del profesor: motor 3D, bloques a código Arduino y protoboard. De la granja: editor, «Paso a paso», deshacer y la conexión por USB.
-- Nuevo: simulación de cintas y productos, brazos con articulaciones, seguidor de línea y varias placas trabajando a la vez.
+- Del Banco del profesor: motor 3D y bloques a código Arduino; el protoboard, solo para «En tu placa». De la granja: editor, «Paso a paso», deshacer y la conexión por USB.
+- Nuevo: simulación de cintas y productos, brazos con articulaciones, seguidor de línea y el código maestro por turnos.
 - Versión del profesor y soluciones, privadas, fuera del repositorio.
 - Pruebas automáticas: cada ejercicio se gana con su solución y no se gana sin el concepto.
 
+**Para que no se ponga lenta:**
+
+- La electrónica no se calcula en la fábrica. El código maestro da unos pocos turnos por segundo; el movimiento entre turnos es solo dibujo.
+- Hay un límite de productos a la vista: los que salen se reutilizan en lugar de crear otros.
+- Las zonas lejanas se dibujan con menos detalle, y hay una opción de gráficos bajos.
+- **Se mide desde la entrega 1** con las 14 zonas funcionando a la vez, con máquinas de relleno, y se prueba en una PC del laboratorio. Si va lenta, se corrige antes de seguir.
+
 | Entrega | Qué trae |
 |---|---|
-| 1 | El galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
+| 1 | El código maestro, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
 | 2 | Zona 3, «Mi fábrica» con producción, cuello de botella y tienda |
 | 3 | Nave 2, con el seguidor de línea y la placa conectada |
 | 4 | Nave 3, con el brazo por ángulos |
