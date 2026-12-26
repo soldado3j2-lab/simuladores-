@@ -1,10 +1,14 @@
 # Fábrica de chocolate 3D (3.º BGU) · plan
 
-Estado: **propuesta, falta que el profesor la apruebe.** El nombre y el producto son una sugerencia. Aquí no van soluciones: el repositorio es público.
+Estado: **aprobado el 26-dic-2026. Entrega 1 hecha.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
 
 **Decidido por el profesor (26-dic-2026):** 3.º BGU · tipo tycoon, con zonas que se desbloquean · maqueta 3D como la granja de drones ·
 la enseñanza empieza desde cero · se juega virtual y también con el kit real conectado · cintas, brazos robots, seguidores de línea y sensores ·
 **un solo código maestro para toda la fábrica, sin simular la electrónica de cada máquina, para que las PC no se pongan lentas.**
+
+**Al aprobarlo, el profesor agregó:** los alumnos deciden qué crear y qué módulos necesitan · todo va con dinero y **gana quien más dinero produzca** ·
+la electrónica real es solo una parte, para que vean que funciona; la mayoría es programación · lo que el kit no trae se usa igual, simulado ·
+la fábrica debe ser muy bonita.
 
 ## 1. La idea
 
@@ -73,8 +77,10 @@ Para pasar una zona nunca hace falta armar un circuito.
 - **Las monedas no alcanzan para todo:** cada fábrica sale distinta.
 - **Las mejoras retan al programa:** con una cinta más rápida, un programa que solo usa `esperar` empieza a fallar; uno que usa el sensor sigue
   bien. La mejora se prueba antes y se puede quitar.
-- **Pedidos** opcionales: «20 cajas de chocolate negro», «ninguna quemada», «gasta poca energía».
-- **No se gana por dejarlo abierto:** pagan los ejercicios, los pedidos y superar el propio récord.
+- **El alumno arma su línea:** compra módulos, los pone en el piso, los mueve, los gira o los vende, y dibuja las cintas arrastrando.
+- **Turnos de 2 minutos:** al final se ve la ganancia, qué se vendió y en qué pasó el tiempo cada máquina. Cada turno paga y hay que iniciarlo, así
+  que no se gana por dejarlo abierto. **La competencia es por el mejor turno**, no por quién jugó más horas.
+- **Pedidos** opcionales (después): «20 cajas de chocolate negro», «ninguna quemada», «gasta poca energía».
 - **Tienda:** cintas, motores, brazos, robots de transporte, colores del galpón, luces, sabores, logotipo y uniforme.
 
 ## 5. El kit de verdad
@@ -91,7 +97,8 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 ## 6. Cómo se construye
 
 - Carpeta `fabrica/`, un solo HTML sin internet, avance propio en el navegador y enlace corto. No cambia los otros juegos.
-- Del Banco del profesor: motor 3D y bloques a código Arduino; el protoboard, solo para «En tu placa». De la granja: editor, «Paso a paso», deshacer y la conexión por USB.
+- 3D con three.js incrustado (licencia MIT, sin internet): se ve mejor que el motor de la granja y dibuja muchas máquinas iguales de una vez. El
+  protoboard del Banco y la conexión por USB de la granja entran con «En tu placa».
 - Nuevo: simulación de cintas y productos, brazos con articulaciones, seguidor de línea y el código maestro por turnos.
 - Versión del profesor y soluciones, privadas, fuera del repositorio.
 - Pruebas automáticas: cada ejercicio se gana con su solución y no se gana sin el concepto.
@@ -105,8 +112,8 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 
 | Entrega | Qué trae |
 |---|---|
-| 1 | El código maestro, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
-| 2 | Zona 3, «Mi fábrica» con producción, cuello de botella y tienda |
+| 1 ✅ | El código maestro, el dinero, la tienda de módulos, los turnos, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
+| 2 | Zona 3 y **competencia del curso**: cada alumno entrega un código de su fábrica y el juego arma la tabla con el mejor turno |
 | 3 | Nave 2, con el seguidor de línea y la placa conectada |
 | 4 | Nave 3, con el brazo por ángulos |
 | 5 | Nave 4, proyecto final y diploma |
@@ -115,6 +122,5 @@ Después de cada entrega el profesor la juega y dice qué cambiar.
 
 ## 7. Por confirmar
 
-1. ¿Chocolate, u otro producto (juguetes, robots, bebidas)?
-2. ¿Cuántos sensores infrarrojos trae el kit? El seguidor de línea usa dos. Si hay uno, el segundo se simula con un botón.
-3. ¿El kit trae motor paso a paso o servo? La granja dice que no hay servo ni motor, pero el Banco incluye los dos. Si los hay, el brazo o la cinta podrían moverse también en la mesa.
+- Medir la velocidad en una PC del laboratorio (`index.html#velocidad`).
+- Que el profesor juegue las zonas 1 y 2 y diga si los precios y la dificultad están bien.
