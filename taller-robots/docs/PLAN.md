@@ -15,8 +15,10 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 | | Motores: fuertes 1:120, medios 1:90, rápidos 1:48 | Fuerza contra velocidad |
 | | Batería: 9 V, 4 AA, 2 de litio | Peso contra fuerza y velocidad |
 | | Apoyo de adelante: patín, bola, giratoria | Roce en las rectas contra giro en las curvas |
-| | Estilo: 7 caras, 6 de encima, 5 de adelante, 3 materiales, 2 colores | No cuesta puntos, pero pesa |
-| | Sensores: cuántos, separación y distancia a las ruedas | Qué tan pronto y qué tan fino reacciona |
+| | Estilo: 7 caras, 6 de encima, 3 materiales, 2 colores | No cuesta puntos, pero pesa |
+| | Adelante: pala (10), parachoques (5), montacargas (15), pinza (10) | En carrera solo pesa; en sumo cada una hace algo distinto |
+| | Sensores IR: cuántos, separación y distancia a las ruedas | Qué tan pronto y qué tan fino reacciona |
+| | Sensor de distancia HC-SR04 (10 puntos) | Encontrar al rival en el sumo |
 | Código | Lógica (zigzag, dos sensores, con memoria…) | Si recupera la línea o se sale |
 | | Velocidad en recta y en curva (PWM) | Riesgo contra seguridad |
 | | Tipo de giro (suave, cerrado, en su sitio) | Curvas abiertas o esquinas |
@@ -37,7 +39,18 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
    Todo es virtual (decisión del profesor, 25-dic-2026), así que se elige entre cuatro controladores, cada uno con su costo, su efecto en la carrera y su conexión:
    L298N (5 puntos, el mejor con cuatro motores), L293D (0, débil), DRV8833 (10, liviano y rápido) y TB6612 (15, el más rápido y el de más cables).
    Los pines extra (`extra` en `PIEZAS.controlador`) van a 5V; al sumar los controladores, cada chasis bajó 5 puntos para que el presupuesto siga en 100.
-3. **Exportar robots y sumo.** Archivo o código del robot, sin internet; aquí los robots sí se empujan (peso y agarre cuentan distinto). La pala, el montacargas y la pinza hoy solo se ven y pesan: su uso llega aquí.
+3. **Exportar robots y sumo (hecha, 26-dic-2026).** El profesor eligió: sin internet (archivo o código para copiar y pegar), el otro grupo ve las piezas pero no el
+   programa, y en el sumo el robot se maneja solo.
+   - **Compartir** (`26-compartir.js`, `61-sumo.js`): código `TR1.….suma` con piezas, cables y los dos programas. Lleva el nombre del robot, nunca el del estudiante. El
+     programa va mezclado para que no se lea al abrir el archivo; alguien experto podría sacarlo, no es un candado. Lo que llega pasa por `limpiarRobot` y por
+     `porQueNo`: si se pasa del presupuesto, está mal conectado o usa un ejemplo sin cambios, no compite. Se guardan hasta 12 y corren hasta 6 a la vez.
+   - **Cada robot lleva dos programas**, carrera y sumo, con las mismas piezas y cables: así la elección de piezas obliga a decidir para qué se arma.
+   - **Sumo** (`42-sumo.js`): tablero de 108 cm, gana quien saca al otro en 2 rondas; máximo 5. Se repite la ronda, desde otro lugar, si pasa 1 minuto, si llevan
+     10 s enganchados o si nadie se mueve 5 s. Cuentan peso, agarre, fuerza y por dónde se golpea. La rueda que patina también se desliza de lado.
+   - **Piezas de adelante:** la pala quita 28 % de apoyo al rival; el montacargas 50 %, pero solo centrado y después de un momento; el parachoques protege de la pala; la
+     pinza sujeta 1,6 s y no deja girar.
+   - **Rivales** de fácil a difícil: Tortuga (gana a cerca de la mitad de robots hechos al azar), Avispa (3 de 4), Cangrejo (9 de 10) y Toro (casi todos). Todos se vencen con un robot legal.
+   - **Misiones 9 a 12:** no te salgas, encuentra al rival, empújalo afuera, tu primer combate.
 4. **Los demás robots:** explorador (IR), buscador de luz (LDR), agricultor (humedad de suelo), rescatista (termistor, DHT11), todoterreno (inclinación, agua), obediente (sonido).
 5. **Torneo del curso, lecciones de Aprende y nota.**
 
@@ -59,14 +72,15 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 
 ## Archivos y pruebas
 
-`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `30-pistas.js` · `40-fisica.js` · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `62-conectar.js` (tablero) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
+`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `26-compartir.js` (código del robot y reglas para competir) · `30-pistas.js` · `40-fisica.js` · `42-sumo.js` (sumo y rivales) · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `61-sumo.js` (pantallas de sumo y de compartir) · `62-conectar.js` (tablero) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
 
     python -I tools/sacar_motor.py <solo-arduino.html>
     python build.py                      → dist/taller-robots.html
     node tests/probar_taller.js          simulación
     node tests/probar_piezas.js          dibujo de todas las piezas
-    node tests/probar_misiones.js        conexiones y las 8 misiones con su solución
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
+    node tests/probar_misiones.js        conexiones y las 8 primeras misiones con su solución
+    node tests/probar_sumo.js            sumo, sensor de distancia, misiones 9 a 12 y robots compartidos
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 El modelo es simplificado (motor de corriente continua, inercia y agarre): sirve para comparar robots, no para predecir el tiempo exacto de uno real.

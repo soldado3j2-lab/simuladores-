@@ -4,13 +4,14 @@ const TIPOS = {
   mover: ["mover ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 150 }, d: { k: "num", n: 150 } })],
   parar: ["detener ruedas", "out", () => ({ type: "mover", i: { k: "num", n: 0 }, d: { k: "num", n: 0 } })],
   wait: ["esperar", "ctrl", () => ({ type: "wait", s: 1 })],
-  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(circuitoDe(robotAct().cables, robotAct().sensores, robotAct().controlador).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
+  ifx: ["si… si no", "ctrl", () => { const p = Object.keys(cableado(robotAct()).pinSensor)[0]; return { type: "ifx", cond: { l: { k: "dig", pin: +p || 2 }, op: "==", r: { k: "alta" } }, then: [], other: [] }; }],
+  ifd: ["si distancia <", "ctrl", () => ({ type: "ifx", cond: { l: { k: "us" }, op: "<", r: { k: "num", n: 30 } }, then: [], other: [] })],
   rep: ["repetir veces", "ctrl", () => ({ type: "rep", n: 3, body: [] })],
   set: ["poner variable", "var", () => ({ type: "set", name: variablesDe(progAct())[0] || "lado", v: { k: "num", n: 0 } })],
   add: ["sumar a variable", "var", () => ({ type: "add", name: variablesDe(progAct())[0] || "contador", n: 1 })],
   print: ["imprimir", "note", () => ({ type: "print", v: { k: "dig", pin: 2 } })],
 };
-const GRUPOS_T = [["Ruedas", ["mover", "parar"]], ["Control", ["wait", "ifx", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
+const GRUPOS_T = [["Ruedas", ["mover", "parar"]], ["Control", ["wait", "ifx", "ifd", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
 const ed = { sel: null, pila: "loop", lento: false, arr: null };
 const fijoEd = () => !!(mis && mis.prog === "fijo");
 
@@ -18,9 +19,9 @@ const fijoEd = () => !!(mis && mis.prog === "fijo");
 const opc = (v, L) => L.map(([k, t]) => `<option value="${esc(k)}"${String(k) === String(v) ? " selected" : ""}>${esc(t)}</option>`).join("");
 const etiquetaPin = (p, c, n) => { const s = c.pinSensor[p]; return s ? `pin ${p} · ${nombreSensor(s, n).replace(/^Sensor (del )?/, "") || "sensor"}` : "pin " + p; };
 function htmlBloques(p, r) {
-  const c = circuitoDe(r.cables, r.sensores, r.controlador), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
-  /* Un valor: número, o una variable si ya hay alguna; con «dig», también lo que lee un pin */
-  const val = (v, f, t, a, b, dig) => { const O = [...(dig ? selPin() : []), ...(dig === 2 ? [] : [["n", "número"]]), ...vars(v)], k = v.k === "num" ? "n" : v.k === "dig" ? "p:" + v.pin : "v:" + v.name; return `${O.length > 1 ? `<select data-v="${f}" aria-label="${t}: tipo" ${dis} class="${v.k === "num" ? "mini" : ""}">${opc(k, O)}</select>` : ""}${v.k === "num" ? `<input type="number" data-n="${f}" min="${a}" max="${b}" value="${v.n}" aria-label="${t}" ${dis}>` : ""}`; };
+  const c = cableado(r), V = variablesDe(p), dis = fijoEd() ? "disabled" : "", selPin = (v) => PINES.map((x) => ["p:" + x, etiquetaPin(x, c, r.sensores)]), vars = (v) => [...new Set(v && v.k === "var" ? [...V, v.name] : V)].map((n) => ["v:" + n, n]);
+  /* Un valor: número, o una variable si ya hay alguna. dig: 1 también lo que lee un pin y la distancia; 2 eso sin números; 3 solo la distancia */
+  const val = (v, f, t, a, b, dig) => { const O = [...(dig ? [["u", "distancia en cm"]] : []), ...(dig && dig < 3 ? selPin() : []), ...(dig === 2 ? [] : [["n", "número"]]), ...vars(v)], k = v.k === "num" ? "n" : v.k === "us" ? "u" : v.k === "dig" ? "p:" + v.pin : "v:" + v.name; return `${O.length > 1 ? `<select data-v="${f}" aria-label="${t}: tipo" ${dis} class="${v.k === "num" ? "mini" : ""}">${opc(k, O)}</select>` : ""}${v.k === "num" ? `<input type="number" data-n="${f}" min="${a}" max="${b}" value="${v.n}" aria-label="${t}" ${dis}>` : ""}`; };
   const pila = (L, k) => `<div class="pila ${ed.pila === k && ed.sel == null ? "aqui" : ""}" data-p="${k}">${L.map(uno).join("") || '<span class="vacia">Pon bloques aquí</span>'}</div>`;
   const uno = (b) => {
     const cl = `data-b="${b.id}" class="bq ${b.type === "mover" ? "out" : TIPOS[b.type][1]} ${["ifx", "rep"].includes(b.type) ? "c" : ""} ${ed.sel === b.id ? "sel" : ""}"`, n = (f, v, t, a, z, s = 1) => `<input type="number" data-n="${f}" min="${a}" max="${z}" step="${s}" value="${v}" aria-label="${t}" ${dis}>`;
@@ -29,17 +30,18 @@ function htmlBloques(p, r) {
     if (b.type === "rep") return `<div ${cl}><div class="cab2"><span>repetir</span>${n("n", b.n, "Veces", 1, 1000)}<span>veces</span></div>${pila(b.body, b.id + ":body")}<div class="pie"></div></div>`;
     if (b.type === "ifx") { const q = b.cond, dg = q.l.k === "dig"; return `<div ${cl}><div class="cab2"><span>si</span>${val(q.l, "cond.l", "Qué mira", 0, 0, 2)}${dg ? `<select data-co="1" aria-label="Color" ${dis}>${opc(q.r.k, [["alta", "ve negro"], ["baja", "ve blanco"]])}</select>` : `<select data-op="x" data-cmp="1" aria-label="Comparación" ${dis}>${opc(q.op, [["==", "="], ["!=", "≠"], ["<", "<"], [">", ">"]])}</select>${val(q.r, "cond.r", "Con qué compara", -9999, 9999)}`}<span>entonces</span></div>${pila(b.then, b.id + ":then")}<div class="cab2 m"><span>si no</span></div>${pila(b.other, b.id + ":other")}<div class="pie"></div></div>`; }
     const nom = `<input type="text" data-t="name" maxlength="16" value="${esc(b.name || "")}" aria-label="Nombre de la variable" list="lvars" ${dis}>`;
-    if (b.type === "set") return `<div ${cl}><span>poner</span>${nom}<span>en</span>${val(b.v, "v", "Valor", -9999, 9999)}</div>`;
+    if (b.type === "set") return `<div ${cl}><span>poner</span>${nom}<span>en</span>${val(b.v, "v", "Valor", -9999, 9999, 3)}</div>`;
     if (b.type === "add") return `<div ${cl}><span>sumar a</span>${nom}${n("n", b.n, "Cantidad", -9999, 9999)}</div>`;
     return `<div ${cl}><span>imprimir</span>${val(b.v, "v", "Valor", -9999, 9999, 1)}</div>`;
   };
   const pm = (k, t) => `<select data-pm="${k}" aria-label="${t}" ${dis}>${opc(p.pm[k], PINES.map((x) => [x, x + (PINES_PWM.includes(x) ? "~" : "")]))}</select>`;
-  return `<datalist id="lvars">${V.map((v) => `<option value="${esc(v)}">`).join("")}</datalist><p class="pm"><b>Motores</b> izquierdo: pin ${pm(0, "Izquierdo adelante")} adelante, ${pm(1, "Izquierdo atrás")} atrás · derecho: pin ${pm(2, "Derecho adelante")} adelante, ${pm(3, "Derecho atrás")} atrás</p>
+  const us = (k, t) => `<select data-us="${k}" aria-label="${t}" ${dis}>${opc(p.us[k], PINES.map((x) => [x, x]))}</select>`;
+  return `<datalist id="lvars">${V.map((v) => `<option value="${esc(v)}">`).join("")}</datalist><p class="pm"><b>Motores</b> izquierdo: pin ${pm(0, "Izquierdo adelante")} adelante, ${pm(1, "Izquierdo atrás")} atrás · derecho: pin ${pm(2, "Derecho adelante")} adelante, ${pm(3, "Derecho atrás")} atrás${r.dist || mideDistancia(p) ? ` · <b>Distancia</b> Trig: pin ${us(0, "Trig")}, Echo: pin ${us(1, "Echo")}` : ""}</p>
     <div class="bq c evt"><div class="cab2"><span>al empezar</span></div>${pila(p.setup, "setup")}<div class="pie"></div></div><div class="bq c evt"><div class="cab2"><span>repetir siempre</span></div>${pila(p.loop, "loop")}<div class="pie"></div></div>`;
 }
 function pintaEditor() {
   const p = progAct(), r = robotAct(), h = $("#hoja"), y = h.querySelector("#bloques") ? h.querySelector("#bloques").scrollTop : 0, n = cuentaBloques(p), s = ed.sel != null;
-  h.innerHTML = `<div class="barraC">${fijoEd() ? "<p>Este programa está bien: no se cambia. La falla está en los cables.</p>" : s ? `<p><button data-mb="sube">↑ Subir</button><button data-mb="baja">↓ Bajar</button><button data-mb="copia">Duplicar</button><button data-mb="quita">Quitar</button></p>` : `<p>${n ? n + (n === 1 ? " bloque" : " bloques") : "Arrastra un bloque o tócalo para ponerlo."}</p>`}<span class="der">${fijoEd() ? "" : `<button data-deshacer="p" ${hist.p.length ? "" : "disabled"}>Deshacer</button>${mis && mis.prog === "aparte" ? "" : '<button data-ejemplos="1">Ejemplos</button>'}`}<button data-ino="act">Ver código</button></span></div><div id="bloques">${htmlBloques(p, r)}</div>`;
+  h.innerHTML = `<div class="barraC">${fijoEd() ? "<p>Este programa está bien: no se cambia. La falla está en los cables.</p>" : s ? `<p><button data-mb="sube">↑ Subir</button><button data-mb="baja">↓ Bajar</button><button data-mb="copia">Duplicar</button><button data-mb="quita">Quitar</button></p>` : `<p>${mis ? "" : `<span class="seg" role="group" aria-label="Programa">${[["prog", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-slot="${k}" class="${slot === k ? "on" : ""}" aria-pressed="${slot === k}">${t}</button>`).join("")}</span> `}${n ? n + (n === 1 ? " bloque" : " bloques") : "Arrastra un bloque o tócalo para ponerlo."}</p>`}<span class="der">${fijoEd() ? "" : `<button data-deshacer="p" ${hist.p.length ? "" : "disabled"}>Deshacer</button>${mis && mis.prog === "aparte" ? "" : '<button data-ejemplos="1">Ejemplos</button>'}`}<button data-ino="act">Ver código</button></span></div><div id="bloques">${htmlBloques(p, r)}</div>`;
   h.querySelector("#bloques").scrollTop = y;
 }
 function ladoProgramar(el) {
@@ -69,8 +71,9 @@ function botonBloque(que) {
 /* Campos de un bloque */
 function campoBloque(t) {
   const p = copiaProg(); if (t.dataset.pm) { const k = +t.dataset.pm, v = +t.value, j = p.pm.indexOf(v); if (j >= 0) p.pm[j] = p.pm[k]; p.pm[k] = v; return ponProg(p, false, true); }
+  if (t.dataset.us) { const k = +t.dataset.us, v = +t.value; if (p.us[1 - k] === v) p.us[1 - k] = p.us[k]; p.us[k] = v; return ponProg(p, false, true); }
   const g = t.closest("[data-b]"), q = g && enLista(p, (b) => b.id === +g.dataset.b); if (!q) return; const b = q.b, d = t.dataset, pone = (f, v) => { if (f.startsWith("cond.")) b.cond[f.slice(5)] = v; else b[f] = v; };
-  if (d.v) { const v = t.value; pone(d.v, v === "n" ? { k: "num", n: 0 } : v[0] === "p" ? { k: "dig", pin: +v.slice(2) } : { k: "var", name: v.slice(2) }); if (d.v === "cond.l") b.cond.r = v[0] === "p" ? { k: "alta" } : b.cond.r.k === "num" || b.cond.r.k === "var" ? b.cond.r : { k: "num", n: 0 }; }
+  if (d.v) { const v = t.value; pone(d.v, v === "n" ? { k: "num", n: 0 } : v === "u" ? { k: "us" } : v[0] === "p" ? { k: "dig", pin: +v.slice(2) } : { k: "var", name: v.slice(2) }); if (d.v === "cond.l" && v === "u") { if (!["num", "var"].includes(b.cond.r.k)) { b.cond.r = { k: "num", n: 30 }; b.cond.op = "<"; } } else if (d.v === "cond.l") b.cond.r = v[0] === "p" ? { k: "alta" } : b.cond.r.k === "num" || b.cond.r.k === "var" ? b.cond.r : { k: "num", n: 0 }; }
   else if (d.co) b.cond.r = { k: t.value }; else if (d.cmp) b.cond.op = t.value; else if (d.t) b[d.t] = t.value;
   else if (d.n) { const v = t.value === "" ? 0 : Number(t.value); if (d.n === "s" || (d.n === "n" && ["rep", "add"].includes(b.type))) b[d.n] = v; else pone(d.n, { k: "num", n: v }); }
   ponProg(p, false, true);
@@ -107,10 +110,10 @@ document.addEventListener("keydown", (e) => { if (pantalla !== "programar" || fi
 
 /* ---------- Prueba en vivo ---------- */
 function infoProgramar(el) {
-  const c = corredores[0], r = c.r, k = circuitoDe(r.cables, r.sensores, r.controlador), S = sensoresDe(r), id = campoAct();
-  el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(PISTAS).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
-    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}">${c.fin === "llego" ? (mis && mis.campo && faltaEnMision(mis, r.prog)) || `¡Llegó en ${coma(c.t, 2)} s!` : porque(c)}</p>` : ""}
-    <h3>Sensores en vivo</h3>${S.map((s) => { const n = "s" + s.pin, p = k.pinDe(n); return `<p class="viv"><span>${esc(nombreSensor(n, r.sensores))}<small>${p ? "pin " + p : "sin pin"}${k.sen[n] ? "" : " · apagado"}</small></span><b data-viv="${n}">–</b></p>`; }).join("")}
+  const c = corredores[0], r = c.r, k = cableado(r), S = sensoresDe(r), id = campoAct();
+  el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(cual() === "sumo" ? ARENAS : PISTAS).filter(([, p]) => cual() !== "sumo" || (p.sumo && p.sumo !== "combate")).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
+    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}">${c.fin === "llego" ? (mis && mis.campo && faltaEnMision(mis, r.prog)) || (com ? `¡Lo logró en ${coma(c.t, 1)} s!` : `¡Llegó en ${coma(c.t, 2)} s!`) : porque(c)}</p>` : ""}
+    <h3>Sensores en vivo</h3>${S.map((s) => { const n = "s" + s.pin, p = k.pinDe(n); return `<p class="viv"><span>${esc(nombreSensor(n, r.sensores))}<small>${p ? "pin " + p : "sin pin"}${k.sen[n] ? "" : " · apagado"}</small></span><b data-viv="${n}">–</b></p>`; }).join("")}${r.dist ? `<p class="viv"><span>Distancia<small>${k.us && k.trig && k.echo ? `Trig ${k.trig}, Echo ${k.echo}` : "sin conectar"}</small></span><b data-viv="us">–</b></p>` : ""}
     <h3>Ruedas</h3>${[["i", "Izquierda"], ["d", "Derecha"]].map(([l, t]) => `<p class="viv"><span>${t}</span><i class="med2"><i data-rue="${l}"></i></i><b data-rut="${l}">0</b></p>`).join("")}<div id="vars"></div>`;
   vivo(true);
 }
@@ -118,6 +121,7 @@ function infoProgramar(el) {
 function vivo(ya) {
   const c = corredores[0]; if (!c || pantalla !== "programar") return; const A = c.ard, on = corriendo;
   for (const q of c.sen) { const e = document.querySelector(`[data-viv="s${q.pin}"]`); if (e) { const t = !c.cto.sen["s" + q.pin] ? "—" : q.ve ? "NEGRO · ALTA" : "blanco · BAJA"; if (e.textContent !== t) { e.textContent = t; e.className = q.ve && c.cto.sen["s" + q.pin] ? "neg" : ""; } } }
+  { const e = document.querySelector('[data-viv="us"]'), t = !c.cto.us || !c.cto.trig || !c.cto.echo ? "—" : c.dist == null || c.dist >= 200 ? "nada" : c.dist + " cm"; if (e && e.textContent !== t) e.textContent = t; }
   for (const [l, u] of [["i", c.ui || 0], ["d", c.ud || 0]]) { const e = document.querySelector(`[data-rue="${l}"]`), t = document.querySelector(`[data-rut="${l}"]`); if (e) { e.style.width = Math.abs(u) * 50 + "%"; e.style.left = u < 0 ? 50 - Math.abs(u) * 50 + "%" : "50%"; t.textContent = Math.round(u * 255); } }
   if (ya || (vivo.n = (vivo.n || 0) + 1) % 6 === 0) { const V = Object.entries(A.vars), h = (V.length ? "<h3>Variables</h3>" + V.map(([n, v]) => `<p class="viv"><span>${esc(n)}</span><b>${v}</b></p>`).join("") : "") + (A.monitor.length ? `<h3>Monitor serie</h3><pre class="mon">${esc(A.monitor.slice(-5).join("\n"))}</pre>` : ""), v = $("#vars"); if (v && v._h !== h) { v.innerHTML = h; v._h = h; } }
   document.querySelectorAll("#bloques [data-b]").forEach((e) => { const t = A.vistos.get(+e.dataset.b), q = on && t != null && A.reloj - t < 6e4; if (e._q !== q) { e._q = q; e.classList.toggle("usa", q); } });

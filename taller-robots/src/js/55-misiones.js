@@ -1,6 +1,6 @@
 "use strict";
 /* Misiones. Para agregar una basta otra entrada (y su solución en tests/soluciones.js, que no va en el juego).
-   donde: pantalla en la que empieza. campo: pista o campo de misión. prog: "aparte" (programa solo de esa misión), "robot" (el del robot) o "fijo".
+   donde: pantalla en la que empieza. campo: pista o campo de misión. prog: "aparte" (programa solo de esa misión), "robot" (el de carrera), "sumo" (el de sumo) o "fijo".
    pasos: guía; cada uno se marca solo cuando ok() es verdad. bloques: los que aparecen. exige(prog): "" o lo que falta. */
 const pCable = (t, a, b) => ({ t, p: [a, b], ve: "conectar", ok: (k) => k.c.une(a, b) });
 /* Los pasos con los nombres de pin del controlador que lleva el robot. En las dos primeras misiones se suman sus pines extra, si tiene */
@@ -43,8 +43,26 @@ const MISIONES = [
     programa: () => ejemploProg("basico"),
     cables: () => cablesBase(2).filter(([a]) => a !== "s2:−").map(([a, b, c]) => (a === "mi:+" ? [a, "drv:OUT2", c] : a === "mi:−" ? [a, "drv:OUT1", c] : a === "s2:OUT" ? [a, "uno:3", c] : a === "s3:OUT" ? [a, "uno:2", c] : [a, b, c])) },
   { id: "carrera", nombre: "Primera carrera", donde: "correr", aprende: "Un buen robot es un buen armado, buenos cables y un buen programa, pensados para esa pista.",
-    meta: "Con tu robot, dentro del presupuesto, gánale a uno de los rivales en cualquier pista.",
+    modo: "carrera", meta: "Con tu robot, dentro del presupuesto, gánale a uno de los rivales en cualquier pista.",
     pista: "Mira la ficha: ¿te falta velocidad o te sales en las curvas? Sube la velocidad en las rectas y bájala en los giros." },
+  { id: "borde", nombre: "No te salgas", donde: "programar", campo: "s_borde", prog: "sumo", aprende: "En el sumo el borde es blanco. El sensor avisa con BAJA y el robot tiene que salir de ahí antes de caerse.",
+    meta: "Recorre 2 metros en 15 segundos sin salirte del tablero negro de sumo.",
+    pista: "Tu robot tiene un programa aparte para el sumo. El tablero es negro y el borde es blanco. Si un sensor ve blanco: retrocede un momento, gira y sigue. Usa «mover» y «esperar» para que alcance a alejarse.",
+    exige: (p) => { let v = false; recorreProg(p, (b) => { if (b.cond && b.cond.l.k === "dig") v = true; }); return v ? "" : "Usa «si» con un sensor: el robot tiene que darse cuenta de que llegó al borde."; } },
+  { id: "buscar", nombre: "Encuentra al rival", donde: "conectar", campo: "s_buscar", prog: "sumo", aprende: "El sensor ultrasónico manda un sonido por Trig y espera el eco en Echo. Con el tiempo que tarda calcula la distancia.",
+    meta: "Pon el sensor de distancia y haz que tu robot encuentre al rival y lo toque.",
+    pasos: [{ t: "En Armar, pestaña Sensores, agrega el sensor de distancia.", ve: "armar", ok: (k) => k.r.dist === 1 }, pCable("Une 5V del Arduino con el riel +, si todavía no lo hiciste.", "uno:5V", "r+:1"), pCable("Une un GND del Arduino con el riel −.", "uno:GND1", "r-:1"), pCable("Une + del sensor de distancia con el riel +.", "us:+", "r+:6"), pCable("Une − del sensor de distancia con el riel −.", "us:−", "r-:6"),
+      { t: "Une Trig con el pin 7 y Echo con el pin 8.", p: ["us:Trig", "uno:7", "us:Echo", "uno:8"], ve: "conectar", ok: (k) => k.c.mide(k.prog.us) },
+      { t: "En tu programa de sumo pon «si distancia <»: si hay algo cerca, avanza; si no, gira para buscar.", ve: "programar", ok: (k) => enBucle(k, (b) => b.type === "ifx" && b.cond.l.k === "us" && b.then.length && b.other.length) }],
+    pista: "Al girar, la distancia baja de golpe cuando el rival queda al frente. Mira el número en vivo y decide desde qué distancia avanzar. No borres la parte del borde: la vas a necesitar.",
+    exige: (p) => (mideDistancia(p) ? "" : "Usa «si distancia»: el robot tiene que buscar con su sensor, no por suerte.") },
+  { id: "empujar", nombre: "Empújalo afuera", donde: "programar", campo: "s_empujar", prog: "sumo", aprende: "Empujar depende del peso, la fuerza y el agarre. Y si empujas descentrado, el rival gira y se te escapa.",
+    meta: "Saca al rival del tablero sin salirte tú.",
+    pista: "¿Tu robot llega, pero no puede con el rival? Prueba motores fuertes, ruedas con más agarre o una pala. ¿Se le escapa? Empuja por el centro. ¿Se rinde al llegar al borde? Piensa qué debe revisar primero: el borde o el rival.",
+    exige: (p) => (mideDistancia(p) ? "" : "Usa «si distancia»: el robot tiene que buscar con su sensor, no por suerte.") },
+  { id: "combate", nombre: "Tu primer combate", donde: "correr", prog: "sumo", modo: "sumo", aprende: "No hay un robot invencible: cada estrategia tiene un punto débil. Mira cómo pierdes y cambia una sola cosa.",
+    meta: "Gánale un combate completo a cualquiera de los rivales de sumo.",
+    pista: "Empieza con Tortuga: solo empuja lo que tiene muy cerca. Mira cada ronda: ¿quién vio primero al otro?, ¿quién pegó de lado?" },
 ];
 /* ¿El programa cumple lo que pide la misión? "" si está bien */
 const faltaEnMision = (m, prog) => (m.exige ? m.exige(prog) : "");

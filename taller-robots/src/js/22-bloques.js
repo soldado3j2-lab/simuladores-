@@ -1,6 +1,6 @@
 "use strict";
 /* Bloques propios del Taller (se registran en el Codigo del Banco, así tienen su código Arduino y su ejecución) y revisión de programas.
-   Un programa es { pm: [adelante izq, atrás izq, adelante der, atrás der], setup: [bloques], loop: [bloques] }. */
+   Un programa es { pm: [adelante izq, atrás izq, adelante der, atrás der], us: [Trig, Echo], setup: [bloques], loop: [bloques] }. */
 const PM = [5, 6, 9, 10], PINES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], PINES_PWM = [3, 5, 6, 9, 10, 11];
 Codigo.bloque({
   tipo: "mover",
@@ -11,6 +11,13 @@ Codigo.bloque({
   codigo(b, g, n) { const e = (v) => (v.k === "var" ? g.info.nombres.get(v.name) || "0" : String(v.n)); g.linea(`mover(${e(b.i)}, ${e(b.d)});`, n, b.id); },
   *ejecutar(b, x) { x.env.motores(b.pm || PM, x.valor(b.i), x.valor(b.d)); yield* x.env.paso(); },
 });
+/* Sensor ultrasónico HC-SR04. Sin eco devuelve 200 y no 0: así «distancia < 30» no se cumple cuando no hay nada */
+const US = [7, 8];
+Codigo.valor({
+  k: "us",
+  analizar(v, info) { const [t, e] = v.p || US; info.escritos.add(t); info.leidos.add(e); info.func.add(`// Distancia en cm hasta lo que está adelante (200 = no ve nada)\nint distancia() {\n  digitalWrite(${t}, LOW);\n  delayMicroseconds(2);\n  digitalWrite(${t}, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(${t}, LOW);\n  long eco = pulseIn(${e}, HIGH, 12000);\n  return eco == 0 ? 200 : eco / 58;\n}`); },
+  expr: () => "distancia()", leer: (v, x) => x.env.distancia(v.p || US),
+});
 /* La pantalla muestra las variables mientras el programa corre */
 for (const t of ["set", "add"]) { const antes = Codigo.bloques[t].ejecutar; Codigo.bloques[t].ejecutar = function* (b, x) { yield* antes.call(this, b, x); if (x.env.variable) x.env.variable(b.name, x.vars[b.name]); }; }
 
@@ -20,25 +27,27 @@ const limpiaNombre = (t) => String(t ?? "").replace(/[^\p{L}\p{N}_ ]/gu, "").tri
 function limpiarProg(p) {
   p = p && typeof p === "object" ? p : {}; let n = 0;
   const num = (v, a, b, x, dec = 0) => { const q = typeof v === "number" || typeof v === "string" ? Number(v) : NaN; return Number.isFinite(q) ? Math.max(a, Math.min(b, +q.toFixed(dec))) : x; };
-  const pin = (v, x) => (PINES.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
+  const pin = (v, x) => (PINES.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && v.k === "us" ? { k: "us" } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
   const HACER = {
     mover: (b) => ({ i: val(b.i, -255, 255), d: val(b.d, -255, 255) }),
     wait: (b) => ({ s: num(b.s, 0, 60, 1, 2) }),
     rep: (b, h) => ({ n: num(b.n, 1, 1000, 3), body: lista(b.body, h) }),
     ifx(b, h) { const c = b.cond || {}, l = val(c.l, 0, 0, true); if (l.k === "num") { l.k = "dig"; l.pin = 2; delete l.n; } return { cond: l.k === "dig" ? { l, op: "==", r: { k: c.r && c.r.k === "baja" ? "baja" : "alta" } } : { l, op: OPS.includes(c.op) ? c.op : "==", r: val(c.r, -9999, 9999) }, then: lista(b.then, h), other: lista(b.other, h) }; },
-    set: (b) => ({ name: limpiaNombre(b.name), v: val(b.v, -9999, 9999) }),
+    set(b) { const v = val(b.v, -9999, 9999, b.v && b.v.k === "us"); return { name: limpiaNombre(b.name), v }; },
     add: (b) => ({ name: limpiaNombre(b.name), n: num(b.n, -9999, 9999, 1) }),
     print: (b) => ({ v: val(b.v, -9999, 9999, true) }),
   };
   const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= TOPE_BLOQUES) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
   const pm = Array.isArray(p.pm) && p.pm.length === 4 && p.pm.every((x) => PINES.includes(x)) && new Set(p.pm).size === 4 ? [...p.pm] : [...PM];
-  return { pm, setup: lista(p.setup, 0), loop: lista(p.loop, 0) };
+  const us = Array.isArray(p.us) && p.us.length === 2 && p.us.every((x) => PINES.includes(x)) && p.us[0] !== p.us[1] ? [...p.us] : [...US];
+  return { pm, us, setup: lista(p.setup, 0), loop: lista(p.loop, 0) };
 }
 /* Recorre todos los bloques, también los de adentro */
 const recorreProg = (p, f) => { const ir = (L) => { for (const b of L) { f(b); [b.then, b.other, b.body].forEach((x) => x && ir(x)); } }; ir(p.setup); ir(p.loop); };
 const cuentaBloques = (p, tipo) => { let n = 0; recorreProg(p, (b) => { if (!tipo || b.type === tipo) n++; }); return n; };
 const variablesDe = (p) => { const S = new Set(); recorreProg(p, (b) => { if (b.type === "set" || b.type === "add") S.add(b.name); }); return [...S]; };
 const pinesLeidos = (p) => { const S = new Set(); recorreProg(p, (b) => { for (const v of [b.cond && b.cond.l, b.v]) if (v && v.k === "dig") S.add(v.pin); }); return [...S].sort((a, b) => a - b); };
+const mideDistancia = (p) => { let si = false; recorreProg(p, (b) => { for (const v of [b.cond && b.cond.l, b.cond && b.cond.r, b.v]) if (v && v.k === "us") si = true; }); return si; };
 /* Un ejemplo abierto sin cambiar nada no cuenta como programa propio */
 const ejemploProg = (k) => limpiarProg(PROGRAMAS[k].hacer({ giro: "cerrado", recta: 160, curva: 130 }));
 const igualProg = (a, b) => JSON.stringify([a.setup, a.loop]) === JSON.stringify([b.setup, b.loop]);

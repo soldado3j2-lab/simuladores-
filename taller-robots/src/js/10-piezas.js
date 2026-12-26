@@ -1,7 +1,7 @@
 "use strict";
 /* Piezas del robot. Medidas en metros y kilos; las de la pantalla, en centímetros.
    Cada pieza que cuesta puntos tiene ventajas y desventajas: no debe haber una que sea la mejor en todo (lo revisa tests/probar_taller.js).
-   Las de estilo cuestan 0 puntos, pero pesan. Para agregar una pieza: una entrada aquí y su dibujo en 50-robot3d.js. */
+   Las de estilo cuestan 0 puntos (menos las de adelante, que sirven en el sumo), pero pesan. Para agregar una pieza: una entrada aquí y su dibujo en 50-robot3d.js. */
 const PRESUPUESTO = 100;
 const PIEZAS = {
   chasis: {
@@ -54,12 +54,16 @@ const ESTILO = {
     cupula: { nombre: "Tapa clara", masa: 0.03 }, bandera: { nombre: "Bandera", masa: 0.006 },
   },
   herramienta: {
-    nada: { nombre: "Nada", masa: 0 }, pala: { nombre: "Pala", masa: 0.03 }, parachoques: { nombre: "Parachoques", masa: 0.016 }, montacargas: { nombre: "Montacargas", masa: 0.065 }, pinza: { nombre: "Pinza", masa: 0.045 },
+    nada: { nombre: "Nada", cuesta: 0, masa: 0, que: "Liviano y sin gastar puntos" },
+    pala: { nombre: "Pala", cuesta: 10, masa: 0.03, que: "Se mete debajo del rival y le quita agarre" },
+    parachoques: { nombre: "Parachoques", cuesta: 5, masa: 0.016, que: "De frente, la pala y el montacargas del rival no te levantan" },
+    montacargas: { nombre: "Montacargas", cuesta: 15, masa: 0.065, que: "Si empujas centrado, levanta al rival: pierde mucho agarre. Es lo más pesado" },
+    pinza: { nombre: "Pinza", cuesta: 10, masa: 0.045, que: "Agarra al rival un momento: no se puede zafar ni girar" },
   },
   material: { mdf: { nombre: "MDF", masa: 0 }, pintado: { nombre: "MDF pintado", masa: 0.005 }, acrilico: { nombre: "Acrílico", masa: 0.035 } },
 };
-const CUESTA_SENSOR = 10;
-const RANGOS = { sensores: [1, 3], separacion: [2, 7], avance: [5, 15], recta: [60, 255], curva: [60, 255] };
+const CUESTA_SENSOR = 10, MASA_DIST = 0.012; /* el sensor de distancia cuesta lo mismo que un IR */
+const RANGOS = { sensores: [1, 3], dist: [0, 1], separacion: [2, 7], avance: [5, 15], recta: [60, 255], curva: [60, 255] };
 const COLORES = ["#D7262B", "#2E6FCE", "#23A455", "#E08A00", "#7A3FC2", "#0E8C9B", "#E2559A", "#F5C518", "#2B2F3A", "#F2F2EE"];
 const G = 9.8, EJE4 = 0.056; /* EJE4: del centro del 4 × 4 a cada par de ruedas */
 
@@ -74,22 +78,23 @@ function limpiarRobot(r) {
     chasis: de(PIEZAS.chasis, r.chasis, "largo"), ruedas: de(PIEZAS.ruedas, r.ruedas, "medianas"), motores: de(PIEZAS.motores, r.motores, "rapidos"),
     bateria: de(PIEZAS.bateria, r.bateria, "pilas"), controlador: de(PIEZAS.controlador, r.controlador, "l298"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
     cara: de(ESTILO.cara, r.cara, "feliz"), arriba: de(ESTILO.arriba, r.arriba, "nada"), herramienta: de(ESTILO.herramienta, r.herramienta, "nada"), material: de(ESTILO.material, r.material, "mdf"),
-    sensores: num("sensores", 2), separacion: num("separacion", 4), avance: num("avance", 10),
+    sensores: num("sensores", 2), dist: num("dist", 0), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
+  q.sumo = r.sumo && typeof r.sumo === "object" ? limpiarProg(r.sumo) : null; /* programa aparte para el sumo */
   /* Programa y cables propios; sin ellos (null) es un robot de ejemplo: usa «programa» y la conexión base */
-  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores, q.controlador) : null;
+  q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores, q.controlador, q.dist) : null;
   return q;
 }
 const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;
 /* El 4 × 4 se apoya en sus cuatro ruedas: no paga ni usa rueda de apoyo */
-const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + r.sensores * CUESTA_SENSOR;
+const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + (r.sensores + r.dist) * CUESTA_SENSOR + ESTILO.herramienta[r.herramienta].cuesta;
 
 /* La masa del L298N ya está contada dentro de la del chasis: los demás controladores descuentan la diferencia */
 /* Lo que la física necesita, calculado una vez a partir de las piezas */
 function fichaDe(r) {
   const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], d = PIEZAS.controlador[r.controlador], c4 = es4(r), nr = c4 ? 4 : 2;
-  const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
+  const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa + r.dist * MASA_DIST, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
   const masa = c.masa + nr * w.masa + b.masa + (d.masa - PIEZAS.controlador.l298.masa) + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 * d.fuerza4 : d.fuerza), volt = b.volt * d.volt;
   return {
     masa, via: c.via, radio: w.radio, giro: m.giro * volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,

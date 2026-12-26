@@ -120,6 +120,10 @@ function robot3d(r, k, fino = true, sep = 0) {
   const Sn = sensoresDe(r), pinOjo = (y) => (Sn.length === 1 ? 2 : y > 0 ? 2 : 3);
   for (const [y, z, ro] of q.ojos) { if (!q.visor) M.cil(ro * 0.93, 0.3, "x", [xU - 0.06, y, zc + z], { c: "#FDFDFB", br: 0.7 }); const rp = q.visor ? 0.42 : ro * 0.48; M.suelto({ f: "cil", p: [xU + (q.visor ? 0.05 : 0.27), y, zc + z - rp], t: [rp * 2, rp * 2, 0.16], eje: "x", c: q.visor ? "#5A1E1E" : "#14171C", ce: q.visor ? "#FF4B3A" : "#19B34A", luz: 2.2, id: `o${k}_${pinOjo(y)}`, sin: true }); if (fino && !q.visor) M.bola(ro * 0.15, [xU + 0.36, y + ro * 0.2, zc + z + ro * 0.2], { c: "#FFFFFF", br: 0.9, sin: true }); }
 
+  if (r.dist) { /* sensor ultrasónico: queda como una boca con dos cilindros */
+    const xs = xU + 0.55, zs2 = zc + 0.05; M.caja([xs, 0, zs2], [0.16, 4.5, 2], { c: "#1F5FA8", br: 0.4 }); espejo((s) => { M.cil(0.8, 1.15, "x", [xs + 0.08, s * 1.3, zs2 + 1], { c: "#C9CED6", br: 0.8 }, fino ? 20 : 12); M.cil(0.62, 0.04, "x", [xs + 1.23, s * 1.3, zs2 + 1], { c: "#3A3F47", br: 0.2, sin: true }, fino ? 18 : 10); }); if (fino) M.caja([xs + 0.12, 0, zs2 + 1.3], [0.2, 0.9, 0.35], ACERO);
+  }
+
   /* Accesorio de arriba */
   capa(0, 0, 21); const VIDRIO = { c: "#BFE3EE", br: 0.95, a: 0.34 };
   if (r.arriba === "jaula") { for (const s of [1, -1]) placa(ARCO, [], "yz", [xa + s * 3.6 - 0.15, 0, zt], pinta); placa(rectangulo(xa, 0, 8.8, 7.6, 1.2), [-2.8, -1.4, 0, 1.4, 2.8].map((x) => ranura(xa + x, -2.2, xa + x, 2.2, 0.75)), "xy", [0, 0, zt + 5.2], pinta); if (fino) for (const s of [1, -1]) espejo((t) => tornillo(xa + s * 3.6, t * 3.1, zt + 5.5)); }
@@ -181,7 +185,20 @@ function escenaTaller(r, sep = 0) {
   O.push({ f: "caja", p: [4, 0, 0.15], t: [44, CINTA, 0.06], c: "#15171B", sin: true });
   return { tam: [90, 70], camara: { yaw: 0.75, pitch: 0.55, dist: sep ? 104 : 54, centro: [4, 0, sep ? 17 : 4] }, objetos: O.concat(q.objetos), grupos: q.grupos };
 }
+/* Color con que se marca a cada uno en el sumo: si los dos son del mismo, el segundo usa otro */
+const colorSumo = (L, k) => (k && L[k].color === L[0].color ? (L[k].color2 !== L[0].color ? L[k].color2 : COLORES.find((c) => c !== L[0].color)) : L[k].color);
+/* Tablero de sumo: un disco alto, negro con el borde blanco */
+function escenaSumo(robots) {
+  const M = new Modelo(false), z = 5, grupos = {}, O = [{ f: "caja", p: [0, 0, -z - 3], t: [190, 170, 3], c: "#C8D2E6", sin: true }]; M.g = undefined;
+  M.placa(circulo(0, 0, SUMO_R + 0.6, 72), [], "xy", [0, 0, -z], z - 0.08, { c: "#D9B07A", br: 0.1, tex: "madera" }, "#8A5A2E"); M.placa(circulo(0, 0, SUMO_R, 72), [], "xy", [0, 0, -0.1], 0.1, { c: "#F7F7F4", br: 0.2, sin: true }); M.placa(circulo(0, 0, SUMO_R - SUMO_BORDE, 72), [], "xy", [0, 0, 0], 0.04, { c: "#17191E", br: 0, sin: true });
+  for (const s of [1, -1]) M.caja([0, s * 5, 0.04], [14, 1.2, 0.03], { c: "#7A4F28", sin: true });
+  /* aro de color en el piso: desde arriba se sabe quién es quién */
+  robots.forEach((r, k) => { M.g = "r" + k; const q = medidas(r), c = (q.xf + q.xr) / 2, a = 17; M.placa(circulo(c, 0, a, 40), [circulo(c, 0, a - 1.8, 40)], "xy", [0, 0, 0.05 + k * 0.03], 0.05, { c: colorSumo(robots, k), br: 0.1, sin: true }); });
+  O.push(...M.objetos()); robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
+  return { tam: [190, 170], camara: { yaw: -Math.PI / 2, pitch: 0.95, dist: 200, centro: [0, -4, 0] }, objetos: O, grupos, tope: 360 };
+}
 function escenaPista(id, robots) {
+  if (datosPista(id).sumo) return escenaSumo(robots);
   const p = pistaLista(id), [W, H] = MESA, O = [{ f: "caja", p: [0, 0, -6], t: [W, H, 6], c: "#F4F3EE", sin: true }], grupos = { linea: [0, 0, 0] }, s = p.salida;
   for (const [x, y, a, b] of [[0, H / 2 + 1.5, W + 6, 3], [0, -H / 2 - 1.5, W + 6, 3], [W / 2 + 1.5, 0, 3, H], [-W / 2 - 1.5, 0, 3, H]]) O.push({ f: "caja", p: [x, y, -6], t: [a, b, 9], c: "#C99B5F", tex: "madera" });
   /* Tierra: manchas con borde irregular y piedritas lejos de la línea (siempre en el mismo lugar) */

@@ -16,9 +16,15 @@ const ARENAS = {
   giro: { nombre: "Esquina", salida: [-80, -45, 0], cintas: [], meta: { x: 10, y: 40, r: 20, quieto: true } },
   franja: { nombre: "Franja negra", salida: [-90, 0, 0], cintas: [[50, -40, 50, 40, 16]], meta: { x: 50, y: 0, r: 14, quieto: true, negro: true } },
 };
+/* Tableros de sumo (los simula 42-sumo.js). modo: solo, buscar, empujar o combate */
+const SUMO_R = 54, SUMO_BORDE = 4;
+Object.assign(ARENAS, {
+  s_borde: { nombre: "Sumo: solo", sumo: "solo" }, s_buscar: { nombre: "Sumo: buscar", sumo: "buscar" }, s_empujar: { nombre: "Sumo: empujar", sumo: "empujar" }, s_combate: { nombre: "Combate", sumo: "combate" },
+});
 const datosPista = (id) => (Object.prototype.hasOwnProperty.call(ARENAS, id) ? ARENAS[id] : PISTAS[id]);
 function arenaLista(id) {
-  const p = ARENAS[id], [x, y, a] = p.salida;
+  const p = ARENAS[id]; if (p.sumo) return { id, abierta: true, sumo: p.sumo, cintas: [], enTierra: () => false, ejes: [], largo: 1, negro: (u, v) => (u * u + v * v < (SUMO_R - SUMO_BORDE) ** 2 ? 1 : 0) };
+  const [x, y, a] = p.salida;
   return { id, abierta: true, meta: p.meta, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
 }
 function curvaCerrada(p) {

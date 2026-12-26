@@ -1,7 +1,13 @@
 /* Una solución por misión, para comprobar que se puede ganar. No va dentro del juego. */
 const n = (x) => ({ k: "num", n: x }), M = (i, d) => ({ type: "mover", i: n(i), d: n(d) }), W = (s) => ({ type: "wait", s });
 const negro = (pin, si, no) => ({ type: "ifx", cond: { l: { k: "dig", pin }, op: "==", r: { k: "alta" } }, then: si, other: no });
+const blanco = (pin, si, no) => ({ type: "ifx", cond: { l: { k: "dig", pin }, op: "==", r: { k: "baja" } }, then: si, other: no }), cerca = (cm, si, no) => ({ type: "ifx", cond: { l: { k: "us" }, op: "<", r: n(cm) }, then: si, other: no });
+const borde = (no) => [blanco(2, [M(-180, -180), W(0.35), M(170, -170), W(0.35)], [blanco(3, [M(-180, -180), W(0.35), M(-170, 170), W(0.35)], no)])];
 module.exports = (T) => ({
+  borde: () => ({ setup: [], loop: borde([M(150, 150)]) }),
+  buscar: () => ({ setup: [], loop: borde([cerca(80, [M(180, 180)], [M(130, -130)])]) }),
+  /* primero mira al rival y después el borde: así no deja de empujar justo al final */
+  empujar: () => ({ setup: [], loop: [cerca(80, [M(255, 255)], borde([M(130, -130)]))] }),
   ruedas: () => ({ setup: [], loop: [M(150, 150)] }),
   /* cada robot necesita sus propios tiempos: se buscan probando, como hará el estudiante */
   parar: (r, gana, llega) => {
