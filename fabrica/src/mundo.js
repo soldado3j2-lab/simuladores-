@@ -3,9 +3,14 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MODELOS, PRODUCTOS, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
+import { MODELOS, PRODUCTOS, LUGAR, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
 import { MODULOS, T } from "./datos.js";
 import { DIR } from "./sim.js";
+/* Decoración de cada fábrica: piso, ladrillo (r, g, b), zócalo, madera, pasto, copa y fruta de los árboles, letrero, cielo */
+const ESTILOS = {
+  1: { piso: ["#F2DFC0", "#E7CDA6"], raya: "#D2B28766", muro: [188, 98, 78], junta: "#C9705A", zocalo: "#FFF1D8", madera: "#8F5631", base: ["#9A5F38", "#6E3F24"], pasto: "#A9C48A", copa: "#6FA35C", fruta: "#E59A2F", letrero: "#4A2716", cielo: "#F3D9BC" },
+  2: { piso: ["#EFE6D6", "#C9B79C"], raya: "#A8957A55", muro: [70, 122, 104], junta: "#3C6C5B", zocalo: "#F6EBD6", madera: "#5B3A26", base: ["#6B4630", "#452B1C"], pasto: "#8FB57B", copa: "#4F8A56", fruta: "#C93A35", letrero: "#1F4A3A", cielo: "#D9E6DF" },
+};
 const TOPE = 200, U = 2, Y = 0.71;
 const ESTADO = { trabaja: "#59E07A", espera: "#6FB8FF", atasco: "#FFB52E", averia: "#FF4632", nada: "#8C8780" };
 
@@ -33,9 +38,10 @@ export function crearMundo(lienzo) {
   const mancha = malla(new THREE.PlaneGeometry(2.9, 2.9).rotateX(-Math.PI / 2), (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 12, 32, 32, 32); g.addColorStop(0, "#3B1E0C88"); g.addColorStop(1, "#3B1E0C00"); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }); })(), false); mancha.receiveShadow = false; E.add(mancha);
 
   /* Modelos de las máquinas; se rehacen solo al cambiar el color de la fábrica */
-  function pintar(color) {
-    if (tema === color) return; tema = color; maquinas.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.dispose(); } }); maquinas.clear(); lotes = {};
-    for (const [t, p] of Object.entries(MODELOS(color))) lotes[t] = unir(p).map((q) => { const m = malla(q.g, MAT[q.mat], q.mat !== "estado" && q.mat !== "brasa" && q.mat !== "luz"); if (q.mat === "estado" || q.mat === "brasa") m.setColorAt(0, new THREE.Color()); m.userData = q; return m; });
+  
+  function pintar(color, fab = 1) {
+    if (tema === color + fab) return; tema = color + fab; maquinas.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.dispose(); } }); maquinas.clear(); lotes = {};
+    for (const [t, p] of Object.entries(MODELOS(color, fab))) lotes[t] = unir(p).map((q) => { const m = malla(q.g, MAT[q.mat], q.mat !== "estado" && q.mat !== "brasa" && q.mat !== "luz"); if (q.mat === "estado" || q.mat === "brasa") m.setColorAt(0, new THREE.Color()); m.userData = q; return m; });
     lotes.cinta.push(Object.assign(malla(bandaRecta(), MAT.cinta, false), { userData: { mov: "", mat: "cinta" } }));
     for (const [k, l] of [["curvaD", 1], ["curvaI", -1]]) lotes[k].push(Object.assign(malla(bandaCurva(l), MAT.cinta, false), { userData: { mov: "", mat: "cinta" } }));
     for (const l of Object.values(lotes)) maquinas.add(...l); if (ms.length) ordenar();
@@ -62,9 +68,14 @@ export function crearMundo(lienzo) {
   const hijo = (padre, x, y, z, rx, ry, rz) => { H.position.set(x, y, z); H.rotation.set(rx, ry, rz); H.scale.setScalar(1); H.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(padre, H.matrix); };
   const puntas = new Map();
   function partes(m, dt, t) {
-    if (m.t === "tolva") return { compuerta: hijo(m.base, 0, m.act === "soltar" ? Math.sin(m.k * Math.PI) * 0.26 : 0, 0, 0, 0, 0) };
+    if (MODULOS[m.t].fuente) return { compuerta: hijo(m.base, 0, m.act === "soltar" ? Math.sin(m.k * Math.PI) * 0.26 : 0, 0, 0, 0, 0) };
     if (m.t === "molino") { if (m.act === "girar") m.ang = (m.giros + suave(m.k)) * Math.PI * 2; return { rueda: hijo(m.base, 0, 0, 0, 0, -(m.ang || 0), 0) }; }
     if (m.t === "moldeadora") return { boquilla: hijo(m.base, 0, m.act === "llenar" ? -Math.sin(m.k * Math.PI) * 0.42 : 0, 0, 0, 0, 0) };
+    if (m.t === "dosificadora") { const k = suave(m.k || 0), a = LUGAR.molde(m.act === "ir" ? mez(m.de0, m.a0, k) : m.molde || 1); m.chorro = mez(m.chorro || 0, m.abierta ? 1 : 0, Math.min(1, dt * 22)); O.position.set(a, 0, 0); return { carro: hijo(m.base, a, 0, 0, 0, 0, 0), chorro: hijo(m.base, a, 0, 0, 0, 0, 0).multiply(new THREE.Matrix4().makeScale(Math.max(0.001, m.chorro), 1, 1).setPosition(0, m.chorro > 0.02 ? 0 : -9, 0)) }; }
+    if (m.t === "brazoxy") {
+      const k = suave(m.k || 0), L = (q) => LUGAR.caja(q.x, q.y), q = m.pos || { x: 0, y: 1.5 }; let [a, b] = L(q); if (m.act === "mover") { const u = L(m.de0), v = L(m.a0); a = mez(u[0], v[0], k); b = mez(u[1], v[1], k); }
+      const y = mez(1.36, 0.78, m.act === "bajar" ? k : m.act === "subir" ? 1 - k : m.abajo ? 1 : 0), pinza = hijo(m.base, a, y, b, 0, 0, 0); puntas.set(m, pinza); return { puente: hijo(m.base, a, 0, 0, 0, 0, 0), carro: hijo(m.base, a, 0, b, 0, 0, 0), pinza };
+    }
     if (m.t === "repartidor") { const obj = { 0: 0, 1: 1, 3: -1 }[((m.sale ?? m.d) - m.d + 4) % 4] * Math.PI / 2; m.ang = (m.ang || 0) + (-obj - (m.ang || 0)) * Math.min(1, dt * 9); return { disco: hijo(m.base, 0, 0, 0, 0, m.ang, 0) }; }
     if (m.t === "camion") { m.golpe = Math.max(0, (m.golpe || 0) - dt * 3.2); return { furgon: hijo(m.base, 0, -Math.sin(m.golpe * Math.PI) * 0.07, 0, 0, 0, Math.sin(m.golpe * Math.PI * 2) * 0.012) }; }
     if (m.t === "brazo") {
@@ -74,15 +85,16 @@ export function crearMundo(lienzo) {
     }
     return {};
   }
-  const pone = (tipo, x, y, z, ry = 0, s = 1) => { for (const q of prod[tipo]) { if (q.count >= TOPE * 2) return; O.position.set(x, y, z); O.rotation.set(0, ry, 0); O.scale.setScalar(s); O.updateMatrix(); q.setMatrixAt(q.count++, O.matrix); } };
-  const poneM = (tipo, M) => { for (const q of prod[tipo]) if (q.count < TOPE * 2) q.setMatrixAt(q.count++, M); };
+  const el = (e) => (sim && sim.fab === 2 ? "c" + e : e);
+  const pone = (tipo, x, y, z, ry = 0, s = 1) => { for (const q of prod[el(tipo)]) { if (q.count >= TOPE * 2) return; O.position.set(x, y, z); O.rotation.set(0, ry, 0); O.scale.setScalar(s); O.updateMatrix(); q.setMatrixAt(q.count++, O.matrix); } };
+  const poneM = (tipo, M) => { for (const q of prod[el(tipo)]) if (q.count < TOPE * 2) q.setMatrixAt(q.count++, M); };
   const local = (m, x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(m.base);
   const bocanadas = [];
   function actores(dt, t, corre) {
     for (const l of Object.values(prod)) for (const q of l) q.count = 0;
     for (const m of ms) {
       if (m.i >= TOPE) continue; const P = partes(m, dt, t);
-      for (const q of lotes[m.forma]) { const { mov, mat } = q.userData; if (mov && P[mov]) { q.setMatrixAt(m.i, P[mov]); q.instanceMatrix.needsUpdate = true; } if (mat === "estado") { q.setColorAt(m.i, col.set(corre ? ESTADO[m.est] : ESTADO.nada)); q.instanceColor.needsUpdate = true; } if (mat === "brasa") { m.calor = (m.calor || 0) + ((m.fuego ? 1 : 0) - (m.calor || 0)) * Math.min(1, dt * 7); q.setColorAt(m.i, col.set("#3A1D12").lerp(new THREE.Color(m.tueste > T.tuesteMax ? "#FF3B1A" : "#FFA02B"), m.calor * (0.86 + 0.14 * Math.sin(t * 17 + m.i)))); q.instanceColor.needsUpdate = true; } }
+      for (const q of lotes[m.forma]) { const { mov, mat } = q.userData; if (mov && P[mov]) { q.setMatrixAt(m.i, P[mov]); q.instanceMatrix.needsUpdate = true; } if (mat === "estado") { q.setColorAt(m.i, col.set(corre ? ESTADO[m.est] : ESTADO.nada)); q.instanceColor.needsUpdate = true; } if (mat === "brasa") { m.calor = m.t === "hornoe" ? Math.min(1, Math.max(0, (m.temp - 25) / 150)) : (m.calor || 0) + ((m.fuego ? 1 : 0) - (m.calor || 0)) * Math.min(1, dt * 7); q.setColorAt(m.i, col.set("#3A1D12").lerp(new THREE.Color(m.tueste > T.tuesteMax || m.temp > 190 ? "#FF3B1A" : "#FFA02B"), m.calor * (0.86 + 0.14 * Math.sin(t * 17 + m.i)))); q.instanceColor.needsUpdate = true; } }
       if (m.item) { /* en la cinta: entra desde el lado de donde vino y sale por el frente */
         const p = m.p, d = m.t === "repartidor" && p > 0.5 && m.sale !== undefined ? m.d : m.d, a = DIR[m.de ?? m.d], b = DIR[d]; let x, z;
         if (m.t === "repartidor") { const k = Math.min(p, 0.5) * 2 - 1; x = a[0] * k; z = a[1] * k; }
@@ -90,12 +102,14 @@ export function crearMundo(lienzo) {
         else { const w = p * Math.PI / 2, ce = [b[0] - a[0], b[1] - a[1]]; x = ce[0] - b[0] * Math.cos(w) + a[0] * Math.sin(w); z = ce[1] - b[1] * Math.cos(w) + a[1] * Math.sin(w); }
         const giro = -Math.atan2(b[1], b[0]); pone(m.item.e, px(m.x) + x, Y, pz(m.y) + z, giro);
       }
-      if (m.ent.length) { const v = local(m, m.t === "brazo" ? -0.6 : -0.86, 0.72, 0); pone(m.ent[0].e, v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : 0.86); }
-      if (m.act === "entregar" && m.t !== "tolva") { const v = local(m, 0.4 + m.k * 0.6, 0.76, 0), e = { horno: m.tueste > T.tuesteMax ? "quemado" : "tostado", molino: "pasta", brazo: "caja" }[m.t]; if (e) pone(e, v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
-      if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone("grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
+      if (m.ent.length) { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : -0.86, 0.72, 0); pone(m.ent[0].e, v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : 0.86); }
+      if (m.act === "entregar" && m.saca) { const v = local(m, 0.4 + m.k * 0.6, 0.76, 0), e = m.saca; pone(e, v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
+      if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.da || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
       if (m.t === "moldeadora") for (let i = 0; i < (m.moldes || 0); i++) { const v = local(m, i % 2 ? 0.3 : -0.3, 0.8, i > 1 ? 0.22 : -0.22); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.86); }
+      if (m.t === "dosificadora") for (let i = 0; i < 4; i++) if (m.llenos && m.llenos[i] > 0.02) { const v = local(m, LUGAR.molde(i + 1), 0.78, 0.1); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2 + Math.PI / 2, 0.3 + Math.min(1, m.llenos[i]) * 0.46); }
+      if (m.t === "brazoxy") { (m.caja || []).forEach((c) => { const [a, b] = LUGAR.caja(c.x, c.y), v = local(m, a, 0.69, b); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.74); }); if (m.mano) { H.position.set(0, -0.09, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.74); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
       if (m.t === "brazo") { (m.caja || []).forEach((_, i) => { const v = local(m, 0.42 + (i % 2) * 0.32, 0.7 + Math.floor(i / 4) * 0.1, ((Math.floor(i / 2) % 2) - 0.5) * 0.42); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.62); }); if (m.mano) { H.position.set(0, -0.42, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.8); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
-      if (corre && m.t === "horno" && m.fuego && calidad < 2 && (m.hum = (m.hum || 0) + dt) > 0.28 && bocanadas.length < 150) { m.hum = 0; const v = local(m, -0.1, 2.75, -0.32); bocanadas.push({ v, k: 0, negro: m.tueste > T.tuesteMax }); }
+      if (corre && ((m.t === "horno" && m.fuego) || (m.t === "hornoe" && m.temp > 190)) && calidad < 2 && (m.hum = (m.hum || 0) + dt) > 0.28 && bocanadas.length < 150) { m.hum = 0; const v = local(m, -0.1, 2.75, -0.32); bocanadas.push({ v, k: 0, negro: m.tueste > T.tuesteMax || m.temp > 190 }); }
     }
     for (const l of Object.values(prod)) for (const q of l) q.instanceMatrix.needsUpdate = true;
     humo.count = 0; for (let i = bocanadas.length; i--;) { const b = bocanadas[i]; if ((b.k += dt / 2.2) >= 1) { bocanadas.splice(i, 1); continue; } O.position.set(b.v.x + b.k * 0.5, b.v.y + b.k * 1.9, b.v.z - b.k * 0.25); O.rotation.set(0, 0, 0); O.scale.setScalar((0.5 + b.k * 1.8) * (b.k > 0.7 ? (1 - b.k) / 0.3 : 1)); O.updateMatrix(); humo.setMatrixAt(humo.count, O.matrix); humo.setColorAt(humo.count++, col.set(b.negro ? "#4A4440" : "#FFFFFF")); } humo.instanceMatrix.needsUpdate = true; if (humo.instanceColor) humo.instanceColor.needsUpdate = true;
@@ -103,28 +117,29 @@ export function crearMundo(lienzo) {
 
   /* ---------- El galpón ---------- */
   const lona = (w, h, f) => { const c = document.createElement("canvas"); c.width = w; c.height = h; f(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-  let nombre = "Mi fábrica", paredes = null;
-  function construir({ w, h }, titulo) {
+  let nombre = "Mi fábrica", ES = ESTILOS[1];
+  function construir({ w, h }, titulo, fab) {
+    if (fab) ES = ESTILOS[fab]; E.background.set(ES.cielo); E.fog.color.set(ES.cielo);
     if (titulo !== undefined) nombre = titulo; tam = { w, h }; galpon.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); galpon.clear();
     const W = w * U, D = h * U, X0 = -W / 2 - 0.9, Z0 = -D / 2 - 0.9, AL = 7.2, mat = (c, r = 0.85, m = 0, x = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...x });
     const poner = (g, m, x, y, z, s = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = s; o.receiveShadow = true; galpon.add(o); return o; }, bx = (a, b, c) => new THREE.BoxGeometry(a, b, c);
     /* Piso: baldosas cuadradas, una por casilla, con borde de madera */
-    const baldosa = lona(256, 256, (x) => { x.fillStyle = "#F2DFC0"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#E7CDA6"; x.fillRect(0, 0, 128, 128); x.fillRect(128, 128, 128, 128); x.strokeStyle = "#D2B28766"; x.lineWidth = 3; for (const k of [0, 128, 256]) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 256); x.moveTo(0, k); x.lineTo(256, k); x.stroke(); } }); baldosa.wrapS = baldosa.wrapT = THREE.RepeatWrapping; baldosa.repeat.set(w / 2, h / 2);
+    const baldosa = lona(256, 256, (x) => { x.fillStyle = ES.piso[0]; x.fillRect(0, 0, 256, 256); x.fillStyle = ES.piso[1]; x.fillRect(0, 0, 128, 128); x.fillRect(128, 128, 128, 128); x.strokeStyle = ES.raya; x.lineWidth = 3; for (const k of [0, 128, 256]) { x.beginPath(); x.moveTo(k, 0); x.lineTo(k, 256); x.moveTo(0, k); x.lineTo(256, k); x.stroke(); } }); baldosa.wrapS = baldosa.wrapT = THREE.RepeatWrapping; baldosa.repeat.set(w / 2, h / 2);
     const piso = poner(new THREE.PlaneGeometry(W, D), new THREE.MeshStandardMaterial({ map: baldosa, roughness: 0.42 }), 0, 0.005, 0, false); piso.rotation.x = -Math.PI / 2;
-    poner(bx(W + 2.2, 0.5, D + 2.2), mat("#9A5F38", 0.7), 0, -0.26, 0); poner(bx(W + 0.5, 0.3, D + 0.5), mat("#6E3F24", 0.7), 0, -0.153, 0);
+    poner(bx(W + 2.2, 0.5, D + 2.2), mat(ES.base[0], 0.7), 0, -0.26, 0); poner(bx(W + 0.5, 0.3, D + 0.5), mat(ES.base[1], 0.7), 0, -0.153, 0);
     /* Jardín */
-    const pasto = poner(new THREE.CircleGeometry(120, 48), mat("#A9C48A", 1), 0, -0.52, 0, false); pasto.rotation.x = -Math.PI / 2;
+    const pasto = poner(new THREE.CircleGeometry(120, 48), mat(ES.pasto, 1), 0, -0.52, 0, false); pasto.rotation.x = -Math.PI / 2;
     const calle = poner(new THREE.PlaneGeometry(7, 160), mat("#CDB49A", 1), W / 2 + 8, -0.5, 0, false); calle.rotation.x = -Math.PI / 2; for (let i = -9; i < 10; i++) { const r = poner(new THREE.PlaneGeometry(0.25, 2.2), mat("#FFF3DC", 1), W / 2 + 8, -0.48, i * 5, false); r.rotation.x = -Math.PI / 2; }
     const tronco = new THREE.CylinderGeometry(0.16, 0.26, 2.2, 8), copa = new THREE.IcosahedronGeometry(1.35, 2), fruta = new THREE.SphereGeometry(0.2, 10, 8), sitios = []; for (let i = 0; i < 34; i++) { const a = i * 2.399, r = Math.max(W, D) / 2 + 7 + (i % 7) * 3.4, x = Math.cos(a) * r, z = Math.sin(a) * r; if (Math.abs(x - W / 2 - 8) > 5 && !(x < W / 2 + 3 && x > -W / 2 - 3 && z < D / 2 + 3 && z > -D / 2 - 3)) sitios.push([x, z, 0.8 + (i % 5) * 0.13]); }
-    const it = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; galpon.add(o); return o; }, tr = it(tronco, mat("#8A5A38"), sitios.length), co = it(copa, mat("#6FA35C", 0.95), sitios.length), fr = it(fruta, mat("#E59A2F", 0.6), sitios.length * 3);
+    const it = (g, m, n) => { const o = new THREE.InstancedMesh(g, m, n); o.castShadow = o.receiveShadow = true; galpon.add(o); return o; }, tr = it(tronco, mat("#8A5A38"), sitios.length), co = it(copa, mat(ES.copa, 0.95), sitios.length), fr = it(fruta, mat(ES.fruta, 0.6), sitios.length * 3);
     sitios.forEach(([x, z, s], i) => { O.rotation.set(0, i, 0); O.scale.setScalar(s); O.position.set(x, 0.5 * s - 0.1, z); O.updateMatrix(); tr.setMatrixAt(i, O.matrix); O.position.set(x, 2.1 * s, z); O.scale.set(s, s * 0.88, s); O.updateMatrix(); co.setMatrixAt(i, O.matrix); co.setColorAt(i, col.set(["#FFFFFF", "#E6F0C8", "#D3E8C4"][i % 3])); for (let k = 0; k < 3; k++) { const a = k * 2.1 + i; O.position.set(x + Math.cos(a) * 1.22 * s, (1.75 + k * 0.25) * s, z + Math.sin(a) * 1.22 * s); O.scale.set(s, s * 1.5, s); O.updateMatrix(); fr.setMatrixAt(i * 3 + k, O.matrix); } });
     /* Paredes del fondo y de la izquierda; las otras dos quedan abiertas */
-    const ladrillo = lona(512, 256, (x) => { x.fillStyle = "#C9705A"; x.fillRect(0, 0, 512, 256); for (let f = 0; f < 8; f++) for (let k = -1; k < 9; k++) { const v = ((f * 7 + k * 13) % 5) - 2; x.fillStyle = `rgb(${188 + v * 6},${98 + v * 5},${78 + v * 5})`; x.fillRect(k * 64 + (f % 2) * 32 + 2, f * 32 + 2, 60, 28); } }); ladrillo.wrapS = ladrillo.wrapT = THREE.RepeatWrapping;
+    const ladrillo = lona(512, 256, (x) => { x.fillStyle = ES.junta; x.fillRect(0, 0, 512, 256); for (let f = 0; f < 8; f++) for (let k = -1; k < 9; k++) { const v = ((f * 7 + k * 13) % 5) - 2; x.fillStyle = `rgb(${ES.muro[0] + v * 6},${ES.muro[1] + v * 5},${ES.muro[2] + v * 5})`; x.fillRect(k * 64 + (f % 2) * 32 + 2, f * 32 + 2, 60, 28); } }); ladrillo.wrapS = ladrillo.wrapT = THREE.RepeatWrapping;
     const muro = (largo, x, z, giro, n) => {
       const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = giro; galpon.add(g); const f = new THREE.Shape([[-largo / 2, 0], [largo / 2, 0], [largo / 2, AL], [-largo / 2, AL]].map((p) => new THREE.Vector2(...p))), an = largo / n;
       const hueco = (cx, a) => { const p = new THREE.Path(); p.moveTo(cx - a, 2.1); p.lineTo(cx + a, 2.1); p.lineTo(cx + a, 4.1); p.absarc(cx, 4.1, a, 0, Math.PI, false); p.lineTo(cx - a, 2.1); return p; }; const C2 = Array.from({ length: n }, (_, i) => -largo / 2 + an * (i + 0.5)), a = Math.min(1.35, an * 0.36); C2.forEach((c) => f.holes.push(hueco(c, a)));
       const G = new THREE.ExtrudeGeometry(f, { depth: 0.5, bevelEnabled: false, curveSegments: 18 }); const t = ladrillo.clone(); t.repeat.set(0.25, 0.5); t.needsUpdate = true; const add = (g2, m, x2, y2, z2, s = true) => { const o = new THREE.Mesh(g2, m); o.position.set(x2, y2, z2); o.castShadow = s; o.receiveShadow = true; g.add(o); return o; };
-      add(G, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 0, -0.5); add(bx(largo, 1.5, 0.12), mat("#FFF1D8", 0.6), 0, 0.75, 0.06, false); add(bx(largo, 0.14, 0.24), mat("#8F5631", 0.6), 0, 1.55, 0.1, false); add(bx(largo + 0.3, 0.34, 0.86), mat("#8F5631", 0.7), 0, AL + 0.1, -0.24); add(bx(largo, 0.22, 0.18), mat("#8F5631", 0.7), 0, 0.11, 0.1, false);
+      add(G, new THREE.MeshStandardMaterial({ map: t, roughness: 0.9 }), 0, 0, -0.5); add(bx(largo, 1.5, 0.12), mat(ES.zocalo, 0.6), 0, 0.75, 0.06, false); add(bx(largo, 0.14, 0.24), mat(ES.madera, 0.6), 0, 1.55, 0.1, false); add(bx(largo + 0.3, 0.34, 0.86), mat(ES.madera, 0.7), 0, AL + 0.1, -0.24); add(bx(largo, 0.22, 0.18), mat(ES.madera, 0.7), 0, 0.11, 0.1, false);
       for (const c of C2) { const v = new THREE.Shape(); v.moveTo(c - a, 2.1); v.lineTo(c + a, 2.1); v.lineTo(c + a, 4.1); v.absarc(c, 4.1, a, 0, Math.PI, false); add(new THREE.ShapeGeometry(v, 18), new THREE.MeshStandardMaterial({ color: "#CDEBF2", transparent: true, opacity: 0.38, roughness: 0.05, metalness: 0.2 }), 0, 0, -0.3, false);
         const m = mat("#FFF6E4", 0.5); add(bx(0.09, 2 + a, 0.1), m, c, 3.1 + a / 2, -0.26, false); for (const y of [2.75, 3.45, 4.1]) add(bx(a * 2, 0.09, 0.1), m, c, y, -0.26, false); add(bx(a * 2 + 0.4, 0.16, 0.42), m, c, 2.06, 0.02, false); const arco = add(new THREE.TorusGeometry(a + 0.02, 0.1, 8, 24, Math.PI), m, c, 4.1, 0.02, false); for (const s of [-1, 1]) add(bx(0.18, 2.0, 0.16), m, c + s * (a + 0.02), 3.1, 0.02, false); }
       return { g, add, an, C2 };
@@ -132,8 +147,8 @@ export function crearMundo(lienzo) {
     const fondo = muro(W + 1.8, 0, Z0, 0, Math.max(3, Math.round(w / 3))), lado = muro(D + 1.8, X0, 0, Math.PI / 2, Math.max(2, Math.round(h / 3)));
     /* Tubería de cobre y letrero con el nombre de la fábrica */
     const cobre = mat(C.cobre, 0.3, 0.75); for (const [o, L] of [[fondo, W], [lado, D]]) for (const y of [5.95, 6.25]) { const p = o.add(new THREE.CylinderGeometry(0.09, 0.09, L + 1.4, 12), cobre, 0, y, 0.24); p.rotation.z = Math.PI / 2; }
-    const cartel = lona(1024, 224, (x, a, b) => { x.fillStyle = "#4A2716"; x.fillRect(0, 0, a, b); x.strokeStyle = "#E3B04B"; x.lineWidth = 12; x.strokeRect(16, 16, a - 32, b - 32); x.fillStyle = "#FFE7B8"; x.textAlign = "center"; x.textBaseline = "middle"; let n = 118; do x.font = `800 ${n}px "Baloo 2", sans-serif`; while (x.measureText(nombre).width > a - 110 && (n -= 6) > 30); x.fillText(nombre, a / 2, b / 2 + 10); });
-    poner(bx(7.4, 1.72, 0.2), mat("#4A2716", 0.6), 0, 7.35, Z0 + 0.35); const le = poner(new THREE.PlaneGeometry(7.2, 1.58), new THREE.MeshStandardMaterial({ map: cartel, roughness: 0.55 }), 0, 7.35, Z0 + 0.46, false);
+    const cartel = lona(1024, 224, (x, a, b) => { x.fillStyle = ES.letrero; x.fillRect(0, 0, a, b); x.strokeStyle = "#E3B04B"; x.lineWidth = 12; x.strokeRect(16, 16, a - 32, b - 32); x.fillStyle = "#FFE7B8"; x.textAlign = "center"; x.textBaseline = "middle"; let n = 118; do x.font = `800 ${n}px "Baloo 2", sans-serif`; while (x.measureText(nombre).width > a - 110 && (n -= 6) > 30); x.fillText(nombre, a / 2, b / 2 + 10); });
+    poner(bx(7.4, 1.72, 0.2), mat(ES.letrero, 0.6), 0, 7.35, Z0 + 0.35); const le = poner(new THREE.PlaneGeometry(7.2, 1.58), new THREE.MeshStandardMaterial({ map: cartel, roughness: 0.55 }), 0, 7.35, Z0 + 0.46, false);
     /* Banderines y faroles de pared */
     const bol = new THREE.SphereGeometry(0.16, 14, 10), luz = new THREE.MeshBasicMaterial({ color: "#FFDF95", toneMapped: false }), brz = mat(C.laton, 0.3, 0.7); for (const o of [fondo, lado]) for (let i = 1; i < o.C2.length; i++) { const x = (o.C2[i - 1] + o.C2[i]) / 2; o.add(bol, luz, x, 4.2, 0.36, false); o.add(new THREE.ConeGeometry(0.26, 0.2, 18, 1, true), brz, x, 4.38, 0.36, false); o.add(bx(0.06, 0.06, 0.36), brz, x, 4.48, 0.18, false); }
     const R0 = Math.hypot(W, D) / 2 + 5; sol.position.set(R0 * 0.75, R0 * 1.25, R0 * 0.85); Object.assign(sol.shadow.camera, { left: -R0, right: R0, top: R0, bottom: -R0, near: 1, far: R0 * 4 }); sol.shadow.camera.updateProjectionMatrix();
@@ -180,7 +195,7 @@ export function crearMundo(lienzo) {
   function vagon() {
     const e = new THREE.Scene(), c = new THREE.PerspectiveCamera(26, 1.25, 0.1, 50), l = new THREE.DirectionalLight("#FFF0D8", 3); e.environment = amb; e.environmentIntensity = 0.8; l.position.set(4, 7, 5); e.add(l, new THREE.HemisphereLight("#FFF6E8", "#B98A68", 1)); const g = new THREE.Group(); e.add(g);
     const pr = R.getPixelRatio(), tm = R.getSize(new THREE.Vector2()); R.setPixelRatio(1); R.setSize(200, 160, false); R.setClearColor(0, 0); const antes = R.shadowMap.enabled; R.shadowMap.enabled = false; const bl = new THREE.MeshBasicMaterial({ color: "#59E07A", toneMapped: false }), br = new THREE.MeshBasicMaterial({ color: "#FFA02B", toneMapped: false });
-    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva")) continue; g.clear(); const P = t === "brazo" ? partes({ t, base: new THREE.Matrix4() }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
+    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva")) continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora"].includes(t) ? partes({ t, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2 }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
     R.shadowMap.enabled = antes; R.setPixelRatio(pr); R.setSize(tm.x, tm.y, false); aw = 0; if (ah) { ah = 0; ajustarSinVista(); } sucio = 30;
   }
   const ajustarSinVista = () => { aw = 1; ajustar(); };

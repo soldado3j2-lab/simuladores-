@@ -10,6 +10,11 @@ la enseñanza empieza desde cero · se juega virtual y también con el kit real 
 la electrónica real es solo una parte, para que vean que funciona; la mayoría es programación · lo que el kit no trae se usa igual, simulado ·
 la fábrica debe ser muy bonita.
 
+**Después de la entrega 1, el profesor pidió:** la chocolatera es la **primera** de varias fábricas, cada una con sus zonas · se empieza con una parte
+pequeña, se va aumentando y al pasar a otra fábrica se vuelve a hacer lo mismo · el dinero es solo de la fábrica personal; en los ejercicios todo está
+disponible para programarlo parte por parte · procesos que se puedan hacer de **dos maneras, con precios distintos** · cada vez más detalle, como el
+brazo que hace pick and place por coordenadas hasta llenar una caja de 6. Por eso las zonas 3 a 9 de este plan se reparten en las siguientes fábricas.
+
 ## 1. La idea
 
 El alumno recibe un galpón casi vacío y lo convierte en una fábrica automática. Toda la fábrica obedece a **un solo código maestro**, que él va
@@ -113,7 +118,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 | Entrega | Qué trae |
 |---|---|
 | 1 ✅ | El código maestro, el dinero, la tienda de módulos, los turnos, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
-| 2 | Zona 3 y **competencia del curso**: cada alumno entrega un código de su fábrica y el juego arma la tabla con el mejor turno |
+| 2 ✅ | **Fábrica de café**: coordenadas, variables y sensores; dos maneras de hacer cada proceso; competencia del curso |
 | 3 | Nave 2, con el seguidor de línea y la placa conectada |
 | 4 | Nave 3, con el brazo por ángulos |
 | 5 | Nave 4, proyecto final y diploma |
@@ -123,4 +128,4 @@ Después de cada entrega el profesor la juega y dice qué cambiar.
 ## 7. Por confirmar
 
 - Medir la velocidad en una PC del laboratorio (`index.html#velocidad`).
-- Que el profesor juegue las zonas 1 y 2 y diga si los precios y la dificultad están bien.
+- Que el profesor juegue las dos fábricas y diga si los precios y la dificultad están bien.

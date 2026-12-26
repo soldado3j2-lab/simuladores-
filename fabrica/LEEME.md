@@ -1,4 +1,4 @@
-# Fábrica de chocolate 3D (3.º BGU)
+# Fábricas 3D: chocolate y café (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -15,9 +15,32 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/lecciones.js`, `src/evaluar.js` | Las zonas con sus ejercicios, y si se cumplió la meta |
 | `src/modelos.js`, `src/mundo.js` | Los modelos 3D (hechos con formas) y cómo se dibujan |
 | `src/editor.js`, `src/juego.js` | Los bloques, y la pantalla con la tienda, los turnos y las lecciones |
+| `src/curso.js` | La competencia: hace el código de una fábrica y, con ese código, corre su turno |
 
 **Privado, no está en GitHub:** `soluciones.json` y `fabrica-profesor.html` (todo abierto, $99999 y botón «Ver solución»). Sin `soluciones.json` no se
 arma la versión del profesor y las pruebas saltan los ejercicios.
+
+## Dos lugares distintos
+
+- **Aprender:** no hay dinero. Las máquinas de cada zona ya están puestas y se programan parte por parte.
+- **Mi fábrica:** aquí sí hay dinero. Empieza con una tolva, cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
+
+| Fábrica | Zonas | Qué cambia |
+|---|---|---|
+| 1. Chocolate | Secuencia · Repetir | Máquinas fáciles: un bloque por acción |
+| 2. Café ($1500, se paga con la caja de la 1) | Pick and place con coordenadas · Variables · Sensores | Empieza otra vez pequeña, con su propia caja. Cada proceso se hace de **dos maneras**, con precios distintos |
+
+| Proceso | Fácil | Detallada |
+|---|---|---|
+| Soltar | Tolva $40: contar segundos | Tolva con sensor $130: mira la cinta, no derrama |
+| Tostar | Horno $90 | Horno eléctrico $280: temperatura y tueste, más rápido |
+| Llenar | Llenadora $420 | Dosificadora $240: mover boquilla, abrir y cerrar válvula |
+| Empacar | Brazo empacador $700 | Brazo por coordenadas $380: 8 pasos por funda, caja de 3 × 2 |
+
+**Competencia (en «Fábricas»):** cada alumno copia su código y el profesor pega todos, uno por línea. El juego corre un turno de cada fábrica y ordena
+por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
+
+**Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js`.
 
 ## Cómo funciona
 
