@@ -2,3 +2,5 @@ __pycache__/
 node_modules/
 # El Banco completo del profesor no va aquí: solo los módulos de motor/, con su permiso (25-dic-2026)
 solo-arduino*.html
+# Privado: soluciones de las misiones (el repositorio es público)
+tests/soluciones.js

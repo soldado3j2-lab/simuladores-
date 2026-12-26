@@ -7,7 +7,7 @@ const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fallos++;
   const foto = async (p, n) => { if (cap) await p.screenshot({ path: path.join(cap, n + ".png") }); };
   /* Un cable con clics: se toca un punto y luego el otro */
   const cable = async (p, a, b) => { await p.click(`[data-pt="${a}"] .c`); await p.click(`[data-pt="${b}"] .c`); }, gana = async (p, n) => { await p.waitForSelector(".logro", { timeout: 60000 }); ok((await p.textContent(".logro")) === n, "misión cumplida: " + n); };
-  const T = require("./cargar.js").cargar(), SOL = require("./soluciones.js")(T);
+  const T = require("./cargar.js").cargar(), SOL = require("./cargar.js").soluciones(T);
   const corre = (r, id) => { const c = new T.Corredor(r, T.pistaLista(id)); while (!c.fin) c.paso(); return c; };
   const PARTES = { misiones: async () => { /* las ocho primeras misiones */
     const p = await abrir({ viewport: { width: 1366, height: 768 } }); ok((await p.$$("[data-mis]:not(:disabled)")).length === 1, "al inicio solo se abre la primera misión");

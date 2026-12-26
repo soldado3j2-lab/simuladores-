@@ -1,5 +1,5 @@
 /* Prueba conexiones, programas y misiones sin pantalla: node tests/probar_misiones.js  (pocos segundos) */
-const T = require("./cargar.js").cargar(), SOL = require("./soluciones.js")(T); let fallos = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fallos++; };
+const T = require("./cargar.js").cargar(), SOL = require("./cargar.js").soluciones(T); let fallos = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fallos++; };
 const base = T.cablesBase, sin = (L, ...q) => L.filter(([a]) => !q.includes(a)), cambia = (L, m) => L.map(([a, b, c]) => [a, m[a] || b, c]), R = (x) => T.limpiarRobot({ sensores: 2, cables: base(2), prog: T.ejemploProg("basico"), ...x }), corre = (r, id) => { const c = new T.Corredor(r, T.pistaLista(id)); while (!c.fin) c.paso(); return c; };
 /* 1. La conexión base sirve, y es la misma que usan los robots de ejemplo */
 for (const n of [1, 2, 3]) { const L = base(n); ok(T.limpiarCables(L, n).length === L.length, `la conexión base de ${n} sensores cabe en sus agujeros`); const q = T.revisar(R({ sensores: n, cables: L, prog: T.ejemploProg(["zigzag", "basico", "memoria"][n - 1]) })); ok(q.listo && q.L.every((x) => x.e === "ok"), `y pasa la revisión: ${q.L.filter((x) => x.e !== "ok").map((x) => x.t)}`); }

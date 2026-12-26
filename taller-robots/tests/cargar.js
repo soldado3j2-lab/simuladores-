@@ -6,3 +6,5 @@ exports.cargar = () => {
   /* Una función y no un contexto de vm: ahí dentro las variables globales son mucho más lentas */
   return new Function("module", "require", js.replace(/^"use strict";/gm, "") + "\n;return {PIEZAS,GIROS,PROGRAMAS,PISTAS,PRESUPUESTO,COLORES,RANGOS,limpiarRobot,costo,fichaDe,sensoresDe,programaDe,codigoIno,pistaLista,Corredor,correrSolo,ESTILO,robot3d,cortar,CORTES,area2,icono,colocar3d,MISIONES,Combate,Luchador,pelear,RIVALES_S,SUMO_R,empacar,desempacar,porQueNo,mideDistancia,deSumo,medidas,pasosDe,etDrv,faltaEnMision,ARENAS,limpiarProg,limpiarCables,cablesBase,circuitoDe,revisar,esPropio,ejemploProg,programaDe,PIEZAS_C,existePunto,cuentaBloques,igualProg,Codigo,Arduino};")();
 };
+/* Las soluciones de las misiones no se suben al GitHub, porque es público: el archivo lo guarda el profesor */
+exports.soluciones = (T) => { const f = path.join(__dirname, "soluciones.js"); if (!fs.existsSync(f)) { console.error("Falta tests/soluciones.js. Es privado y lo guarda el profesor: cópialo en tests/ y vuelve a probar."); process.exit(1); } return require(f)(T); };

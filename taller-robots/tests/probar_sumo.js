@@ -1,5 +1,5 @@
 /* Prueba el sumo, el sensor de distancia y los robots que se comparten: node tests/probar_sumo.js  (menos de 30 segundos) */
-const T = require("./cargar.js").cargar(), SOL = require("./soluciones.js")(T); let fallos = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fallos++; };
+const T = require("./cargar.js").cargar(), SOL = require("./cargar.js").soluciones(T); let fallos = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); if (!c) fallos++; };
 const num = (n) => ({ k: "num", n }), mv = (i, d) => ({ type: "mover", i: num(i), d: num(d) }), recto = { loop: [mv(255, 255)] }, S = SOL.empujar(), G = 9.81;
 const R = (x, prog = S) => { const r = T.limpiarRobot({ nombre: "Prueba", sensores: 2, dist: 1, separacion: 6, avance: 11, prog, ...x }); r.cables = r.cables || T.cablesBase(r.sensores, r.controlador, r.dist); return r; };
 /* 1. Justicia: el lado no importa, y el mismo combate siempre termina igual */

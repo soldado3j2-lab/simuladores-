@@ -1,5 +1,5 @@
 "use strict";
-/* Misiones. Para agregar una basta otra entrada (y su solución en tests/soluciones.js, que no va en el juego).
+/* Misiones. Para agregar una basta otra entrada (y su solución en tests/soluciones.js, que es privado: ni va en el juego ni se sube).
    donde: pantalla en la que empieza. campo: pista o campo de misión. prog: "aparte" (programa solo de esa misión), "robot" (el de carrera), "sumo" (el de sumo) o "fijo".
    pasos: guía; cada uno se marca solo cuando ok() es verdad. bloques: los que aparecen. exige(prog): "" o lo que falta. */
 const pCable = (t, a, b) => ({ t, p: [a, b], ve: "conectar", ok: (k) => k.c.une(a, b) });
