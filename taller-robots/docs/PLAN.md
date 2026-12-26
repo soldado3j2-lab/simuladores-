@@ -52,7 +52,14 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
    - **Rivales** de fácil a difícil: Tortuga (gana a cerca de la mitad de robots hechos al azar), Avispa (3 de 4), Cangrejo (9 de 10) y Toro (casi todos). Todos se vencen con un robot legal.
    - **Misiones 9 a 12:** no te salgas, encuentra al rival, empújalo afuera, tu primer combate.
 4. **Los demás robots:** explorador (IR), buscador de luz (LDR), agricultor (humedad de suelo), rescatista (termistor, DHT11), todoterreno (inclinación, agua), obediente (sonido).
-5. **Torneo del curso, lecciones de Aprende y nota.**
+5. **Torneo del curso (hecho, 26-dic-2026).** El profesor abre en una PC todos los archivos de robots a la vez (hasta 24) y el juego arma los partidos y la tabla.
+   - **Reglas** (`44-torneo.js`): se elige carreras y sumo, solo carreras o solo sumo. Todos corren las cuatro pistas en tandas de hasta 6. Con esos puntos se reparten los grupos
+     de sumo en serpiente, para que los mejores no se crucen al inicio (si solo hay sumo, por sorteo). Menos de 6 robots: un grupo y final; de 6 a 11: dos grupos y semifinales; desde 12:
+     cuatro grupos y cuartos. Si una eliminatoria queda empatada pasa el mejor de los grupos; las igualdades se rompen con rondas y después con el robot más liviano.
+   - **Puntos:** carreras 10, 8, 6, 5, 4, 3, 2, 1 por pista; sumo 40, 32, 26, 22 y 15 por cuartos. Las dos partes valen hasta 40.
+   - **Ver o resolver** (`63-torneo.js`): cada partido se ve en 3D (×1, ×2, ×4) o se resuelve al instante, y da lo mismo. La tabla muestra las piezas de cada robot, hay un premio por pista
+     y se guarda para Excel. El torneo queda en esa PC (`tallerTorneo_v1`) y no toca el robot propio.
+6. **Lecciones de Aprende y nota.**
 
 ## Aspecto (pedido del 25-dic-2026)
 
@@ -72,7 +79,7 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 
 ## Archivos y pruebas
 
-`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `26-compartir.js` (código del robot y reglas para competir) · `30-pistas.js` · `40-fisica.js` · `42-sumo.js` (sumo y rivales) · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `61-sumo.js` (pantallas de sumo y de compartir) · `62-conectar.js` (tablero) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
+`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `26-compartir.js` (código del robot y reglas para competir) · `30-pistas.js` · `40-fisica.js` · `42-sumo.js` (sumo y rivales) · `44-torneo.js` (reglas y tablas del torneo) · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `61-sumo.js` (pantallas de sumo y de compartir) · `62-conectar.js` (tablero) · `63-torneo.js` (pantallas del torneo) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
 
     python -I tools/sacar_motor.py <solo-arduino.html>
     python build.py                      → dist/taller-robots.html
@@ -80,7 +87,10 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
     node tests/probar_piezas.js          dibujo de todas las piezas
     node tests/probar_misiones.js        conexiones y las 8 primeras misiones con su solución
     node tests/probar_sumo.js            sumo, sensor de distancia, misiones 9 a 12 y robots compartidos
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
+    node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,torneo,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
+
+**`tests/soluciones.js` es privado:** tiene las respuestas de las misiones y no se sube (está en `.gitignore`). Lo guarda el profesor; sin él, las pruebas de misiones, sumo y pantalla avisan y no corren.
 
 El modelo es simplificado (motor de corriente continua, inercia y agarre): sirve para comparar robots, no para predecir el tiempo exacto de uno real.

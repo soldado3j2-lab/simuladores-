@@ -20,13 +20,15 @@ function empacar(r) {
 /* Devuelve { r } con el robot limpio, o { error } explicado para el estudiante */
 function desempacar(texto) {
   const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODIGO) return { error: "Ese archivo es demasiado grande: no es un robot del Taller." };
-  const m = t.replace(/\s+/g, "").match(/TR(\d+)\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/); if (!m) return { error: "Ese texto no es un robot del Taller. El código empieza con TR1. Cópialo completo." };
+  /* primero tal como llegó; si no cuadra, se juntan las líneas que haya partido el chat */
+  const lee = (x) => x.match(/TR(\d+)\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/), M = [lee(t), lee(t.replace(/\s+/g, ""))].filter(Boolean), m = M[0]; if (!m) return { error: "Ese texto no es un robot del Taller. El código empieza con TR1. Cópialo completo." };
   if ("TR" + m[1] !== MARCA_ROBOT) return { error: "Ese robot es de otra versión del Taller. Los dos grupos deben usar la misma." };
-  try {
+  for (const m of M) try {
     const h = parseInt(m[3], 36), B = mezcla(Uint8Array.from(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
     const [C, P, W] = JSON.parse(new TextDecoder().decode(B)), r = {}; CAMPOS_R.forEach((c, i) => { r[c] = C[i]; });
     [r.prog, r.sumo] = [P[0], P[1]].map((p) => ({ pm: p[0], us: p[1], setup: alargaLista(p[2]), loop: alargaLista(p[3]) })); r.cables = (Array.isArray(W) ? W : []).slice(0, 80).map((w) => { const [a, b, c] = String(w).split(">"); return [a, b, COL_CABLE[+c]]; }); return { r: limpiarRobot(r) };
-  } catch (e) { return { error: "El código está incompleto o tiene letras cambiadas. Pide que te lo pasen otra vez." }; }
+  } catch (e) { /* se prueba la otra forma */ }
+  return { error: "El código está incompleto o tiene letras cambiadas. Pide que te lo pasen otra vez." };
 }
 /* El mismo robot con su programa de sumo */
 const deSumo = (r) => (r.sumo ? { ...r, prog: r.sumo } : r);

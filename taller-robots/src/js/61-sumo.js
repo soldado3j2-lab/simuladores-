@@ -1,7 +1,7 @@
 "use strict";
 /* Pantallas del sumo y de los robots que se comparten entre grupos. */
 /* duelo = [quién pelea por este lado (0 = el mío, n = recibido n), contra quién (0–3 = rivales del Taller, 4+ = recibidos)] */
-const sumistas = () => [...RIVALES_S, ...otros], enDuelo = () => { if (duelo[0] > otros.length) duelo[0] = 0; if (duelo[1] >= sumistas().length) duelo[1] = 0; return [duelo[0] ? otros[duelo[0] - 1] : mio, sumistas()[duelo[1]]]; };
+const sumistas = () => [...RIVALES_S, ...otros], enDuelo = () => { if (enT) return duelistas(enT.p); if (duelo[0] > otros.length) duelo[0] = 0; if (duelo[1] >= sumistas().length) duelo[1] = 0; return [duelo[0] ? otros[duelo[0] - 1] : mio, sumistas()[duelo[1]]]; };
 const botonesCompartir = () => `<div class="dos"><button class="sec" data-comparte="1">Compartir mi robot</button><button class="sec" data-recibe="1">Recibir un robot</button></div>`;
 function ladoSumo() {
   const [a] = enDuelo(), dis = corriendo ? "disabled" : "";
@@ -16,10 +16,10 @@ function cartelSumo() {
   return `<span>Ronda ${com.ronda} · ${coma(com.t, 1)} s</span>${t ? `<em>${esc(t)}</em>` : ""}`;
 }
 function infoSumo(el) {
-  if (!com) return; const [a, b] = com.R, P = com.puntos, h = com.hist, g = com.gana, prob = duelo[0] ? porQueNo(deSumo(a)) : [];
+  if (!com) return; const [a, b] = com.R, P = com.puntos, h = com.hist, g = com.gana, ajeno = enT || duelo[0], prob = duelo[0] && !enT ? porQueNo(deSumo(a)) : [];
   el.innerHTML = `<h2>${g === null ? "Marcador" : g < 0 ? "Empate" : `🏆 Gana ${esc(com.R[g].nombre)}`}</h2><div class="marca"><span><i class="pto" style="background:${a.color}"></i>${esc(a.nombre)}</span><span class="n">${P[0]} – ${P[1]}</span><span><i class="pto" style="background:${colorSumo(com.R, 1)}"></i>${esc(b.nombre)}</span></div>
     ${h.length ? `<ol class="ron">${h.map((q, i) => `<li><b>Ronda ${i + 1}</b> · ${coma(q.t, 1)} s<br>${esc(q.m)} ${q.g < 0 ? "Se repite." : ""}</li>`).join("")}</ol>` : corriendo ? "" : `<p class="que" style="margin-top:12px">${prob.length ? "" : "Presiona Pelear. Mira quién encuentra primero al otro y por dónde le pega."}</p>`}
-    ${g !== null && !duelo[0] ? `<p class="av">${g === 0 ? "¿Le ganas también a los demás? Cada uno pelea de otra manera." : consejoSumo()}</p><button class="sec" data-mejora="1">Mejorar mi robot</button>` : ""}`;
+    ${g !== null && !ajeno ? `<p class="av">${g === 0 ? "¿Le ganas también a los demás? Cada uno pelea de otra manera." : consejoSumo()}</p><button class="sec" data-mejora="1">Mejorar mi robot</button>` : ""}`;
 }
 /* Un consejo según cómo se perdieron las rondas */
 function consejoSumo() {
@@ -29,7 +29,7 @@ function consejoSumo() {
   return "Nadie logró sacar al otro. ¿Tu robot se rinde al llegar al borde? ¿Encuentra al rival cuando está a un lado?";
 }
 function finSumo() {
-  corriendo = false; hubo = true; med.prueba = null; $("#cuenta").textContent = ""; const gano = com.gana === 0 && !duelo[0], r = RIVALES_S[duelo[1]];
+  if (enT) finPartido(); corriendo = false; hubo = true; med.prueba = null; $("#cuenta").textContent = ""; if (enT) { lado(); info(); return; } const gano = com.gana === 0 && !duelo[0], r = RIVALES_S[duelo[1]];
   if (gano && r && !av.sumo.includes(r.nombre)) { av.sumo.push(r.nombre); guardar(); } lado(); info(); if (gano && r && mis && mis.id === "combate") cumplida();
 }
 

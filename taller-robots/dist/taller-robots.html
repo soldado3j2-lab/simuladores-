@@ -34,7 +34,7 @@ h2 { font-size: 17px; color: var(--tinta); margin-bottom: 8px; } h3 { font-size:
 .pest { display: flex; gap: 3px; margin: 12px 0 2px; background: #eef1fb; border-radius: 12px; padding: 3px; } .pest button { flex: 1 1 auto; padding: 4px 2px; font-size: 14px; border-color: transparent; background: none; border-radius: 10px; } .pest .on { background: var(--azul); color: #fff; }
 .pz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } .pz button { display: flex; flex-direction: column; align-items: center; padding: 6px 3px 5px; line-height: 1.15; font-size: 14px; } .pz svg { width: 100%; height: 52px; margin-bottom: 4px; } .pz small { font-weight: 400; font-size: 13px; color: var(--suave); } .pz .on { background: #e7e9ff; border-color: var(--azul); box-shadow: inset 0 0 0 1px var(--azul); } .pz button:disabled { cursor: default; } .pz button:disabled:not(.on) { opacity: .5; }
 .que { font-size: 14px; color: var(--suave); margin-top: 5px; }
-.rob { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; } .rob :first-child:nth-last-child(odd) { grid-column: 1 / 3; } .rob button { text-align: left; display: flex; align-items: center; gap: 8px; } .pto { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+.rob { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; } .rob :first-child:nth-last-child(odd) { grid-column: 1 / 3; } .rob button { text-align: left; display: flex; align-items: center; gap: 8px; } .pto { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1.5px #1b1a5e40; }
 label.des { display: grid; grid-template-columns: 1fr auto; font-size: 15px; margin-top: 10px; } label.des b { font-variant-numeric: tabular-nums; } label.des input { grid-column: 1 / 3; width: 100%; height: 30px; accent-color: var(--azul); }
 .nom { width: 100%; border: 1.5px solid var(--borde); border-radius: 12px; padding: 7px 11px; } .cols { display: grid; grid-template-columns: repeat(auto-fill, 34px); gap: 9px; margin-top: 8px; } .cols button { width: 34px; min-height: 34px; padding: 0; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--borde); } .cols .on { box-shadow: 0 0 0 3px var(--azul); }
 .barra { height: 12px; background: #e6eaf6; border-radius: 99px; overflow: hidden; } .barra i { display: block; height: 100%; background: var(--azul); border-radius: 99px; } .barra.mal i { background: var(--rojo); }
@@ -45,8 +45,8 @@ label.des { display: grid; grid-template-columns: 1fr auto; font-size: 15px; mar
 .chk { display: flex; align-items: center; gap: 9px; min-height: 40px; } .chk input { width: 20px; height: 20px; accent-color: var(--azul); }
 dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width: min(620px, 94vw); max-height: 90vh; color: inherit; } dialog::backdrop { background: #10123c99; } pre { background: #12173a; color: #e8ecff; border-radius: 12px; padding: 14px; font: 14px/1.45 ui-monospace, Consolas, monospace; overflow: auto; max-height: 58vh; white-space: pre-wrap; margin-top: 8px; }
 /* Qué se ve en cada pantalla */
-#hoja { display: none; } [data-p="misiones"] :is(#lado, #escena, #info), [data-p="conectar"] :is(#escena, #info) { display: none; } :is([data-p="misiones"], [data-p="conectar"], [data-p="programar"]) #hoja { display: flex; flex-direction: column; min-width: 0; }
-[data-p="misiones"] main { grid-template-columns: minmax(0, 1fr); } [data-p="misiones"] #hoja { background: none; overflow: auto; display: block; } [data-p="conectar"] main { grid-template-columns: 320px minmax(0, 1fr); }
+#hoja { display: none; } :is([data-p="misiones"], [data-p="torneo"]) :is(#lado, #escena, #info), [data-p="conectar"] :is(#escena, #info) { display: none; } :is([data-p="misiones"], [data-p="torneo"], [data-p="conectar"], [data-p="programar"]) #hoja { display: flex; flex-direction: column; min-width: 0; }
+:is([data-p="misiones"], [data-p="torneo"]) main { grid-template-columns: minmax(0, 1fr); } :is([data-p="misiones"], [data-p="torneo"]) #hoja { background: none; overflow: auto; display: block; } [data-p="conectar"] main { grid-template-columns: 320px minmax(0, 1fr); }
 [data-p="programar"] main { grid-template-columns: 208px minmax(0, 1fr) minmax(330px, 31vw); grid-template-rows: minmax(0, 1fr) minmax(0, 1.05fr); } [data-p="programar"] :is(#lado, #hoja) { grid-row: 1 / 3; } [data-p="programar"] #escena { grid-column: 3; } [data-p="programar"] #info { grid-column: 3; max-height: none; } [data-p="programar"] #ayuda { display: none; }
 #mision { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; margin: 0 16px 10px; padding: 8px 14px; background: #fff3cf; border-radius: 12px; } #mision[hidden] { display: none; } #mision b { color: var(--tinta); } #mision span:nth-child(2) { flex: 1 1 300px; } .der { margin-left: auto; display: flex; gap: 6px; } #mision button, .barraC button { min-height: 34px; padding: 3px 11px; font-size: 14.5px; }
 /* Misiones */
@@ -73,7 +73,7 @@ dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width:
 @media (prefers-reduced-motion: reduce) { .pt.guia .t { animation: none; opacity: .8; } }
 @media (max-width: 1080px) { main { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } #info { grid-column: 1 / 3; max-height: 34vh; } }
 @media (max-width: 720px) { body { overflow: auto; height: auto; } main { display: flex; flex-direction: column; } #escena { order: -1; height: 52vh; flex: none; position: sticky; top: 0; z-index: 2; } #lado, #info { overflow: visible; max-height: none; } #ayuda { display: none; } .chip { margin-left: 0; } }
-@media (max-width: 1080px) { [data-p="conectar"] main { grid-template: minmax(0, 1fr) / 250px minmax(0, 1fr); } [data-p="misiones"] main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } [data-p="programar"] main { grid-template: minmax(0, .8fr) minmax(0, 1fr) / 168px minmax(0, 1fr) 290px; } .viv small { display: block; margin: 0; } .ctl .ir { font-size: 16px; padding: 4px 8px; } .tab { padding: 6px 12px; } h1 small { display: none; } }
+@media (max-width: 1080px) { [data-p="conectar"] main { grid-template: minmax(0, 1fr) / 250px minmax(0, 1fr); } :is([data-p="misiones"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } [data-p="programar"] main { grid-template: minmax(0, .8fr) minmax(0, 1fr) / 168px minmax(0, 1fr) 290px; } .viv small { display: block; margin: 0; } .ctl .ir { font-size: 16px; padding: 4px 8px; } .tab { padding: 6px 12px; } h1 small { display: none; } }
 @media (max-width: 720px) { [data-p="programar"] #escena { height: 34vh; } #tablero { width: 860px; height: auto; } .paleta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } .paleta h3 { grid-column: 1 / 3; } nav { flex-wrap: wrap; } #bloques { max-height: none; } [data-p="conectar"] #lado { order: -1; } }
 /* Sumo y robots compartidos */
 .seg { display: inline-flex; gap: 3px; background: #eef1fb; border-radius: 12px; padding: 3px; } div.seg { display: flex; margin-bottom: 14px; } div.seg button { flex: 1; } .seg button { border-color: transparent; background: none; min-height: 36px; padding: 4px 14px; margin: 0; border-radius: 10px; } .barraC p .seg button { margin: 0; } .seg .on { background: var(--azul); color: #fff; }
@@ -82,12 +82,25 @@ dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width:
 .marca { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; text-align: center; font-weight: 700; color: var(--tinta); } .marca .n { font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; } .marca > span { overflow-wrap: anywhere; } .marca .pto { display: block; margin: 0 auto 4px; }
 .ron { list-style: none; padding: 0; margin-top: 12px; } .ron li { padding: 8px 0; border-top: 1.5px solid var(--borde); font-size: 15px; } .ron b { color: var(--tinta); } #cuenta em { display: block; width: fit-content; margin: 6px auto 0; font-style: normal; font-weight: 700; font-size: 16px; background: #ffffffe6; color: var(--tinta); border-radius: 99px; padding: 3px 14px; }
 .cod { width: 100%; height: 118px; word-break: break-all; font: 14px/1.35 ui-monospace, Consolas, monospace; border: 1.5px solid var(--borde); border-radius: 12px; padding: 9px 11px; resize: vertical; overflow-wrap: anywhere; margin-top: 8px; } #dlg h2 + p + label { display: block; margin-top: 10px; } #dlgC .av + .dos { margin-top: 8px; } .archivo { display: block; margin-top: 10px; font-size: 15px; } .archivo input { display: block; margin-top: 5px; max-width: 100%; }
+/* Torneo */
+.tor2, .gT { max-width: 1240px; margin: 0 auto; display: grid; gap: 14px; align-items: start; } .tor2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); } .gT { grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); } .caja { background: var(--papel); border-radius: var(--r); padding: 16px; min-width: 0; } .caja > h3:first-child { margin-top: 0; } .caja .cod { height: 84px; }
+.elige { display: grid; place-items: center; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 0; position: relative; } .elige input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; } .elige:focus-within { outline: 3px solid #5b8def; outline-offset: 2px; } .caja .dos { margin-top: 14px; } .caja .dos .sec { margin-top: 0; }
+.lisT { list-style: none; padding: 0; } .lisT li, .fT { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1.5px solid var(--borde); } .lisT li > div, .fT > div { flex: 1; min-width: 0; } .lisT .pto, .fT .pto { margin-top: 5px; } .lisT small, .fT small, .tbl td small { display: block; font-size: 14px; color: var(--suave); line-height: 1.3; } .lisT button { min-height: 34px; padding: 3px 11px; font-size: 14.5px; } .ins { display: inline-block; font-size: 14px; margin: 3px 12px 0 0; } .ins.ok { color: var(--verde); font-weight: 700; } .ins.mal { color: #7d1a14; }
+.cabT { max-width: 1240px; margin: 4px auto 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; } .cabT h2 { font-size: 22px; margin: 0; } .cabT .seg { margin: 0; background: #dfe4f5; } .cabT .seg button { white-space: nowrap; flex: auto; } .cabT .der2 { margin-left: auto; font-size: 15px; }
+.toca { max-width: 1240px; margin: 0 auto 14px; background: #fff3cf; border-radius: var(--r); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; font-size: 17px; } .toca p { flex: 1 1 320px; } .toca > div { display: flex; flex-wrap: wrap; gap: 8px; } .toca .ir { width: auto; margin: 0; min-height: 44px; font-size: 17px; padding: 6px 18px; } .toca b { color: var(--tinta); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; } .tbl th { text-align: left; font-size: 14px; color: var(--suave); font-weight: 400; padding: 3px 6px; } .tbl td { padding: 6px; border-top: 1.5px solid var(--borde); vertical-align: top; overflow-wrap: anywhere; } .tbl .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .tbl th.n { white-space: normal; } .tbl :is(td, th):nth-child(2) { position: relative; padding-left: 28px; } .tbl .pto { position: absolute; left: 6px; top: 10px; } .tbl .pasa td { background: #e3f6e9; } .tbl b { color: var(--tinta); }
+.ancha { max-width: 1240px; margin: 0 auto; overflow-x: auto; } [data-p="torneo"] #hoja > :is(.que, .av, .tit, .corto) { max-width: 1240px; margin: 12px auto; } .corto { display: block; width: auto; min-width: 280px; } .tit { font-size: 19px; justify-content: flex-start; align-items: baseline; gap: 12px; } .tit span { font-size: 15px; } .tnd { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .tnd button { min-height: 36px; padding: 3px 12px; font-size: 14.5px; }
+.par { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 3px 10px; margin-top: 6px; font-weight: 400; color: var(--texto); padding: 5px 10px; line-height: 1.25; } .par > span { display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; text-align: left; } .par > span:last-of-type { justify-content: flex-end; text-align: right; } .par > b { min-width: 48px; text-align: center; font-variant-numeric: tabular-nums; color: var(--tinta); } .par.pend > b { color: var(--verde); } .par .g { font-weight: 700; color: var(--tinta); } .par small { grid-column: 1 / 4; font-size: 14px; } .pto.vacio { box-shadow: none; border: 1.5px dashed #9aa6cf; }
+.llave { max-width: 1240px; margin: 0 auto 18px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; } .llave > div { background: var(--papel); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; justify-content: space-around; } h4 { font-size: 15px; color: var(--tinta); margin-top: 8px; }
+.podio { max-width: 1240px; margin: 0 auto 14px; background: var(--papel); border-radius: var(--r); padding: 16px; } .podio .logro { font-size: 26px; } .podio ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; } .podio li { background: #fff3cf; border-radius: 12px; padding: 9px 12px; } .podio b, .podio small { display: block; } .podio b { color: var(--tinta); font-size: 18px; } .podio small { font-size: 14px; }
+@media (max-width: 720px) { .llave { grid-auto-flow: row; } .cabT .seg button { padding: 4px 7px; font-size: 15px; } .cabT .der2 { margin-left: 0; } }
+@media (max-width: 1080px) { :is([data-p="misiones"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } }
 </style>
 </head>
 <body>
 <header>
   <h1>Taller de Robots 3D <small>prueba técnica</small></h1>
-  <nav aria-label="Pantallas"><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button></nav>
+  <nav aria-label="Pantallas"><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button><button id="tTorneo" class="tab" data-ir="torneo">Torneo</button></nav>
   <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> cuadros por segundo</button>
 </header>
 <div id="mision" hidden></div>
@@ -2115,13 +2128,15 @@ function empacar(r) {
 /* Devuelve { r } con el robot limpio, o { error } explicado para el estudiante */
 function desempacar(texto) {
   const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODIGO) return { error: "Ese archivo es demasiado grande: no es un robot del Taller." };
-  const m = t.replace(/\s+/g, "").match(/TR(\d+)\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/); if (!m) return { error: "Ese texto no es un robot del Taller. El código empieza con TR1. Cópialo completo." };
+  /* primero tal como llegó; si no cuadra, se juntan las líneas que haya partido el chat */
+  const lee = (x) => x.match(/TR(\d+)\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/), M = [lee(t), lee(t.replace(/\s+/g, ""))].filter(Boolean), m = M[0]; if (!m) return { error: "Ese texto no es un robot del Taller. El código empieza con TR1. Cópialo completo." };
   if ("TR" + m[1] !== MARCA_ROBOT) return { error: "Ese robot es de otra versión del Taller. Los dos grupos deben usar la misma." };
-  try {
+  for (const m of M) try {
     const h = parseInt(m[3], 36), B = mezcla(Uint8Array.from(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
     const [C, P, W] = JSON.parse(new TextDecoder().decode(B)), r = {}; CAMPOS_R.forEach((c, i) => { r[c] = C[i]; });
     [r.prog, r.sumo] = [P[0], P[1]].map((p) => ({ pm: p[0], us: p[1], setup: alargaLista(p[2]), loop: alargaLista(p[3]) })); r.cables = (Array.isArray(W) ? W : []).slice(0, 80).map((w) => { const [a, b, c] = String(w).split(">"); return [a, b, COL_CABLE[+c]]; }); return { r: limpiarRobot(r) };
-  } catch (e) { return { error: "El código está incompleto o tiene letras cambiadas. Pide que te lo pasen otra vez." }; }
+  } catch (e) { /* se prueba la otra forma */ }
+  return { error: "El código está incompleto o tiene letras cambiadas. Pide que te lo pasen otra vez." };
 }
 /* El mismo robot con su programa de sumo */
 const deSumo = (r) => (r.sumo ? { ...r, prog: r.sumo } : r);
@@ -2349,6 +2364,120 @@ const RIVALES_S = [
   { nombre: "Cangrejo", que: "Agarra con su pinza y recuerda de qué lado vio al rival", color: "#D7262B", color2: "#F2F2EE", chasis: "redondo", ruedas: "anchas", motores: "fuertes", bateria: "pilas", apoyo: "bola", controlador: "l298", cara: "cuernos", herramienta: "pinza", sensores: 2, dist: 1, separacion: 6, avance: 10, prog: { setup: [{ type: "set", name: "visto", v: bNum(0) }], loop: [bBorde([bSi(bCerca(65), [...bMover(210, 210), { type: "set", name: "visto", v: bNum(1) }], [bSi({ l: { k: "var", name: "visto" }, op: "==", r: bNum(1) }, [...bMover(255, 90), ...bEspera(0.12), { type: "set", name: "visto", v: bNum(0) }], bMover(-170, 170))])])] } },
   { nombre: "Toro", que: "Pesado, con cuatro motores y pala: si te encuentra, te saca", color: "#8A4FD6", color2: "#E08A00", chasis: "cuatro", ruedas: "medianas", motores: "fuertes", bateria: "nueve", controlador: "l298", cara: "monstruo", herramienta: "pala", sensores: 2, dist: 1, separacion: 7, avance: 11, prog: { loop: [bBorde([bSi(bCerca(75), bMover(255, 255), bMover(170, -170))], 0.4, 0.4)] } },
 ].map((r) => Object.assign(limpiarRobot({ ...r, color: COLORES.includes(r.color) ? r.color : "#7A3FC2", color2: COLORES.includes(r.color2) ? r.color2 : "#F5C518" }), { que: r.que }));
+</script>
+<script>
+"use strict";
+/* Torneo del curso, sin pantalla (las pantallas están en 63-torneo.js). T es lo único que se guarda:
+     tipo: "todo", "carrera" o "sumo" · fase: "lista" (juntando robots) o "juego" · R: robots · az: sorteo, un número por robot
+     c: { pista: [resultado por robot] } · m: { partido: [rondas a, rondas b, ganador] }
+   Grupos, llaves y tablas se calculan siempre desde ahí, así nunca se contradicen. Ver un partido en 3D o resolverlo rápido da lo mismo. */
+const TOPE_TORNEO = 24, TANDA = 6, PUNTOS_C = [10, 8, 6, 5, 4, 3, 2, 1], PUNTOS_S = [40, 32, 26, 22, 15, 15, 15, 15];
+const FASES = { g: "Grupos", q: "Cuartos de final", s: "Semifinales", t: "Tercer lugar", f: "Final" }, TIPOS_T = { todo: "Carreras y sumo", carrera: "Solo carreras", sumo: "Solo sumo" };
+const nuevoTorneo = (R = [], tipo = "todo") => ({ tipo, fase: "lista", R, az: [], c: {}, m: {} });
+const puedeC = (r) => !porQueNo(r).length, puedeS = (r) => !porQueNo(deSumo(r)).length;
+/* Qué robots cumplen las reglas de cada competencia (se calcula una vez por lista) */
+const aptosT = (T) => (T.ap && T.ap.length === T.R.length ? T.ap : (T.ap = T.R.map((r) => [T.tipo !== "sumo" && puedeC(r), T.tipo !== "carrera" && puedeS(r)])));
+const indices = (T, k) => T.R.map((_, i) => i).filter((i) => aptosT(T)[i][k]);
+/* Por qué todavía no puede empezar ("" si ya puede) */
+function faltaTorneo(T) { T.ap = null; const n = [indices(T, 0).length, indices(T, 1).length]; if (T.tipo !== "sumo" && n[0] < 2) return "Hacen falta al menos 2 robots listos para carreras."; if (T.tipo !== "carrera" && n[1] < 2) return "Hacen falta al menos 2 robots listos para el sumo."; return ""; }
+function empiezaTorneo(T, azar = Math.random) { T.ap = null; T.fase = "juego"; T.c = {}; T.m = {}; T.az = T.R.map(() => azar()); return T; }
+
+/* ---------- Carreras: todos corren las cuatro pistas contra reloj, en tandas para que se vean bien ---------- */
+function tandasDe(T) {
+  const L = indices(T, 0), n = Math.ceil(L.length / TANDA), S = []; for (const pista in PISTAS) for (let k = 0; k < n; k++) { const I = L.filter((_, i) => i % n === k), C = T.c[pista] || []; S.push({ id: pista + "-" + k, pista, k, de: n, I, hecha: I.every((i) => C[i]) }); } return S;
+}
+const faltaCarrera = (T) => T.tipo !== "sumo" && tandasDe(T).some((t) => !t.hecha);
+function anotaCarrera(T, pista, i, c) { (T.c[pista] = T.c[pista] || [])[i] = { t: +c.t.toFixed(3), f: c.fin, av: +c.avance.toFixed(3) }; }
+/* Puestos de una pista: primero los que llegan, por tiempo; después los que no, por cuánto avanzaron. Mismo tiempo, mismo puesto */
+function tablaPista(T, pista) {
+  const C = T.c[pista] || [], va = (q) => q && q.f === "llego", F = indices(T, 0).map((i) => ({ i, q: C[i] || null })).sort((a, b) => !!b.q - !!a.q || (a.q ? va(b.q) - va(a.q) || (va(a.q) ? a.q.t - b.q.t : b.q.av - a.q.av) : 0) || a.i - b.i);
+  F.forEach((f, k) => { const p = F[k - 1]; f.llego = !!va(f.q); f.pos = f.llego ? (p && p.q.t === f.q.t ? p.pos : k + 1) : 0; f.pts = f.llego ? PUNTOS_C[f.pos - 1] || 1 : 0; }); return F;
+}
+/* Total de carreras de cada robot: puntos y suma de tiempos (el que no llega suma el minuto completo) */
+function totalCarreras(T) {
+  const S = T.R.map(() => ({ pts: 0, t: 0, c: {} })); if (T.tipo === "sumo") return S;
+  for (const pista in PISTAS) for (const f of tablaPista(T, pista)) { S[f.i].c[pista] = f; S[f.i].pts += f.pts; S[f.i].t += f.llego ? f.q.t : TIEMPO_MAX; } return S;
+}
+
+/* ---------- Sumo: grupos y después eliminatorias ---------- */
+const masaT = (T) => (T.masas && T.masas.length === T.R.length ? T.masas : (T.masas = T.R.map((r) => fichaDe(r).masa)));
+/* Orden de fuerza para repartir los grupos: el de las carreras; si no hubo, el sorteo. En igualdad, primero el más liviano */
+function ordenSumo(T) { const L = indices(T, 1), C = totalCarreras(T), M = masaT(T); return T.tipo === "sumo" ? L.sort((a, b) => T.az[a] - T.az[b] || a - b) : L.sort((a, b) => C[b].pts - C[a].pts || C[a].t - C[b].t || M[a] - M[b] || a - b); }
+/* Todos contra todos, por jornadas: nadie pelea dos veces en la misma */
+function jornadas(I) { const L = I.length % 2 ? [...I, null] : [...I], n = L.length, S = []; for (let j = 0; j < n - 1; j++) { for (let k = 0; k < n / 2; k++) { const a = L[k], b = L[n - 1 - k]; if (a !== null && b !== null) S.push([j + 1, a, b]); } L.splice(1, 0, L.pop()); } return S; }
+/* Todo el sumo: { espera } si faltan carreras, o { G: grupos, P: partidos en orden, L: llaves por fase, lugar: {robot: puesto}, seguro: {robot: puntos que ya tiene} } */
+function sumoDe(T) {
+  if (T.tipo === "carrera") return null; if (faltaCarrera(T)) return { espera: true, G: [], P: [], L: [], lugar: {}, seguro: {} };
+  const O = ordenSumo(T), n = O.length, k = n < 3 ? 0 : n < 6 ? 1 : n < 12 ? 2 : 4, M = masaT(T), P = [], G = [], L = [], lugar = {}, seguro = {}, rango = {};
+  const mete = (id, fase, a, b, x) => { const r = a != null && b != null ? T.m[id] || null : null, p = { id, fase, a, b, r, gana: null, ...x }; if (r) { p.gana = r[2] >= 0 ? [a, b][r[2]] : fase === "g" ? null : rango[a] < rango[b] ? a : b; p.tabla = r[2] < 0 && fase !== "g"; } P.push(p); return p; }, pierde = (p) => (p.gana == null ? null : p.gana === p.a ? p.b : p.a);
+  /* reparto en serpiente: 1-2-3-4-4-3-2-1 */
+  for (let g = 0; g < k; g++) G.push({ n: "ABCD"[g], I: [] }); O.forEach((i, j) => { if (k) { const v = Math.floor(j / k), c = j % k; G[v % 2 ? k - 1 - c : c].I.push(i); } });
+  const J = G.flatMap((g, x) => jornadas(g.I).map(([j, a, b]) => ({ j, a, b, x }))).sort((p, q) => p.j - q.j || p.x - q.x); for (const { j, a, b, x } of J) mete(`g${Math.min(a, b)}-${Math.max(a, b)}`, "g", Math.min(a, b), Math.max(a, b), { jor: j, grupo: G[x].n });
+  for (const g of G) {
+    g.F = g.I.map((i) => ({ i, pj: 0, g: 0, e: 0, p: 0, rf: 0, rc: 0, pts: 0 })); for (const p of P) if (p.grupo === g.n && p.r) for (const [i, u, v, s] of [[p.a, p.r[0], p.r[1], 0], [p.b, p.r[1], p.r[0], 1]]) { const f = g.F.find((q) => q.i === i); f.pj++; f.rf += u; f.rc += v; if (p.r[2] < 0) { f.e++; f.pts++; } else if (p.r[2] === s) { f.g++; f.pts += 3; } else f.p++; }
+    g.F.sort((a, b) => b.pts - a.pts || b.rf - b.rc - a.rf + a.rc || b.rf - a.rf || M[a.i] - M[b.i] || O.indexOf(a.i) - O.indexOf(b.i)); g.F.forEach((f, x) => { f.pos = x + 1; seguro[f.i] = f.pts; }); g.fin = g.I.length > 0 && P.every((p) => p.grupo !== g.n || p.r);
+  }
+  /* quién pasa si un partido de eliminación queda empatado: el que quedó mejor en los grupos */
+  G.flatMap((g) => g.F).sort((a, b) => a.pos - b.pos || b.pts / (b.pj || 1) - a.pts / (a.pj || 1) || (b.rf - b.rc) / (b.pj || 1) - (a.rf - a.rc) / (a.pj || 1) || M[a.i] - M[b.i] || O.indexOf(a.i) - O.indexOf(b.i)).forEach((f, x) => { rango[f.i] = x; }); if (!k) O.forEach((i, x) => { rango[i] = M[i] * 1000 + x / 10; });
+  const listo = G.every((g) => g.fin), de = (g, x) => (listo ? G[g].F[x].i : null), pasa = (i, pts) => { if (i != null) seguro[i] = Math.max(seguro[i] || 0, pts); };
+  let s1 = null, s2 = null, f;
+  if (k === 4) { const Q = [[0, 0, 1, 1], [2, 0, 3, 1], [1, 0, 0, 1], [3, 0, 2, 1]].map(([a, x, b, y], i) => mete("q" + (i + 1), "q", de(a, x), de(b, y))); L.push(["q", Q]); for (const q of Q) { pasa(q.a, PUNTOS_S[4]); pasa(q.b, PUNTOS_S[4]); if (q.r) lugar[pierde(q)] = 5; } s1 = mete("s1", "s", Q[0].gana, Q[1].gana); s2 = mete("s2", "s", Q[2].gana, Q[3].gana); }
+  else if (k === 2) { s1 = mete("s1", "s", de(0, 0), de(1, 1)); s2 = mete("s2", "s", de(1, 0), de(0, 1)); }
+  if (s1) { L.push(["s", [s1, s2]]); for (const i of [s1.a, s1.b, s2.a, s2.b]) pasa(i, PUNTOS_S[3]); const t = mete("t", "t", pierde(s1), pierde(s2)); if (t.r) { lugar[t.gana] = 3; lugar[pierde(t)] = 4; pasa(t.gana, PUNTOS_S[2]); } f = mete("f", "f", s1.gana, s2.gana); L.push(["t", [t]], ["f", [f]]); }
+  else { f = k ? mete("f", "f", de(0, 0), de(0, 1)) : mete("f", "f", O[0], O[1]); L.push(["f", [f]]); if (k && listo) G[0].F.slice(2).forEach((q, x) => { lugar[q.i] = x + 3; pasa(q.i, PUNTOS_S[x + 2]); }); }
+  pasa(f.a, PUNTOS_S[1]); pasa(f.b, PUNTOS_S[1]); if (f.r) { lugar[f.gana] = 1; lugar[pierde(f)] = 2; pasa(f.gana, PUNTOS_S[0]); }
+  return { G, P, L, lugar, seguro, listo, fin: !!f.r && P.every((p) => p.r) };
+}
+/* El siguiente partido que ya se puede jugar */
+const sigSumo = (s) => (s && !s.espera && s.P.find((p) => !p.r && p.a != null && p.b != null)) || null;
+const finTorneo = (T, s = sumoDe(T)) => T.fase === "juego" && !faltaCarrera(T) && (!s || !!s.fin);
+
+/* ---------- Tabla general: carreras y sumo valen lo mismo, 40 puntos cada uno ---------- */
+function tablaGeneral(T, s = sumoDe(T)) {
+  const C = totalCarreras(T), F = T.R.map((r, i) => { const ps = (s && s.seguro[i]) || 0; return { i, c: C[i].c, pc: C[i].pts, t: C[i].t, ps, lugar: s ? s.lugar[i] || 0 : 0, tot: C[i].pts + ps }; }), cmp = (a, b) => b.tot - a.tot || b.ps - a.ps || (T.tipo === "sumo" ? 0 : a.t - b.t);
+  F.sort((a, b) => cmp(a, b) || a.i - b.i); F.forEach((f, k) => { f.pos = k && !cmp(F[k - 1], f) ? F[k - 1].pos : k + 1; }); return F;
+}
+/* Premios por lo que cada diseño hace mejor: [premio, robots, detalle] */
+function premiosDe(T, s = sumoDe(T)) {
+  const P = []; if (T.tipo !== "sumo") for (const p in PISTAS) { const G = tablaPista(T, p).filter((f) => f.pos === 1); if (G.length) P.push([`Más rápido en ${PISTAS[p].nombre}`, G.map((f) => f.i), G[0].q.t.toFixed(2).replace(".", ",") + " s"]); }
+  if (s && s.fin) { const c = Object.keys(s.lugar).find((i) => s.lugar[i] === 1); P.push(["Campeón de sumo", [+c], ESTILO.herramienta[T.R[c].herramienta].nombre]); } return P;
+}
+/* Las piezas en una línea: para comparar por qué ganó cada uno */
+const piezasDe = (r) => [`Chasis ${PIEZAS.chasis[r.chasis].nombre.toLowerCase()}`, `ruedas ${PIEZAS.ruedas[r.ruedas].nombre.toLowerCase()}`, `motores ${PIEZAS.motores[r.motores].nombre.toLowerCase()}`, r.herramienta === "nada" ? "" : ESTILO.herramienta[r.herramienta].nombre.toLowerCase(), Math.round(fichaDe(r).masa * 1000) + " g"].filter(Boolean).join(" · ");
+
+/* ---------- Jugar sin pantalla: por pedazos (yield), para que la página no se congele ---------- */
+function* juegaSumo(T, p) { const c = new Combate([deSumo(T.R[p.a]), deSumo(T.R[p.b])]); for (let n = 0; ; ) { while (!c.fin) { c.paso(); if (++n % 200 === 0) yield; } if (c.gana !== null) break; c.nueva(); } T.m[p.id] = [...c.puntos, c.gana]; }
+function* juegaTanda(T, t) { for (const i of t.I) { if (T.c[t.pista] && T.c[t.pista][i]) continue; const c = new Corredor(T.R[i], pistaLista(t.pista)); for (let n = 0; !c.fin; ) { c.paso(); if (++n % 200 === 0) yield; } anotaCarrera(T, t.pista, i, c); } }
+
+/* ---------- Traer robots ---------- */
+const codigosDe = (texto) => String(texto ?? "").split(/(?=TR\d+\.[A-Za-z0-9_-]{20})/).filter((t) => /TR\d+\./.test(t));
+const huella = (r) => empacar({ ...r, nombre: "x" }), nombreBase = (n) => n.replace(/ \d+$/, "");
+/* Agrega un robot a la lista: "igual" si ya estaba, "lleno", "otro" si había uno con ese nombre pero distinto, o "" */
+function entraRobot(T, r) {
+  const h = huella(r); if (T.R.some((o) => nombreBase(o.nombre) === nombreBase(r.nombre) && huella(o) === h)) return "igual"; if (T.R.length >= TOPE_TORNEO) return "lleno";
+  const n = r.nombre, hay = T.R.some((o) => o.nombre === n); for (let k = 2; T.R.some((o) => o.nombre === r.nombre); k++) r = { ...r, nombre: n.slice(0, 13).trim() + " " + k }; T.R.push(r); T.ap = T.masas = null; return hay ? "otro" : "";
+}
+/* Cuatro robots del Taller para completar la lista o probar el torneo. Usan las piezas de los rivales de sumo y un programa de carrera cada uno */
+const CARRERA_INV = { Tortuga: ["trompo", 175, 210], Avispa: ["trompo", 130, 180], Cangrejo: ["trompo", 200, 210], Toro: ["trompo", 200, 210] };
+const invitadosT = () => RIVALES_S.map((r) => { const [giro, recta, curva] = CARRERA_INV[r.nombre]; return limpiarRobot({ ...r, cables: cablesBase(r.sensores, r.controlador, r.dist), sumo: r.prog, prog: PROGRAMAS.basico.hacer({ giro, recta, curva }) }); });
+
+/* ---------- Guardar y abrir ---------- */
+const empacaTorneo = (T, v) => ({ v, tipo: T.tipo, fase: T.fase, R: T.R.map(empacar), az: T.az, c: T.c, m: T.m });
+/* Lee un torneo guardado. Si cambió la versión de la física o algo está dañado, conserva los robots y vuelve a la lista */
+function abreTorneo(d, v) {
+  const T = nuevoTorneo(); if (!d || typeof d !== "object") return T; if (Object.keys(TIPOS_T).includes(d.tipo)) T.tipo = d.tipo;
+  const R = (Array.isArray(d.R) ? d.R : []).slice(0, TOPE_TORNEO).map((t) => desempacar(t).r); T.R = R.filter(Boolean); if (d.fase !== "juego" || d.v !== v || R.some((r) => !r) || faltaTorneo(T)) return T;
+  T.fase = "juego"; T.az = T.R.map((_, i) => (Array.isArray(d.az) && Number.isFinite(d.az[i]) ? d.az[i] : i));
+  for (const p in PISTAS) { const L = d.c && d.c[p]; if (Array.isArray(L)) T.R.forEach((_, i) => { const q = L[i]; if (q && Number.isFinite(q.t) && ["llego", "fuera", "quieto", "perdido", "tiempo"].includes(q.f)) (T.c[p] = T.c[p] || [])[i] = { t: q.t, f: q.f, av: Number(q.av) || 0 }; }); }
+  for (const [id, x] of Object.entries(d.m && typeof d.m === "object" ? d.m : {})) if (/^(g\d+-\d+|q[1-4]|s[12]|t|f)$/.test(id) && Array.isArray(x) && x.length === 3 && x.every(Number.isInteger) && [-1, 0, 1].includes(x[2]) && x[0] >= 0 && x[1] >= 0) T.m[id] = x; return T;
+}
+/* Tabla para Excel. Separador «;» y coma decimal, como lo abre Excel en Ecuador; un nombre que empiece con = no se vuelve fórmula */
+function csvTorneo(T) {
+  const s = sumoDe(T), Q = T.tipo === "sumo" ? [] : Object.keys(PISTAS), c = (x) => { let t = String(x); if (/^[=+\-@]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; }, n = (x) => x.toFixed(2).replace(".", ",");
+  const F = [["Puesto", "Robot", ...Q.flatMap((p) => [PISTAS[p].nombre + " (s)", PISTAS[p].nombre + " (puntos)"]), ...(T.tipo === "sumo" ? [] : ["Puntos carreras"]), ...(s ? ["Puesto en sumo", "Puntos sumo"] : []), "Total", "Piezas"].map(c)];
+  for (const f of tablaGeneral(T, s)) F.push([f.pos, c(T.R[f.i].nombre), ...Q.flatMap((p) => { const q = f.c[p]; return q ? [q.llego ? n(q.q.t) : c(q.q ? "No llegó" : ""), q.pts] : [c("No corrió"), 0]; }), ...(T.tipo === "sumo" ? [] : [f.pc]), ...(s ? [f.lugar || c(aptosT(T)[f.i][1] ? "Grupos" : "No compitió"), f.ps] : []), f.tot, c(piezasDe(T.R[f.i]))]);
+  return "\uFEFF" + F.map((L) => L.join(";")).join("\r\n") + "\r\n";
+}
 </script>
 <script>
 "use strict";
@@ -2754,7 +2883,7 @@ try { const d = JSON.parse(localStorage.getItem(CLAVE) || "{}"); mio = limpiarMi
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ v: VERSION, robot: mio, mejores, av, otros })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
 
 let mis = null, pantalla = "misiones", ver = 0, idPista = "ovalo", quienes = [true, true, true, true, true, ...otros.map(() => false)], modo = "carrera", slot = "prog", practica = "s_borde", com = null, duelo = [0, 0], entre = 0, pest = "base", sep = 0, camara = "arriba", mundo = null, corredores = [], corriendo = false, espera = 0, acum = 0, hubo = false, girando = true;
-const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => todos().filter((_, i) => quienes[i]);
+const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => (enT ? corrT() : todos().filter((_, i) => quienes[i]));
 /* Cada robot tiene dos programas: «prog» para carreras y «sumo» para el tablero. En una misión manda la misión; si no, el que se eligió en Programar */
 const cual = () => (mis ? (mis.prog === "sumo" ? "sumo" : "prog") : slot);
 
@@ -2835,7 +2964,7 @@ function cuadro(t) {
     if (corriendo) {
       if (espera > 0) { espera -= dt; const n = Math.ceil(espera); $("#cuenta").innerHTML = `<span>${n > 0 ? n : "¡Ya!"}</span>`; }
       else if (entre > 0) { entre -= dt; if (entre <= 0) { com.nueva(); corredores = com.L; info(); } }
-      else { acum += dt * (pantalla === "programar" && ed.lento ? 0.25 : 1); while (acum >= PASO) { acum -= PASO; if (com) com.paso(); else for (const c of corredores) c.paso(); } const vivos = corredores.filter((c) => !c.fin); $("#cuenta").innerHTML = com && pantalla === "correr" ? cartelSumo() : `<span>${coma(Math.max(...corredores.map((c) => c.t)), 1)} s</span>`; if (corredores.length - vivos.length !== cuadro.fines) { cuadro.fines = corredores.length - vivos.length; if (pantalla === "correr") info(); } if (!vivos.length) { if (com && com.gana === null && pantalla === "correr") entre = 2.4; else terminar(); } }
+      else { acum += dt * (pantalla === "programar" && ed.lento ? 0.25 : enT ? velT : 1); while (acum >= PASO) { acum -= PASO; if (com) com.paso(); else for (const c of corredores) c.paso(); } const vivos = corredores.filter((c) => !c.fin); $("#cuenta").innerHTML = com && pantalla === "correr" ? cartelSumo() : `<span>${coma(Math.max(...corredores.map((c) => c.t)), 1)} s</span>`; if (corredores.length - vivos.length !== cuadro.fines) { cuadro.fines = corredores.length - vivos.length; if (pantalla === "correr") info(); } if (!vivos.length) { if (com && com.gana === null && pantalla === "correr") entre = 2.4; else terminar(); } }
       if (mundo) pintarCorredores(); if (pantalla === "programar") vivo();
     }
     if (camara === "seguir" && com) { const k = 1 - Math.exp(-dt * 4), c = mundo.cam, n = corredores.length; c.cx += (corredores.reduce((s, q) => s + q.x, 0) / n - c.cx) * k; c.cy += (corredores.reduce((s, q) => s + q.y, 0) / n - 3 - c.cy) * k; }
@@ -2847,7 +2976,7 @@ function correr() { if (corriendo) { montarPista(); $("#cuenta").textContent = "
 function probar() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; info(); return; } montarPista(); corriendo = true; espera = 0; cuadro.fines = 0; info(); }
 function terminar() {
   if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; info(); vivo(true); const c = corredores[0]; if (mis && mis.campo && c.fin === "llego" && !faltaEnMision(mis, c.r.prog)) cumplida(); return; }
-  if (com) return finSumo(); corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const y = corredores.find((c) => c.r === mio);
+  if (com) return finSumo(); if (enT) finPartido(); corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const y = corredores.find((c) => c.r === mio);
   if (y && y.fin === "llego" && !(mejores[idPista] <= y.t)) { mejores[idPista] = y.t; guardar(); } lado(); info(); if (mis && mis.id === "carrera" && y && y.fin === "llego" && corredores.some((c) => c !== y && (c.fin !== "llego" || c.t > y.t))) cumplida();
 }
 
@@ -2864,9 +2993,10 @@ const PEST = {
 const des = (campo, t, u, r, fijo) => `<label class="des"><span>${t}</span><b>${r[campo]}${u}</b><input type="range" data-des="${campo}" min="${RANGOS[campo][0]}" max="${RANGOS[campo][1]}" step="${RANGOS[campo][1] > 50 ? 5 : 1}" value="${r[campo]}" ${fijo ? "disabled" : ""}></label>`;
 function lado() {
   const L = todos(), el = $("#lado"), propio = ver > EJEMPLOS_R.length;
-  for (const t of ["Misiones", "Armar", "Conectar", "Programar", "Correr"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", pantalla === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr")); }
-  if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
+  for (const t of ["Misiones", "Armar", "Conectar", "Programar", "Correr", "Torneo"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", (enT ? "torneo" : pantalla) === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr")); }
+  if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
   if (pantalla === "correr") {
+    if (enT) { el.innerHTML = ladoPartido(); return; }
     const que = `<div class="seg" role="group" aria-label="Competencia">${[["carrera", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-modo="${k}" class="${k === modo ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("")}</div>`; if (modo === "sumo") { el.innerHTML = que + ladoSumo(); return; }
     el.innerHTML = `${que}<h2>Pista</h2><div class="op">${Object.entries(PISTAS).map(([k, p]) => `<button data-pista="${k}" class="${k === idPista ? "on" : ""}" ${corriendo ? "disabled" : ""}>${p.nombre}</button>`).join("")}</div><p class="que">${PISTAS[idPista].que}.</p>
       <h3>¿Quiénes corren?</h3>${L.map((r, i) => `<label class="chk"><input type="checkbox" data-q="${i}" ${quienes[i] ? "checked" : ""} ${corriendo ? "disabled" : ""}><i class="pto" style="background:${r.color}"></i>${esc(r.nombre)}${i ? (i > EJEMPLOS_R.length ? " <b>(recibido)</b>" : "") : " <b>(el tuyo)</b>"}</label>`).join("")}
@@ -2889,7 +3019,7 @@ function porque(c) {
   return `Se acabó el tiempo${c.p.abierta ? "" : ` al ${k} % de la vuelta`}.`;
 }
 function info() {
-  const el = $("#info"); if (pantalla === "misiones" || pantalla === "conectar") return; if (pantalla === "programar") return infoProgramar(el);
+  const el = $("#info"); if (["misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
   if (pantalla === "armar") {
     const r = todos()[ver], f = fichaDe(r), giro = 0.0014 / f.inercia, $c = costo(r), mal = $c > PRESUPUESTO;
     el.innerHTML = `<h2>Ficha de ${esc(r.nombre)}</h2><div class="fila"><p>Presupuesto<b>${$c} de ${PRESUPUESTO}</b></p><div class="barra ${mal ? "mal" : ""}"><i style="width:${Math.min(100, ($c / PRESUPUESTO) * 100)}%"></i></div></div>
@@ -2898,12 +3028,13 @@ function info() {
       <div class="fila"><p>Peso<b>${Math.round(f.masa * 1000)} g</b></p>${f.estilo > 0.02 ? `<p class="que">${Math.round(f.estilo * 1000)} g son de estilo.</p>` : ""}</div><p class="av">No hay un robot que gane en todas las pistas. ¿Para cuál armas el tuyo?</p><button class="ir" data-ir="conectar">Ir a conectar</button>`; return;
   }
   if (modo === "sumo") return infoSumo(el);
-  const b = mejores[idPista], pos = [...corredores].sort((x, y) => (y.fin === "llego") - (x.fin === "llego") || (x.fin === "llego" ? x.t - y.t : y.avance - x.avance)), muestra = hubo || corriendo;
-  el.innerHTML = `<h2>Resultados</h2>${muestra ? pos.map((c, i) => `<div class="res ${hubo && !i && c.fin === "llego" ? "gana" : ""}"><p><i class="pto" style="background:${c.r.color}"></i><b>${hubo && !i && c.fin === "llego" ? "🏆 " : ""}${esc(c.r.nombre)}</b><span class="t">${c.fin === "llego" ? coma(c.t, 2) + " s" : c.fin ? "No llegó" : "Corriendo…"}</span></p>${c.fin ? `<p class="q">${porque(c)}</p>` : ""}</div>`).join("") : '<p class="que">Elige la pista y presiona Correr.</p>'}
-    ${b ? `<p class="av">Tu mejor tiempo en ${PISTAS[idPista].nombre}: <b>${coma(b, 2)} s</b></p>` : ""}${hubo ? '<button class="sec" data-ir="programar">Mejorar mi robot</button>' : ""}`;
+  const b = !enT && mejores[idPista], pos = [...corredores].sort((x, y) => (y.fin === "llego") - (x.fin === "llego") || (x.fin === "llego" ? x.t - y.t : y.avance - x.avance)), muestra = hubo || corriendo;
+  el.innerHTML = `<h2>Resultados</h2>${muestra ? pos.map((c, i) => `<div class="res ${hubo && !i && c.fin === "llego" ? "gana" : ""}"><p><i class="pto" style="background:${c.r.color}"></i><b>${hubo && !i && c.fin === "llego" ? "🏆 " : ""}${esc(c.r.nombre)}</b><span class="t">${c.fin === "llego" ? coma(c.t, 2) + " s" : c.fin ? "No llegó" : "Corriendo…"}</span></p>${c.fin ? `<p class="q">${porque(c)}</p>` : ""}</div>`).join("") : `<p class="que">${enT ? "" : "Elige la pista y "}${enT ? "P" : "p"}resiona Correr.</p>`}
+    ${b ? `<p class="av">Tu mejor tiempo en ${PISTAS[idPista].nombre}: <b>${coma(b, 2)} s</b></p>` : ""}${hubo && !enT ? '<button class="sec" data-ir="programar">Mejorar mi robot</button>' : ""}`;
 }
-function ir(p) {
-  const no = p === "correr" && falta(mio).length; if (p === "correr") { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
+/* partido: true si «correr» se abre para ver un partido del torneo */
+function ir(p, partido) {
+  if (!partido) sueltaT(); faena = null; const no = p === "correr" && !enT && falta(mio).length; if (p === "correr" && !enT) { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
   pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p; $("#cuenta").textContent = ""; barraMision();
   if (p === "armar") montarTaller(); else if (p === "correr" || p === "programar") montarPista(); else { if (mundo) mundo.cerrar(); mundo = null; corredores = []; $("#lienzo").replaceChildren(); $("#info").innerHTML = ""; $("#lado").innerHTML = ""; }
   if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision();
@@ -2914,7 +3045,7 @@ function cambia(campo, v) { mio = limpiarMio({ ...mio, [campo]: v }); guardar();
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
   if ($("#dlg").open && (d.ir || d.mis || d.sal || d.abre)) $("#dlg").close();
-  if (clicSumo(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
+  if (clicTorneo(b, d) || clicSumo(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
   else if (d.deshacer) deshacer(d.deshacer); else if (d.vaciar) ponCables([]); else if (d.quita) { const W = [...robotAct().cables]; W.splice(cx.cable, 1); cx.cable = -1; ponCables(W); } else if (d.colc) { const W = robotAct().cables.map((w) => [...w]); W[cx.cable][2] = d.colc; ponCables(W); }
   else if (d.rev != null) { cx.guia = d.rev ? d.rev.split("|") : []; pintaTablero(); }
   else if (d.nuevo) { if (performance.now() - (ed.noClic || 0) > 80) agrega(d.nuevo); } else if (d.mb) botonBloque(d.mb); else if (b.id === "bProbar") probar(); else if (d.lento) { ed.lento = !ed.lento; info(); }
@@ -2931,7 +3062,7 @@ document.addEventListener("click", (e) => {
 });
 const marcar = () => { const s = getSelection(), r = document.createRange(); r.selectNodeContents($("#dlgC pre")); s.removeAllRanges(); s.addRange(r); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* queda seleccionado para copiar con Ctrl+C */ } $("[data-pc]").textContent = ok ? "✓ Copiado" : "Presiona Ctrl + C"; };
 document.addEventListener("input", (e) => { const t = e.target; if (t.dataset.des) { t.parentNode.querySelector("b").textContent = t.value + (["separacion", "avance"].includes(t.dataset.des) ? " cm" : ""); mio = limpiarMio({ ...mio, [t.dataset.des]: +t.value }); if (["separacion", "avance"].includes(t.dataset.des)) montarTaller(); info(); } else if (t.id === "nom") { mio = limpiarMio({ ...mio, nombre: t.value }); guardar(); info(); } });
-document.addEventListener("change", (e) => { const t = e.target; if (t.closest("#bloques")) return campoBloque(t); if (cambiaSumo(t)) return; if (t.id === "sPista") { if (cual() === "sumo") practica = t.value; else idPista = t.value; montarPista(); info(); return; } if (t.dataset.des) guardar(); if (t.dataset.q) { quienes[+t.dataset.q] = t.checked; if (!+t.dataset.q && t.checked && falta(mio).length) { quienes[0] = false; lado(); avisoFalta(); return; } if (t.checked && !puedeCorrer(+t.dataset.q)) return; montarPista(); lado(); info(); } });
+document.addEventListener("change", (e) => { const t = e.target; if (t.closest("#bloques")) return campoBloque(t); if (cambiaSumo(t) || cambiaTorneo(t)) return; if (t.id === "sPista") { if (cual() === "sumo") practica = t.value; else idPista = t.value; montarPista(); info(); return; } if (t.dataset.des) guardar(); if (t.dataset.q) { quienes[+t.dataset.q] = t.checked; if (!+t.dataset.q && t.checked && falta(mio).length) { quienes[0] = false; lado(); avisoFalta(); return; } if (t.checked && !puedeCorrer(+t.dataset.q)) return; montarPista(); lado(); info(); } });
 
 /* ---------- Informe de la PC: lo que el profesor manda para decidir cuánto detalle puede tener el 3D ---------- */
 function reporte() {
@@ -2945,7 +3076,7 @@ function reporte() {
 "use strict";
 /* Pantallas del sumo y de los robots que se comparten entre grupos. */
 /* duelo = [quién pelea por este lado (0 = el mío, n = recibido n), contra quién (0–3 = rivales del Taller, 4+ = recibidos)] */
-const sumistas = () => [...RIVALES_S, ...otros], enDuelo = () => { if (duelo[0] > otros.length) duelo[0] = 0; if (duelo[1] >= sumistas().length) duelo[1] = 0; return [duelo[0] ? otros[duelo[0] - 1] : mio, sumistas()[duelo[1]]]; };
+const sumistas = () => [...RIVALES_S, ...otros], enDuelo = () => { if (enT) return duelistas(enT.p); if (duelo[0] > otros.length) duelo[0] = 0; if (duelo[1] >= sumistas().length) duelo[1] = 0; return [duelo[0] ? otros[duelo[0] - 1] : mio, sumistas()[duelo[1]]]; };
 const botonesCompartir = () => `<div class="dos"><button class="sec" data-comparte="1">Compartir mi robot</button><button class="sec" data-recibe="1">Recibir un robot</button></div>`;
 function ladoSumo() {
   const [a] = enDuelo(), dis = corriendo ? "disabled" : "";
@@ -2960,10 +3091,10 @@ function cartelSumo() {
   return `<span>Ronda ${com.ronda} · ${coma(com.t, 1)} s</span>${t ? `<em>${esc(t)}</em>` : ""}`;
 }
 function infoSumo(el) {
-  if (!com) return; const [a, b] = com.R, P = com.puntos, h = com.hist, g = com.gana, prob = duelo[0] ? porQueNo(deSumo(a)) : [];
+  if (!com) return; const [a, b] = com.R, P = com.puntos, h = com.hist, g = com.gana, ajeno = enT || duelo[0], prob = duelo[0] && !enT ? porQueNo(deSumo(a)) : [];
   el.innerHTML = `<h2>${g === null ? "Marcador" : g < 0 ? "Empate" : `🏆 Gana ${esc(com.R[g].nombre)}`}</h2><div class="marca"><span><i class="pto" style="background:${a.color}"></i>${esc(a.nombre)}</span><span class="n">${P[0]} – ${P[1]}</span><span><i class="pto" style="background:${colorSumo(com.R, 1)}"></i>${esc(b.nombre)}</span></div>
     ${h.length ? `<ol class="ron">${h.map((q, i) => `<li><b>Ronda ${i + 1}</b> · ${coma(q.t, 1)} s<br>${esc(q.m)} ${q.g < 0 ? "Se repite." : ""}</li>`).join("")}</ol>` : corriendo ? "" : `<p class="que" style="margin-top:12px">${prob.length ? "" : "Presiona Pelear. Mira quién encuentra primero al otro y por dónde le pega."}</p>`}
-    ${g !== null && !duelo[0] ? `<p class="av">${g === 0 ? "¿Le ganas también a los demás? Cada uno pelea de otra manera." : consejoSumo()}</p><button class="sec" data-mejora="1">Mejorar mi robot</button>` : ""}`;
+    ${g !== null && !ajeno ? `<p class="av">${g === 0 ? "¿Le ganas también a los demás? Cada uno pelea de otra manera." : consejoSumo()}</p><button class="sec" data-mejora="1">Mejorar mi robot</button>` : ""}`;
 }
 /* Un consejo según cómo se perdieron las rondas */
 function consejoSumo() {
@@ -2973,7 +3104,7 @@ function consejoSumo() {
   return "Nadie logró sacar al otro. ¿Tu robot se rinde al llegar al borde? ¿Encuentra al rival cuando está a un lado?";
 }
 function finSumo() {
-  corriendo = false; hubo = true; med.prueba = null; $("#cuenta").textContent = ""; const gano = com.gana === 0 && !duelo[0], r = RIVALES_S[duelo[1]];
+  if (enT) finPartido(); corriendo = false; hubo = true; med.prueba = null; $("#cuenta").textContent = ""; if (enT) { lado(); info(); return; } const gano = com.gana === 0 && !duelo[0], r = RIVALES_S[duelo[1]];
   if (gano && r && !av.sumo.includes(r.nombre)) { av.sumo.push(r.nombre); guardar(); } lado(); info(); if (gano && r && mis && mis.id === "combate") cumplida();
 }
 
@@ -3104,6 +3235,124 @@ document.addEventListener("pointermove", (e) => {
 });
 document.addEventListener("pointerup", (e) => { if (pantalla !== "conectar" || !cx.raton) return; const a = cx.raton, b = puntoEn(e); cx.raton = null; if (b && b !== a) unir(a, b); else if (b === a && cx.toca) { cx.sel = null; pintaTablero(); } });
 $("#hoja").addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-pt]"); if (pantalla !== "conectar" || !g || (e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); const id = g.dataset.pt; if (cx.sel && cx.sel !== id) unir(cx.sel, id); else { cx.sel = cx.sel ? null : id; pintaTablero(); } const q = document.querySelector(`[data-pt="${CSS.escape(id)}"]`); if (q) q.focus(); });
+</script>
+<script>
+"use strict";
+/* Pantallas del torneo: juntar robots, partidos, tablas y premios. La cuenta la lleva 44-torneo.js */
+const CLAVE_T = "tallerTorneo_v1"; let tor = nuevoTorneo();
+try { tor = abreTorneo(JSON.parse(localStorage.getItem(CLAVE_T) || "null"), VERSION); } catch (e) { /* sin almacenamiento o dañado: se empieza vacío */ }
+const guardaT = () => { try { localStorage.setItem(CLAVE_T, JSON.stringify(empacaTorneo(tor, VERSION))); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+/* tv: qué se mira · enT: lo que se ve en 3D ({ p: partido } o { td: tanda }) · faena: lo que se está resolviendo rápido · avisoT: resultado de abrir archivos */
+let tv = "", enT = null, faena = null, avisoT = null, velT = 1;
+const nomT = (i) => (i == null ? "Por definir" : esc(tor.R[i].nombre)), ptoT = (i) => (i == null ? '<i class="pto vacio"></i>' : `<i class="pto" style="background:${tor.R[i].color}"></i>`), botonT = (k, v, t, c = "sec", x = "") => `<button class="${c}" data-${k}="${v}" ${x}>${t}</button>`;
+const duelistas = (p) => [tor.R[p.a], tor.R[p.b]], corrT = () => (enT.td ? enT.td.I.map((i) => tor.R[i]) : []);
+const plural = (n, u, v) => `${n} ${n === 1 ? u : v}`;
+
+function hojaTorneo() {
+  const h = $("#hoja"), y = h.scrollTop; h.innerHTML = tor.fase === "lista" ? hojaLista() : hojaJuego(); h.scrollTop = y;
+}
+/* ---------- 1. Juntar los robots ---------- */
+function hojaLista() {
+  const n = tor.R.length, no = faltaTorneo(tor), ap = aptosT(tor), c = indices(tor, 0).length, s = indices(tor, 1).length;
+  const seran = no ? "" : [tor.tipo !== "sumo" && plural(tandasDe(tor).length, "carrera", "carreras"), tor.tipo !== "carrera" && plural(cuentaSumo(s), "combate", "combates")].filter(Boolean).join(" y ");
+  const ins = (i, k, t) => (ap[i][k] ? `<span class="ins ok">✓ ${t}</span>` : `<span class="ins mal">${t}: ${esc((porQueNo(k ? deSumo(tor.R[i]) : tor.R[i])[0] || [""])[0])}</span>`);
+  return `<div class="intro"><h2>Torneo del curso</h2><p>Cada grupo guarda su robot en un archivo con «Compartir mi robot». Abre aquí todos los archivos juntos y el juego arma las carreras, los combates y la tabla.</p></div>
+    <div class="tor2"><section class="caja"><h3>1. ¿En qué compiten?</h3><div class="seg">${Object.entries(TIPOS_T).map(([k, t]) => botonT("totipo", k, t, k === tor.tipo ? "on" : "", `aria-pressed="${k === tor.tipo}"`)).join("")}</div>
+      <h3>2. Trae los robots</h3><label class="ir elige">Elegir archivos<input type="file" id="arcT" accept=".txt,text/plain" multiple></label>
+      <textarea class="cod" id="codT" aria-label="Códigos de los robots" placeholder="O pega aquí los códigos, uno debajo del otro"></textarea>${botonT("topega", 1, "Agregar los códigos pegados")}
+      ${avisoT ? `<div role="status">${avisoT.bien ? `<p class="av bien">${avisoT.bien}</p>` : ""}${avisoT.mal.map((t) => `<p class="av mal">${esc(t)}</p>`).join("")}</div>` : ""}
+      <div class="dos">${botonT("tomios", 1, "Agregar mi robot y los recibidos")}${botonT("toinv", 1, "Invitar a 4 robots del Taller")}</div></section>
+    <section class="caja"><h3>3. Revisa la lista <span>${n} de ${TOPE_TORNEO}</span></h3>${n ? `<ul class="lisT">${tor.R.map((r, i) => `<li>${ptoT(i)}<div><b>${esc(r.nombre)}</b><small>${piezasDe(r)}</small>${tor.tipo !== "sumo" ? ins(i, 0, "Carreras") : ""}${tor.tipo !== "carrera" ? ins(i, 1, "Sumo") : ""}</div>${botonT("toquita", i, "Quitar", "", `aria-label="Quitar ${esc(r.nombre)}"`)}</li>`).join("")}</ul>` : '<p class="que">Todavía no hay robots.</p>'}
+      <button class="ir" data-toini="1" ${no ? "disabled" : ""}>Empezar el torneo</button><p class="que">${no ? (n ? no : "") : `Serán ${seran}, con ${plural(new Set([...indices(tor, 0), ...indices(tor, 1)]).size, "robot", "robots")}${tor.tipo === "todo" && c !== s ? ` (${c} en carreras y ${s} en sumo)` : ""}.`}</p>${n ? botonT("tovacia", 1, "Quitar todos") : ""}</section></div>`;
+}
+/* Combates que salen con n robots: grupos más eliminatorias */
+const cuentaSumo = (n) => { const k = n < 3 ? 0 : n < 6 ? 1 : n < 12 ? 2 : 4; let t = [1, 1, 4, 0, 8][k]; for (let g = 0; g < k; g++) { const m = Math.floor((n + g) / k); t += (m * (m - 1)) / 2; } return t; };
+function metenRobots(textos, dañados = []) {
+  let bien = 0, igual = 0; const mal = [...dañados]; for (const { t, de } of textos) {
+    const L = codigosDe(t); if (!L.length) { mal.push(`${de}: no es un robot del Taller.`); continue; }
+    for (const x of L) { const q = desempacar(x); if (q.error) { mal.push(`${de}: ${q.error}`); continue; } const e = entraRobot(tor, limpiarMio(q.r)); if (e === "lleno") { mal.push(`Ya hay ${TOPE_TORNEO} robots, que es el máximo. ${q.r.nombre} no entró.`); continue; } if (e === "igual") { igual++; continue; } bien++; if (e === "otro") mal.push(`Llegó otro ${q.r.nombre}, con distintas piezas o programa. Quedó como ${tor.R[tor.R.length - 1].nombre}. Si es la versión nueva del mismo grupo, quita la anterior.`); }
+  }
+  avisoT = { bien: [bien && (bien === 1 ? "Entró 1 robot." : `Entraron ${bien} robots.`), igual && (igual === 1 ? "1 ya estaba en la lista." : `${igual} ya estaban en la lista.`)].filter(Boolean).join(" "), mal: mal.slice(0, 8) }; guardaT(); if (pantalla === "torneo") hojaTorneo();
+}
+
+/* ---------- 2. El torneo en marcha ---------- */
+const verActual = (s) => tv || (faltaCarrera(tor) ? "carreras" : s && !s.fin ? "sumo" : "tabla");
+function hojaJuego() {
+  const s = sumoDe(tor), v = verActual(s), td = tor.tipo === "sumo" ? [] : tandasDe(tor), V = [tor.tipo !== "sumo" && ["carreras", `Carreras ${td.filter((t) => t.hecha).length}/${td.length}`], s && ["sumo", s.espera ? "Sumo" : `Sumo ${s.P.filter((p) => p.r).length}/${s.P.length}`], ["tabla", "Tabla general"]].filter(Boolean);
+  return `<div class="cabT"><h2>Torneo del curso</h2><div class="seg" role="group" aria-label="Partes del torneo">${V.map(([k, t]) => botonT("tover", k, t, k === v ? "on" : "")).join("")}</div>${botonT("tofin", 1, "Empezar otro torneo", "der2")}</div>${v === "carreras" ? hojaCarreras(td) : v === "sumo" ? hojaSumo(s) : hojaTabla(s)}`;
+}
+/* Franja de arriba: lo que toca ahora */
+const toca = (t, B) => `<div class="toca"><p>${faena ? `<b>Resolviendo…</b> ${t}` : t}</p><div>${faena ? botonT("topara", 1, "■ Parar", "") : B}</div></div>`;
+const seg2 = (t) => coma(t, 2) + " s";
+function hojaCarreras(td) {
+  const sig = td.find((t) => !t.hecha), nom = (t) => `${PISTAS[t.pista].nombre}${t.de > 1 ? `, tanda ${t.k + 1}` : ""}`;
+  return `${sig ? toca(`<b>Siguiente: ${nom(sig)}.</b> Corren ${sig.I.map(nomT).join(", ")}.`, botonT("totan", sig.id, "▶ Ver en 3D", "ir") + botonT("tocorre", 1, "Resolver todas rápido", "")) : toca("<b>Carreras terminadas.</b>", tor.tipo === "todo" ? botonT("tover", "sumo", "Ir al sumo", "ir") : botonT("tover", "tabla", "Ver la tabla general", "ir"))}
+    <div class="gT">${Object.keys(PISTAS).map((p) => `<section class="caja"><h3>${PISTAS[p].nombre}</h3><table class="tbl"><thead><tr><th>N.º</th><th>Robot</th><th class="n">Tiempo</th><th class="n">Puntos</th></tr></thead><tbody>${tablaPista(tor, p).map((f) => `<tr><td>${f.pos || "–"}</td><td>${ptoT(f.i)}${nomT(f.i)}</td><td class="n">${!f.q ? "–" : f.llego ? seg2(f.q.t) : `${Math.round(f.q.av * 100)} %`}</td><td class="n">${f.q ? f.pts : "–"}</td></tr>`).join("")}</tbody></table><div class="tnd">${td.filter((t) => t.pista === p).map((t) => botonT("totan", t.id, `${t.hecha ? "Repetir" : "▶ Ver"}${t.de > 1 ? " tanda " + (t.k + 1) : ""}`, "", faena ? "disabled" : "")).join("")}</div></section>`).join("")}</div>
+    <p class="que">Puntos por pista: ${PUNTOS_C.join(", ")}. Desde el noveno, 1 punto por llegar. El que no llega no suma: se ve qué parte de la vuelta hizo.</p>`;
+}
+const filaP = (p) => { const g = p.gana; return `<button class="par ${p.r ? "" : "pend"}" data-topar="${p.id}" ${p.a == null || p.b == null || faena ? "disabled" : ""}><span class="${g === p.a && g != null ? "g" : ""}">${ptoT(p.a)}${nomT(p.a)}</span><b>${p.r ? `${p.r[0]} – ${p.r[1]}` : "▶"}</b><span class="${g === p.b && g != null ? "g" : ""}">${nomT(p.b)}${ptoT(p.b)}</span>${p.tabla ? `<small>Empate: pasa ${nomT(g)} ${porQuePasa()}</small>` : ""}</button>`; };
+const porQuePasa = () => (indices(tor, 1).length < 3 ? "por ser más liviano" : "por su puesto en los grupos");
+function hojaSumo(s) {
+  if (s.espera) return `<div class="toca"><p><b>Primero las carreras.</b> Con sus puntos se arman los grupos de sumo, para que los mejores no se crucen al inicio.</p><div>${botonT("tover", "carreras", "Ir a las carreras", "ir")}</div></div>`;
+  const p = sigSumo(s), E = s.L.length ? `<h3 class="tit">Eliminatorias</h3><div class="llave">${[["q"], ["s"], ["f", "t"]].map((F) => F.map((f) => s.L.find((l) => l[0] === f)).filter(Boolean)).filter((x) => x.length).map((x) => `<div>${x.map(([f, L]) => `<h4>${FASES[f]}</h4>${L.map(filaP).join("")}`).join("")}</div>`).join("")}</div>` : "",
+    G = s.G.length ? `<h3 class="tit">Grupos <span>${s.G.length === 1 ? "Los 2 primeros van a la final." : "Pasan los 2 primeros de cada grupo."}</span></h3><div class="gT">${s.G.map((g) => `<section class="caja"><h3>Grupo ${g.n}</h3><table class="tbl"><thead><tr><th>N.º</th><th>Robot</th><th class="n" title="Partidos jugados">PJ</th><th class="n" title="Rondas a favor y en contra">Rondas</th><th class="n">Puntos</th></tr></thead><tbody>${g.F.map((f) => `<tr class="${f.pos < 3 && g.fin ? "pasa" : ""}"><td>${f.pos}</td><td>${ptoT(f.i)}${nomT(f.i)}</td><td class="n">${f.pj}</td><td class="n">${f.rf} – ${f.rc}</td><td class="n">${f.pts}</td></tr>`).join("")}</tbody></table>${s.P.filter((q) => q.grupo === g.n).map(filaP).join("")}</section>`).join("")}</div><p class="que">Ganar vale 3 puntos y empatar 1. Si hay igualdad, cuentan la diferencia de rondas, las rondas ganadas y después el robot más liviano.</p>` : "";
+  return `${p ? toca(`<b>${p.fase === "g" ? `Grupo ${p.grupo}, jornada ${p.jor}` : FASES[p.fase]}:</b> ${nomT(p.a)} contra ${nomT(p.b)}.`, botonT("topar", p.id, "▶ Ver en 3D", "ir") + botonT("touno", p.id, "Resolver este", "") + (s.P.filter((q) => q.fase === p.fase && !q.r).length > 1 ? botonT("torap", p.fase, `Resolver ${{ g: "todos los grupos", q: "los cuartos", s: "las semifinales" }[p.fase]}`, "") : "")) : toca("<b>Sumo terminado.</b>", botonT("tover", "tabla", "Ver la tabla general", "ir"))}
+    ${s.listo ? E + G : G + E}`;
+}
+function hojaTabla(s) {
+  const F = tablaGeneral(tor, s), fin = finTorneo(tor, s), Q = tor.tipo === "sumo" ? [] : Object.keys(PISTAS), tr = tor.tipo === "todo", C = F.filter((f) => f.pos === 1);
+  const puesto = (f) => (!s ? "" : f.lugar ? f.lugar + ".º" : aptosT(tor)[f.i][1] ? (s.fin ? "grupos" : "–") : "no compitió");
+  return `${fin ? `<div class="podio"><p class="logro">🏆 ${C.length > 1 ? "Campeones" : "Campeón"} del torneo: ${C.map((f) => nomT(f.i)).join(" y ")}</p><ul>${premiosDe(tor, s).map(([t, L, d]) => `<li><small>${t}</small><b>${L.map(nomT).join(" y ")}</b><small>${d}</small></li>`).join("")}</ul></div>` : '<p class="av">La tabla cambia mientras se juega. En el sumo se cuentan los puntos que cada robot ya aseguró.</p>'}
+    <section class="caja ancha"><table class="tbl"><thead><tr><th>N.º</th><th>Robot</th>${Q.map((p) => `<th class="n">${PISTAS[p].nombre}</th>`).join("")}${tr ? '<th class="n">Carreras</th>' : ""}${s ? '<th class="n">Puesto en sumo</th>' : ""}${tr ? '<th class="n">Sumo</th>' : ""}<th class="n">Total</th></tr></thead><tbody>${F.map((f) => `<tr class="${fin && f.pos === 1 ? "pasa" : ""}"><td>${f.pos}</td><td>${ptoT(f.i)}<b>${nomT(f.i)}</b><small>${piezasDe(tor.R[f.i])}</small></td>${Q.map((p) => `<td class="n">${f.c[p] ? (f.c[p].q ? f.c[p].pts : "–") : 0}</td>`).join("")}${tr ? `<td class="n">${f.pc}</td>` : ""}${s ? `<td class="n">${puesto(f)}</td>` : ""}${tr ? `<td class="n">${f.ps}</td>` : ""}<td class="n"><b>${f.tot}</b></td></tr>`).join("")}</tbody></table></section>
+    <p class="que">${tr ? "Las carreras y el sumo valen lo mismo: hasta 40 puntos cada uno. " : ""}${s ? `Sumo: ${PUNTOS_S.slice(0, 4).join(", ")} para los cuatro primeros y 15 por llegar a cuartos o quedar quinto; los demás conservan sus puntos de grupo. ` : ""}Compara las piezas de los primeros y los últimos: ¿qué tienen de distinto?</p>${botonT("tocsv", 1, "Guardar la tabla para Excel", "sec corto")}`;
+}
+
+/* ---------- 3. Un partido en 3D ---------- */
+function verPartido(x) { faena = null; enT = { ...x, antes: enT ? enT.antes : [modo, idPista, camara] }; modo = x.p ? "sumo" : "carrera"; if (x.td) idPista = x.td.pista; ir("correr", true); }
+function sueltaT() { if (!enT) return; [modo, idPista, camara] = enT.antes; enT = null; }
+const tituloT = () => { const { p, td } = enT; return td ? `${PISTAS[td.pista].nombre}${td.de > 1 ? ` · tanda ${td.k + 1} de ${td.de}` : ""}` : p.fase === "g" ? `Grupo ${p.grupo} · jornada ${p.jor}` : FASES[p.fase]; };
+/* Lo que sigue después de este partido: otro igual, o nada si la fase terminó */
+function siguienteT() { if (enT.td) { const t = tandasDe(tor).find((q) => !q.hecha); return t && [`totan`, t.id, `Siguiente: ${PISTAS[t.pista].nombre}${t.de > 1 ? `, tanda ${t.k + 1}` : ""}`]; } const p = sigSumo(sumoDe(tor)); return p && ["topar", p.id, `Siguiente: ${nomT(p.a)} contra ${nomT(p.b)}`]; }
+function ladoPartido() {
+  const { p, td } = enT, R = p ? duelistas(p) : corrT(), dis = corriendo ? "disabled" : "", sig = hubo && siguienteT(), ya = p && hubo ? sumoDe(tor).P.find((q) => q.id === p.id) : null;
+  return `<h2>${tituloT()}</h2>${R.map((r, k) => `<div class="fT"><i class="pto" style="background:${p ? colorSumo(R, k) : r.color}"></i><div><b>${esc(r.nombre)}</b><small>${piezasDe(r)}</small></div></div>`).join("")}
+    ${ya && ya.tabla ? `<p class="av">Quedaron empatados: pasa <b>${nomT(ya.gana)}</b> ${porQuePasa()}.</p>` : ""}${sig ? botonT(sig[0], sig[1], sig[2], "ir") : ""}
+    <button class="${sig ? "sec" : "ir"} ${corriendo ? "para" : ""}" id="bIr">${corriendo ? "■ Detener" : (hubo ? "↻ Repetir" : p ? "▶ Pelear" : "▶ Correr")}</button>
+    <h3>Velocidad</h3><div class="op">${[1, 2, 4].map((v) => botonT("tovel", v, "×" + v, v === velT ? "on" : "", `aria-pressed="${v === velT}"`)).join("")}</div>${botonT("tovolver", 1, "Volver al torneo", "sec", dis)}
+    ${hubo || corriendo ? "" : '<p class="que">Antes de empezar: ¿quién creen que gana? Comparen el peso, las ruedas, los motores y la pieza de adelante.</p>'}`;
+}
+/* Al terminar en 3D se anota igual que al resolver rápido */
+function finPartido() { const { p, td } = enT; if (p) tor.m[p.id] = [...com.puntos, com.gana]; else td.I.forEach((i, k) => anotaCarrera(tor, td.pista, i, corredores[k])); guardaT(); }
+
+/* ---------- 4. Resolver rápido, sin 3D ---------- */
+/* que(): el siguiente trabajo (un generador) o null cuando no queda más */
+function resuelve(que) {
+  const g = (function* () { let x; while ((x = que())) { yield* x; guardaT(); yield "listo"; } })(); faena = g; hojaTorneo(); let pinta = 0;
+  const paso = () => { if (faena !== g) return; const t = performance.now(); let r, hubo1 = false; do { r = g.next(); if (r.value === "listo") hubo1 = true; } while (!r.done && performance.now() - t < 40); if (r.done) faena = null; if (r.done || (hubo1 && performance.now() - pinta > 250)) { pinta = performance.now(); hojaTorneo(); } if (!r.done) setTimeout(paso); }; setTimeout(paso);
+}
+/* Clics de estas pantallas. Devuelve true si el clic era de aquí */
+function clicTorneo(b, d) {
+  if (b.id === "bIr" && enT) { correr(); return true; } if (d.ir === "torneo" && mis) { salirMision("torneo"); return true; }
+  const arma = (f) => { tor.R = f; tor.ap = tor.masas = null; avisoT = null; guardaT(); hojaTorneo(); };
+  if (d.totipo) { tor.tipo = d.totipo; tor.ap = null; guardaT(); hojaTorneo(); } else if (d.topega) { const t = $("#codT").value; if (t.trim()) metenRobots([{ t, de: "Texto pegado" }]); else { avisoT = { bien: "", mal: ["No hay nada pegado."] }; hojaTorneo(); } }
+  else if (d.tomios) { const L = [mio, ...otros].filter((r) => cuentaBloques(r.prog, "mover") || cuentaBloques(r.sumo, "mover")); if (L.length) metenRobots(L.map((r) => ({ t: empacar(r), de: r.nombre }))); else { avisoT = { bien: "", mal: ["Tu robot todavía no tiene programa y no has recibido otros."] }; hojaTorneo(); } }
+  else if (d.toinv) metenRobots(invitadosT().map((r) => ({ t: empacar(r), de: r.nombre }))); else if (d.toquita) arma(tor.R.filter((_, i) => i !== +d.toquita)); else if (d.tovacia) arma([]);
+  else if (d.toini) { if (!faltaTorneo(tor)) { empiezaTorneo(tor); tv = ""; avisoT = null; guardaT(); hojaTorneo(); $("#hoja").scrollTop = 0; } }
+  else if (d.tover) { tv = d.tover; faena = null; hojaTorneo(); $("#hoja").scrollTop = 0; } else if (d.topara) { faena = null; hojaTorneo(); }
+  else if (d.tocorre) resuelve(() => { const t = tandasDe(tor).find((q) => !q.hecha); return t && juegaTanda(tor, t); });
+  else if (d.torap) resuelve(() => { const p = sigSumo(sumoDe(tor)); return p && p.fase === d.torap && juegaSumo(tor, p); });
+  else if (d.touno) { let ya = false; resuelve(() => { const p = sumoDe(tor).P.find((q) => q.id === d.touno); if (ya || !p) return null; ya = true; return juegaSumo(tor, p); }); }
+  else if (d.totan) { const t = tandasDe(tor).find((q) => q.id === d.totan); if (t) verPartido({ td: t }); } else if (d.topar) { const p = sumoDe(tor).P.find((q) => q.id === d.topar); if (p && p.a != null && p.b != null) verPartido({ p }); }
+  else if (d.tovel) { velT = +d.tovel; lado(); } else if (d.tovolver) { tv = enT.p ? (finTorneo(tor) ? "tabla" : "sumo") : "carreras"; ir("torneo"); }
+  else if (d.tofin) { $("#dlgC").innerHTML = `<h2>¿Empezar otro torneo?</h2><p>Se borran los resultados de este. Si los necesitas, guarda antes la tabla para Excel. Los robots se quedan en la lista.</p>${botonT("tosi", 1, "Sí, borrar los resultados")}`; abreDlg(); }
+  else if (d.tosi) { $("#dlg").close(); faena = null; tor.fase = "lista"; tor.c = {}; tor.m = {}; tor.ap = null; tv = ""; guardaT(); hojaTorneo(); }
+  else if (d.tocsv) { const a = document.createElement("a"), u = URL.createObjectURL(new Blob([csvTorneo(tor)], { type: "text/csv" })); a.href = u; a.download = "torneo-robots.csv"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 2000); b.textContent = "✓ Guardada"; }
+  else return false; return true;
+}
+function cambiaTorneo(t) {
+  if (t.id === "codT") return true; if (t.id !== "arcT") return false; const F = [...t.files]; if (!F.length) return true;
+  Promise.all(F.map((f) => (f.size > TOPE_CODIGO * 4 ? { mal: `${f.name}: es demasiado grande, no es un robot.` } : f.text().then((x) => ({ t: x, de: f.name }), () => ({ mal: `${f.name}: no se pudo leer.` }))))).then((L) => metenRobots(L.filter((x) => !x.mal), L.filter((x) => x.mal).map((x) => x.mal))); return true;
+}
 </script>
 <script>
 "use strict";
