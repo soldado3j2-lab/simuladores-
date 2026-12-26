@@ -79,8 +79,8 @@ function cambiar() { guardar(); pintar(); recordar(); }
 const donde = (b) => (b.type === "recibir" ? prog.dos : destino === "dos" && prog.dos.length && prog.dos[prog.dos.length - 1].body ? prog.dos[prog.dos.length - 1].body : prog[destino]);
 function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); sonar("bloque"); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
 function quitar(id) { const q = buscar(id); q.l.splice(q.i, 1); }
-/* En el celular, con botones o perilla se desliza la página entera: ir al bloque escondería la mesa */
-function resaltar(id) { const quieta = innerWidth < 800 && document.body.classList.contains("con-manos"); $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); if (!quieta) n.scrollIntoView({ block: "nearest" }); }); }
+/* En el celular, en los talleres se desliza la página entera: ir al bloque escondería la mesa */
+function resaltar(id) { const quieta = innerWidth < 800 && document.body.classList.contains("en-taller"); $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); if (!quieta) n.scrollIntoView({ block: "nearest" }); }); }
 
 let A = null; const hueco = document.createElement("div"); hueco.className = "ph";
 function agarrar(e, b, viejo) { if (corriendo || e.button) return; e.preventDefault(); A = { b, viejo, x: e.clientX, y: e.clientY, pid: e.pointerId, en: null }; }
@@ -127,7 +127,7 @@ const usados = () => [...new Set([...(M.libre || M.bioma ? [] : ["tomate"]), ...
 const conDos = () => (M.libre && !M.bioma && !M.kit && ganadas() > 10 ? { ...M, dosDrones: true } : M);
 /* Cambia el mundo entero: el lienzo también, porque cerrar() del motor suelta su tarjeta gráfica */
 function montar() {
-  if (mundo) mundo.cerrar(); $("#taller").hidden = true; document.body.classList.toggle("en-taller", !!M.taller); document.body.classList.toggle("con-manos", !!M.taller && entradasDe(M).length > 0); if (M.taller) { mundo = null; $("#lienzo").replaceChildren(); $("#vistas").hidden = true; montarTaller(); return; } const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
+  if (mundo) mundo.cerrar(); $("#taller").hidden = true; document.body.classList.toggle("en-taller", !!M.taller); if (M.taller) { mundo = null; $("#lienzo").replaceChildren(); $("#vistas").hidden = true; montarTaller(); return; } montarMaqueta(); const c = document.createElement("canvas"); c.setAttribute("aria-label", "Granja en 3D. Arrastra para girar y usa la rueda para acercar."); $("#lienzo").replaceChildren(c);
   const mapa = deSuelo(mapaDe(M)); montados = usados(); $("#vistas").hidden = !M.libre || M.kit || mapa.length < 2;
   cosas = M.bioma ? cosasDe(M) : [];
   mundo = Mundo3D.crear(c, escena(mapa, M.bioma ? { bioma: M.bioma, cosas, decorados: guardado.adornos.filter((k) => DECORADOS[k] && DECORADOS[k].bioma === M.bioma), dron: robotDe(M.bioma), cultivos: [], adornos: [] } : { nivel: ganadas() + 1, libre: M.libre, dron: elegido(DRONES, guardado.dron), mascota: elegido(MASCOTAS, guardado.mascota), granero: elegido(GRANEROS, guardado.granero), adornos: guardado.adornos, cultivos: montados, sonda: sensoresDe(M).includes("humedad"), ayudante: !!(M.ayuda || conDos().dosDrones) })); dibujos = 0;
@@ -138,7 +138,7 @@ let dia = 1, antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
   requestAnimationFrame(cuadro); const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
-  if (!mundo) return; /* en el taller no hay 3D */
+  if (!mundo) { if (M.taller) cuadroMaqueta(dt); return; } /* en el taller no hay granja */
   for (const v of [V1, V2]) if (v.vuela) v.giro += dt * 0.045;
   if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: -446 + Math.cos(t / 5000) * 48, y: -92 + Math.sin(t / 5000) * 40, rz: t / 5000 - Math.PI / 2 }); pasea(t); sueltos(mundo, t); }
   if (V1.sigue) { const dx = V1.x - 30 - V1.mx, dy = V1.y - 42 - V1.my, d = Math.hypot(dx, dy); if (d > 3) { const p = Math.min(d, dt * 0.16 * (veloz ? 3 : 1)); V1.mx += dx / d * p; V1.my += dy / d * p; V1.mrz = Math.atan2(dy, dx); V1.mz = Math.abs(Math.sin(t / 90)) * 5; } else V1.mz = 0; }

@@ -13,6 +13,8 @@ archivo, se abre con doble clic y no usa internet.
 | `motor/codigo.js`, `motor/mundo3d.js` | Copias exactas del Banco de Arduino (dic. 2026): bloques → C++ y motor 3D. No se editan aquí |
 | `src/misiones.js` | Las unidades («Aprende» y ejercicios), las reglas y las listas de la tienda (precios, valores, tiempos y qué unidad las abre) |
 | `src/biomas.js` | Selva, sabana y pantano: animales, robots, ejercicios, reglas y precios |
+| `motor/banco.js`, `motor/maquetas.js` | Del Banco: posiciones de los orificios del protoboard y del Arduino, y cinco mundos 3D (semáforo, pista, casa, caja fuerte y lámpara). No se editan aquí |
+| `src/protoboard.js`, `src/maquetas.js` | El dibujo del circuito de los talleres, y lo que hace cada maqueta 3D con la placa |
 | `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |
 | `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
 | `src/bloques.js` | Los bloques del dron y de la mascota |
@@ -76,6 +78,8 @@ otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se 
 repite; `"rojo+la:0.5"` es LED rojo y nota la durante medio segundo). El juego la compara cada décima con lo que hizo el programa y dice el primer segundo distinto. En `TODAS` van al final
 para no cambiar el número de las otras unidades en los avances guardados; el orden de verdad está en `RUTA` (`src/biomas.js`). No suben el nivel de la granja. Quien ya iba en la unidad 4 no está obligado a hacerlos.
 Pines: 8, 9 y 10 LED (con 220 Ω), 12 zumbador, 4 y 5 botones a GND (`INPUT_PULLUP`: presionado es 0), A3 perilla. El brillo usa 9 y 10, que son PWM.
+
+El circuito se dibuja en un protoboard con un Arduino UNO, como en el Banco: cada cable llega al orificio y al pin de verdad, así que se puede copiar en la mesa. Al lado, una maqueta 3D reacciona a la placa. Cada taller dice la suya con `maqueta: "casa"`, y un ejercicio puede cambiarla. La maqueta no califica: solo cuenta la cinta. Sin gráficos 3D el taller funciona igual.
 
 En los talleres 4 y 5, lo que entra también está escrito: `toca` (cuándo se presiona cada botón) y `gira` (qué número da la perilla desde cada segundo). Así todos los intentos se revisan igual.
 Si el alumno toca un botón o la perilla mientras corre, manda su mano: el programa sigue hasta «Detener» y no se califica.
