@@ -25,7 +25,9 @@ return{
  g3:enteros([1],[]),g5:enteros([],[2]),
  m1:enteros([1],[]),m2:enteros([],[1]),m3:enteros([1],[]),m4:enteros([0],[]),m5:enteros([],[1]),
  x2:enteros([2],[1]),x3:enteros([1],[1]),x4:enteros([1],[]),x5:s=>[[inicio(s[0][0],2),s[0][1]],[s[1][1],s[1][2]]]}})();
-const listoDe=l=>LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+// En difícil y experto (l.de) solo vienen puestas las teclas sencillas; lo demás se programa
+const listoDe=l=>l.de?(l.modo==='tecla'&&!l.cero?l.sol.map(p=>copiaP(p.filter(sencillo))):[[],[]]):LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+const copiaP=p=>JSON.parse(JSON.stringify(p));
 // Las teclas sencillas (mover, saltar, recoger) vienen como cada uno las programó: su tecla y su número
 const sencillo=h=>h.t==='K'&&h.b.length===1&&['mv','sa','re'].includes(h.b[0].t);
 // ganados: los programas de los niveles que ya ganaron, del más nuevo al más viejo. teclas: las que cada robot puede usar aquí

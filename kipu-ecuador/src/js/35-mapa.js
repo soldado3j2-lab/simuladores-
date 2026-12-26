@@ -47,7 +47,7 @@ function trazar(){if(CASILLAS)return;CASILLAS=[];GR=new Map;const mete=(R,s,ox,o
   S.r=Math.max(...S.t.map(c=>Math.max(Math.abs(c.x-S.mx),Math.abs(c.z-S.mz)*.9)));S.bor=[];for(const c of S.t)VEC.forEach((v,i)=>{const q=c.V[i];if(!q||q.k!==c.k)S.bor.push([c.x+v[0]*(c.s*.5-.02),c.y+.03,c.z+v[1]*(c.s*.5-.02),v[0]?.07:c.s,v[0]?c.s:.07,!q||c.cx+c.f<=q.cx+q.f?1:0,!!q])})}
  for(const c of CIUDADES){const s=Object.values(SITIO).find(s=>s.cap.startsWith(c[0])||s.cap.includes('('+c[0]));if(s)s.cc=c.t[0]}
  SITIO.galapagos.cc=cas(-89.6,-.9)}
-const hecha=p=>{const l=NIVELES.filter(l=>l.pr===p&&!l.en);return l.length&&l.every(l=>DBS.est[l.id])};
+const hecha=p=>{const l=NIVELES.filter(l=>l.pr===p&&!l.en);return l.length&&l.every(pasado)};
 // ---------- piezas pequeñas (px pone una pieza en x, y, z con tamaño)
 const px=(n,x,y,z,sx,sy,sz,c,e=0,ry=0,rx=0,rz=0)=>SB.put(n,M.t(x,y,z,ry,rx,rz,sx,sy,sz),typeof c==='string'?col(c):c,e);
 function casita(x,y,z,s,k){const w=['#f8f3e6','#f3c969','#9fd0e6','#f2a7a0','#cfe3a8'][k%5];px('cubo',x,y+.06*s,z,.15*s,.12*s,.15*s,w);px('roof',x,y+.16*s,z,.25*s,.1*s,.25*s,C.tile,0,Math.PI/4);px('cubo',x,y+.035*s,z+.077*s,.045*s,.07*s,.01,C.wood)}

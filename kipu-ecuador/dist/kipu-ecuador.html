@@ -98,7 +98,7 @@ h1,h2,p{margin:0}
 @media(max-width:860px),(max-aspect-ratio:1/1){#lin{left:8px;right:8px;bottom:58px;padding:5px 8px;font-size:12px}#lin i{height:16px;font-size:10px}#tabs{padding:6px 10px 0}#tabs button{min-height:44px;font-size:15px}#ctl{gap:5px}#ctl button{padding:0 9px!important;font-size:14px}}
 #pal>*{flex:none}#panel .bl select.cx{width:24px;padding:0;color:transparent;appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%231c2230' stroke-width='2'/%3E%3C/svg%3E") center/11px no-repeat}#aprc .rg input{width:64px;min-height:40px;font-size:16px;font-weight:650;text-align:center;border:1.5px solid var(--line);border-radius:12px}#panel .bl select.cx option{color:#1c2230}
 #num{position:absolute;inset:0;overflow:hidden;pointer-events:none}#num span{position:absolute;left:0;top:0;white-space:nowrap;font-weight:800;font-size:16px;line-height:1;padding:4px 7px;border-radius:7px;background:#fff;color:#1c2230;box-shadow:0 1px 3px #0005}#num .k{background:#17202b;color:#ffd35a;font-size:14px;letter-spacing:.06em}#num .k1{color:#62f0ff}#num .v{font-size:13px;color:#fff;background:var(--kip);border-radius:99px;padding:4px 9px}#num .v1{background:var(--sis)}#num .c1{background:#cf2440;color:#fff}#num .c2{background:#2b62d6;color:#fff}#num .c3{background:#f7c531}#tabs .lleno small{font-weight:800}
-#pil{white-space:nowrap;flex:none}
+
 #apr{position:fixed;inset:0;z-index:20;background:var(--soft);overflow:auto;user-select:text;-webkit-user-select:text}
 #aprc{max-width:860px;margin:0 auto;padding:24px 20px 60px;display:grid;gap:18px}#aprc header{display:flex;align-items:center;gap:12px}#aprc h1{font-size:30px;line-height:1.1;font-weight:800}#aprc h2{font-size:21px;margin-bottom:6px}
 #aprc article{background:#fff;border-radius:20px;padding:20px 22px}#aprc article p+p{margin-top:8px}#aprc .dos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}#aprc .mini{display:grid;justify-items:start;gap:2px;pointer-events:none}
@@ -131,9 +131,16 @@ h1,h2,p{margin:0}
 .yasabe{margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#e4f5e8;color:#1d5a34;font-weight:650;font-size:15px;line-height:1.35;max-width:34ch}
 .bl.hat.ya>.hd::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#2f7d4f;font-size:13px;font-weight:900;flex:none}
 #ws .bl.hat.fila{display:flex;align-items:center;margin-bottom:7px}#ws .bl.hat.fila>.hd{border-radius:20px 7px 7px 20px;padding:5px 9px}#ws .bl.hat.fila>.hd>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#ws .bl.hat.fila>.hd::after,#ws .bl.hat.fila>.list>.bl>.hd::after{display:none}#ws .bl.hat.fila>.list>.bl{margin:0 0 0 3px}#ws .bl.hat.fila>.list>.bl+.bl{margin-top:2px}#ws .bl.hat.fila+.bl.hat:not(.fila){margin-top:16px}
+/* --- dificultad --- */
+.dif{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px}.dif button{flex:1;min-height:40px;border-radius:11px;padding:0 12px;background:none;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.dif button[aria-pressed=true]{background:var(--ink);color:#fff}.dif i{width:9px;height:9px;border-radius:50%;background:#f0ac00}
+#ldif{flex:none}#ldif .dif{background:var(--pan);padding:2px}#ldif .dif button{min-height:40px;padding:0 10px}
+@media(max-width:860px),(max-aspect-ratio:1/1){#top{flex-wrap:wrap}#lname{flex:1 1 0}#top .sp{display:none}#ldif{order:9;display:flex}#pil{order:10}#ldif[hidden]{display:none}#ldif .dif button{min-height:36px;font-size:14px}#top:has(#ldif:not([hidden]))+#say{top:102px}}
+#pil{min-width:0;flex:0 1 auto;line-height:1.2;white-space:normal;font-size:14px;text-align:center;text-wrap:balance;padding:0 10px}#lname{min-width:96px}
+@media(max-width:860px),(max-aspect-ratio:1/1){#pil{font-size:12px;min-height:40px}#bson{margin-left:auto}}
 </style></head><body>
 <div id="app" class="full"><section id="stage" aria-label="Mundo 3D"><canvas id="c"></canvas>
- <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
+ <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><div id="ldif" hidden></div><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
  <p class="hud" id="say" role="status" aria-live="polite" hidden></p>
  <div id="num" aria-hidden="true"></div><div class="hud" id="lin" hidden></div>
  <div class="hud" id="ctl" hidden><button id="bpaso">Paso</button><button id="run"></button><button id="brst">Reiniciar</button><button id="bpis">Pista</button><button id="bvel" aria-label="Velocidad"></button></div>
@@ -145,7 +152,7 @@ h1,h2,p{margin:0}
 </section></div>
 <main id="home"><div id="rot" aria-hidden="true"></div><nav id="pines" aria-label="Provincias"></nav><span id="capi" hidden></span><div id="hc"><h1>Kipu y Sisa por el Ecuador</h1><p>Toca una provincia para empezar.</p><button class="pri" id="bplay"></button></div><section id="wl" aria-label="Provincia" hidden></section></main>
 <div id="apr" hidden role="dialog" aria-modal="true" aria-label="Aprende: esperar y mensajes"><div id="aprc"></div></div>
-<div id="win" hidden role="dialog" aria-modal="true" aria-label="Nivel superado"><div><div class="st" id="wst"></div><h2 id="wt" style="font-size:28px"></h2><ul id="wu"></ul><div class="row"><button id="wrep">Mejorar programa</button><button class="pri" id="wnext"></button></div></div></div>
+<div id="win" hidden role="dialog" aria-modal="true" aria-label="Nivel superado"><div><div class="st" id="wst"></div><h2 id="wt" style="font-size:28px"></h2><ul id="wu"></ul><div class="row"><button id="wrep">Mejorar programa</button><button id="wdif" hidden></button><button class="pri" id="wnext"></button></div></div></div>
 <script>
 "use strict";
 // Niveles. Casilla = altura + objeto. "." vacío. "2~5" = piso a altura 2 y puente fijo a altura 5 (se pasa por debajo).
@@ -610,7 +617,9 @@ return{
  g3:enteros([1],[]),g5:enteros([],[2]),
  m1:enteros([1],[]),m2:enteros([],[1]),m3:enteros([1],[]),m4:enteros([0],[]),m5:enteros([],[1]),
  x2:enteros([2],[1]),x3:enteros([1],[1]),x4:enteros([1],[]),x5:s=>[[inicio(s[0][0],2),s[0][1]],[s[1][1],s[1][2]]]}})();
-const listoDe=l=>LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+// En difícil y experto (l.de) solo vienen puestas las teclas sencillas; lo demás se programa
+const listoDe=l=>l.de?(l.modo==='tecla'&&!l.cero?l.sol.map(p=>copiaP(p.filter(sencillo))):[[],[]]):LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+const copiaP=p=>JSON.parse(JSON.stringify(p));
 // Las teclas sencillas (mover, saltar, recoger) vienen como cada uno las programó: su tecla y su número
 const sencillo=h=>h.t==='K'&&h.b.length===1&&['mv','sa','re'].includes(h.b[0].t);
 // ganados: los programas de los niveles que ya ganaron, del más nuevo al más viejo. teclas: las que cada robot puede usar aquí
@@ -728,7 +737,7 @@ function* correrT(l,S,b,h,q){for(const n of l){
  if(n.t==='R')for(let i=0;i<n.n;i++){yield*correrT(n.b,S,b,h,q);yield DT}
  else if(n.t==='gm'){yield VUELTA;const c=sirve(S,b,h,'gGuvl');if(!c){q.v=0;continue}
   const tele=c.o==='l',N=tele?S.L.vt:S.L.giros[canal(c.o)];if(tele?q.fin:S.pal[canal(c.o)])continue;q.v=(q.v||0)+1;q.en=tele?'l':canal(c.o);S.ev.push(['vuelta',b.i]);
-  if(q.v>=N){if(tele)q.fin=true;else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
+  if(q.v>=N){if(tele){q.fin=true;q.v=0;q.en=null;S.bal.lado=1-S.bal.lado}else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
  else if(n.t==='I'||n.t==='E'){yield .12;if(mira(S,b,n.c))yield*correrT(n.b,S,b,h,q);else if(n.e)yield*correrT(n.e,S,b,h,q)}
  else if(n.t==='eh'){let i=0;while(!mira(S,b,n.c,true)&&i++<250)yield .08;mira(S,b,n.c);yield .1}
  else if(n.t==='so'){// soltar la tarabita: con mucho viento se sacude y quien va adentro cae
@@ -769,9 +778,9 @@ function pasoTecla(S){S.t+=DT;soplar(S);S.ev=[];const ms=S.msgs;S.msgs=[];
   for(const h of S.progs[b.i])if((h.t==='K'&&S.teclas.has(h.k)||h.t==='V'&&ms.some(q=>q.m===h.m&&q.de!==b.i))&&!H.some(q=>q.h===h)){
     if(S.L.toque&&h.t==='K'&&largo(h.b)&&S.antes.has(h.k))continue;
     // con poca pila, cada programa sirve una sola vez por intento
-    if(S.L.una){if(S.usadas.has(h)){if(h.t==='K'&&!S.antes.has(h.k))S.ev.push(['sinpila',b.i]);continue}S.usadas.add(h)}
+    if(Array.isArray(S.L.una)?S.L.una[b.i]:S.L.una){if(S.usadas.has(h)){if(h.t==='K'&&!S.antes.has(h.k))S.ev.push(['sinpila',b.i]);continue}S.usadas.add(h)}
     const q={h,w:0};q.g=correrT(h.b,S,b,h,q);H.push(q)}
-  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin){H.splice(j,1);if(q.v&&!q.fin)S.ev.push(['suelta',b.i,q.v,q.en==='l'?S.L.vt:S.L.giros[q.en]]);if(q.fin&&S.bal)S.bal.lado=1-S.bal.lado}else j++}
+  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin){H.splice(j,1);if(q.v&&!q.fin)S.ev.push(['suelta',b.i,q.v,q.en==='l'?S.L.vt:S.L.giros[q.en]]);}else j++}
   const v=Math.hypot(b.vx,b.vz),mx=4.4;if(v>mx){b.vx*=mx/v;b.vz*=mx/v}if(v>.05)b.a=Math.atan2(b.vx,b.vz)}
  S.antes=new Set(S.teclas);
  // cuánto llevan giradas las manivelas (de 0 a 1)
@@ -789,6 +798,474 @@ function pasoTecla(S){S.t+=DT;soplar(S);S.ev=[];const ms=S.msgs;S.msgs=[];
  for(const i of S.corta||[])S.hilos[i]=[];S.corta=null;
  pisar(S,S.bots.filter(b=>{const c=celda(S,Math.round(b.x),Math.round(b.z));return c&&Math.abs(b.y-YH(c.h))<.12}).map(b=>[Math.round(b.x),Math.round(b.z)]));
  return(!S.L.todas||S.got.size===S.tot)&&S.bots.every(b=>b.suelo&&!b.sobre&&enBase(S,b,Math.round(b.x),Math.round(b.z)))}
+</script>
+<script>
+"use strict";
+// Dificultades del mundo con mando. Cada nivel tiene dos versiones más, con lo mismo que ya aprendieron: 1 difícil, 2 experto.
+// Difícil: mapas más largos, menos teclas y más turnos entre los dos. Experto: casi siempre un solo toque; hay que programar toda la ruta.
+const DIFIC=['Fácil','Difícil','Experto'],OTRAS={};
+// g: qué hay que hacer · p: pistas · o: lo que cambia del nivel fácil
+const MAS=(id,k,g,p,o)=>{const B=NIVELES.find(l=>l.id===id);(OTRAS[id]=OTRAS[id]||[])[k-1]={...B,bot:undefined,...o,id:id+'_'+(k+1),de:id,dif:k,g,p}};
+// ---------- Mapas que salen de los programas: así el camino y la solución siempre coinciden
+const Mk=o=>({t:'_',o}),limpia=l=>l.filter(n=>n.t!=='_').map(n=>({...n,...(n.b&&{b:limpia(n.b)}),...(n.e&&{e:limpia(n.e)})})),limpiaP=P=>P.map(p=>limpia(p));
+// Camino de un programa de pasos. sa 4 sube una grada y sa 7, dos. Mk pone un objeto en la casilla donde está
+function rastro(l,ini,fin,{x=0,z=0,h=1,meta='b'}={}){const C=[[x,z,h,ini]];let up=0;(function va(l){for(const n of l){const c=C[C.length-1];
+  if(n.t==='R')for(let i=0;i<n.n;i++)va(n.b);else if(n.t==='sa')up=n.n>6?2:n.n>3?1:0;
+  else if(n.t==='pa'||n.t==='sl'){const[dx,dz]={der:[1,0],izq:[-1,0],fon:[0,-1],fre:[0,1]}[n.d],k=n.t==='sl'?2:1;C.push([c[0]+dx*k,c[1]+dz*k,c[2]+up,'']);up=0}
+  else if(n.t==='re')c[3]=meta;else if(n.t==='_'){if(typeof n.o==='number')c[2]+=n.o;else c[3]=n.o}}})(l);C[C.length-1][3]=fin;return C.map(([x,z,h,o])=>[x,z,h+o])}
+// Pone el camino de Sisa lo más cerca posible del de Kipu, más abajo y siempre con una casilla vacía en medio
+function junta(a,b,aire=1,dx=0){const ob=t=>'rt'.includes(t[1]||'-'),lib=(dx,dz)=>!b.some(q=>a.some(p=>Math.max(Math.abs(p[0]-q[0]-dx),Math.abs(p[1]-q[1]-dz))<(ob(p[2])||ob(q[2])?1:2)));
+ for(let dz=2;;dz++)for(let k=0;k<5;k++)if(lib(dx-k,dz))return terreno(a,b.map(([x,y,t])=>[x+dx-k,y+dz,t]))}
+const cuerpo=p=>p.flatMap(h=>h.b);
+// Nivel de pasos completo: con los dos programas salen el mapa y la solución
+const pasos=(k,s,o={})=>({v:[{m:junta(rastro(cuerpo(k),'K','k'),rastro(cuerpo(s),'S','s'),o.aire??1,o.dx||0)}],sol:limpiaP([k,s])});
+// Tramos con sorpresas: n casillas, con tantas de cada letra, nunca dos seguidas ni al final. El azar siempre sale igual
+const suerte=q=>{const f=()=>(q=(q*16807)%2147483647)/2147483647;for(let i=0;i<9;i++)f();return f};
+function tramo(n,letras,q,junto=0){const r=suerte(q*7919+n);for(let t=0;t<4000;t++){const s=Array(n).fill('');for(const c of letras){const k=Math.floor(r()*(n-1));if(s[k])break;s[k]=c}
+  if(s.filter(Boolean).length===letras.length&&(junto||s.every((c,i)=>!c||!'xL'.includes(c)||!s[i+1]||!'xLz'.includes(s[i+1]))))return s}throw Error('tramo '+n+letras)}
+// Une tramos en varias direcciones. T: [[dirección, casillas], …]. Al final de cada tramo hay una roca que frena
+function senda(T,ini,fin,h=1,tope='r'){const C=[[0,0,h+ini]],R=[];let x=0,z=0;for(const[d,s]of T){const[dx,dz]={der:[1,0],izq:[-1,0],fon:[0,-1],fre:[0,1]}[d];for(const c of s){x+=dx;z+=dz;C.push([x,z,h+c])}if(tope)R.push([x+dx,z+dz,h+tope])}const u=C[C.length-1],y=u[2].slice(1);/* una placa en la última casilla pasa a la anterior */if(fin){if(y)C[C.length-2][2]=h+y;u[2]=h+fin}return[...R.filter(r=>!C.some(c=>c[0]===r[0]&&c[1]===r[1])),...C]}
+const sin=(p,...t)=>p.filter(h=>!t.includes(h.b[0].t)),UNA={toque:1,una:1};
+
+// ---------- Carchi
+MAS('c1',1,'Se dañó una tecla: cada robot tiene tres y el camino va para los cuatro lados.',['Dos teclas se pueden aplastar a la vez. ¿Qué pasa si una empuja a la derecha y otra a la izquierda?','Una tecla puede tener dos «mover». Si lo que sobra se cancela con otra tecla, queda la dirección que falta.'],
+ {cero:1,teclas:[['KeyD','KeyW','KeyA'],['ArrowRight','ArrowUp','ArrowLeft']],traba:1,v:[{m:'1 1 1 1 1p . . 1q 1 1m 1 1/1 1f . . 1 . . 1 . . 1f 1/1K . . 1t 1 . . 1 1t . . 1S/. . 1k 1M 1 . . 1 1 1s . .'}],
+ sol:[[K('KeyD',mv('der',5)),K('KeyW',mv('fon',5)),K('KeyA',mv('izq',5),mv('fre',5))],[K('ArrowRight',mv('der',5)),K('ArrowUp',mv('fon',5)),K('ArrowLeft',mv('izq',5),mv('fre',5))]],
+ guion:[[0,'m','KeyW','z',0],[0,'m','KeyD','x',4],[1,'m','ArrowUp','z',0],[1,'m','ArrowLeft ArrowUp','x',7],[0,'m','KeyA KeyD','z',3],[0,'m','KeyA KeyW','x',2],[1,'m','ArrowLeft ArrowRight','z',3],[1,'m','ArrowRight','x',9]]});
+{const banda=(z0,m,ini,fin,col)=>{const o=[];for(let x=0;x<=6;x++)for(let z=-5;z<=5;z++)if(Math.abs(z-m*x)/Math.hypot(1,m)<.78)o.push([x,z0+z,x===0&&z===0?'1'+ini:x===6&&z===m*6?'1'+fin:x===0||x===6?'1':'1'+(col[x]||'')]);return o};
+MAS('c1',2,'Una sola tecla por robot, y el camino va en diagonal. ¿Qué números van en esa tecla?',['Cuenta las casillas: ¿cuántas avanza hacia la derecha y cuántas hacia el lado?','Si los dos «mover» tienen el mismo número, sale una diagonal pareja. Si uno es el doble del otro, el camino se inclina menos.','Las placas quedan trabadas. ¿Quién puede salir primero y dónde tiene que parar?'],
+ {cero:1,teclas:[['KeyD'],['ArrowRight']],traba:1,v:[{m:terreno(banda(3,-.5,'K','k',{3:'p',5:'H'}),banda(6,2/3,'S','s',{2:'q',4:'h'}))}],
+ sol:[[K('KeyD',mv('der',6),mv('fon',3))],[K('ArrowRight',mv('der',6),mv('fre',4))]],guion:[[0,'m','KeyD','x',3],[1,'m','ArrowRight','x',6],[0,'m','KeyD','x',6]]})}
+MAS('c2',1,'Tres teclas para cuatro acciones: avanzar, doblar, saltar y recoger. Las rejas quedan abiertas cuando alguien pisa su placa.',['¿Qué dos acciones pueden ir en la misma tecla sin estorbarse?','Recoger donde no hay nada no hace daño.'],
+ {cero:1,teclas:[['KeyD','KeyW','Space'],['ArrowRight','ArrowDown','Enter']],traba:1,v:[{m:'. . . . . ./. . 7 7M 7b 8k/. . 5b . . ./1K 2 4p . . 1f/. . . . . ./1S 1m 3 3b . ./1f . . 5q . ./. . . 6 8b 8s'}],
+ sol:[[K('KeyD',mv('der',5),re()),K('KeyW',mv('fon',5),re()),K('Space',sa(8))],[K('ArrowRight',mv('der',5),re()),K('ArrowDown',mv('fre',5),re()),K('Enter',sa(8))]],
+ guion:[[0,'m','KeyD Space','x',2],[1,'m','ArrowRight Enter','x',3],[1,'m','ArrowDown Enter','z',7],[0,'m','KeyW Space','z',1],[0,'m','KeyD Space','x',5],[1,'m','ArrowRight Enter','x',5]]});
+{const k=[K('KeyD',sa(4),pa('der'),sa(7),pa('der'),re(),pa('fon'),Mk('p')),K('KeyE',sa(4),pa('fon'),Mk('M'),sa(7),pa('der'),re(),pa('der'),sa(4),pa('der'))],
+ s=[K('ArrowRight',pa('der'),Mk('m'),sa(7),pa('der'),pa('der'),re(),sa(4),pa('fre'),Mk('q')),K('Enter',sa(7),pa('fre'),pa('der'),re(),sa(4),pa('der'),pa('der'))];
+MAS('c2',2,'Ya no se maneja: cada tecla sirve una sola vez y hace todo un tramo. Programen cada paso y cada salto.',['Recorre el camino con el dedo: ¿qué hace el robot en cada casilla?','«Dar un paso» avanza una casilla. Para subir, primero va «saltar» y enseguida el paso.','Son dos tramos: antes y después de la reja. ¿Quién espera a quién?'],
+ {...UNA,teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],pal:['K','pa','sa','re'],traba:1,...pasos(k,s),guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter']]})}
+MAS('c3',1,'Cuatro relevos: cada placa abre la reja del compañero, pero solo mientras alguien la pisa. Recoger ya no tiene tecla propia.',['Las dos placas cambian de lado a mitad del camino. Sigan los colores con el dedo antes de moverse.','Nadie sale de su placa hasta que el otro haya llegado a la siguiente.'],
+ {teclas:[['KeyD','KeyA','KeyW','KeyS'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown']],v:[{m:'1K 1 1p 1M 1 . 1t . ./1f . . . 1q 1m 1 1b 1k/. . . . . . . . ./1t . . . 1q 1M 1 . ./1S 1 1m 1 1 . 1p 1b 1s'}],
+ sol:[[K('KeyD',mv('der',5),re()),...MUEVE[0].slice(1)],[K('ArrowRight',mv('der',5),re()),...MUEVE[1].slice(1)]],
+ guion:[[0,'m','KeyD','x',2],[1,'m','ArrowRight','x',4],[1,'m','ArrowUp','z',3],[0,'m','KeyD','x',4],[0,'m','KeyS','z',1],[1,'m','ArrowRight','x',6],[1,'m','ArrowDown','z',4],[0,'m','KeyD','x',8],[1,'m','ArrowRight','x',8]]});
+{const k=[K('KeyD',pa('der'),pa('der'),Mk('p')),K('KeyE',pa('der'),Mk('M'),pa('der'),re(),pa('fre'),Mk('q')),K('KeyQ',pa('der'),Mk('m'),pa('der'),pa('fon'),re(),pa('der'),pa('der'))],
+ s=[K('ArrowRight',pa('der'),Mk('m'),pa('der'),pa('fre'),re(),pa('der'),Mk('q')),K('Enter',pa('der'),Mk('M'),pa('fon'),pa('der'),Mk('p')),K('KeyP',pa('der'),re(),pa('fre'),pa('der'))];
+MAS('c3',2,'Los relevos, pero sin manejar: tres teclas por robot, cada una sirve una vez y hace un tramo completo.',['Primero marquen en el mapa dónde tiene que quedarse quieto cada uno.','Cada tecla termina justo en una placa. La siguiente empieza ahí.'],
+ {...UNA,teclas:[['KeyD','KeyE','KeyQ'],['ArrowRight','Enter','KeyP']],pal:['K','pa','re'],...pasos(k,s),guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter'],[0,'t','KeyQ'],[1,'t','KeyP']]})}
+MAS('c4',1,'Dos muros. En el primero sube cualquiera; en el segundo tiene que subir Kipu. Y solo hay cinco teclas.',['El que sube primero le abre la reja al otro y después baja por las gradas del final.','Antes del segundo muro tienen que volver a juntarse. ¿Quién se queda abajo esta vez?'],
+ {teclas:[['KeyD','KeyA','KeyW','KeyS','Space'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter']],v:[{m:'. 5 5p 5b 3 1 . . . 5 5q 5b 5k/1K 1 1 1m 1 1 1 1 1 1 1M 1 1s/1S 1 1b . . . . 1 1 1 . . .'}],
+ sol:[[K('KeyD',mv('der',5),re()),...MUEVE[0].slice(1),K('Space',sa(8))],[K('ArrowRight',mv('der',5),re()),...MUEVE[1].slice(1),K('Enter',sa(8))]],
+ guion:[[0,'ir',1,1],[1,'m','ArrowRight','x',2],[1,'ir',1,2],[1,'salta',1,1],[1,'salta',1,0],[1,'ir',2,0],[0,'ir',7,1],[1,'m','ArrowRight','x',3],[1,'ir',5,0],[1,'ir',5,1],[0,'ir',7,2],[0,'ir',8,2],[1,'ir',9,1],[0,'ir',8,1],[0,'salta',9,1],[0,'salta',9,0],[0,'ir',10,0],[1,'ir',12,1],[0,'m','KeyD','x',12]]});
+MAS('c4',2,'Hombros sin manejar: cada tecla sirve una sola vez. Programen hasta el salto a la cabeza del compañero.',['¿En qué casilla exacta tiene que quedarse quieto el que presta la cabeza?','Desde el piso se salta a la cabeza y desde la cabeza, al muro: son dos saltos y dos pasos.'],
+ {...UNA,teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],pal:['K','pa','sa','re'],v:[{m:'5t 5 5b 5p 5s/1f 1 1 . ./1K 1 1 5 ./1S 1 1 1m 1k/. 1t 1b . .'}],
+ sol:[[K('KeyD',pa('der'),pa('fon')),K('KeyE',pa('fre'),pa('fre'),pa('der'),pa('fre'),re(),pa('fon'),pa('der'),pa('der'))],[K('ArrowRight',pa('der'),pa('fon'),sa(8),pa('fon'),sa(8),pa('fon'),pa('der'),re(),pa('der')),K('Enter',pa('der'))]],
+ guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter']]});
+MAS('c5',1,'Dos puentes arriba y dos rejas abajo. Si el de arriba corre de más, el de abajo se queda encerrado.',['Mientras alguien pisa la placa celeste, se ponen todos los puentes. ¿Hasta dónde conviene avanzar?','El de arriba tiene dos placas y el de abajo, también. Van en orden.'],
+ {teclas:[['KeyD','KeyA','KeyW','KeyS','Space'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','Enter']],v:[{m:'5t 5 5b 5p 5H 5H 5H 5p 5H 5H 5H 5s/1f 1 1 . . . . . . . . ./1K 1 1 1m 3 1q 1b 1m 2 2q 1 1k/1S 1 1w . . . . . . . . .'}],
+ sol:[[K('KeyD',mv('der',5),re()),...MUEVE[0].slice(1),K('Space',sa(8))],[K('ArrowRight',mv('der',5),re()),...MUEVE[1].slice(1),K('Enter',sa(8))]],
+ guion:[[0,'ir',1,2],[0,'ir',1,1],[1,'ir',1,3],[1,'ir',1,2],[1,'salta',1,1],[1,'salta',1,0],[1,'m','ArrowRight','x',3],[0,'ir',1,2],[0,'m','KeyD','x',3],[0,'salta',4,2],[0,'ir',5,2],[1,'ir',7,0],[0,'m','KeyD','x',7],[0,'salta',8,2],[0,'ir',9,2],[1,'ir',11,0],[0,'ir',11,2]]});
+MAS('c5',2,'Hombros, placas y puentes sin manejar. Cada tecla hace un tramo y sirve una sola vez.',['Escriban en papel quién se mueve y hasta dónde, turno por turno. Cada turno es una tecla.','Un puente que se quita con alguien encima lo deja caer. ¿Cuándo puede moverse el de la placa?'],
+ {...UNA,teclas:[['KeyD','KeyE','KeyQ','Space'],['ArrowRight','Enter','KeyP']],pal:['K','pa','sa','re'],v:[{m:'5t 5 5b 5p 5H 5H 5p 5H 5s/1f 1 1 . . . . . ./1K 1 1 1m 2 2q 1m 2q 1k/1S 1 1w . . . . . .'}],
+ sol:[[K('KeyD',pa('der'),pa('fon')),K('KeyE',pa('fre'),pa('der'),pa('der'),sa(4),pa('der'),pa('der')),K('KeyQ',pa('der'),sa(4),pa('der')),K('Space',pa('der'))],
+  [K('ArrowRight',pa('der'),pa('fon'),sa(8),pa('fon'),sa(8),pa('fon'),pa('der'),re(),pa('der')),K('Enter',pa('der'),pa('der'),pa('der')),K('KeyP',pa('der'),pa('der'))]],
+ guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter'],[0,'t','KeyQ'],[1,'t','KeyP'],[0,'t','Space']]});
+
+// ---------- Esmeraldas
+MAS('i1',1,'Ahora son dos puentes y dos rejas azules. La tecla E de Kipu sirve una sola vez: tiene que hacer todo.',['Mientras el puente está puesto, las rejas se cierran. ¿Cuántas veces hay que abrir y cerrar?','Entre cada cambio tiene que pasar un tiempo. Midan cuánto tarda Sisa en cada parte.'],
+ {una:[1,0],v:[{m:'. . . . . 1f 1e 1t . . . . . ./. . . . . . . . . . . . . ./1S 1 1h 1h 1h 1 1n 1 1h 1h 1h 1 1n 1s'}],
+ sol:[[K('KeyE',ab(),es(4),ce(),es(3),ab(),es(4),ce())],MUEVE[1]],guion:[[0,'t','KeyE',10],[1,'ir',5,2],['f',S=>!S.open[0]],[1,'ir',7,2],['f',S=>S.open[0]],[1,'ir',11,2],['f',S=>!S.open[0]],[1,'ir',13,2]]});
+{const k=[K('KeyE',pa('der'),Mk('c'),ab(),es(5),ce(),es(5),pa('der'),pa('der'),Mk('H'),pa('der'),Mk('H'),pa('der'))],
+ s=[K('KeyE',es(1),pa('der'),pa('der'),Mk('h'),pa('der'),Mk('h'),pa('der'),es(3),pa('der'),Mk('n'),pa('der'),Mk('C'),ab(),pa('der'))];
+MAS('i1',2,'Un solo toque de E pone en marcha a los dos a la vez. No hay mensajes: todo se arregla con «esperar».',['Hagan una lista de lo que pasa en cada segundo, una columna por robot.','¿Qué tiene que estar puesto antes de que cada uno dé el paso? Si esperan de más, no pasa nada; si esperan de menos, sí.'],
+ {...UNA,teclas:[['KeyE'],['KeyE']],palR:[['K','pa','es','ab','ce'],['K','pa','es','ab','ce']],...pasos(k,s),guion:[[0,'t','KeyE']]})}
+MAS('i2',1,'Dos puentes y dos rejas. Kipu tiene solo tres teclas y Sisa, ninguna.',['Kipu necesita avanzar, bajar, recoger y avisar. ¿Qué va junto?','El mismo mensaje puede servir dos veces.'],
+ {teclas:[['KeyD','KeyS','KeyE'],[]],v:[{m:'1K 1b 1h 1h 1h 1 1n 1 . . . . ./1f . . . . . . 1 . . . . ./. . . 1f 1i 1t . 1 1h 1h 1b 1n 1k'}],
+ sol:[[K('KeyD',mv('der',5),re()),K('KeyS',mv('fre',5)),K('KeyE',en('listo'))],[V('listo',ab(),es(4),ce())]],
+ guion:[[0,'m','KeyD','x',1],[0,'t','KeyE',5],['f',S=>S.open[0]],[0,'m','KeyD','x',5],['f',S=>!S.open[0]],[0,'m','KeyD','x',7],[0,'m','KeyS','z',2],[0,'t','KeyE',5],['f',S=>S.open[0]],[0,'m','KeyD','x',10],['f',S=>!S.open[0]],[0,'m','KeyD','x',12]]});
+{const k=[K('KeyE',pa('der'),re(),en('listo'),es(1),pa('der'),Mk('h'),pa('der'),Mk('h'),pa('der'),es(3),pa('der'),Mk('n'),pa('der'),Mk('C'),ab(),en('ya crucé'),pa('der'))],
+ s=[V('listo',pa('der'),Mk('c'),ab(),es(3),ce()),V('ya crucé',pa('der'),Mk('H'),pa('der'),Mk('H'),re(),pa('der'),pa('der'))];
+s[1].b=[pa('der'),Mk('H'),pa('der'),Mk('H'),pa('der'),re(),pa('der')];
+MAS('i2',2,'Un solo toque y nadie maneja. Primero Sisa le pone el puente a Kipu; después él se lo pone a ella.',['¿Cuántos segundos tiene que durar el puente? Cuenten los pasos de Kipu.','Kipu no puede pasar la reja azul hasta que el puente se quite. ¿Qué hace mientras tanto?'],
+ {...UNA,teclas:[['KeyE'],[]],palR:[['K','V','pa','re','en','es','ab','ce'],['V','pa','re','en','es','ab','ce']],...pasos(k,s),guion:[[0,'t','KeyE']]})}
+MAS('i3',1,'La polea de este lado está detrás de una reja. Y solo hay cuatro teclas: pedir que jalen tiene que compartir tecla con un movimiento.',['Alguien pisa la placa para que el otro llegue a la polea. ¿Y quién va en la balsa?','¿Qué movimiento casi no se usa cuando uno está en la balsa? Al otro lado también hay una placa amarilla y otra polea. Se usan en orden.'],
+ {v:[{m:'. 1j 1o 1o 1o 1o 1o 1j 1 1p/1f 1m 1o 1o 1o 1o 1o 1 1 1t/1K 1 1a 1o 1o 1o 1A 1 1 1k/1S 1p 1o 1o 1o 1o 1o 1 1 1s'}],
+ teclas:[['KeyD','KeyA','KeyW','KeyS'],['ArrowRight','ArrowLeft','ArrowUp','ArrowDown']],sol:MUEVE.map(p=>[...p.map(h=>h.b[0].d==='izq'?K(h.k,...h.b,en('jala')):h),V('jala',jb())]),
+ guion:[[1,'ir',1,3],[0,'ir',1,2],[0,'ir',1,0],[1,'ir',1,2],[1,'ir',2,2],[1,'t','ArrowLeft',5],['f',S=>S.bal.lado===1&&!S.bal.mov],[1,'ir',8,2],[1,'ir',8,0],[1,'ir',9,0],[0,'ir',1,2],[1,'ir',7,0],[0,'t','KeyA',5],['f',S=>S.bal.lado===0&&!S.bal.mov],[0,'ir',2,2],[0,'t','KeyA',5],['f',S=>S.bal.lado===1&&!S.bal.mov],[0,'ir',9,2],[1,'ir',8,0],[1,'ir',8,3],[1,'ir',9,3]]});
+MAS('i3',2,'La balsa con un solo toque. Va Kipu, vuelve vacía y va Sisa. Cada mensaje se escucha una sola vez.',['Son tres viajes de la balsa. ¿Quién está en la polea en cada uno?','La balsa tarda en cruzar. Si alguien se baja antes de llegar, cae al agua.'],
+ {...UNA,radio:0,teclas:[['KeyE'],[]],palR:[['K','V','pa','en','es','jb'],['V','pa','en','es','jb']],v:[{m:'1f 1j 1o 1o 1o 1o 1j 1k/1S 1 1o 1o 1o 1o 1 1f/1K 1 1a 1o 1o 1A 1 1s'}],
+ sol:[[K('KeyE',en('listo'),es(2),pa('der'),pa('der'),en('jala'),es(3),pa('der'),pa('fon'),pa('fon'),jb(),es(3),en('ya crucé')),V('jala',jb(),es(3),pa('der'))],[V('listo',pa('der'),pa('fon')),V('jala',jb()),V('ya crucé',pa('fre'),pa('fre'),pa('der'),en('jala'),es(3),pa('der'),pa('der'))]],guion:[[0,'t','KeyE']]});
+{const fila=(a,z,c,C,f)=>`1${a} 1b ${c?'1'+c+' ':''}`;
+MAS('i4',1,'Cada uno cruza dos puentes y dos rejas. Hay tres teclas por robot y todavía no hay «esperar».',['¿Cuántas veces hay que abrir y cerrar para que pase uno? ¿Hacen falta mensajes nuevos o sirven los mismos?','Avanzar y recoger pueden compartir tecla.'],
+ {teclas:[['KeyD','KeyE','KeyQ'],['ArrowRight','KeyP','KeyL']],v:[{m:'1K 1b 1c 1H 1H 1 1N 1 1H 1H 1 1N 1k/. 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o . ./1S 1b 1h 1h 1 1n 1 1h 1h 1 1n 1C 1s'}],
+ sol:[[K('KeyD',mv('der',5),re()),K('KeyE',en('listo')),K('KeyQ',en('ya crucé')),V('listo',ab()),V('ya crucé',ce())],[K('ArrowRight',mv('der',5),re()),K('KeyP',en('listo')),K('KeyL',en('ya crucé')),V('listo',ab()),V('ya crucé',ce())]],
+ guion:[[0,'m','KeyD','x',2],[1,'m','ArrowRight','x',1],[1,'t','KeyP',5],[1,'m','ArrowRight','x',4],[1,'t','KeyL',5],[1,'m','ArrowRight','x',6],[1,'t','KeyP',5],[1,'m','ArrowRight','x',9],[1,'t','KeyL',5],[1,'m','ArrowRight','x',11],[0,'t','KeyE',5],[0,'m','KeyD','x',5],[0,'t','KeyQ',5],[0,'m','KeyD','x',7],[0,'t','KeyE',5],[0,'m','KeyD','x',10],[0,'t','KeyQ',5],[0,'m','KeyD','x',12],[1,'m','ArrowRight','x',12]]})}
+{const k=[K('KeyE',pa('der'),re(),pa('der'),Mk('c'),ab(),en('pasa')),V('ya crucé',ce(),en('cerrado')),V('te toca',pa('der'),Mk('H'),pa('der'),Mk('H'),pa('der'),en('llegué')),V('fin',pa('der'),Mk('N'),pa('der'))],
+ s=[V('pasa',pa('der'),re(),pa('der'),Mk('h'),pa('der'),Mk('h'),pa('der'),en('ya crucé')),V('cerrado',pa('der'),Mk('n'),pa('der'),Mk('C'),ab(),en('te toca')),V('llegué',ce(),en('fin'),pa('der'))];
+MAS('i4',2,'Ida y vuelta con un solo toque y sin «esperar». Seis mensajes, y cada uno se escucha una vez.',['Escriban la conversación completa antes de programar: quién dice qué y cuándo.','Un mensaje se envía cuando el otro ya puede moverse, no antes. ¿Qué tiene que estar listo en ese momento?'],
+ {...UNA,radio:0,msg:['pasa','ya crucé','cerrado','te toca','llegué','fin'],teclas:[['KeyE'],[]],palR:[['K','V','pa','re','en','ab','ce'],['V','pa','re','en','ab','ce']],...pasos(k,s),guion:[[0,'t','KeyE']]})}
+MAS('i5',1,'El estero con una reja más: se cierra mientras el puente está puesto. Y ya no quedan teclas libres.',['Hacen falta tres mensajes y a cada robot le queda una sola tecla. ¿Con qué acción se puede juntar el otro?','El mensaje de cerrar no hace daño si el puente no está puesto.'],
+ {v:[{m:'5t 5j 5b 1o 1o 1o 1o 1o 1o 1o 1f 1 1t ./1f 1 1 1o 1o 1o 1o 1o 1o 1o 1 1 1b ./1K 1 1 1a 1o 1o 1o 1o 1o 1A 1 1c 1 1k/1S 1 1 1o 1o 1o 1o 1o 1o 1o 1o 1o 1o ./. 1w 1 1h 1h 1h 1h 1h 1h 1h 1 1n 1 1s'}],
+ sol:suma([TODO[0],[...sin(TODO[1],'re'),K('KeyP',re(),en('ya crucé'))]],[K('KeyQ',en('jala')),V('listo',ab()),V('ya crucé',ce())],[K('KeyL',en('listo')),V('jala',jb())]),
+ guion:[[0,'ir',1,2],[1,'ir',1,3],[0,'ir',1,1],[1,'ir',1,2],[1,'salta',1,1],[1,'salta',1,0],[1,'ir',2,0],[1,'t','KeyP',5],[1,'ir',1,0],[0,'ir',2,2],[0,'ir',3,2],[0,'t','KeyQ',5],['f',S=>S.bal.lado===1&&!S.bal.mov],[0,'ir',11,2],[0,'ir',11,1],[0,'ir',12,1],[0,'t','KeyE',5],[0,'ir',11,1],[0,'ir',11,2],[1,'ir',1,1],[1,'ir',2,1],[1,'ir',2,4],[1,'t','KeyL',5],['f',S=>S.open[0]],[1,'ir',10,4],[1,'t','KeyP',5],['f',S=>!S.open[0]],[1,'ir',13,4],[0,'ir',13,2]]});
+MAS('i5',2,'Todo el estero con un solo toque de Sisa: polea arriba, balsa, puente y reja. Son cinco avisos.',['Divídanlo en escenas: subir, cruzar en balsa, poner el puente, pasar la reja. ¿Con qué aviso termina cada una?','La balsa tarda en llegar. El puente no: aparece al instante.'],
+ {...UNA,radio:0,msg:['listo','jala','pasa','ya crucé','cerrado'],teclas:[[],['KeyP']],palR:[['V','pa','en','es','ab','ce','jb'],['K','V','pa','sa','en','es','ab','ce','jb']],
+ v:[{m:'5j 3 1 1o 1o 1o 1o 1o 1t . ./1f 1S 1 1o 1o 1o 1o 1o 1f . ./1K 1 1 1a 1o 1o 1A 1 1c 1 1k/. . 1 1o 1o 1o 1o 1o 1o . ./. . 1 1h 1h 1h 1h 1 1n 1 1s'}],
+ sol:[[V('listo',pa('der'),pa('der'),pa('der'),en('jala'),es(3),pa('der'),pa('der'),ab(),en('pasa')),V('ya crucé',ce(),en('cerrado'),pa('der'),pa('der'))],
+  [K('KeyP',sa(7),pa('fon'),sa(7),pa('izq'),en('listo')),V('jala',jb()),V('pasa',pa('der'),pa('der'),pa('fre'),pa('fre'),pa('fre'),pa('fre'),pa('der'),pa('der'),pa('der'),pa('der'),pa('der'),en('ya crucé')),V('cerrado',pa('der'),pa('der'),pa('der'))]],guion:[[1,'t','KeyP']]});
+
+// Mochila justa: de cada bloque, los que usa el robot que más necesita
+const mochila=(sol,ts='pa sl pi sa re gm E I')=>{const n=(l,t)=>l.reduce((a,x)=>a+(x.t===t)+n(x.b||[],t)+n(x.e||[],t),0),o={};for(const t of ts.split(' ')){const m=Math.max(n(sol[0],t),n(sol[1],t));if(m)o[t]=m}return o};
+const justo=o=>({...o,tope:mochila(o.sol)});
+
+// ---------- Pichincha
+MAS('p1',1,'Las manivelas piden 16 y 24 vueltas, el camino dobla y solo hay tres teclas. Tienes un solo «dar vuelta».',['¿Qué acciones pueden compartir tecla para que sobre una para la manivela?','El número de «repetir» es distinto para cada robot. Si te pasas, no hay problema; si te falta, se regresa.'],
+ {giros:[16,24],tope:{gm:1},teclas:[['KeyD','KeyW','KeyQ'],['ArrowRight','ArrowDown','KeyL']],v:[{m:'. . . . 1 1M 1b 1k/. 1t . . 1b . . ./1K 1b 1g 1 1 . . ./. . . . . . . ./1S 1b 1m 1 1 . . ./. . . . 1b . 1t ./. 1f . . 1G 1 1 1s'}],
+ sol:[[K('KeyD',mv('der',5),re()),K('KeyW',mv('fon',5),re()),K('KeyQ',Re(16,gm()))],[K('ArrowRight',mv('der',5),re()),K('ArrowDown',mv('fre',5),re()),K('KeyL',Re(24,gm()))]],
+ guion:[[0,'m','KeyD','x',2],[0,'t','KeyQ'],[0,'m','KeyD','x',4],[1,'m','ArrowRight','x',4],[1,'m','ArrowDown','z',6],[1,'t','KeyL'],[0,'m','KeyW','z',0],[0,'m','KeyD','x',7],[1,'m','ArrowRight','x',7]]});
+{const k=[K('KeyE',Re(3,pa('der'),re()),pa('der'),Mk('g'),Re(15,gm()),en('listo')),V('ya crucé',Re(3,pa('der'),Mk('H'),pa('fon')))],
+ s=[V('listo',Re(4,pa('der'),Mk('h'),pa('der'),re()),pa('fre'),Mk('G'),Re(11,gm()),en('ya crucé'),Re(2,pa('der')))];
+MAS('p1',2,'Un solo toque: caminar, recoger, girar y avisar. Cada puente aparece recién con la última vuelta.',['Busquen qué pedazos del camino se repiten y escriban cada uno una sola vez.','Cada bloque está contado: si no alcanza, hay un grupo más grande que se repite.'],
+ justo({...UNA,giros:[15,11],teclas:[['KeyE'],[]],palR:[['K','V','pa','re','gm','en','R'],['V','pa','re','gm','en','R']],...pasos(k,s),guion:[[0,'t','KeyE']]}))}
+{const k=[K('KeyD',Re(3,sa(4),pa('der'),pa('der')),Mk('p')),K('KeyE',pa('der'),Mk('M'),Re(2,sa(4),pa('fon'),sa(4),pa('der')))],
+ s=[K('ArrowRight',pa('der'),Mk('m'),Re(3,sa(7),pa('der')),Mk('q')),K('Enter',Re(3,pa('der'),pa('fre')))];
+MAS('p2',1,'Gradas que doblan. Cada tecla sirve una sola vez, y en cada tramo hay un grupo que se repite.',['Di en voz alta cada paso del tramo. ¿Desde dónde empieza a sonar igual?','Un grupo puede tener dos saltos y dos pasos en direcciones distintas.'],
+ {teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],...(o=>({...o,tope:mochila(o.sol)}))(pasos(k,s)),guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter']]})}
+{const k=[K('KeyD',Re(3,sa(4),pa('der'),sa(4),pa('der'),pa('fon')),Mk('p')),K('KeyE',pa('der'),Mk('M'),Re(3,pa('fre'),Mk(-1),pa('der')))],
+ s=[K('ArrowRight',pa('der'),Mk('m'),Re(2,sa(7),pa('der'),pa('fre'),sa(4),pa('der')),Mk('q')),K('Enter',Re(2,pa('der'),Mk(-1),pa('fre'),Mk(-1),pa('der')))];
+MAS('p2',2,'Suben, doblan y vuelven a bajar. Los bloques están contados: ni uno más.',['Para bajar una grada no hace falta saltar.','El grupo que se repite puede ser largo. Cópienlo en papel y táchenlo cada vez que aparece en el camino.'],
+ {teclas:[['KeyD','KeyE'],['ArrowRight','Enter']],...(o=>({...o,tope:mochila(o.sol)}))(pasos(k,s,{aire:0})),guion:[[0,'t','KeyD'],[1,'t','ArrowRight'],[0,'t','KeyE'],[1,'t','Enter']]})}
+MAS('p3',1,'La rueda de abajo está detrás de una reja y ahora pide 16 vueltas. ¿Quién queda encerrado y quién lo saca?',['Abajo, alguien pisa la placa para que el otro llegue a la rueda.','Arriba hay otra placa amarilla. Antes de bajar la cabina, piensen en su compañero.'],
+ {vt:16,tope:{gm:1},v:[{m:'. 1l . . . . . 7l 7 7p/1f 1m . . . . . 7 7 7t/1K 1 1a . . . 7A 7 7b 7k/1S 1p . . . . . 7 7b 7s'}],
+ sol:suma(SINSALTO,[K('KeyQ',en('sube')),V('sube',Re(16,gm()))],[K('KeyL',en('sube')),V('sube',Re(16,gm()))]),
+ guion:[[1,'ir',1,3],[0,'ir',1,2],[0,'ir',1,0],[1,'ir',1,2],[1,'ir',2,2],[1,'t','KeyL',5],['f',S=>S.bal.lado===1&&!S.bal.mov],[1,'ir',8,2],[1,'t','KeyP',5],[1,'ir',8,0],[1,'ir',9,0],[0,'ir',1,2],[1,'ir',7,0],[0,'t','KeyQ',5],['f',S=>S.bal.lado===0&&!S.bal.mov],[0,'ir',2,2],[0,'t','KeyQ',5],['f',S=>S.bal.lado===1&&!S.bal.mov],[1,'ir',7,3],[1,'ir',8,3],[1,'t','KeyP',5],[1,'ir',9,3],[0,'ir',9,2]]});
+MAS('p3',2,'Tres viajes de la cabina con un solo toque de Sisa. Nadie maneja: todo sale con mensajes.',['¿Quién gira la rueda en cada viaje? ¿Desde abajo o desde arriba?','El aviso de «ya llegó» va después de las vueltas, no adentro.'],
+ {...UNA,vt:12,tope:{gm:2},msg:['listo','sube','ya llegó','te la mando','ya subí','llegaste'],teclas:[[],['KeyP']],palR:[['V','pa','en','gm','R'],['K','V','pa','en','gm','R']],
+ v:[{m:'1f 1l . . . . . 7l 7k/1K 1 1a . . . 7A 7 7f/. 1 . . . . . 7 7s/. 1S . . . . . . .'}],
+ sol:[[V('listo',Re(2,pa('der')),en('sube')),V('ya llegó',pa('der'),pa('fon'),Re(12,gm()),en('te la mando')),V('ya subí',Re(12,gm()),en('llegaste'),pa('der'))],[K('KeyP',Re(3,pa('fon')),en('listo')),V('sube',Re(12,gm()),en('ya llegó')),V('te la mando',Re(2,pa('fre'),),pa('fon'),pa('der'),en('ya subí')),V('llegaste',pa('der'),pa('fre'),pa('der'))]],guion:[[1,'t','KeyP']]});
+{const k=[K('KeyE',Re(12,gm()),en('listo')),V('ya crucé',Re(3,sa(4),pa('der'),Mk('H'),pa('fon')))],s=[V('listo',Re(3,pa('der'),Mk('h'),pa('fre')),Re(9,gm()),en('ya crucé'))];
+MAS('p4',1,'Los caminos doblan y las manivelas piden 12 y 9. Un solo toque, como antes.',['¿Qué parte se repite y qué parte se hace una sola vez al final?','En cada grupo hay dos pasos en direcciones distintas.'],
+ (o=>{o.v[0].m=o.v[0].m.replace('1K','1u').replace('1s','1v');return{giros:[12,9],...o,tope:mochila(o.sol),guion:[[0,'t','KeyE']]}})(pasos(k,s)))}
+{const k=[K('KeyE',Re(2,pa('der'),re()),pa('fre'),Mk('g'),Re(14,gm()),en('listo')),V('ya crucé',Re(2,sa(4),pa('der'),Mk('H'),pa('der'),re()),pa('fon'),pa('der'))],
+ s=[V('listo',Re(3,pa('der'),Mk('h'),pa('der'),pa('fre')),re(),pa('der'),Mk('G'),Re(10,gm()),en('ya crucé'),Re(2,sa(4),pa('der')))];
+MAS('p4',2,'Cinco grupos que se repiten y varias cosas que van solo una vez. ¿Qué va adentro y qué va afuera?',['Marquen en el dibujo dónde termina cada grupo. Lo que queda suelto va afuera.','Si algo se recoge una sola vez al final, no puede estar dentro del grupo.'],
+ justo({giros:[14,10],palR:[['K','V','sa','pa','re','en','gm','R'],['V','sa','pa','re','en','gm','R']],...pasos(k,s),guion:[[0,'t','KeyE']]}))}
+MAS('p5',1,'La manivela de Sisa está detrás de una reja y pide 18 vueltas. La rueda pide 12. Hay un solo «repetir» por robot.',['Un mismo programa puede servir en la rueda y en la manivela. ¿Con qué número alcanza para las dos?','Kipu abre la reja de abajo desde arriba. Que no se vaya de la placa antes de tiempo.'],
+ {vt:12,giros:[18,18],tope:{gm:1,R:1},v:[{m:'1f 1l . . . . . . 7q . . . ./1K 1 1a . . . . 7A 7 7m 7l 8 9k/1t 1S . . . . . . 7b . . 8 9s/1g 1M . . . . . . . . . . ./. 1b . . . . . . . . . . .'}],
+ sol:suma(TODO,[K('KeyQ',en('sube')),V('sube',Re(18,gm()))],[K('KeyL',en('sube')),V('sube',Re(18,gm()))]),
+ guion:[[1,'ir',1,0],[0,'ir',2,1],[0,'t','KeyQ',5],['f',S=>S.bal.lado===1&&!S.bal.mov],['f',S=>!S.hilos[1].length],[0,'ir',8,1],[0,'ir',8,0],[1,'ir',1,3],[1,'ir',1,4],[1,'t','KeyP',5],[1,'ir',1,3],[1,'ir',0,3],[0,'t','KeyQ',5],['f',S=>S.pal[0]],['f',S=>!S.hilos[1].length],[1,'ir',1,3],[1,'ir',1,1],[0,'ir',8,2],[0,'t','KeyE',5],[0,'ir',8,1],[0,'ir',10,1],[1,'t','KeyL',5],['f',S=>S.bal.lado===0&&!S.bal.mov],['f',S=>!S.hilos[0].length],[1,'ir',2,1],[1,'t','KeyL',5],['f',S=>S.bal.lado===1&&!S.bal.mov],['f',S=>!S.hilos[0].length],[0,'salta',11,1],[0,'salta',12,1],[1,'ir',10,1],[1,'salta',11,1],[1,'ir',11,2],[1,'salta',12,2]]});
+MAS('p5',2,'La subida completa con un solo toque de Sisa: dos ruedas, una manivela y las gradas. Seis avisos.',['Dibujen una tabla con dos columnas, Kipu y Sisa, y escriban cada escena en orden.','¿Quién puede seguir trabajando mientras el otro viaja?'],
+ {...UNA,vt:12,giros:[9,9],tope:{gm:2},msg:['listo','sube','abierto','te la mando','ya subí','llegaste'],teclas:[[],['KeyP']],palR:[['V','pa','sa','en','gm','R'],['K','V','pa','sa','en','gm','R']],
+ v:[{m:'. 1l . . . . . . . . . ./1K 1 1a . . . 7A 7 7m 7l 8 9k/. 1S . . . . . 7f . . 8s ./1g 1 . . . . . . . . . .'}],
+ sol:[[V('listo',Re(2,pa('der')),en('sube')),V('abierto',Re(3,pa('der')),en('te la mando'),Re(12,gm()),en('ya subí')),V('llegaste',Re(12,gm()),en('listo'),Re(2,sa(4),pa('der')))],
+  [K('KeyP',Re(2,pa('fon')),en('listo')),V('sube',Re(12,gm()),Re(3,pa('fre')),pa('izq'),Re(9,gm()),en('abierto')),V('ya subí',pa('der'),Re(2,pa('fon')),pa('der'),en('llegaste')),V('listo',Re(3,pa('der')),sa(4),pa('der'),pa('fre'))]],guion:[[1,'t','KeyP']]});
+
+// ---------- Cotopaxi
+const UN_TOQUE={...UNA,traba:1,cuerda:0,teclas:[['KeyE'],[]],guion:[[0,'t','KeyE']]},dosPal=(...t)=>[['K','V',...t,'en','R'],['V',...t,'en','R']];
+// Tres versiones de un nivel: T recibe un número distinto cada vez y devuelve los tramos de cada robot
+const tres=(T,o={})=>[1,2,3].map(q=>{const[a,b]=T(q);return{m:junta(senda(a,'K','k',o.h||1,o.tope),senda(b,'S','s',o.h||1,o.tope),o.aire??1)}});
+// Escalera: una casilla por dirección, con las sorpresas repartidas
+const reparte=(dirs,letras,q)=>tramo(dirs.length,letras,q,1).map((c,i)=>[dirs[i],[c]]),veces2=(n,...d)=>Array(n).fill(d).flat(),BR=['h','h'];
+const HI=d=>[Si('hielo',d,pi(d)),pa(d)],GRIE=(d,b=[pa(d)])=>SN('grieta',d,[sl(d)],b);
+{const sol=[[K('KeyE',Re(7,...HI('der')),Re(5,...HI('fre')),en('listo'))],[V('listo',Re(5,...HI('der')),Re(6,...HI('fre')))]];
+MAS('k1',1,'Un solo toque y caminos que doblan. El hielo cambia de lugar, pero las esquinas no.',['La pregunta también tiene dirección: ¿hacia dónde mira el sensor después de la esquina?','Cuenten las casillas de cada lado: romper hielo no avanza.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('pa','pi','I'),v:tres(q=>[[['der',tramo(7,'zzz',q,1)],['fre',[...tramo(4,'zz',q+5,1),'p']]],[['der',[...BR,...tramo(3,'z',q+9,1)]],['fre',tramo(6,'zzz',q+13,1)]]]),sol})}
+{const sol=[[K('KeyE',Re(5,...HI('der'),...HI('fre')),en('listo'))],[V('listo',Re(2,pa('der')),Re(4,...HI('fre'),...HI('der'),pa('der')))]];
+MAS('k1',2,'La escalera de hielo: puede haber hielo en cualquier casilla y casi no hay bloques.',['No sirve un «repetir» por cada lado: la escalera dobla en cada paso. ¿Qué grupo se repite?','Dentro del grupo van dos preguntas, cada una con su dirección.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('pa','pi','I'),v:tres(q=>[[...reparte([...veces2(5,'der','fre')].slice(0,9),'zzzz',q),['fre',['p']]],[['der',BR],...Array.from({length:4},(_,i)=>[['fre',[(q+i)%2?'z':'']],['der',[(q*i)%3!==1?'z':'','']]]).flat()]],{tope:''}),sol})}
+{const sol=[[K('KeyE',Re(6,GRIE('der')),Re(4,GRIE('fre')),en('listo'))],[V('listo',Re(5,GRIE('der')),Re(5,GRIE('fre')))]];
+MAS('k2',1,'Un solo toque, caminos que doblan y grietas tapadas a los dos lados de la esquina.',['Un salto largo avanza dos casillas. ¿Cuántas veces hay que repetir, si en cada lado hay siempre dos grietas?','Después de la esquina cambia la dirección de todo: la pregunta, el paso y el salto.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('pa','sl','I','E'),v:tres(q=>[[['der',tramo(8,'xx',q)],['fre',[...tramo(5,'xx',q+3),'p']]],[['der',[...BR,...tramo(4,'x',q+6)]],['fre',tramo(7,'xx',q+8)]]]),sol})}
+{const par=(q,d,i)=>[d,[['1011','0110','1101','0101'][(q+(d==='fre'))%4][i]==='1'?'x':'','']],sol=[[K('KeyE',Re(4,GRIE('der',[pa('der'),pa('der')]),pa('fre')),en('listo'))],[V('listo',Re(2,pa('der')),Re(3,GRIE('fre',[pa('fre'),pa('fre')]),GRIE('der',[pa('der'),pa('der')])))]];
+MAS('k2',2,'Grietas en una escalera. Cada escalón mide dos casillas y la primera puede estar rota.',['Si hay grieta, un salto largo pasa el escalón completo. ¿Y si no hay? ¿Cuántos pasos hacen lo mismo?','Los dos caminos del «si» tienen que terminar en la misma casilla.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('pa','sl','I','E'),v:tres(q=>[Array.from({length:4},(_,i)=>[par(q,'der',i),['fre',[i===3?'p':'']]]).flat(),[['der',BR],...Array.from({length:3},(_,i)=>[par(q+1,'fre',i),par(q,'der',i+1)]).flat()]],{tope:''}),sol})}
+{const sol=[[K('KeyE',en('listo'),Re(5,GRIE('der')),Re(6,...HI('der')))],[V('listo',Re(6,...HI('der')),Re(4,GRIE('der')))]];
+MAS('k3',1,'A mitad del camino cambian los problemas: donde había grietas, ahora hay hielo, y al revés. Siguen atados.',['Son dos partes. ¿Cuántas casillas tiene cada una y qué se pregunta ahí?','Cada parte termina en una casilla segura. Cuenten los saltos: valen por dos casillas.'],
+ {tope:mochila(sol),guion:[[0,'t','KeyE']],v:tres(q=>[[['der',[...tramo(7,'xx',q),...tramo(6,'zzz',q+4,1)]]],[['der',[...tramo(6,'zzz',q+7,1),...tramo(6,'xx',q+9)]],['der',['']]]],{h:2}).map(v=>({m:v.m.replace(/2 2s/,'2s 2r')})),sol})}
+{const sol=[[K('KeyE',Re(5,GRIE('der')),Re(6,...HI('fre')),en('listo')),V('ya crucé',Re(4,GRIE('der')))],[V('listo',Re(2,pa('der')),Re(5,...HI('fre')),en('ya crucé'),Re(5,GRIE('der')))]];
+MAS('k3',2,'Tres tramos para Kipu y dos relevos. Cada tramo tiene su problema, y el último puente lo pone Sisa.',['Dividan el camino en tramos y escriban qué se pregunta en cada uno.','Kipu no puede preguntar por grietas donde todavía no está el puente: el sensor ve un vacío.'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[['der',tramo(7,'xx',q)],['fre',[...tramo(5,'zz',q+4,1),'p']],['der',['H',...tramo(5,'xx',q+2)]]],[['der',BR],['fre',[...tramo(4,'zz',q+7,1),'q']],['der',tramo(7,'xx',q+9)]]],{aire:0}),sol})}
+// Un sendero que avanza a la derecha y dobla m veces de n hacia el otro lado
+const dobla=(n,m,d,q,fin='')=>{const r=suerte(q*104729);for(;;){const s=Array(n).fill('der');let k=0;while(k<m){const i=1+Math.floor(r()*(n-2));if(s[i]==='der'){s[i]=d;k++}}if(s[0]==='der')return s.map((e,i)=>[e,[i===n-1?fin:'']])}},SIGO=d=>SN('grieta','der',[pa(d)],[pa('der')]);
+{const sol=[[V('listo',Re(12,SIGO('fon')),en('ya crucé'))],[K('KeyP',Re(9,SIGO('fre')),en('listo')),V('ya crucé',Re(4,SIGO('fre')))]];
+MAS('k4',1,'El sendero es más largo y cambia siempre. Primero sale Sisa, después cruza Kipu y al final ella termina.',['Son 12 pasos para Kipu. Sisa hace 9, espera y hace 4 más.','Un puente que todavía no existe se ve como un vacío. ¿Quién debe avisar y cuándo?'],
+ {...UN_TOQUE,teclas:[[],['KeyP']],guion:[[1,'t','KeyP']],tope:{pa:4},v:tres(q=>{const a=dobla(12,5,'fon',q,'q'),b=[...dobla(9,4,'fre',q+7,'p'),['der',['H']],...dobla(3,1,'fre',q+2)];a[0][1][0]='h';return[a,b]},{tope:'',aire:0}).map(v=>({m:v.m})),sol})}
+{const sol=[[V('listo',Re(7,SIGO('fon')),Re(7,SIGO('fre')),en('ya crucé'))],[K('KeyP',Re(6,SIGO('fre')),Re(6,SIGO('fon')),en('listo')),V('ya crucé',Re(4,SIGO('fon')))]];
+MAS('k4',2,'Los senderos suben y después bajan. En la mitad cambia hacia dónde dobla el camino.',['En la primera mitad, si no hay piso a la derecha, el camino sigue para un lado; en la segunda, para el otro.','La mitad siempre queda en el mismo paso. Cuéntenlo en las tres versiones.'],
+ {...UN_TOQUE,teclas:[[],['KeyP']],guion:[[1,'t','KeyP']],tope:{pa:6},v:tres(q=>{const a=[...dobla(7,3,'fon',q),...dobla(7,3,'fre',q+4)],b=[...dobla(6,2,'fre',q+7),...dobla(6,2,'fon',q+3,'p'),['der',['H']],...dobla(3,1,'fon',q+2)];a[0][1][0]='h';a[13][1][0]='q';return[a,b]},{tope:'',aire:0}),sol})}
+const EXPL=d=>SN('grieta',d,[sl(d)],[...HI(d)]);
+// Añade gradas al final de un camino
+const sube=(C,fin,...g)=>{const u=C[C.length-1];let[x,z]=u,h=+u[2][0];g.forEach(([d,k])=>{const[a,b]=DIR[d];x+=a;z+=b;h+=k;C.push([x,z,String(h)])});C[C.length-1][2]=h+fin;return C};
+{const sol=[[K('KeyE',Re(7,EXPL('der')),Re(5,EXPL('fre')),en('listo'),Re(2,sa(4),pa('der')))],[V('listo',Re(5,EXPL('der')),Re(6,EXPL('fre')),Re(3,sa(4),pa('der')))]];
+MAS('k5',1,'Grietas y hielo en un camino que dobla, y gradas al final. Un solo toque.',['¿Cuántas repeticiones necesita cada lado? En cada uno hay siempre dos grietas; el hielo no cambia la cuenta.','Después de la esquina, todo el grupo cambia de dirección.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('sa','pa','sl','pi','I','E'),v:[1,2,3].map(q=>({m:junta(sube(senda([['der',tramo(9,'xxzz',q)],['fre',[...tramo(6,'xxz',q+3),'p']]],'K','',1,''),'k',['der',1],['der',1]),sube(senda([['der',[...BR,...tramo(4,'xz',q+5)]],['fre',tramo(8,'xxzz',q+8)]],'S','',1,''),'s',['der',1],['der',1],['der',1]),0)})),sol})}
+{const sol=[[K('KeyE',Re(6,EXPL('der')),en('listo')),V('ya crucé',Re(4,EXPL('fre')),Re(3,sa(4),pa('der'),pa('fre')))],[V('listo',Re(2,pa('der')),Re(5,EXPL('fre')),en('ya crucé'),Re(5,EXPL('der')),Re(2,sa(7),pa('der')))]];
+MAS('k5',2,'La cumbre completa: dos relevos, grietas y hielo en todas partes, y gradas distintas para cada uno.',['Escriban el programa por tramos y prueben uno por uno con Reiniciar.','Las gradas de Sisa son el doble de altas; las de Kipu doblan en cada escalón.'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('sa','pa','sl','pi','I','E'),v:[1,2,3].map(q=>({m:junta(sube(senda([['der',[...tramo(7,'xxzz',q),'p']],['fre',['H',...tramo(5,'xxz',q+3)]]],'K','',1,''),'k',...veces2(3,['der',1],['fre',0])),sube(senda([['der',BR],['fre',[...tramo(6,'xxz',q+5),'q']],['der',tramo(7,'xxz',q+8)]],'S','',1,''),'s',['der',2],['der',2]),0)})),sol})}
+
+// ---------- Tungurahua
+const COS=(d,...m)=>[...m,SiC(Y({...At('madura')},At('gusano',1)),re())],OL=(d,b=[pa(d)])=>{const q=s=>({s,no:0,d});return SNC(O(q('grieta'),q('lava')),[sl(d)],b)},CO=()=>SiC(Y(At('madura'),At('gusano',1)),re());
+{const sol=[[K('KeyE',Re(6,pa('der'),CO()),Re(5,pa('fre'),CO()),en('listo'))],[V('listo',Re(7,pa('der'),CO()),Re(4,pa('fre'),CO()))]];
+MAS('t1',1,'El huerto dobla y hay más fruta. Maduros y sin gusano, como siempre. Los bloques están contados.',['¿Qué cambia después de la esquina y qué sigue igual?','La pregunta de cosechar mira la casilla donde está el robot, no la de adelante.'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[['der',tramo(6,'bbWB',q)],['fre',[...tramo(4,'bU',q+3),'p']]],[['der',[...tramo(3,'bW',q+6),...BR,...tramo(2,'b',q)]],['fre',tramo(4,'bBU',q+8)]]]),sol})}
+{const sol=[[K('KeyE',Re(4,pa('der'),CO(),sa(4),pa('der'),CO(),pa('fre'),CO()),en('listo'))],[V('listo',Re(2,pa('der')),Re(4,sa(4),pa('fre'),CO(),pa('der'),CO()))]],
+ huerto=(q,l,n,arr,ini,fin,pre)=>{const C=[[0,0,'1'+ini]];let x=0,z=0,h=1;const r=suerte(q*7919+n);pre.forEach(o=>{x++;C.push([x,z,h+o])});for(let i=0;i<n;i++)l.forEach((d,j)=>{x+=DIR[d][0];z+=DIR[d][1];if(j===arr)h++;C.push([x,z,h+(r()<.62?'bWBUb'[Math.floor(r()*5)]:'')])});C[C.length-1][2]=h+fin;return C};
+MAS('t1',2,'El huerto en terrazas: cada escalón tiene una grada y dos o tres casillas donde puede haber fruta.',['Busca el escalón que se repite: ¿cuántos pasos tiene y en cuál hay que saltar?','La fruta puede estar en cualquier casilla del escalón. ¿Después de qué pasos hay que preguntar?'],
+ {...UN_TOQUE,tope:mochila(sol),palR:dosPal('sa','pa','re','I'),v:[1,2,3].map(q=>{const a=huerto(q,['der','der','fre'],4,1,'K','k',[]),b=huerto(q+20,['fre','der'],4,0,'S','s',BR);a[a.length-2][2]=a[a.length-2][2][0]+'p';return{m:junta(a,b,1)}}),sol})}
+{const sol=[[K('KeyE',Re(6,OL('der')),Re(4,OL('fre')),en('listo'))],[V('listo',Re(5,OL('der')),Re(5,OL('fre')))]];
+MAS('t2',1,'Lava y grietas en un camino que dobla. Los robots van sueltos, pero uno le abre el paso al otro.',['Cada lado tiene dos peligros. ¿Cuántas veces hay que repetir?','Las dos preguntas del «o» tienen dirección. ¿Cambiaste las dos en la esquina?'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[['der',tramo(8,'xL',q)],['fre',[...tramo(5,'xL',q+3),'p']]],[['der',[...BR,...tramo(4,'L',q+6)]],['fre',tramo(7,'xL',q+8)]]]),sol})}
+{const ab2=(q,d,i)=>[d,[['x','L',''][(q*2+i*i+i)%3],'']],sol=[[K('KeyE',Re(4,OL('der',[pa('der'),pa('der')]),pa('fre')),en('listo')),V('ya crucé',Re(3,OL('der')))],[V('listo',Re(2,pa('der')),Re(3,OL('fre',[pa('fre'),pa('fre')]),OL('der',[pa('der'),pa('der')])),en('ya crucé'))]];
+MAS('t2',2,'La ladera en escalones: cada uno mide dos casillas y la primera puede tener lava o estar rota.',['Los dos caminos del «si» tienen que llegar a la misma casilla.','Kipu espera al final: el último puente lo pone Sisa y después todavía hay peligros.'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[...Array.from({length:4},(_,i)=>[ab2(q,'der',i),['fre',[i===3?'p':'']]]).flat(),['der',['H',...tramo(3,q%2?'x':'L',q)]]],[['der',BR],...Array.from({length:3},(_,i)=>[ab2(q+1,'fre',i),ab2(q,'der',i+1)]).flat().map(([d,s],i)=>[d,i===5?[s[0],'q']:s])]],{tope:'',aire:0}),sol})}
+// Tarabita: K0 y K1 son lo que hay antes y después del cable, y S el camino de Sisa
+const cable=(K0,K1,S,viento)=>{const a=['1K',...K0,'1a','.','.','.','.','1A',...K1,'1k','1r'],b=['1S','1j',...S,'1s','1r'],n=Math.max(a.length,b.length),f=l=>[...l,...Array(n-l.length).fill('.')].join(' ');return{m:[f(a),f([]),f([]),f(b)].join('/'),viento}},VIENTO=[[12,48,41,24,52,18,44,31,14],[36,52,19,44,55,16,41,27,33],[38,17,46,35,14,50,43,26,21]],W3=t=>t.split(' ');
+{const sol=[[K('KeyE',en('listo'),Re(9,EH(At('grieta',1)),pa('der')))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,20))),so(),Re(6,EH(At('reja',1)),pa('der')))]];
+MAS('t3',1,'El viento está más bravo: la tarabita solo sale con menos de 20. Y Sisa tiene dos rejas en su camino.',['Kipu abre las dos rejas en momentos distintos. ¿Cuándo tiene que preguntar Sisa?','Preguntar antes de cada paso también se puede repetir.'],
+ {tar:20,traba:1,v:[[W3('1 1'),W3('1 1p 1 1 1q'),W3('1m 1 1M 1')],[W3('1'),W3('1 1 1p 1 1 1q'),W3('1 1m 1M 1')],[W3('1 1 1'),W3('1p 1 1 1q'),W3('1m 1 1 1M')]].map((q,i)=>cable(...q,VIENTO[i])),tope:mochila(sol,'pa so gm'),sol,guion:[[0,'t','KeyE']]})}
+{const at=(s,no=0,n)=>At(s,no,n),sol=[[K('KeyE',en('listo'),Re(10,EH(Y(at('grieta',1),at('reja',1))),pa('der')))],[V('listo',pa('der'),EH(Y(at('cargada'),at('viento',0,25))),so(),Re(6,EH(at('reja',1)),pa('der')))]];
+MAS('t3',2,'Ahora las rejas se turnan: Kipu abre la de Sisa y Sisa abre la de Kipu. Nadie sabe cuánto va a tardar el otro.',['¿Qué dos cosas tienen que ser ciertas para que Kipu pueda dar el siguiente paso?','Un solo «repetir» con una buena pregunta sirve para el cable, el piso y la reja.'],
+ {tar:25,traba:1,tope:mochila(sol,'pa so'),v:[[W3('1 1'),W3('1 1p 1 1M 1 1'),W3('1m 1 1q 1')],[W3('1'),W3('1p 1 1 1 1 1M 1'),W3('1 1m 1 1q')],[W3('1 1 1'),W3('1 1 1p 1M 1'),W3('1 1m 1q 1')]].map((q,i)=>cable(...q,VIENTO[2-i])),sol,guion:[[0,'t','KeyE']]})}
+{const sol=[[K('KeyE',Re(7,OL('der'),CO()),Re(6,OL('fre'),CO()),en('listo'))],[V('listo',Re(6,OL('der'),CO()),Re(5,OL('fre'),CO()))]];
+MAS('t4',1,'El huerto dobla. Lava, grietas y fruta a los dos lados de la esquina.',['¿Cuántas casillas tiene cada lado? Resten una por cada salto largo.','Solo las preguntas del camino tienen dirección. La de la fruta, no.'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[['der',tramo(9,'xLbbW',q)],['fre',[...tramo(6,'xbU',q+3),'p']]],[['der',[...BR,...tramo(5,'Lb',q+6)]],['fre',tramo(7,'xLbB',q+8)]]]),sol})}
+{const sol=[[K('KeyE',Re(5,OL('der'),CO()),Re(5,OL('fre'),CO()),en('listo')),V('ya crucé',Re(5,OL('der'),CO()))],[V('listo',Re(2,pa('der')),Re(5,OL('fre'),CO()),en('ya crucé'),Re(6,OL('der'),CO()))]];
+MAS('t4',2,'Tres tramos, dos relevos y fruta en todas partes. Si se olvidan de una sola, no ganan.',['Kipu trabaja en dos momentos: antes y después de que Sisa le ponga el puente.','Prueben tramo por tramo. ¿Cuántas repeticiones pide cada uno?'],
+ {...UN_TOQUE,tope:mochila(sol),v:tres(q=>[[['der',tramo(7,'xLbB',q)],['fre',[...tramo(5,'xb',q+3),'p']],['der',['H',...tramo(5,'Lbb',q+9)]]],[['der',BR],['fre',[...tramo(5,'xbW',q+6),'q']],['der',tramo(8,'xLbbU',q+8)]]],{aire:0}),sol})}
+{const sol=[[K('KeyE',en('listo'),pa('der'),pa('der'),EH(At('grieta',1)),Re(9,OL('der')))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,20))),so(),EH(At('reja',1)),Re(10,OL('der')))]];
+MAS('t5',1,'Un Pailón más largo: más lava, más grietas y la tarabita solo sale con el viento a menos de 20.',['Después de la cabina, el camino de los dos es la misma clase de problema. ¿Tienen que contar igual?','Sisa espera la reja una sola vez. Después ya no hay nada que esperar.'],
+ {tar:20,traba:1,tope:mochila(sol,'sl E so'),v:[1,2,3].map(q=>cable(['1'],[...tramo(9,'xLx',q).map(c=>'1'+c),'1p'],['1m','1',...tramo(9,'LxL',q+4).map(c=>'1'+c)],VIENTO[q-1])),sol,guion:[[0,'t','KeyE']]})}
+{const sol=[[K('KeyE',en('listo'),pa('der'),pa('der'),EH(At('grieta',1)),Re(9,OL('der'),CO()))],[V('listo',pa('der'),EH(Y(At('cargada'),At('viento',0,25))),so(),EH(At('reja',1)),Re(9,OL('der'),CO()))]];
+MAS('t5',2,'Todo Tungurahua en un solo toque: tarabita, viento, lava, grietas y guaytambos maduros sin gusano.',['Tres clases de preguntas: para esperar, para avanzar y para cosechar. ¿Dónde va cada una?','Escriban primero el programa que solo cruza. Cuando funcione, agreguen la cosecha.'],
+ {tar:25,traba:1,todas:1,fruta:'Guaytambos',sens:['grieta','lava','madura','gusano','reja','cargada','viento'],palR:[['K','V','pa','sl','re','en','R','I','E','eh'],['V','pa','sl','so','re','en','R','I','E','eh']],tope:mochila(sol,'sl E so I re'),v:[1,2,3].map(q=>cable(['1'],[...tramo(9,'xLbbU',q).map(c=>'1'+c),'1p'],['1m','1',...tramo(8,'xLbWb',q+4).map(c=>'1'+c)],VIENTO[3-q])),sol,guion:[[0,'t','KeyE']]})}
+</script>
+<script>
+"use strict";
+// Dificultades del mundo automático: 1 difícil, 2 experto. Aquí los mapas también salen de los programas.
+// Camino de un programa automático. o.muro: 1 pone un árbol donde el camino dobla; 2 pone además otro a la derecha cuando dobla a la izquierda
+function huella(P,ini,fin,{d=1,muro=0,x=0,z=0,h=1}={}){const C=[[x,z,h,ini]],M=[],F=P.filter(q=>q.t==='F'),val=(v,n)=>v==='n'?n:v&&v.op?(v.op==='*'?val(v.a,n)*val(v.b,n):v.op==='-'?val(v.a,n)-val(v.b,n):val(v.a,n)+val(v.b,n)):v,u=()=>C[C.length-1],an=j=>{const c=u();C.push([c[0]+DX[d],c[1]+DZ[d],c[2]+j,''])},arbol=k=>{const c=u();M.push([c[0]+DX[k],c[1]+DZ[k],c[2]+'t'])};
+ (function va(l,n){for(const q of l){if(q.t==='R')for(let i=0,m=val(q.n,n);i<m;i++)va(q.b,n);else if(q.t==='av')for(let i=0,m=val(q.n,n);i<m;i++)an(0);else if(q.t==='sj')an(1);
+  else if(q.t==='gi'){if(muro)arbol(d);if(muro>1)arbol((d+1)%4);d=(d+3)%4}else if(q.t==='gd'){if(muro)arbol(d);d=(d+1)%4}else if(q.t==='re')u()[3]='b';else if(q.t==='po')u()[3]='V';else if(q.t==='fn')va(F.find(f=>f.f===q.f).b,val(q.n,n));else if(q.t==='_')u()[3]=q.o}})(P.filter(q=>q.t!=='F').flatMap(q=>'GV'.includes(q.t)?q.b:[q]),0);
+ const c=u();if(fin){if(c[3]&&!C[C.length-2][3])C[C.length-2][3]=c[3];c[3]=fin}return[...M.filter(m=>!C.some(q=>q[0]===m[0]&&q[1]===m[1])),...C.map(([x,z,h,o])=>[x,z,h+o])]}
+const solos=(k,s,o={})=>({v:[{m:junta(huella(k,'K','k',o),huella(s,'S','s',o),1,o.dx||0)}],sol:limpiaP([k,s])});
+// Versiones que cambian: f(datos) devuelve los dos recorridos
+const cambia3=(datos,f,o={})=>datos.map(q=>{const[a,b]=f(...q);return{m:junta(huella(a,'K','k',o),huella(b,'S','s',o),1,o.dx||0)}});
+// Ni un bloque más: los que usa el robot que más necesita
+const exacto=o=>({...o,max:Math.max(...o.sol.map(contar))}),AV=av,hasta=(s,...b)=>HQ(s,0,...(b.length?b:[av(1)])),orilla=(...b)=>HQ('piso',1,...(b.length?b:[av(1)]));
+
+// ---------- Napo
+MAS('n1',1,'Dos puentes y varias curvas. Cuenten bien: los dos programas corren al mismo tiempo.',['Cada puente aparece cuando el compañero pisa su placa, y ya no se quita.','Escriban debajo de cada bloque en qué turno termina.'],
+ {pal:['G','av','gi','gd','re'],...solos([G(av(1),Mk('p'),av(2),re(),gi(),av(2),gd(),av(1),Mk('H'),av(2),re(),gd(),av(2))],[G(av(2),re(),gd(),av(2),Mk('h'),gi(),av(1),Mk('q'),av(2),re(),gd(),av(2))])});
+MAS('n1',2,'Kipu llega antes de tiempo y el puente todavía no está. Aquí no hay «esperar»: ¿cómo gasta turnos sin caerse?',['¿Qué bloques gastan un turno y dejan al robot en el mismo lugar?','Girar para un lado y luego para el otro deja al robot igual que antes, pero dos turnos después.'],
+ {pal:['G','av','gi','gd','re'],...solos([G(av(1),Mk('p'),av(2),re(),gi(),gd(),gi(),gd(),gi(),gd(),av(1),Mk('H'),av(1),Mk('H'),gd(),av(2),re(),av(1))],[G(av(2),re(),gd(),av(1),Mk('h'),av(2),re(),gi(),av(1),Mk('q'),av(1),gd(),av(2),re(),av(1))])});
+{const k=[G(av(2),re()),V('listo',av(1),Mk('h'),av(1),Mk('h'),av(1),Mk('q'),en('ya crucé')),V('ayuda',gi(),av(2),gd(),av(1))],s=[G(av(2),Mk('y'),av(1),gd(),av(1),Mk('p'),en('listo')),V('ya crucé',gi(),av(1),Mk('H'),av(1),Mk('H'),av(1),en('ayuda'),av(1))];
+MAS('n2',1,'El capibara sigue ahí. Esta vez los dos necesitan que el otro se quede en su placa.',['¿Cuántos mensajes hacen falta para que crucen los dos?','Quien está en la placa no se mueve hasta que le avisen que ya cruzaron.'],
+ {v:[2,7,12].map(cap=>({...solos(k,s).v[0],cap})),sol:limpiaP([k,s])})}
+{const msg=['listo','ya crucé','sigue','ayuda','gracias'],k=[G(av(1),re()),V('listo',av(1),Mk('h'),av(1),Mk('h'),av(1),Mk('q'),en('ya crucé')),V('sigue',gi(),av(1),Mk('h'),av(1),gd(),av(1),Mk('q'),en('ayuda')),V('gracias',av(2))],
+ s=[G(av(2),Mk('y'),av(1),Mk('p'),en('listo')),V('ya crucé',av(1),Mk('H'),av(1),gd(),av(1),Mk('p'),en('sigue')),V('ayuda',gi(),av(1),Mk('H'),av(1),Mk('H'),av(1),re(),en('gracias'),av(1))];
+MAS('n2',2,'Cuatro cruces, cuatro placas y un capibara sin horario. Cada uno sostiene al otro dos veces.',['Escriban la conversación completa: quién pisa, quién cruza y qué dice al terminar.','Si un mensaje se usa dos veces, los dos programas empiezan de nuevo. ¿Cuántos nombres distintos necesitan?'],
+ {msg,todo:1,v:[2,6,11].map(cap=>({...solos(k,s).v[0],cap})),sol:limpiaP([k,s])})}
+{const sol=[[V('listo',hasta('placa'),en('ya crucé')),V('ayuda',hasta('base'))],[G(hasta('placa'),en('listo')),V('ya crucé',hasta('base'),en('ayuda'))]];
+MAS('n3',1,'Ahora los dos ríos cambian de ancho. Kipu cruza el suyo y se queda para que cruce Sisa.',['¿Hasta dónde puede caminar cada uno sin que el otro haga nada?','Cada uno usa dos condiciones distintas en dos momentos.'],
+ {v:cambia3([[2,3,1,2,4,2,3],[4,1,3,1,6,1,1],[1,4,2,3,2,3,2]],(a,w,b,c,e,w2,f)=>[[av(a),...Re(w,av(1),Mk('h')).b.length?Array(w).fill([av(1),Mk('h')]).flat():[],av(b),Mk('q'),av(c)],[av(e),Mk('p'),av(1),...Array(w2).fill([av(1),Mk('H')]).flat(),av(f)]]),sol})}
+{const sol=[[G(orilla(),gd(),orilla(),en('listo')),V('ya crucé',gi(),hasta('placa'),en('ayuda'),gi(),hasta('base'))],[V('listo',hasta('placa'),gi(),en('ya crucé')),V('ayuda',orilla(),gd(),hasta('base'))]];
+MAS('n3',2,'Ríos, curvas y nada que se pueda contar. Donde se acaba el piso, a veces hay que girar y a veces hay que esperar.',['Dividan el camino en tramos rectos. ¿Qué cambia al final de cada uno?','«No hay piso adelante» sirve para llegar a una esquina y también a la orilla de un río.'],
+ {v:cambia3([[2,2,1,2,2,3,2,2],[4,1,2,1,3,2,3,1],[1,3,3,3,1,4,1,3]],(a,b,w,c,e,f,g,h)=>[[av(a),gd(),av(b),gi(),...Array(w).fill([av(1),Mk('h')]).flat(),av(c),Mk('q'),gi(),av(e)],[av(f),Mk('p'),gi(),...[av(1),Mk('H')],av(g),gd(),av(h)]]),sol})}
+{const sol=[[G(hasta('pared'),gd(),hasta('pared'),gi(),hasta('placa'),en('listo')),V('ya crucé',hasta('base'))],[V('listo',hasta('pared'),gi(),hasta('pared'),gd(),hasta('placa'),en('ya crucé'),hasta('base'))]];
+MAS('n4',1,'El río dobla dos veces, para un lado y después para el otro. Ningún tramo mide lo mismo.',['En cada esquina hay un árbol. ¿Qué se repite en cada tramo y qué cambia?','Kipu dobla primero a la derecha y después a la izquierda. ¿Y Sisa?'],
+ {d:[1,1],v:cambia3([[3,2,1,2,3,2,2,1],[5,3,2,1,1,3,1,2],[2,4,1,3,4,1,3,3]],(a,b,c,e,f,g,h,i)=>[[av(a),gd(),av(b),gi(),av(c),Mk('p'),av(1),Mk('H'),av(e)],[av(1),Mk('h'),av(f),gi(),av(g),gd(),av(h),Mk('q'),av(i)]],{muro:1}),sol})}
+{const sol=[[G(hasta('pared'),gd(),hasta('placa'),en('listo')),V('ya crucé',hasta('pared'),gi(),av(1),hasta('placa'),en('ayuda'),av(1),hasta('base'))],[V('listo',hasta('pared'),gi(),hasta('placa'),en('ya crucé')),V('ayuda',hasta('pared'),gd(),en('gracias'),hasta('base'))]];
+sol[0][1].b=[hasta('pared'),gi(),hasta('placa'),en('ayuda')];sol[0].push(V('gracias',hasta('base')));
+MAS('n4',2,'Cinco tramos en un río que nadie midió. Los puentes duran solo mientras alguien está en la placa.',['¿Quién sostiene el puente en cada tramo y quién le avisa que ya puede irse?','Hagan un dibujo con las paradas de cada uno: esquina, placa, esquina, base.'],
+ {d:[1,1],traba:0,msg:['listo','ya crucé','ayuda','gracias'],v:cambia3([[3,1,2,2,2,2,1,2],[2,3,1,3,4,1,2,1],[4,2,3,1,3,3,1,3]],(a,b,c,e,f,g,h,i)=>[[av(a),gd(),av(b),Mk('p'),av(1),Mk('H'),av(c),gi(),av(e),Mk('p'),av(2)],[av(1),Mk('h'),av(f),gi(),av(g),Mk('q'),av(1),Mk('h'),av(h),gd(),av(i)]],{muro:1}),sol})}
+{const S2=(s='pared',no=0)=>({t:'E',c:{s,no},b:[gd(),SA(s,no,gi(),gi())],e:[av(1)]}),cam=(l,g,m={})=>l.flatMap((n,i)=>[...(i?[g[i-1]>0?gd():gi()]:[]),...Array.from({length:n},(_,j)=>[av(1),...(m[i+','+j]?[Mk(m[i+','+j])]:[])]).flat()]),
+ D=[[[2,3,2,3],[1,-1,1],[3,2,3],[-1,1]],[[3,2,3,2],[-1,1,1],[2,3,2,2],[1,-1,-1]],[[2,2,3],[1,-1],[3,2,2,3],[1,1,-1]]],pal=['G','V','av','gi','gd','en','H','I','E'];
+MAS('n5',1,'Los caminos ya no doblan siempre para el mismo lado. En cada árbol hay que averiguar por dónde sigue.',['Gira a un lado y vuelve a preguntar. ¿Y si ahí también hay un árbol?','Si te equivocaste de lado, dos giros te dejan mirando al otro.'],
+ {pal,v:cambia3(D,(a,g,b,j)=>[cam(a,g,{'0,0':'h','1,0':'q'}),cam(b,j,{'1,0':'p','1,1':'H'})],{muro:2}),
+ sol:[[V('listo',hasta('placa',S2()),en('ya crucé'),hasta('base',S2()))],[G(hasta('placa',S2()),en('listo')),V('ya crucé',hasta('base',S2()))]]});
+MAS('n5',2,'Sin árboles y con piezas regadas. Un programa que encuentre cualquier camino, sin importar cómo doble.',['Sin árboles, la esquina se reconoce porque ya no hay piso adelante.','En cada vuelta del «repetir» pasan dos cosas: decidir hacia dónde ir y ver si hay algo que recoger.'],
+ {pal:['G','V','av','gi','gd','re','en','H','I','E'],cond:['piso','pieza','base'],todo:1,traba:1,...(sol=>({sol,max:contar(sol[0])}))([[G(hasta('base',S2('piso',1),SA('pieza',0,re())),en('listo'))],[V('listo',hasta('base',S2('piso',1),SA('pieza',0,re())))]]),
+ v:cambia3([[[3,2,3,2,2],[1,1,-1,-1],[2,3,2,3],[-1,1,1]],[[2,3,3,2],[-1,1,1],[4,2,2,2],[1,-1,1]],[[4,2,2,3],[1,-1,-1],[2,2,3,2,2],[1,1,-1,1]]],(a,g,b,j)=>[cam(a,g,{'0,1':'b','1,1':'b','2,0':'b','2,1':'p'}),cam(b,j,{'0,0':'h','0,1':'b','1,1':'b','2,0':'b','3,1':'b'})])})}
+
+// ---------- Orellana
+const tablas=(k,s,o={})=>exacto({palR:[['G','V','av','gi','gd','po','en','R'],['G','V','av','gi','gd','re','en','R']],todo:1,traba:1,...solos(k,s),...o});
+MAS('h1',1,'La pasarela baja en escalones largos. Cada escalón tiene dos lados distintos.',['¿Cuántos «repetir» caben dentro del grupo grande?','Los dos giros del escalón son para lados contrarios.'],
+ tablas([G(Re(3,Re(4,...PON()),gd(),Re(2,...PON()),gi()),av(1),Mk('p'),av(1),en('listo'))],[V('listo',av(1),Mk('m'),av(1),Re(3,Re(3,...REC()),gd(),Re(2,...REC()),gi()),av(1))]));
+MAS('h1',2,'Un «repetir» dentro de otro, dentro de otro. Los bloques están contados.',['Busquen primero el grupo más pequeño, después el que lo contiene y al final el más grande.','Tapen con la mano todo menos la primera parte. ¿Cuántas veces aparece igual en el resto?'],
+ tablas([G(Re(2,Re(3,Re(2,...PON()),gd(),av(1),gi()),av(2)),Mk('p'),av(1),en('listo'))],[V('listo',av(1),Mk('m'),av(1),Re(3,Re(2,Re(2,...REC()),gd(),av(1),gi()),av(2)))]));
+MAS('h2',1,'Ida y vuelta: el camino va, dobla y regresa, como quien ara un terreno.',['Al final de cada fila hay dos giros para el mismo lado; en la siguiente, dos para el otro.','El grupo que se repite tiene dos filas, no una.'],
+ tablas([V('listo',av(1),Mk('m'),av(1),Re(2,Re(3,...PON()),gd(),av(2),gd(),Re(3,...PON()),gi(),av(2),gi()),av(1))],[G(Re(2,Re(4,...REC()),gd(),av(2),gd(),Re(4,...REC()),gi(),av(2),gi()),av(1),Mk('p'),av(1),en('listo'))]));
+MAS('h2',2,'Un zigzag con cuatro lados que no miden lo mismo y tablas también en las vueltas.',['Escriban los cuatro lados en fila: cuántos pasos y hacia dónde gira cada uno.','Sisa y Kipu no tienen el mismo dibujo. Cada uno tiene que encontrar el suyo.'],
+ tablas([V('listo',av(1),Mk('m'),av(1),Re(2,Re(4,...PON()),gd(),Re(2,...PON()),gd(),Re(2,...PON()),gi(),Re(2,...PON()),gi()),av(1))],[G(Re(2,Re(2,Re(2,...REC()),gi(),av(1),gd()),gd(),Re(4,...REC()),gi()),av(1),Mk('p'),av(1),en('listo'))]));
+{const lad=(l,x)=>l.flatMap((n,i)=>[...Array(n).fill([av(1),x]).flat(),i%2?gi():gd()]),o={cond:['pared','base'],palR:[['G','V','av','gi','gd','po','en','R','H'],['G','V','av','gi','gd','re','en','R','H']],todo:1,traba:1};
+MAS('h3',1,'Un zigzag de seis lados y ninguno mide lo mismo. En cada esquina hay un árbol.',['Dentro del grupo van dos lados: uno que dobla a la derecha y otro a la izquierda.','Son seis lados. ¿Cuántas veces se repite el grupo?'],
+ exacto({...o,v:cambia3([[[3,2,2,3,2,2],[2,3,2,2,3,2]],[[2,3,3,2,2,3],[3,2,3,2,2,2]],[[4,2,2,2,3,2],[2,2,2,3,2,3]]],(a,b)=>[[...lad(a,PO()),av(1),Mk('p'),av(1)],[av(1),Mk('h'),...lad(b,re()),av(1)]],{muro:1}),
+ sol:[[G(Re(3,hasta('pared',...PON()),gd(),hasta('pared',...PON()),gi()),av(2),en('listo'))],[V('listo',Re(3,hasta('pared',...REC()),gd(),hasta('pared',...REC()),gi()),av(1))]]}));
+const k=l=>l.flatMap((n,i)=>[...Array(n+1).fill(i%2?[av(1),PO()]:[av(1)]).flat(),i%2?gi():gd()]),s=l=>l.flatMap((n,i)=>[...Array(n).fill(i%2?[av(1)]:[av(1),re()]).flat(),i%2?gd():gi()]);
+MAS('h3',2,'Kipu pone tablas solo en los lados que vienen hacia el frente. Sisa recoge solo en los que van hacia la derecha. Nada tiene medida fija.',['Son dos lados que se repiten. ¿En cuál se trabaja y en cuál solo se camina?','Kipu y Sisa doblan al revés: el orden de los giros no es el mismo.'],
+ exacto({...o,v:cambia3([[[2,1,1,2],[2,3,3,2]],[[1,2,2,1],[4,2,2,2]],[[3,1,1,1],[2,2,4,3]]],(a,b)=>[[...k(a),av(1),Mk('p'),av(1)],[av(1),Mk('h'),...s(b),av(1)]],{muro:1}),
+ sol:[[G(Re(2,hasta('pared'),gd(),hasta('pared',...PON()),gi()),av(2),en('listo'))],[V('listo',Re(2,hasta('pared',...REC()),gi(),hasta('pared'),gd()),av(1))]]}))}
+{const o={traba:0,msg:['listo','fin'],palR:[['G','V','av','gi','gd','po','en','es','R'],['G','V','av','gi','gd','re','en','es','R']]},S1=(n,...x)=>[av(1),Mk('h'),Re(n,...REC()),...x];
+const k1=[G(Re(4,Re(2,...PON()),av(1),Mk('p'),en('listo'),es(1),av(1),gd(),av(1),gi()),av(1),en('fin'))],s1=[...Array(4).fill(S1(3)).flat(),av(1)],mapa=(k,s)=>[{m:junta(huella(k,'K','k'),huella(s,'S','s'))}];
+MAS('h4',1,'Cuatro miradores en una pasarela que baja. El puente dura solo mientras Kipu está encima, y no hay turnos de sobra.',['¿Cuántos turnos necesita Sisa para pasar el puente desde que recibe el mensaje?','El programa de Sisa hace un solo tramo. Se repite solo, cada vez que llega el mensaje.'],
+ exacto({...o,v:mapa(k1,s1).map(v=>({...v,lim:0})),sol:limpiaP([k1,[V('listo',av(1),Re(3,...REC())),V('fin',av(1))]])}));
+const k2=[G(Re(2,Re(3,...PON()),av(1),Mk('p'),en('listo'),es(3),gd(),Re(2,...PON()),av(1),Mk('p'),en('listo'),es(3),gi()),av(1),en('fin'))],s2=[...Array(4).fill([av(1),Mk('h'),av(1),Mk('h'),...REC(),gd(),...REC(),gi()]).flat(),av(1)];
+
+MAS('h4',2,'Puentes de dos casillas y miradores en cada esquina. Hay que medir la espera al turno exacto.',['El mensaje tarda un turno en llegar. Cuenten desde ahí hasta que Sisa salga del puente.','Si Kipu avisa muy pronto otra vez, Sisa todavía está ocupada. ¿Qué pasa entonces con el puente?'],
+ exacto({...o,v:mapa(k2,s2),sol:limpiaP([k2,[V('listo',av(2),...REC(),gd(),...REC(),gi()),V('fin',av(1))]])}))}
+{const o={palR:[['G','V','av','sj','gi','gd','po','en','R'],['G','V','av','sj','gi','gd','re','en','R']],msg:['listo','ya crucé']};
+MAS('h5',1,'La escalera rodea el ceibo: sube, dobla y vuelve a subir. Al final cada uno necesita al otro.',['En cada piso del ceibo hay tablas, una grada y un giro.','«Saltar» sube una grada y avanza una casilla: cuéntenla en el camino.'],
+ tablas([G(Re(3,Re(3,...PON()),sj(),gd(),Re(2,...PON()),gi()),av(1),Mk('p'),en('listo')),V('ya crucé',av(1),Mk('H'),av(1))],[V('listo',av(1),Mk('h'),av(1),Re(2,Re(2,Re(2,...REC()),gd(),av(1),gi()),sj()),av(1),Mk('q'),en('ya crucé'),av(1))],o));
+MAS('h5',2,'La copa completa: los dos suben, los dos trabajan y cada bloque cuenta.',['Hay tres grupos, uno dentro de otro. Empiecen por el más pequeño.','Prueben con «Paso» y miren dónde se separa el robot del camino.'],
+ tablas([G(Re(2,Re(2,Re(2,...PON()),sj(),PO()),gd(),av(2),gi()),av(1),Mk('p'),en('listo')),V('ya crucé',av(1),Mk('H'),Re(2,sj(),PO()),av(1))],[V('listo',av(1),Mk('h'),av(1),Re(2,Re(3,Re(2,...REC()),gd(),av(1),gi()),sj(),re()),av(1),Mk('q'),en('ya crucé'),av(1))],o))}
+
+// ---------- Morona Santiago
+const SUMAL=q=>q.reduce((a,b)=>a+b,0),D6=n=>[...Array(n).fill([av(1),Mk('d')]).flat()];
+{const k=[G(av(1),Mk('d'),PV('primero','letrero'),av(1),Mk('d'),PV('segundo','letrero'),av(2),Mk('T'),TC('segundo'),TC('primero'),en('listo')),V('ya crucé',av(1),Mk('M'),av(2))],
+ s=[V('listo',av(1),Mk('m'),av(1),Mk('d'),PV('primero','letrero'),gd(),av(2),Mk('d'),PV('segundo','letrero'),av(1),Mk('Y'),TC('segundo'),TC('primero'),en('ya crucé'),av(1))];
+MAS('a1',1,'Dos letreros y un solo teclado, que pide los números al revés: primero el último que vieron.',['¿Alcanza una sola caja para guardar dos números?','Lo que se guarda en una caja borra lo que había antes. Con dos nombres distintos no se pierde nada.'],
+ {pal:['G','V','av','gi','gd','tc','en','va'],vars:['primero','segundo'],at:['primero','segundo','letrero'],v:[[7,3,5,9],[4,8,2,6],[12,5,10,3]].map(n=>({...solos(k,s).v[0],num:n,clave:[[n[1],n[0]],[n[3],n[2]]]})),sol:limpiaP([k,s])})}
+{const TR=['a','b','c'],LE=TR.flatMap(v=>[av(1),Mk('d'),PV(v,'letrero')]),k=[G(...LE,av(1),Mk('T'),TC('c'),TC('a'),TC('b'),en('listo')),V('ya crucé',av(1),Mk('M'),av(2))],
+ s=[V('listo',av(1),Mk('m'),...LE,av(1),Mk('Y'),TC('b'),TC('c'),TC('a'),TC('b'),en('ya crucé'),av(1))];
+MAS('a1',2,'Tres números y dos claves. La de Kipu: tercero, primero, segundo. La de Sisa: segundo, tercero, primero y otra vez el segundo.',['Pongan un nombre a cada caja y escriban al lado qué letrero guarda.','Una caja se puede usar las veces que quieran: el número sigue ahí.'],
+ {pal:['G','V','av','tc','en','va'],vars:TR,at:[...TR,'letrero'],v:[[7,3,5,9,2,6],[4,8,2,6,11,1],[12,5,10,3,8,7]].map(n=>({...solos(k,s).v[0],num:n,clave:[[n[2],n[0],n[1]],[n[4],n[5],n[3],n[4]]]})),sol:limpiaP([k,s])})}
+{const msg=['primero','segundo','puerta'],k=[V('primero',av(2),Mk('T'),TC('dato')),V('segundo',TC('dato'),av(1),Mk('d'),EX('primero','letrero'),av(2),Mk('d'),EX('segundo','letrero')),V('puerta',av(1),Mk('M'),av(2))],
+ s=[G(av(1),Mk('d'),EX('primero','letrero'),av(2),Mk('d'),EX('segundo','letrero')),V('primero',av(1),Mk('m'),av(1),Mk('Y'),TC('dato')),V('segundo',TC('dato'),en('puerta'),av(2))];
+MAS('a2',1,'Cada teclado pide dos números, y los dos letreros los ve el otro. Hay que enviarlos en orden.',['Si los dos números viajan con el mismo nombre de mensaje, ¿cómo sabe el otro cuál es cuál?','Cada mensaje tiene su propio «al recibir», con su propio dato.'],
+ {msg,v:[[4,9,8,3],[7,2,5,11],[1,10,14,6]].map(n=>({...solos(k,s).v[0],num:n,clave:[[n[2],n[3]],[n[0],n[1]]]})),sol:limpiaP([k,s])})}
+{const msg=['primero','segundo','puerta'],k=[V('primero',av(2),Mk('T'),PV('caja','dato')),V('segundo',TC('dato'),TC('caja'),av(1),Mk('d'),EX('primero','letrero'),av(1),Mk('d'),EX('segundo','letrero')),V('puerta',av(1),Mk('M'),av(2))],
+ s=[G(av(1),Mk('d'),EX('primero','letrero'),av(1),Mk('d'),EX('segundo','letrero')),V('primero',av(1),Mk('m'),PV('caja','dato'),av(1),Mk('Y')),V('segundo',TC('dato'),TC('caja'),TC('dato'),en('puerta'),av(2))];
+MAS('a2',2,'Los teclados piden los números al revés de como se ven. El de Sisa, además, repite el que tecleó primero.',['El «dato recibido» se pierde cuando termina el programa de ese mensaje. ¿Dónde lo guardan?','Un robot puede guardar un número ahora y teclearlo cuando llegue otro mensaje.'],
+ {pal:['G','V','av','tc','en','ex','va'],msg,vars:['caja'],at:['caja','letrero','dato'],v:[[4,9,8,3],[7,2,5,11],[1,10,14,6]].map(n=>({...solos(k,s).v[0],num:n,clave:[[n[3],n[2]],[n[1],n[0],n[1]]]})),sol:limpiaP([k,s])})}
+{const sol=[[G(hasta('placa',av(1),SU('total','letrero')),EX('número','total')),V('número',av(1),TC('dato'),hasta('base'))],[V('número',av(2),TC('dato'),hasta('placa',av(1),SU('cuenta',1)),EX('número','cuenta'),hasta('base'))]];
+MAS('a3',1,'Ya no se sabe cuántos letreros hay. Kipu suma hasta llegar a la placa y Sisa cuenta sus pasos.',['«Repetir 4 veces» ya no sirve: cambia en cada versión. ¿Qué marca el final?','Donde no hay letrero, el letrero vale 0. Sumarlo no cambia nada.'],
+ {traba:0,v:[[[3,5,2,4,6],3],[[6,1,7],5],[[2,9,4,8,1,3],2]].map(([a,n])=>({num:a,clave:[[SUMAL(a)],[n]],m:junta(huella([...D6(a.length),av(1),Mk('q'),av(1),Mk('Y'),av(1),Mk('M'),av(2)],'K','k'),huella([av(2),Mk('T'),av(1),Mk('m'),...Array(n-2).fill(av(1)),av(1),Mk('p'),av(2)],'S','s'))})),sol})}
+{const msg=['número','cuántos','puerta'],sol=[[G(hasta('placa',av(1),SU('total','letrero'),SU('cuenta',1)),EX('número','total'),EX('cuántos','cuenta')),V('número',av(1),TC('dato')),V('cuántos',TC('dato'),hasta('base'))],[V('número',av(2),TC('dato')),V('cuántos',TC('dato'),hasta('placa',av(1),SU('total','letrero'),SU('cuenta',1)),EX('número','total'),EX('cuántos','cuenta'),av(2))]];
+MAS('a3',2,'Los dos suman y los dos cuentan pasos hasta su placa. Cada teclado pide dos números del compañero: la suma y los pasos.',['Dentro del mismo «repetir» se pueden cambiar dos cajas a la vez.','Son dos envíos seguidos con nombres distintos. El que recibe teclea primero la suma.'],
+ {msg,traba:0,v:[[[3,5,2],[4,6,1,2]],[[6,1,7,9],[5,5]],[[2,9],[4,8,3]]].map(([a,b])=>({num:[...a,...b],clave:[[SUMAL(a),a.length+1],[SUMAL(b),b.length+2]],m:junta(huella([...D6(a.length),av(1),Mk('q'),av(1),Mk('Y'),av(1),Mk('M'),av(2)],'K','k'),huella([av(2),Mk('T'),av(1),Mk('m'),...D6(b.length),av(1),Mk('p'),av(2)],'S','s'))})),sol})}
+{const k=[G(...D6(1),PV('caja','letrero'),av(1),Mk('d'),PV('total',op('caja','+','letrero')),av(1),Mk('d'),PV('total',op('total','*','letrero')),EX('número','total')),V('número',av(2),Mk('Y'),TC(op('total','-','dato')),av(1),Mk('M'),av(2))],
+ s=[V('número',av(2),Mk('T'),TC('dato'),av(1),Mk('m'),av(1),Mk('d'),EX('número','letrero'),av(2))];
+MAS('a4',1,'Hay canastas grandes y canastas chicas: los dos primeros letreros. El tercero dice cuántos atados trae cada canasta. Sisa sabe cuántos se vendieron.',['¿Qué se junta primero: todas las canastas o los atados?','Una caja puede guardar una cuenta a medias y usarse en la siguiente cuenta.'],
+ {v:[[3,2,4,5],[2,4,3,7],[5,1,6,12]].map(n=>{const t=(n[0]+n[1])*n[2];return{...solos(k,s).v[0],num:n,clave:[[t],[t-n[3]]]}}),sol:limpiaP([k,s])})}
+{const k=[G(av(1),Mk('d'),PV('caja','letrero'),av(1),Mk('d'),PV('total',op('caja','*','letrero')),EX('número','total')),V('número',av(2),Mk('Y'),TC(op('dato','-','total')),av(1),Mk('M'),av(2))],
+ s=[G(av(1),Mk('d'),PV('caja','letrero')),V('número',av(1),Mk('T'),TC(op('dato','+','caja')),PV('total',op('dato','+','caja')),av(1),Mk('m'),av(1),Mk('d'),PV('total',op('total','*','letrero')),EX('número','total'),av(2))];
+MAS('a4',2,'Sisa tiene atados guardados y los junta con los de Kipu: ese es su teclado. Después multiplica todo por el precio. El teclado de Kipu pide ese dinero menos sus propios atados.',['Escriban la cuenta completa en papel con números inventados.','El dato que llega solo existe mientras corre ese programa. Si lo van a necesitar después, guárdenlo en una caja.'],
+ {v:[[3,4,5,2],[2,6,7,3],[4,5,1,4]].map(n=>{const t=n[0]*n[1],u=t+n[2];return{...solos(k,s).v[0],num:n,clave:[[u],[u*n[3]-t]]}}),sol:limpiaP([k,s])})}
+{const o={oper:1,traba:1,msg:['número','puerta','sobra'],pal:['G','V','av','tc','en','ex','va','su','H'],cond:['base','cmp']};
+const sol=[[G(HC(CM('total','>',30),av(1),SU('total','letrero'),SU('cuenta',1)),EX('número','cuenta')),V('puerta',hasta('base'),EX('sobra',op('total','-',30)))],[V('número',av('dato'),en('puerta')),V('sobra',av(1),TC('dato'),hasta('base'))]];
+MAS('a5',1,'Kipu carga hasta que el total pase de 30. Sisa se para tan lejos como letreros leyó él, y su teclado pide cuánto se pasó del 30.',['Son dos números distintos: cuántos letreros leyó y cuánto sobró. ¿Cuál se necesita primero?','Lo que sobra es una cuenta: el total menos algo.'],
+ {...o,v:[[9,7,8,3,6,5,2],[4,5,13,6,7,9,3],[12,8,5,9,3,4,1]].map(a=>{let t=0,n=0;while(t<=30)t+=a[n++];return{num:a,clave:[[t-30],[]],m:junta(huella([...D6(7),av(1),av(1),Mk('H'),av(2)],'K','k'),huella([...Array(n-1).fill(av(1)),av(1),Mk('q'),av(1),Mk('T'),av(1),Mk('m'),av(8-n)],'S','s'))}}),sol})}
+{const o={oper:1,traba:1,msg:['número','puerta','sobra'],pal:['G','V','av','tc','en','ex','va','su','H','I'],cond:['placa','base','cmp']};
+const sol=[[G(hasta('placa',av(1),SA('cmp'),SU('x',1))),V('puerta',hasta('base'))],[V('número',av('dato'))]];
+sol[0]=[G(hasta('placa',av(1),{t:'I',c:CM('letrero','>',5),b:[SU('total','letrero'),SU('cuenta',1)]}),EX('número','cuenta')),V('puerta',hasta('base'),EX('sobra','total'))];sol[1]=[V('número',av('dato'),en('puerta')),V('sobra',av(1),TC('dato'),hasta('base'))];
+MAS('a5',2,'La balanza solo cuenta los sacos de más de 5. Kipu avisa cuántos fueron, y al final, cuánto pesan juntos.',['Dentro del «repetir» hay que decidir en cada letrero: ¿este entra en la cuenta o no?','Si el letrero no pasa de 5, no cambia ninguna de las dos cajas.'],
+ {...o,v:[[9,3,8,2,6,5,7],[4,12,5,6,1,3],[7,5,8,9,10,2,6,11]].map(a=>{const g=a.filter(x=>x>5),n=g.length;return{num:a,clave:[[SUMAL(g)],[]],m:junta(huella([...D6(a.length),av(1),Mk('q'),av(1),Mk('H'),av(2)],'K','k'),huella([...Array(n-1).fill(av(1)),av(1),Mk('q'),av(1),Mk('T'),av(1),Mk('m'),av(9-n)],'S','s'))}}),sol})}
+
+// ---------- Guayas
+const VOLTEA=()=>[gd(),gd()],PX=()=>Mk('P'),ZX=()=>Mk('Z');
+{const F1=()=>[FU('bajar',av(1),re(),gd(),av(1),re(),gi()),FU('subir',av(1),re(),gi(),av(1),re(),gd())],b=()=>FN('bajar'),s=()=>FN('subir');
+MAS('g1',1,'Ahora hay gradas que bajan y gradas que suben, mezcladas y con tramos distintos entre una y otra.',['Son dos pedazos que se repiten. ¿Cuántas funciones necesita cada robot?','Los dos pedazos se parecen: solo cambia el orden de los giros.'],
+ exacto(solos([G(b(),av(2),s(),av(1),b(),b(),av(3),s(),av(1),Mk('p'),en('listo'),av(1)),...F1()],[V('listo',av(1),Mk('m'),av(1),s(),b(),av(2),b(),av(1),s(),s(),av(2)),...F1()])));
+const F2=(g,h)=>[FU('bajar',Re(2,...REC()),g(),av(1),re(),h()),FU('subir',FN('bajar'),sj(),FN('bajar'),av(2))],F3=n=>[FU('bajar',Re(3,...REC()),gi(),av(2),gd()),FU('subir',FN('bajar'),sj(),re(),FN('bajar'),av(1))];
+MAS('g1',2,'La escalinata completa de Las Peñas. No alcanza con una función: la segunda tiene que usar a la primera.',['Busquen primero el pedazo chico. Después busquen un pedazo grande que lo tenga dos veces.','Entre un pedazo grande y otro hay cosas sueltas. Esas van en el programa principal.'],
+ exacto({pal:['G','V','F','av','sj','gi','gd','re','en','R','fn'],...solos([G(FN('subir'),av(1),FN('subir'),FN('bajar'),FN('subir'),av(1),Mk('p'),en('listo'),av(1)),...F2(gd,gi)],[V('listo',av(1),Mk('m'),av(1),FN('bajar'),FN('subir'),av(2),FN('subir'),av(1)),...F3()])}))}
+{const T=[av('n'),PX(),TO(),...VOLTEA(),av('n'),ZX(),DE()],pal=['G','V','F','av','gi','gd','to','de','en','fn'];
+const M=(...q)=>q.flatMap(([a,b,c])=>[av(c),gi(),FN('traer',a),FN('traer',b),gd()]);
+MAS('g2',1,'Dos barcos por robot, y cada uno tiene contenedores a los dos lados. Todas las distancias son distintas.',['Al volver de un lado, el robot ya queda mirando hacia el otro. ¿Hace falta girar?','La función solo trae. Los giros para entrar y salir del barco van afuera.'],
+ exacto({pal,d:[1,1],...solos([G(...M([3,1,2],[2,4,2]),av(1),Mk('p'),en('listo'),av(1)),FU('traer',...T)],[V('listo',av(1),Mk('m'),...M([2,3,1],[1,2,3]),av(1)),FU('traer',...T)])}));
+const F=(n,o)=>[FU('traer',...T),FU('muelle',gi(),FN('traer','n'),FN('traer',op('n',o,1)),gd(),av(2))];
+MAS('g2',2,'Seis contenedores para cada uno y pocos bloques. En cada barco, un lado mide uno más que el otro.',['Una función puede llamar a otra y pasarle una cuenta hecha con la n.','La función grande hace un barco completo: los dos lados y el paso al siguiente.'],
+ exacto({pal,fun:['traer','muelle'],at:['n'],oper:1,d:[1,1],...solos([G(av(1),FN('muelle',1),FN('muelle',3),FN('muelle',2),Mk('p'),en('listo'),av(1)),...F(0,'+')],[V('listo',av(1),Mk('m'),av(1),FN('muelle',3),FN('muelle',2),FN('muelle',4)),...F(0,'-')])}))}
+// Dos recorridos que comparten la plataforma: los dos se miden desde ella
+const juntos=(k,s,d,ka,sa)=>({d,v:[{m:terreno(huella(k,'K','k',{d:d[0],...ka}),huella(s,'S','s',{d:d[1],...sa}))}],sol:limpiaP([k,s])});
+{const f=(d,g,p,...x)=>FU('traer',av('n'),g(),av(d),p,TO(),...VOLTEA(),av(d),g===gd?gi():gd(),av('n'),Mk('X'),DE(),...VOLTEA()),
+ l=d=>FU('llevar',TO(),...VOLTEA(),av('n'),gd(),av(d),ZX(),DE(),...VOLTEA(),av(d),gi(),av('n')),o={cabe:1,mar:1,pal:['G','V','F','av','gi','gd','to','de','en','fn'],fun:['traer','llevar']};
+MAS('g3',1,'Los contenedores y los barcos están en callejones. Cada función hace el viaje completo: avanzar, doblar, trabajar y volver.',['Al volver, el robot dobla para el otro lado. ¿Por qué?','Prueben la función con un solo contenedor antes de llamar a los tres.'],
+ exacto({...o,...juntos([G(av(3),gi(),FN('traer',2),FN('traer',4),FN('traer',6),gi(),av(2),en('listo')),f(2,gd,PX())],[V('listo',av(8),FN('llevar',2),FN('llevar',4),FN('llevar',6),...VOLTEA(),av(7)),l(1)],[0,3],{x:0,z:3},{x:8,z:0})}));
+MAS('g3',2,'Cada callejón tiene de fondo lo mismo que mide el pasillo hasta su entrada. Una sola n para todo el viaje.',['La n se puede usar varias veces en la misma función.','Los de Sisa tienen de fondo uno menos que el pasillo. ¿Cómo se escribe eso con la n?'],
+ exacto({...o,at:['n'],oper:1,...juntos([G(av(3),gi(),FN('traer',1),FN('traer',3),FN('traer',5),FN('traer',7),gi(),av(2),en('listo')),f('n',gd,PX())],[V('listo',av(9),FN('llevar',8),FN('llevar',6),FN('llevar',4),FN('llevar',2),...VOLTEA(),av(8)),l(op('n','-',1))],[0,3],{x:0,z:3},{x:9,z:0})}))}
+{const pal=['G','V','F','av','gi','gd','re','po','en','R','fn'],palR=[pal.filter(t=>t!=='po'),pal.filter(t=>t!=='re')],LL=[[[2,3,1],[1,3,2]],[[3,1,2],[2,2,3]],[[1,2,3],[3,1,1]]],
+ ver=(kf,sf,sep)=>LL.map(([a,b])=>({num:[...a,...b],m:junta(huella([...a.flatMap(n=>[av(2),Mk('d'),FN('muelle',n)]),av(2),Mk('p'),av(1),kf],'K','k'),huella([av(1),Mk('m'),...b.flatMap((n,i)=>[av(i?2:1),Mk('d'),FN('muelle',n)]),av(3),sf],'S','s'))})),
+ mu=(q,p)=>FU('muelle',gi(),Re('n',...q()),...VOLTEA(),av('n'),av('n'),p,...VOLTEA(),av('n'),gd()),sq=(q,g)=>FU('muelle',Re(3,Re('n',...q()),g()),av('n'),g(),av('n')),
+ sol=(k,s)=>limpiaP([[G(Re(3,av(2),FN('muelle','letrero')),av(3),en('listo')),k],[V('listo',Re(3,av(2),FN('muelle','letrero')),av(3)),s]]);
+{const k=mu(REC,re()),s=mu(PON,PO());MAS('g4',1,'En cada letrero hay dos muelles del mismo largo. En el del fondo se trabaja en todas las casillas; en el del frente, solo en la punta.',['El número del letrero sirve para avanzar y también para repetir.','Al volver del primer muelle, el robot ya mira hacia el segundo.'],exacto({palR,v:ver(k,s),sol:sol(k,s)}))}
+{const k=sq(REC,gi),s=sq(PON,gd);MAS('g4',2,'Cada letrero dice cuánto mide el lado de una piscina cuadrada. Trabajen en tres lados, cierren el cuadrado y pasen a la siguiente.',['¿Cuántos «repetir» van uno dentro de otro para tres lados de n casillas?','Al cerrar el cuadrado el robot vuelve al letrero. ¿Cuánto avanza para salir de la piscina?'],exacto({palR,v:ver(k,s),sol:sol(k,s)}))}}
+{const T=(d,p)=>FU('traer',av('n'),gd(),av(d),p,TO(),...VOLTEA(),av(d),gi(),av(op('n','+',1)),Mk('X'),DE(),en('listo'),...VOLTEA(),av(1)),W=(d)=>FU('llevar',av(1),TO(),...VOLTEA(),av(op('n','+',1)),gd(),av(d),ZX(),DE(),...VOLTEA(),av(d),gi(),av('n')),pal=['G','V','F','av','gi','gd','to','de','en','su','R','fn'];
+const arma=(k,s,ks,ss)=>({d:[3,3],v:[{m:terreno(huella(ks,'K','k',{d:3,x:-1}),huella(ss,'S','s',{d:3,x:1}))}],sol:limpiaP([k,s])});
+{const k=[G(FN('traer',2),FN('traer',4),FN('traer',5),FN('traer',7),en('fin'),av(8)),T(1,PX())],s=[V('listo',SU('cuenta',1),FN('llevar','cuenta')),V('fin',...VOLTEA(),av(5)),W(1)];
+MAS('g5',1,'Cuatro contenedores en callejones y cuatro barcos en fila. Los dos trabajan al mismo tiempo, sin parar.',['Al volver, Kipu pasa por donde descansa y avanza uno más. ¿Hacia dónde mira en cada momento?','Sisa cuenta los avisos: el número del aviso es el número del barco.'],
+ exacto({pal,...arma(k,s,k,[...[1,2,3,4].map(n=>FN('llevar',n)),...VOLTEA(),av(5),s[2]])}))}
+{const k=[G(Re(4,SU('cuenta',2),FN('traer','cuenta')),en('fin'),av(9)),T(op('n','-',1),PX())],s=[V('listo',SU('cuenta',1),FN('llevar',op(5,'-','cuenta'))),V('fin',...VOLTEA(),av(5)),W(1)];
+MAS('g5',2,'Kipu no tiene bloques para escribir cada viaje y Sisa llena primero el barco más lejano. Busquen la regla de los números.',['Las distancias de Kipu crecen siempre lo mismo. ¿Qué variable puede llevar esa cuenta?','El primer aviso va al barco 4 y el último, al 1. ¿Qué resta da eso?'],
+ exacto({pal,...arma(k,s,[...[2,4,6,8].map(n=>FN('traer',n)),av(9),k[1]],[...[4,3,2,1].map(n=>FN('llevar',n)),...VOLTEA(),av(5),s[2]])}))}}
+
+// ---------- Manabí
+const LETS=(a,...x)=>[...D6(a.length),...x];
+{const v=(L,c)=>L.map(a=>({num:a,clave:[c(a)],m:junta(huella(LETS(a,av(2),Mk('m'),av(2)),'K','k'),huella([av(2),Mk('T'),av(1),Mk('m'),av(2)],'S','s'))})),so=(n,p)=>[[G(Re(n,av(1),AG('letrero')),EL('lista')),V('puerta',av(4))],[V('lista',av(2),p,en('puerta'),av(3))]];
+MAS('m1',1,'Son seis colores y el diseño se teje dos veces completo: del primero al último, y otra vez del primero al último.',['¿Qué se repite: cada color o la lista entera?','«Por cada elemento» también puede ir dentro de un «repetir».'],exacto({v:v([[2,1,3,1,2,2],[3,3,1,2,1,3],[1,2,2,3,3,1]],a=>[...a,...a]),sol:so(6,Re(2,PC(TC('elemento'))))}));
+MAS('m1',2,'Cada color se teclea tantas veces como dice su número (el 3, tres veces) y al final el tejido se remata con el número de hilos distintos: 5.',['El número de «repetir» puede ser el elemento.','Escriban la clave completa de una versión en papel antes de programar.'],exacto({v:v([[2,1,3,1,2],[3,3,1,2,1],[1,2,2,3,3]],a=>[...a.flatMap(n=>Array(n).fill(n)),5]),sol:[so(5)[0],[V('lista',av(2),PC(Re('elemento',TC('elemento'))),TC(5),en('puerta'),av(3))]]}))}
+{const E=e=>[av(e),re(),gd(),av(e),re(),gi()],B=e=>[gi(),Re(e,...REC()),...VOLTEA(),av(e),av(e),re(),...VOLTEA(),av(e),gd(),av(2)],
+ v=(L,P)=>L.map(a=>({num:a,m:junta(huella([...a.flatMap(P),av(1),Mk('p'),av(1)],'K','k'),huella(LETS(a,av(2),Mk('m'),av(2)),'S','s'))})),so=(n,P)=>[[V('lista',PC(...P('elemento')),av(2),en('puerta'))],[G(Re(n,av(1),AG('letrero')),EL('lista')),V('puerta',av(4))]],pal=['G','V','av','gi','gd','re','en','el','ag','R','P'];
+MAS('m2',1,'Las ballenas nadan en escalera: cada número sirve para dos lados del mismo largo.',['¿Cuántas veces se usa el mismo elemento antes de pasar al siguiente?','Al final de cada escalón, el robot tiene que quedar mirando como al principio.'],exacto({pal,v:v([[2,1,3],[1,3,2],[3,2,1]],E),sol:so(3,E)}));
+MAS('m2',2,'Cada número es una bahía: hacia el fondo hay ballenas en todas las casillas; hacia el frente, una sola, a la misma distancia.',['Con un solo número se hacen cinco cosas. Escríbanlas en orden.','El elemento sirve para avanzar y para repetir.'],exacto({pal,v:v([[2,1,3,1],[1,3,2,2],[3,1,1,2]],B),sol:so(4,B)}));
+const D3=[[2,1,3],[1,3,2,1],[3,2]],v3=(c,P)=>D3.map(a=>({num:a,clave:[[c(a)]],m:junta(huella(LETS(a,av(1),Mk('q'),av(2),Mk('m'),av(2)),'K','k'),huella([av(2),Mk('T'),...a.flatMap(P),av(2)],'S','s'))})),
+ s3=(c,P)=>[[G(av(1),HQ('placa',0,AG('letrero'),av(1)),EL('lista')),V('puerta',hasta('base'))],[V('lista',av(2),TC(c),PC(...P('elemento')),en('puerta'),av(2))]],p3=['G','V','av','gi','gd','re','tc','en','el','ag','P','H'];
+MAS('m3',1,'La lista cambia de largo y el camino de Sisa va en escalera. El teclado sigue pidiendo cuántos números hay.',['Kipu: ¿en qué momento se agrega y en qué momento se avanza?','Un mismo «por cada elemento» sirve para dos, tres o cuatro números.'],exacto({pal:p3,v:v3(a=>a.length,E),sol:s3('largo',E)}));
+MAS('m3',2,'Cada número es una bahía con ballenas a los dos lados. El teclado pide cuántos viajes hará Sisa: dos por cada número de la lista.',['¿Cuántos viajes son si la lista tiene cuatro números? ¿Y si tiene dos?','Lo que se hace con cada elemento es largo: pruébenlo primero con la versión más corta.'],exacto({pal:[...p3,'R'],oper:1,v:v3(a=>a.length*2,B),sol:s3(op('largo','*',2),B)}))}
+{const L=[[[2,1,3],[4,2,5]],[[1,3,3,2],[6,1,2,7]],[[3,2],[3,8]]],lee=()=>HQ('placa',0,AG('letrero'),av(1)),suma=a=>a.reduce((x,y)=>x+y),pal=['G','V','av','tc','en','el','ag','vl','su','P','H'],cond=['placa','base'],at=['letrero','elemento','total','largo'],
+ mapa=([a,b],cl,q)=>({num:[...a,...b],clave:cl,m:junta(huella(LETS(a,av(1),Mk('q'),av(2),Mk('Y'),av(1),Mk('M'),av(2)),'K','k'),huella([av(2),Mk('T'),av(1),Mk('m'),...LETS(b,av(1),Mk('p'),av(2))],'S','s'))});
+MAS('m4',1,'Nadie sabe cuántos letreros hay. A Kipu le piden dos números: cuánto suma la lista de Sisa y cuántos elementos tiene.',['Los dos leen hasta su placa. ¿Qué hace Sisa antes de empezar a leer?','La suma necesita una variable; la cantidad, no: la lista ya la sabe.'],
+ exacto({pal,cond,at,v:L.map(q=>mapa(q,[q[0],[suma(q[1]),q[1].length]])),sol:[[G(av(1),lee(),EL('lista')),V('lista',PC(SU('total','elemento')),av(2),TC('total'),TC('largo'),hasta('base'))],[V('lista',av(2),PC(TC('elemento')),VL(),av(2),lee(),EL('lista'),hasta('base'))]]}));
+MAS('m4',2,'Los dos teclean la lista completa del otro y, al final, el número de control: la suma. Kipu, además, agrega cuántos eran.',['Mientras se teclea un elemento, también se lo puede sumar.','Los programas se parecen mucho. ¿Qué tiene que hacer Sisa que Kipu no?'],
+ exacto({pal,cond,at,v:L.map(q=>mapa(q,[[...q[0],suma(q[0])],[...q[1],suma(q[1]),q[1].length]])),sol:[[G(av(1),lee(),EL('lista')),V('lista',av(2),PC(TC('elemento'),SU('total','elemento')),TC('total'),TC('largo'),hasta('base'))],[V('lista',av(2),PC(TC('elemento'),SU('total','elemento')),TC('total'),VL(),av(2),lee(),EL('lista'),hasta('base'))]]}))}
+{const pal=['G','V','av','sj','gi','gd','en','el','ag','P','H','E'],so=p=>[[V('lista',PC(p),en('puerta'))],[G(av(1),HQ('placa',0,AG('letrero'),av(1)),EL('lista')),V('puerta',av(3))]],ig=(n,b,e)=>SE(CM('elemento','=',n),b,e),
+ v=(L,f)=>L.map(a=>{const c=huella([G(...a.flatMap(f))].map(g=>({t:'G',b:g.b[g.b.length-1].t==='re'?g.b.slice(0,-1):g.b})),'K','k'),i=c.length-2;if(!c[i][2][1])c[i][2]+='p';else c[i-1][2]=c[i-1][2][0]+'p';return{num:a,m:junta(c,huella([...D6(a.length),av(1),Mk('q'),av(1),Mk('m'),av(2)],'S','s'))}});
+MAS('m5',1,'El mapa tiene una orden más: 4 es saltar para subir una grada. Las rutas son más largas.',['Cuatro órdenes. ¿Cuántas preguntas hacen falta?','Cada «si no» guarda la siguiente pregunta.'],
+ exacto({pal,v:v([[1,4,3,1,1,2,4,1,1],[4,1,2,1,4,3,1,4,1,1],[1,3,1,4,2,1,4,1]],n=>[[av(1)],[gi()],[gd()],[sj()]][n-1]),sol:so(ig(1,[av(1)],[ig(2,[gi()],[ig(3,[gd()],[sj()])])]))}));
+MAS('m5',2,'Un mapa más corto y más secreto: 1 es girar a la izquierda, 2 es girar a la derecha, y de 3 en adelante es avanzar ese número menos 2. Al final de cada tramo hay algo que recoger.',['Si el número no es 1 ni 2, ¿qué hacen con él?','Traduzcan a mano la primera versión: escriban qué hace cada número.'],
+ exacto({pal:pal.map(t=>t==='sj'?'re':t),at:['letrero','elemento','largo'],oper:1,todo:1,v:v([[4,2,5,1,3,2,4,1,5],[5,1,4,2,4,2,3,1,5],[3,2,4,2,3,1,4,1,6]],n=>n===1?[gi()]:n===2?[gd()]:[av(n-2),re()]),sol:so(ig(1,[gi()],[ig(2,[gd()],[av(op('elemento','-',2)),re()])]))}))}
+
+// ---------- Galápagos
+{const o={pal:['G','V','av','gi','gd','to','de','en','R','H'],cond:['pieza','destino','base','pared'],d:[1,3]},
+ kr=(l,x)=>[av(1),Mk('X'),...l.flatMap(n=>[av(n),PX(),...VOLTEA(),av(n),...VOLTEA()]),gi(),av(x)],sr=(n,m,x)=>[av(n+m),...VOLTEA(),av(n),ZX(),...VOLTEA(),gd(),av(x)],
+ v=(L,f)=>L.map(([l,n,m,x,y])=>({m:terreno(huella(f(l,x),'K','k',{x:-1}),huella(sr(n,m,y),'S','s',{d:3,x:n+m}))})),
+ sis=n=>V('listo',Re(n,hasta('pieza'),TO(),...VOLTEA(),av(1),hasta('destino'),DE(),...VOLTEA()),gd(),hasta('base'));
+// Sisa camina detrás de la plataforma: su pasillo sale hacia la izquierda
+const sisa=(n,m,x)=>{const C=[];for(let i=1;i<=n+m;i++)C.push([0,i,i===n?'1Z':i===n+m?'1S':'1']);for(let i=1;i<=x;i++)C.push([-i,n,i===x?'1s':'1']);return C};
+const V1=(L,f)=>L.map(([l,n,m,x,y])=>({m:terreno(sisa(n,m,y),huella(f(l,x),'K','k',{x:-1}))}));
+MAS('x1',1,'Dos tortugas, una detrás de otra, y ninguna distancia se repite. Los dos hacen dos viajes.',['Escriban un viaje completo y después repítanlo.','Si preguntan «¿hay algo aquí?» parados en la plataforma con una tortuga encima, la respuesta es sí. ¿Qué hacen antes?'],
+ exacto({...o,d:[1,0],v:V1([[[2,5],2,2,2,2],[[3,4],3,1,1,1],[[1,6],1,3,2,3]],kr),sol:[[G(Re(2,av(1),hasta('pieza'),TO(),...VOLTEA(),hasta('destino'),DE(),...VOLTEA()),gi(),hasta('base'),en('listo'))],[V('listo',Re(2,hasta('pieza'),TO(),...VOLTEA(),av(1),hasta('destino'),DE(),...VOLTEA()),gi(),hasta('base'))]]}));
+const ke=([c,...l],x)=>[av(1),Mk('X'),av(c),Mk('E'),gd(),...l.flatMap(n=>[av(n),PX(),...VOLTEA(),av(n),...VOLTEA()]),gd(),av(c),gd(),av(x)];
+MAS('x1',2,'Tres tortugas a la vuelta de la esquina. En la esquina hay árboles, así que las distancias no hacen falta.',['Un viaje de Kipu tiene cuatro tramos rectos. ¿Qué marca el final de cada uno?','De ida se dobla a la derecha en los árboles. ¿Y de regreso?'],
+ exacto({...o,d:[1,0],v:V1([[[4,2,3,5],2,2,2,2],[[3,1,3,4],3,1,1,1],[[5,2,4,5],1,3,2,3]],ke).map((v,i)=>({m:esquina(v.m)})),sol:[[G(Re(3,hasta('pared'),gd(),hasta('pieza'),TO(),...VOLTEA(),hasta('pared'),gi(),hasta('destino'),DE(),...VOLTEA()),gi(),hasta('base'),en('listo'))],[V('listo',Re(3,hasta('pieza'),TO(),...VOLTEA(),av(1),hasta('destino'),DE(),...VOLTEA()),gi(),hasta('base'))]]}));
+// Pone los dos árboles de la casilla marcada con E
+function esquina(m){const g=m.split('/').map(r=>r.split(' ')),z=g.findIndex(r=>r.includes('1E')),x=g[z].indexOf('1E');if(!z)g.unshift(g[0].map(()=>'.'));const y=z||1;g.forEach(r=>{while(r.length<x+2)r.push('.')});g[y][x]='1';g[y][x+1]='1t';g[y-1][x]='1t';return g.map(r=>r.join(' ')).join('/')}}
+{const L=[[[2,3,1,2],[1,2,2,3]],[[1,2,3,1],[3,1,2,2]],[[3,1,1,2],[2,3,3,1]]],su=a=>a.reduce((x,y)=>x+y),F=g=>FU('rescatar',g(),av('n'),PX(),TO(),...VOLTEA(),av('n'),g(),av(1),ZX(),DE()),bl=()=>[SU('total','letrero'),FN('rescatar','letrero')],
+ mapa=(a,b,cl)=>({num:[...a,...b],clave:cl,m:junta(huella([...a.flatMap(n=>[av(1),Mk('d'),FN('rescatar',n)]),av(1),Mk('Y'),av(1),Mk('M'),av(2),F(gi)],'K','k'),huella([av(1),Mk('T'),av(1),Mk('m'),...b.flatMap(n=>[av(1),Mk('d'),FN('rescatar',n)]),av(2),F(gd)],'S','s'))}),pal=['G','V','F','av','gi','gd','to','de','tc','en','ex','su','R','H','fn'];
+MAS('x2',1,'Cuatro senderos para cada uno. El teclado de Kipu pide dos números: el total de Sisa y también su propio total.',['El total propio está en una caja; el del otro llega como dato.','La función rescata; la suma se hace antes de llamarla. ¿Por qué?'],
+ exacto({pal:pal.filter(t=>t!=='H'),v:L.map(([a,b])=>mapa(a,b,[[su(a)],[su(b),su(a)]])),sol:limpiaP([[G(Re(4,av(1),...bl()),EX('número','total')),V('número',av(1),TC('dato'),TC('total'),av(3)),F(gi)],[V('número',av(1),TC('dato'),av(1),Re(4,av(1),...bl()),EX('número','total'),av(2)),F(gd)]])}));
+MAS('x2',2,'Ahora tampoco se sabe cuántos senderos hay. Y el teclado de Kipu pide un solo número: el total de los dos juntos.',['Donde no hay letrero, el letrero vale 0. ¿Cómo sirve eso para saber que ya no quedan senderos?','Avancen antes de preguntar y otra vez al final de cada vuelta.'],
+ exacto({pal:pal.filter(t=>t!=='R'),cond:['cmp','base'],oper:1,v:[[L[0][0],[1,2,3]],[[1,2],L[1][1]],[[3,1,2],[2,3]]].map(([a,b])=>mapa(a,b,[[su(a)],[su(b)+su(a)]])),sol:limpiaP([[G(av(1),HC(CM('letrero','=',0),...bl(),av(1)),EX('número','total')),V('número',TC(op('dato','+','total')),av(3)),F(gi)],[V('número',av(1),TC('dato'),av(2),HC(CM('letrero','=',0),...bl(),av(1)),EX('número','total'),hasta('base')),F(gd)]])}))}
+{const pal=['G','V','F','av','gi','gd','to','de','en','el','ag','P','H','E','fn'],o={pal,cond:['placa','base','cmp']},v=(D,f)=>D.map(a=>({num:a,m:junta(huella([av(1),ZX(),...a.map(n=>FN('traer',n)),av(8),Mk('p'),av(1),f],'K','k'),huella([...D6(a.length),av(1),Mk('q'),av(6-a.length),Mk('m'),av(2)],'S','s'))})),so=f=>limpiaP([[V('lista',av(1),PC(FN('traer','elemento')),hasta('base'),en('fin')),f],[G(av(1),HQ('placa',0,AG('letrero'),av(1)),EL('lista')),V('fin',hasta('base'))]]);
+const f2=FU('traer',av('n'),gi(),av('n'),PX(),TO(),...VOLTEA(),av('n'),gd(),av('n'),DE(),...VOLTEA());
+MAS('x3',1,'Las tortugas están en senderos hacia el fondo. El número dice cuánto se avanza y también cuánto se entra.',['Un viaje tiene dos partes de ida y dos de vuelta. Todas miden n.','Al regresar por la esquina se dobla para el otro lado.'],exacto({...o,pal:pal.filter(t=>t!=='E'),v:v([[2,5,3],[1,4,6,2],[6,3]],f2),sol:so(f2)}));
+const f3=FU('traer',av('n'),SE(CM('n','>',3),[gd()],[gi()]),av(2),PX(),TO(),...VOLTEA(),av(2),SE(CM('n','>',3),[gi()],[gd()]),av('n'),DE(),...VOLTEA()),f3m=n=>[av(n),n>3?gd():gi(),av(2),PX(),...VOLTEA(),av(2),n>3?gi():gd(),av(n),...VOLTEA()];
+MAS('x3',2,'Los senderos cercanos (1, 2 y 3) van hacia el fondo; los lejanos (de 4 en adelante), hacia el frente. Todos tienen dos casillas de largo.',['La función puede preguntar por su propia n.','Hay que decidir dos veces: al entrar al sendero y al salir.'],exacto({...o,at:['n','letrero','elemento'],v:[[2,5,3],[1,4,6,2],[6,3,4]].map(a=>({num:a,m:junta(huella([av(1),ZX(),...a.flatMap(f3m),av(8),Mk('p'),av(1)],'K','k'),huella([...D6(a.length),av(1),Mk('q'),av(6-a.length),Mk('m'),av(2)],'S','s'))})),sol:so(f3)}))}
+{const pal=['G','V','av','gi','gd','sj','re','en','ex','su','R','H','I','E'],o={pal,vars:['cuenta'],at:['cuenta','dato'],cond:['pieza','placa','base','pared']},D=[[['b','','b'],['b','','b']],[['','b','',''],['b','']],[['b','b'],['','b','b','']]],
+ kp=G(HQ('placa',0,SE({s:'pared',no:0},[gd()],[av(1),SA('pieza',0,re(),SU('cuenta',1))])),EX('número','cuenta')),mk=([a,b])=>[...a.flatMap(c=>[av(1),...(c?[Mk(c)]:[])]),gd(),...b.flatMap(c=>[av(1),...(c?[Mk(c)]:[])]),av(1),Mk('q'),av(1),Mk('m'),av(2)],
+ v=f=>D.map(q=>{const n=q.flat().filter(Boolean).length;return{m:junta(huella(mk(q),'K','k',{muro:1}),huella([...f(n),av(1),Mk('p'),av(1)],'S','s'))}}),so=(...b)=>[[kp,V('fin',hasta('base'))],[V('número',Re('dato',...b),hasta('base'),en('fin'))]];
+const e2=[Re(2,...REC()),sj(),gd(),av(1),gi()],e3=i=>[Re(i,...REC()),sj(),gd(),av(1),gi()];
+MAS('x4',1,'El camino de Kipu dobla en un árbol y el volcán de Sisa sube girando. El número de gradas depende de lo que encuentre Kipu.',['En cada paso, Kipu decide dos cosas: hacia dónde seguir y si hay algo que recoger.','Cada grada de Sisa es un grupo: piezas, salto y curva.'],exacto({...o,v:v(n=>[Re(n,...e2)]),sol:so(...e2)}));
+MAS('x4',2,'Cada grada del volcán es más ancha que la anterior: la primera tiene una pieza, la segunda dos, la tercera tres.',['Sisa también puede usar una variable. ¿Cuánto tiene que valer en cada grada?','El número del «repetir» de adentro no es fijo: es la caja.'],exacto({...o,v:v(n=>Array.from({length:n},(_,i)=>e3(i+1)).flat()),sol:so(SU('cuenta',1),...e3('cuenta'))}))}
+{const T=(a,b,d)=>FU('traer',av('n'),a,av(d),PX(),TO(),...VOLTEA(),av(d),b,av(op('n','+',1)),Mk('X'),DE(),en('listo'),...VOLTEA(),av(1)),W=d=>FU('llevar',av(1),TO(),...VOLTEA(),av(op('n','+',1)),gd(),av(d),ZX(),DE(),...VOLTEA(),av(d),gi(),av('n')),
+ pal=['G','V','F','av','gi','gd','to','de','en','el','ag','su','P','H','E','fn'],D=[[2,4,5],[1,3,5,4],[5,2]],
+ so=(f,w)=>limpiaP([[G(av(1),HQ('placa',0,AG('letrero'),av(1)),av(op(6,'-','largo')),gd(),PC(FN('traer','elemento')),en('fin'),hasta('base')),f],[V('listo',SU('cuenta',1),FN('llevar','cuenta')),V('fin',...VOLTEA(),hasta('base')),w]]),
+ v=(viaje,w)=>D.map(a=>({num:a,m:terreno(huella([...D6(a.length),av(1),Mk('q'),av(6-a.length),gd(),...a.flatMap(viaje),av(7)],'K','k',{d:2,x:0,z:-7}),huella([...a.map((_,i)=>FN('llevar',i+1)),...VOLTEA(),av(6),w],'S','s',{d:3,x:2}))})),o={pal,d:[2,3]};
+const viaje=(d,lado)=>n=>[av(n),lado(n)?gi():gd(),av(d),PX(),...VOLTEA(),av(d),lado(n)?gd():gi(),av(n+1),Mk('X'),...VOLTEA(),av(1)];
+MAS('x5',1,'Hasta cuatro tortugas en senderos, y cada nido también está en el suyo. Los dos trabajan a la vez.',['Prueben primero con una lista de una sola tortuga: ¿vuelve Kipu a donde descansa?','Ir, doblar, tomar, volver, dejar, avisar y descansar: eso es un viaje de Kipu.'],
+ exacto({...o,pal:pal.filter(t=>t!=='E'),v:v(viaje(1,()=>1),W(1)),sol:so(T(gi(),gd(),1),W(1))}));
+const si=(x,y)=>SE(CM('n','>',3),[x],[y]);
+MAS('x5',2,'El rescate más difícil: los senderos cercanos van para un lado y los lejanos, para el otro; y cada nido queda más adentro que el anterior.',['Dibujen un viaje a la tortuga 2 y otro a la 5. ¿En qué se diferencian?','El nido 1 está a un paso del pasillo, el 2 a dos pasos, el 3 a tres. ¿Qué bloque cambia en «llevar»?'],
+ exacto({...o,cond:['placa','base','cmp'],v:v(viaje(2,n=>n>3),W('n')),sol:so(T(si(gi(),gd()),si(gd(),gi()),2),W('n'))}))}
 </script>
 <script>
 "use strict";
@@ -1284,7 +1761,11 @@ function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...
 function reabrir(){const o=W;armar(o.S);for(const k of['bots','parts','br','taken','med','gm'])W[k]=o[k]}
 // Coloca los dos robots donde dicen las reglas
 function poner(S){W.S=S;W.taken={};W.parts=[];if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
-function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0]}
+function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0];if(W.L.de)ajustar()}
+// Los mapas de difícil y experto son más grandes: se acerca o aleja hasta que todo quepa entre el mensaje y la línea de tiempo
+function ajustar(){const c0=W.L.at?1.25:.7,w=cv.clientWidth,h=cv.clientHeight,au=W.L.modo==='auto',ch=w<600,a=ch?h*.3:Math.min(130,h*.18),b=h-(au?(ch?130:182):ch?64:84),P=[];cam.sx=cam.sy=0;W.S.G.forEach((r,z)=>r.forEach((c,x)=>c&&P.push([W.X(x),YH(c.h),W.Z(z)])));if(b-a<80||!P.length)return;
+ for(let i=0;i<5;i++){cam.sx=cam.sy=0;camara();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y,z]of P)for(const[u,v]of[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])for(const k of[c0,-.4]){const s=aPantalla(x+u,y+k,z+v);x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1])}
+  cam.sx=((w-x0-x1)/w);cam.sy=-(a+b-y0-y1)/h;const f=Math.max((x1-x0)/(w-36),(y1-y0)/(b-a),6/cam.base);if(Math.abs(f-1)<.01)break;cam.base*=f;cam.dist=cam.base*(cam.zm||1)}camara()}
 function polvo(x,y,z){if(!calm)for(let i=0;i<6;i++){const a=i/6*6.28;W.parts.push({m:'ball',p:[x,y+.05,z],v:[Math.sin(a)*.9,.6,Math.cos(a)*.9],l:.45,L:.45,c:C.w,s:.14,g:1})}}
 function astillas(x,y,z){if(!calm)for(let i=0;i<14;i++){const a=i*2.4;W.parts.push({m:'box',p:[x,y+rnd(i,3)*.5,z],v:[Math.sin(a)*1.6,1.5+rnd(i,5)*1.6,Math.cos(a)*1.6],l:.7,L:.7,c:i%2?[.6,.88,1]:C.w,s:.17,g:7,r:i+1})}}
 function confeti(){if(calm)return;const c=[C.red,C.yel,C.sis,C.B,C.w];for(const b of W.bots)for(let i=0;i<60;i++)W.parts.push({m:'box',p:[b.x,b.y+.8,b.z],v:[(Math.random()-.5)*5,3.5+Math.random()*4,(Math.random()-.5)*5],l:2.4,L:2.4,c:c[i%5],s:.11,g:7,r:Math.random()*9})}
@@ -1401,7 +1882,7 @@ function trazar(){if(CASILLAS)return;CASILLAS=[];GR=new Map;const mete=(R,s,ox,o
   S.r=Math.max(...S.t.map(c=>Math.max(Math.abs(c.x-S.mx),Math.abs(c.z-S.mz)*.9)));S.bor=[];for(const c of S.t)VEC.forEach((v,i)=>{const q=c.V[i];if(!q||q.k!==c.k)S.bor.push([c.x+v[0]*(c.s*.5-.02),c.y+.03,c.z+v[1]*(c.s*.5-.02),v[0]?.07:c.s,v[0]?c.s:.07,!q||c.cx+c.f<=q.cx+q.f?1:0,!!q])})}
  for(const c of CIUDADES){const s=Object.values(SITIO).find(s=>s.cap.startsWith(c[0])||s.cap.includes('('+c[0]));if(s)s.cc=c.t[0]}
  SITIO.galapagos.cc=cas(-89.6,-.9)}
-const hecha=p=>{const l=NIVELES.filter(l=>l.pr===p&&!l.en);return l.length&&l.every(l=>DBS.est[l.id])};
+const hecha=p=>{const l=NIVELES.filter(l=>l.pr===p&&!l.en);return l.length&&l.every(pasado)};
 // ---------- piezas pequeñas (px pone una pieza en x, y, z con tamaño)
 const px=(n,x,y,z,sx,sy,sz,c,e=0,ry=0,rx=0,rz=0)=>SB.put(n,M.t(x,y,z,ry,rx,rz,sx,sy,sz),typeof c==='string'?col(c):c,e);
 function casita(x,y,z,s,k){const w=['#f8f3e6','#f3c969','#9fd0e6','#f2a7a0','#cfe3a8'][k%5];px('cubo',x,y+.06*s,z,.15*s,.12*s,.15*s,w);px('roof',x,y+.16*s,z,.25*s,.1*s,.25*s,C.tile,0,Math.PI/4);px('cubo',x,y+.035*s,z+.077*s,.045*s,.07*s,.01,C.wood)}
@@ -1560,7 +2041,7 @@ function etiquetas(){const oc=[],s0=W.sel&&SITIO[W.sel],lejos=cam.dist>32,libre=
 <script>
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let DBS={est:{},prog:{},mudo:false,vel:1};try{Object.assign(DBS,JSON.parse(localStorage.getItem('kipuecuador_v1')||'{}'))}catch(e){}
+let DBS={est:{},prog:{},mudo:false,vel:1,dif:0};try{Object.assign(DBS,JSON.parse(localStorage.getItem('kipuecuador_v1')||'{}'))}catch(e){}
 const guardar=()=>{try{localStorage.setItem('kipuecuador_v1',JSON.stringify(DBS))}catch(e){}};
 const estrella=on=>`<svg viewBox="0 0 24 24"><path fill="${on?'#ffc52e':'rgba(20,28,45,.22)'}" d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`,estrellas=n=>[1,2,3].map(i=>estrella(i<=n)).join('');
 // ---------- sonido
@@ -1613,7 +2094,7 @@ function pintar(){els.clear();const w=$('ws'),st=w.scrollTop;w.textContent='';w.
  if(PR[yo].some(h=>h.y)){const p=document.createElement('p');p.className='yasabe';p.textContent=notaListo();w.prepend(p)}
  if(!PR[yo].length){const p=document.createElement('p');p.className='vacio';p.textContent=`${NOMBRE[yo]} todavía no tiene programa. Toca un bloque de Eventos.`;w.append(p)}
  w.scrollTop=st;const c=PR.map(contar),id=L.sol.map(contar);for(const i of[0,1]){const b=$('t'+i);b.setAttribute('aria-selected',i===yo);b.querySelector('small').textContent=`${c[i]} ${c[i]===1?'bloque':'bloques'}${L.max?` de ${L.max}`:''}, ideal ${id[i]}`;b.classList.toggle('lleno',!!L.max&&c[i]>=L.max)}
- $('bdes').disabled=!hist.length;$('bbor').disabled=!c[yo]&&!LISTO[L.id];$('bbor').textContent=sel?'Borrar':c[yo]?'Vaciar':'Traer lo listo';if(!$('code').hidden)codigo();topes();if(hist.length||DBS.prog[L.id])DBS.prog[L.id]=PR;guardar()}
+ $('bdes').disabled=!hist.length;$('bbor').disabled=!c[yo]&&!tieneListo();$('bbor').textContent=sel?'Borrar':c[yo]||!tieneListo()?'Vaciar':'Traer lo listo';if(!$('code').hidden)codigo();topes();if(hist.length||DBS.prog[L.id])DBS.prog[L.id]=PR;guardar()}
 // Mochila: cuántos bloques de cada clase le quedan a este robot
 const cuantos=(l,t)=>l.reduce((a,n)=>a+(n.t===t)+cuantos(n.b||[],t)+cuantos(n.e||[],t),0),quedan=t=>{const m=(L.tope||{})[t];return m===undefined?99:m-cuantos(PR[yo],t)};
 function topes(){for(const e of $('pal').querySelectorAll('[data-t]')){const t=e.dataset.t,q=quedan(t);if(q>90)continue;let s=e.querySelector('.tp');if(!s){s=document.createElement('i');s.className='tp';e.querySelector('.hd').append(s)}s.textContent='×'+q;e.classList.toggle('agot',q<1);e.setAttribute('aria-label',`Agregar ${nomB(t)}, ${q>0?'quedan '+q:'no quedan'}`)}}
@@ -1665,7 +2146,7 @@ function empezar(pausa,vi=0){if(!PR[0].length&&!PR[1].length){aviso('Los dos pro
 function acabar(t,c){juego=null;luces();boton();aviso(t,c)}
 function ganar(){const S=W.S;S.got.size<S.tot&&(juegoPiezas=false);if(VI<L.v.length-1){const p=VI+1;aviso(L.modo==='tecla'?`¡Camino ${p} listo! Ahora el ${p+1}, con el mismo programa.`:`Versión ${p} superada. Ahora la ${p+1}, con el mismo programa.`,'good');SON.re();const j=juego;j.sig=1.1;return}
  W.bots.forEach(b=>b.mood='happy');confeti();SON.gana();acabar('¡Llegaron los dos!','good');const c=PR.map(contar),d=L.sol.map(contar),bl=c[0]+c[1],id=d[0]+d[1],a=juegoPiezas,b=bl<=id,n=1+a+b;DBS.prog[L.id]=PR;DBS.est[L.id]=Math.max(DBS.est[L.id]||0,n);guardar();const cur=L;
- setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=despues();$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';$('win').hidden=false;$('wnext').focus()},1300)}
+ setTimeout(()=>{if(L!==cur||modo!=='jugar'||juego)return;$('wst').innerHTML=estrellas(n);$('wt').textContent=n===3?'¡Equipo perfecto!':'¡Nivel superado!';$('wu').innerHTML=[[1,'Llegaron los dos'],[a,S.tot?'Recogieron todas las piezas':'Sin piezas pendientes'],[b,`Usaron ${bl} bloques, ideal ${id}`]].map(([o,t])=>`<li class="${o?'':'no'}">${estrella(o)}<span>${t}</span></li>`).join('');const s=despues();$('wnext').textContent=s?'Siguiente nivel':'Volver al mapa';{const o=OTRAS[baseDe(L).id],d=L.dif||0;$('wdif').hidden=!o||d>1;$('wdif').textContent=`Probar en ${DIFIC[d+1]}`}$('win').hidden=false;$('wnext').focus()},1300)}
 let juegoPiezas=true;
 const NO={sincaseta:n=>`${n} no está en la caseta. Ahí se abre y se cierra el puente.`,sinpolea:n=>`${n} no está en la polea.`,sinmani:n=>`${n} no está parado en una manivela.`,sinpila:n=>`Poca pila: esa tecla de ${n} ya se usó. Con Reiniciar vuelven a empezar.`,nollega:n=>`${n} no pudo completar el paso: algo le cierra el camino.`,hoyo:n=>`${n} picó donde no había hielo y se abrió un hoyo. Con Reiniciar se arregla.`,cuerda:n=>`La cuerda frenó a ${n}: está muy lejos de su compañero.`,salva:n=>`${n} cayó en una grieta. La cuerda sostuvo la caída.`,verde:n=>`${n} cosechó una que no debía y volvió al inicio.`,sopla:()=>'¡Mucho viento! La tarabita se sacudió y no salió.',suelta:(n,v,N)=>`${n} dio ${v} de ${N} vueltas y soltó la manivela. Todo regresó.`,radio:n=>`La antena de ${n} solo obedece a un mensaje de su compañero.`};
 const MAL={fin:'Los programas terminaron y falta alguien en su base. ¿Qué le falta a cada uno?',lim:'Se acabaron los turnos. ¿Quién esperó de más?',mal:'¡Alarma! Ese número no era.'},NADA={re:'no había nada que recoger',po:'aquí no hay hueco para la pieza',to:'aquí no hay carga, o ya lleva una',de:'aquí no se puede dejar, o no lleva nada',tc:'aquí no hay teclado'};
@@ -1677,7 +2158,7 @@ function tic(dt){const j=juego;if(!j)return;if(j.sig){j.sig-=dt;if(j.sig<=0){con
    j.S.bots.forEach((b,i)=>{const B=W.bots[i],v=Math.hypot(b.vx,b.vz);B.x=W.X(b.x);B.y=b.y;B.z=W.Z(b.z);let d=b.a-B.a;d=Math.atan2(Math.sin(d),Math.cos(d));B.a+=d*.25;B.fa=(B.fa||0)+v*DT*7;if(B.gira>0){B.gira-=DT;B.arm=.7+Math.sin(j.S.t*21)*.45;if(B.gira<=0)B.arm=0}B.walk=v>.1&&b.suelo?Math.sin(B.fa):b.suelo?0:.6});
    if(g){ganar();return}
    // con poca pila: si ya corrió todo y nadie se mueve, se explica en vez de dejarlos esperando
-   if(L.una){const S=j.S;j.qu=S.usadas.size&&!S.hilos.flat().length&&!S.msgs.length&&S.bots.every(b=>b.suelo)&&!S.progs.flat().some(h=>h.t==='K'&&!S.usadas.has(h))?(j.qu||0)+DT:0;if(j.qu>1.2){W.bots.forEach(b=>b.mood='sad');SON.choca();acabar(j.cayo?(j.cayo[1]==='verde'?`${j.cayo[0]} cosechó una fruta que no debía. ¿Qué tenía que preguntar antes?`:`${j.cayo[0]} se cayó y su programa se detuvo. ¿Qué tenía que preguntar antes de ese paso?`):L.todas&&S.bots.every(b=>enBase(S,b,Math.round(b.x),Math.round(b.z)))?'Llegaron, pero falta fruta por cosechar.':MAL.fin,'bad');return}}}return}
+   if(L.una===1){const S=j.S;j.qu=S.usadas.size&&!S.hilos.flat().length&&!S.msgs.length&&S.bots.every(b=>b.suelo)&&!S.progs.flat().some(h=>h.t==='K'&&!S.usadas.has(h))?(j.qu||0)+DT:0;if(j.qu>1.2){W.bots.forEach(b=>b.mood='sad');SON.choca();acabar(j.cayo?(j.cayo[1]==='verde'?`${j.cayo[0]} cosechó una fruta que no debía. ¿Qué tenía que preguntar antes?`:`${j.cayo[0]} se cayó y su programa se detuvo. ¿Qué tenía que preguntar antes de ese paso?`):L.todas&&S.bots.every(b=>enBase(S,b,Math.round(b.x),Math.round(b.z)))?'Llegaron, pero falta fruta por cosechar.':MAL.fin,'bad');return}}}return}
  if(j.fin||j.pausa&&!j.uno)return;j.esp-=dt*DBS.vel;if(j.esp>0||W.bots.some(b=>b.an))return;j.uno=false;const r=turnoAuto(j.S),d=.42/DBS.vel;j.esp=.46;r.ev.forEach(e=>{animarTurno(e,d);const s=e.res==='choca'?'choca':e.res==='ok'?e.k:'';if(SON[s])SON[s]()});iluminar(r.ev);hud();
  const q=r.ev.find(e=>e.res==='choca');if(q)aviso(`${NOMBRE[q.i]} chocó y perdió un turno.`,'bad');const na=L.at||L.todo?r.ev.find(e=>e.res==='nada'):0;if(na&&NADA[na.k])aviso(`${NOMBRE[na.i]}: ${NADA[na.k]}.`,'bad');
  if(r.fin==='win'){j.sig=null;setTimeout(()=>{if(juego===j)ganar()},450/DBS.vel);j.fin=true}else if(r.fin==='fall'){const c=r.ev.find(e=>e.res==='cae');SON.cae();acabar(`${NOMBRE[c.i]} se cayó en el turno ${j.S.turno}. Mira la línea de tiempo: ¿el puente ya estaba puesto?`,'bad')}
@@ -1692,29 +2173,34 @@ addEventListener('keyup',e=>{if(juego&&L.modo==='tecla'){juego.S.teclas.delete(e
 const DECOR={th:'mapa',modo:'mapa'};
 function ver(m){modo=m;juego=null;$('home').hidden=m!=='casa';$('app').className=m==='casa'?'full':'';for(const i of['top','ctl'])$(i).hidden=m==='casa';$('win').hidden=true;$('code').hidden=true;$('pb').hidden=false;$('bcod').textContent='Ver código';$('lin').hidden=true;$('num').textContent='';cam.zm=1;if(m!=='casa'){cam.yaw=cam.sx=0;medir()}}
 function casa(){const de=L&&L.pr;L=DECOR;ver('casa');aviso('');cam.pit=.98;cam.yaw=0;armarMapa();const sg=siguiente();viajar(de||sg.pr,true);menu();if(de)elegirProv(de);mirar();saltarCam()}
-const despues=()=>NIVELES.slice(NIVELES.indexOf(L)+1).find(l=>!l.en);// los desafíos se eligen en el mapa
-const siguiente=()=>NIVELES.find(l=>!l.en&&!DBS.est[l.id])||NIVELES[0];
+// Dificultad: DBS.dif es 0 fácil, 1 difícil, 2 experto. Los desafíos no cambian
+const baseDe=l=>l.de?NIVELES.find(q=>q.id===l.de):l,conDif=(l,d=DBS.dif)=>d&&OTRAS[l.id]?OTRAS[l.id][d-1]:l,todasDe=l=>[l,...(OTRAS[l.id]||[])],pasado=l=>todasDe(l).some(q=>DBS.est[q.id]),tieneListo=()=>listoDe(L).some(p=>p.length);
+const botonesDif=l=>`<div class="dif" role="group" aria-label="Dificultad">${DIFIC.map((t,d)=>`<button data-dif="${d}" aria-pressed="${d===DBS.dif}">${t}${l&&DBS.est[conDif(l,d).id]?'<i aria-label="ganado"></i>':''}</button>`).join('')}</div>`;
+const despues=()=>{const l=NIVELES.slice(NIVELES.indexOf(baseDe(L))+1).find(l=>!l.en);return l&&conDif(l)};// los desafíos se eligen en el mapa
+const siguiente=()=>NIVELES.find(l=>!l.en&&!pasado(l))||NIVELES[0];
 const copia=p=>JSON.parse(JSON.stringify(p));
 // Lo que ya saben viene listo, con las teclas y los números que cada uno eligió en los niveles que ya ganó
-const listos=()=>{const n=NIVELES.indexOf(L);return traer(L,NIVELES.slice(0,n).reverse().filter(l=>DBS.est[l.id]&&DBS.prog[l.id]).map(l=>DBS.prog[l.id]),[0,1].map(i=>(L.teclas&&L.teclas[i]||TEC[i].map(q=>q[0]))))},traido=i=>LISTO[L.id]?listos()[i]:[];
-function abrir(l){sinSombra=false;L=l;juegoPiezas=true;PR=listos().map((q,i)=>{const g=DBS.prog[l.id];return g&&g[i].length?g[i]:q});hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.pit||(l.modo==='tecla'?.86:.78);cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
-function menu(){$('bplay').textContent=Object.keys(DBS.est).length?'Seguir jugando':'Jugar';$('bplay').onclick=()=>abrir(siguiente());
- const pin=(k,i)=>{const[id,nom]=TIERRA[k],l=NIVELES.filter(l=>l.pr===id),n=l.reduce((a,q)=>a+(DBS.est[q.id]||0),0),P=PROVS.find(p=>p.id===id),r=i>=0;return`<button data-p="${id}" class="solo ${l.length?'':r?'pronto':'otra'}${hecha(id)?' ok':''}" style="--c:${P?P.col:'#5b6475'}" aria-label="${r?i+1+', ':''}${nom}${r?': '+(l.length?n+' de '+l.length*3+' estrellas':'muy pronto'):''}">${r?`<b>${i+1}</b>`:''}<span>${CORTO[id]||nom}</span></button>`};
+const listos=()=>{const n=NIVELES.indexOf(baseDe(L));return traer(L,[...todasDe(baseDe(L)).slice(0,L.dif||0),...NIVELES.slice(0,n).flatMap(todasDe)].reverse().filter(l=>DBS.est[l.id]&&DBS.prog[l.id]).map(l=>DBS.prog[l.id]),[0,1].map(i=>(L.teclas&&L.teclas[i]||TEC[i].map(q=>q[0]))))},traido=i=>listos()[i];
+function abrir(l){sinSombra=false;L=l;juegoPiezas=true;PR=listos().map((q,i)=>{const g=DBS.prog[l.id];return g&&g[i].length?g[i]:q});hist=[];yo=0;sel=null;VI=0;pista=0;$('app').dataset.modo=l.modo;ver('jugar');cam.pit=l.pit||(l.modo==='tecla'?.86:.78);cam.yaw=l.modo==='tecla'?.4:.35;$('lname').textContent=l.n;{const b=baseDe(l);$('ldif').hidden=!OTRAS[b.id];$('ldif').innerHTML=botonesDif(b)}$('bpaso').hidden=$('bvel').hidden=l.modo!=='auto';$('bpis').textContent='Pista';paleta();pintar();parar();encuadrar()}
+function menu(){$('bplay').textContent=Object.keys(DBS.est).length?'Seguir jugando':'Jugar';$('bplay').onclick=()=>abrir(conDif(siguiente()));
+ const pin=(k,i)=>{const[id,nom]=TIERRA[k],l=NIVELES.filter(l=>l.pr===id),n=l.reduce((a,q)=>a+Math.max(...todasDe(q).map(v=>DBS.est[v.id]||0)),0),P=PROVS.find(p=>p.id===id),r=i>=0;return`<button data-p="${id}" class="solo ${l.length?'':r?'pronto':'otra'}${hecha(id)?' ok':''}" style="--c:${P?P.col:'#5b6475'}" aria-label="${r?i+1+', ':''}${nom}${r?': '+(l.length?n+' de '+l.length*3+' estrellas':'muy pronto'):''}">${r?`<b>${i+1}</b>`:''}<span>${CORTO[id]||nom}</span></button>`};
  // primero las que ya se juegan: sus nombres tienen prioridad cuando no caben todos
  const R0=[...ORDEN].map((k,i)=>[k,i]);$('pines').innerHTML=[...R0,...Object.keys(TIERRA).filter(k=>!ORDEN.includes(k)).map(k=>[k,-1])].map(([k,i])=>pin(k,i)).join('');W.pines=[...$('pines').children].sort((a,b)=>(a.className.includes('pronto')+a.className.includes('otra')*2)-(b.className.includes('pronto')+b.className.includes('otra')*2));ficha()}
-const botonNivel=(l,k,col)=>`<button data-l="${k}" style="background:${col}" aria-label="${esc(l.n)}, ${DBS.est[l.id]||0} estrellas" title="${esc(l.n)}"><span${l.et?' class="et"':''}>${l.et||NIVELES.filter(q=>q.pr===l.pr).indexOf(l)+1}</span><span class="st">${estrellas(DBS.est[l.id]||0)}</span></button>`;
+const botonNivel=(l,k,col,e=DBS.est[conDif(l).id]||0)=>`<button data-l="${k}" style="background:${col}" aria-label="${esc(l.n)}, ${e} estrellas" title="${esc(l.n)}"><span${l.et?' class="et"':''}>${l.et||NIVELES.filter(q=>q.pr===l.pr).indexOf(l)+1}</span><span class="st">${estrellas(e)}</span></button>`;
 // Ficha de la provincia elegida
 function ficha(){const id=W.sel,w=$('wl');w.hidden=!id;for(const e of $('pines').children)e.setAttribute('aria-pressed',e.dataset.p===id);$('app').classList.toggle('ficha',!!id);$('home').classList.toggle('ficha',!!id);if(!id)return;const s=SITIO[id],p=PROVS.find(p=>p.id===id),r=RUTA[s.n],vec=NIVELES.find(l=>l.en===id);
  w.innerHTML=`<header><h2>${s.nom}</h2><button class="ic" id="wx" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>`+
  (r?`<p class="pr"><b>${MUNDOS[r[2]].n}.</b> ${p?p.con[0].toUpperCase()+p.con.slice(1):'Aquí aprenderán: '+r[1]}.</p>`:'')+
- (p?`<div class="g">${p.aprende?`<button data-a="${p.id}" class="apr" style="--c:${p.col}">Aprende</button>`:''}${NIVELES.map((l,k)=>l.pr===id?botonNivel(l,k,p.col):'').join('')}</div>`:r?'<p class="aun">Todavía estamos construyendo esta provincia.</p>':'')+
+ (p?botonesDif()+`<div class="g">${p.aprende?`<button data-a="${p.id}" class="apr" style="--c:${p.col}">Aprende</button>`:''}${NIVELES.map((l,k)=>l.pr===id?botonNivel(l,k,p.col):'').join('')}</div>`:r?'<p class="aun">Todavía estamos construyendo esta provincia.</p>':'')+
  (vec?`<p class="pr"><b>Desafío opcional.</b> ${esc(vec.n.replace('Desafío: ','').replace(/^./,m=>m.toUpperCase()))}.</p><div class="g">${botonNivel(vec,NIVELES.indexOf(vec),PROVS.find(p=>p.id===vec.pr).col)}</div>`:'')+
  `<p class="ani"><b>Capital:</b> ${s.cap}.<br>${s.dato}</p>`;
  $('wx').onclick=()=>{const e=$('pines').querySelector(`[data-p="${id}"]`);elegirProv(null);if(e)e.focus()}}
 const TONO={sierra:392,costa:523,oriente:330,islas:440};
 function elegirProv(id){W.sel=id;if(id){const s=SITIO[id];W.brinco[id]=0;pip(TONO[s.reg],.09);pip(TONO[s.reg]*1.5,.14,'triangle',.1,.08);if(s.n>=0)viajar(id)}ficha();mirar()}
 let pista=0;
-$('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');if(b)abrir(NIVELES[b.dataset.l]);if(a)aprende(a.dataset.a)};
+const cambiaDif=d=>{const b=baseDe(L);DBS.dif=d;guardar();if(conDif(b)!==L)abrir(conDif(b))};
+$('ldif').onclick=e=>{const d=e.target.closest('[data-dif]');if(d){cambiaDif(+d.dataset.dif);$('ldif').querySelector('[aria-pressed=true]').focus()}};$('wdif').onclick=()=>cambiaDif(DBS.dif+1);
+$('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');const d=e.target.closest('[data-dif]');if(d){DBS.dif=+d.dataset.dif;guardar();ficha();$('wl').querySelector('[aria-pressed=true]').focus();return}if(b)abrir(conDif(NIVELES[b.dataset.l]));if(a)aprende(a.dataset.a)};
 $('pines').onclick=e=>{const b=e.target.closest('[data-p]');if(b)elegirProv(b.dataset.p)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modo==='casa'&&W.sel&&$('apr').hidden)elegirProv(null)});
 $('bhome').onclick=casa;$('bson').onclick=()=>{DBS.mudo=!DBS.mudo;guardar();icSon()};

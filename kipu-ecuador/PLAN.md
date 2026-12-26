@@ -151,6 +151,18 @@ Son **55 niveles obligatorios y 9 desafíos**. Las pistas van por escalones: pri
 
 ---
 
+### Las tres dificultades (hecho)
+
+Cada uno de los 55 niveles obligatorios se juega en **Fácil**, **Difícil** y **Experto**. Las habilidades son las mismas; cambia cuánto hay que programar. Los 9 desafíos opcionales no tienen dificultades.
+
+- **Fácil**: el nivel de siempre.
+- **Difícil**: caminos más largos y con curvas, menos teclas, bloques contados y más turnos entre los dos.
+- **Experto**: en el mundo con mando casi no se maneja, un toque de tecla corre toda la ruta. En el automático hay repetir dentro de repetir, funciones que usan funciones y mapas que cambian de tamaño.
+
+Se elige en la ficha de la provincia o dentro del nivel. Todo está abierto. Cada dificultad guarda su programa y sus estrellas, y en el mapa un nivel cuenta como ganado en cualquiera. En Difícil y Experto solo vienen listas las teclas de mover, saltar y recoger, si el nivel las usa.
+
+Los niveles están en `src/js/07-dificil-mando.js` y `src/js/08-dificil-auto.js`.
+
 ## 7. Las provincias, en detalle
 
 ### 1. Carchi · eventos, secuencia y números (hecha)
@@ -280,6 +292,7 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
     python build.py                      → dist/kipu-ecuador.html
     node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto
+    node tests/probar_dificil.js          lo mismo para las 110 versiones de difícil y experto, y que todo se pueda armar
     node tests/probar_pantalla.js DIR    juega en el navegador con clics y teclas; guarda capturas en DIR
 
 **Detalle del mapa:** 2119 casillas, dos cordilleras con valle, 16 volcanes, 8 ríos, 8 carreteras con buses, 43 ciudades y unos 30 sitios conocidos. Todo se ubica por longitud y latitud en `03-mapa.js`, así que agregar algo es añadir una línea. Los ríos y carreteras están trazados a mano y son aproximados.

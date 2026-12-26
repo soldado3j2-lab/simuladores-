@@ -106,7 +106,7 @@ function* correrT(l,S,b,h,q){for(const n of l){
  if(n.t==='R')for(let i=0;i<n.n;i++){yield*correrT(n.b,S,b,h,q);yield DT}
  else if(n.t==='gm'){yield VUELTA;const c=sirve(S,b,h,'gGuvl');if(!c){q.v=0;continue}
   const tele=c.o==='l',N=tele?S.L.vt:S.L.giros[canal(c.o)];if(tele?q.fin:S.pal[canal(c.o)])continue;q.v=(q.v||0)+1;q.en=tele?'l':canal(c.o);S.ev.push(['vuelta',b.i]);
-  if(q.v>=N){if(tele)q.fin=true;else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
+  if(q.v>=N){if(tele){q.fin=true;q.v=0;q.en=null;S.bal.lado=1-S.bal.lado}else S.pal[q.en]=true;S.ev.push(['palanca',b.i]);if(!tele)q.v=0}}
  else if(n.t==='I'||n.t==='E'){yield .12;if(mira(S,b,n.c))yield*correrT(n.b,S,b,h,q);else if(n.e)yield*correrT(n.e,S,b,h,q)}
  else if(n.t==='eh'){let i=0;while(!mira(S,b,n.c,true)&&i++<250)yield .08;mira(S,b,n.c);yield .1}
  else if(n.t==='so'){// soltar la tarabita: con mucho viento se sacude y quien va adentro cae
@@ -147,9 +147,9 @@ function pasoTecla(S){S.t+=DT;soplar(S);S.ev=[];const ms=S.msgs;S.msgs=[];
   for(const h of S.progs[b.i])if((h.t==='K'&&S.teclas.has(h.k)||h.t==='V'&&ms.some(q=>q.m===h.m&&q.de!==b.i))&&!H.some(q=>q.h===h)){
     if(S.L.toque&&h.t==='K'&&largo(h.b)&&S.antes.has(h.k))continue;
     // con poca pila, cada programa sirve una sola vez por intento
-    if(S.L.una){if(S.usadas.has(h)){if(h.t==='K'&&!S.antes.has(h.k))S.ev.push(['sinpila',b.i]);continue}S.usadas.add(h)}
+    if(Array.isArray(S.L.una)?S.L.una[b.i]:S.L.una){if(S.usadas.has(h)){if(h.t==='K'&&!S.antes.has(h.k))S.ev.push(['sinpila',b.i]);continue}S.usadas.add(h)}
     const q={h,w:0};q.g=correrT(h.b,S,b,h,q);H.push(q)}
-  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin){H.splice(j,1);if(q.v&&!q.fin)S.ev.push(['suelta',b.i,q.v,q.en==='l'?S.L.vt:S.L.giros[q.en]]);if(q.fin&&S.bal)S.bal.lado=1-S.bal.lado}else j++}
+  for(let j=0;j<H.length;){const q=H[j];q.w-=DT;let fin=false;while(q.w<=1e-9){const r=q.g.next();if(r.done){fin=true;break}q.w=Math.max(DT,r.value)}if(fin){H.splice(j,1);if(q.v&&!q.fin)S.ev.push(['suelta',b.i,q.v,q.en==='l'?S.L.vt:S.L.giros[q.en]]);}else j++}
   const v=Math.hypot(b.vx,b.vz),mx=4.4;if(v>mx){b.vx*=mx/v;b.vz*=mx/v}if(v>.05)b.a=Math.atan2(b.vx,b.vz)}
  S.antes=new Set(S.teclas);
  // cuánto llevan giradas las manivelas (de 0 a 1)
