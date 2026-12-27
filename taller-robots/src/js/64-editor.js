@@ -11,7 +11,7 @@ const TIPOS = {
   add: ["sumar a variable", "var", () => ({ type: "add", name: variablesDe(progAct())[0] || "contador", n: 1 })],
   print: ["imprimir", "note", () => ({ type: "print", v: { k: "dig", pin: 2 } })],
 };
-const GRUPOS_T = [["Ruedas", ["mover", "parar"]], ["Control", ["wait", "ifx", "ifd", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
+const GRUPOS_T = [["Movimiento", ["mover", "parar"]], ["Control", ["wait", "ifx", "ifd", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
 const ed = { sel: null, pila: "loop", lento: false, arr: null, caso: 0, falta: null };
 const fijoEd = () => !!(mis && mis.prog === "fijo");
 
@@ -37,7 +37,7 @@ function htmlBloques(p, r) {
   const pm = (k, t) => `<select data-pm="${k}" aria-label="${t}" ${dis}>${opc(p.pm[k], PINES.map((x) => [x, x + (PINES_PWM.includes(x) ? "~" : "")]))}</select>`;
   const us = (k, t) => `<select data-us="${k}" aria-label="${t}" ${dis}>${opc(p.us[k], PINES.map((x) => [x, x]))}</select>`;
   return `<datalist id="lvars">${V.map((v) => `<option value="${esc(v)}">`).join("")}</datalist><p class="pm"><b>Motores</b> izquierdo: pin ${pm(0, "Izquierdo adelante")} adelante, ${pm(1, "Izquierdo atrás")} atrás · derecho: pin ${pm(2, "Derecho adelante")} adelante, ${pm(3, "Derecho atrás")} atrás${r.dist || mideDistancia(p) ? ` · <b>Distancia</b> Trig: pin ${us(0, "Trig")}, Echo: pin ${us(1, "Echo")}` : ""}</p>
-    <div class="bq c evt"><div class="cab2"><span>al empezar</span></div>${pila(p.setup, "setup")}<div class="pie"></div></div><div class="bq c evt"><div class="cab2"><span>repetir siempre</span></div>${pila(p.loop, "loop")}<div class="pie"></div></div>`;
+    <div class="bq c evt"><div class="cab2"><span>al empezar</span></div>${pila(p.setup, "setup")}<div class="pie"></div></div><div class="bq c evt"><div class="cab2"><span>por siempre</span></div>${pila(p.loop, "loop")}<div class="pie"></div></div>`;
 }
 function pintaEditor() {
   const p = progAct(), r = robotAct(), h = $("#hoja"), y = h.querySelector("#bloques") ? h.querySelector("#bloques").scrollTop : 0, n = cuentaBloques(p), s = ed.sel != null;
@@ -45,7 +45,7 @@ function pintaEditor() {
   h.querySelector("#bloques").scrollTop = y;
 }
 function ladoProgramar(el) {
-  const B = mis && mis.bloques; el.innerHTML = `${panelPasos("programar")}${fijoEd() ? `<h2>${esc(mis.nombre)}</h2><p class="que">${esc(mis.meta)}</p><button class="sec" ${mis.cabFijo ? "hidden" : ""} data-ir="conectar">Ver los cables</button>` : `<h2>Bloques</h2><div class="paleta">${GRUPOS_T.map(([t, L]) => { const q = L.filter((k) => !B || B.includes(k === "parar" ? "mover" : k)); return q.length ? `<h3>${t}</h3>${q.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}` : ""; }).join("")}</div>`}`;
+  const B = mis && mis.bloques; el.innerHTML = `${panelPasos("programar")}${fijoEd() ? `<h2>${esc(mis.nombre)}</h2><p class="que">${esc(mis.meta)}</p><button class="sec" ${mis.cabFijo ? "hidden" : ""} data-ir="conectar">Ver los cables</button>` : `<h2>Bloques</h2><div class="paleta">${GRUPOS_T.map(([t, L]) => { const q = L.filter((k) => !B || B.includes(k === "parar" ? "mover" : k)); return q.length ? `<h3><i style="background:var(--bq-${{ out: "mo", ctrl: "co", var: "va", note: "lo" }[TIPOS[q[0]][1]]})"></i>${t}</h3>${q.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}` : ""; }).join("")}</div>`}`;
 }
 
 /* ---------- Cambios al programa ---------- */
@@ -92,13 +92,13 @@ document.addEventListener("pointerdown", (e) => {
   if (e.pointerType !== "touch") { ed.arr = { x: e.clientX, y: e.clientY, tipo: n ? n.dataset.nuevo : null, id: b && !n ? +b.dataset.b : null, el: n || b, on: false }; if (b) e.preventDefault(); }
 });
 document.addEventListener("pointermove", (e) => {
-  const a = ed.arr; if (!a) return; if (!a.on) { if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < 6) return; a.on = true; a.f = a.el.cloneNode(true); a.f.className += " fantasma"; a.f.style.width = Math.min(420, a.el.offsetWidth) + "px"; document.body.append(a.f); if (a.id) a.el.classList.add("saca"); document.body.classList.add("arrastra"); }
+  const a = ed.arr; if (!a) return; if (!a.on) { if (Math.hypot(e.clientX - a.x, e.clientY - a.y) < 6) return; a.on = true; a.f = a.el.cloneNode(true); a.f.className += " fantasma"; a.f.style.width = Math.min(420, a.el.offsetWidth) + "px"; document.body.append(a.f); if (a.id) a.el.classList.add("saca"); document.body.classList.add("arrastra"); document.body.classList.toggle("borra", !!a.id); }
   a.f.style.transform = `translate(${e.clientX - 18}px,${e.clientY - 14}px)`; const q = document.elementFromPoint(e.clientX, e.clientY), P = q && q.closest("#bloques .pila"); let h = document.querySelector(".hueco"); a.k = null;
   if (P && !(a.id && a.el.contains(P))) { const H = [...P.children].filter((x) => x.dataset.b && x !== a.el), s = H.find((x) => { const c = x.getBoundingClientRect(); return e.clientY < c.top + c.height / 2; }); if (!h) { h = document.createElement("div"); h.className = "hueco"; } P.insertBefore(h, s || null); a.k = P.dataset.p; const T = [...P.children].filter((x) => x.dataset.b); a.i = s ? T.indexOf(s) : T.length; } else if (h) h.remove();
-  a.fuera = !!(q && q.closest("#lado"));
+  a.fuera = !q || !q.closest("#hoja"); /* soltar un bloque fuera de la hoja lo borra, como en Code Island */
 });
 const sueltaArr = (e) => {
-  const a = ed.arr; ed.arr = null; if (!a || !a.on) return; a.f.remove(); document.body.classList.remove("arrastra"); const h = document.querySelector(".hueco"); if (h) h.remove(); a.el.classList.remove("saca"); ed.noClic = performance.now();
+  const a = ed.arr; ed.arr = null; if (!a || !a.on) return; a.f.remove(); document.body.classList.remove("arrastra", "borra"); const h = document.querySelector(".hueco"); if (h) h.remove(); a.el.classList.remove("saca"); ed.noClic = performance.now();
   if (e.type === "pointercancel") return; if (a.k != null) { if (a.tipo) agrega(a.tipo, a.k, a.i); else mueveBloque(a.id, a.k, a.i); } else if (a.id && a.fuera) { ed.sel = a.id; botonBloque("quita"); }
 };
 document.addEventListener("pointerup", sueltaArr); document.addEventListener("pointercancel", sueltaArr);
@@ -106,6 +106,8 @@ $("#hoja").addEventListener("click", (e) => {
   if (pantalla !== "programar" || fijoEd() || performance.now() - (ed.noClic || 0) < 80 || e.target.closest("input,select,button")) return; const b = e.target.closest("[data-b]"), P = e.target.closest(".pila");
   if (P && (!b || b.contains(P))) { ed.sel = null; ed.pila = P.dataset.p; } else if (b) { ed.sel = +b.dataset.b === ed.sel ? null : +b.dataset.b; } else { ed.sel = null; } pintaEditor();
 });
+/* Ctrl+Z deshace, como en Code Island */
+document.addEventListener("keydown", (e) => { if (pantalla === "programar" && !fijoEd() && (e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !e.target.closest("input,select,dialog")) { e.preventDefault(); deshacer("p"); } });
 document.addEventListener("keydown", (e) => { if (pantalla !== "programar" || fijoEd() || ed.sel == null || e.target.closest("input,select,dialog")) return; if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); botonBloque("quita"); } });
 
 /* ---------- Prueba en vivo ---------- */

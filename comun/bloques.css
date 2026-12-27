@@ -1,0 +1,20 @@
+/* Bloques de todos los juegos: colores, letra y medidas de Code Island (aprende-a-programar/src/css/app.css), que es la referencia.
+   Cada juego los usa en su archivo de esta carpeta. Un color se cambia aquí y cambia en todos. */
+:root{
+  --bq-ev:#FFBF00;--bq-ev-d:#CC9900; /* eventos: con qué empieza un programa */
+  --bq-co:#FFAB19;--bq-co-d:#CF8B17; /* control: esperar, repetir, si */
+  --bq-se:#5CB1D6;--bq-se-d:#2E8EB8; /* sensores: medir, esperar a un sensor */
+  --bq-va:#FF8C1A;--bq-va-d:#DB6E00; /* variables y listas */
+  --bq-mo:#4C97FF;--bq-mo-d:#3373CC; /* movimiento */
+  --bq-ac:#0FBD8C;--bq-ac-d:#0B8E69; /* acciones */
+  --bq-lo:#9966FF;--bq-lo-d:#774DCB; /* apariencia: decir, mostrar */
+  --bq-fn:#FF6680;--bq-fn-d:#E64D69; /* mis bloques */
+  --bq-letra:700 15px/1.3 "Baloo 2","Segoe UI",sans-serif;
+  --bq-sombra:0 1px 0 rgba(0,0,0,.12);
+  --bq-r:6px;                        /* esquinas; el evento lleva 22px arriba */
+  --bq-campo:rgba(0,0,0,.16);--bq-campo-b:rgba(0,0,0,.2); /* las listas para escoger; los números van en una píldora blanca */
+  --bq-corre:0 0 0 3px #FFE94D,0 0 0 5px #3B2618; /* el bloque que está corriendo */
+  --bq-elegido:3px solid #3B2618;    /* el bloque que se tocó */
+  --bq-borrar:#F7D4C8;               /* la paleta mientras se arrastra un bloque: soltar ahí lo borra */
+  --bq-hoja:linear-gradient(transparent 27px,rgba(110,150,200,.35) 27px,rgba(110,150,200,.35) 28px,transparent 28px) 0 0/100% 28px local #FFFDF6; /* hoja de cuaderno */
+}

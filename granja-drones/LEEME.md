@@ -18,7 +18,7 @@ archivo, se abre con doble clic y no usa internet.
 | `src/memoria.js` | Bloques de los talleres 12 a 16: calcular, recordar, listas y relojes |
 | `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |
 | `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
-| `src/bloques.js` | Los bloques del dron y de la mascota |
+| `src/bloques.js` | Los bloques del dron y de la mascota. Su color y forma salen de `../comun/` |
 | `src/granja.js` | La granja, plantas, animales, drones y mascotas en 3D (solo datos) |
 | `src/juego.js`, `pagina.html`, `estilo.css`, `arranque.js` | La pantalla. `arranque.js` va al final: abre la misión donde se quedó el alumno |
 | `src/ayudas.js` | Qué hace cada bloque en una frase, deshacer y rehacer, «Paso a paso» y sonidos |

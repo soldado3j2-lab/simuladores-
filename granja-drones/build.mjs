@@ -14,6 +14,8 @@ partes.JS = partes.JS.replaceAll(lejos, "Math.min(2200, cam.dist)"); /* la granj
 /* El motor hace redondas las esferas y los cilindros aunque tengan otro ancho. Con «oval» se respeta: así los animales no salen gordos */
 const forma = "const m = formaDe(o), c = hex(o.c)"; if (partes.JS.split(forma).length !== 2) throw new Error("mundo3d.js cambió: buscar dónde se arma cada forma");
 partes.JS = partes.JS.replace(forma, "const m = formaDe(o); if (o.oval) { const k = o.t[1] / o.t[0]; for (let i = 1; i < m.v.length; i += 3) { m.v[i] *= k; m.n[i] /= k; } } const c = hex(o.c)");
+/* Los bloques se ven igual que en Code Island y los demás juegos: ver ../comun/bloques.css */
+partes.ESTILO += leer("../comun/bloques.css") + leer("../comun/granja.css");
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
 writeFileSync(new URL("granja-drones.html", import.meta.url), html);
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
