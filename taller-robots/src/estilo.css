@@ -8,7 +8,8 @@ button { cursor: pointer; min-height: 40px; border: 1.5px solid var(--borde); ba
 button:disabled { opacity: .45; cursor: not-allowed; } button:hover { border-color: #9aa6cf; } button:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
 header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; flex-wrap: wrap; }
-h1 { font-size: 21px; color: var(--tinta); } h1 small { font-size: 13px; font-weight: 700; background: var(--ambar); border-radius: 99px; padding: 2px 9px; vertical-align: 2px; }
+h1 { font-size: 21px; color: var(--tinta); }
+#aJuegos:not([hidden]) { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -4px; border: 1.5px solid var(--borde); border-radius: 12px; background: var(--papel); color: var(--tinta); font-size: 22px; font-weight: 700; text-decoration: none; } #aJuegos:hover { border-color: #9aa6cf; }
 nav { display: flex; gap: 6px; } .tab { border-radius: 99px; padding: 6px 18px; } .tab.on { background: var(--azul); border-color: var(--azul); color: #fff; }
 .chip { margin-left: auto; font-weight: 400; color: var(--texto); border-radius: 99px; } .chip b { font-variant-numeric: tabular-nums; } .chip.mal b { color: var(--rojo); } .chip.bien b { color: var(--verde); }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; gap: 12px; padding: 0 16px 14px; }

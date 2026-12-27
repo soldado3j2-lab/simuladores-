@@ -65,6 +65,11 @@ renderCourses();
 /* Juegos en preparación (plan de juegos para 2, diciembre 2026): no salen en la portada, pero se abren con
    ?juego=brawl en la dirección, para que el profesor los pruebe antes de mostrarlos a un curso. */
 (function(){ try{ const q=new URLSearchParams(location.search).get('juego'); if(q&&GAMES[q]&&q!=='apr'){ GAME=q; if(typeof MAPA!=='undefined') MAPA.mundo=null; renderMap(); show('map'); } }catch(e){} })();
+/* La página publicada (portada/ e index.html de la raíz): «← Juegos» vuelve a la portada y ?panel abre el panel del profe.
+   Con el archivo suelto (doble clic) no hay portada, así que el enlace no sale. */
+{ const raiz=location.pathname.split('/aprende-a-programar/dist/'), web=/^https?:$/.test(location.protocol)&&raiz.length>1;
+  if(web) $('aJuegos').href=raiz[0]+'/'; $('aJuegos').classList.toggle('oculto',!web); }
+if(SERVIDOR&&/[?&]panel\b/.test(location.search)) abrirPanel();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
 const hc=$('homeCanvas'); hc.width=640*DPR; hc.height=240*DPR; const hctx=hc.getContext('2d');

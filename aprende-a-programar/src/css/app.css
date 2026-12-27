@@ -1111,6 +1111,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* botón de cuenta + «Cerrar sesión» visible (pedido del profesor) */
 .cuenta-barra{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5;max-width:min(640px,92vw)}
 .cuenta-barra .cuenta-chip{position:relative;top:auto;right:auto}
+/* volver a la portada con todos los juegos (solo en la página publicada, 99-app.js) */
+#home #aJuegos{position:absolute;top:18px;left:18px;right:auto;text-decoration:none;z-index:5}
 
 /* mando con pocos botones (Fábrica) */
 .m-mando{margin:8px 0;padding:6px 10px;border:2px dashed #b08968;border-radius:10px;background:rgba(255,248,230,.7);font-size:.92em;line-height:1.7}

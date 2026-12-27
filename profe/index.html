@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Zona del profe · Aprende a programar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../portada/estilo.css">
+</head>
+<body>
+<main class="hoja profe">
+  <header>
+    <h1>Zona del profe</h1>
+    <p><a href="../">Volver a los juegos</a></p>
+  </header>
+
+  <section>
+    <h2>Tu panel de Robo Misiones</h2>
+    <p>Grupos, avance y notas de cada curso. Escoges el colegio y escribes tu contraseña de profesor.</p>
+    <div class="botones">
+      <a class="b" href="../aprende-a-programar/dist/web/index.html?panel">Abrir mi panel</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Enlaces para tus estudiantes</h2>
+    <p>Sirven para los dos colegios. Al dictarlos, no olvides el guion después de «simuladores».</p>
+    <ul class="dir">
+      <li><span>Todos los juegos</span><a href="../" data-r="">soldado3j2-lab.github.io/simuladores-/</a></li>
+      <li><span>8.º EGB, Robo Misiones</span><a href="../octavo/" data-r="octavo">soldado3j2-lab.github.io/simuladores-/octavo</a></li>
+      <li><span>Granja de drones</span><a href="../granja/" data-r="granja">soldado3j2-lab.github.io/simuladores-/granja</a></li>
+      <li><span>2.º BGU, Taller de Robots</span><a href="../segundo/" data-r="segundo">soldado3j2-lab.github.io/simuladores-/segundo</a></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Hacer un torneo de robots</h2>
+    <ol>
+      <li>En el Taller, cada grupo entra a «Competir», toca «Compartir mi robot» y te pasa su archivo.</li>
+      <li>En tu PC, abre el torneo y toca «Elegir archivos». Puedes escoger hasta 24 robots a la vez.</li>
+      <li>Escoge carreras y sumo, solo carreras o solo sumo, y toca «Empezar el torneo».</li>
+      <li>Mira cada partido en 3D o resuélvelo al instante: el resultado es el mismo.</li>
+      <li>Al final, guarda la tabla para Excel.</li>
+    </ol>
+    <div class="botones"><a class="b" href="../taller-robots/dist/taller-robots.html#torneo">Abrir el torneo</a></div>
+  </section>
+
+  <section>
+    <h2>Juegos en prueba</h2>
+    <p>Todavía no salen en la página de los estudiantes. Son para dos personas en la misma PC: juégalos antes de mostrarlos a un curso.</p>
+    <div class="botones">
+      <a class="b claro" href="../aprende-a-programar/dist/web/index.html?juego=cocina">Cocina Bot · 9.º EGB</a>
+      <a class="b claro" href="../aprende-a-programar/dist/web/index.html?juego=brawl">Brawl Bots · 10.º EGB</a>
+    </div>
+  </section>
+</main>
+<script>
+/* Un botón para copiar cada enlace */
+document.querySelectorAll('.dir a').forEach(function (a) {
+  if (!navigator.clipboard) return;
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'b claro'; b.textContent = 'Copiar';
+  b.setAttribute('aria-label', 'Copiar el enlace: ' + a.previousElementSibling.textContent);
+  b.onclick = function () { navigator.clipboard.writeText('https://' + a.textContent).then(function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar'; }, 1800); }, function () { b.textContent = 'No se pudo'; }); };
+  a.after(b);
+});
+</script>
+</body>
+</html>

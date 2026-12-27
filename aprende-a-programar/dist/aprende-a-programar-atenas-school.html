@@ -1124,6 +1124,8 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 /* botón de cuenta + «Cerrar sesión» visible (pedido del profesor) */
 .cuenta-barra{position:absolute;top:18px;right:18px;display:flex;gap:10px;align-items:center;z-index:5;max-width:min(640px,92vw)}
 .cuenta-barra .cuenta-chip{position:relative;top:auto;right:auto}
+/* volver a la portada con todos los juegos (solo en la página publicada, 99-app.js) */
+#home #aJuegos{position:absolute;top:18px;left:18px;right:auto;text-decoration:none;z-index:5}
 
 /* mando con pocos botones (Fábrica) */
 .m-mando{margin:8px 0;padding:6px 10px;border:2px dashed #b08968;border-radius:10px;background:rgba(255,248,230,.7);font-size:.92em;line-height:1.7}
@@ -1407,6 +1409,7 @@ body.apr-imprime #aprPrint{display:block}
 
 <!-- HOME -->
 <section id="home" class="screen active">
+  <a id="aJuegos" class="cuenta-chip juegos-chip oculto" href="../../">← Juegos</a>
   <div class="cuenta-barra"><button id="cuentaChip" class="cuenta-chip oculto" type="button"></button><button id="salirChip" class="cuenta-chip cuenta-salir oculto" type="button" title="Cerrar la sesión de esta cuenta">🚪 Cerrar sesión</button></div>
   <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
   <div class="rm-libro" id="rmLibro">
@@ -15077,6 +15080,11 @@ renderCourses();
 /* Juegos en preparación (plan de juegos para 2, diciembre 2026): no salen en la portada, pero se abren con
    ?juego=brawl en la dirección, para que el profesor los pruebe antes de mostrarlos a un curso. */
 (function(){ try{ const q=new URLSearchParams(location.search).get('juego'); if(q&&GAMES[q]&&q!=='apr'){ GAME=q; if(typeof MAPA!=='undefined') MAPA.mundo=null; renderMap(); show('map'); } }catch(e){} })();
+/* La página publicada (portada/ e index.html de la raíz): «← Juegos» vuelve a la portada y ?panel abre el panel del profe.
+   Con el archivo suelto (doble clic) no hay portada, así que el enlace no sale. */
+{ const raiz=location.pathname.split('/aprende-a-programar/dist/'), web=/^https?:$/.test(location.protocol)&&raiz.length>1;
+  if(web) $('aJuegos').href=raiz[0]+'/'; $('aJuegos').classList.toggle('oculto',!web); }
+if(SERVIDOR&&/[?&]panel\b/.test(location.search)) abrirPanel();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
 const hc=$('homeCanvas'); hc.width=640*DPR; hc.height=240*DPR; const hctx=hc.getContext('2d');
