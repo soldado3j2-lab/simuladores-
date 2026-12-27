@@ -25,7 +25,7 @@ demás solo se informa («aviso»).
 Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
-    python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad, cocina, apr)
+    python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad, apr)
     python tests/probar_soluciones.py robo --sin-construir   # no corre build.py (para probar varios juegos a la vez)
     python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
@@ -67,7 +67,7 @@ JS = r"""
   if (typeof EST !== 'undefined') EST.auto = true;   // las estaciones de los niveles largos no pausan
   const L = GAMES[GAME].levels;
   const lv = idx < 0 ? GAMES[GAME].free : L[idx];
-  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : GAME === 'cocina' ? coUpdate : GAME === 'apr' ? apUpdate : update;
+  const upd = GAME === 'huerto' ? hbUpdate : GAME === 'brawl' ? brUpdate : GAME === 'futbol' ? fuUpdate : GAME === 'ciudad' ? ctUpdate : GAME === 'mina' ? mnUpdate : GAME === 'apr' ? apUpdate : update;
   // carga una solución (lista de pilas por jugador) y arranca la misión
   const cargar = (sol) => {
     const R = robotOf(); R[0] = []; R[1] = []; R[2] = [];
@@ -133,7 +133,7 @@ JS = r"""
     if (!sinConcepto(1) && !sinConcepto(2)) return '';
     return ganaSinConcepto() ? ((necesita.includes(lv.world) || GAME === 'apr') && !lv.free ? ' · ERROR: gana sin el concepto' : ' · aviso: gana sin el concepto') : ' · sin concepto: no gana ✓';
   };
-  if (lv.demo && (!lv.boss || GAME === 'cocina')) {
+  if (lv.demo && !lv.boss) {
     let res = jugarDemo(lv.sol, lv.demo) ? 'GANA (demo)' : 'NO gana (demo)';
     res += estrella();
     const segundos = Math.round(lt / 60);
@@ -144,8 +144,8 @@ JS = r"""
   }
   const tops = lv.sol.flat().map(s => s[0] && s[0][0]);
   const usaTeclado = tops.includes('tecla') || JSON.stringify(lv.sol).includes('"stecla"');
-  if (usaTeclado || (lv.boss && GAME !== 'cocina')) return {id: lv.id, res: lv.boss ? 'jefe (jugar a mano)' : 'manual'};
-  if (lv.free && (!lv.goal2 || GAME === 'cocina')) return {id: lv.id, res: 'modo libre sin meta'};
+  if (usaTeclado || lv.boss) return {id: lv.id, res: lv.boss ? 'jefe (jugar a mano)' : 'manual'};
+  if (lv.free && !lv.goal2) return {id: lv.id, res: 'modo libre sin meta'};
   cargar(lv.sol);
   for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
   let ok = won && document.getElementById('modal').classList.contains('hidden') ? 'GANA' : (won ? 'termina (revisar: puede ser derrota)' : 'NO gana');

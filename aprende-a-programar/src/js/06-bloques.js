@@ -11,9 +11,7 @@ function optsFor(type){
   if(type==='crop') return CROPOPTS;
   if(type==='target') return BTARGETS;
   if(type==='apboton') return AP_BOTONES;
-  if(type==='codish') return CO_DISH;
-  if(type==='coitem') return CO_ITEMS;
-  if(type==='msg') return GAME==='cocina'?MSGS_CO:(GAME==='robo'||GAME==='apr')&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
+  if(type==='msg') return (GAME==='robo'||GAME==='apr')&&typeof MSGS_ROBO!=='undefined'?MSGS_ROBO:MSGS;
   if(type==='ftarget') return FTARGETS;
   if(type==='dev') return CTDEVS;
   if(type==='mat') return MATS;

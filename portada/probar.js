@@ -33,7 +33,7 @@ srv.listen(0, async () => {
         const p = await nueva(); await p.goto(B + "profe/"); await p.waitForTimeout(300); if (FOTOS) await p.screenshot({ path: path.join(FOTOS, "profe.png"), fullPage: true });
         const L = await p.evaluate(() => [...document.querySelectorAll(".dir a")].map((a) => ["https://" + a.textContent, new URL(a.dataset.r, "https://soldado3j2-lab.github.io/simuladores-/").href, a.href])); ok(L.every(([t, u, h]) => t === u && h.replace(B, "").replace(/\/$/, "") === u.split("simuladores-/")[1]), "los enlaces escritos son los que abren");
         await p.click("text=Abrir mi panel"); await p.waitForTimeout(700); ok(await p.locator("#ppPass").isVisible() && await p.locator("#ppColegio option").count() === 2, "abre el panel y deja escoger el colegio");
-        for (const [n, g] of [["Cocina Bot", "cocina"], ["Brawl Bots", "brawl"]]) { await p.goto(B + "profe/"); await p.click("text=" + n); await p.waitForTimeout(700); ok(await p.evaluate("GAME") === g, `abre ${n}`); }
+        for (const [n, g] of [["Brawl Bots", "brawl"]]) { await p.goto(B + "profe/"); await p.click("text=" + n); await p.waitForTimeout(700); ok(await p.evaluate("GAME") === g, `abre ${n}`); }
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* enlaces cortos y tamaños de pantalla */

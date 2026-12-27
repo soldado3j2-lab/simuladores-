@@ -1,13 +1,12 @@
 "use strict";
 /* =========================================================
-   CÓDIGO DE DUELO (Brawl Bots y Cocina Bot, diciembre 2026)
+   CÓDIGO DE DUELO (Brawl Bots, diciembre 2026)
    Un grupo guarda su programa como un texto («DUELO-…») o un archivo .txt; en otra PC
    se carga como rival, SIN internet (se pasa por USB, por el chat del curso o se copia a mano).
    El programa del otro grupo va en la hoja 2 de «Mi robot» (robotB[2]): no borra al Jugador 2
    y no tiene pestaña, así que no se puede ver ni copiar, solo enfrentar.
    ========================================================= */
-// cada juego con duelo guarda su rival aparte (Brawl Bots en store.duelo, Cocina Bot en store.dueloK)
-const duClave=()=>GAME==='cocina'?'dueloK':'duelo', duJuego=()=>GAME==='cocina'?'cocina':'brawl';
+const duClave=()=>'duelo', duJuego=()=>'brawl';
 const DU_MAX_BLOQUES=500, DU_MAX_HONDO=25;
 const duRival=()=>{const d=store[duClave()]; return d&&['j2','practica','otro'].includes(d.rival)?d.rival:'j2';};
 const duNombre=()=>{const d=store[duClave()]; return d&&typeof d.nombre==='string'?d.nombre:'';};
@@ -27,7 +26,7 @@ function duExportar(pi,nombre){
   return {codigo:'DUELO-'+b+'-'+duSuma(b), n:pilas.length};
 }
 // bloques que se aceptan: los del juego (nada de otros juegos ni de teclas)
-function duPermitidos(){const J=GAMES[duJuego()], s=new Set(GAME==='cocina'?[]:J.free.blocks); for(const l of J.levels) if(GAME!=='cocina'||l.duel) for(const t of l.blocks) s.add(t); s.delete('tecla'); return s;}
+function duPermitidos(){const J=GAMES[duJuego()], s=new Set(J.free.blocks); for(const l of J.levels) for(const t of l.blocks) s.add(t); s.delete('tecla'); return s;}
 function duLimpiar(spec,ok,cuenta,hondo){
   if(!Array.isArray(spec)||hondo>DU_MAX_HONDO||++cuenta.n>DU_MAX_BLOQUES) throw new Error('largo');
   const [t,a,body,cond,body2,ab]=spec;

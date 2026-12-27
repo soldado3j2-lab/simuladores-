@@ -1,5 +1,7 @@
 # Plan: juegos para 2 personas (9.º, 10.º y 3.º BGU) · aprobado, diciembre 2026
 
+> **Cocina Bot (9.º) se eliminó** en diciembre 2026 por pedido del profesor; lo reemplaza el juego de leyendas (`PLAN-LEYENDAS.md`). Lo que este plan dice de Cocina Bot ya no aplica.
+
 > **Avance:** Brawl Bots para 2 ya tiene el mundo «Juego en pareja» (bp1 a bp5), el robot de práctica y el rival Profe más difícil (ver `docs/JUEGOS.md`). El código de duelo entre PCs ya está (`45-duelo.js`). El Aprende de 10.º ya está (5 lecciones y 20 ejercicios con bloques, `46-aprende-brawl.js`). Falta: arte nuevo (encargo 23). **Cocina Bot (9.º) ya se puede jugar completo** (8 mundos, 8 clientes exigentes, duelo y cocina libre; `47-cocina.js`): falta el arte en acuarela. El Aprende de 9.º ya está (7 lecciones y 28 ejercicios con bloques, `48-aprende-cocina.js`). Cambios frente al plan: el duelo dura 90 segundos y en la despensa se compra con un bloque, sin caminar a la tienda.
 
 **Elección del profesor:**
@@ -23,30 +25,6 @@
   - Aprende con ejemplos de la vida, ejercicios de fácil a extremo y test;
   - nota del grupo, panel del profe y versión profe privada.
 - **Funciona sin internet**, en un solo archivo HTML.
-
----
-
-## 9.º · Cocina Bot 🍲
-
-Una cocina vista desde arriba. Dos robots cocineros preparan **platos ecuatorianos** según los pedidos: bolón, encebollado, humitas, jugo de naranjilla y locro.
-
-**El ciclo:** llega un pedido → ir a cada estación (refri, tabla, cocina, licuadora y caja) → preparar → entregar en la ventanilla → cobrar.
-
-**Por qué es de 2:** las estaciones están repartidas. Un robot corta y el otro cocina, y se avisan con mensajes («masa lista»). Si los dos van al mismo lugar, chocan y pierden tiempo.
-
-| Mundo | Concepto | Qué pasa en la cocina |
-|---|---|---|
-| 1 Entrenamiento | eventos y teclado (J1: WASD, J2: flechas) | aprender a mover, coger y soltar, en pareja |
-| 2 El mapa de la cocina | **coordenadas** (ir a x, y) | cada estación tiene su x e y; el robot va solo |
-| 3 Pedidos grandes | **bucles anidados** | «3 bolones con 4 pasos cada uno»: repetir dentro de repetir |
-| 4 La despensa | **variables y monitor** | contar plátanos y huevos; si se acaban, ir a la tienda |
-| 5 La caja | **operaciones** | cobrar: precio × cantidad + propina; dar el vuelto |
-| 6 Hora pico | **mensajes y lógica (y, o, no)** | pedidos que llegan al azar; repartirse el trabajo |
-| 7 El jugo perfecto | **repetir hasta que** | licuar hasta que esté espeso; llenar hasta el borde |
-| 8 Restaurante propio | **bloques propios con parámetros** | «preparar bolón(cantidad)»; el gran servicio final |
-
-- ⚔️ **Duelo «Batalla de cocinas»:** pantalla partida. Cada uno programa su robot en su cocina, con los mismos pedidos. Gana quien sirve más platos en 2 minutos.
-- 👑 **Jefe de cada mundo:** un cliente exigente (por ejemplo, la «Abuela crítica») con un pedido largo y poco tiempo.
 
 ---
 

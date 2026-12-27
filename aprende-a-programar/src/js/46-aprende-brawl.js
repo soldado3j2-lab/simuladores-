@@ -131,8 +131,8 @@ const BAPR=[
 ];
 for(const l of BAPR){ Object.assign(l,{aprende:true,propio:true,noKeys:true,zone:'nivel',newBlocks:[],players:l.players||1}); l.dif=BX_DIF[l.ejercicio]; l.blocks=[...new Set(l.blocks)]; }
 
-/* --- abrir, ganar y volver a la lección (también los de Cocina Bot, KAPR en 48-aprende-cocina.js) --- */
-const BX_JUEGOS={brawl:()=>BAPR,cocina:()=>KAPR};
+/* --- abrir, ganar y volver a la lección --- */
+const BX_JUEGOS={brawl:()=>BAPR};
 const BX_EST={lec:null,juego:'brawl'};
 function bxAbrir(id){
   const j=Object.keys(BX_JUEGOS).find(k=>BX_JUEGOS[k]().some(l=>l.id===id)); if(!j) return;

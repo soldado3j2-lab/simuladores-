@@ -160,7 +160,7 @@ async function pintarEquipos(){
 const LECS_TALLER=[['tr_energia','Circuito'],['tr_ruedas','Movimiento'],['tr_ver','Sensor IR'],['tr_memoria','Variables'],['tr_fallas','Fallas'],['tr_distancia','Distancia'],['tr_sumo','Estrategia']].map(([id,corto])=>({id,corto,curso:'2.º BGU '}));
 const pTaller=g=>g&&g.resumen&&g.resumen.taller||null, usanTaller=gs=>(gs||[]).some(g=>pTaller(g)&&(Number(pTaller(g).mis)||LECS_TALLER.some(l=>g.resumen.apr&&l.id in g.resumen.apr)));
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
-// las lecciones de Cocina Bot (9.º) y Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
+// las lecciones de Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
 function pLecs(gs){ if(typeof LECCIONES==='undefined') return [];
   const usa=pre=>(gs||[]).some(g=>{ const a=g&&g.resumen&&g.resumen.apr; return a&&Object.keys(a).some(k=>k.startsWith(pre)); });
   return Object.values(APR_JUEGOS).filter(j=>!j.pre||usa(j.pre)).flatMap(j=>j.lecs()).concat(usa('tr_')?LECS_TALLER:[]); }
@@ -187,7 +187,7 @@ function exportarNotas(gs){
 }
 
 /* --- ver los programas de un grupo (solo lectura) --- */
-const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina',robotK:'cocina'};
+const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
 // ficha de habilidades que el grupo llenó en el nivel final de Code Island (texto de alumnos: siempre con esc)
 function fichaPanel(f){
