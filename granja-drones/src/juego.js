@@ -140,6 +140,7 @@ let dia = 1, antes = 0, tFps = 0, dibujos = 0;
 function cuadro(t) {
   requestAnimationFrame(cuadro); const dt = Math.min(60, t - antes); antes = t;
   if (anim) { const a = anim, k = Math.max(0, Math.min(1, (t - a.t0) / a.ms)); a.paso(k); if (k === 1) { anim = null; a.ok(); } }
+  if (fuera()) return; /* con el menú encima no se dibuja */
   if (!mundo) { if (M.taller) cuadroMaqueta(dt); return; } /* en el taller no hay granja */
   for (const v of [V1, V2]) if (v.vuela) v.giro += dt * 0.045;
   if (!quieto) { if (mundo.grupos.aspas) mundo.grupos.aspas.ry += dt * 0.0006; mundo.grupo("pato", { x: -446 + Math.cos(t / 5000) * 48, y: -92 + Math.sin(t / 5000) * 40, rz: t / 5000 - Math.PI / 2 }); pasea(t); sueltos(mundo, t); }
@@ -317,16 +318,16 @@ function cartel() {
     if (hecho(M)) premio = "Ya habías cobrado las monedas de este ejercicio."; else { guardado.ganadas.push(M.id); guardado.monedas += paga; premio = `+${paga} monedas.`; }
     if (!n0 && pasada(M.unidad) && M.bioma) { titulo = `¡${u.lugar}: bioma pasado!`; premio += ` En la tienda se abren: ${nombresAbiertos(1, M.bioma)}.`; }
     else if (!n0 && pasada(M.unidad) && M.taller) { titulo = `¡${u.lugar} pasado!`; premio += " Ahora hazlo de verdad: arma el circuito con tu kit y toca «Mi placa»."; }
-    else if (!n0 && pasada(M.unidad)) { titulo = `¡Unidad ${M.unidad + 1} pasada!`; premio += ` Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.${ganadas() === UNIDADES.length ? " ¡Terminaste el curso! Tu diploma está en «Unidades»." : ""}`; }
+    else if (!n0 && pasada(M.unidad)) { titulo = `¡Unidad ${M.unidad + 1} pasada!`; premio += ` Tu granja sube al nivel ${ganadas() + 1} y en la tienda se abren: ${nombresAbiertos(ganadas())}.${ganadas() === UNIDADES.length ? " ¡Terminaste el curso! Tu diploma está en «Inicio»." : ""}`; }
     if (M.nivel === "facil") sig = [prox.id, "Siguiente"]; else { sig = u.reserva ? [u.reserva.id, "Ir a mi reserva"] : ["libre", "Ir a mi granja"]; const sigue = RUTA[RUTA.indexOf(M.unidad) + 1]; if (M.taller) sig = TODAS[sigue].bioma ? ["mesa", "Inventar en mi mesa"] : [`u${sigue + 1}-0`, nombreDe(sigue)]; if (prox) otro = [prox.id, `Probar el ${NIVELES[prox.nivel].nombre.toLowerCase()}`]; else if (sigue && !M.taller) otro = [`u${sigue + 1}-0`, nombreDe(sigue)]; }
   }
   { const k = M.libre ? -1 : moduloDe(M.unidad); if (k >= 0 && M.nivel === "media" && completo(k) && !guardado.repasos.includes(k)) otro = ["", `Repaso del módulo ${k + 1}`, () => repasar(k)]; }
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = q[2] || (() => abrir(q[0])); } }
-  if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Unidades».";
+  if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Lecciones».";
   $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); if (corriendo && !M.kit) tarjeta(false); /* en «Mi kit» los botones están en la tarjeta y se usan mientras corre */ $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); if (corriendo && !M.kit) tarjeta(false); /* en «Mi kit» los botones están en la tarjeta y se usan mientras corre */ $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (oye && !anim) callar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
@@ -339,20 +340,12 @@ const monitores = (m) => m.kit || m.taller ? [] : m.bioma ? [m.libre && "turno",
 const ESTRELLA = { facil: "", media: "", dificil: "★", extrema: "★★" };
 function boton1(q, corto) { const c = cierre(q), n = NIVELES[q.nivel]; return `<button data-m="${q.id}" data-cerrada="${c ? 1 : 0}"${c ? " disabled" : ""} class="n-${q.nivel}${hecho(q) ? " hecha" : ""}"${q === M ? ' aria-current="page"' : ""} title="${q.titulo}${c ? ". " + c : ""}">${corto ? n.nombre + ESTRELLA[q.nivel] : `<b>${n.nombre} ${ESTRELLA[q.nivel]}</b><span>${q.titulo}</span><span>${hecho(q) ? "Ganado" : c || `${n.monedas} monedas`}</span>`}</button>`; }
 function menu() {
-  $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : nombreDe(M.unidad);
-  { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre && !M.kit && !M.mesa); $("#bKit").toggleAttribute("aria-current", !!M.kit); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
+  $("#bolsa").textContent = guardado.monedas; const u0 = TODAS[M.unidad]; $("#donde").textContent = M.libre ? M.titulo : `${nombreDe(M.unidad)}. ${u0.concepto}`;
+  $("#bAlbum").hidden = !M.bioma; $("#bEquipo").hidden = !M.libre || !!(M.kit || M.mesa); document.body.classList.toggle("bioma", !!M.bioma);
   const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = TODAS[M.unidad];
   p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join(""); const b = p.querySelector("[aria-current]"); p.scrollLeft = b.offsetLeft - p.offsetLeft - 60;
 }
-/* Las unidades de un lugar: la granja o un bioma */
-let zona = "";
-function mapaUnidades() {
-  $("#zonas").innerHTML = [["", "Mi granja"], ...BIOMAS.map((u) => [u.bioma, u.lugar])].map(([b, t]) => { const c = b && cierre(TODAS[deBioma(b)].aprende[0]); return `<button data-zona="${b}" class="z-${b || "granja"}" aria-pressed="${b === zona}"><b>${t}</b><span>${b ? c || `${guardado.album.filter((k) => FAUNA[k] && FAUNA[k].bioma === b).length} de 12 especies` : `${ganadas()} de ${UNIDADES.length} unidades`}</span></button>`; }).join("");
-  const r = zona ? TODAS[deBioma(zona)].reserva : M.bioma && LIBRE, cr = r && cierre(r);
-  $("#lista").innerHTML = (zona ? "" : `<p><button data-m="kit" class="irA">Mi kit</button> Controla el dron con botones y sensores, en pantalla o con tu Arduino.</p><p><button data-m="mesa" class="irA"${cierre(MESA) ? " disabled" : ""}>Mi mesa</button> ${cierre(MESA) ? `Tu propio proyecto con el kit. ${cierre(MESA)}.` : "Escoge piezas de tu kit e inventa tu propio proyecto."}</p>`) + (r ? `<p><button data-m="${r.id}" class="irA"${cr ? " disabled" : ""}>${zona ? "Ir a mi reserva" : "Ir a mi granja"}</button>${cr ? ` Se abre al terminar «Aprende».` : ""}</p>` : "") + RUTA.map((i) => { const u = TODAS[i]; if ((u.bioma || "") !== zona) return ""; const c = cierre(u.aprende[0]), listo = guardado.aprendidas.includes(i); return `${zona ? "" : cabezaModulo(i)}<section class="${c ? "cerrada" : ""}"><h3>${zona ? "" : (u.lugar || i + 1) + ". "}${u.concepto}${pasada(i) ? ' <span class="ya">pasada</span>' : ""}</h3><div class="cartas"><button data-m="u${i + 1}-0"${c ? " disabled" : ""} class="${listo ? "hecha" : ""}"><b>Aprende</b><span>${u.aprende.length} pantallas</span><span>${listo ? "Visto" : c || "Empieza aquí"}</span></button>${u.ejercicios.map((q) => boton1(q)).join("")}</div></section>${zona ? "" : pieModulo(i)}`; }).join("");
-}
-const ir = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) { $("#mapa").close(); abrir(b.dataset.m); } };
-$("#misiones").onclick = $("#pasos").onclick = $("#lista").onclick = ir;
+$("#pasos").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) abrir(b.dataset.m); };
 /* Diploma: se dibuja aquí mismo. El nombre no se guarda en ninguna parte */
 function diploma() {
   const c = $("#papel"), g = c.getContext("2d"), letra = getComputedStyle(document.body).fontFamily, t = (s, y, px, color = "#3B2618", peso = 700) => { g.font = `${peso} ${px}px ${letra}`; g.fillStyle = color; g.fillText(s, 600, y, 1040); }, opc = EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional && hecho(q)).length;
@@ -361,10 +354,8 @@ function diploma() {
   t("por programar una granja automática y pasar las 12 unidades:", 475, 32, "#3B2618", 500); t("secuencia, bucles, sensores, decisiones, variables, funciones y mensajes", 525, 32, "#3B2618", 600); t(`Retos opcionales ganados: ${opc} de ${EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional).length}     Récord de cosecha: ${guardado.record}`, 600, 32, "#A8480F");
   g.fillRect(420, 700, 360, 3); t("Profesor de robótica", 740, 26, "#75502F", 500); t(new Date().toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" }), 655, 26, "#75502F", 500);
 }
-$("#dNombre").oninput = diploma; $("#bDiploma").onclick = () => { diploma(); $("#mapa").close(); $("#diploma").showModal(); };
+$("#dNombre").oninput = diploma;
 $("#dGuardar").onclick = () => { const a = document.createElement("a"); a.download = "diploma-granja-de-drones.png"; a.href = $("#papel").toDataURL("image/png"); a.click(); };
-$("#bUnidades").onclick = () => { $("#bDiploma").hidden = ganadas() < UNIDADES.length; zona = M.bioma || ""; mapaUnidades(); $("#mapa").showModal(); };
-$("#zonas").onclick = (e) => { const b = e.target.closest("[data-zona]"); if (b) { zona = b.dataset.zona; mapaUnidades(); } };
 let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */
 function pagina() {
@@ -376,8 +367,9 @@ $("#paginas").onclick = (e) => {
   if (!e.target.closest("#pSig")) return; const u = TODAS[M.unidad], sig = u.aprende[M.pagina + 1];
   if (!sig && !guardado.aprendidas.includes(M.unidad)) { guardado.aprendidas.push(M.unidad); guardar(); } abrir(sig ? sig.id : u.ejercicios[0].id);
 };
+const buscaNivel = (id) => [LIBRE, KIT, MESA, ...EJERCICIOS, ...PAGINAS, ...TALLER.flatMap((u) => u.ejercicios), ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id);
 function abrir(id) {
-  if (id === "mesa") prepararMesa(); M = [LIBRE, KIT, MESA, ...EJERCICIOS, ...PAGINAS, ...TALLER.flatMap((u) => u.ejercicios), ...BIOMAS.flatMap((u) => [u.reserva, ...u.ejercicios])].find((q) => q.id === id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
+  if (id === "mesa") prepararMesa(); M = buscaNivel(id); guardado.lugar = M.bioma; escribir(); const p = guardado.progs[id], u = TODAS[M.unidad] || M, n = NIVELES[M.nivel]; eleccion = -1; acabada = false; if (M.fijas) M.hs = null;
   prog = p && M.pagina === undefined ? { setup: limpiar(p.setup, M), loop: M.libre || M.taller ? limpiar(p.loop, M) : [], fun: limpiar(p.fun, M), dos: limpiar(p.dos, M) } : deInicio(); if (!p && M.muestra) prog.setup = limpiar(armar(M.muestra), M); if (!p && M.kit) prog.loop = limpiar([{ type: "siKit", op: "boton1", body: [{ type: "ir", op: "planta3" }] }, { type: "siKit", op: "boton2", body: [{ type: "ir", op: "base" }] }], M); destino = M.kit || M.taller ? "loop" : "setup";
   $("#mTit").textContent = M.titulo; $("#mCon").textContent = M.bioma && !n ? (M.libre ? `${TODAS[deBioma(M.bioma)].lugar} · Crea tu propio programa` : u.lugar) : M.kit || M.mesa ? "Placa Arduino · Crea tu propio programa" : M.libre ? `Nivel ${ganadas() + 1} · Crea tu propio programa` : n ? `${n.nombre}${n.opcional ? " · Opcional" : ""} · ${M.mezcla ? "Mezcla " + M.mezcla : u.concepto}` : nombreDe(M.unidad); $("#mMeta").innerHTML = M.meta;
   $("#mPre").textContent = u.pregunta; $("#mExp").innerHTML = u.explica + (M.libre && !M.kit && !M.mesa ? (M.bioma ? tablaB() : (ganadas() < 3 ? GUIA : "") + tabla() + consejos()) : ""); $("#mPis").textContent = M.pista || ""; $$("#mision details").forEach((d) => { d.open = false; d.hidden = M.pagina !== undefined; }); armarMesa(); armarPiezas(); $("#verCircuito").hidden = (M.libre && !M.mesa) || !piezasDe().length; $("#verCircuito").textContent = M.unidad > 6 && !M.taller ? "Arma el circuito" : "Ver el circuito"; $("#serie").hidden = !M.bloques.some((t) => t.startsWith("medir"));
@@ -385,6 +377,7 @@ function abrir(id) {
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", M.mesa ? "Piezas" : "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
   $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; tarjeta(true); document.body.classList.toggle("en-kit", !!M.kit); $("#irGranja").textContent = M.taller ? "Ver la placa" : "Ver la granja"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); olvidar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
+  enNivel(id);
 }
 /* Vistas de «Mi granja» */
 function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
