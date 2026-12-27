@@ -24,7 +24,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
 | `fabrica/` | Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (empieza por `fabrica/LEEME.md`) |
 | `comun/` | los bloques de programar de todos los juegos, iguales a los de Code Island (empieza por `comun/LEEME.md`) |
-| `soluciones/` | arma la página privada del profesor con todos los ejercicios resueltos; aquí no hay respuestas (empieza por `soluciones/LEEME.md`) |
+| `probar/` | temporal: los juegos con todo abierto y la solución puesta, para que el profesor pruebe (empieza por `soluciones/LEEME.md`) |
 | `portada/` | letra e imágenes de la portada, estilos de la zona del profe y la prueba de las dos: `node portada/probar.js` |
 | `profe/`, `octavo/`, `segundo/`, `granja/`, `kipu/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |
 

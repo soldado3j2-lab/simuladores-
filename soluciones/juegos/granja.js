@@ -1,10 +1,12 @@
-/* Granja de drones. La versión del profesor ya trae SOLUCIONES y el botón «Ver solución» */
-window.SOLU = {
-  lista() {
-    const r = []; for (const i of RUTA) { const u = TODAS[i], g = "Unidad " + (RUTA.indexOf(i) + 1) + " · " + (u.concepto || u.lugar || "");
-      for (const q of [...u.aprende, ...u.ejercicios]) if (SOLUCIONES[q.id]) r.push({ id: q.id, grupo: g, nombre: [q.pagina !== undefined ? "Aprende: arreglar el programa" : NIVELES[q.nivel] ? NIVELES[q.nivel].nombre : "", q.titulo].filter(Boolean).join(" · "),
-        nota: q.id === "u4e" ? "Son dos programas: toca Iniciar y después «Ver la segunda parte»." : q.pregunta && typeof q.pregunta === "string" ? "Al final pregunta un número: sale de lo que midió el dron." : "" }); }
-    return r;
-  },
-  abrir(id) { if (corriendo) $("#run").click(); const ya = () => { if (corriendo) return setTimeout(ya, 80); $("#gano").hidden = true; delete guardado.progs[id]; abrir(id); bSol.click(); }; ya(); },
-};
+/* Granja del alumno: todo abierto y cada ejercicio con su solución. SOLS lo pone build.mjs */
+cierre = () => "";
+{
+  const pon = (s) => { prog = Object.fromEntries(["setup", "loop", "fun", "dos"].map((k) => [k, limpiar(armar(s[k]), M)])); pintar(); $("#wsp").scrollTop = 0; }, abre = abrir, corre = iniciar; let parte = 0;
+  abrir = function (id) { abre(id); parte = 0; const s = SOLS[id]; if (s) pon(id === "u4e" ? { setup: s.medir } : Array.isArray(s) ? { setup: s } : s); };
+  /* «Agua para tres» son dos programas: el segundo sale de los números que midió el primero */
+  iniciar = async function () {
+    await corre(); if (M.id !== "u4e" || parte) return; const l = $$("#lineas li").map((n) => +n.textContent), { paso, seca, fin } = SOLS.u4e; if (l.length !== 8) return;
+    parte = 1; pon({ setup: [0, 4].flatMap((f) => [...l.slice(f, f + 4).flatMap((n) => [paso, ...(n > 700 ? seca : [])]), ...fin]) });
+  };
+  abrir(M.id);
+}

@@ -1,17 +1,13 @@
-# Página de soluciones (solo del profesor)
+# Juegos con soluciones, para que el profesor pruebe (temporal)
 
-Una página con todos los ejercicios de todos los juegos ya resueltos, para probarlos uno por uno y marcar «Funciona» o «No funciona».
-**No se publica en GitHub:** vive como página privada en la cuenta de Claude del profesor. Aquí solo está el código que la arma, sin respuestas.
+`probar/` son los mismos juegos de los alumnos, con todo abierto y cada ejercicio con su solución ya puesta.
+Se abre en `https://soldado3j2-lab.github.io/simuladores-/probar/`. La portada de los alumnos no la enlaza y los buscadores no la guardan, pero quien tenga la dirección la puede abrir.
+El profesor pidió publicarla aunque el repositorio sea público. **Al terminar de probar se borra la carpeta `probar/`.**
 
-    node soluciones/build.mjs                  arma dist/ (está en .gitignore)
-    node soluciones/prueba.mjs [juego] [0/3]   abre cada ejercicio y revisa que la solución quede puesta; donde se puede, que gane
+    node soluciones/build.mjs                  arma probar/
+    node soluciones/prueba.mjs [juego] [0/3]   abre cada ejercicio, revisa que la solución quede puesta y, donde se puede, que gane
 
 Para armarla hacen falta los archivos privados del profesor (`build.mjs` dice cuáles). Las fuentes de Kipu salen de su rama.
+Usa otras claves de guardado y no se conecta a las cuentas: no toca el avance de los alumnos.
 
-| Archivo | Qué hay |
-|---|---|
-| `pagina.html` | la lista, el juego al lado y las marcas |
-| `juegos/comun.js` | cómo se hablan la página y el juego |
-| `juegos/*.js` | en cada juego: la lista de ejercicios y cómo abrir uno con su solución |
-
-Después de cambiar un juego o una solución hay que armarla y volver a publicarla en la misma página.
+`juegos/*.js` es lo único que se agrega a cada juego: abrir los candados y cargar la solución. En la Fábrica lo hace `build.mjs`.
