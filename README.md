@@ -10,6 +10,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `/octavo`, `/atenas`, `/intiyan` | Robo Misiones (8.º EGB); reconoce el colegio del alumno al entrar |
 | `/segundo`, `/taller` | Taller de Robots 3D (2.º BGU) |
 | `/granja` | Granja de drones |
+| `/kipu` | Kipu por el Ecuador (10.º EGB, entre dos en una PC) |
 | `/profe` | zona del profe: panel, enlaces, torneo y juegos en prueba |
 
 ## Carpetas
@@ -19,7 +20,8 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `aprende-a-programar/` | Robo Misiones y los juegos pausados (empieza por `aprende-a-programar/CLAUDE.md`) |
 | `taller-robots/` | Taller de Robots 3D (empieza por `taller-robots/docs/PLAN.md`) |
 | `granja-drones/` | Granja de drones (empieza por `granja-drones/LEEME.md`) |
+| `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
 | `portada/` | letra e imágenes de la portada, estilos de la zona del profe y la prueba de las dos: `node portada/probar.js` |
-| `profe/`, `octavo/`, `segundo/`, `granja/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |
+| `profe/`, `octavo/`, `segundo/`, `granja/`, `kipu/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |
 
 **Para agregar un juego a la portada:** agrega su tarjeta en `index.html` (el comentario de adentro dice cómo), pon su imagen en `portada/`, crea su enlace corto como `segundo/index.html` y agrégalo a la lista de `profe/index.html`.
