@@ -108,7 +108,7 @@ h1,h2,p{margin:0}
 @media(max-width:640px){#aprc .dos{grid-template-columns:1fr}}
 
 /* --- mapa --- */
-#home.ficha #hc{display:none}
+#home.ficha #hc>:not(#aJuegos){display:none}
 #home{position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none}#home button,#wl{pointer-events:auto}
 #hc{position:absolute;left:clamp(16px,3vw,44px);top:clamp(16px,3.6vh,36px);display:grid;gap:12px;justify-items:start;width:min(400px,34vw)}
 #hc h1{font-size:clamp(34px,3.7vw,52px);line-height:1;font-weight:800;letter-spacing:-.02em}#hc p{font-size:17px;font-weight:550}#bplay{min-height:52px;font-size:18px;padding:0 26px}
@@ -138,6 +138,7 @@ h1,h2,p{margin:0}
 @media(max-width:860px),(max-aspect-ratio:1/1){#top{flex-wrap:wrap}#lname{flex:1 1 0}#top .sp{display:none}#ldif{order:9;display:flex}#pil{order:10}#ldif[hidden]{display:none}#ldif .dif button{min-height:36px;font-size:14px}#top:has(#ldif:not([hidden]))+#say{top:102px}}
 #pil{min-width:0;flex:0 1 auto;line-height:1.2;white-space:normal;font-size:14px;text-align:center;text-wrap:balance;padding:0 10px}#lname{min-width:96px}
 @media(max-width:860px),(max-aspect-ratio:1/1){#pil{font-size:12px;min-height:40px}#bson{margin-left:auto}}
+#aJuegos:not([hidden]){pointer-events:auto;background:var(--pan);color:var(--ink);border-radius:14px;min-height:44px;padding:0 16px;display:flex;align-items:center;font-weight:700;text-decoration:none}#aJuegos:focus-visible{outline:3px solid #1d5fbf;outline-offset:3px}
 </style></head><body>
 <div id="app" class="full"><section id="stage" aria-label="Mundo 3D"><canvas id="c"></canvas>
  <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><div id="ldif" hidden></div><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
@@ -150,7 +151,7 @@ h1,h2,p{margin:0}
  <div id="ph"><button id="bdes">Deshacer</button><button id="bbor">Borrar</button><span class="sp"></span><button id="bcod">Ver código</button></div>
  <div id="pb"><div id="pal"></div><div id="ws"></div></div><pre id="code" hidden tabindex="0"></pre>
 </section></div>
-<main id="home"><div id="rot" aria-hidden="true"></div><nav id="pines" aria-label="Provincias"></nav><span id="capi" hidden></span><div id="hc"><h1>Kipu y Sisa por el Ecuador</h1><p>Toca una provincia para empezar.</p><button class="pri" id="bplay"></button></div><section id="wl" aria-label="Provincia" hidden></section></main>
+<main id="home"><div id="rot" aria-hidden="true"></div><nav id="pines" aria-label="Provincias"></nav><span id="capi" hidden></span><div id="hc"><a id="aJuegos" href="../../" hidden>← Juegos</a><h1>Kipu y Sisa por el Ecuador</h1><p>Toca una provincia para empezar.</p><button class="pri" id="bplay"></button></div><section id="wl" aria-label="Provincia" hidden></section></main>
 <div id="apr" hidden role="dialog" aria-modal="true" aria-label="Aprende: esperar y mensajes"><div id="aprc"></div></div>
 <div id="win" hidden role="dialog" aria-modal="true" aria-label="Nivel superado"><div><div class="st" id="wst"></div><h2 id="wt" style="font-size:28px"></h2><ul id="wu"></ul><div class="row"><button id="wrep">Mejorar programa</button><button id="wdif" hidden></button><button class="pri" id="wnext"></button></div></div></div>
 <script>
@@ -2203,6 +2204,8 @@ $('ldif').onclick=e=>{const d=e.target.closest('[data-dif]');if(d){cambiaDif(+d.
 $('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');const d=e.target.closest('[data-dif]');if(d){DBS.dif=+d.dataset.dif;guardar();ficha();$('wl').querySelector('[aria-pressed=true]').focus();return}if(b)abrir(conDif(NIVELES[b.dataset.l]));if(a)aprende(a.dataset.a)};
 $('pines').onclick=e=>{const b=e.target.closest('[data-p]');if(b)elegirProv(b.dataset.p)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modo==='casa'&&W.sel&&$('apr').hidden)elegirProv(null)});
+// En la página publicada se puede volver a la portada de juegos
+$('aJuegos').hidden=!(/^https?:$/.test(location.protocol)&&location.pathname.includes('/kipu-ecuador/dist/'));
 $('bhome').onclick=casa;$('bson').onclick=()=>{DBS.mudo=!DBS.mudo;guardar();icSon()};
 $('t0').onclick=()=>elegir(0);$('t1').onclick=()=>elegir(1);
 $('run').onclick=()=>{if(juego){if(juego.pausa){juego.pausa=false;boton()}else parar()}else{juegoPiezas=true;empezar(false)}};

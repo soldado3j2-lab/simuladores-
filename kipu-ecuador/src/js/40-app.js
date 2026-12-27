@@ -162,6 +162,8 @@ $('ldif').onclick=e=>{const d=e.target.closest('[data-dif]');if(d){cambiaDif(+d.
 $('wl').onclick=e=>{const b=e.target.closest('[data-l]'),a=e.target.closest('[data-a]');const d=e.target.closest('[data-dif]');if(d){DBS.dif=+d.dataset.dif;guardar();ficha();$('wl').querySelector('[aria-pressed=true]').focus();return}if(b)abrir(conDif(NIVELES[b.dataset.l]));if(a)aprende(a.dataset.a)};
 $('pines').onclick=e=>{const b=e.target.closest('[data-p]');if(b)elegirProv(b.dataset.p)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modo==='casa'&&W.sel&&$('apr').hidden)elegirProv(null)});
+// En la página publicada se puede volver a la portada de juegos
+$('aJuegos').hidden=!(/^https?:$/.test(location.protocol)&&location.pathname.includes('/kipu-ecuador/dist/'));
 $('bhome').onclick=casa;$('bson').onclick=()=>{DBS.mudo=!DBS.mudo;guardar();icSon()};
 $('t0').onclick=()=>elegir(0);$('t1').onclick=()=>elegir(1);
 $('run').onclick=()=>{if(juego){if(juego.pausa){juego.pausa=false;boton()}else parar()}else{juegoPiezas=true;empezar(false)}};
