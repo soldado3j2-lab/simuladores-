@@ -1,0 +1,19 @@
+/* Taller de Robots: .bq es el bloque; .bq.c el que lleva otros adentro, con .cab2 (cabeza), .pila (adentro) y .pie */
+.bq{--c:var(--bq-mo);--d:var(--bq-mo-d);font:var(--bq-letra);text-shadow:var(--bq-sombra);margin:0 0 -1px}
+.bq.ctrl{--c:var(--bq-co);--d:var(--bq-co-d)}.bq.var{--c:var(--bq-va);--d:var(--bq-va-d)}.bq.note{--c:var(--bq-lo);--d:var(--bq-lo-d)}.bq.evt{--c:var(--bq-ev);--d:var(--bq-ev-d)}
+.bq:not(.c),.bq.c>.cab2{border:1px solid var(--d);border-radius:var(--bq-r);box-shadow:none;min-height:42px;padding:6px 12px;position:relative}
+.bq.c>.cab2{border-radius:6px 6px 6px 0;padding:7px 12px}.bq.c>.cab2.m{border-radius:0 6px 6px 0;min-height:32px;padding:3px 12px;margin-top:-1px}
+.bq.c>.pila{border-left:15px solid var(--c);padding:0 0 9px;box-shadow:inset 1px 0 0 var(--d);margin-top:-1px}.bq.c>.pie{border:1px solid var(--d);border-radius:0 6px 6px 6px;height:22px;margin-top:-1px;background:var(--c);position:relative}
+/* muesca de arriba y pestaña de abajo, como piezas que encajan */
+.bq:not(.c)::before,.bq.c:not(.evt)>.cab2:first-child::before{content:"";position:absolute;left:14px;top:-1px;width:22px;height:6px;background:rgba(0,0,0,.14);border-radius:0 0 6px 6px}
+.bq:not(.c)::after,.bq.c>.pie::after,.bq.c.evt>.cab2::after{content:"";position:absolute;left:13px;bottom:-7px;width:24px;height:8px;background:var(--c);border:1px solid var(--d);border-top:0;border-radius:0 0 6px 6px;z-index:2}
+/* los eventos son un gorro y su programa va debajo, no adentro */
+.bq.c.evt{margin-bottom:26px}.bq.c.evt>.cab2{width:max-content;border-radius:22px 22px 6px 6px;padding:14px 16px 8px;min-height:52px}.bq.c.evt>.pila{border:0;box-shadow:none;padding:0;min-height:44px}.bq.c.evt>.pie{display:none}.bq.c.evt>.pila>.vacia{margin:9px 0 0}
+.bq select{font:inherit;color:#fff;background:var(--bq-campo);border:1px solid var(--bq-campo-b);border-radius:6px;font-weight:700}.bq select.mini{color:transparent;background:#fff;border-radius:8px}
+.bq input{font:inherit;color:#333;background:#fff;border-radius:99px;font-weight:700;text-align:center;text-shadow:none}.bq input[type=number]{width:64px}.bq :is(input,select):disabled{background:#fff;color:#333}
+.fijo .bq{font-weight:700}.fijo .bq b{border-radius:99px;color:#333;text-shadow:none;padding:0 9px}
+.bq.sel:not(.c),.bq.c.sel>.cab2:first-child{outline:var(--bq-elegido)}.bq.usa:not(.c),.bq.c.usa>.cab2:first-child{box-shadow:var(--bq-corre);z-index:3}
+#bloques{background:var(--bq-hoja)}#bloques .pila.aqui{background:none}.hueco{background:#3B2618;height:8px;margin:2px 0;opacity:.45;position:relative;z-index:4}
+.paleta h3{display:flex;justify-content:flex-start;align-items:center;gap:7px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#5a3c22;margin:14px 0 8px}.paleta h3 i{width:12px;height:12px;border-radius:50%}
+.paleta button.bq{width:max-content;max-width:100%;margin:0 0 13px}.paleta button.bq:hover{border-color:var(--d);filter:brightness(1.04)}
+body.arrastra.borra #lado{background:var(--bq-borrar)}body.arrastra.borra #lado::before{content:"🗑️ Suelta aquí para borrar";display:block;font-weight:700;color:#A33A37;margin-bottom:8px}

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Robo Misiones · Aprende a programar</title>
-<meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Robo Misiones para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
+<title>Code Island · Aprende a programar</title>
+<meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Code Island para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
 
 <link rel="stylesheet" href="css/letra.css">
 <link rel="stylesheet" href="css/app.css">
@@ -18,8 +18,9 @@
 
 <!-- HOME -->
 <section id="home" class="screen active">
+  <a id="aJuegos" class="cuenta-chip juegos-chip oculto" href="../../">← Juegos</a>
   <div class="cuenta-barra"><button id="cuentaChip" class="cuenta-chip oculto" type="button"></button><button id="salirChip" class="cuenta-chip cuenta-salir oculto" type="button" title="Cerrar la sesión de esta cuenta">🚪 Cerrar sesión</button></div>
-  <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
+  <!-- bienvenida de Code Island (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
   <div class="rm-libro" id="rmLibro">
     <div class="rm-pag rm-izq">
       <div class="rm-foto"><img id="rmPortada" alt="Dos robots y un slime en la pradera, con islas flotantes"></div>
@@ -28,7 +29,7 @@
     </div>
     <div class="rm-pag rm-der">
       <p class="rm-antes">Aprende a programar con</p>
-      <h1 class="logo rm-titulo"><span>Robo Misiones</span></h1>
+      <h1 class="logo rm-titulo"><span>Code Island</span></h1>
       <p class="sub rm-sub">Programa tu robot con bloques, ayúdalo a cruzar 8 islas y vence a sus jefes.</p>
       <div class="rm-prog" id="rmProg"></div>
       <button class="rm-jugar" id="rmJugar" type="button">▶ Jugar</button>

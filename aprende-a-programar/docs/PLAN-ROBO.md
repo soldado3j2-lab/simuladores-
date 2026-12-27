@@ -1,6 +1,6 @@
-# Plan pedagógico de Robo Misiones (propuesta, diciembre 2026)
+# Plan pedagógico de Code Island (propuesta, diciembre 2026)
 
-Robo Misiones es ahora **el único juego** de la app (los demás están pausados: `docs/JUEGOS-PAUSADOS.md`).
+Code Island es ahora **el único juego** de la app (los demás están pausados: `docs/JUEGOS-PAUSADOS.md`).
 Es un juego **para aprender a programar**, así que cada isla enseña **un concepto de programación**, y las
 mecánicas del juego (trepar, orbes, portal…) están al servicio de ese concepto, no al revés.
 

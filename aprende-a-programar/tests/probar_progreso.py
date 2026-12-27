@@ -66,7 +66,7 @@ prueba("progreso viejo: m9 y c3 completadas en el juego 2")(r"""
   return [ok && !mapa1 && ids.join() === 'm9,c3,m11,f3', 'juego2=' + ids.join() + ' juego1 tiene automáticas=' + mapa1];
 }
 """)
-prueba("portada: solo Robo Misiones (los demás juegos pausados) y el juego 2 guarda su propio «Mi robot»")(r"""
+prueba("portada: solo Code Island (los demás juegos pausados) y el juego 2 guarda su propio «Mi robot»")(r"""
 () => {
   if (!GAMES.robo2) return [false, 'no existe GAMES.robo2'];
   GAME = 'robo2'; const r2 = robotOf(); GAME = 'robo'; const r1 = robotOf();

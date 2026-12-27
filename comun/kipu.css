@@ -1,0 +1,17 @@
+/* Kipu y Sisa por el Ecuador: .bl es el bloque, con .hd (cabeza), .in (adentro), .mid (si no) y .ft (pie). --k llega puesto desde el juego */
+:root{--mov:var(--bq-mo);--acc:var(--bq-ac);--ctl:var(--bq-co);--fn:var(--bq-fn);--dat:var(--bq-va);--ev:var(--bq-ev);
+  /* papel y tinta, como la portada y los otros juegos */
+  --ink:#3B2618;--mut:#6E4F35;--pan:#FFFBF0;--soft:#F6ECD6;--line:#D6BF90}
+body,#mon b{font-family:"Baloo 2","Segoe UI",sans-serif}
+.bl{--d:color-mix(in srgb,var(--k) 82%,#000);font:var(--bq-letra);text-shadow:var(--bq-sombra);border-radius:var(--bq-r)}
+.bl>.hd,.bl.hat>.hd,.bl .mid,.bl .ft{border:1px solid var(--d);box-shadow:none}.bl>.hd{border-radius:var(--bq-r);min-height:42px;padding:5px 12px}.bl.box>.hd{border-radius:6px 6px 6px 0}.bl.hat>.hd{border-radius:22px 22px 6px 6px;min-height:50px;padding:11px 16px 6px}
+.bl .in{border-left:15px solid var(--k);box-shadow:inset 1px 0 0 var(--d),-1px 0 0 var(--d);margin:-1px 0 0 1px;padding:0 0 9px}.bl .mid{margin-top:-1px;border-radius:0 6px 6px 0}.bl .ft{height:22px;margin-top:-1px;border-radius:0 6px 6px 6px}
+.list>.bl,.list>.bl+.bl{margin-top:-1px}.list.top>.bl{margin-top:0}
+.bl:not(.hat)>.hd::before{content:"";position:absolute;left:14px;top:-1px;width:22px;height:6px;background:rgba(0,0,0,.14);border-radius:0 0 6px 6px}
+.bl>.hd::after,.bl>.ft::after,.bl.hat>.hd::after{left:13px;bottom:-7px;width:24px;height:8px;background:var(--k);border:1px solid var(--d);border-top:0;border-radius:0 0 6px 6px;filter:none}.bl.box>.hd::after,.bl .mid::after{left:28px}
+.bl select{font:inherit;color:#fff;background:var(--bq-campo);border:1px solid var(--bq-campo-b);border-radius:6px}.bl select option{color:#1d1d1f;background:#fff}.bl input{font:inherit;color:#333;background:#fff;border-radius:99px;text-shadow:none}#panel .bl select.cx{border-radius:8px}
+.bl.sel>.hd{outline:var(--bq-elegido)}.bl.act>.hd{filter:none;outline:0;box-shadow:var(--bq-corre)}#mark{background:#3B2618;height:8px;opacity:.45}
+#pal{gap:13px}#pal small{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#5a3c22}#ws,#ws.over{background:var(--bq-hoja)}body:has(>.ghost) #pal{background:var(--bq-borrar)}
+/* botones y fichas con borde de tinta */
+button:not(#tabs button,#pines button,#wl .g button,.dif button),.chip,#aJuegos:not([hidden]),.dif{border:2px solid var(--ink)}#ctl button,#ph button{background:var(--pan)}#say,#win>div,#wl,#aprc article{border:2px solid var(--ink)}
+#run,.pri,#ctl button#run{background:#23705D;color:#fff;box-shadow:0 3px 0 var(--ink)}#run:active{transform:translateY(3px);box-shadow:none}#app.jugando #run{background:#A33A37}#panel{border-left:2px solid var(--ink)}#mon,#lin,#code{background:#2B1D14;color:#F8EFDB}#lin i,#aprc .tira div{background:#4A3426}#aprc .tiras{background:#2B1D14}

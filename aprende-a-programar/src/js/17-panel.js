@@ -5,8 +5,8 @@
    mover, borrar, ver programas) y ranking. Usa las acciones profe.* del servidor.
    ========================================================= */
 const PKEY='robomisiones_profe';   // token del profesor en sessionStorage (se cierra con la pestaña)
-let pToken=null, pCursos=[], pCurso=null, pTab='equipos';
-try{pToken=sessionStorage.getItem(PKEY);}catch(e){}
+let pToken=null, pColegio=COLEGIOS[0], pCursos=[], pCurso=null, pTab='equipos';
+try{pToken=sessionStorage.getItem(PKEY); const n=sessionStorage.getItem(PKEY+'_colegio'); pColegio=COLEGIOS.find(k=>k.nombre===n)||pColegio;}catch(e){}
 
 const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false});};
 const pCont=()=>$('pContenido');
@@ -14,7 +14,7 @@ function pCargando(){pCont().innerHTML='<p class="p-cargando">Cargando…</p>';}
 function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
 // llama al servidor con el token del profesor; si se venció, vuelve a pedir la contraseña
 async function pLlamar(accion,datos){
-  const r=await llamar(accion,Object.assign({token:pToken},datos||{}));
+  const r=await llamar(accion,Object.assign({token:pToken},datos||{}),pColegio.url);
   if(!r.ok&&r.codigo==='sesion'){pToken=null; try{sessionStorage.removeItem(PKEY);}catch(e){} abrirPanel();}
   if(!r.ok&&r.codigo==='red') r.error=msgRed(r,'Sin conexión con el servidor. El panel necesita internet.');
   return r;
@@ -28,15 +28,16 @@ function confirmar(html,etiqueta,fn){
 function abrirPanel(){
   if(pToken){show('panel'); pintarCursos(); return;}
   modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe tu contraseña de profesor. <b>La primera vez</b> en este colegio, la que escribas aquí queda como tu contraseña (mínimo 8 caracteres).</p>
-  <form id="ppForm" class="cform"><label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
+  <form id="ppForm" class="cform">${COLEGIOS.length>1?`<label>Colegio <select id="ppColegio">${COLEGIOS.map(k=>`<option${k===pColegio?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label>`:''}<label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <button id="ppBtn" class="big" type="submit">Entrar al panel</button></form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
   $('ppPass').focus();
   $('ppForm').onsubmit=async e=>{
     e.preventDefault(); const b=$('ppBtn'); b.disabled=true; b.textContent='Conectando…';
-    const r=await llamar('profe.entrar',{pass:$('ppPass').value});
+    if($('ppColegio')) pColegio=COLEGIOS[$('ppColegio').selectedIndex];   // aquí sí se elige: en un colegio nuevo, la primera contraseña que llega queda como la del profesor
+    const r=await llamar('profe.entrar',{pass:$('ppPass').value},pColegio.url);
     b.disabled=false; b.textContent='Entrar al panel';
     if(!r.ok) return cErr(r.codigo==='red'?'No se pudo conectar con el servidor del colegio. Revisa que haya internet. Si hay, el servidor no está publicado para «Cualquier persona» (Apps Script → Implementar → Administrar implementaciones).':(r.error||'No se pudo entrar.'));
-    pToken=r.token; try{sessionStorage.setItem(PKEY,pToken);}catch(e){}
+    pToken=r.token; try{sessionStorage.setItem(PKEY,pToken); sessionStorage.setItem(PKEY+'_colegio',pColegio.nombre);}catch(e){}
     closeModal(); show('panel'); pintarCursos();
   };
 }
@@ -103,13 +104,13 @@ async function pintarEquipos(){
   const gs=r.grupos||[];
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
-  const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('');
+  const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">2.º BGU<br><small>Taller 3D</small></th>':'');
   pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
-    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=j.levels.length?'p-lleno':n?'':'p-cero'}">${n}/${j.levels.length}</td>`;}).join('');
+    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=j.levels.length?'p-lleno':n?'':'p-cero'}">${n}/${j.levels.length}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
@@ -155,22 +156,25 @@ async function pintarEquipos(){
   }
 }
 
+// Taller de Robots 3D (../taller-robots, 2.º BGU): usa las mismas cuentas. Sus lecciones están en ese juego (56-lecciones.js); aquí solo sus nombres para la tabla
+const LECS_TALLER=[['tr_energia','Circuito'],['tr_ruedas','Movimiento'],['tr_ver','Sensor IR'],['tr_memoria','Variables'],['tr_fallas','Fallas'],['tr_distancia','Distancia'],['tr_sumo','Estrategia']].map(([id,corto])=>({id,corto,curso:'2.º BGU '}));
+const pTaller=g=>g&&g.resumen&&g.resumen.taller||null, usanTaller=gs=>(gs||[]).some(g=>pTaller(g)&&(Number(pTaller(g).mis)||LECS_TALLER.some(l=>g.resumen.apr&&l.id in g.resumen.apr)));
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
 // las lecciones de Cocina Bot (9.º) y Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
 function pLecs(gs){ if(typeof LECCIONES==='undefined') return [];
   const usa=pre=>(gs||[]).some(g=>{ const a=g&&g.resumen&&g.resumen.apr; return a&&Object.keys(a).some(k=>k.startsWith(pre)); });
-  return Object.values(APR_JUEGOS).filter(j=>!j.pre||usa(j.pre)).flatMap(j=>j.lecs()); }
+  return Object.values(APR_JUEGOS).filter(j=>!j.pre||usa(j.pre)).flatMap(j=>j.lecs()).concat(usa('tr_')?LECS_TALLER:[]); }
 const pCorto=l=>l.corto||RM_CORTO[l.id]||l.isla;
 function pAprende(g){ const a=(g.resumen&&g.resumen.apr)||{}; if(typeof LECCIONES==='undefined') return '';
-  return `<div class="p-apr">${pLecs([g]).map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(pCorto(l))}: ${esc(l.titulo)}"><small>${esc(pCorto(l).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
+  return `<div class="p-apr">${pLecs([g]).map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(pCorto(l))}${l.titulo?': '+esc(l.titulo):' (Taller de Robots 3D)'}"><small>${esc(pCorto(l).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
 /* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
 function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
-  const lecs=pLecs(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...lecs.map(l=>`Aprende ${APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const lecs=pLecs(gs), tall=usanTaller(gs);
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
-    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
   return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
 }
@@ -185,7 +189,7 @@ function exportarNotas(gs){
 /* --- ver los programas de un grupo (solo lectura) --- */
 const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina',robotK:'cocina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
-// ficha de habilidades que el grupo llenó en el nivel final de Robo Misiones (texto de alumnos: siempre con esc)
+// ficha de habilidades que el grupo llenó en el nivel final de Code Island (texto de alumnos: siempre con esc)
 function fichaPanel(f){
   if(!f||typeof f!=='object') return '';
   return `<details class="p-ficha" open><summary>📋 Ficha de habilidades ${f.fecha?'· '+esc(f.fecha):''}</summary>

@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · CAJONES Y HOJA GRANDE (pedido del profesor, diciembre 2026)
+   CODE ISLAND · CAJONES Y HOJA GRANDE (pedido del profesor, diciembre 2026)
    - «Hoja grande»: clic en el robot (con el juego parado) o en el botón 🔍 de la barra:
      la hoja de bloques se agranda y el juego queda pequeño. Otro clic vuelve.
    - Cajones: las teclas del robot se ordenan solas en columnas con nombre

@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · ARTE (encargo 2 del profesor, docs/graficos/prompt-svg-8egb-v2.md)
+   CODE ISLAND · ARTE (encargo 2 del profesor, docs/graficos/prompt-svg-8egb-v2.md)
    - artW(): nombre del arte del mundo (theme.art, o meadow/cave/ice/factory).
    - artVar(): variante de fondo de la misión ('', '_2', '_3'), según su
      posición dentro del mundo (o level.bg), para que no se vean iguales.

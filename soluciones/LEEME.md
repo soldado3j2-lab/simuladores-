@@ -1,0 +1,13 @@
+# Juegos con soluciones, para que el profesor pruebe (temporal)
+
+`probar/` son los mismos juegos de los alumnos, con todo abierto y cada ejercicio con su solución ya puesta.
+Se abre en `https://soldado3j2-lab.github.io/simuladores-/probar/`. La portada de los alumnos no la enlaza y los buscadores no la guardan, pero quien tenga la dirección la puede abrir.
+El profesor pidió publicarla aunque el repositorio sea público. **Al terminar de probar se borra la carpeta `probar/`.**
+
+    node soluciones/build.mjs                  arma probar/
+    node soluciones/prueba.mjs [juego] [0/3]   abre cada ejercicio, revisa que la solución quede puesta y, donde se puede, que gane
+
+Para armarla hacen falta los archivos privados del profesor (`build.mjs` dice cuáles). Las fuentes de Kipu salen de su rama.
+Usa otras claves de guardado y no se conecta a las cuentas: no toca el avance de los alumnos.
+
+`juegos/*.js` es lo único que se agrega a cada juego: abrir los candados y cargar la solución. En la Fábrica lo hace `build.mjs`.

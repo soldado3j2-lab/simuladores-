@@ -1,0 +1,15 @@
+/* Granja de drones: .blk es el bloque; .cblk el que lleva otros adentro, con .chd (cabeza); .hat el evento. --k es el color del bloque y --d su borde */
+.blk,.hat,.cblk{--k:var(--bq-ac);--d:var(--bq-ac-d);font:var(--bq-letra);text-shadow:var(--bq-sombra)}
+.blk.mov{--k:var(--bq-mo);--d:var(--bq-mo-d)}.hat,:is(.blk,.cblk).msj{--k:var(--bq-ev);--d:var(--bq-ev-d)}:is(.blk,.cblk).ctrl{--k:var(--bq-co);--d:var(--bq-co-d)}:is(.blk,.cblk).note{--k:var(--bq-se);--d:var(--bq-se-d)}
+:is(.blk,.cblk).var{--k:var(--bq-va);--d:var(--bq-va-d)}:is(.blk,.cblk,.hat).fun{--k:var(--bq-fn);--d:var(--bq-fn-d)}.blk.mas{--k:var(--bq-lo);--d:var(--bq-lo-d)}
+.blk,.hat{background:var(--k);border:1px solid var(--d);border-radius:var(--bq-r);box-shadow:none;color:#fff;padding:6px 12px}.hat{border-radius:22px 22px 6px 6px;padding:13px 16px 7px;min-height:52px}.hat code{color:var(--tinta);text-shadow:none}
+.cblk{background:var(--k);border:1px solid var(--d);border-radius:var(--bq-r);box-shadow:none;color:#fff}.cblk>.stk{background:#FFFDF6;margin-left:15px;padding:0 0 9px;border:1px solid var(--d);border-right:0;border-radius:6px 0 0 6px;min-height:40px}.chd{font:inherit;min-height:40px;padding:5px 12px}.cblk>.cft{min-height:20px}
+/* muesca de arriba y pestaña de abajo, como piezas que encajan */
+.stk,.stk.raiz{gap:0}.stk>:is(.blk,.cblk)+:is(.blk,.cblk),.stk.raiz>:is(.blk,.cblk):first-child{margin-top:-1px}.raiz{padding-top:0}
+.blk::before,.cblk::before{content:"";position:absolute;left:14px;top:-1px;width:22px;height:6px;background:rgba(0,0,0,.14);border-radius:0 0 6px 6px}
+.blk::after,.stk .blk::after,.stk .cblk::after,.hat::after{content:"";position:absolute;left:13px;bottom:-7px;width:24px;height:8px;background:var(--k);border:1px solid var(--d);border-top:0;border-radius:0 0 6px 6px;z-index:2}
+:is(.blk,.cblk) select.fld{font:inherit;color:#fff;background:var(--bq-campo);border:1px solid var(--bq-campo-b);border-radius:6px}:is(.blk,.cblk) select.fld option{color:#1d1d1f;background:#fff}:is(.blk,.cblk) input.fld{font:inherit;color:#333;background:#fff;border-radius:99px;text-align:center;text-shadow:none}
+.dato{border-radius:99px;background:var(--bq-campo)}#bpal{gap:12px 8px}
+.blk.act,.cblk.act{outline:0;box-shadow:var(--bq-corre);z-index:3}.hat.aqui{outline:var(--bq-elegido)}.ph{height:8px;background:#3B2618;border:0;opacity:.45}
+#wsp{background:var(--bq-hoja)}
+body:has(>.ghost) #bpal{background:var(--bq-borrar)}

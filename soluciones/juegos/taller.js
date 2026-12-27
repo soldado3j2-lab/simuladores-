@@ -1,0 +1,18 @@
+/* Taller del alumno: todo abierto y cada misión o ejercicio con su solución. SOL_MIS y SOL_APR los pone build.mjs */
+{
+  const abre = empezar, n = (x) => ({ k: "num", n: x }), M = (i, d) => ({ type: "mover", i: n(i), d: n(d) }), negro = (pin, a, b) => ({ type: "ifx", cond: { l: { k: "dig", pin }, op: "==", r: { k: "alta" } }, then: a, other: b });
+  const robot = (o) => { const r = { ...mio, chasis: "largo", ruedas: "medianas", motores: "medios", bateria: undefined, sensores: 2, avance: 11, separacion: 4, herramienta: undefined, controlador: undefined, dist: undefined, ...o }; mio = limpiarMio({ ...r, cables: cablesBase(r.sensores, r.controlador, r.dist) }); };
+  const corre = (m, p) => { const c = new Corredor(limpiarRobot({ ...mio, prog: p }), pistaLista(m.campo)); while (!c.fin) c.paso(); return c; };
+  empezar = function (id) {
+    const e = EJERCICIOS.find((x) => x.id === id), s = e && SOL_APR[id];
+    if (e) { if (s && s.cables) av.cabs[id] = limpiarCables(s.cables, e.robot.sensores, "l298", e.robot.dist); if (s && s.prog) { if (e.prog === "aparte") av.prog[id] = limpiarProg(s.prog); else mio.prog = limpiarProg(s.prog); } return abre(id); }
+    const m = MISIONES.find((x) => x.id === id);
+    if (id === "carrera") { robot({ chasis: "compacto", ruedas: "grandes", separacion: 5, controlador: "l293" }); mio.prog = limpiarProg({ setup: [], loop: [negro(2, [M(0, 255)], [negro(3, [M(255, 0)], [M(255, 255)])])] }); }
+    else if (m.prog === "sumo") robot({ dist: 1, separacion: 6, ruedas: "anchas", motores: "fuertes", bateria: "pilas", herramienta: "pala", controlador: "l293" });
+    else if (!m.robot) robot({ sensores: id === "memoria" ? 3 : 2 });
+    if (id === "energia") mio.cables = mio.cables.filter((w) => !w.includes("uno:VIN")); /* se gana al poner el último cable */
+    if (id === "combate") mio.sumo = limpiarProg(SOL_MIS.empujar());
+    else if (SOL_MIS[id] && id !== "energia") { const p = limpiarProg(id === "parar" ? SOL_MIS.parar(mio, (q) => corre(m, q).fin === "llego", (q) => corre(m, q)) : SOL_MIS[id]()); if (m.prog === "aparte") av.prog[id] = p; else mio[m.prog === "sumo" ? "sumo" : "prog"] = p; }
+    abre(id); if (id === "arreglar") { av.cab = limpiarCables(cablesBase(2), 2); ir(m.donde); }
+  };
+}

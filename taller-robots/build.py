@@ -1,6 +1,6 @@
 """Une el Taller en un solo archivo que funciona sin internet: python build.py → dist/taller-robots.html
 Necesita motor/ (los módulos del Banco): python -I tools/sacar_motor.py <solo-arduino.html>"""
-import pathlib, re, sys
+import json, pathlib, re, sys
 
 RAIZ = pathlib.Path(__file__).resolve().parent
 SRC = RAIZ / "src"
@@ -14,8 +14,17 @@ def leer(rel):
     return f.read_text(encoding="utf-8")
 
 
+def colegios():
+    """Los servidores de cuentas son los de Robo Misiones: una línea «Colegio | URL» por colegio"""
+    f = RAIZ.parent / "aprende-a-programar" / "config" / "servidor.txt"
+    L = [x.split("|", 1) for x in f.read_text(encoding="utf-8").splitlines() if "|" in x and not x.lstrip().startswith("#")] if f.is_file() else []
+    return [{"nombre": a.strip(), "url": b.strip()} for a, b in L]
+
+
 def js(m):
     t = leer(m.group(1))
+    if m.group(1) == "js/05-servidor.js":  # las pruebas ponen window.COLEGIOS_PRUEBA
+        t = STRICT + 'const COLEGIOS = (typeof window !== "undefined" && window.COLEGIOS_PRUEBA) || ' + json.dumps(colegios(), ensure_ascii=False) + ";\n"
     if "</script" in t.lower():
         sys.exit(m.group(1) + " contiene </script")
     return "<script>\n" + t + "</script>"

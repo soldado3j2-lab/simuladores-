@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · TERRENO: rampas y mejoras del dibujo de los pisos
+   CODE ISLAND · TERRENO: rampas y mejoras del dibujo de los pisos
    '/' = rampa que sube hacia la derecha · '\' = rampa que baja hacia la derecha.
    La casilla de la rampa no es sólida: el robot (y los slimes, cajas…) se paran
    sobre la línea inclinada (rampaY, llamado al final de moveY). La casilla de

@@ -1,0 +1,10 @@
+/* Fábrica: .b es el bloque; .b.con el que lleva otros adentro, con .cab (cabeza), .lista (adentro) y .pie; .gorro el evento */
+.b,.gorro{--k:var(--bq-ac);--d:var(--bq-ac-d);font:var(--bq-letra);text-shadow:var(--bq-sombra)}
+.gorro,.b.aviso{--k:var(--bq-ev);--d:var(--bq-ev-d)}:is(.b.ctrl,.b.cond){--k:var(--bq-co);--d:var(--bq-co-d)}.b.dato{--k:var(--bq-va);--d:var(--bq-va-d)}.b.sensor:has(select[data-k=s]),#paleta [data-a=hasta]{--k:var(--bq-co);--d:var(--bq-co-d)}.b.mio{--k:var(--bq-fn);--d:var(--bq-fn-d)}
+.b,#paleta .b,.b.acc,.b.ctrl,.b.cond,.b.dato,.b.sensor,.b.mio,.b.aviso,.b.pin.apaga,#paleta [data-a=pin0],.gorro{position:relative;background:var(--k);border:1px solid var(--d);border-radius:var(--bq-r);box-shadow:none;color:#fff;font-size:15px;text-shadow:var(--bq-sombra)}
+.b:not(.con){min-height:42px;padding:6px 12px}#paleta .b{min-height:36px;padding:5px 11px}#paleta{gap:11px 6px;padding-bottom:10px}.gorro{border-radius:22px 22px 6px 6px;padding:14px 16px 8px}
+.con{padding:0 0 0 15px}.con>.lista{background:#FFFDF6;border:1px solid var(--d);border-right:0;border-radius:6px 0 0 6px;padding:0 0 9px}.con>.cab{min-height:40px}.con>.pie{height:20px}.lista{gap:0}.lista>.b+.b,#programa>.lista>.b:first-child{margin-top:-1px}#programa>.lista{padding-top:0}
+.b::before{content:"";position:absolute;left:14px;top:-1px;width:22px;height:6px;background:rgba(0,0,0,.14);border-radius:0 0 6px 6px}
+.b::after,.gorro::after{content:"";position:absolute;left:13px;bottom:-7px;width:24px;height:8px;background:var(--k);border:1px solid var(--d);border-top:0;border-radius:0 0 6px 6px;z-index:2}
+.b select{font:inherit;color:#fff;background:var(--bq-campo);border:1px solid var(--bq-campo-b);border-radius:6px}.b select option{color:#1d1d1f;background:#fff}.b input{font:inherit;color:#333;border-radius:99px;text-shadow:none}
+.b.elegido,.con.elegido{outline:var(--bq-elegido)}.b.corre{box-shadow:var(--bq-corre);z-index:3}.aqui{background:#3B2618;height:8px;opacity:.45}#programa{background:var(--bq-hoja)}body:has(>.volando) #paleta{background:var(--bq-borrar)}

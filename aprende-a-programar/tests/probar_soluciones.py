@@ -5,6 +5,9 @@ Primero corre build.py y prueba el archivo que se entrega
 (dist/aprende-a-programar.html). Con --src prueba src/index.html, que carga
 los archivos de src/js/ por separado.
 
+El archivo que se entrega NO trae las soluciones (build.py las quita): la prueba
+revisa que no quede ninguna y las toma de src/ para jugar cada misión.
+
 Para cada misión que se resuelve sin teclado, carga la solución de ejemplo
 (level.sol) y simula el juego a máxima velocidad (sin dibujar) hasta que
 la misión se gana o se acaba el tiempo. Las misiones que necesitan teclado
@@ -13,7 +16,7 @@ grabación de teclas (level.demo): entonces se reproduce la grabación. Si la
 misión trae level.cheat (una solución sin la habilidad nueva), con la misma
 grabación NO debe ganar.
 
-Además, en Robo Misiones se quita de la solución el concepto de la isla
+Además, en Code Island se quita de la solución el concepto de la isla
 (PROG_CONCEPTO: «si», bucles, variables…; los bloques con cuerpo se
 reemplazan por su contenido) y se vuelve a jugar: si igual gana, el nivel no
 obliga a usar el concepto. En las islas de NECESITA es un error; en las
@@ -23,6 +26,7 @@ Uso:
     pip install playwright && python -m playwright install chromium
     python tests/probar_soluciones.py            # todas
     python tests/probar_soluciones.py futbol     # solo un juego (robo, mina, huerto, brawl, futbol, ciudad, cocina, apr)
+    python tests/probar_soluciones.py robo --sin-construir   # no corre build.py (para probar varios juegos a la vez)
     python tests/probar_soluciones.py --src      # prueba la versión dividida (src/index.html)
 
 Variables opcionales:
@@ -40,12 +44,21 @@ if USAR_SRC:
 else:
     sys.path.insert(0, str(RAIZ))
     import build
-    build.main()
+    if "--sin-construir" not in sys.argv:
+        build.main()
     HTML = build.SALIDA
 
 # islas cuyos niveles ya están diseñados para OBLIGAR a usar su concepto
 NECESITA = ["fabrica", "neon", "cielo", "cueva", "hielo", "desierto",
             "k_mapa", "k_grande", "k_despensa", "k_caja", "k_pico", "k_punto", "k_propio"]
+
+# solución y grabaciones de cada misión, leídas de src/
+SACA = r"""()=>{ const o = {}; for (const g in GAMES) { const G = GAMES[g]; [...G.levels, G.free].forEach((l, i) => { if (!l) return;
+  const d = {}; for (const k of ['sol', 'cheat', 'demo', 'demoHold']) if (l[k]) d[k] = l[k]; o[g + '/' + i] = [l.id, d]; }); } return JSON.stringify(o); }"""
+# misiones del archivo del estudiante que todavía traen algo de eso
+QUEDAN = r"""()=>Object.values(GAMES).flatMap(G => [...G.levels, G.free]).filter(l => l && ['sol', 'cheat', 'demo', 'demoHold'].some(k => k in l)).map(l => l.id)"""
+METE = r"""(txt)=>{ const o = JSON.parse(txt), mal = []; let n = 0; for (const g in GAMES) { const G = GAMES[g]; [...G.levels, G.free].forEach((l, i) => { if (!l) return;
+  const x = o[g + '/' + i]; if (!x || x[0] !== l.id) { mal.push(g + '/' + l.id); return; } Object.assign(l, x[1]); n++; }); } return {n, mal}; }"""
 
 JS = r"""
 (args)=>{
@@ -154,10 +167,23 @@ def main():
         print("Probando", HTML.relative_to(RAIZ))
         page.goto(HTML.as_uri())
         page.wait_for_timeout(500)
+        malos = 0
+        if not USAR_SRC:
+            quedan = page.evaluate(QUEDAN)
+            page.evaluate("()=>{ level = GAMES.robo.levels[0]; $('btnHint').onclick(); }")
+            boton = page.evaluate("$('modalCard').innerText.includes('Ver soluci')")
+            page.evaluate("closeModal()")
+            otra = browser.new_page()
+            otra.goto((RAIZ / "src" / "index.html").as_uri())
+            otra.wait_for_timeout(500)
+            r = page.evaluate(METE, otra.evaluate(SACA))
+            otra.close()
+            bien = not quedan and not boton and not r["mal"]
+            malos += not bien
+            print(f"  {'OK   ' if bien else 'FALLA'} el archivo del estudiante no trae soluciones ({r['n']} misiones)", *([quedan[:5], boton, r["mal"][:5]] if not bien else []))
         juegos = page.evaluate("[...GAME_ORDER, ...(GAMES.apr ? ['apr'] : [])]")   # apr: taller de Aprende (oculto en la portada)
         if SOLO and SOLO not in juegos and page.evaluate(f"!!GAMES['{SOLO}']"):
             juegos.append(SOLO)   # un juego pausado (no sale en la portada) se prueba si se pide por nombre
-        malos = 0
         for g in juegos:
             if SOLO and g != SOLO:
                 continue

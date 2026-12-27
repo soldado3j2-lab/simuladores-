@@ -1,7 +1,7 @@
 "use strict";
 /* ============================================================
-   PANTALLA DEL NIVEL (Robo Misiones): juego más grande y decorado con el tema del mundo.
-   - #level[data-juego] deja que el CSS agrande el juego solo en Robo Misiones.
+   PANTALLA DEL NIVEL (Code Island): juego más grande y decorado con el tema del mundo.
+   - #level[data-juego] deja que el CSS agrande el juego solo en Code Island.
    - La misión se pliega (queda solo la meta) al pulsar ▶ Jugar; «📖 Ver misión» la abre otra vez.
    - Sobre el juego va una etiqueta de cuaderno con el mundo y el número del nivel (#stCap).
    ============================================================ */
