@@ -56,7 +56,7 @@ function ladoConectar(el) {
   cx.guia = guia ? siguientePaso().p || [] : cx.guia;
   const cual = mis && mis.robot ? "" : `<h2>Controlador</h2><div class="ctls">${Object.entries(PIEZAS.controlador).map(([k, v]) => `<button data-ctl="${k}" class="${k === r.controlador ? "on" : ""}" aria-pressed="${k === r.controlador}">${v.nombre}<small>${v.cuesta} puntos</small></button>`).join("")}</div>${guia ? "" : `<p class="que">${ctlDe(r.controlador).que}.</p>`}`;
   el.innerHTML = `${guia ? "" : cual}${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
-    ${!guia && q.listo && !(mis && mis.sinRevision) ? '<button class="ir" data-ir="programar">Ir a programar</button>' : ""}${guia ? cual : ""}`;
+    ${(mis && mis.lec) || (!guia && q.listo && !(mis && mis.sinRevision)) ? '<button class="ir" data-ir="programar">Ir a ' + (mis && mis.lec ? "probar" : "programar") + "</button>" : ""}${guia ? cual : ""}`;
 }
 function entraConectar() { cx.sel = null; cx.cable = -1; cx.msg = ""; cx.guia = []; ladoConectar($("#lado")); pintaTablero(); }
 const puntoEn = (e) => { const q = document.elementFromPoint(e.clientX, e.clientY), g = q && q.closest && q.closest("[data-pt]"); return g ? g.dataset.pt : null; };
