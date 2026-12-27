@@ -50,6 +50,7 @@ src/css/app.css                ← estilos
 src/js/NN-*.js                 ← el código, en scripts clásicos que comparten variables globales (el orden importa)
 build.py                       ← une todo en dist/aprende-a-programar.html
 dist/aprende-a-programar.html  ← LO QUE SE ENTREGA: un solo archivo, sin internet (se sube a git)
+dist/web/*.html                ← LO QUE ABREN LOS ENLACES DE GITHUB PAGES (atenas/, intiyan/): el mismo juego sin los dibujos adentro; los pide a src/assets/ilustraciones/. Prueba: tests/probar_web.py
 tests/probar_soluciones.py     ← corre build.py y simula cada misión con su solución (y su grabación de teclas)
 tests/probar_progreso.py       ← progreso guardado, juego 2, mecánicas nuevas y sprites
 tests/test_assets.py           ← conversor de SVG
