@@ -19,6 +19,7 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/tablero.js`, `src/banco.js` | El taller: qué sensores y motores tiene cada módulo y en qué pin de su Arduino van, la línea donde se prueba solo, y su panel |
 | `src/fisica.js` | El nivel avanzado: cómo se mueve cada pieza mientras su motor está prendido, y qué lo avería |
 | `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
+| `src/paginas.js` | Inicio, mapa y lista de ejercicios: cómo se mueve el alumno y a dónde regresa cada «←» |
 | `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
@@ -29,7 +30,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 
 ## Dos lugares distintos
 
-- **Mapa:** no hay dinero. Se toca una parada (una zona) y a la derecha salen sus ejercicios; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
+- **Mapa:** no hay dinero. Se toca una parada (una zona) y «Entrar» abre la lista de ejercicios de esa fábrica; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
 - **Mi fábrica:** aquí sí hay dinero. Empieza con una tolva, cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
 
 | Fábrica | Zonas | Qué cambia |
@@ -121,6 +122,15 @@ competencia el kit vale siempre lo mismo (botones sueltos, perilla 512, luz 600,
 por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
 
 **Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
+
+## Moverse por el juego
+
+Es el mismo orden de Code Island: **Inicio → Mapa → Fábrica (sus ejercicios) → Ejercicio**. Mi fábrica se abre desde Inicio o desde el mapa.
+
+- Arriba a la izquierda hay **un solo botón «←»**, que dice a dónde regresa: «← Juegos», «← Inicio», «← Mapa», «← Ejercicios».
+- Junto al botón dice dónde está: «Fábrica de café · Zona 2, Ejercicio 3 de 9».
+- En Inicio, el mapa y la lista: Esc regresa, las flechas cambian de parada o de ejercicio y Enter entra.
+- Cada lugar tiene su dirección (`#mapa`, `#fabrica-2`, `#ejercicio-3a`, `#mi-fabrica`): sirven «atrás» del navegador, recargar y pasar el enlace de un ejercicio. Si ese ejercicio sigue cerrado, se muestra su fábrica.
 
 ## El taller
 

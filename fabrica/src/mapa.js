@@ -25,6 +25,8 @@ export const PRODUCTO = {
 };
 const edificio = (f, cx, base, abierta) => { const c = TONO[f], C = abierta ? c : "#A9A294", t = abierta ? "#FFE7B8" : "#8C8780";
   return `<g transform="translate(${cx} ${base})" stroke="#3B2618" stroke-width="3" stroke-linejoin="round"><ellipse cy="2" rx="92" ry="10" fill="#3B2618" opacity=".14" stroke="none"/><path d="M46-62v-42h15v42z" fill="${C}"/><path d="M-74 0v-62l34-24v24l34-24v24l34-24v24h46V0z" fill="${C}"/><path d="M-74-10H74V0H-74z" fill="#3B2618" opacity=".25" stroke="none"/><g fill="${t}"><path d="M-62-46h20v18h-20zM42-46h20v18H42z"/><path d="M42 0v-20h20V0z"/></g><circle cy="-28" r="25" fill="#FFFAEE"/><g transform="translate(0 -28)" stroke="none"${abierta ? "" : ' opacity=".45"'}>${PRODUCTO[f]}</g></g>${abierta ? `<g fill="#fff" opacity=".8"><circle class="hu" cx="${cx + 72}" cy="${base - 98}" r="7"/><circle class="hu h2" cx="${cx + 88}" cy="${base - 110}" r="9"/></g>` : ""}`; };
+/* Una sola fábrica, para la página de inicio */
+export const dibujoFabrica = (f, abierta) => `<svg viewBox="-104 -122 208 146" aria-hidden="true"><rect x="-104" y="-122" width="208" height="146" fill="${abierta ? TIERRA[f] : "#DDD6C6"}"/>${edificio(f, 0, 8, abierta)}</svg>`;
 /* estado(n) → { abierta, pasada, ahora, hechos, total } */
 export function dibujarMapa({ estado, elegida, nombreZona }) {
   const camino = `M44 ${FILA[0]}H926C1000 ${FILA[0]} 1000 ${FILA[1]} 926 ${FILA[1]}H74C0 ${FILA[1]} 0 ${FILA[2]} 74 ${FILA[2]}H930`;
