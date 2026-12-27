@@ -66,18 +66,23 @@ function arenaMovediza(p,c,r){
   let sup=r; while(at(c,sup-1)==='U') sup--;
   if(p.y>=sup*T-4&&!tocaPared(p)) killPlayer(p,'arena');
 }
+const MON_CORTO={pw_juego:'juego',pw_numa:'A',pw_numb:'B'};
 // monitor del sensor «¿toco pared?» (el alumno primero ve el valor y luego lo usa)
 function hudIslas(){
   if(!level||!players.length) return;
   const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
   const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
+  if(sens.every(t=>MON_CORTO[t])&&ps.length===1){   // varios números de la pantalla: en una sola fila, para no tapar al robot
+    cajaPapel(10,H-46,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
+    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,H-22); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,H-37,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,H-22); x+=44; }
+    ctx.textAlign='left'; return; }
   const h=16+filas.length*22, y0=H-12-h, w=246;
   cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
-  filas.forEach(([p,t],k)=>{const si=cond(p,{type:t}), y=y0+26+k*22;
+  filas.forEach(([p,t],k)=>{const rep=!!DEFS[t].rep, si=rep?!!evalRep(p,{type:t,args:{}}):cond(p,{type:t}), y=y0+26+k*22;
     ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+DEFS[t].parts[0],22,y);
     ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(w-48,y-14,48,19,9); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',w-24,y); ctx.textAlign='left';});
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(rep?fmtNum(evalRep(p,{type:t,args:{}})):si?'sí':'no',w-24,y); ctx.textAlign='left';});
 }
 
 /* --- jefe del Desierto: Escarabajo gigante ---
@@ -86,16 +91,6 @@ function hudIslas(){
    trepa un pilar (o sáltalo). */
 const JEFES_EXTRA={
   escarabajo:{w:88,h:54,hp:5,name:'Escarabajo Gigante',
-    update(B,P,pcx,bcx){
-      const fast=B.hp<=2;
-      B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-      if(B.state==='idle'){B.state='walk';B.t=0;}
-      if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>30) moveX(B,B.dir*1.1); if(B.t>(fast?45:65)){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
-      else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>(fast?36:44)){B.state='roll';B.t=0;sfx('dash');}}
-      else if(B.state==='roll'){ if(moveX(B,B.dir*(fast?7.5:6.2))){B.state='dizzy';B.t=0;shakeAmt=9;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#e8c27a',20,4);} else if(lt%3===0) burst(bcx-B.dir*30,B.y+B.h,'#e8c27a',2,1.5); }
-      else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?85:110)){B.state='walk';B.t=0;B.vuln=false;}}
-    },
     draw(B,bcx){
       const suelo=B.y+B.h, d=B.dir||-1;
       ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2,6,0,0,Math.PI*2); ctx.fill();
@@ -135,7 +130,7 @@ const DMAP={
   dc1:["...........#........", "...........#........", "...........#........", "a..........#.......a", "T..........#.......T", "T..........#.......T", "T..........A.......T", "T......*...A.......T", "T..........A.......T", "T.12.......A....F..T", "####################", "####################"],
   dc2:["....................", "....................", "....................", ".....OO.............", "...T###.............", "...T................", "...T............T...", "...T.......*....T...", "...T............T...", "12.T............T.F.", "#########UUUU#######", "####################"],
   dc3:[".............##.....", "........T....##.....", "....T...T....##.....", "....T...T....##.....", "2...T...T...a##.....", "###############.....", "..............A.....", ".......T......A.....", ".......T..*...A.....", ".1.....T......A...F.", "####################", "####################"],
-  dj:["....................", "....................", "....................", "....................", "....................", "........####........", "....................", "...T............T...", "...T............T...", "...T..1.....X...T...", "####################", "####################"],
+  dj:["....................", "....................", "....................", "....................", "....................", "....................", "....................", "...T...T....T...T...", "...T...T....T...T...", "...T.1.T....T.X.T...", "####################", "####################"],
   dd:["....................", "....................", "T................F..", "T.##################", "T...................", "T...................", "T.......*.........T.", "#################.T.", "..................T.", "..................T.", "..................T.", ".1................T.", "####################", "####################"],
 };
 const DLEVELS=[
@@ -182,10 +177,10 @@ const DLEVELS=[
   sol:[J1H(12),[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('subir',{n:3})],B('spared'),[B('mover',{n:2})])]))]], cheat:[J1T(12),[S(B('inicio'),B('siempre',{},[B('sisino',{},[B('subir',{n:3})],B('spared'),[B('mover',{n:2})])]))]],
   demo:[["ArrowRight",40],["",3],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",4],["",2],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",1],["ArrowRight+ArrowUp",1],["ArrowRight",9],["",2],["ArrowRight",25],["",196],["ArrowRight",31],["",3]],
   map:DMAP.dc3},
- {world:'desierto',boss:'escarabajo',trepar:true,jefeCura:true,mando:['ArrowRight','ArrowLeft','KeyX'],extra:['inicio','siempre','si','hasta','op_not'],monitor:['spared'],id:'b6',title:'Jefe: Escarabajo Gigante',chips:['jefe','trepar automático','repetir hasta que'],newBlocks:[],players:1,
-  goal:'👑 Vence al Escarabajo Gigante: pégale 5 veces.',
-  explain:'El escarabajo lanza bolas de arena y, cuando tiembla, <b>se hace bola y rueda</b> muy rápido. Súbete a un pilar para que pase por debajo: si choca contra el pilar queda mareado y ahí le puedes pegar. ¡Ojo! Tu mando aquí tiene solo <b>3 botones</b> (→ ← X): no hay ↑. Programa un <b>trepar automático</b>: que tu robot suba solo cuando toque un pilar.',
-  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿toco pared? entonces repetir hasta que no ¿toco pared?: subir 4». Cuando tiembla, corre hacia un pilar: tu robot sube solo. Cuando quede mareado, baja caminando y pega con X.',
+ {world:'desierto',boss:'escarabajo',trepar:true,jefeCura:true,mando:['ArrowRight','ArrowLeft','KeyX'],extra:['inicio','siempre','si','hasta','op_not'],monitor:['spared'],id:'b6',title:'Jefe: Escarabajo Gigante',chips:['jefe','trepar automático','repetir hasta que','caer encima'],newBlocks:[],players:1,
+  goal:'👑 Vence al Escarabajo Gigante: cáele encima 5 veces.',
+  explain:'Su caparazón es <b>muy duro</b>: pegarle no sirve. Cuando tiembla, <b>se hace bola y rueda</b>. Si choca contra un <b>pilar</b>, lo <b>rompe</b> y queda boca arriba: <b>cáele encima</b> desde lo alto. ¡Ojo! Los pilares se van acabando (y si se acaban todos, él se cura). Tu mando tiene solo <b>3 botones</b> (→ ← X): no hay ↑. Programa un <b>trepar automático</b>. X sirve para los <b>escorpiones</b> 🦂.',
+  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿toco pared? entonces repetir hasta que no ¿toco pared?: subir 4». Súbete al pilar que está <b>más cerca de él</b>. Cuando choque, el pilar se rompe: en el aire, muévete hacia el escarabajo para caerle encima.',
   sol:[[...CTRL_ALL.filter(st=>esTecla('ArrowRight')(st)||esTecla('ArrowLeft')(st)||esTecla('KeyX')(st)),S(B('inicio'),B('siempre',{},[B('si',{},[B('hasta',{},[B('subir',{n:4})],B('op_not',{},null,null,null,{a:B('spared')}))],B('spared'))]))]], cheat:[CTRL_TREPA],
   map:DMAP.dj},
  {world:'desierto',desafio:true,propio:true,noKeys:true,trepar:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar','inicio','siempre'],id:'dde',title:'El explorador solo',chips:['desafío','repetir hasta que','sensor','programa automático'],newBlocks:[],players:1,

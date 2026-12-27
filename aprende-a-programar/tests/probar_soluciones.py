@@ -144,7 +144,7 @@ JS = r"""
   }
   const tops = lv.sol.flat().map(s => s[0] && s[0][0]);
   const usaTeclado = tops.includes('tecla') || JSON.stringify(lv.sol).includes('"stecla"');
-  if (usaTeclado || (lv.boss && GAME !== 'cocina')) return {id: lv.id, res: lv.boss ? 'jefe (jugar a mano)' : 'manual'};
+  if (usaTeclado || (lv.boss && GAME !== 'cocina')) return {id: lv.id, res: lv.boss ? 'jefe (lo prueba probar_jefes.py)' : 'manual'};
   if (lv.free && (!lv.goal2 || GAME === 'cocina')) return {id: lv.id, res: 'modo libre sin meta'};
   cargar(lv.sol);
   for (let f = 0; f < maxFrames; f++) { frame++; upd(); if (won) break; }
@@ -193,7 +193,7 @@ def main():
                 # hay azar (clima, IA rival): se dan hasta 3 intentos
                 for intento in range(3):
                     r = page.evaluate(JS, [g, i, 60 * 300, NECESITA])
-                    if (r["res"].startswith("GANA") or r["res"] in ("manual", "jefe (jugar a mano)", "modo libre sin meta")) and "ERROR" not in r["res"]:
+                    if (r["res"].startswith("GANA") or r["res"] in ("manual", "jefe (lo prueba probar_jefes.py)", "modo libre sin meta")) and "ERROR" not in r["res"]:
                         break
                 if intento:
                     r["res"] += f"  [intento {intento+1}]"

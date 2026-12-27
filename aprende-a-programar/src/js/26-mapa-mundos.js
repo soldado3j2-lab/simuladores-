@@ -64,12 +64,12 @@ const OW_MAR=`<defs><pattern id="owOlas" width="120" height="70" patternUnits="u
 /* --- datos --- */
 function owMundos(){
   const M=mundosDe(), WD=GAMES[GAME].worlds;
-  return M.map(m=>{const hechos=m.lvs.filter(x=>store.done[x.lv.id]).length; return Object.assign(m,{wd:WD[m.w]||{name:m.w,n:0,desc:''},hechos,abierto:m.lvs.some(x=>isUnlocked(x.i)),todo:hechos===m.lvs.length});});
+  return M.map(m=>{const base=m.lvs.filter(x=>!x.lv.revancha), hechos=base.filter(x=>store.done[x.lv.id]).length; return Object.assign(m,{wd:WD[m.w]||{name:m.w,n:0,desc:''},hechos,abierto:m.lvs.some(x=>isUnlocked(x.i)),tot:base.length,todo:hechos===base.length});});
 }
 // nivel donde aparece el robot: el último elegido; si no, el primero abierto sin completar
 function owNivelInicial(m){
   const prev=OW.nivel[m.w]; if(prev&&m.lvs.some(x=>x.lv.id===prev&&isUnlocked(x.i))) return prev;
-  const x=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id])||[...m.lvs].reverse().find(x=>isUnlocked(x.i))||m.lvs[0];
+  const x=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]&&!x.lv.revancha)||[...m.lvs].reverse().find(x=>isUnlocked(x.i))||m.lvs[0];
   return x.lv.id;
 }
 function owIslaInicial(MS){
@@ -139,7 +139,7 @@ function owIslas(g){
       <g transform="translate(${x},${y+62})"><path d="M-92 -16 H92 L82 0 L92 16 H-92 L-82 0Z" fill="#fbf3dd" stroke="${TINTA}" stroke-width="2"/>
         <text y="6" text-anchor="middle" font-size="19" font-weight="800" fill="${TINTA}">${m.wd.n} · ${esc(m.wd.name)}</text></g>
       <g transform="translate(${x+78},${y-58})"><circle r="21" fill="${m.todo?'#2f7d6d':m.abierto?'#fbf3dd':'#cdbf9f'}" stroke="${TINTA}" stroke-width="2"/>
-        <text y="6" text-anchor="middle" font-size="${m.abierto?14:17}" font-weight="800" fill="${m.todo?'#fff':TINTA}">${m.abierto?`${m.hechos}/${m.lvs.length}`:'🔒'}</text></g>
+        <text y="6" text-anchor="middle" font-size="${m.abierto?14:17}" font-weight="800" fill="${m.todo?'#fff':TINTA}">${m.abierto?`${m.hechos}/${m.tot}`:'🔒'}</text></g>
       ${m.todo?`<g transform="translate(${x-70},${y-66})"><line x1="0" y1="0" x2="0" y2="34" stroke="${TINTA}" stroke-width="3"/><path d="M0 0 L24 7 L0 14Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.5"/></g>`:''}
     </g>`;}).join('');
   const k=MS.findIndex(m=>m.w===sel), [rx,ry]=P[Math.max(0,k)];
@@ -174,7 +174,7 @@ function owIslasIlus(g){
       <g transform="translate(${x},${ly})"><path d="M-100 -18 H100 L89 0 L100 18 H-100 L-89 0Z" fill="#fbf3dd" stroke="#3B2618" stroke-width="2.5"/>
         <text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#3B2618">${m.wd.n} · ${esc(m.wd.name)}</text></g>
       <g transform="translate(${x+rx*.62},${y-ry*.78})"><circle r="25" fill="${m.todo?'#2D7D7B':m.abierto?'#fbf3dd':'#e4d7bb'}" stroke="#3B2618" stroke-width="2.5"/>
-        ${m.abierto?`<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${m.todo?'#fff':'#3B2618'}">${m.hechos}/${m.lvs.length}</text>`:owIco('candado','🔒',34)}</g>
+        ${m.abierto?`<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${m.todo?'#fff':'#3B2618'}">${m.hechos}/${m.tot}</text>`:owIco('candado','🔒',34)}</g>
       ${m.todo?`<g transform="translate(${x-rx*.62},${y-ry*.85})">${owIco('bandera','🚩',46)}</g>`:''}
     </g>`;}).join('');
   const k=MS.findIndex(m=>m.w===sel), [rx,ry]=P[Math.max(0,k)];
@@ -194,10 +194,10 @@ function owIslasIlus(g){
 }
 function owFichaIsla(m){
   const f=$('owFicha'); if(!f||!m) return;
-  const prox=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]);
+  const prox=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]&&!x.lv.revancha), rev=m.lvs.find(x=>x.lv.revancha&&isUnlocked(x.i)&&!store.done[x.lv.id]);
   f.innerHTML=`<span class="ow-etq">Mundo ${m.wd.n}</span><h3>${esc(m.wd.name)}</h3><p class="ow-desc">${esc(m.wd.desc||'')}</p>
-    <div class="ow-barra" aria-label="${m.hechos} de ${m.lvs.length} misiones"><i style="width:${Math.round(m.hechos/m.lvs.length*100)}%"></i></div>
-    <p class="ow-cuenta">${m.todo?'⭐ ¡Isla completa!':`${m.hechos} de ${m.lvs.length} misiones`}${prox?` · sigue: <b>${esc(prox.lv.title)}</b>`:''}</p>
+    <div class="ow-barra" aria-label="${m.hechos} de ${m.tot} misiones"><i style="width:${Math.round(m.hechos/m.tot*100)}%"></i></div>
+    <p class="ow-cuenta">${m.todo?'⭐ ¡Isla completa!':`${m.hechos} de ${m.tot} misiones`}${prox?` · sigue: <b>${esc(prox.lv.title)}</b>`:''}</p>${rev?'<p class="ow-cuenta">👑👑 Hay una <b>revancha</b> abierta</p>':''}
     <button class="big ow-entrar" id="owEntrar" type="button">${m.abierto?'Entrar a la isla <span class="flecha" aria-hidden="true">→</span>':icoHTML('candado','🔒')+' Bloqueada'}</button>`;
   const b=$('owEntrar'); b.disabled=!m.abierto; b.onclick=()=>abrirMundo(m.w);
 }
@@ -214,9 +214,10 @@ function owIrIsla(w){
 // camino «Solo» (30-solo.js): los nodos del mundo van por el sendero de siempre; los niveles Solo
 // forman un ramal aparte, entre el nivel de antes de los cooperativos y el jefe
 function owConRamal(m,puntos,W,H){
-  const prin=m.lvs.filter(x=>!x.lv.solo), sol=m.lvs.filter(x=>x.lv.solo);
+  const prin=m.lvs.filter(x=>!x.lv.solo&&!x.lv.revancha), sol=m.lvs.filter(x=>x.lv.solo);
   const P0=puntos(prin.length); if(!P0) return null;
-  const P=[]; let k=0; for(const x of m.lvs) if(!x.lv.solo) P[m.lvs.indexOf(x)]=P0[k++];
+  const P=[]; let k=0; for(const x of m.lvs) if(!x.lv.solo&&!x.lv.revancha) P[m.lvs.indexOf(x)]=P0[k++];
+  m.lvs.forEach((x,i)=>{ if(!x.lv.revancha) return; const b=P[m.lvs.findIndex(q=>q.lv.boss&&!q.lv.revancha)], q=OW_REV[owTema(m.w)]; if(b) P[i]=q?[b[0]+q[0]*W/100,b[1]+q[1]*H/100]:[b[0]+20,Math.max(70,b[1]-H*0.18)]; });   // revancha: junto a su jefe
   if(!sol.length) return P;
   const i0=m.lvs.indexOf(sol[0]), iA=m.lvs.findIndex(x=>x.lv.players===2)-1, iB=i0+sol.length;
   const A=P[Math.max(0,iA)], B=P[iB]||P[i0-1];
@@ -248,6 +249,7 @@ function owPuntos(n){
   return P;
 }
 function owNodoInfo(lv){
+  if(lv.revancha) return {ico:'👑',cls:'jefe revancha',r:30};
   if(lv.boss) return {ico:'👑',cls:'jefe',r:36};
   if(lv.desafio) return {ico:'🪙',cls:'desafio',r:34};
   if(lv.editor) return {ico:'🛠',cls:'editor',r:30};
@@ -256,7 +258,7 @@ function owNodoInfo(lv){
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
 }
 function owIsla(g,m){
-  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.filter(x=>!x.lv.solo).length,owTema(m.w))) return owIslaIlus(g,m);
+  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.filter(x=>!x.lv.solo&&!x.lv.revancha).length,owTema(m.w))) return owIslaIlus(g,m);
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w), t=OW_TEMAS[tema];
   const P=owConRamal(m,owPuntos,1000,620), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const seed=(wd.n||1)*131;
@@ -264,14 +266,14 @@ function owIsla(g,m){
   const R=owAzar(seed+5), deco=[];
   for(let k=0;k<26;k++){const x=90+R()*820, y=130+R()*400; if(P.some(p=>Math.hypot(p[0]-x,p[1]-y)<70)) continue; if(Math.hypot((x-500)/430,(y-340)/245)>1) continue; deco.push(owDeco(t.deco,x,y,.8+R()*.5));}
   let camino='';
-  const prin=m.lvs.map((x,i)=>i).filter(i=>!m.lvs[i].lv.solo);
+  const prin=m.lvs.map((x,i)=>i).filter(i=>!m.lvs[i].lv.solo&&!m.lvs[i].lv.revancha);
   for(let q=0;q+1<prin.length;q++){
     const k=prin[q], a=P[k],b=P[prin[q+1]], abierto=isUnlocked(m.lvs[prin[q+1]].i);
     camino+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${abierto?'#8a5a2b':'#c2b392'}" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round"/>`;
   }
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r;
-    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
+    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.revancha?'#7a3fa0':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     const color=locked?'#7a6a52':(done||lv.boss)?'#fff':TINTA;
     return `<g class="ow-nodo ${inf.cls}${locked?' locked':''}${done?' done':''}${lv.id===sel?' sel':''}" data-id="${lv.id}" tabindex="${locked?-1:0}" role="button" aria-label="${esc(etiquetaNivel(lv))}: ${esc(lv.title)}${locked?' (bloqueado)':done?' (completado)':''}" transform="translate(${x},${y})">
       <ellipse cy="${r*.55}" rx="${r}" ry="${r*.42}" fill="rgba(62,42,23,.22)"/>
@@ -286,7 +288,7 @@ function owIsla(g,m){
     :`<path d="${owMancha(500,345,470,270,seed,14)}" fill="${t.orilla}" stroke="${TINTA}" stroke-width="3"/><path d="${owMancha(500,340,430,240,seed+2,14)}" fill="${t.tierra}"/><path d="${owMancha(470,360,250,120,seed+9,9)}" fill="${t.tierra2}" opacity=".45"/>`;
   g.className='ow-wrap isla';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
-      <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
+      <span class="ow-cont">✓ ${m.hechos}/${m.tot}</span></div>
     <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}">${OW_MAR}${isla}${deco.join('')}${camino}${owRamalSVG(m,P)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-24})">${owRobotSVG()}</g></svg>
     <p class="ow-ayuda">⬅ ➡ para caminar · Enter para jugar · Esc para volver a las islas</p></div>
@@ -296,7 +298,7 @@ function owIsla(g,m){
   owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
   g.querySelectorAll('.ow-nodo').forEach(el=>{
     const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
-    el.onclick=()=>{ if(!isUnlocked(x.i)) return toast('🔒 Gana la misión anterior para abrir esta'); if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
+    el.onclick=()=>{ if(!isUnlocked(x.i)){ if(x.lv.revancha) owFichaNivel(x); return toast('🔒 '+owPorQue(x.lv)); } if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
   });
 }
@@ -305,10 +307,11 @@ function owIslaIlus(g,m){
   const P=owConRamal(m,Object.assign(n=>owPuntosIlus(n,tema),{ramal:OW_ILUS_RAMAL[tema]}),OW_IW,OW_IH), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r-2;
-    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
+    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.revancha?'#7a3fa0':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     let ico;
     if(locked) ico=owIco('candado','🔒',r*1.35);
     else if(done&&!lv.boss) ico=`<text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">✓</text>`;
+    else if(lv.revancha) ico=`<g transform="translate(-7,3)">${owIco('corona','👑',r*1.05)}</g><g transform="translate(8,-5)">${owIco('corona','👑',r*1.05)}</g>`;
     else if(lv.boss) ico=owIco('corona','👑',r*1.5,-2);
     else if(lv.players===2) ico=owIco('coop','👥',r*1.55);
     else if(lv.solo) ico=owIco('solo','🧗',r*1.4);
@@ -324,7 +327,7 @@ function owIslaIlus(g,m){
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   g.className='ow-wrap isla ilus';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
-      <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
+      <span class="ow-cont">✓ ${m.hechos}/${m.tot}</span></div>
     <svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}"><image href="${ilus('isla_'+tema)}" width="${OW_IW}" height="${OW_IH}"/>${owRamalSVG(m,P,1.25)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-26})"><g transform="scale(1.15)">${owRobotSVG()}</g></g></svg>
     <p class="ow-ayuda">← → para caminar · Enter para jugar · Esc para volver a las islas</p></div>
@@ -334,13 +337,16 @@ function owIslaIlus(g,m){
   owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
   g.querySelectorAll('.ow-nodo').forEach(el=>{
     const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
-    el.onclick=()=>{ if(!isUnlocked(x.i)) return toast('🔒 Gana la misión anterior para abrir esta'); if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
+    el.onclick=()=>{ if(!isUnlocked(x.i)){ if(x.lv.revancha) owFichaNivel(x); return toast('🔒 '+owPorQue(x.lv)); } if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
   });
 }
+// lugar de la revancha: % desde el nodo de su jefe
+const OW_REV={pradera:[7,-17],cueva:[4.5,-17],hielo:[1.5,-21],fabrica:[7,-17],taller:[10,12],desierto:[9,-16],neon:[5.5,-19],cielo:[6.5,-17]};
+const owPorQue=lv=>lv.revancha&&typeof revFalta==='function'?revFalta(lv):'Gana la misión anterior para abrir esta';
 // «👑 Jefe», «👥 Cooperativo»… con el ícono ilustrado
 function etqConIco(lv){
-  const t=esc(etiquetaNivel(lv)), m={'👑':['corona'],'👥':['coop'],'🛠️':['taller'],'🧗':['solo']};
+  const t=esc(etiquetaNivel(lv)), m={'👑👑':['corona'],'👑':['corona'],'👥':['coop'],'🛠️':['taller'],'🧗':['solo']};
   for(const e in m) if(t.startsWith(e)) return icoHTML(m[e][0],e)+t.slice(e.length);
   return t;
 }
@@ -348,9 +354,10 @@ function owFichaNivel(x){
   const f=$('owFicha'); if(!f||!x) return;
   const {lv,i}=x, locked=!isUnlocked(i), done=!!store.done[lv.id];
   const nuevos=(lv.newBlocks||[]).filter(t=>DEFS[t]).map(t=>`<span class="chip blq" style="background:${CATS[DEFS[t].cat].color}">${esc(blockText(t))}</span>`).join(' ');
-  const tipo=lv.solo?'Camino Solo · para un jugador · nivel vertical (abre el jefe igual que los cooperativos)':lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
+  const tipo=lv.revancha?'Opcional · el mismo jefe, más difícil · si lo ganan: una moneda 🪙 y la corona dorada para «Mi robot»':lv.solo?'Camino Solo · para un jugador · nivel vertical (abre el jefe igual que los cooperativos)':lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
   f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
+    ${lv.revancha&&locked?`<p class="ow-falta">🔒 <b>${esc(owPorQue(lv))}</b></p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
     ${typeof progFicha==='function'?progFicha(lv):''}
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
@@ -369,7 +376,7 @@ function owIrNivel(id){
 // puntos por los que pasa el robot de a hasta b (sigue el camino)
 function owTramo(P,a,b){
   const m=owIsla.m, ram=k=>{const l=m&&m.lvs[k]&&m.lvs[k].lv; return !l?'':l.solo?'s':l.players===2?'c':'';};
-  const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d){ const x=ram(k); if(x&&x!==ram(a)&&x!==ram(b)) continue; r.push(P[k]); } return r;}
+  const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d){ const x=ram(k); if(x&&x!==ram(a)&&x!==ram(b)||m&&m.lvs[k]&&m.lvs[k].lv.revancha&&k!==a&&k!==b) continue; r.push(P[k]); } return r;}
 function owCaminar(pts){
   const rob=$('owRobot'); if(!rob||!pts.length) return;
   cancelAnimationFrame(OW.anim);
@@ -393,7 +400,7 @@ window.addEventListener('keydown',e=>{
   const izq=e.key==='ArrowLeft'||e.key==='ArrowUp', der=e.key==='ArrowRight'||e.key==='ArrowDown';
   if(MAPA.mundo&&owIsla.m){
     const m=owIsla.m, k=m.lvs.findIndex(x=>x.lv.id===OW.nivel[m.w]);
-    if(izq||der){e.preventDefault(); const j=k+(der?1:-1); if(j>=0&&j<m.lvs.length&&isUnlocked(m.lvs[j].i)) owIrNivel(m.lvs[j].lv.id); else if(der&&j<m.lvs.length) toast('🔒 Gana esta misión para seguir el camino');}
+    if(izq||der){e.preventDefault(); const j=k+(der?1:-1); if(j>=0&&j<m.lvs.length&&isUnlocked(m.lvs[j].i)) owIrNivel(m.lvs[j].lv.id); else if(der&&j<m.lvs.length) toast('🔒 '+(m.lvs[j].lv.revancha?owPorQue(m.lvs[j].lv):'Gana esta misión para seguir el camino'));}
     else if(e.key==='Enter'&&!(e.target&&e.target.closest&&e.target.closest('button,.ow-nodo'))){e.preventDefault(); const x=m.lvs[k]; if(x&&isUnlocked(x.i)) abrirNivel(x.lv,x.i);}
     else if(e.key==='Escape'){MAPA.mundo=null; renderMap();}
   } else if(!MAPA.mundo&&owIslas.MS){

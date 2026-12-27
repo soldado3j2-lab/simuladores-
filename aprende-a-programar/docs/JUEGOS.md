@@ -245,8 +245,7 @@ Leyenda del mapa: `#` bloque, `n` techo bajo (deja pasar agachado), `1`/`2` robo
 
 Causas de muerte (`killPlayer(p,causa)`): caida, pinchos, lava/agua, laser, slime, roca, rodante, jefe, disparo. El escudo salva de `laser`, `roca` y `disparo`.
 
-- Jefes: el Rey Slime queda mareado al caer; el Murciélago Gigante vuela a oscuras (solo se ven sus ojos), con ojos rojos baja en picada a la altura de la cabeza (agáchate), al chocar con la pared cae mareado y solo se le pega si está alumbrado por la linterna; en la segunda fase caen rocas del techo (con sombra); el Yeti queda aturdido si lo saltas con doble salto mientras embiste; Mecha X barre con un rayo (escudo) y después abre el núcleo.
-- **Los jefes se probaron con un bot automático; hay que jugarlos a mano para ajustar la dificultad.**
+- Jefes: cada uno se vence de otra forma y tiene su revancha; ver **«Jefes y revanchas»** al final. Se prueban con `tests/probar_jefes.py`; el profesor los juega a mano para ajustar la dificultad.
 
 ### Gráficos SVG
 
@@ -459,7 +458,7 @@ Otros campos nuevos: `soloAscensor` («subir»/«bajar» solo mueven ascensores)
 - **Puertas que piden una cuenta** (`cuenta:{valor,etiqueta}` en el nivel; valores en `PW_CUENTAS` de `32-poderes.js`): `orbes` (orbes lanzados; las variables son del equipo, así que en un coop se suma lo de los dos), `gemas2`, `cod2` (código × 2) y `codgem` (código + gemas). Con `codigo` y `cuenta` a la vez, las tablillas ? dan las cifras y la puerta pide la cuenta.
 - **Desafíos viejos con mecánica programable (diciembre 2026, `mecProg`):** `dpr` tiene un **resorte** que no rebota solo: «subir» parado encima sube 2,5 veces más (`subirRobot` en `10-motor.js`) y es la única forma de llegar al último piso. `dcu` termina en una cornisa alta con una **cuerda** («subir» sin límite colgado de ella). `dhi` tiene una pared de 10 bloques con **viento** a la derecha que no eleva solo; con ↑ de un toque, cada toque sube lo que dice el bucle. `dfa` termina con un **ascensor** que baja a la bandera: el mando no tiene ↓, así que el mismo ↑ decide «si ¿estoy en un ascensor? → repetir 14: bajar 6, si no → salto/planeo» (`UP_ASC`).
 - **Fase 5 · programa automático (diciembre 2026):** desde el Desierto, el Solo 3 y el jefe piden un programa que arranca con «al hacer clic en ▶» + «por siempre» + «si». `b6` Escarabajo: mando → ← X (sin ↑) y se repara si te apaga: trepar automático. `nj` Arcade: sin la tecla C; la suma se dice sola con «si número A > 0», y hablar con la pantalla apagada hace **ruido 🔊** y la repara. `kj` Nube Tormenta: su **trueno ⚡** congela las teclas mientras descansa; el robot viaja al portal y pega solo («¿la nube descansa?»). `ds3` y `ks3`: zona de **apagón** ⚡ (se cortan los programas de tecla): trepar automático y «por siempre: si ¿piso una nube? → mover -4». `ns3`: ascensor sin botones manejado por «si ¿estoy en el ascensor? → ir al piso (piso)».
-- **Jefe Máquina Arcade:** en su pantalla salen dos números al azar «A + B». Se marea solo si un robot **dice la suma**; el orbe ya no lo marea (solo le pega cuando está mareado). Reporteros nuevos «número A de la pantalla» (`pw_numa`) y «número B» (`pw_numb`), solo en ese nivel (`extra`).
+- **Jefe Máquina Arcade** (desde los jefes nuevos cambia entre suma, resta y multiplicación)**:** en su pantalla salen dos números al azar «A + B». Se marea solo si un robot **dice la suma**; el orbe ya no lo marea (solo le pega cuando está mareado). Reporteros nuevos «número A de la pantalla» (`pw_numa`) y «número B» (`pw_numb`), solo en ese nivel (`extra`).
 - **Puente de cristal** (casilla `y`, Cueva, fase 4): solo es sólido mientras un robot con la linterna encendida está a menos de 150 px (`puenteLuz` en `10-motor.js`; `puenteDraw` en `11-dibujo.js`: losa celeste con luz, contorno punteado sin luz). Está en `ca`, `cb`, `cc1`, `cc`, `cs1`, `cs2`, `cs3` y `dcu`; sus soluciones usan la linterna con temporizador (`CTRL_RUN_T`: L → linterna → esperar 3 → linterna; en `cc1` el robot 2 la tiene en E).
 - **Tormenta de nieve** (zona `congela`, Hielo, fase 4): congela **por robot** (`q.congela`, en `zonaUpdate`): dentro de la zona las teclas de ese robot no arrancan nada nuevo. Está al final de `hc1`, `hc`, `hc3` y en `hs1`, `hs2`; se cruza con `CRUZAR(tecla)` = «al presionar tecla → por siempre: mover 5» (en `02-misiones.js`).
 - **↑ de un toque** (`pulso:['ArrowUp','KeyW']`, Desierto, fase 4): en `dc1`–`dc3`, `ds1` y `ds2` cada toque corre el programa una vez; se trepa con `UP_H` («si ¿toco pared? → repetir hasta que no ¿toco pared?: subir 4; si no → saltar») y `CTRL_HASTA`.
@@ -467,3 +466,23 @@ Otros campos nuevos: `soloAscensor` («subir»/«bajar» solo mueven ascensores)
 - La prueba «sin concepto» ahora vuelve a jugar 6 veces cuando la solución sin el concepto gana: si hay azar (la caja roja o azul de `fs3`), ganar por suerte no cuenta.
 
 **Guía «Qué enseña cada nivel»** (PDF para el profesor): `python tools/guia_niveles.py` la arma leyendo los niveles del juego y la deja en `entregas/` (no se sube a git ni a Pages).
+
+### Jefes y revanchas (diciembre 2026, `49-jefes.js`)
+
+Pedido del profesor: casi todos los jefes hacían lo mismo (chocar y quedar mareados). Ahora cada uno se vence de otra forma, llama a las criaturas de su isla (primero se ve un remolino) y después de vencerlo aparece su **revancha 👑👑**.
+
+| Isla | Jefe | Cómo se vence | Criaturas | Revancha | Qué pide la revancha |
+|---|---|---|---|---|---|
+| Pradera | `b1` Rey Slime | cada golpe lo parte: apaga sus slimes antes de que se los coma | slimes, abejas | `b1r` sube a un trono alto | doble salto (Hielo, `ha`) |
+| Cueva | `b2` Murciélago Gigante | alúmbralo un rato con la linterna (gasta batería) y cae | murciélagos | `b2r` chilla: una onda cruza la cueva | escudo automático (jefe de la Fábrica, `b4`) |
+| Hielo | `b3` Yeti | rompe su armadura: devuélvele las bolas de nieve o pega 3 veces seguidas | pingüinos | `b3r` pelea sobre dos riscos | trepar (Desierto, `da`) |
+| Fábrica | `b4` Mecha X | rojo = cúbrete (escudo automático), azul = pégale | torretas | `b4r` núcleo blindado | orbes (Neón, `na`) |
+| Taller | `b5` Robot de pruebas | un **ayudante 🤝** que programa el alumno toca las dos antenas y apaga el campo | copias pequeñas | `b5r` pregunta cuántos orbes lanzaste | orbes y una variable (Neón, `na`) |
+| Desierto | `b6` Escarabajo Gigante | hazlo chocar con un pilar y cáele encima | escorpiones | `b6r` sin pilares para trepar | portal (Cielo, `ka`) |
+| Neón | `nj` Máquina Arcade | tres juegos: suma, resta y multiplicación | drones que roban energía | `njr` te manda al sótano | portal y bloques propios (Cielo, `ka`) |
+| Cielo | `kj` Nube Tormenta | tres nubes, una real: su rayo tiene que caer en el pararrayos | pájaros | `kjr` truenos en toda la sala, nube con hielo | todo; se abre al ganarle a `kj` |
+
+- **Es opcional:** no abre ni cierra nada y no cuenta en «10 de 10», en «Isla completa» ni en el birrete. Da **una moneda**, **5 puntos** y la **corona dorada** (`corona_oro`) para «Mi robot».
+- **Candado:** si falta algo, la ficha del mapa lo dice («Vuelve cuando tengas el doble salto…», `revFalta`).
+- **El jefe se repara:** en la revancha recupera 1 de energía cuando apaga al robot (como mucho una vez cada 10 segundos; con los truenos o los pinchos, siempre). En los jefes normales solo pasa en Mecha X y en el Escarabajo, como antes.
+- **Pruebas:** `python tests/probar_jefes.py [ids] [--veces N]` juega las 16 peleas con un robot de prueba: con la solución tiene que ganar y, sin la habilidad nueva, no.
