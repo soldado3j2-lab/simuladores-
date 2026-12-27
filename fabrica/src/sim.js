@@ -1,7 +1,7 @@
 /* El código maestro. Una sola simulación liviana mueve toda la fábrica: 20 turnos por segundo, sin electrónica y sin azar.
    Cada máquina corre la parte del programa de su tipo como un generador, así un «esperar» no detiene a las demás.
    No sabe nada de la pantalla: se prueba con Node. */
-import { MODULOS, FABRICAS, etapas, NIVELES, T, MOLIDO, VARIABLES, FRUTA, BONO, KIT, LEDS, TARIMA, FRUTAS, CONST, CAPAS, kitQuieto } from "./datos.js";
+import { MODULOS, FABRICAS, etapas, NIVELES, T, MOLIDO, VARIABLES, FRUTA, BONO, KIT, LEDS, TARIMA, FRUTAS, CONST, CAPAS, FIGURAS, TABLA, PINTURAS, HOJAS, PEDIDO, kitQuieto } from "./datos.js";
 export const DT = 0.05;
 export const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]]; // derecha, frente, izquierda, fondo
 const vueltas = (s) => Math.max(1, Math.round(s / DT));
@@ -10,18 +10,18 @@ class Averia extends Error {}
 export const contar = (l) => l.reduce((s, b) => s + 1 + (b.c ? contar(b.c) : 0) + (b.d && b.d.length ? contar(b.d) : 0), 0);
 export const contiene = (l, a) => l.some((b) => b.a === a || (b.c && contiene(b.c, a)) || (Array.isArray(b.d) && contiene(b.d, a)));
 /* Con qué dibujo se ve un producto: la fruta cambia según su color */
-const CON_SABOR = ["fruta", "pulpa", "pasta", "barra"];
-export const clave = (o) => (o.e === "grano" && o.c ? o.c : o.fr && o.fr !== "coco" && CON_SABOR.includes(o.e) ? o.e + "_" + o.fr : o.e);
+const CON_SABOR = ["fruta", "pulpa", "pasta", "barra", "pieza", "mojada"];
+export const clave = (o) => (o.e === "grano" && o.c ? o.c : o.fr && o.fr !== "coco" && CON_SABOR.includes(o.e) ? o.e + "_" + o.fr + (o.col ? "_" + o.col : "") : o.e);
 /* Lo que hereda un producto de lo que tiene adentro: su sabor y cuánto vale. Solo existe en la fábrica de helados */
-const sabor = (...l) => (l[0] && l[0].v ? { v: l.reduce((s, o) => s + o.v, 0) / l.length, fr: l.every((o) => o.fr === l[0].fr) ? l[0].fr : "surtido" } : {});
+const sabor = (...l) => (l[0] && l[0].v ? { v: l.reduce((s, o) => s + o.v, 0) / l.length, fr: l.every((o) => o.fr === l[0].fr) ? l[0].fr : "surtido", ...(l[0].col || l[0].cols ? { cols: l.flatMap((o) => o.cols || [o.col]) } : {}) } : {});
 
 export class Sim {
-  constructor({ mapa, progs = {}, niveles = {}, fab = 1 }) {
-    Object.assign(this, { fab, progs, niveles, t: 0, n: 0, ingresos: 0, gastos: 0, ventas: [], derrames: 0, avisos: [], m: [], celda: new Map(), porFruta: {}, leds: { r: 0, a: 0, v: 0 }, pitos: 0, senal: 0, kit: kitQuieto() });
+  constructor({ mapa, progs = {}, niveles = {}, fab = 1, hoja = 0 }) {
+    Object.assign(this, { fab, progs, niveles, t: 0, n: 0, ingresos: 0, gastos: 0, ventas: [], derrames: 0, avisos: [], m: [], celda: new Map(), porFruta: {}, hoja: HOJAS[hoja % HOJAS.length], ped: 0, leds: { r: 0, a: 0, v: 0 }, pitos: 0, senal: 0, kit: kitQuieto() });
     for (const q of mapa) this.agregar(q);
   }
   agregar(q) {
-    const m = { id: q.id, t: q.t, x: q.x, y: q.y, d: q.d, da: q.da, cols: q.cols, nf: 0, ent: [], est: "espera", cuenta: { trabaja: 0, espera: 0, atasco: 0, averia: 0 }, act: null, k: 0, turno: 0 };
+    const m = { id: q.id, t: q.t, x: q.x, y: q.y, d: q.d, da: q.da, fr: q.fr, cols: q.cols, nf: 0, ent: [], est: "espera", cuenta: { trabaja: 0, espera: 0, atasco: 0, averia: 0 }, act: null, k: 0, turno: 0 };
     this.m.push(m); this.celda.set(q.x + "," + q.y, m); this.arrancar(m); return m;
   }
   quitar(id) { const i = this.m.findIndex((m) => m.id === id); if (i < 0) return; const [m] = this.m.splice(i, 1); this.celda.delete(m.x + "," + m.y); }
@@ -29,7 +29,7 @@ export class Sim {
   reprogramar(t) { for (const m of this.m) if (m.t === t) this.arrancar(m); }
   arrancar(m) {
     if (!MODULOS[m.t].acciones) return;
-    Object.assign(m, { dentro: null, fuego: false, tueste: 0, giros: 0, moldes: 0, frio: 0, mano: null, caja: [], vars: { x: 0, y: 0, n: 0 }, hondo: 0, tarima: [], ang: { b: 90, a: 60 }, motor: false, escarcha: 0, mezcla: 0, sab: {}, tanques: {}, capas: [], dura: true, revuelta: false, temp: m.t === "congelador" ? 8 : 25, tostado: 0, quema: 0, abierta: false, llenos: [0, 0, 0, 0], molde: 0, pos: null, abajo: false, saca: null, nivel: 0, cal: 1, jarra: 0, perdido: 0, mi: 0, md: 0, lleva: [], rob: m.t === "robot" ? { x: m.x, y: m.y, a: (m.d * Math.PI) / 2 } : null, act: null, bloque: null, falla: null, est: "espera" });
+    Object.assign(m, { dentro: null, fuego: false, tueste: 0, giros: 0, moldes: 0, frio: 0, mano: null, caja: [], vars: { x: 0, y: 0, n: 0 }, hondo: 0, tarima: [], ang: { b: 90, a: 60 }, motor: false, escarcha: 0, mezcla: 0, sab: {}, tanques: {}, capas: [], dura: true, revuelta: false, temp: m.t === "congelador" ? 8 : 25, punta: { x: 0, y: 0 }, cortes: [], resist: 0, pot: 0, seco: 0, color: 0, tostado: 0, quema: 0, abierta: false, llenos: [0, 0, 0, 0], molde: 0, pos: null, abajo: false, saca: null, nivel: 0, cal: 1, jarra: 0, perdido: 0, mi: 0, md: 0, lleva: [], rob: m.t === "robot" ? { x: m.x, y: m.y, a: (m.d * Math.PI) / 2 } : null, act: null, bloque: null, falla: null, est: "espera" });
     m.gen = this.siempre(m);
   }
   /* Congelador: el motor enfría y junta escarcha; apagado, al revés */
@@ -37,11 +37,17 @@ export class Sim {
     const v = DT * this.vel(m); if (m.motor) { m.temp = Math.max(-35, m.temp - v * 8 * (1 - m.escarcha / 140)); m.escarcha += 9 * v; if (m.escarcha >= 100) { m.motor = false; falla("El motor se tapó de hielo: la escarcha llegó a 100. Hay que apagarlo antes."); } } else { m.temp = Math.min(10, m.temp + 2.5 * v); m.escarcha = Math.max(0, m.escarcha - 14 * v); }
     if (m.ent.length && m.mezcla <= 8) { const o = m.ent.shift(); if (o.e === "pasta") { m.cal = (m.cal * m.mezcla + o.q * 4) / (m.mezcla + 4); if (o.v) m.sab = { fr: o.fr, v: ((m.sab.v || 0) * m.mezcla + o.v * 4) / (m.mezcla + 4) }; m.mezcla += 4; } else this.avisar(m, "Al congelador solo le sirve la mezcla: lo demás se perdió."); }
   }
+  /* Horno de pintura: el aire sigue a la resistencia con retraso. Además entran corrientes de aire, frías y calientes, cada 18 s:
+     por eso una potencia fija no alcanza y hay que corregir */
+  hornear(m) {
+    const v = DT * this.vel(m), T0 = m.temp; m.resist += ((m.pot - m.resist) * v) / 0.3; const aire = 25 + 14 * Math.sin((this.t * 2 * Math.PI) / 18); m.temp += ((aire + m.resist * 0.9 - m.temp) * v) / 1.8; if (!m.dentro) return;
+    if (T0 >= 45) m.seco = Math.min(100, m.seco + v * (T0 >= 56 ? 110 : 45)); if (T0 > 64) { m.dentro.q = Math.max(0.2, m.dentro.q - v * 0.8); if (!m.burbuja) { m.burbuja = true; this.avisar(m, `La pintura hizo burbujas: el horno llegó a ${Math.round(T0)} °C.`); } }
+  }
   en(x, y) { return this.celda.get(x + "," + y); }
   frente(m, d = m.d) { return this.en(m.x + DIR[d][0], m.y + DIR[d][1]); }
   /* Cómo se dibuja un tramo: recto, o curva si entra por un solo lado. Las cintas y la línea negra usan lo mismo */
   forma(m) {
-    const linea = m.t === "linea", viene = (d) => { const n = this.en(m.x - DIR[d][0], m.y - DIR[d][1]); if (!n) return false; if (linea) return (n.t === "linea" || n.t === "robot") && n.d === d; return !MODULOS[n.t].adorno && !MODULOS[n.t].piso && n.t !== "camion" && n.t !== "robot" && (n.d === d || (["repartidor", "clasificadora", "camara"].includes(n.t) && (n.d + 2) % 4 !== d)); };
+    const linea = m.t === "linea", viene = (d) => { const n = this.en(m.x - DIR[d][0], m.y - DIR[d][1]); if (!n) return false; if (linea) return (n.t === "linea" || n.t === "robot") && n.d === d; return !MODULOS[n.t].adorno && !MODULOS[n.t].piso && !SALIDA(n) && n.t !== "robot" && (n.d === d || (["repartidor", "clasificadora", "camara"].includes(n.t) && (n.d + 2) % 4 !== d)); };
     if (viene(m.d)) return 0; const a = viene((m.d + 1) % 4), b = viene((m.d + 3) % 4); return a && !b ? 1 : b && !a ? -1 : 0;
   }
   /* Distancia de un punto al centro de la línea negra, en casillas; null si ahí no hay camino */
@@ -60,15 +66,17 @@ export class Sim {
 
   /* ¿Entra este producto en la casilla n, viniendo en dirección d? */
   meter(n, o, d) {
-    if (!n || MODULOS[n.t].adorno || MODULOS[n.t].piso || MODULOS[n.t].fuente || (n.t !== "camion" && (n.d + 2) % 4 === d)) return false;
-    if (n.t === "camion") { if (n.pausa > 0) return false; n.pausa = 4; this.vender(n, o); return true; }
+    if (!n || MODULOS[n.t].adorno || MODULOS[n.t].piso || MODULOS[n.t].fuente || (!SALIDA(n) && (n.d + 2) % 4 === d)) return false;
+    if (SALIDA(n)) { if (n.pausa > 0) return false; n.pausa = 4; if (n.t === "ventanilla") this.pedido(n, o); else this.vender(n, o); return true; }
     if (n.t === "cinta" || n.t === "repartidor") { if (n.item) return false; n.item = o; n.p = 0; n.de = d; return true; }
     if (n.ent.length >= (n.t === "robot" ? 6 : 1)) return false;
     n.ent.push(o); n.deEnt = d; return true;
   }
+  /* La ventanilla revisa los colores contra la hoja, en orden */
+  pedido(m, o) { const l = o.cols || [o.col || 0], bien = l.filter((c) => { const q = this.hoja[this.ped]; this.ped = (this.ped + 1) % this.hoja.length; return c === q; }).length / l.length; this.vender(m, { ...o, ped: bien }, PEDIDO[0] + PEDIDO[1] * bien); if (bien < 1) this.avisar(m, o.cols ? `La ventanilla recibió ${Math.round((1 - bien) * l.length)} de ${l.length} figuras con un color que no era el pedido.` : o.col ? `La ventanilla recibió una figura de color ${PINTURAS[o.col].nombre}, y la hoja pedía otro.` : "La ventanilla recibió algo sin pintar."); }
   vender(m, o, bono = 1) {
     const v = Math.round(etapas(this.fab)[o.e].valor * o.q * (o.e === "caja" ? o.n / 6 : o.e === "tarima" ? o.n / 4 : 1) * (o.v || 1) * bono * 10) / 10;
-    this.ingresos += v; m.golpe = 1; this.ventas.push({ e: o.e, q: o.q, n: o.n, c: o.c, fr: o.fr, sab: o.sab, v, t: this.t, id: m.id });
+    this.ingresos += v; m.golpe = 1; this.ventas.push({ e: o.e, q: o.q, n: o.n, c: o.c, fr: o.fr, sab: o.sab, col: o.col, ped: o.ped, v, t: this.t, id: m.id });
   }
   paso() {
     this.t = ++this.n * DT;
@@ -90,7 +98,7 @@ export class Sim {
           if (!m.jarra && m.ent.length) { const o = m.ent.shift(); if (o.e === "pasta") { m.jarra = 20; m.jq = o.q; } else this.avisar(m, "Al tanque solo le sirve el jugo: lo demás se perdió."); }
           if (m.jarra) { const d = Math.min(m.jarra, 25 * DT * this.vel(m)); m.jarra = Math.max(0, m.jarra - d); m.cal = (m.cal * m.nivel + m.jq * d) / (m.nivel + d); m.nivel += d; if (m.nivel > 100) { m.perdido += m.nivel - 100; m.nivel = 100; if (m.perdido >= 5) { m.perdido -= 5; this.derrames++; this.avisar(m, "El tanque se derramó: el nivel llegó a 100 % con la entrada abierta."); } } }
         }
-        if (!m.falla) try { if (m.t === "congelador") this.helar(m); if (m.rob && (m.mi || m.md)) this.andar(m); m.gen.next(); } catch (e) { if (!(e instanceof Averia)) throw e; m.falla = e.message; m.est = "averia"; m.act = null; m.mi = m.md = 0; this.avisar(m, e.message); }
+        if (!m.falla) try { if (m.t === "congelador") this.helar(m); if (m.t === "hornop") this.hornear(m); if (m.rob && (m.mi || m.md)) this.andar(m); m.gen.next(); } catch (e) { if (!(e instanceof Averia)) throw e; m.falla = e.message; m.est = "averia"; m.act = null; m.mi = m.md = 0; this.avisar(m, e.message); }
         m.cuenta[m.est]++;
       }
     }
@@ -112,6 +120,8 @@ export class Sim {
       else if (b.a === "pito") { this.pitos++; m.est = "trabaja"; }
       else if (b.a === "senal") { this.senal = this.valor(m, b.n); m.est = "trabaja"; }
       else if (b.a === "lee") { const q = this.kit[b.s] ?? 0; m.vars[b.v] = Math.round((q * this.valor(m, b.n)) / 1023); m.est = "trabaja"; }
+      else if (b.a === "hoja") { const n = this.valor(m, b.n); if (!(Number.isInteger(n) && n >= 1 && n <= this.hoja.length)) falla(`La hoja de pedidos no tiene lugar ${es(n)}: van del 1 al ${this.hoja.length}.`); m.vars[b.v] = this.hoja[n - 1]; m.est = "trabaja"; }
+      else if (b.a === "cuenta") { const a = this.sensor(m, b.s), c = this.valor(m, b.n); if (b.op === "/" && !c) falla("No se puede dividir para 0."); m.vars[b.v] = Math.round((b.op === "+" ? a + c : b.op === "-" ? a - c : b.op === "*" ? a * c : a / c) * 100) / 100; m.est = "trabaja"; }
       else if (b.a === "mio") continue;
       else if (b.a === "usar") yield* this.usar(m, b);
       else if (b.a === "hasta") { while (!this.cumple(m, b)) { m.est = m.dentro ? "trabaja" : "espera"; yield; } }
@@ -127,7 +137,7 @@ export class Sim {
   /* Lo que marca un sensor ahora mismo */
   sensor(m, s) { if (s === "temperatura") return Math.round(m.temp); if (s === "tueste") return Math.round(m.tostado); if (s === "cinta") { const f = this.frente(m); return f && f.item ? 1 : 0; }
     if (s === "fruta") return m.dentro && m.dentro.fr ? FRUTAS[m.dentro.fr].n : 0; if (s === "sucio" || s === "cascara" || s === "pepas") return m.dentro ? m.dentro[s] || 0 : 0; if (s === "hay") return m.ent.length ? 1 : 0; if (s[0] === "s" && FRUTAS[s.slice(1)]) return m.tanques[s.slice(1)]?.n || 0;
-    if (s === "senal") return this.senal; if (s === "escarcha") return Math.round(m.escarcha); if (s === "mezcla") return m.mezcla; if (s in KIT) return this.kit[s]; if (s in m.vars) return m.vars[s]; if (s === "color") return m.dentro ? m.dentro.luz ?? 0 : 0; if (s === "nivel") return Math.round(m.nivel); if (s === "estacion") return this.estacion(m); if (s === "carga") return m.lleva.length;
+    if (s === "seco") return Math.floor(m.seco); if (s === "senal") return this.senal; if (s === "escarcha") return Math.round(m.escarcha); if (s === "mezcla") return m.mezcla; if (s in KIT) return this.kit[s]; if (s in m.vars) return m.vars[s]; if (s === "color") return m.dentro ? m.dentro.luz ?? 0 : 0; if (s === "nivel") return Math.round(m.nivel); if (s === "estacion") return this.estacion(m); if (s === "carga") return m.lleva.length;
     if (s === "izq" || s === "der") { const r = m.rob, l = s === "der" ? 0.11 : -0.11, q = this.aLinea(r.x + Math.cos(r.a) * 0.2 - Math.sin(r.a) * l, r.y + Math.sin(r.a) * 0.2 + Math.cos(r.a) * l); return q !== null && q < 0.075 ? 1 : 0; } return 0;
   }
   cumple(m, b) { const q = (s, op, n) => { const a = this.sensor(m, s), c = this.valor(m, n); return op === ">" ? a > c : op === "<" ? a < c : a === c; }, p = q(b.s, b.op, b.n); return b.j === "y" ? p && q(b.s2, b.op2, b.n2) : b.j === "o" ? p || q(b.s2, b.op2, b.n2) : p; }
@@ -141,10 +151,17 @@ export class Sim {
   }
 }
 const falla = (t) => { throw new Averia(t); };
+const SALIDA = (n) => n.t === "camion" || n.t === "ventanilla";
+/* Un corte se parte en tramos entre puntos de la tabla: así da igual hacerlo de una vez o en varias, y en cualquier sentido */
+const mcd = (a, b) => (b ? mcd(b, a % b) : Math.abs(a));
+export const tramos = (x, y, dx, dy) => { const n = mcd(dx, dy), l = []; for (let i = 0; i < n; i++) { const p = [x + (dx * i) / n, y + (dy * i) / n].join(), q = [x + (dx * (i + 1)) / n, y + (dy * (i + 1)) / n].join(); l.push(p < q ? p + ">" + q : q + ">" + p); } return l; };
+const PLANOS = Object.fromEntries(Object.entries(FIGURAS).map(([k, f]) => { let [x, y] = f.ini; return [k, new Set(f.m.flatMap(([a, b]) => { const t = tramos(x, y, a, b); x += a; y += b; return t; }))]; }));
+/* A qué figura se parece el corte: 1 = idéntico */
+export function reconocer(cortes) { const E = new Set(cortes.flatMap(([x, y, a, b]) => tramos(x, y, a, b))); let r = { fr: null, p: 0 }; for (const [k, P] of Object.entries(PLANOS)) { const comun = [...P].filter((t) => E.has(t)).length, p = comun / (P.size + E.size - comun); if (p > r.p) r = { fr: k, p }; } return r; }
 const TOLVA = {
     *soltar(s, m, b) {
       const o = { e: m.da || "grano", q: 1 }, fr = s.fab === 4 ? (FRUTAS[b.fr] ? b.fr : "coco") : null, F = fr && FRUTAS[fr];
-      if (F) { Object.assign(o, { fr, v: F.v }); if (fr !== "coco" && !m.da) { m.van ||= {}; const i = (m.van[fr] = (m.van[fr] ?? -1) + 1); o.e = "fruta"; for (const k of ["sucio", "cascara", "pepas"]) o[k] = F[k][i % F[k].length]; } } if (o.e === "caja") o.n = 6; if (s.fab === 3 && o.e === "grano") { const l = m.cols || FRUTA.orden; o.c = l[m.nf % l.length]; o.luz = FRUTA.luz[o.c] + FRUTA.varia[m.nf % FRUTA.varia.length]; o.q = FRUTA.q[o.c]; m.nf++; }
+      if (F) { Object.assign(o, { fr, v: F.v }); if (fr !== "coco" && !m.da) { m.van ||= {}; const i = (m.van[fr] = (m.van[fr] ?? -1) + 1); o.e = "fruta"; for (const k of ["sucio", "cascara", "pepas"]) o[k] = F[k][i % F[k].length]; } } if (s.fab === 5 && o.e !== "grano") { const k = FIGURAS[m.fr] ? m.fr : "cubo"; Object.assign(o, { fr: k, v: FIGURAS[k].v }); if (o.e !== "pieza") o.col = (m.nf++ % 3) + 1; } if (o.e === "caja") o.n = 6; if (s.fab === 3 && o.e === "grano") { const l = m.cols || FRUTA.orden; o.c = l[m.nf % l.length]; o.luz = FRUTA.luz[o.c] + FRUTA.varia[m.nf % FRUTA.varia.length]; o.q = FRUTA.q[o.c]; m.nf++; }
       m.saca = clave(o); yield* s.hacer(m, T.soltar, "soltar"); { const c = F ? F.costo : FABRICAS[s.fab].costo; s.gastos += c; if (F) s.porFruta[fr] = (s.porFruta[fr] || 0) + c; }
       if (!s.meter(s.frente(m), o, m.d)) { s.derrames++; m.derrame = (m.derrame || 0) + 1; s.avisar(m, s.frente(m) ? "Se derramó un saco: la cinta todavía estaba ocupada." : "Se derramó un saco: la tolva no apunta a una cinta."); }
     },
@@ -158,6 +175,8 @@ function* tarimaLista(s, m) {
   const c = m.tarima; if (!c.length) falla("La tarima está vacía. Pon cajas antes de entregarla."); yield* s.hacer(m, T.caja, "cerrar"); m.tarima = []; const n = c.length; if (n < 4) s.avisar(m, `Tarima incompleta: lleva ${n} de 4.`);
   yield* s.sacar(m, { e: "tarima", n, ...sabor(...c), q: (c.reduce((a, b) => a + (b.q * b.n) / 6, 0) / n) * (n === 4 ? 1 : 0.8) });
 }
+const enTabla = (x, y) => { if (x < 0 || y < 0 || x > TABLA.w || y > TABLA.h) falla(`La punta se salió de la tabla: iba a x ${es(x)}, y ${es(y)}. La tabla va de 0 a ${TABLA.w} y de 0 a ${TABLA.h}.`); if (!Number.isInteger(x) || !Number.isInteger(y)) falla("La cortadora solo trabaja con números enteros."); };
+function* llevar(s, m, x, y, t, act) { const p = m.punta; m.de0 = { ...p }; m.a0 = { x, y }; yield* s.hacer(m, t * Math.hypot(x - p.x, y - p.y), act); m.punta = { x, y }; }
 const enMesa = (m) => { if (!m.dentro) falla("La mesa está vacía. Falta recibir una fruta."); return m.dentro; };
 const ACCIONES = {
   tolva: TOLVA, tolvas: TOLVA,
@@ -174,6 +193,34 @@ const ACCIONES = {
       yield* s.hacer(m, T.botella, "botella"); if (m.nivel < 0.5) { s.avisar(m, "No salió nada: el tanque está vacío."); return; } const f = Math.min(1, m.nivel / 5), o = { e: "barra", q: m.cal * (f < 0.99 ? 0.4 : 1) }; m.nivel = Math.max(0, m.nivel - 5);
       if (f < 0.99) s.avisar(m, "Salió una botella a medias: el nivel estaba muy bajo."); while (!s.meter(s.frente(m), o, m.d)) { m.est = "atasco"; yield; }
     },
+  },
+  troqueladora: {
+    *troquelar(s, m, b) { m.dentro = yield* s.soloAcepta(m, "grano", "A la troqueladora solo le sirve el tablón."); const k = FIGURAS[b.fg] ? b.fg : "cubo"; m.pone = k; yield* s.hacer(m, T.troquel, "troquelar"); m.dentro = null; yield* s.sacar(m, { e: "pieza", fr: k, v: FIGURAS[k].v, q: 0.9 }); },
+  },
+  cortadora: {
+    *recibir(s, m) { if (m.dentro) falla("La mesa ya tiene un tablón. Primero hay que entregarlo."); m.dentro = yield* s.soloAcepta(m, "grano", "A la cortadora solo le sirve el tablón."); m.cortes = []; m.punta = { x: 0, y: 0 }; },
+    *ir(s, m, b) { const x = s.valor(m, b.x), y = s.valor(m, b.y); enTabla(x, y); yield* llevar(s, m, x, y, T.viaje, "ir"); },
+    *cortar(s, m, b) { if (!m.dentro) falla("No hay tablón en la mesa. Falta recibir."); const { x, y } = m.punta, a = s.valor(m, b.dx), c = s.valor(m, b.dy); if (!a && !c) { yield; return; } enTabla(x + a, y + c); yield* llevar(s, m, x + a, y + c, T.corte, "cortar"); m.cortes.push([x, y, a, c]); if (m.cortes.length > 200) falla("Son demasiados cortes en un solo tablón. Falta entregarlo."); },
+    *entregar(s, m) {
+      if (!m.dentro) falla("La mesa está vacía. Falta recibir un tablón."); const { fr, p } = reconocer(m.cortes); m.dentro = null; const o = p >= 0.6 ? { e: "pieza", fr, v: FIGURAS[fr].v, q: p === 1 ? 1 : p * 0.7 } : { e: "quemado", q: 1 };
+      if (p < 1) s.avisar(m, p >= 0.6 ? `Se parece a un plano (${FIGURAS[fr].nombre}), pero sobran o faltan cortes.` : "Ese corte no se parece a ningún plano: la madera se perdió."); m.cortes = []; yield* s.sacar(m, o);
+    },
+  },
+  pintadora: {
+    *recibir(s, m) { if (m.dentro) falla("La pintadora ya tiene una figura. Primero hay que entregarla."); m.dentro = yield* s.soloAcepta(m, "pieza", "A la pintadora solo le sirve una figura sin pintar."); },
+    *pintar(s, m, b) {
+      if (!m.dentro) falla("No hay figura que pintar. Falta recibir."); const k = s.valor(m, b.k); if (!PINTURAS[k]) falla(`El color ${es(k)} no existe: 1 es rojo, 2 es amarillo y 3 es azul.`);
+      if (m.color && m.color !== k) { yield* s.hacer(m, T.limpiar, "limpiar"); s.gastos += 1; } m.color = k; if (m.dentro.col) { m.dentro.q *= 0.7; s.avisar(m, "La figura ya estaba pintada: los colores se ensuciaron."); } yield* s.hacer(m, T.pintar, "pintar"); m.dentro.col = k;
+    },
+    *entregar(s, m) { if (!m.dentro) falla("La pintadora está vacía. Falta recibir una figura."); const o = m.dentro; m.dentro = null; if (o.col) o.e = "mojada"; else s.avisar(m, "La figura salió sin pintar."); yield* s.sacar(m, o); },
+  },
+  ventilador: {
+    *secar(s, m) { m.dentro = yield* s.soloAcepta(m, "mojada", "El ventilador solo seca figuras recién pintadas."); yield* s.hacer(m, T.secar, "secar"); const o = m.dentro; m.dentro = null; o.e = "barra"; yield* s.sacar(m, o); },
+  },
+  hornop: {
+    *recibir(s, m) { if (m.dentro) falla("El horno ya tiene una figura. Primero hay que entregarla."); m.dentro = yield* s.soloAcepta(m, "mojada", "Al horno de pintura solo le sirve una figura recién pintada."); m.seco = 0; m.burbuja = false; },
+    *potencia(s, m, b) { m.pot = Math.max(0, Math.min(100, s.valor(m, b.n))); m.est = "trabaja"; },
+    *entregar(s, m) { if (!m.dentro) falla("El horno está vacío. Falta recibir una figura."); const o = m.dentro; m.dentro = null; if (m.seco < 99) s.avisar(m, `Salió con la pintura fresca: el secado llegó a ${Math.floor(m.seco)} %.`); else o.e = "barra"; yield* s.sacar(m, o); },
   },
   peladora: {
     *preparar(s, m) { m.dentro = yield* s.soloAcepta(m, "fruta", "A la peladora solo le sirve la fruta entera."); yield* s.hacer(m, T.preparar, "preparar"); const o = m.dentro; m.dentro = null; Object.assign(o, { e: "pulpa", q: o.q * 0.9, sucio: 0, cascara: 0, pepas: 0 }); yield* s.sacar(m, o); },
@@ -362,11 +409,12 @@ const usaVar = (l, v) => l.some((b) => b.v === v || b.s2 === v || b.n2 === v || 
 export { usaVar };
 /* ---------- Del bloque al código Arduino ---------- */
 export function codigoDe(tipo, l) {
-  const L = [], letras = "ijkmo", una = (q, op, n) => { const k = q in KIT ? KIT[q][2] : q === "senal" || VARIABLES.includes(q) ? q : `${tipo}.${q}()`, o = op === "=" ? "==" : op; const N = q === "fruta" && Object.keys(FRUTAS).find((f) => FRUTAS[f].n === n); return `${k.includes("==") ? `(${k})` : k} ${o} ${N ? CONST(N) : n}`; }, cond = (b) => una(b.s, b.op, b.n) + (b.j ? ` ${b.j === "y" ? "&&" : "||"} ${una(b.s2, b.op2, b.n2)}` : ""), id = (f) => f.normalize("NFD").replace(/[^\w]/g, "");
-  const ir = (l, n, h) => { for (const b of l) { const s = "  ".repeat(n); if (b.a === "esperar") L.push({ t: `${s}delay(${Math.round(b.s * 1000)});`, b }); else if (b.a === "repetir") { const v = letras[h % 5]; L.push({ t: `${s}for (int ${v} = 0; ${v} < ${b.n}; ${v}++) {`, b }); ir(b.c, n + 1, h + 1); L.push({ t: s + "}", b }); } else if (b.a === "var") L.push({ t: `${s}${b.v} = ${b.n};`, b }); else if (b.a === "sumar") L.push({ t: `${s}${b.v} = ${b.v} + ${b.n};`, b }); else if (b.a === "hasta") L.push({ t: `${s}while (!(${cond(b)})) { delay(50); }`, b }); else if (b.a === "led") L.push({ t: `${s}digitalWrite(${LEDS[b.l || "v"][1]}, ${b.n ? "HIGH" : "LOW"});`, b }); else if (b.a === "pito") L.push({ t: `${s}tone(12, 880, 200);`, b }); else if (b.a === "senal") L.push({ t: `${s}senal = ${b.n};`, b }); else if (b.a === "lee") L.push({ t: `${s}${b.v} = map(${KIT[b.s][2]}, 0, 1023, 0, ${b.n});`, b }); else if (b.a === "mio") continue; else if (b.a === "usar") L.push({ t: `${s}${id(b.f)}(${b.x}, ${b.y});`, b });
-    else if (b.a === "si") { L.push({ t: `${s}if (${cond(b)}) {`, b }); ir(b.c, n + 1, h); if (b.d.length) { L.push({ t: s + "} else {", b }); ir(b.d, n + 1, h); } L.push({ t: s + "}", b }); } else if (b.a === "rhasta") { L.push({ t: `${s}while (!(${cond(b)})) {`, b }); ir(b.c, n + 1, h); L.push({ t: s + "}", b }); } else { const ps = (MODULOS[tipo].acciones.find((q) => q[0] === b.a) || [])[3] || []; L.push({ t: `${s}${tipo}.${b.a}(${ps.map(([k]) => (k === "fr" ? CONST(b.fr) : b[k])).concat(b.a === "soltar" && FRUTAS[b.fr] ? CONST(b.fr) : []).join(", ")});`, b }); } } };
+  const L = [], letras = "ijkmo", cual = (q) => (q in KIT ? KIT[q][2] : q === "senal" || VARIABLES.includes(q) ? q : `${tipo}.${q}()`), una = (q, op, n) => { const k = cual(q), o = op === "=" ? "==" : op; const N = q === "fruta" && Object.keys(FRUTAS).find((f) => FRUTAS[f].n === n); return `${k.includes("==") ? `(${k})` : k} ${o} ${N ? CONST(N) : n}`; }, cond = (b) => una(b.s, b.op, b.n) + (b.j ? ` ${b.j === "y" ? "&&" : "||"} ${una(b.s2, b.op2, b.n2)}` : ""), id = (f) => f.normalize("NFD").replace(/[^\w]/g, "");
+  const ir = (l, n, h) => { for (const b of l) { const s = "  ".repeat(n); if (b.a === "esperar") L.push({ t: `${s}delay(${Math.round(b.s * 1000)});`, b }); else if (b.a === "repetir") { const v = letras[h % 5]; L.push({ t: `${s}for (int ${v} = 0; ${v} < ${b.n}; ${v}++) {`, b }); ir(b.c, n + 1, h + 1); L.push({ t: s + "}", b }); } else if (b.a === "var") L.push({ t: `${s}${b.v} = ${b.n};`, b }); else if (b.a === "sumar") L.push({ t: `${s}${b.v} = ${b.v} + ${b.n};`, b }); else if (b.a === "hasta") L.push({ t: `${s}while (!(${cond(b)})) { delay(50); }`, b }); else if (b.a === "led") L.push({ t: `${s}digitalWrite(${LEDS[b.l || "v"][1]}, ${b.n ? "HIGH" : "LOW"});`, b }); else if (b.a === "hoja") L.push({ t: `${s}${b.v} = hoja[${typeof b.n === "string" ? b.n + " - 1" : b.n - 1}];`, b }); else if (b.a === "cuenta") L.push({ t: `${s}${b.v} = ${cual(b.s)} ${b.op} ${b.n < 0 ? `(${b.n})` : b.n};`, b }); else if (b.a === "pito") L.push({ t: `${s}tone(12, 880, 200);`, b }); else if (b.a === "senal") L.push({ t: `${s}senal = ${b.n};`, b }); else if (b.a === "lee") L.push({ t: `${s}${b.v} = map(${KIT[b.s][2]}, 0, 1023, 0, ${b.n});`, b }); else if (b.a === "mio") continue; else if (b.a === "usar") L.push({ t: `${s}${id(b.f)}(${b.x}, ${b.y});`, b });
+    else if (b.a === "si") { L.push({ t: `${s}if (${cond(b)}) {`, b }); ir(b.c, n + 1, h); if (b.d.length) { L.push({ t: s + "} else {", b }); ir(b.d, n + 1, h); } L.push({ t: s + "}", b }); } else if (b.a === "rhasta") { L.push({ t: `${s}while (!(${cond(b)})) {`, b }); ir(b.c, n + 1, h); L.push({ t: s + "}", b }); } else { const ps = (MODULOS[tipo].acciones.find((q) => q[0] === b.a) || [])[3] || []; L.push({ t: `${s}${tipo}.${b.a}(${ps.map(([k]) => (k === "fr" ? CONST(b.fr) : k === "fg" ? b.fg.toUpperCase() : b[k])).concat(b.a === "soltar" && FRUTAS[b.fr] ? CONST(b.fr) : []).join(", ")});`, b }); } } };
   const usa = VARIABLES.filter((v) => usaVar(l, v)); if (usa.length) L.push({ t: `int ${usa.map((v) => v + " = 0").join(", ")};` });
   if (contiene(l, "senal") || usaVar(l, "senal")) L.push({ t: "int senal = 0;  // la comparten todas las máquinas" });
+  if (contiene(l, "hoja")) L.push({ t: "extern int hoja[12];  // los pedidos de hoy: el lugar 1 es hoja[0]" });
   { const j = JSON.stringify(l); if (/"fr":|"s2?":"fruta"/.test(j)) L.push({ t: `const int ${Object.keys(FRUTAS).map((k) => `${CONST(k)} = ${FRUTAS[k].n}`).join(", ")};` }); }
   for (const f of l) if (f.a === "mio") { L.push({ t: `void ${id(f.f)}(int x, int y) {`, b: f }); ir(f.c, 1, 0); L.push({ t: "}", b: f }); }
   L.push({ t: `void trabajar_${tipo}() {` }); ir(l, 1, 0); L.push({ t: "}" }); return L;
@@ -382,10 +430,11 @@ export function limpiar(l, t, h = 0) {
     if (!b) continue; const q = MODULOS[t].acciones.find((k) => k[0] === b.a);
     if (b.a === "esperar") r.push({ a: b.a, s: Math.max(0, Math.min(99, +b.s || 0)) }); else if (b.a === "repetir") r.push({ a: b.a, n: Math.max(0, Math.min(99, Math.round(+b.n) || 0)), c: limpiar(b.c, t, h + 1) });
     else if ((b.a === "var" || b.a === "sumar") && VARIABLES.includes(b.v)) r.push({ a: b.a, v: b.v, n: num(b.n) }); else if (["hasta", "si", "rhasta"].includes(b.a)) { if (mira(b.s) && compara(b.op)) r.push({ a: b.a, s: b.s, op: b.op, n: num(b.n), ...(["y", "o"].includes(b.j) && mira(b.s2) && compara(b.op2) ? { j: b.j, s2: b.s2, op2: b.op2, n2: num(b.n2) } : {}), ...(b.a === "hasta" ? {} : { c: limpiar(b.c, t, h + 1) }), ...(b.a === "si" ? { d: limpiar(b.d, t, h + 1) } : {}) }); }
+    else if (b.a === "hoja") { if (VARIABLES.includes(b.v)) r.push({ a: b.a, v: b.v, n: num(b.n, 1) }); } else if (b.a === "cuenta") { if (VARIABLES.includes(b.v) && mira(b.s) && ["+", "-", "*", "/"].includes(b.op)) r.push({ a: b.a, v: b.v, s: b.s, op: b.op, n: num(b.n) }); }
     else if (b.a === "led") r.push({ a: b.a, n: +b.n ? 1 : 0, ...(b.l === "a" || b.l === "r" ? { l: b.l } : {}) });
     else if (b.a === "pito") r.push({ a: b.a }); else if (b.a === "senal") r.push({ a: b.a, n: num(b.n) }); else if (b.a === "lee") { if (VARIABLES.includes(b.v) && KIT[b.s]?.[3] === 1023) r.push({ a: b.a, v: b.v, s: b.s, n: num(b.n, 180) }); }
     else if (b.a === "mio") { const f = nombreMio(b.f); if (h === 0 && f && !r.some((q) => q.a === "mio" && q.f === f)) r.push({ a: b.a, f, c: limpiar(b.c, t, h + 1) }); } else if (b.a === "usar") { const f = nombreMio(b.f); if (f) r.push({ a: b.a, f, x: num(b.x), y: num(b.y) }); }
-    else if (q) r.push(Object.fromEntries([["a", b.a], ...(q[3] || []).map(([k]) => [k, k === "fr" ? (Object.hasOwn(FRUTAS, b.fr) ? b.fr : "coco") : num(b[k], 1)]), ...(MODULOS[t].fuente && Object.hasOwn(FRUTAS, String(b.fr)) ? [["fr", b.fr]] : [])]));
+    else if (q) r.push(Object.fromEntries([["a", b.a], ...(q[3] || []).map(([k]) => [k, k === "fr" ? (Object.hasOwn(FRUTAS, b.fr) ? b.fr : "coco") : k === "fg" ? (Object.hasOwn(FIGURAS, String(b.fg)) ? b.fg : "cubo") : num(b[k], 1)]), ...(MODULOS[t].fuente && Object.hasOwn(FRUTAS, String(b.fr)) ? [["fr", b.fr]] : [])]));
   }
   return r;
 }

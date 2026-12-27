@@ -1,12 +1,12 @@
 /* Pruebas sin pantalla: cada ejercicio se gana con su solución y no con lo que trae puesto; economía y velocidad.  node prueba-logica.mjs */
 import { existsSync, readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import { Sim, informe, contar, limpiar, codigoDe } from "./src/sim.js";
+import { Sim, informe, contar, limpiar, codigoDe, reconocer } from "./src/sim.js";
 import { manos } from "./prueba-kit.mjs";
 import { PASOS } from "./src/lecciones.js";
 import { hacerCodigo, correrCodigo } from "./src/curso.js";
 import { evaluar } from "./src/evaluar.js";
-import { TURNO, FABRICAS } from "./src/datos.js";
+import { TURNO, FABRICAS, FIGURAS } from "./src/datos.js";
 let mal = 0; const ok = (c, t) => { if (!c) mal++; console.log((c ? "  ok  " : "FALLA ") + t); };
 const jugar = (p, progs) => { const s = new Sim({ mapa: p.mapa, progs, fab: p.fab }); let r; do { manos(s, p.id); s.paso(); r = evaluar(p, s); } while (r.gano === null); return { ...r, s }; };
 const f = new URL("./soluciones.json", import.meta.url);
@@ -60,5 +60,14 @@ if (existsSync(f)) { const S = JSON.parse(readFileSync(f, "utf8")), pr = { ...P,
 { const c = codigoDe("tolva", [{ a: "mio", f: "año", c: [{ a: "soltar" }] }, { a: "usar", f: "año", x: 1, y: 2 }, { a: "hasta", s: "kboton", op: "=", n: 1, j: "o", s2: "senal", op2: ">", n2: 0 }]).map((q) => q.t).join("\n"); ok(c.includes("void ano(int x, int y) {") && c.includes("ano(1, 2);") && c.includes("while (!((digitalRead(4) == LOW) == 1 || senal > 0))") && c.includes("int senal = 0;"), "código con funciones, señal y ||"); }
 { const a = new Sim({ mapa: linea(["tolva", "cinta", "horno", "cinta", "camion"]), progs: { ...P, tolva: [A("soltar"), W(1)] } }).correr(TURNO), b = new Sim({ mapa: linea(["tolva", "cinta", "horno", "cinta", "camion"]), progs: { ...P, tolva: [A("soltar"), W(1)] } }).correr(TURNO); ok(a.ganancia === b.ganancia && a.derrames > 0, `el mismo programa da siempre lo mismo ($${a.ganancia}); soltar rápido derrama ${a.derrames}`); }
 { const s = new Sim({ mapa: linea(["tolva", "cinta", "camion"]), progs: { tolva: [R(3)] } }).correr(5); ok(s.t > 4.9, "un repetir vacío no traba el juego"); }
+/* Juguetes: la figura más trabajosa paga más, dibujarla rinde más que troquelarla, y seguir la hoja vale la pena */
+{ const S5 = existsSync(new URL("./soluciones.json", import.meta.url)) && JSON.parse(readFileSync(new URL("./soluciones.json", import.meta.url)));
+  const corta = (k) => { const [x, y] = FIGURAS[k].ini; return [A("recibir"), { a: "ir", x, y }, ...FIGURAS[k].m.map(([dx, dy]) => ({ a: "cortar", dx, dy })), A("entregar")]; };
+  for (const k of Object.keys(FIGURAS)) { const f = FIGURAS[k], t = f.m.reduce(([a, b], [c, d]) => [a + c, b + d], [0, 0]); ok(t[0] === 0 && t[1] === 0, `el plano de ${f.nombre} se cierra`); const al = f.m.map(([a, b], i) => { let [x, y] = f.ini; for (let j = 0; j < i; j++) { x += f.m[j][0]; y += f.m[j][1]; } return [x + a, y + b, -a, -b]; }); const r = reconocer(al.reverse()); ok(r.fr === k && r.p === 1, `${f.nombre} cortada al revés también vale`); }
+  const c2 = reconocer([[2, 1, 2, 0], [4, 1, 2, 0], [6, 1, 0, 4], [6, 5, -4, 0], [2, 5, 0, -4]]); ok(c2.fr === "cubo" && c2.p === 1, "un lado cortado en dos partes es el mismo cubo"); ok(reconocer([[0, 0, 1, 0]]).p < 0.6, "un corte suelto no es una figura");
+  if (S5) { const H = (l, p) => new Sim({ fab: 5, mapa: linea(["tolvas", "cinta", ...l, "cinta", "camion"].map((t, i, q) => (i === q.length - 1 && l.hoja ? "ventanilla" : t))), progs: { ...S5["19e"], ventilador: [A("secar")], ...p } }).correr(TURNO), Z = ["cinta", "pintadora", "cinta", "hornop", "cinta", "brazoxy", "cinta", "brazoang"], v = (l) => Object.assign(l, { hoja: true });
+    let antes = 0; for (const k of Object.keys(FIGURAS)) { const a = H(v(["cortadora", ...Z]), { cortadora: corta(k) }).ganancia, b = H(v(["troqueladora", ...Z]), { troqueladora: [{ a: "troquelar", fg: k }] }).ganancia, c = H(["cortadora", ...Z], { cortadora: corta(k) }).ganancia; ok(a > antes && b < a && c < a, `Juguetes, ${k}: cortadora $${a.toFixed(0)}, troqueladora $${b.toFixed(0)}, sin ventanilla $${c.toFixed(0)}`); antes = a; }
+    const a = H(v(["cortadora", "cinta", "pintadora", "cinta", "hornop"]), { cortadora: corta("cubo") }).ganancia, b = H(v(["cortadora", "cinta", "pintadora", "cinta", "ventilador"]), { cortadora: corta("cubo") }).ganancia; ok(a > b, `horno de pintura $${a.toFixed(0)}, ventilador $${b.toFixed(0)}`); }
+}
 { const mapa = []; for (let y = 0; y < 11; y++) linea(["tolva", "cinta", "horno", "cinta", "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta", "cinta", "cinta", "cinta", "cinta", "cinta", "camion"]).forEach((m) => mapa.push({ ...m, id: m.id + "_" + y, y })); const s = new Sim({ mapa, progs: { ...P, tolva: [A("soltar"), W(3)] } }), t = performance.now(); s.correr(TURNO); const ms = performance.now() - t; ok(ms / (TURNO * 20) < 0.5, `galpón lleno (${mapa.length} módulos): ${(ms / (TURNO * 20)).toFixed(3)} ms por turno del código maestro`); }
 console.log(mal ? `\n${mal} fallos` : "\n0 fallos"); process.exit(mal ? 1 : 0);

@@ -122,6 +122,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 | 3 ✅ | **Fábrica de jugos**: clasificar con «si… si no», tanque con dos límites, robot seguidor de línea y el kit conectado |
 | 4 ✅ | **Fábrica de helados**: brazo por ángulos, bloques propios, «y / o», señal entre máquinas, el kit completo, proyecto final y diploma |
 | 5 ✅ | **Frutas**: cada una se prepara y se paga distinto, el alumno escoge cuál poner, helados de Salcedo por capas e informe por sabor |
+| 6 ✅ | **Fábrica de juguetes**: cortes dibujados con números, hoja de pedidos con listas, horno de pintura controlado con cuentas y nuevo proyecto final |
 
 Después de cada entrega el profesor la juega y dice qué cambiar.
 
@@ -129,4 +130,4 @@ Después de cada entrega el profesor la juega y dice qué cambiar.
 
 - Probar la conexión con un Arduino real.
 - Medir la velocidad en una PC del laboratorio (`index.html#velocidad`).
-- Que el profesor juegue las cuatro fábricas y diga si los precios y la dificultad están bien.
+- Que el profesor juegue las cinco fábricas y diga si los precios y la dificultad están bien.

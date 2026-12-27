@@ -1,4 +1,4 @@
-# Fábricas 3D: chocolate, café, jugos y helados (3.º BGU)
+# Fábricas 3D: chocolate, café, jugos, helados y juguetes (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -32,7 +32,8 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 1. Chocolate | Secuencia · Repetir | Máquinas fáciles: un bloque por acción |
 | 2. Café ($1500, se paga con la caja de la 1) | Pick and place con coordenadas · Variables · Sensores | Empieza otra vez pequeña, con su propia caja. Cada proceso se hace de **dos maneras**, con precios distintos |
 | 3. Jugos ($4000, se paga con la caja de la 2) | Si… si no · Dos límites · Seguidor de línea · Kit | La fruta llega mezclada: hay que separarla. Un robot lleva los pedidos al supermercado, que paga 30 % más |
-| 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas. Termina con el proyecto final y un diploma para imprimir |
+| 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas |
+| 5. Juguetes ($16000, se paga con la caja de la 4) | Dibujar el corte (movimientos relativos) · La hoja de pedidos (listas) · La temperatura justa (control con cuentas) · La fábrica inteligente | El alumno dibuja la figura con números. Los clientes piden colores en orden. Termina con el proyecto final y un diploma para imprimir |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -46,6 +47,9 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | Congelar | Paletera $420: 4 moldes | Congelador $640: no para, pero se cuidan temperatura y escarcha |
 | Preparar la fruta | Peladora automática $1400: un bloque para todas, pierde 10 % | Mesa de frutas $480: lavar, pelar con fuerza, cortar y sacar pepas |
 | Hacer paletas | Paletera $420: un solo sabor | Llenadora por capas $980: helados de Salcedo, 4 capas |
+| Cortar | Troqueladora $1500: se escoge la figura, pierde 10 % | Cortadora $520: se dibuja cada figura en una tabla de 8 × 6 |
+| Secar la pintura | Ventilador $260: un bloque, lento | Horno de pintura $720: casi tres veces más rápido, si se corrige la potencia |
+| Vender juguetes | Camión $30 | Ventanilla $650: de 0,8 a 1,6 veces, según cuántos colores son los de la hoja |
 | Apilar | Paletizador $1500: un bloque | Brazo por ángulos $690: base y altura en grados, 2 lugares y 2 pisos |
 
 **La fruta** llega siempre en el mismo orden (6 maduras, 2 verdes y 2 dañadas de cada 10). Una dañada en el exprimidor cuesta $12 de lavado; una verde deja
@@ -66,6 +70,22 @@ línea hasta la tarima y los programas de `soluciones.json`:
 Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
 Las zonas 14 y 15 de `lecciones.js` van tercera y quinta en la fábrica: el orden lo da la lista, no el número.
 
+**Las figuras de los juguetes** (`FIGURAS`, en `datos.js`; en el juego, «Planos de las figuras»). El juego compara el dibujo, no el programa: se puede cortar en
+otro orden, al revés o en pedazos. Con 60 % de parecido sale una figura mala, y con menos se pierde la madera. Por turno, con una sola línea hasta la tarima, horno y ventanilla:
+
+| Figura | Cortes | Vale | Cortadora | Troqueladora |
+|---|---|---|---|---|
+| Cubo | 4 | × 1 | $7046 | $4176 |
+| Casa | 5 | × 1,2 | $8579 | $5094 |
+| Pirámide | 17, con «repetir» | × 1,9 | $9208 | $8308 |
+| Barco | 7 | × 2,1 | $10229 | $9226 |
+| Avión | 13 | × 2,7 | $13379 | $11981 |
+
+La hoja de pedidos (`HOJAS`) tiene 12 lugares y cambia en cada turno; en la competencia todos usan la misma. Al horno de pintura le entra aire frío o caliente cada
+18 segundos: en 40 segundos salen 11 buenas de 22 con potencia fija, 17 de 26 prendiendo y apagando, y 27 de 27 con la cuenta.
+
+**Bloques que se abren con la fábrica 5:** «poner x en la hoja, lugar n» (en Arduino, `hoja[n - 1]`) y «poner x en» una cuenta (+, −, ×, ÷).
+
 **Bloques que se abren con la fábrica 4:** «mi bloque» (una función con x, y), «y / o» en cualquier condición, y la **señal**: un número que ven todas las
 máquinas y sirve para que una le pida a otra. Un bloque que se llama a sí mismo detiene la máquina y lo explica.
 
@@ -83,7 +103,7 @@ por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de 
 
 - **Código maestro:** 20 turnos por segundo, sin electrónica y sin azar. Cada máquina corre el programa de su tipo como un generador: un `esperar` no
   detiene a las otras. Dos hornos usan el mismo programa. El mismo programa da siempre el mismo dinero.
-- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta).
+- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
 - **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
