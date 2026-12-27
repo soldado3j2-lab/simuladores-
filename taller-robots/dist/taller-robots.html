@@ -3873,7 +3873,7 @@ function unir(a, b) {
 /* ---------- Panel de la izquierda: guía de la misión y revisión ---------- */
 const ICO = { ok: "✓", falta: "○", mal: "⚠", ojo: "👁" };
 function ladoConectar(el) {
-  const r = robotAct(); if (r.ench) return ladoEnch(el, r); const q = revisar(r), sin = enchufables(r).some((s) => !r.ench[s]), guia = mis && mis.pasos, L = guia ? q.L.filter((x) => x.e === "mal") : mis && mis.sinRevision ? [] : q.L;
+  const r = robotAct(); if (r.ench) return ladoEnch(el, r); const q = revisar(r), guia = mis && mis.pasos, L = guia ? q.L.filter((x) => x.e === "mal") : mis && mis.sinRevision ? [] : q.L;
   cx.guia = guia ? siguientePaso().p || [] : cx.guia;
   el.innerHTML = `${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
     ${(mis && mis.lec) || (!guia && q.listo && !(mis && mis.sinRevision)) ? '<button class="ir" data-ir="programar">Ir a ' + (mis && mis.lec ? "probar" : "programar") + "</button>" : ""}`;
