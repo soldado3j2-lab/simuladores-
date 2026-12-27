@@ -121,6 +121,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 | 2 ✅ | **Fábrica de café**: coordenadas, variables y sensores; dos maneras de hacer cada proceso; competencia del curso |
 | 3 ✅ | **Fábrica de jugos**: clasificar con «si… si no», tanque con dos límites, robot seguidor de línea y el kit conectado |
 | 4 ✅ | **Fábrica de helados**: brazo por ángulos, bloques propios, «y / o», señal entre máquinas, el kit completo, proyecto final y diploma |
+| 5 ✅ | **Frutas**: cada una se prepara y se paga distinto, el alumno escoge cuál poner, helados de Salcedo por capas e informe por sabor |
 
 Después de cada entrega el profesor la juega y dice qué cambiar.
 

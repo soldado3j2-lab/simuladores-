@@ -32,7 +32,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 1. Chocolate | Secuencia · Repetir | Máquinas fáciles: un bloque por acción |
 | 2. Café ($1500, se paga con la caja de la 1) | Pick and place con coordenadas · Variables · Sensores | Empieza otra vez pequeña, con su propia caja. Cada proceso se hace de **dos maneras**, con precios distintos |
 | 3. Jugos ($4000, se paga con la caja de la 2) | Si… si no · Dos límites · Seguidor de línea · Kit | La fruta llega mezclada: hay que separarla. Un robot lleva los pedidos al supermercado, que paga 30 % más |
-| 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Y, o · Señal entre máquinas y kit completo | El coco va directo al mezclador. Lo que más paga es la tarima de 4 cajas. Termina con el proyecto final y un diploma para imprimir |
+| 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas. Termina con el proyecto final y un diploma para imprimir |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -44,10 +44,27 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | Embotellar | Embotelladora $420 | Tanque $780: no para, pero se cuida el nivel |
 | Entregar | Camión $30 | Robot $450, línea $2 por casilla y supermercado $200 |
 | Congelar | Paletera $420: 4 moldes | Congelador $640: no para, pero se cuidan temperatura y escarcha |
+| Preparar la fruta | Peladora automática $1400: un bloque para todas, pierde 10 % | Mesa de frutas $480: lavar, pelar con fuerza, cortar y sacar pepas |
+| Hacer paletas | Paletera $420: un solo sabor | Llenadora por capas $980: helados de Salcedo, 4 capas |
 | Apilar | Paletizador $1500: un bloque | Brazo por ángulos $690: base y altura en grados, 2 lugares y 2 pisos |
 
 **La fruta** llega siempre en el mismo orden (6 maduras, 2 verdes y 2 dañadas de cada 10). Una dañada en el exprimidor cuesta $12 de lavado; una verde deja
 el jugo ácido. Todo está en `FRUTA`, en `datos.js`.
+
+**Las frutas de los helados** (`FRUTAS`, en `datos.js`; en el juego, «Frutas y recetas»). Mientras más trabajo da una, más paga. Por turno, con una sola
+línea hasta la tarima y los programas de `soluciones.json`:
+
+| Fruta | Cómo se prepara | Vueltas | Costo | Vale | Ganancia por turno |
+|---|---|---|---|---|---|
+| Coco | Llega rallado | 4 | $4 | × 1 | $2292 |
+| Mora | Solo lavar | 3 | $3 | × 1,1 | $2550 |
+| Mango | Lavar, pelar suave (20 a 40), cortar, pepa | 4 | $4 | × 1,5 | $3484 |
+| Piña | Pelar fuerte (60 a 90), cortar, centro | 5 | $5 | × 2,1 | $4895 |
+| Guanábana | Lavar, pelar muy suave (5 a 15), cortar, muchas pepas | 6 | $6 | × 2,7 | $6306 |
+| Helado de Salcedo | Las cuatro frutas, 4 capas congeladas una por una | | | promedio + 75 % | $7632 |
+
+Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
+Las zonas 14 y 15 de `lecciones.js` van tercera y quinta en la fábrica: el orden lo da la lista, no el número.
 
 **Bloques que se abren con la fábrica 4:** «mi bloque» (una función con x, y), «y / o» en cualquier condición, y la **señal**: un número que ven todas las
 máquinas y sirve para que una le pida a otra. Un bloque que se llama a sí mismo detiene la máquina y lo explica.
@@ -66,7 +83,7 @@ por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de 
 
 - **Código maestro:** 20 turnos por segundo, sin electrónica y sin azar. Cada máquina corre el programa de su tipo como un generador: un `esperar` no
   detiene a las otras. Dos hornos usan el mismo programa. El mismo programa da siempre el mismo dinero.
-- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, $4).
+- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
 - **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
