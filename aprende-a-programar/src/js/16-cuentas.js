@@ -98,12 +98,14 @@ function mezclar(local,otro){
     m.apr={t,ok:Object.assign({},a.ok||{},b.ok||{})}; }
   m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
+  // Taller de Robots 3D (../taller-robots): vive en la misma cuenta y lleva su propio contador de subidas; aquí solo se guarda y se devuelve igual
+  { const T=[viejo.taller,nuevo.taller].filter(x=>x&&typeof x==='object').sort((a,b)=>(Number(b.n)||0)-(Number(a.n)||0))[0]; if(T) m.taller=T; else delete m.taller; }
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
 }
-function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
+function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; s.resRobo=resumenJuegos(); return s;}   // resRobo: el Taller de Robots lo pone en el resumen cuando es él quien sube
 // misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
-function calcResumen(){
+function resumenJuegos(){
   const r={puntos:0,desafios:[]};
   for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
@@ -111,6 +113,12 @@ function calcResumen(){
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
   if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of aprTodas()){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
+  return r;
+}
+// lo que ve el profesor: los juegos de aquí y lo del Taller de Robots (misiones y notas de sus lecciones), que ya viene calculado
+function calcResumen(){
+  const r=resumenJuegos(), t=store.taller&&store.taller.res;
+  if(t&&typeof t==='object'){ r.taller={mis:Number(t.mis)||0,de:Number(t.de)||0}; if(t.apr&&typeof t.apr==='object') r.apr=Object.assign({},t.apr,r.apr); }
   return r;
 }
 
@@ -132,7 +140,7 @@ function iniciarSesion(c,remoto,actualizado){
 }
 // mezcla lo que hay en el servidor con lo de esta PC; si esta PC tenía algo que el servidor no, queda pendiente de subir
 function aplicarRemoto(c,remoto){
-  const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; return JSON.stringify(x);};
+  const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; delete x.resRobo; return JSON.stringify(x);};
   const cambio=sin(m)!==sin(store);
   if(sin(m)!==sin(normalizar(JSON.parse(JSON.stringify(remoto))))) c.pendiente=true;
   store=m; guardarLocal();

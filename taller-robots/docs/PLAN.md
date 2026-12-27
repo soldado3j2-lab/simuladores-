@@ -59,7 +59,16 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
    - **Puntos:** carreras 10, 8, 6, 5, 4, 3, 2, 1 por pista; sumo 40, 32, 26, 22 y 15 por cuartos. Las dos partes valen hasta 40.
    - **Ver o resolver** (`63-torneo.js`): cada partido se ve en 3D (×1, ×2, ×4) o se resuelve al instante, y da lo mismo. La tabla muestra las piezas de cada robot, hay un premio por pista
      y se guarda para Excel. El torneo queda en esa PC (`tallerTorneo_v1`) y no toca el robot propio.
-6. **Lecciones de Aprende y nota.**
+6. **Aprende y notas (hecha, 27-dic-2026).** Siete lecciones: Circuito, Movimiento, Sensor IR, Variables, Fallas, Distancia y Estrategia.
+   - **Cada lección** (`56-lecciones.js`, `65-aprende.js`): la idea con ejemplos de la vida y del robot, un simulador, 4 ejercicios (fácil, medio, difícil, extremo),
+     un test de 5 preguntas y las misiones que usan lo mismo. Los ejercicios se hacen con un robot de clase: el propio no cambia. Varios se prueban en dos o tres casos, para que
+     no se ganen con tiempos fijos.
+   - **Nota sobre 10**, igual que en Robo Misiones: respuestas correctas al primer intento más ejercicios ganados, entre 9. Los reintentos no cambian la nota del test.
+   - **Cuentas** (`66-cuentas.js`): el mismo usuario y el mismo grupo de Robo Misiones, y el mismo servidor, sin cambiarlo. El avance va en `estado.taller`. Las misiones y las notas
+     salen en el panel del profesor y en «Descargar notas (Excel)», solo si algún grupo del curso usa el Taller. Sin entrar, todo queda en la PC y no se usa internet.
+   - **Dos juegos, una cuenta:** Robo Misiones devuelve `estado.taller` sin tocarlo y deja su resumen en `estado.resRobo`; el Taller lo vuelve a subir. Si el grupo jugó antes de que
+     existiera ese campo, el Taller lo calcula con `06-robo.js`. Si cambian las misiones o las lecciones de Robo Misiones: `node tests/tabla_robo.js escribe` y `python build.py`.
+   - Si se cambia el `id` o el `corto` de una lección, hay que cambiarlo también en `LECS_TALLER` (`../aprende-a-programar/src/js/17-panel.js`); `probar_cuentas.js` avisa.
 
 ## Aspecto (pedido del 25-dic-2026)
 
@@ -79,7 +88,7 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 
 ## Archivos y pruebas
 
-`src/js/10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `26-compartir.js` (código del robot y reglas para competir) · `30-pistas.js` · `40-fisica.js` · `42-sumo.js` (sumo y rivales) · `44-torneo.js` (reglas y tablas del torneo) · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `60-app.js` (pantallas, robot y misiones) · `61-sumo.js` (pantallas de sumo y de compartir) · `62-conectar.js` (tablero) · `63-torneo.js` (pantallas del torneo) · `64-editor.js` (editor y sensores en vivo) · `99-inicio.js`.
+`src/js/05-servidor.js` (servidor de cada colegio, lo pone build.py) · `06-robo.js` (generado) · `10-piezas.js` (piezas, presupuesto, ficha) · `20-programas.js` (programas y Arduino simulado) · `22-bloques.js` (bloque de ruedas y limpieza del programa) · `25-circuito.js` (cables y revisión) · `26-compartir.js` (código del robot y reglas para competir) · `30-pistas.js` · `40-fisica.js` · `42-sumo.js` (sumo y rivales) · `44-torneo.js` (reglas y tablas del torneo) · `45-corte.js` (placas) · `50-robot3d.js` (dibujo) · `55-misiones.js` · `56-lecciones.js` (lecciones, ejercicios y nota) · `60-app.js` (pantallas, robot y misiones) · `61-sumo.js` (pantallas de sumo y de compartir) · `62-conectar.js` (tablero) · `63-torneo.js` (pantallas del torneo) · `64-editor.js` (editor y sensores en vivo) · `65-aprende.js` (pantallas y simuladores de Aprende) · `66-cuentas.js` (cuentas y sincronización) · `99-inicio.js`.
 
     python -I tools/sacar_motor.py <solo-arduino.html>
     python build.py                      → dist/taller-robots.html
@@ -88,9 +97,12 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
     node tests/probar_misiones.js        conexiones y las 8 primeras misiones con su solución
     node tests/probar_sumo.js            sumo, sensor de distancia, misiones 9 a 12 y robots compartidos
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,torneo,celular,chica]   navegador (unos 2 minutos; se puede correr por partes)
+    node tests/probar_aprende.js         los 28 ejercicios con su solución, textos y nota
+    node tests/probar_cuentas.js         dos PC, Robo Misiones y el panel con las mismas cuentas (servidor en memoria)
+    node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
-**`tests/soluciones.js` es privado:** tiene las respuestas de las misiones y no se sube (está en `.gitignore`). Lo guarda el profesor; sin él, las pruebas de misiones, sumo y pantalla avisan y no corren.
+**`tests/soluciones.js` y `tests/soluciones-aprende.js` son privados:** tienen las respuestas de las misiones y de los ejercicios y no se suben (están en `.gitignore`). Los guarda el profesor; sin ellos, las pruebas que los usan avisan y no corren.
 
 El modelo es simplificado (motor de corriente continua, inercia y agarre): sirve para comparar robots, no para predecir el tiempo exacto de uno real.

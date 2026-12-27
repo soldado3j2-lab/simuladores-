@@ -9,14 +9,18 @@ class Corredor {
     this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = cableado(robot);
     const s = pista.salida; this.a = s.a; const atras = pista.abierta ? 0 : robot.avance; this.x = s.x - Math.cos(s.a) * atras; this.y = s.y - Math.sin(s.a) * atras; /* los sensores empiezan sobre la salida */
     this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0; this.tq = 0;
-    this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin));
+    this.pinUs = (robot.prog && robot.prog.us) || US; this.cara = medidas(robot).xf - 0.5; this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin), () => this.midePared()); this.paso_i = 0; this.motivo = ""; this.toco = false; this.siguio = 0;
   }
   leerSensores() { const c = Math.cos(this.a), s = Math.sin(this.a); for (const q of this.sen) q.ve = this.p.negro(this.x + (c * q.x - s * q.y) * 100, this.y + (s * q.x + c * q.y) * 100); }
   /* Lo que lee un pin: su sensor, si está encendido. Un pin suelto lee cualquier cosa, como en la placa real (aquí cambia solo, pero siempre igual) */
   lee(pin) { const id = this.cto.pinSensor[pin]; if (id && this.cto.sen[id]) { for (const q of this.sen) if ("s" + q.pin === id) return q.ve; } return ((this.n >> 5) + pin) % 3 === 0 ? 1 : 0; }
+  /* Con pared (ejercicios de Aprende): centímetros desde la cara del robot hasta ella, y dónde está ahora */
+  get paredX() { const w = this.p.pared; return w.x + (w.mueve ? w.mueve(this.t) : 0); }
+  get hueco() { return this.paredX - this.x - Math.cos(this.a) * this.cara; }
+  midePared() { if (!this.p.pared || !this.cto.mide(this.ard ? this.pinUs : [])) return 200; const c = Math.cos(this.a); return c < 0.3 ? 200 : Math.max(2, Math.min(200, Math.floor(this.hueco / c))); }
   paso() {
     if (this.fin) return;
-    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); if (this.cto.ard) this.ard.hasta(this.t * 1e6);
+    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); if (this.p.pared) this.dist = this.cto.us ? this.midePared() : 200; if (this.cto.ard) this.ard.hasta(this.t * 1e6);
     /* Motor de corriente continua: empuja según lo que falta para la velocidad que pide el programa; si pide menos, frena */
     const vi = this.v - (this.w * f.via) / 2, vd = this.v + (this.w * f.via) / 2, mu = f.agarre * (tierra ? 0.8 : 1), tope = (mu * f.traccion * f.masa * G) / 2;
     const F = (u, v) => Math.max(-tope, Math.min(tope, (f.par * (u - v / f.vmax)) / f.radio));
@@ -31,11 +35,23 @@ class Corredor {
     this.avanza();
     if (!this.fin && this.t >= TIEMPO_MAX) this.fin = "tiempo";
   }
+  /* Por qué no cuenta el lugar donde se detuvo (solo en los ejercicios de Aprende) */
+  dondeQuedo(m) {
+    const h = this.p.pared ? Math.round(this.hueco) : 0; if (m.lejos) return this.toco ? `Regresó, pero quedó a ${h} cm de la pared.` : `Quedó a ${h} cm de la pared sin haber llegado a menos de ${m.cerca[1]}.`; if (m.cerca) return `Se detuvo a ${h} cm de la pared.`;
+    if (m.pasa && this.paso_i < m.pasa.length) return m.negro ? "Se detuvo antes de llegar a la última franja." : "Se detuvo sin pasar por todos los círculos amarillos, en orden."; if (m.zona) return "Se detuvo, pero no sobre la franja que se pide."; return m.blanco ? "No se detuvo al salir de lo negro." : "";
+  }
+  /* ¿Está donde pide la meta? Los círculos de «pasa» se tocan antes y en orden */
+  enMeta(m, d, k, negro) {
+    const P = m.pasa || []; if (this.paso_i < P.length) { const [x, y, r] = P[this.paso_i]; if (Math.hypot(this.x + Math.cos(this.a) * k - x, this.y + Math.sin(this.a) * k - y) < r) this.paso_i++; return false; }
+    if (m.sigue) return false; if (m.lejos) { if (this.hueco <= m.cerca[1]) this.toco = true; return this.toco && this.hueco >= m.lejos[0] && this.hueco <= m.lejos[1]; }
+    if (m.cerca) return this.hueco >= m.cerca[0] && this.hueco <= m.cerca[1]; if (m.blanco) return !negro && this.x < m.max;
+    return m.negro ? negro && (!m.zona || Math.abs(this.x + this.r.avance - m.x) < m.r) : d < m.r;
+  }
   /* Avance sobre la línea: busca el punto más cercano solo un poco adelante, así nadie gana cortando camino */
   avanza() {
     if (this.p.abierta) { /* campo de misión: llegar a un lugar o detenerse en él */
-      const m = this.p.meta, k = this.r.avance / 2, d = Math.hypot(this.x + Math.cos(this.a) * k - m.x, this.y + Math.sin(this.a) * k - m.y), va = m.negro ? this.sen.some((s) => s.ve) : d < m.r, q = va && (!m.quieto || (Math.abs(this.v) < 0.02 && Math.abs(this.w) < 0.1));
-      this.tq = q ? this.tq + PASO : 0; this.tp = Math.abs(this.v) < 0.005 && Math.abs(this.w) < 0.02 ? (this.tp || 0) + PASO : 0; if (this.tq > (m.quieto ? QUIETO : 0)) this.fin = "llego"; else if (Math.abs(this.x) > MESA[0] / 2 || Math.abs(this.y) > MESA[1] / 2) this.fin = "fuera"; else if (this.tp > 3) this.fin = "quieto"; else if (this.t > 20) this.fin = "tiempo"; return;
+      const m = this.p.meta, k = this.r.avance / 2, d = Math.hypot(this.x + Math.cos(this.a) * k - m.x, this.y + Math.sin(this.a) * k - m.y), negro = this.sen.some((s) => s.ve), va = this.enMeta(m, d, k, negro), q = va && (!m.quieto || (Math.abs(this.v) < 0.02 && Math.abs(this.w) < 0.1));
+      this.tq = q ? this.tq + PASO : 0; this.tp = Math.abs(this.v) < 0.005 && Math.abs(this.w) < 0.02 ? (this.tp || 0) + PASO : 0; if (this.tq > (m.quieto ? QUIETO : 0)) this.fin = "llego"; else if (this.p.pared && this.hueco < 0.5) { this.fin = "fuera"; this.motivo = "Chocó con la pared. ¿Desde qué distancia empieza a frenar?"; } else if (m.sigue && (this.siguio = this.t > 1.5 ? this.siguio + PASO : 0) && (this.hueco < m.cerca[0] || this.hueco > m.cerca[1])) { this.fin = "fuera"; this.motivo = this.hueco < m.cerca[0] ? "Se acercó demasiado: a menos de " + m.cerca[0] + " cm." : "Se quedó atrás: a más de " + m.cerca[1] + " cm."; } else if (m.sigue && this.siguio >= m.sigue) this.fin = "llego"; else if (Math.abs(this.x) > MESA[0] / 2 || Math.abs(this.y) > MESA[1] / 2) this.fin = "fuera"; else if (this.tp > 3 && !m.sigue) { this.fin = "quieto"; this.motivo = this.punta < 0.01 ? "" : this.dondeQuedo(m); } else if (this.t > 20) this.fin = "tiempo"; return;
     }
     const E = this.p.ejes, n = E.length, px = this.x + Math.cos(this.a) * this.r.avance, py = this.y + Math.sin(this.a) * this.r.avance; let mejor = 1e9, mi = this.i;
     for (let k = Math.max(0, this.i - 8); k <= this.i + 14; k++) { const e = E[k % n], d = (e[0] - px) ** 2 + (e[1] - py) ** 2; if (d < mejor) { mejor = d; mi = k; } }
