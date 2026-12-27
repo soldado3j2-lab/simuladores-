@@ -86,17 +86,25 @@ for (const tipo of ["encender", "apagar"]) Codigo.bloque({
   analizar(b, info) { info.escritos.add(APARATOS[b.op].pin); }, codigo: (b, g, n) => g.linea(`digitalWrite(${APARATOS[b.op].pin}, ${tipo === "encender" ? "HIGH" : "LOW"});`, n, b.id), ejecutar: (b, x) => x.env.dron(tipo, b.op),
 });
 /* Decisiones. «si» solo tiene un camino; «si no» tiene dos; «siy» une dos preguntas y permite «no es» */
-const NO = [["es", "es"], ["no", "no es"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]];
+const NO = [["es", "es"], ["no", "no es"]], ESTA = [["es", "está"], ["no", "no está"]], UNE = [["y", "y"], ["o", "o"]], CMP = [[">", "&gt;"], ["<", "&lt;"]], CMP6 = [...CMP, [">=", "≥"], ["<=", "≤"], ["=", "="], ["!=", "≠"]];
+/* En los talleres hay más signos, y un botón se pregunta sin número: «está presionado». «no» y las dos uniones salen cuando toca aprenderlas */
+const signos = () => (M.taller ? CMP6 : CMP), uniones = () => UNE.filter(([v]) => !M.une || M.une.includes(v)), niega = (dos) => (M.taller ? !!M.noes : dos);
+const htmlPregunta = (b, k, sensores, dos) => {
+  const digital = SENSORES[b["s" + k]].digital, no = niega(dos);
+  return `${lista1(b, "s" + k, sensores, "Sensor")}${no ? lista1(b, "no" + k, digital ? ESTA : NO, "Es o no es") : digital ? "<span>está</span>" : ""}${digital ? "<span>presionado</span>" : `${lista1(b, "c" + k, signos(), "Comparación")}<input class="fld num" data-f="v${k}" type="number" min="0" max="1023" value="${b["v" + k]}" aria-label="Número">`}`;
+};
+const codigoPregunta = (b, k) => { const s = SENSORES[b["s" + k]], q = s.digital ? s.expr : `${s.expr} ${b["c" + k] === "=" ? "==" : b["c" + k]} ${b["v" + k]}`; return b["no" + k] === "no" ? `!(${q})` : q; };
+const camposPregunta = (k, sensores, dos) => [["s" + k, sensores], ["no" + k, niega(dos) ? NO : NO.slice(0, 1)], ["c" + k, signos()]];
 const sensoresDe = (m) => m.sensores || (m.bioma ? [] : Object.keys(SENSORES).filter((k) => (m.libre ? ganadas() >= SENSORES[k].desde && !"xy".includes(k) : VARIABLES.includes(k) ? m.bloques.includes("sumar") && (m.vars || ["cuenta"]).includes(k) : !(k === "luz" && m.alerta) && { humedad: /[HDR]/, luz: /F/, temp: /W/, aire: /W/, nivel: /N/, lluvia: /S/ }[k]?.test(m.mapa.join("")))));
 for (const [tipo, paleta, dos, sino, bucle] of [["hasta", "repetir hasta", false, false, true], ["si", "si"], ["sino", "si… si no", false, true], ["siy", "si… y / o", true, true]]) {
   const ks = dos ? [1, 2] : [1], sensores = () => sensoresDe(M).filter((k) => dos || M.libre || M.bioma || SENSORES[k].pieza !== "dht").map((k) => [k, SENSORES[k].corto || SENSORES[k].nombre]);
   Codigo.bloque({
-    tipo, clase: "ctrl", paleta, campos: () => Object.fromEntries([...(dos ? [["j", UNE]] : []), ...ks.flatMap((k) => [["s" + k, sensores()], ["no" + k, dos ? NO : NO.slice(0, 1)], ["c" + k, CMP]])]), numeros: ks.map((k) => "v" + k),
-    nuevo: () => { const l = sensores(), n = { type: tipo, ...(dos && { j: "y" }), body: [], ...(sino && { other: [] }) }; for (const k of ks) { const s = (dos && l.find(([q]) => q === (k === 1 ? "temp" : "aire")) || l[0])[0]; Object.assign(n, { ["s" + k]: s, ["no" + k]: "es", ["c" + k]: ">", ["v" + k]: SENSORES[s].inicio }); } return n; },
-    html: (b, u) => `<div class="cblk ctrl preg" data-b="${b.id}">${ks.map((k) => `<div class="chd${k > 1 ? " sm" : ""}">${k === 1 ? `<span>${bucle ? paleta : "si"}</span>` : lista1(b, "j", UNE, "Unir las preguntas")}${lista1(b, "s" + k, sensores(), "Sensor")}${dos ? lista1(b, "no" + k, NO, "Es o no es") : ""}${lista1(b, "c" + k, CMP, "Comparación")}<input class="fld num" data-f="v${k}" type="number" min="0" max="1023" value="${b["v" + k]}" aria-label="Número">${k === 1 ? u.x(b) : ""}</div>`).join("")}${u.pila(b, "body")}${sino ? `<div class="chd sm"><span>si no</span></div>${u.pila(b, "other")}` : ""}<div class="cft"></div></div>`,
+    tipo, clase: "ctrl", paleta, campos: () => Object.fromEntries([...(dos ? [["j", uniones()]] : []), ...ks.flatMap((k) => camposPregunta(k, sensores(), dos))]), numeros: ks.map((k) => "v" + k),
+    nuevo: () => { const l = sensores(), n = { type: tipo, ...(dos && { j: uniones()[0][0] }), body: [], ...(sino && { other: [] }) }; for (const k of ks) { const s = (dos && l.find(([q]) => q === (k === 1 ? "temp" : "aire")) || l[k - 1] || l[0])[0]; Object.assign(n, { ["s" + k]: s, ["no" + k]: "es", ["c" + k]: ">", ["v" + k]: SENSORES[s].inicio }); } return n; },
+    html: (b, u) => `<div class="cblk ctrl preg" data-b="${b.id}">${ks.map((k) => `<div class="chd${k > 1 ? " sm" : ""}">${k === 1 ? `<span>${bucle ? paleta : "si"}</span>` : lista1(b, "j", uniones(), "Unir las preguntas")}${htmlPregunta(b, k, sensores(), dos)}${k === 1 ? u.x(b) : ""}</div>`).join("")}${u.pila(b, "body")}${sino ? `<div class="chd sm"><span>si no</span></div>${u.pila(b, "other")}` : ""}<div class="cft"></div></div>`,
     analizar(b, info) { for (const k of ks) { const s = SENSORES[b["s" + k]]; if (s.analizar) s.analizar(info); } },
     codigo(b, g, n) {
-      const t = ks.map((k) => { const q = `${SENSORES[b["s" + k]].expr} ${b["c" + k]} ${b["v" + k]}`; return b["no" + k] === "no" ? `!(${q})` : q; }).join(b.j === "o" ? " || " : " && ");
+      const t = ks.map((k) => codigoPregunta(b, k)).join(b.j === "o" ? " || " : " && ");
       g.linea(bucle ? `while (!(${t})) {` : `if (${t}) {`, n, b.id); g.lista(b.body, n + 1); if (b.other && b.other.length) { g.linea("} else {", n); g.lista(b.other, n + 1); } g.linea("}", n);
     },
     async ejecutar(b, x) {

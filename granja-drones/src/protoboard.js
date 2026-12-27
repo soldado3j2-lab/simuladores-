@@ -30,14 +30,14 @@ function carriles(cs) {
   const prueba = (hechos, faltan) => { if (!faltan.length) { const n = cruces(hechos); if (n < menos) { menos = n; mejor = hechos; } return; } faltan.forEach((c, i) => prueba([...hechos, c], faltan.filter((_, j) => j !== i))); };
   prueba([], cs); return mejor;
 }
-const COLUMNAS = (k) => (k in COLOR && k !== "perilla" ? 6 : 5), CABLE = { boton1: "#1F8A4C", boton2: "#0F9AA7", perilla: "#E8751A" };
+const COLUMNAS = (k) => (k === "luz" || (k in COLOR && k !== "perilla") ? 6 : 5), CABLE = { luz: "#B08900", boton1: "#1F8A4C", boton2: "#0F9AA7", perilla: "#E8751A" };
 /* Cada pieza: dónde van sus patas, qué cable le llega del Arduino y cuál va al riel azul (GND) */
 function dibujarMesa(fs, es) {
   const todas = [...fs, ...es]; let c = Math.max(2, 1 + Math.ceil((30 - todas.reduce((n, k) => n + COLUMNAS(k), 0)) / 2)); const cortos = [], cs = [], cuerpos = [], largos = [];
-  const X = Banco.colX, aRiel = (col, r = "rb-", color = "#26282C") => cortos.push([[hoyo("j" + col), hoyo(riel(r, col))], color]), pata = (id) => { const [x, y] = hoyo(id); return `<circle cx="${x}" cy="${y}" r="3.2" fill="#7D848D"/>`; };
+  const X = Banco.colX, aRiel = (col, r = "rb-", color = "#26282C") => cortos.push([[hoyo("j" + col), hoyo(riel(r, col))], color]), /* Lo que se lee con número entra por abajo de la placa, y necesita 5V */ analogo = (k, pin, col) => largos.push([[delPin(pin), [delPin(pin)[0], 644], [506, 644], [506, null], [X(col), null], hoyo("j" + col)], CABLE[k]], [[delPin("5V"), [delPin("5V")[0], 652], [X(29), 652], hoyo("rb+:29")], "#D7262B"]), pata = (id) => { const [x, y] = hoyo(id); return `<circle cx="${x}" cy="${y}" r="3.2" fill="#7D848D"/>`; };
   for (const k of todas) {
-    const cx = X(c) + (COLUMNAS(k) - 2) * 9, esLed = k in COLOR && k !== PITO, pin = k === PITO ? 12 : esLed ? APARATOS[k].pin : k === "perilla" ? "A3" : DIGITALES[k].pin;
-    const cinta = (segundo) => `<rect x="${cx - COLUMNAS(k) * 9 + 3}" y="84" width="${COLUMNAS(k) * 18 - 6}" height="56" rx="3" fill="#F3E7C1" stroke="#D8C68F"/><text x="${cx}" y="107" text-anchor="middle" class="ent">${NOMBRE[k] || k}</text>${segundo}`, dice = (t, id = "") => `<text ${id} x="${cx}" y="131" text-anchor="middle" class="${id ? "val" : "pin"}">${t}</text>`, mide = `<text x="${cx}" y="131" text-anchor="middle" class="pin corto">${k === "perilla" ? "" : "pin "}${pin} · <tspan id="v-${k}" class="val"></tspan></text>`;
+    const cx = X(c) + (COLUMNAS(k) - 2) * 9, esLed = k in COLOR && k !== PITO, pin = k === PITO ? 12 : esLed ? APARATOS[k].pin : k === "perilla" ? "A3" : k === "luz" ? "A1" : DIGITALES[k].pin;
+    const cinta = (segundo) => `<rect x="${cx - COLUMNAS(k) * 9 + 3}" y="84" width="${COLUMNAS(k) * 18 - 6}" height="56" rx="3" fill="#F3E7C1" stroke="#D8C68F"/><text x="${cx}" y="107" text-anchor="middle" class="ent">${NOMBRE[k] || k}</text>${segundo}`, dice = (t, id = "") => `<text ${id} x="${cx}" y="131" text-anchor="middle" class="${id ? "val" : "pin"}">${t}</text>`, mide = `<text x="${cx}" y="131" text-anchor="middle" class="pin corto">${k in SERIE ? "" : "pin "}${pin} · <tspan id="v-${k}" class="val"></tspan></text>`;
     if (esLed) {
       const [rx, ry] = hoyo("h" + c), lx = X(c + 3) + 9, ly = hoyo("f1")[1]; cs.push([delPin(pin)[0], X(c), pin, "j" + c, COLOR[k]]); aRiel(c + 4);
       cuerpos.push(`${cinta(dice("pin " + pin))}<path d="M${rx} ${ry}H${X(c + 3)}" stroke="#9AA3AE" stroke-width="3"/>${pata("h" + c)}${pata("h" + (c + 3))}<rect x="${rx + 8}" y="${ry - 7}" width="38" height="14" rx="6" fill="#5B9BD5" stroke="#2F6EA8"/>${["#C62828", "#C62828", "#1B1B1B", "#1B1B1B", "#7B4A1E"].map((q, i) => `<path d="M${rx + 14.6 + i * 5.5 + (i === 4 ? 4.5 : 0)} ${ry - 7}v14" stroke="${q}" stroke-width="3.2"/>`).join("")}
@@ -45,9 +45,15 @@ function dibujarMesa(fs, es) {
     } else if (k === PITO) {
       const x = X(c + 1) + 9, y = hoyo("g1")[1]; cs.push([delPin(pin)[0], X(c + 1), pin, "j" + (c + 1), COLOR[k]]); aRiel(c + 2);
       cuerpos.push(`${cinta(dice("pin 12", 'id="nota"'))}<g id="p-${k}"><path class="ondas" d="M${x - 27} ${y - 14}q-8 14 0 28M${x + 27} ${y - 14}q8 14 0 28M${x - 36} ${y - 21}q-12 21 0 42M${x + 36} ${y - 21}q12 21 0 42"/><circle cx="${x}" cy="${y}" r="20" fill="#1F7A4C" stroke="#0E3F27"/><circle class="aro" cx="${x}" cy="${y}" r="9"/></g>`);
+    } else if (k === "luz") {
+      /* El LDR y su resistencia de 10 kΩ. El sol se desliza: a la izquierda es de noche */
+      const [, y] = hoyo("f1"), [rx, ry] = hoyo("h" + (c + 2)), x = X(c + 1) + 9, xs = X(c + 1) - 4; aRiel(c + 1, "rb+", "#D7262B"); aRiel(c + 5); analogo(k, pin, c + 2);
+      cuerpos.push(`${cinta(mide)}<path d="M${rx} ${ry}H${X(c + 5)}" stroke="#9AA3AE" stroke-width="3"/>${["f" + (c + 1), "f" + (c + 2), "h" + (c + 2), "h" + (c + 5)].map(pata).join("")}<rect x="${rx + 8}" y="${ry - 7}" width="38" height="14" rx="6" fill="#5B9BD5" stroke="#2F6EA8"/>${["#7B4A1E", "#1B1B1B", "#1B1B1B", "#C62828", "#7B4A1E"].map((q, i) => `<path d="M${rx + 14.6 + i * 5.5 + (i === 4 ? 4.5 : 0)} ${ry - 7}v14" stroke="${q}" stroke-width="3.2"/>`).join("")}
+        <circle cx="${x}" cy="${y}" r="15" fill="#E9D9A8" stroke="#8A6A2A" stroke-width="2"/><path d="M${x - 8} ${y - 7}h14v5h-12v5h12v5h-14" fill="none" stroke="#B23A22" stroke-width="2.4"/>
+        <g id="e-luz" class="entra" data-ent="luz" role="slider" tabindex="0" aria-label="Luz" aria-valuemin="0" aria-valuemax="1023"><rect x="${xs - 14}" y="${y - 56}" width="102" height="38" fill="#0000"/><rect id="via" x="${xs}" y="${y - 41}" width="74" height="8" rx="4" fill="#4A5568" stroke="#1B2430"/><g id="sol"><circle cx="${xs}" cy="${y - 37}" r="12" fill="#FFC93C" stroke="#8A5F12" stroke-width="2.5"/></g></g>`);
     } else if (k === "perilla") {
       const [x, y] = hoyo("h" + (c + 1)); aRiel(c + 1); aRiel(c + 3, "rb+", "#D7262B");
-      largos.push([[delPin("A3"), [delPin("A3")[0], 644], [506, 644], [506, null], [X(c + 2), null], hoyo("j" + (c + 2))], CABLE[k]], [[delPin("5V"), [delPin("5V")[0], 652], [X(29), 652], hoyo("rb+:29")], "#D7262B"]);
+      analogo(k, pin, c + 2);
       cuerpos.push(`${cinta(mide)}${[1, 2, 3].map((q) => pata("h" + (c + q))).join("")}<g id="e-perilla" class="entra" data-ent="perilla" role="slider" tabindex="0" aria-label="Perilla" aria-valuemin="0" aria-valuemax="1023"><rect x="${x - 16}" y="${y - 70}" width="68" height="64" rx="6" fill="#2E6FCE" stroke="#174A92"/><circle cx="${x + 18}" cy="${y - 38}" r="25" fill="#F1F3F6" stroke="#8A8F96"/><path id="aguja" d="M${x + 18} ${y - 38}v-21" data-x="${x + 18}" data-y="${y - 38}" stroke="#B23A22" stroke-width="6" stroke-linecap="round"/></g>`);
     } else {
       const col = c + 1, x0 = X(col), x1 = X(col + 2), y0 = hoyo("e1")[1], y1 = hoyo("f1")[1]; cs.push([delPin(pin)[0], x0, pin, "j" + col, CABLE[k]]); aRiel(col + 2);

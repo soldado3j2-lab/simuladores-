@@ -58,6 +58,56 @@ const MAQUETAS = {
       caj([-80, 30, 0], [60, 48, 40], "#F0DDBB"), techo([-80, 30, 40], [66, 54, 16], "#C96F4A"), caj([-80, 54.4, 0], [14, 1, 26], "#7A4B28"), ...matita(10, 40), ...matita(110, 10, 1.3), ...matita(70, 60, 0.8)] },
     anima(m, v, s, dt) { const k = hacia(s, "k", v.amarillo, dt * 3); m.ponerDia(0.12 + k * 0.88); m.encender("amarillo", v.amarillo); m.grupo("sol", { z: k * 120 }); },
   },
+  calle: {
+    nombre: "Calle", mundo: { tam: [360, 240], camara: vistaM(440, 40, 0.42), grupos: { vecino: [0, 0, 0] }, objetos: [
+      caj([0, 0, -6], [360, 240, 6], "#7DAA6C", { sin: true }), caj([0, 50, 0], [360, 70, 1], "#4A5058", { sin: true }), ...[-140, -80, -20, 40, 100, 160].map((x) => caj([x, 50, 1], [26, 4, 0.6], "#F4F4F0", { sin: true })), caj([0, 0, 0], [360, 30, 4], "#C9C2B4"),
+      ...[[-100, "#E8B98A", "#B5523A"], [20, "#A9C7D8", "#3F6E93"], [130, "#EBD9A8", "#8A5A3A"]].flatMap(([x, c, t]) => [caj([x, -68, 0], [80, 60, 56], c), techo([x, -68, 56], [90, 70, 26], t), caj([x - 16, -37.4, 0], [18, 1.4, 34], "#6E4427"), caj([x + 18, -37.4, 20], [20, 1.4, 18], "#5B7F96")]),
+      cil([-40, 14, 0], [6, 6, 104], "#3A3F47"), caj([-40, 26, 100], [5, 30, 5], "#3A3F47"), foco("amarillo", [-40, 38, 90], 17, 150), foco("verde", [38, -36, 62], 11, 50), foco("rojo", [2, -36, 62], 11, 60), ...matita(-162, -20, 1.2), ...matita(76, -24),
+      cil([0, 0, 4], [15, 15, 26], "#C2487A", { g: "vecino", si: "boton1" }), esf([0, 0, 30], [16, 16, 16], "#F2C9A0", { g: "vecino", si: "boton1" }), esf([-1, -1, 38], [16, 16, 10], "#4A2F1E", { g: "vecino", si: "boton1" }),
+      cil([150, 0, 4], [15, 15, 26], "#2E6FCE", { id: "boton2", ce: "#7FB0F0", luz: 10, si: "boton2" }), esf([150, 0, 30], [16, 16, 16], "#F2C9A0", { si: "boton2" })] },
+    /* Se hace de noche con el LDR, y el vecino pasa mientras presionan el botón 1 */
+    anima(m, v, s, dt) { m.ponerDia(0.14 + hacia(s, "dia", v.luz, dt * 5) * 0.86); luces(m, v); m.encender("boton2", v.boton2); s.x = v.boton1 ? ((s.x ?? -150) + 70 * dt + 170) % 340 - 170 : s.x ?? -150; m.grupo("vecino", { x: s.x }); },
+  },
+  tanque: {
+    nombre: "Tanque de agua", mundo: { tam: [300, 220], camara: vistaM(470, 58, 0.36), grupos: { agua: [0, 0, 0] }, objetos: [
+      caj([0, 0, -6], [300, 220, 6], "#9BB58A", { sin: true }), caj([0, 0, 0], [120, 100, 16], "#8A9099"), ...[[-57, 0, 4, 96], [57, 0, 4, 96]].map(([x, y, a, b]) => caj([x, y, 16], [a, b, 104], "#C3D4DE")), caj([0, -46, 16], [118, 4, 104], "#C3D4DE"), caj([0, 0, 0], [108, 88, 15], "#3FA9CF", { g: "agua" }),
+      ...[0, 1, 2, 3].map((i) => caj([57, 47, 34 + i * 26], [8, 3, 3], "#B23A22")), caj([0, -2, 8], [122, 98, 8], "#6B727B"), cil([-95, -40, 0], [10, 10, 130], "#5B7382"), caj([-68, -40, 124], [60, 9, 9], "#5B7382"),
+      cil([84, 34, 0], [8, 8, 70], "#3A3F47"), caj([84, 34, 66], [24, 14, 66], "#2A2E35"), ...["rojo", "amarillo", "verde"].map((k, i) => foco(k, [84, 43, 118 - i * 20], 15, 55)), ...matita(-110, 60, 1.2), ...matita(110, 70, 0.9)] },
+    anima(m, v, s, dt) { luces(m, v); m.grupo("agua", { z: hacia(s, "n", v.perilla, dt * 6) * 98 }); },
+  },
+  velocidad: {
+    nombre: "Carretera", mundo: { tam: [360, 220], camara: vistaM(500, 40, 0.4), grupos: { auto: [0, 0, 0], ...Object.fromEntries([0, 1, 2, 3, 4, 5].flatMap((i) => [["raya" + i, [0, 0, 0]], ["arbol" + i, [0, 0, 0]]])) }, objetos: [
+      caj([0, 0, -6], [360, 220, 6], "#8DB678", { sin: true }), caj([0, 20, 0], [360, 84, 1], "#4A5058", { sin: true }), ...[0, 1, 2, 3, 4, 5].flatMap((i) => [caj([0, 20, 1], [28, 5, 0.8], "#F4F4F0", { g: "raya" + i, sin: true }), ...matita(0, i % 2 ? -72 : -52, 1.1).map((o) => ({ ...o, g: "arbol" + i }))]),
+      caj([0, 40, 7], [72, 32, 14], "#D9412F", { g: "auto" }), caj([-4, 40, 21], [40, 28, 13], "#BFE0EE", { g: "auto" }), caj([-4, 40, 34], [40, 28, 3], "#D9412F", { g: "auto" }), ...[-22, 22].flatMap((x) => [24, 56].map((y) => cil([x, y, 1], [15, 15, 6], "#1B1E22", { eje: "y", g: "auto" }))),
+      cil([10, -34, 0], [7, 7, 50], "#3A3F47"), caj([10, -34, 48], [82, 10, 30], "#20242B"), ...["verde", "amarillo", "rojo"].map((k, i) => foco(k, [-14 + i * 24, -27, 56], 16, 50))] },
+    /* El carro no se va: lo que corre es la carretera, tan rápido como diga la perilla */
+    anima(m, v, s, dt, t) { luces(m, v); s.x = ((s.x || 0) + (v.corre ? hacia(s, "vel", v.perilla * 420, dt * 3) : 0) * dt) % 360; for (let i = 0; i < 6; i++) { const x = (i * 60 - s.x + 720) % 360 - 180; m.grupo("raya" + i, { x }); m.grupo("arbol" + i, { x }); } m.grupo("auto", { x: -40 + v.perilla * 30, z: v.corre && v.perilla ? Math.abs(Math.sin(t * 18)) * 0.8 : 0 }); },
+  },
+  reversa: {
+    nombre: "Garaje", mundo: { tam: [340, 220], camara: { yaw: 0.72, pitch: 0.5, dist: 520, centro: [-30, 0, 24] }, grupos: { auto: [0, 0, 0] }, objetos: [
+      caj([0, 0, -6], [340, 220, 6], "#A7ACB2", { sin: true }), caj([-150, 0, 0], [14, 170, 78], "#C96F4A"), ...[-52, 52].map((y) => caj([-20, y, 0], [250, 4, 0.8], "#F2C21E", { sin: true })), caj([-138, 0, 0], [8, 80, 8], "#2A2E35"),
+      caj([0, 0, 8], [84, 46, 18], "#2E6FCE", { g: "auto" }), caj([6, 0, 26], [44, 40, 17], "#BFE0EE", { g: "auto" }), caj([6, 0, 43], [44, 40, 3], "#2E6FCE", { g: "auto" }), ...[-26, 26].flatMap((x) => [-23, 23].map((y) => cil([x, y, 1], [19, 19, 7], "#1B1E22", { eje: "y", g: "auto" }))), ...[-15, 15].map((y) => caj([-42.4, y, 14], [1.5, 8, 6], "#E5432F", { g: "auto" })),
+      caj([-142, -62, 30], [4, 24, 62], "#20242B"), ...["rojo", "amarillo", "verde"].map((k, i) => foco(k, [-138, -62, 74 - i * 18], 14, 60))] },
+    anima(m, v, s, dt) { luces(m, v); m.grupo("auto", { x: -84 + hacia(s, "d", v.perilla, dt * 5) * 180 }); },
+  },
+  bus: {
+    nombre: "Bus", mundo: { tam: [360, 220], camara: vistaM(410, 44, 0.42), grupos: { bus: [0, 0, 0], ...Object.fromEntries([0, 1, 2, 3, 4, 5].map((i) => ["raya" + i, [0, 0, 0]])) }, objetos: [
+      caj([0, 0, -6], [360, 220, 6], "#8DB678", { sin: true }), caj([0, 0, 0], [360, 100, 1], "#4A5058", { sin: true }), caj([0, 78, 0], [360, 30, 4], "#C9C2B4"), ...[0, 1, 2, 3, 4, 5].map((i) => caj([0, 30, 1], [28, 4, 0.8], "#F4F4F0", { g: "raya" + i, sin: true })),
+      caj([0, -8, 10], [200, 52, 26], "#2F8F6B", { g: "bus" }), caj([0, -8, 36], [200, 52, 28], "#D7EAF2", { g: "bus" }), caj([0, -8, 64], [204, 56, 6], "#F4F4F0", { g: "bus" }), ...[-96, -48, 0, 48, 96].map((x) => caj([x, 18.4, 36], [6, 1.4, 28], "#2F8F6B", { g: "bus" })), ...[-64, 64].flatMap((x) => [-34, 18].map((y) => cil([x, y, 1], [24, 24, 7], "#1B1E22", { eje: "y", g: "bus" }))),
+      caj([24, 18.8, 12], [34, 1.6, 48], "#1F6A3A", { g: "bus", id: "verde", ce: "#2BD65B", luz: 40, si: "verde" }), caj([-40, 19.5, 66], [70, 3, 16], "#20242B", { g: "bus" }), foco("amarillo", [-40, 22, 67], 14, 60, { g: "bus" }),
+      ...[["boton1", -72], ["boton2", 72]].flatMap(([k, x]) => [cil([x, 21, 24], [12, 12, 22], k === "boton1" ? "#C2487A" : "#2E6FCE", { g: "bus", si: k }), esf([x, 21, 46], [13, 13, 13], "#F2C9A0", { g: "bus", si: k }), pulsador(k, [x + 14, 21, 44])].map((o) => ({ ...o, g: "bus" }))),
+      cil([140, 76, 4], [4, 4, 60], "#3A3F47"), caj([140, 76, 56], [30, 3, 22], "#2E6FCE")] },
+    anima(m, v, s, dt, t) { luces(m, v); m.encender("boton1", v.boton1); m.encender("boton2", v.boton2); const va = v.corre ? v.vel : 0; s.x = ((s.x || 0) + hacia(s, "k", va * 260, dt * 4) * dt) % 360; for (let i = 0; i < 6; i++) m.grupo("raya" + i, { x: (i * 60 - s.x + 720) % 360 - 180 }); m.grupo("bus", { z: s.k > 8 ? Math.abs(Math.sin(t * 16)) * 0.9 : 0 }); },
+  },
+  refri: {
+    nombre: "Refrigeradora", mundo: { tam: [280, 200], camara: { yaw: 1.2, pitch: 0.3, dist: 400, centro: [0, 0, 66] }, grupos: { puerta: [-43, 28, 0] }, objetos: [
+      caj([0, 0, -6], [280, 200, 6], "#D8C7A6", { sin: true }), caj([0, -60, 0], [280, 8, 160], "#EADFC8"), caj([0, -26, 6], [92, 6, 134], "#E3E8EC"), ...[-43, 43].map((x) => caj([x, 0, 6], [6, 56, 134], "#E3E8EC")), caj([0, 0, 2], [92, 58, 6], "#C3CBD1"), caj([0, 0, 136], [92, 58, 5], "#C3CBD1"),
+      ...[44, 78, 108].map((z) => caj([0, -2, z], [80, 46, 2.4], "#B9D3DF")), cil([-20, 4, 80.4], [15, 15, 22], "#F6F2E8"), cil([6, 2, 80.4], [13, 13, 20], "#D9412F"), esf([24, 4, 80], [17, 17, 17], "#F2A23A"), caj([-14, 2, 46.4], [30, 24, 12], "#F2D27A"), esf([20, 4, 46], [22, 22, 20], "#5FAF5A"), esf([-16, 4, 8], [26, 26, 22], "#7FBF5A"), esf([14, 4, 8], [20, 20, 20], "#D9412F"), caj([0, 2, 110.4], [44, 22, 12], "#A9C7D8"),
+      foco("amarillo", [0, -8, 124], 13, 120), foco("rojo", [30, 0, 140], 16, 70),
+      caj([0, 31, 6], [92, 6, 134], "#F4F7F9", { g: "puerta" }), caj([34, 36, 60], [5, 5, 36], "#8A939B", { g: "puerta" }), caj([95, -40, 0], [60, 36, 66], "#B98B5E"), caj([95, -40, 66], [64, 40, 5], "#7A4B28")] },
+    /* Cerrada, la puerta presiona el botón */
+    anima(m, v, s, dt) { luces(m, v); m.encender("rojo", v.rojo); m.grupo("puerta", { rz: hacia(s, "a", v.boton1 || !v.corre ? 0 : 1.9, dt * 6) }); },
+  },
   lampara: {
     nombre: "Lámparas", mundo: sobre("lampara", [cil([-110, -60, 26], [3, 3, 6], "#555C66", { si: "verde" }), foco("verde", [6, -44, 62], 16, 60), cil([6, -44, 60], [14, 14, 3], "#3A3F47", { si: "verde" }), caj([26, 6, 60], [18, 12, 3], "#F4F4F0", { si: "boton1" }), cil([26, 6, 63], [8, 8, 3], "#D7262B", { id: "boton1", ce: "#FF9D92", luz: 14, si: "boton1" })], (o) => (o.g === "perilla" || (o.p[0] === 80 && o.p[1] === 2) ? { ...o, si: "perilla" } : o.p[0] === 16 && o.p[1] === -2 ? { ...o, si: "-" } : o)),
     anima(m, v) { const f = Math.min(1, v.amarillo * 1.1); m.ponerDia(0.24 + f * 0.46); m.encender("pantalla", f * 0.8); m.encender("bombilla", f); m.encender("mesa", f * 0.6); m.encender("cono", f); m.encender("verde", v.verde); m.encender("boton1", v.boton1); m.grupo("perilla", { rz: 2.35 - v.perilla * 4.7 }); },
@@ -76,9 +126,10 @@ function montarMaqueta() {
 function encuadrar() { if (!maqueta) return; const c = $("#maqueta canvas"); maqueta.inicial(); maqueta.cam.dist *= Math.max(1, Math.min(1.7, 0.95 * c.clientHeight / (c.clientWidth || 1))); }
 /* La maqueta solo mira la placa: lo que está encendido y lo que se presiona. No cambia la calificación */
 function cuadroMaqueta(dt) {
-  if (!maqueta) return; const v = { corre: corriendo, son: estado.on[PITO] ? 1 : 0, boton1: 0, boton2: 0, perilla: 0 }; if (corriendo && !quieto) relojM += dt / 1000; /* detenida no se dibuja: la computadora descansa */
+  if (!maqueta) return; const v = { corre: corriendo, son: estado.on[PITO] ? 1 : 0, boton1: 0, boton2: 0, perilla: 0, luz: 1 }; if (corriendo && !quieto) relojM += dt / 1000; /* detenida no se dibuja: la computadora descansa */
   for (const k of ["rojo", "amarillo", "verde"]) { const e = estado.on[k]; v[k] = !e ? 0 : e[1] === true ? 1 : e[1] / 255; }
-  for (const k of entradasDe(M)) v[k] = k === "perilla" ? entrada(k) / 1023 : entrada(k);
+  for (const k of entradasDe(M)) v[k] = k in SERIE ? entrada(k) / 1023 : entrada(k);
+  v.vel = M.gira ? v.perilla : 0.5;
   maquetaDe(M).anima(maqueta, v, memoria, dt / 1000, relojM); maqueta.cuadro();
 }
 /* Cada mitad se puede ver en grande */

@@ -35,7 +35,7 @@ function limpiar(lista, m) {
     for (const k of ["n", "s"]) if (k in n && Number.isFinite(b[k])) n[k] = Math.max(0, Math.min(99, b[k]));
     for (const [k, l] of Object.entries(d.campos ? d.campos() : {})) if (l.some(([v]) => v === b[k])) n[k] = b[k];
     for (const k of d.numeros || []) if (Number.isFinite(b[k])) n[k] = Math.max(0, Math.min(1023, b[k]));
-    for (const k of ["body", "other"]) if (n[k]) n[k] = limpiar(b[k], m);
+    for (const k of ["body", "mid", "other"]) if (n[k]) n[k] = limpiar(b[k], m);
     return n;
   });
 }
@@ -47,7 +47,7 @@ const conId = (b) => ({ ...b, id: "b" + sigId++ });
 const ui = { x: (b) => `<button class="bx" data-x="${b.id}" aria-label="Quitar bloque">×</button>`, pila: (b, k) => `<div class="stk" data-stack="${b.id}.${k}">${b[k].map(htmlBloque).join("")}</div>` };
 function htmlBloque(b) { return Codigo.bloques[b.type].html(b, ui); }
 function buscar(id, listas = [prog.setup, prog.loop, prog.fun, prog.dos]) { for (const l of listas) for (let i = 0; i < l.length; i++) { if (l[i].id === id) return { l, i, b: l[i] }; const r = buscar(id, ramas(l[i])); if (r) return r; } return null; }
-const ramas = (b) => [b.body, b.other].filter(Boolean);
+const ramas = (b) => [b.body, b.mid, b.other].filter(Boolean);
 const pila = (ref) => { const [id, k] = ref.split("."); return prog[ref] || buscar(id).b[k]; };
 const contar = (l) => l.reduce((n, b) => n + 1 + ramas(b).reduce((s, q) => s + contar(q), 0), 0);
 const total = () => contar(prog.setup) + contar(prog.loop) + contar(prog.fun) + contar(prog.dos);

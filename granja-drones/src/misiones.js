@@ -254,6 +254,8 @@ const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
 /* "bloque:opción", [veces, ...], ["wait", n], ["si:pregunta", ...], ["sino:pregunta", [sí], [no]] y ["siy:pregunta&pregunta", [sí], [no]]
    ["hasta:pregunta", ...], "poner:variable:número", "sumar:variable:número", "trabajar::número" y ["repn", ...] (repetir «número» veces)
    → bloques del motor, todavía sin id. Pregunta: humedad>700; con ! adelante es «no es»; & es «y», | es «o». */
+/* «!perilla>=300» o «boton1»: un botón no lleva número */
+const leerPregunta = (q) => { const [, no, s, c, v] = q.match(/^(!?)(\w+?)(?:([<>]=?|!?=)(\d+))?$/); return { no: no ? "no" : "es", s, c, v: +v }; };
 const armar = (l = []) => l.map((b) => {
   if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; if (type === "nota") return { type, op, s: +n }; if (type === "brillo") return { type, op, v: +n }; if (type === "luzBoton") return { type, op, boton: n }; return { type, op, ...(n && { n: +n }) }; }
   if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
@@ -261,7 +263,8 @@ const armar = (l = []) => l.map((b) => {
   if (b[0] === "wait") return { type: "wait", s: b[1] };
   if (typeof b[0] === "number") return { type: "rep", n: b[0], body: armar(b.slice(1)) };
   const [type, texto] = b[0].split(":"), n = { type, j: texto.includes("|") ? "o" : "y" };
-  texto.split(/[&|]/).forEach((q, i) => { const [, no, s, c, v] = q.match(/^(!?)(\w+)([<>])(\d+)$/), k = i + 1; Object.assign(n, { ["s" + k]: s, ["no" + k]: no ? "no" : "es", ["c" + k]: c, ["v" + k]: +v }); });
+  texto.split(/[&|;]/).forEach((q, i) => { const { no, s, c, v } = leerPregunta(q), k = i + 1; Object.assign(n, { ["s" + k]: s, ["no" + k]: no, ...(c && { ["c" + k]: c, ["v" + k]: v }) }); });
+  if (type === "caminos") return { ...n, body: armar(b[1]), mid: armar(b[2]), other: armar(b[3]) };
   return type === "si" || type === "hasta" ? { ...n, body: armar(b.slice(1)) } : { ...n, body: armar(b[1]), other: armar(b[2]) };
 });
 
