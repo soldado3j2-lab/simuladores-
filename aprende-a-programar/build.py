@@ -91,12 +91,12 @@ def slug(nombre):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "colegio"
 
 
-def escribir_servidor(colegio="", url=""):
-    """URL del Apps Script y nombre del colegio → src/js/00-servidor.js"""
+def escribir_servidor(colegios=()):
+    """Los colegios (nombre, url) → src/js/00-servidor.js. Con varios, el juego reconoce el del alumno al entrar (16-cuentas.js)"""
     import json
     js = (STRICT + "/* GENERADO por build.py desde config/servidor.txt: no lo edites a mano */\n"
-          "const SERVIDOR=(typeof window!=='undefined'&&window.SERVIDOR_PRUEBA)||" + json.dumps(url) + ";\n"
-          "const COLEGIO=(typeof window!=='undefined'&&window.COLEGIO_PRUEBA)||" + json.dumps(colegio, ensure_ascii=False) + ";\n")
+          "const COLEGIOS=(typeof window!=='undefined'&&window.COLEGIOS_PRUEBA)||" + json.dumps([{"nombre": n, "url": u} for n, u in colegios], ensure_ascii=False) + ";\n"
+          "let SERVIDOR=COLEGIOS.length?COLEGIOS[0].url:'', COLEGIO=COLEGIOS.length===1?COLEGIOS[0].nombre:'';   // cambian al saber de qué colegio es el alumno\n")
     (SRC / "js" / "00-servidor.js").write_text(js, encoding="utf-8")
 
 
@@ -173,18 +173,19 @@ def main():
     # un servidor por colegio: cada colegio tiene su propio archivo (con su URL) y su versión profe
     if len(colegios) > 1:
         for nombre, url in colegios:
-            escribir_servidor(nombre, url)
+            escribir_servidor([(nombre, url)])
             html = construir()
             escribir(SALIDA.with_name(f"aprende-a-programar-{slug(nombre)}.html"), html, f" · {nombre}")
-            escribir(WEB / f"{slug(nombre)}.html", version_web(html), f" · {nombre} (web)")
             escribir(SALIDA.with_name(f"aprende-a-programar-profe-{slug(nombre)}.html"), con_profe(html), " (versión profe, no se sube a git)")
-        principal = ("", "")          # el archivo general queda sin cuentas: cada colegio usa el suyo
+        principal = []                # el archivo general queda sin cuentas: cada colegio usa el suyo
     else:
-        principal = colegios[0] if colegios else ("", "")
-    escribir_servidor(*principal)
+        principal = colegios
+    # la versión web es una sola para todos los colegios
+    escribir_servidor(colegios)
+    escribir(WEB / "index.html", version_web(construir()), " (web, todos los colegios)")
+    escribir_servidor(principal)
     html = construir()
     escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
-    escribir(WEB / "index.html", version_web(html), " (web)")
     escribir(SALIDA_PROFE, con_profe(html), " (versión profe, no se sube a git)")
 
 

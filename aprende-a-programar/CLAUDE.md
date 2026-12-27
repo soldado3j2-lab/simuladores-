@@ -50,7 +50,7 @@ src/css/app.css                ← estilos
 src/js/NN-*.js                 ← el código, en scripts clásicos que comparten variables globales (el orden importa)
 build.py                       ← une todo en dist/aprende-a-programar.html
 dist/aprende-a-programar.html  ← LO QUE SE ENTREGA: un solo archivo, sin internet (se sube a git)
-dist/web/*.html                ← LO QUE ABREN LOS ENLACES DE GITHUB PAGES (atenas/, intiyan/): el mismo juego sin los dibujos adentro; los pide a src/assets/ilustraciones/. Prueba: tests/probar_web.py
+dist/web/index.html            ← LO QUE ABRE LA PÁGINA (portada, atenas/, intiyan/): uno solo para todos los colegios; al entrar busca al alumno en cada servidor (`buscarColegio`, 16-cuentas.js) y no se le pregunta el colegio. Es el mismo juego sin los dibujos adentro; los pide a src/assets/ilustraciones/. Prueba: tests/probar_web.py
 tests/probar_soluciones.py     ← corre build.py y simula cada misión con su solución (y su grabación de teclas)
 tests/probar_progreso.py       ← progreso guardado, juego 2, mecánicas nuevas y sprites
 tests/test_assets.py           ← conversor de SVG
@@ -89,7 +89,7 @@ Lee `docs/ARQUITECTURA.md` antes de tocar el motor o el editor. La lista de lo q
 
 ## Portada y versión profe
 
-- **Portada de la página (raíz del repositorio, diciembre 2026):** `../index.html` lista los juegos de la página y `../profe/` es la zona del profe. Enlaces cortos: `/octavo` (recuerda el colegio, `portadaColegio` en localStorage), `/segundo`, `/granja`, `/atenas`, `/intiyan`, `/taller`. Se prueba con `node portada/probar.js` desde la raíz. En este juego, `?panel` abre el panel y «← Juegos» (`#aJuegos`) solo sale en la página publicada.
+- **Portada de la página (raíz del repositorio, diciembre 2026):** `../index.html` lista los juegos de la página y `../profe/` es la zona del profe. Enlaces cortos: `/octavo`, `/segundo`, `/granja`, `/atenas`, `/intiyan`, `/taller`. Se prueba con `node portada/probar.js` desde la raíz. En este juego, `?panel` abre el panel y «← Juegos» (`#aJuegos`) solo sale en la página publicada.
 
 - **Portada (`99-app.js`, `renderCourses`/`pintarPortadas`):** con `SOLO_ROBO` (hoy) se ve la bienvenida de Robo Misiones (`39-bienvenida.js`). Con todos los juegos, no muestra el curso. Cada juego es una tarjeta con un dibujo de su escena (`PORTADA`), el nombre, una frase y la barra de progreso. Robo Royale sale como «Próximamente».
 - **Versión profe:** `python build.py` también genera `dist/aprende-a-programar-profe.html` (está en `.gitignore`). Usa su propia clave (`robomisiones_profe`), tiene todo desbloqueado, carga la solución al abrir cada misión y trae los botones «🔑 Solución», «🎬 Verla jugar» y «📄 Todas las soluciones» (para imprimir). Nunca se publica: tiene todas las respuestas.

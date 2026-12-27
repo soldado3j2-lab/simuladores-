@@ -19,9 +19,9 @@ srv.listen(0, async () => {
       (async () => { /* portada y Robo Misiones */
         const p = await nueva(); await p.goto(B); await p.waitForTimeout(400); await foto(p, "portada");
         ok(!(await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)), "las imágenes cargan");
-        const L = await p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href)); for (const u of L) { const r = await p.request.get(u); if (!r.ok()) ok(false, "no abre " + u); } ok(L.length >= 6, `los ${L.length} enlaces de la portada abren`);
-        await p.click("text=INTIYAN"); await p.waitForURL(/web\/intiyan\.html$/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#aJuegos").evaluate((a) => a.getBoundingClientRect().left < 40), "el juego tiene «← Juegos» en la esquina"); await foto(p, "robo");
-        await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "de Robo Misiones se vuelve a la portada"); await llega(p, "octavo", "intiyan.html"); ok(!p.malas.length, "sin errores " + p.malas);
+        const L = await p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href)); for (const u of L) { const r = await p.request.get(u); if (!r.ok()) ok(false, "no abre " + u); } ok(L.length >= 4, `los ${L.length} enlaces de la portada abren`);
+        await p.click(".robo a"); await p.waitForURL(/dist\/web\/$/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#aJuegos").evaluate((a) => a.getBoundingClientRect().left < 40), "el juego tiene «← Juegos» en la esquina"); await foto(p, "robo");
+        await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "de Robo Misiones se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* Taller y torneo */
         const p = await nueva(); await p.goto(B); await p.click("text=Taller de Robots 3D"); await p.waitForURL(/taller-robots\.html/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible(), "el Taller abre y tiene «←»"); await foto(p, "taller");
@@ -32,14 +32,14 @@ srv.listen(0, async () => {
       (async () => { /* zona del profe */
         const p = await nueva(); await p.goto(B + "profe/"); await p.waitForTimeout(300); if (FOTOS) await p.screenshot({ path: path.join(FOTOS, "profe.png"), fullPage: true });
         const L = await p.evaluate(() => [...document.querySelectorAll(".dir a")].map((a) => ["https://" + a.textContent, new URL(a.dataset.r, "https://soldado3j2-lab.github.io/simuladores-/").href, a.href])); ok(L.every(([t, u, h]) => t === u && h.replace(B, "").replace(/\/$/, "") === u.split("simuladores-/")[1]), "los enlaces escritos son los que abren");
-        for (const n of ["Atenas School", "INTIYAN"]) { await p.goto(B + "profe/"); await p.click(`text=Panel de ${n}`); await p.waitForTimeout(700); ok(await p.locator("#ppPass").isVisible(), `abre el panel de ${n}`); }
+        await p.click("text=Abrir mi panel"); await p.waitForTimeout(700); ok(await p.locator("#ppPass").isVisible() && await p.locator("#ppColegio option").count() === 2, "abre el panel y deja escoger el colegio");
         for (const [n, g] of [["Cocina Bot", "cocina"], ["Brawl Bots", "brawl"]]) { await p.goto(B + "profe/"); await p.click("text=" + n); await p.waitForTimeout(700); ok(await p.evaluate("GAME") === g, `abre ${n}`); }
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* enlaces cortos y tamaños de pantalla */
-        const p = await nueva(); await llega(p, "octavo", "#robo"); await llega(p, "atenas", "atenas-school.html"); await llega(p, "octavo", "atenas-school.html"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html");
+        const p = await nueva(); for (const u of ["octavo", "atenas", "intiyan"]) await llega(p, u, "/dist/web/"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html");
         for (const [w, h] of [[390, 844], [1024, 640]]) { const q = await nueva(w, h); for (const u of ["", "profe/"]) { await q.goto(B + u); await q.waitForTimeout(200); ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `/${u} cabe en ${w} px`); if (FOTOS) await q.screenshot({ path: path.join(FOTOS, `${u ? "profe" : "portada"}-${w}.png`), fullPage: true }); }
-          for (const [u, n] of [["octavo-", "aprende-a-programar/dist/web/atenas-school.html"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
+          for (const [u, n] of [["octavo-", "aprende-a-programar/dist/web/"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
     ]);

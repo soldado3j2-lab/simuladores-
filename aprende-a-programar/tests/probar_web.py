@@ -1,4 +1,4 @@
-"""Prueba la versión web (dist/web/): los dibujos existen y se cargan, y cada enlace corto lleva a su colegio.
+"""Prueba la versión web (dist/web/): los dibujos existen y se cargan, y los enlaces cortos la abren con los dos colegios.
 
     python build.py && python tests/probar_web.py
 """
@@ -19,15 +19,15 @@ def main():
     raiz, malos, exe = f"http://127.0.0.1:{s.server_port}/", 0, os.environ.get("CHROME_PATH")
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-        for ruta, colegio in {"atenas/": "Atenas School", "intiyan/": "INTIYAN", "aprende-a-programar/dist/web/": ""}.items():
+        for ruta in ("atenas/", "intiyan/", "aprende-a-programar/dist/web/"):
             pag, fallas = b.new_page(), []
             pag.on("pageerror", lambda e: fallas.append(str(e)))
             pag.on("response", lambda r: fallas.append(r.url) if r.status >= 400 and "favicon" not in r.url else None)
             pag.goto(raiz + ruta)
             pag.wait_for_url("**/dist/web/**")
             pag.wait_for_function("window.ILUS_LISTOS && ILUS_LISTOS.length === Object.keys(ILUS).length && ILUS_LISTOS.every(i => i.complete)")
-            d = pag.evaluate("({colegio: COLEGIO, cuentas: !!SERVIDOR, n: ILUS_LISTOS.length, rotos: ILUS_LISTOS.filter(i => !i.naturalWidth).length})")
-            ok = not fallas and not d["rotos"] and d["n"] > 0 and d["colegio"] == colegio and d["cuentas"] == bool(colegio)
+            d = pag.evaluate("({colegios: COLEGIOS.map(k => k.nombre), n: ILUS_LISTOS.length, rotos: ILUS_LISTOS.filter(i => !i.naturalWidth).length})")
+            ok = not fallas and not d["rotos"] and d["n"] > 0 and len(d["colegios"]) == 2
             malos += not ok
             print(" ", "✓" if ok else "✗", ruta, d, "; ".join(fallas[:3]))
             pag.close()

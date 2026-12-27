@@ -20,9 +20,8 @@ img{display:block;width:100%;height:100%;object-fit:cover}
 .fila{display:grid;grid-template-columns:118px 1fr;min-height:104px}.fila div{padding:10px 12px;align-self:center}.fila img{border-right:2px solid var(--tinta)}
 a.fila:active,.entrar a:active{transform:translateY(2px)}
 .robo img{aspect-ratio:2/1;height:auto;border-bottom:2px solid var(--tinta)}.robo>div{padding:12px 14px 14px}
-.entrar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.entrar{margin-top:10px}
 .entrar a{display:grid;place-items:center;min-height:52px;border-radius:12px;background:var(--verde);color:#fff;font-size:1.15rem;font-weight:700;text-decoration:none;text-align:center}
-.entrar .inv{grid-column:1/-1;min-height:44px;background:none;border:2px solid var(--tinta);color:var(--tinta);font-size:1rem}
 footer{text-align:right}footer a{display:inline-block;padding:10px 4px;color:var(--suave)}
 .pronto img{filter:saturate(.35) opacity(.7)}.pronto b{color:#8A4B00}
 a:focus-visible{outline:3px solid #1D5FBF;outline-offset:3px}
@@ -34,9 +33,9 @@ a:focus-visible{outline:3px solid #1D5FBF;outline-offset:3px}
 <main>
 <header><h1>Aprende a programar</h1><p>Elige un juego. Cada uno se abre por separado.</p></header>
 
-<section class="juego robo" id="robo"><img src="portada/robo.webp" width="720" height="450" alt="">
-<div><h2>Robo Misiones</h2><p>Programa tu robot con bloques y cruza 8 islas. Entra con tu colegio para guardar tu avance.</p>
-<nav class="entrar" aria-label="Entrar a Robo Misiones"><a href="atenas/">Atenas School</a><a href="intiyan/">INTIYAN</a><a class="inv" href="aprende-a-programar/dist/web/">Jugar sin cuenta</a></nav></div></section>
+<section class="juego robo"><img src="portada/robo.webp" width="720" height="450" alt="">
+<div><h2>Robo Misiones</h2><p>Programa tu robot con bloques y cruza 8 islas. Entra con tu usuario para guardar tu avance.</p>
+<nav class="entrar"><a href="aprende-a-programar/dist/web/">Jugar</a></nav></div></section>
 
 <a class="juego fila" href="granja-drones/granja-drones.html"><img src="portada/granja.webp" width="560" height="350" alt=""><div><h2>Granja de drones</h2><p>Arduino con bloques: luces, sonido y sensores.</p></div></a>
 <a class="juego fila" href="taller/"><img src="portada/taller.webp" width="560" height="350" alt=""><div><h2>Taller de Robots 3D</h2><p>Arma, conecta y programa tu robot.</p></div></a>

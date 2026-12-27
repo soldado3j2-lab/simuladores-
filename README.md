@@ -7,8 +7,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | Dirección | Qué abre |
 |---|---|
 | `/` | portada con todos los juegos |
-| `/octavo` | Robo Misiones (8.º EGB); pregunta el colegio la primera vez |
-| `/atenas`, `/intiyan` | Robo Misiones de cada colegio |
+| `/octavo`, `/atenas`, `/intiyan` | Robo Misiones (8.º EGB); reconoce el colegio del alumno al entrar |
 | `/segundo`, `/taller` | Taller de Robots 3D (2.º BGU) |
 | `/granja` | Granja de drones |
 | `/profe` | zona del profe: panel, enlaces, torneo y juegos en prueba |

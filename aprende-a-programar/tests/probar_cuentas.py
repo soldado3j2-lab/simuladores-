@@ -25,7 +25,8 @@ CODIGO = (RAIZ / "servidor" / "Codigo.gs").read_text(encoding="utf-8")
 
 INIT = r"""
 window.SERVIDOR_PRUEBA = %(url)s;
-window.COLEGIO_PRUEBA = 'Colegio de Prueba';
+window.COLEGIOS_PRUEBA = window.__colegios || [{nombre: 'Colegio de Prueba', url: %(url)s}];
+window.SERVIDOR_2 = window.SERVIDOR_PRUEBA + '2';   // el segundo colegio usa su propia hoja: T2
 window.__sinRed = false;
 window.__pedidos = [];
 (function(){
@@ -40,23 +41,24 @@ window.__pedidos = [];
   // atiende un pedido con los datos compartidos (que viven en Python)
   // los pedidos se atienden de a uno, como hace LockService en Google
   let cadena = Promise.resolve();
-  window.__srv = (p) => { const r = cadena.then(() => atender(p)); cadena = r.catch(() => {}); return r; };
-  const atender = async (p) => {
-    const D = JSON.parse(await window.__srvLeer() || '{"T":{},"props":{},"dt":0}');
+  window.__srv = (p, dos) => { const r = cadena.then(() => atender(p, dos)); cadena = r.catch(() => {}); return r; };
+  const atender = async (p, dos) => {
+    const G = JSON.parse(await window.__srvLeer() || '{}'), D = G[dos ? 'dos' : 'uno'] = G[dos ? 'dos' : 'uno'] || {T: {}, props: {}, dt: 0};
     const env = {db: memDB(D.T), hash: s => window.sha256(s), azar, ahora: () => Date.now() + D.dt, lock: fn => fn(),
                  prop: k => D.props[k] || null, fijarProp: (k, v) => { D.props[k] = v; }};
     if (!D.props.profe_hash) fijarPassProfe(env, 'profe123');
     const r = JSON.parse(JSON.stringify(crearAPI(env).atender(p)));
-    await window.__srvGuardar(JSON.stringify(D));
+    await window.__srvGuardar(JSON.stringify(G));
     return r;
   };
   const fetchReal = window.fetch;
   window.fetch = async (url, op) => {
-    if (url !== window.SERVIDOR_PRUEBA) return fetchReal(url, op);
-    const p = JSON.parse(op.body); window.__pedidos.push(p.accion);
+    const dos = url === window.SERVIDOR_2;
+    if (url !== window.SERVIDOR_PRUEBA && !dos) return fetchReal(url, op);
+    const p = JSON.parse(op.body); window.__pedidos.push(p.accion + (dos ? '@2' : ''));
     await new Promise(r => setTimeout(r, 5));
-    if (window.__sinRed) throw new TypeError('Failed to fetch');
-    const r = await window.__srv(p);
+    if (window.__sinRed || (dos && window.__sinRed2)) throw new TypeError('Failed to fetch');
+    const r = await window.__srv(p, dos);
     return {ok: true, status: 200, json: async () => r, text: async () => JSON.stringify(r)};
   };
   navigator.sendBeacon = (url, body) => { if (url === window.SERVIDOR_PRUEBA && !window.__sinRed) { window.__pedidos.push('beacon'); window.__srv(JSON.parse(body)); } return true; };
@@ -72,11 +74,13 @@ class Prueba:
         SERVIDOR["datos"] = None
         self.errores = []
 
-    def pc(self, con_servidor=True):
-        """una computadora nueva (su propio localStorage)"""
+    def pc(self, con_servidor=True, dos=False):
+        """una computadora nueva (su propio localStorage). dos: la versión web, con los dos colegios"""
         ctx = self.browser.new_context(viewport={"width": 1280, "height": 860})
         ctx.expose_function("__srvLeer", lambda: SERVIDOR["datos"])
         ctx.expose_function("__srvGuardar", lambda d: SERVIDOR.__setitem__("datos", d))
+        if dos:
+            ctx.add_init_script("window.__colegios = [{nombre: 'Uno', url: %s}, {nombre: 'Dos', url: %s}];" % (json.dumps(URL), json.dumps(URL + "2")))
         if con_servidor:
             ctx.add_init_script(INIT)
         self.contextos.append(ctx)
@@ -155,7 +159,7 @@ def si(c, msg):
 
 
 def tablas():
-    return json.loads(SERVIDOR["datos"])["T"]
+    return json.loads(SERVIDOR["datos"])["uno"]["T"]
 
 
 def grupo_de(usuario):
@@ -385,7 +389,7 @@ def dos_computadoras_se_mezclan(t):
 def sesion_vencida_pide_contrasena(t):
     p = t.pestana(t.pc()); codigo, _ = curso(p); crear_y_entrar(p, codigo)
     esperar(p, "!cuenta.pendiente", "entró")
-    datos = json.loads(SERVIDOR["datos"]); datos["T"]["Sesiones"] = []; SERVIDOR["datos"] = json.dumps(datos)
+    datos = json.loads(SERVIDOR["datos"]); datos["uno"]["T"]["Sesiones"] = []; SERVIDOR["datos"] = json.dumps(datos)
     p.evaluate("store.done.m5 = true; save(); sincronizar()")
     esperar(p, "document.getElementById('cuentaChip').innerText.includes('🔑')", "pide volver a entrar")
     si(p.evaluate("store.done.m5 && cuenta.pendiente"), "no se pierde nada")
@@ -532,7 +536,7 @@ def ranking_de_grupos(t):
     p.wait_for_timeout(100)
     # un nombre con HTML metido a mano en la hoja no debe ejecutarse
     d = json.loads(SERVIDOR["datos"])
-    for a in d["T"]["Alumnos"]:
+    for a in d["uno"]["T"]["Alumnos"]:
         if a["usuario"] == "cata":
             a["nombre"] = "<img src=x onerror=window.__xss=1>"
     SERVIDOR["datos"] = json.dumps(d)
@@ -734,6 +738,64 @@ def panel_reset_ver_quitar_mover_borrar(t):
     p.click("#pConfirmar")
     esperar(p, f"!document.querySelector('tr[data-g={ga}]')", "grupo borrado")
     si(not srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})["ok"], "ya no puede entrar")
+
+
+def en_dos(page, p):
+    return page.evaluate("p => window.__srv(p, true)", p)
+
+
+def grupo_en_dos(page, usuario, pw="secreto1"):
+    tp = en_dos(page, {"accion": "profe.entrar", "pass": "profe123"})["token"]
+    c = en_dos(page, {"accion": "profe.crearCurso", "token": tp, "nombre": "9.º B"})["codigo"]
+    r = en_dos(page, {"accion": "registrar", "codigo": c, "grupo": "Rayos", "nombre": "Leo M.", "usuario": usuario, "pass": pw})
+    si(r["ok"], "registra en el segundo colegio")
+    return c
+
+
+@prueba
+def reconoce_solo_el_colegio(t):
+    ctx = t.pc(dos=True); p = t.pestana(ctx); grupo_en_dos(p, "leo")
+    p.click("#cuentaChip"); si("Uno" not in p.inner_text("#modalCard") and "Dos" not in p.inner_text("#modalCard"), "no habla de colegios"); p.evaluate("closeModal()")
+    entrar_por_ui(p, "leo", "otraclave"); esperar(p, "/incorrectos/.test($('cErr').textContent)", "clave mala"); p.evaluate("closeModal()")
+    entrar_por_ui(p, "leo"); esperar(p, dentro("leo") + " && COLEGIO === 'Dos'", "leo es del segundo colegio")
+    p.evaluate("window.__pedidos.length = 0; store.done.m1 = true; save(); sincronizar()"); esperar(p, "!cuenta.pendiente", "sube")
+    si(set(p.evaluate("window.__pedidos")) == {"subir@2"}, "solo le habla a su colegio")
+    p.reload(); esperar(p, dentro("leo") + " && COLEGIO === 'Dos' && SERVIDOR === window.SERVIDOR_2", "al recargar sigue en su colegio")
+    p.evaluate("cerrarSesion()"); esperar(p, "!cuenta && COLEGIO === ''", "salió"); p.evaluate("window.__pedidos.length = 0")
+    entrar_por_ui(p, "leo"); esperar(p, dentro("leo"), "vuelve a entrar"); si("entrar" not in p.evaluate("window.__pedidos"), "la segunda vez va directo a su colegio")
+    p.evaluate("cerrarSesion()"); esperar(p, "!cuenta", "salió"); p.evaluate("window.__sinRed = true")
+    entrar_por_ui(p, "leo"); esperar(p, dentro("leo") + " && COLEGIO === 'Dos'", "sin internet también")
+
+
+@prueba
+def crear_grupo_segun_el_codigo(t):
+    p = t.pestana(t.pc(dos=True)); c1, _ = curso(p); c2 = grupo_en_dos(p, "leo")
+    crear_y_entrar(p, c2, "eva", "Soles", "Eva T."); si(p.evaluate("COLEGIO") == "Dos", "el código dice el colegio")
+    q = t.pestana(t.pc(dos=True)); crear_y_entrar(q, c1); si(q.evaluate("COLEGIO") == "Uno", "y el otro también")
+    r = t.pestana(t.pc(dos=True)); crear_por_ui(r, "XXX-9999", "iris", "Lunas"); esperar(r, "/código de curso no existe/.test($('cErr').textContent)", "código malo")
+
+
+@prueba
+def mismo_usuario_en_dos_colegios(t):
+    p = t.pestana(t.pc(dos=True)); c1, _ = curso(p); grupo_en_dos(p, "ana", "distinta1"); crear_y_entrar(p, c1); p.evaluate("cerrarSesion()"); esperar(p, "!cuenta", "salió")
+    entrar_por_ui(p, "ana", "distinta1"); esperar(p, dentro("ana") + " && COLEGIO === 'Dos' && cuenta.grupoNombre === 'Rayos' && !(cuenta.base > 0 && store.done.m1)", "la otra ana entra a lo suyo")
+    q = t.pestana(t.pc(dos=True)); grupo_en_dos(q, "sol"); si(srv(q, {"accion": "registrar", "codigo": c1, "grupo": "Mares", "nombre": "Sol R.", "usuario": "sol", "pass": "secreto1"})["ok"], "otra sol")
+    entrar_por_ui(q, "sol"); esperar(q, "/De qué colegio/.test($('modalCard').innerText)", "misma clave en los dos: pregunta"); q.click("#modalCard button:has-text('Dos')"); esperar(q, dentro("sol") + " && COLEGIO === 'Dos'", "entra al que dijo")
+
+
+@prueba
+def un_colegio_no_contesta(t):
+    p = t.pestana(t.pc(dos=True)); c1, _ = curso(p); grupo_en_dos(p, "leo"); p.evaluate("window.__sinRed2 = true")
+    entrar_por_ui(p, "leo"); esperar(p, "/internet/.test($('cErr').textContent)", "avisa de la conexión, no que la clave está mal"); p.evaluate("closeModal()")
+    crear_y_entrar(p, c1); si(p.evaluate("COLEGIO") == "Uno", "el otro colegio sigue funcionando")
+
+
+@prueba
+def panel_elige_colegio(t):
+    p = t.pestana(t.pc(dos=True)); grupo_en_dos(p, "leo"); p.evaluate("abrirPanel()")
+    p.select_option("#ppColegio", "Dos"); p.fill("#ppPass", "profe123"); p.click("#ppBtn"); esperar(p, "/9.º B/.test($('pCursos').innerText)", "cursos del segundo")
+    si(p.evaluate("window.__pedidos").count("profe.entrar") == 0, "no manda la contraseña al otro colegio")
+    p.reload(); p.evaluate("abrirPanel()"); esperar(p, "/9.º B/.test($('pCursos').innerText)", "al recargar sigue en ese colegio")
 
 
 def main():
