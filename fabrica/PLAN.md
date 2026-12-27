@@ -1,6 +1,6 @@
 # Fábrica de chocolate 3D (3.º BGU) · plan
 
-Estado: **aprobado el 26-dic-2026. Entrega 1 hecha.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
+Estado: **aprobado el 26-dic-2026. Entregas 1 a 4 hechas.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
 
 **Decidido por el profesor (26-dic-2026):** 3.º BGU · tipo tycoon, con zonas que se desbloquean · maqueta 3D como la granja de drones ·
 la enseñanza empieza desde cero · se juega virtual y también con el kit real conectado · cintas, brazos robots, seguidores de línea y sensores ·
@@ -120,8 +120,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 | 1 ✅ | El código maestro, el dinero, la tienda de módulos, los turnos, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
 | 2 ✅ | **Fábrica de café**: coordenadas, variables y sensores; dos maneras de hacer cada proceso; competencia del curso |
 | 3 ✅ | **Fábrica de jugos**: clasificar con «si… si no», tanque con dos límites, robot seguidor de línea y el kit conectado |
-| 4 | Nave 3, con el brazo por ángulos |
-| 5 | Nave 4, proyecto final y diploma |
+| 4 ✅ | **Fábrica de helados**: brazo por ángulos, bloques propios, «y / o», señal entre máquinas, el kit completo, proyecto final y diploma |
 
 Después de cada entrega el profesor la juega y dice qué cambiar.
 
@@ -129,4 +128,4 @@ Después de cada entrega el profesor la juega y dice qué cambiar.
 
 - Probar la conexión con un Arduino real.
 - Medir la velocidad en una PC del laboratorio (`index.html#velocidad`).
-- Que el profesor juegue las tres fábricas y diga si los precios y la dificultad están bien.
+- Que el profesor juegue las cuatro fábricas y diga si los precios y la dificultad están bien.

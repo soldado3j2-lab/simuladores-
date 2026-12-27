@@ -3,14 +3,15 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MODELOS, PRODUCTOS, LUGAR, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
-import { MODULOS, T } from "./datos.js";
+import { MODELOS, PRODUCTOS, LUGAR, ENANG, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
+import { MODULOS, T, TARIMA } from "./datos.js";
 import { DIR, clave } from "./sim.js";
 /* Decoración de cada fábrica: piso, ladrillo (r, g, b), zócalo, madera, pasto, copa y fruta de los árboles, letrero, cielo */
 const ESTILOS = {
   1: { piso: ["#F2DFC0", "#E7CDA6"], raya: "#D2B28766", muro: [188, 98, 78], junta: "#C9705A", zocalo: "#FFF1D8", madera: "#8F5631", base: ["#9A5F38", "#6E3F24"], pasto: "#A9C48A", copa: "#6FA35C", fruta: "#E59A2F", letrero: "#4A2716", cielo: "#F3D9BC" },
   2: { piso: ["#EFE6D6", "#C9B79C"], raya: "#A8957A55", muro: [70, 122, 104], junta: "#3C6C5B", zocalo: "#F6EBD6", madera: "#5B3A26", base: ["#6B4630", "#452B1C"], pasto: "#8FB57B", copa: "#4F8A56", fruta: "#C93A35", letrero: "#1F4A3A", cielo: "#D9E6DF" },
   3: { piso: ["#F7F1E2", "#CFE3E6"], raya: "#8FB4BC55", muro: [74, 142, 176], junta: "#3F7E9C", zocalo: "#FFF7E4", madera: "#C98A3F", base: ["#D79A4A", "#9A6528"], pasto: "#A8CF7C", copa: "#5FA04C", fruta: "#F7A325", letrero: "#17506E", cielo: "#DDEFF2" },
+  4: { piso: ["#FFF8EE", "#F6CFD8"], raya: "#D99AA955", muro: [232, 150, 166], junta: "#D98497", zocalo: "#FFFBF2", madera: "#FFF1E0", base: ["#E8A9B5", "#B86A7C"], pasto: "#A6D8B4", copa: "#63B07A", fruta: "#8A5A38", letrero: "#8E3355", cielo: "#FBE6EA" },
 };
 const TOPE = 200, U = 2, Y = 0.71;
 const ESTADO = { trabaja: "#59E07A", espera: "#6FB8FF", atasco: "#FFB52E", averia: "#FF4632", nada: "#8C8780" };
@@ -65,20 +66,29 @@ export function crearMundo(lienzo) {
   const poseBrazo = (m) => { const a = m.act, k = suave(m.k || 0); if (a === "tomar") return mezcla(m.pose0 || POSE.reposo, POSE.cinta, k); if (a === "poner") return mezcla(m.pose0 || POSE.cinta, POSE.caja, k); m.pose0 = m.poseU || POSE.reposo; return m.poseU || POSE.reposo; };
   const mezcla = (a, b, k) => a.map((v, i) => mez(v, b[i], k));
   const hijo = (padre, x, y, z, rx, ry, rz) => { H.position.set(x, y, z); H.rotation.set(rx, ry, rz); H.scale.setScalar(1); H.updateMatrix(); return new THREE.Matrix4().multiplyMatrices(padre, H.matrix); };
-  const puntas = new Map();
+  const puntas = new Map(), ALCANCE = 0.66, ALTO = (a) => 0.72 + (a - TARIMA.cinta) * 0.01; // un grado de altura son 0,01: a los 50 pasa libre sobre el segundo piso
   function partes(m, dt, t) {
     if (MODULOS[m.t].fuente) return { compuerta: hijo(m.base, 0, m.act === "soltar" ? Math.sin(m.k * Math.PI) * 0.26 : 0, 0, 0, 0, 0) };
-    if (m.t === "molino") { if (m.act === "girar") m.ang = (m.giros + suave(m.k)) * Math.PI * 2; return { rueda: hijo(m.base, 0, 0, 0, 0, -(m.ang || 0), 0) }; }
+    if (m.t === "molino") { if (m.act === "girar") m.rota = (m.giros + suave(m.k)) * Math.PI * 2; return { rueda: hijo(m.base, 0, 0, 0, 0, -(m.rota || 0), 0) }; }
     if (m.t === "moldeadora") return { boquilla: hijo(m.base, 0, m.act === "llenar" ? -Math.sin(m.k * Math.PI) * 0.42 : 0, 0, 0, 0, 0) };
     if (m.t === "dosificadora") { const k = suave(m.k || 0), a = LUGAR.molde(m.act === "ir" ? mez(m.de0, m.a0, k) : m.molde || 1); m.chorro = mez(m.chorro || 0, m.abierta ? 1 : 0, Math.min(1, dt * 22)); O.position.set(a, 0, 0); return { carro: hijo(m.base, a, 0, 0, 0, 0, 0), chorro: hijo(m.base, a, 0, 0, 0, 0, 0).multiply(new THREE.Matrix4().makeScale(Math.max(0.001, m.chorro), 1, 1).setPosition(0, m.chorro > 0.02 ? 0 : -9, 0)) }; }
     if (m.t === "brazoxy") {
       const k = suave(m.k || 0), L = (q) => LUGAR.caja(q.x, q.y), q = m.pos || { x: 0, y: 1.5 }; let [a, b] = L(q); if (m.act === "mover") { const u = L(m.de0), v = L(m.a0); a = mez(u[0], v[0], k); b = mez(u[1], v[1], k); }
       const y = mez(1.36, 0.78, m.act === "bajar" ? k : m.act === "subir" ? 1 - k : m.abajo ? 1 : 0), pinza = hijo(m.base, a, y, b, 0, 0, 0); puntas.set(m, pinza); return { puente: hijo(m.base, a, 0, 0, 0, 0, 0), carro: hijo(m.base, a, 0, b, 0, 0, 0), pinza };
     }
+    if (m.t === "brazoang") { /* dos huesos: con el alcance fijo y la altura pedida salen los ángulos del hombro y del codo */
+      const k = suave(m.k || 0), g = m.act === "girar" && m.a1 ? { b: mez(m.a0.b, m.a1.b, k), a: mez(m.a0.a, m.a1.a, k) } : m.ang, R1 = 0.76, R2 = 0.62, h = ALTO(g.a) + 0.42 - 1.35, D = Math.hypot(ALCANCE, h), A1 = Math.acos((R1 * R1 + D * D - R2 * R2) / (2 * R1 * D)), A2 = Math.PI - Math.acos((R1 * R1 + R2 * R2 - D * D) / (2 * R1 * R2)), hh = Math.atan2(h, ALCANCE) + A1;
+      const torre = hijo(m.base, 0, 1.03, 0, 0, Math.PI + (g.b * Math.PI) / 180, 0), hombro = hijo(torre, 0, 0.32, 0, 0, 0, hh), codo = hijo(hombro, R1, 0, 0, 0, 0, -A2), mano = hijo(codo, R2, 0, 0, 0, 0, A2 - hh); puntas.set(m, mano); return { torre, hombro, codo, mano };
+    }
+    if (m.t === "paletizador") {
+      const n = (m.tarima || []).length, s = [0.42, n % 2 ? 0.21 : -0.21, 0.82 + (n >> 1) * 0.2], e = [-0.66, 0, 0.92], P = [[0, e[0], 0, 1.45], [0.2, ...e], [0.4, e[0], 0, 1.45], [0.6, s[0], s[1], 1.45], [0.75, ...s], [0.85, s[0], s[1], 1.45], [1, e[0], 0, 1.45]], k = m.act === "apilar" ? m.k : 0; let i = 0; while (i < 5 && k > P[i + 1][0]) i++; const u = suave((k - P[i][0]) / (P[i + 1][0] - P[i][0])), [x, z, y] = [1, 2, 3].map((q) => mez(P[i][q], P[i + 1][q], u));
+      const pinza = hijo(m.base, x, y, z, 0, 0, 0); puntas.set(m, pinza); m.lleno = k < 0.2 ? 0 : k < 0.75 ? 1 : 2; m.sitio = s; return { carro: hijo(m.base, x, 0, 0, 0, 0, 0), pinza0: hijo(m.base, x, 0, z, 0, 0, 0), pinza };
+    }
+    if (m.t === "congelador") { m.rota = (m.rota || 0) - (m.motor ? dt * 11 : 0); const e = 0.2 + Math.min(1, (m.escarcha || 0) / 100) * 0.8; return { rueda: hijo(m.base, 0, 1.05, 0.81, 0, 0, m.rota), hielo: hijo(m.base, 0, 1.05, 0.72 + e * 0.02, 0, 0, 0).multiply(new THREE.Matrix4().makeScale(1, 1, e)) }; }
     if (m.t === "clasificadora") { const g = m.act === "empujar" ? { 0: 0, 1: 1, 3: -1 }[m.hacia] : 0; m.giroP = mez(m.giroP || 0, g, Math.min(1, dt * 16)); m.emp = mez(m.emp || 0, m.act === "empujar" ? m.k : 0, Math.min(1, dt * 20)); return { paleta: hijo(m.base, 0, 0, 0, 0, -m.giroP * Math.PI / 2, 0).multiply(new THREE.Matrix4().makeTranslation(m.emp * 0.5, 0, 0)) }; }
     if (m.t === "tanque") { m.chorro = mez(m.chorro || 0, m.act === "botella" ? 1 : 0, Math.min(1, dt * 22)); const h = Math.max(0.01, (m.nivel || 0) / 100) * 1.5; return { jugo: new THREE.Matrix4().multiplyMatrices(m.base, new THREE.Matrix4().makeScale(1, h, 1).setPosition(0, 0.62, 0)), chorro: hijo(m.base, 0, m.chorro > 0.5 ? 0 : -9, 0, 0, 0, 0) }; }
     if (m.t === "robot") { const r = m.rob; if (!r) return {}; H.position.set(px(r.x), m.ent && sim.estacion(m) === 1 ? 0.1 : 0.02, pz(r.y)); H.rotation.set(0, -r.a, 0); H.scale.setScalar(1.3); H.updateMatrix(); const c = H.matrix.clone(); puntas.set(m, c); return { carro: c }; }
-    if (m.t === "repartidor") { const obj = { 0: 0, 1: 1, 3: -1 }[((m.sale ?? m.d) - m.d + 4) % 4] * Math.PI / 2; m.ang = (m.ang || 0) + (-obj - (m.ang || 0)) * Math.min(1, dt * 9); return { disco: hijo(m.base, 0, 0, 0, 0, m.ang, 0) }; }
+    if (m.t === "repartidor") { const obj = { 0: 0, 1: 1, 3: -1 }[((m.sale ?? m.d) - m.d + 4) % 4] * Math.PI / 2; m.rota = (m.rota || 0) + (-obj - (m.rota || 0)) * Math.min(1, dt * 9); return { disco: hijo(m.base, 0, 0, 0, 0, m.rota, 0) }; }
     if (m.t === "camion") { m.golpe = Math.max(0, (m.golpe || 0) - dt * 3.2); return { furgon: hijo(m.base, 0, -Math.sin(m.golpe * Math.PI) * 0.07, 0, 0, 0, Math.sin(m.golpe * Math.PI * 2) * 0.012) }; }
     if (m.t === "brazo") {
       if (m.act !== m.actU) { m.pose0 = m.poseU || POSE.reposo; m.actU = m.act; } const [g] = (m.poseU = poseBrazo(m));
@@ -87,11 +97,12 @@ export function crearMundo(lienzo) {
     }
     return {};
   }
-  const el = (e) => (!sim || sim.fab === 1 ? e : sim.fab === 2 ? "c" + e : "j" + (e === "grano" || e === "tostado" ? "madura" : e === "quemado" ? "mala" : e));
+  const el = (e) => (!sim || sim.fab === 1 ? e : sim.fab === 2 ? "c" + e : sim.fab === 4 ? "h" + (e === "tostado" || e === "quemado" ? "grano" : e) : "j" + (e === "grano" || e === "tostado" ? "madura" : e === "quemado" ? "mala" : e));
   const pone = (tipo, x, y, z, ry = 0, s = 1) => { for (const q of prod[el(tipo)]) { if (q.count >= TOPE * 2) return; O.position.set(x, y, z); O.rotation.set(0, ry, 0); O.scale.setScalar(s); O.updateMatrix(); q.setMatrixAt(q.count++, O.matrix); } };
   const poneM = (tipo, M) => { for (const q of prod[el(tipo)]) if (q.count < TOPE * 2) q.setMatrixAt(q.count++, M); };
+  const enPinza = (e, m, y) => { H.position.set(0, y, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.56); H.updateMatrix(); poneM(e, M4.multiplyMatrices(puntas.get(m), H.matrix)); };
   const local = (m, x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(m.base);
-  const bocanadas = [];
+  const bocanadas = [], APILA = { brazoang: 1, paletizador: 1 }, CAJA = 0.56;
   function actores(dt, t, corre) {
     for (const l of Object.values(prod)) for (const q of l) q.count = 0;
     for (const m of ms) {
@@ -104,7 +115,7 @@ export function crearMundo(lienzo) {
         else { const w = p * Math.PI / 2, ce = [b[0] - a[0], b[1] - a[1]]; x = ce[0] - b[0] * Math.cos(w) + a[0] * Math.sin(w); z = ce[1] - b[1] * Math.cos(w) + a[1] * Math.sin(w); }
         const giro = -Math.atan2(b[1], b[0]); pone(clave(m.item), px(m.x) + x, Y, pz(m.y) + z, giro);
       }
-      if (m.ent.length && m.t !== "robot") { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : -0.86, 0.72, 0); pone(clave(m.ent[0]), v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : 0.86); }
+      if (m.ent.length && m.t !== "robot") { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : APILA[m.t] ? -0.66 : -0.86, 0.72, 0); pone(clave(m.ent[0]), v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : APILA[m.t] ? CAJA : 0.86); }
       if (m.act === "entregar" && m.saca) { const v = local(m, 0.4 + m.k * 0.6, 0.76, 0), e = m.saca; pone(e, v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
       if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.saca || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
       if (m.t === "moldeadora") for (let i = 0; i < (m.moldes || 0); i++) { const v = local(m, i % 2 ? 0.3 : -0.3, 0.8, i > 1 ? 0.22 : -0.22); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.86); }
@@ -114,6 +125,9 @@ export function crearMundo(lienzo) {
         m.ent.forEach((o, i) => { const v = local(m, -0.62 + Math.floor(i / 2) * 0.12, 0.12 + Math.floor(i / 2) * 0.3, -0.62 + (i % 2) * 0.62); if (i < 4) pone(clave(o), v.x, v.y, v.z, -m.d * Math.PI / 2, 0.55); });
         const c = puntas.get(m); if (c) m.lleva.forEach((o, i) => { H.position.set(-0.28 + (i % 2) * 0.42, 0.46 + Math.floor(i / 2) * 0.24, 0); H.rotation.set(0, Math.PI / 2, 0); H.scale.setScalar(0.52); H.updateMatrix(); poneM(clave(o), M4.multiplyMatrices(c, H.matrix)); });
       }
+      if (m.t === "brazoang") { for (const c of m.tarima) { const b = TARIMA.bases[c.i], [x, z] = ENANG(b, ALCANCE), v = local(m, x, ALTO(TARIMA.pisos[c.h]), z); pone("caja", v.x, v.y, v.z, -m.d * Math.PI / 2 + Math.PI + (b * Math.PI) / 180, CAJA); } if (m.mano) enPinza("caja", m, -0.42); }
+      if (m.t === "paletizador") { for (const c of m.tarima) { const v = local(m, 0.42, 0.62 + c.h * 0.2, c.i ? 0.21 : -0.21); pone("caja", v.x, v.y, v.z, -m.d * Math.PI / 2, CAJA); } if (m.mano) { if (m.lleno === 1) enPinza("caja", m, -0.2); else { const v = m.lleno ? local(m, m.sitio[0], m.sitio[2] - 0.2, m.sitio[1]) : local(m, -0.66, 0.72, 0); pone("caja", v.x, v.y, v.z, -m.d * Math.PI / 2, CAJA); } } }
+      if (m.t === "congelador" && m.act === "paleta") { const v = local(m, 0.45 + m.k * 0.5, 0.74, 0); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.6 + m.k * 0.4); }
       if (m.t === "dosificadora") for (let i = 0; i < 4; i++) if (m.llenos && m.llenos[i] > 0.02) { const v = local(m, LUGAR.molde(i + 1), 0.78, 0.1); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2 + Math.PI / 2, 0.3 + Math.min(1, m.llenos[i]) * 0.46); }
       if (m.t === "brazoxy") { (m.caja || []).forEach((c) => { const [a, b] = LUGAR.caja(c.x, c.y), v = local(m, a, 0.69, b); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.74); }); if (m.mano) { H.position.set(0, -0.09, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.74); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
       if (m.t === "brazo") { (m.caja || []).forEach((_, i) => { const v = local(m, 0.42 + (i % 2) * 0.32, 0.7 + Math.floor(i / 4) * 0.1, ((Math.floor(i / 2) % 2) - 0.5) * 0.42); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.62); }); if (m.mano) { H.position.set(0, -0.42, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.8); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
@@ -203,7 +217,7 @@ export function crearMundo(lienzo) {
   function vagon() {
     const e = new THREE.Scene(), c = new THREE.PerspectiveCamera(26, 1.25, 0.1, 50), l = new THREE.DirectionalLight("#FFF0D8", 3); e.environment = amb; e.environmentIntensity = 0.8; l.position.set(4, 7, 5); e.add(l, new THREE.HemisphereLight("#FFF6E8", "#B98A68", 1)); const g = new THREE.Group(); e.add(g);
     const pr = R.getPixelRatio(), tm = R.getSize(new THREE.Vector2()); R.setPixelRatio(1); R.setSize(200, 160, false); R.setClearColor(0, 0); const antes = R.shadowMap.enabled; R.shadowMap.enabled = false; const bl = new THREE.MeshBasicMaterial({ color: "#59E07A", toneMapped: false }), br = new THREE.MeshBasicMaterial({ color: "#FFA02B", toneMapped: false });
-    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva") || t === "lineaD" || t === "lineaI") continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora", "tanque"].includes(t) ? partes({ t, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2, nivel: 70 }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" || t === "linea" || t === "robot" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" || t === "linea" || t === "robot" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
+    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva") || t === "lineaD" || t === "lineaI") continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora", "tanque", "brazoang", "paletizador", "congelador"].includes(t) ? partes({ t, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2, nivel: 70, ang: { b: 130, a: 55 }, tarima: [] }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" || t === "linea" || t === "robot" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" || t === "linea" || t === "robot" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
     R.shadowMap.enabled = antes; R.setPixelRatio(pr); R.setSize(tm.x, tm.y, false); aw = 0; if (ah) { ah = 0; ajustarSinVista(); } sucio = 30;
   }
   const ajustarSinVista = () => { aw = 1; ajustar(); };

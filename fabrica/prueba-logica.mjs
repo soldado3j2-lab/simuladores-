@@ -1,13 +1,14 @@
 /* Pruebas sin pantalla: cada ejercicio se gana con su solución y no con lo que trae puesto; economía y velocidad.  node prueba-logica.mjs */
 import { existsSync, readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
-import { Sim, informe, contar } from "./src/sim.js";
+import { Sim, informe, contar, limpiar, codigoDe } from "./src/sim.js";
+import { manos } from "./prueba-kit.mjs";
 import { PASOS } from "./src/lecciones.js";
 import { hacerCodigo, correrCodigo } from "./src/curso.js";
 import { evaluar } from "./src/evaluar.js";
 import { TURNO, FABRICAS } from "./src/datos.js";
 let mal = 0; const ok = (c, t) => { if (!c) mal++; console.log((c ? "  ok  " : "FALLA ") + t); };
-const jugar = (p, progs) => { const s = new Sim({ mapa: p.mapa, progs, fab: p.fab }); let r; do { if (p.zona === 9) Object.assign(s.kit, { kboton: Math.floor(s.t) % 2, kperilla: 800, kluz: Math.floor(s.t / 7) % 2 ? 100 : 800 }); s.paso(); r = evaluar(p, s); } while (r.gano === null); return { ...r, s }; };
+const jugar = (p, progs) => { const s = new Sim({ mapa: p.mapa, progs, fab: p.fab }); let r; do { manos(s, p.id); s.paso(); r = evaluar(p, s); } while (r.gano === null); return { ...r, s }; };
 const f = new URL("./soluciones.json", import.meta.url);
 if (!existsSync(f)) console.log("Sin soluciones.json (privado): solo se prueba lo demás.");
 else {
@@ -37,6 +38,13 @@ if (existsSync(f)) { const S = JSON.parse(readFileSync(f, "utf8")), pr = { ...P,
   const M = { "solo mangos": hacer(B), "exprimir sin separar": hacer([...B, "molino", "cinta"]), "separar y exprimir": hacer([...C, "molino", "cinta"]), "con embotelladora": hacer([...C, "molino", "cinta", "moldeadora", "cinta"]), "con brazo": hacer([...C, "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta"]), "con robot al supermercado": hacer([...C, "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta"], "robot") };
   for (const [n, q] of Object.entries(M)) { ok(q.ganancia > antes, `Jugos, ${n}: $${q.ganancia.toFixed(0)}  ${informe(q).consejo}`); antes = q.ganancia; }
   const t = hacer([...C, "molino", "cinta", "tanque", "cinta", "brazo", "cinta"]), k = hacer([...B, "camara", "cinta", "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta"]); ok(t.ganancia > 0.9 * M["con brazo"].ganancia, `tanque: $${t.ganancia.toFixed(0)}`); ok(k.ganancia > 0.8 * M["con brazo"].ganancia, `cámara: $${k.ganancia.toFixed(0)}`); }
+/* Fábrica de helados: cada mejora deja más dinero */
+if (existsSync(f)) { const S = JSON.parse(readFileSync(f, "utf8")), pr = { ...P, tolvas: S["5f1"].tolvas, ...S["12e"], ...S["10m"], paletizador: [R(4, A("apilar")), A("entregar")] }, B = ["tolvas", "cinta"], M = [...B, "molino", "cinta"], C = [...M, "moldeadora", "cinta"], K = [...C, "brazo", "cinta"], H = (l) => new Sim({ mapa: linea([...l, "camion"]), progs: pr, fab: 4 }).correr(TURNO); let antes = 0;
+  for (const [n, l] of [["solo coco", B], ["con mezclador", M], ["con paletera", C], ["con brazo", K], ["con paletizador", [...K, "paletizador", "cinta"]]]) { const q = H(l); ok(q.ganancia > antes, `Helados, ${n}: $${q.ganancia.toFixed(0)}  ${informe(q).consejo}`); antes = q.ganancia; }
+  for (const [n, l] of [["brazo por ángulos", [...K, "brazoang", "cinta"]], ["congelador", [...M, "congelador", "cinta", "brazo", "cinta", "paletizador", "cinta"]]]) { const q = H(l); ok(q.ganancia > 0.9 * antes, `${n}: $${q.ganancia.toFixed(0)}, averías ${q.m.filter((m) => m.falla).length}`); } }
+{ const s = new Sim({ mapa: linea(["tolva", "cinta", "camion"]), progs: { tolva: [{ a: "mio", f: "eterno", c: [{ a: "usar", f: "eterno", x: 1, y: 1 }] }, { a: "usar", f: "eterno", x: 1, y: 1 }] } }).correr(2); ok(/nunca termina/.test(s.m[0].falla), "un bloque que se llama a sí mismo se detiene y avisa"); }
+{ const l = limpiar([{ a: "mio", f: "2 a<b>ñ", c: [{ a: "soltar" }, { a: "mio", f: "z", c: [] }] }, { a: "si", s: "senal", op: "=", n: 1, j: "y", s2: "constructor", op2: "<", n2: 1, c: [], d: [] }, { a: "lee", v: "x", s: "kboton", n: 9 }], "tolva"); ok(JSON.stringify(l) === '[{"a":"mio","f":"abñ","c":[{"a":"soltar"}]},{"a":"si","s":"senal","op":"=","n":1,"c":[],"d":[]}]', "limpiar quita lo que no existe: " + JSON.stringify(l)); }
+{ const c = codigoDe("tolva", [{ a: "mio", f: "año", c: [{ a: "soltar" }] }, { a: "usar", f: "año", x: 1, y: 2 }, { a: "hasta", s: "kboton", op: "=", n: 1, j: "o", s2: "senal", op2: ">", n2: 0 }]).map((q) => q.t).join("\n"); ok(c.includes("void ano(int x, int y) {") && c.includes("ano(1, 2);") && c.includes("while (!((digitalRead(4) == LOW) == 1 || senal > 0))") && c.includes("int senal = 0;"), "código con funciones, señal y ||"); }
 { const a = new Sim({ mapa: linea(["tolva", "cinta", "horno", "cinta", "camion"]), progs: { ...P, tolva: [A("soltar"), W(1)] } }).correr(TURNO), b = new Sim({ mapa: linea(["tolva", "cinta", "horno", "cinta", "camion"]), progs: { ...P, tolva: [A("soltar"), W(1)] } }).correr(TURNO); ok(a.ganancia === b.ganancia && a.derrames > 0, `el mismo programa da siempre lo mismo ($${a.ganancia}); soltar rápido derrama ${a.derrames}`); }
 { const s = new Sim({ mapa: linea(["tolva", "cinta", "camion"]), progs: { tolva: [R(3)] } }).correr(5); ok(s.t > 4.9, "un repetir vacío no traba el juego"); }
 { const mapa = []; for (let y = 0; y < 11; y++) linea(["tolva", "cinta", "horno", "cinta", "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta", "cinta", "cinta", "cinta", "cinta", "cinta", "camion"]).forEach((m) => mapa.push({ ...m, id: m.id + "_" + y, y })); const s = new Sim({ mapa, progs: { ...P, tolva: [A("soltar"), W(3)] } }), t = performance.now(); s.correr(TURNO); const ms = performance.now() - t; ok(ms / (TURNO * 20) < 0.5, `galpón lleno (${mapa.length} módulos): ${(ms / (TURNO * 20)).toFixed(3)} ms por turno del código maestro`); }

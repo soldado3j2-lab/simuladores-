@@ -83,11 +83,12 @@ void loop() {
 /* Un renglón de la placa → los sensores que usa la fábrica; null si llegó cortado o es otra cosa */
 export function leerRenglon(t) {
   if (t[0] !== "#") return null; const v = t.slice(1).split(",").map(Number); if (v.length !== ORDEN.length || v.some((n) => !Number.isFinite(n))) return null;
-  const q = Object.fromEntries(ORDEN.map((k, i) => [k, v[i]])); return { kboton: q.boton1 ? 1 : 0, kperilla: q.perilla, kluz: q.luz };
+  const q = Object.fromEntries(ORDEN.map((k, i) => [k, v[i]])); const uno = (n) => (n ? 1 : 0);
+  return { kboton: uno(q.boton1), kboton2: uno(q.boton2), kcerca: uno(q.obstaculo), kinclina: uno(q.inclina), kperilla: q.perilla, kluz: q.luz, ksonido: q.sonido, khumedad: q.humedad, kagua: q.nivel, ...(q.temp >= 0 ? { ktemp: q.temp, kaire: q.aire } : {}) }; // sin DHT11 llega −1: quedan los controles
 }
 export function crearCable({ alLeer, alCambiar }) {
-  let puerto = null, lector = null, pluma = null, datos = false, led = 0; const mandar = (t) => { if (pluma) pluma.write(new TextEncoder().encode(t)).catch(() => {}); }, pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
-  async function cortar(t) { const p = puerto; if (!p) return; mandar("v"); puerto = null; datos = false; led = 0; try { await lector.cancel(); } catch { /* ya estaba cerrado */ } try { await pluma.close(); } catch { /* ya estaba cerrado */ } pluma = null; try { await p.close(); } catch { /* ya estaba cerrado */ } alCambiar(t); }
+  let puerto = null, lector = null, pluma = null, datos = false, leds = "rav"; const mandar = (t) => { if (pluma) pluma.write(new TextEncoder().encode(t)).catch(() => {}); }, pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  async function cortar(t) { const p = puerto; if (!p) return; mandar("rav"); puerto = null; datos = false; leds = "rav"; try { await lector.cancel(); } catch { /* ya estaba cerrado */ } try { await pluma.close(); } catch { /* ya estaba cerrado */ } pluma = null; try { await p.close(); } catch { /* ya estaba cerrado */ } alCambiar(t); }
   async function escuchar(p) {
     const d = new TextDecoder(); let resto = "";
     while (puerto === p && p.readable) {
@@ -99,7 +100,7 @@ export function crearCable({ alLeer, alCambiar }) {
   }
   return {
     get conectada() { return !!puerto; }, get datos() { return datos; },
-    led(n) { if (n !== led && puerto) { led = n; mandar(n ? "V" : "v"); } },
+    leds(q) { const n = [..."rav"].map((k) => (q[k] ? k.toUpperCase() : k)).join(""); if (n !== leds && puerto) { mandar([...n].filter((c, i) => c !== leds[i]).join("")); leds = n; } }, pito() { mandar("P"); },
     async tocar() {
       if (puerto) return cortar("La placa está desconectada. Usa los controles."); if (!navigator.serial) return alCambiar("Para conectar la placa abre el juego en una computadora, con Chrome o Edge.");
       let p; try { p = await navigator.serial.requestPort(); } catch { return alCambiar("No elegiste ninguna placa. Revisa el cable USB e intenta otra vez."); }

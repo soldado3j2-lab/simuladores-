@@ -1,5 +1,5 @@
 /* ¿Se cumplió la meta? Devuelve { n, gano, porque }. La usan la pantalla y las pruebas */
-import { contar } from "./sim.js";
+import { contar, contiene } from "./sim.js";
 import { etapas, FRUTA } from "./datos.js";
 export function evaluar(paso, s) {
   const g = paso.meta, bien = s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.n || 1) >= (g.min || 1)).length, fin = s.t >= g.s - 1e-9;
@@ -10,7 +10,8 @@ export function evaluar(paso, s) {
   const seca = g.tanque && s.avisos.find((a) => a.txt.startsWith("El tanque se derramó")); if (seca) return { n: bien, gano: false, porque: seca.txt };
   const media = g.todas && s.ventas.find((v) => v.e === g.e && v.q < g.q); if (media) return { n: bien, gano: false, porque: (s.avisos.find((a) => !a.txt.startsWith("Se derramó")) || { txt: "Salió un producto que no está perfecto." }).txt };
   if (g.partes) { const c = Object.entries(g.partes).map(([id, n]) => Math.min(n, s.ventas.filter((v) => v.id === id).length)); if (c.reduce((a, b) => a + b, 0) < g.n) return { n: c.reduce((a, b) => a + b, 0), gano: s.t >= g.s - 1e-9 ? false : null, porque: (s.m.find((m) => m.falla) || { falla: "Falta mandar mangos a uno de los dos lados." }).falla }; }
-  if (bien >= g.n && g.led && s.led) return { n: g.n, gano: s.t >= g.s - 1e-9 ? false : null, porque: "El LED se quedó prendido. Falta apagarlo." };
+  if (bien >= g.n && g.led && s.leds.v) return { n: g.n, gano: s.t >= g.s - 1e-9 ? false : null, porque: "El LED se quedó prendido. Falta apagarlo." };
+  if (bien >= g.n && g.usa && !paso.edita.every((t) => contiene(s.progs[t] || [], g.usa))) return { n: bien, gano: false, porque: g.usa === "mio" ? "Funciona, pero falta crear tu propio bloque con «mi bloque»." : "Funciona, pero las máquinas todavía no se avisan. Falta usar la señal en las dos." };
   if (bien >= g.n) return { n: bien, gano: true };
   if (!fin) return { n: bien, gano: null };
   const roto = s.m.find((m) => m.falla), malos = s.ventas.length - bien, aviso = [...s.avisos].reverse().find((a) => a.txt);
