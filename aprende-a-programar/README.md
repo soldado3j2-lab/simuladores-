@@ -1,6 +1,6 @@
 # Aprende a programar
 
-Videojuegos para aprender a programar con bloques. Hoy se publica **Robo Misiones** (8.º EGB); los demás juegos siguen en el código
+Videojuegos para aprender a programar con bloques. Hoy se publica **Code Island** (8.º EGB); los demás juegos siguen en el código
 (`docs/JUEGOS-PAUSADOS.md`). Funciona sin internet.
 
 - **Jugar sin internet:** abre `dist/aprende-a-programar.html` en Chrome. En la página se entra por la portada (`../index.html`).

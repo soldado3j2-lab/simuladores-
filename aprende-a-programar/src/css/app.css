@@ -609,7 +609,7 @@ body[data-mundo]:not([data-mundo=""]) #level::after,body[data-mundo]:not([data-m
 body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{isolation:isolate}
 
 /* ============================================================
-   Pantalla del nivel de Robo Misiones (35-pantalla-nivel.js): juego más grande y con el tema del mundo,
+   Pantalla del nivel de Code Island (35-pantalla-nivel.js): juego más grande y con el tema del mundo,
    sin perder el cuaderno escolar (papel cuadriculado, cinta adhesiva, anillas).
    ============================================================ */
 @media (min-width:1101px){
@@ -637,7 +637,7 @@ body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""
 @media (min-width:701px) and (max-width:1100px){ #level[data-juego=robo] .main{grid-auto-rows:max-content} #level[data-juego=robo] .gamecol{order:-1;overflow:visible} #level[data-juego=robo] .editor{height:640px} }
 
 /* ============================================================
-   CUADERNO ABIERTO (diciembre 2026, lo eligió el profesor): la pantalla del nivel de Robo Misiones es un
+   CUADERNO ABIERTO (diciembre 2026, lo eligió el profesor): la pantalla del nivel de Code Island es un
    cuaderno de espiral abierto sobre un pupitre de madera.
    - Página izquierda: los bloques, en hoja de líneas con margen rojo.
    - Espiral en el medio (el ::before de .main es una columna de la cuadrícula).
@@ -1009,7 +1009,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.ed-crear[data-juego=robo]:not(.aventura) .gamecol{justify-content:center}
 #level.ed-crear[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:calc((100dvh - 150px)*800/480)}
 
-/* --- cajones de la hoja de bloques (Robo Misiones) --- */
+/* --- cajones de la hoja de bloques (Code Island) --- */
 .caj-col{position:absolute;top:6px;border:2px dashed rgba(59,38,24,.28);border-radius:14px;background:rgba(255,253,246,.55);pointer-events:none;z-index:0}
 .caj-cab{display:flex;align-items:center;gap:4px;padding:6px 10px;font-weight:800;color:#3B2618;border-bottom:2px dashed rgba(59,38,24,.2);pointer-events:auto;white-space:nowrap;overflow:hidden}
 .caj-n{flex:1;overflow:hidden;text-overflow:ellipsis}
@@ -1031,7 +1031,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
 
 /* =========================================================
-   BIENVENIDA DE ROBO MISIONES: libro de aventuras abierto sobre el pupitre
+   BIENVENIDA DE CODE ISLAND: libro de aventuras abierto sobre el pupitre
    ========================================================= */
 .cua-arte #home{background:var(--cua-mesa) 0 0/512px 512px,#c99a5b!important}
 #home{gap:18px}

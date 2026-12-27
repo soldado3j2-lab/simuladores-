@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Robo Misiones · Aprende a programar</title>
-<meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Robo Misiones para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
+<title>Code Island · Aprende a programar</title>
+<meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Code Island para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
 
 <style>
 /* GENERADO por build.py: letra Baloo 2 (SIL Open Font License 1.1, ver src/assets/fuentes/OFL-Baloo2.txt) */
@@ -622,7 +622,7 @@ body[data-mundo]:not([data-mundo=""]) #level::after,body[data-mundo]:not([data-m
 body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""]) #map{isolation:isolate}
 
 /* ============================================================
-   Pantalla del nivel de Robo Misiones (35-pantalla-nivel.js): juego más grande y con el tema del mundo,
+   Pantalla del nivel de Code Island (35-pantalla-nivel.js): juego más grande y con el tema del mundo,
    sin perder el cuaderno escolar (papel cuadriculado, cinta adhesiva, anillas).
    ============================================================ */
 @media (min-width:1101px){
@@ -650,7 +650,7 @@ body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""
 @media (min-width:701px) and (max-width:1100px){ #level[data-juego=robo] .main{grid-auto-rows:max-content} #level[data-juego=robo] .gamecol{order:-1;overflow:visible} #level[data-juego=robo] .editor{height:640px} }
 
 /* ============================================================
-   CUADERNO ABIERTO (diciembre 2026, lo eligió el profesor): la pantalla del nivel de Robo Misiones es un
+   CUADERNO ABIERTO (diciembre 2026, lo eligió el profesor): la pantalla del nivel de Code Island es un
    cuaderno de espiral abierto sobre un pupitre de madera.
    - Página izquierda: los bloques, en hoja de líneas con margen rojo.
    - Espiral en el medio (el ::before de .main es una columna de la cuadrícula).
@@ -1022,7 +1022,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.ed-crear[data-juego=robo]:not(.aventura) .gamecol{justify-content:center}
 #level.ed-crear[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important;max-width:calc((100dvh - 150px)*800/480)}
 
-/* --- cajones de la hoja de bloques (Robo Misiones) --- */
+/* --- cajones de la hoja de bloques (Code Island) --- */
 .caj-col{position:absolute;top:6px;border:2px dashed rgba(59,38,24,.28);border-radius:14px;background:rgba(255,253,246,.55);pointer-events:none;z-index:0}
 .caj-cab{display:flex;align-items:center;gap:4px;padding:6px 10px;font-weight:800;color:#3B2618;border-bottom:2px dashed rgba(59,38,24,.2);pointer-events:auto;white-space:nowrap;overflow:hidden}
 .caj-n{flex:1;overflow:hidden;text-overflow:ellipsis}
@@ -1044,7 +1044,7 @@ small.av-insignia{padding:0 8px;font-size:12px;margin-top:2px}
 #level.hoja-grande[data-juego=robo]:not(.aventura) #game{flex:0 0 auto!important;width:100%!important;height:auto!important}
 
 /* =========================================================
-   BIENVENIDA DE ROBO MISIONES: libro de aventuras abierto sobre el pupitre
+   BIENVENIDA DE CODE ISLAND: libro de aventuras abierto sobre el pupitre
    ========================================================= */
 .cua-arte #home{background:var(--cua-mesa) 0 0/512px 512px,#c99a5b!important}
 #home{gap:18px}
@@ -1411,7 +1411,7 @@ body.apr-imprime #aprPrint{display:block}
 <section id="home" class="screen active">
   <a id="aJuegos" class="cuenta-chip juegos-chip oculto" href="../../">← Juegos</a>
   <div class="cuenta-barra"><button id="cuentaChip" class="cuenta-chip oculto" type="button"></button><button id="salirChip" class="cuenta-chip cuenta-salir oculto" type="button" title="Cerrar la sesión de esta cuenta">🚪 Cerrar sesión</button></div>
-  <!-- bienvenida de Robo Misiones (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
+  <!-- bienvenida de Code Island (39-bienvenida.js): un libro de aventuras abierto sobre el pupitre -->
   <div class="rm-libro" id="rmLibro">
     <div class="rm-pag rm-izq">
       <div class="rm-foto"><img id="rmPortada" alt="Dos robots y un slime en la pradera, con islas flotantes"></div>
@@ -1420,7 +1420,7 @@ body.apr-imprime #aprPrint{display:block}
     </div>
     <div class="rm-pag rm-der">
       <p class="rm-antes">Aprende a programar con</p>
-      <h1 class="logo rm-titulo"><span>Robo Misiones</span></h1>
+      <h1 class="logo rm-titulo"><span>Code Island</span></h1>
       <p class="sub rm-sub">Programa tu robot con bloques, ayúdalo a cruzar 8 islas y vence a sus jefes.</p>
       <div class="rm-prog" id="rmProg"></div>
       <button class="rm-jugar" id="rmJugar" type="button">▶ Jugar</button>
@@ -3119,7 +3119,7 @@ function renderZone(){
   const z=$('zoneSeg'); z.innerHTML='';
   const on=usesRobot(level); z.style.display=on?'':'none';
   if(!on){$('zoneTip').textContent='Cada misión empieza desde cero: ¡programa de nuevo tu robot!';return;}
-  // Robo Misiones: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
+  // Code Island: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
   if(GAME==='robo'){
     z.style.display='none'; zone='robot';
     const C=codeFor(level), R=robotOf(); let movidas=0;
@@ -7186,7 +7186,7 @@ function mnUsedVars(){
   _mv=[...set]; return _mv;
 }
 /* =========================================================
-   ROBO MISIONES · MUNDO 5 «TALLER DE NPC» + EFECTOS
+   CODE ISLAND · MUNDO 5 «TALLER DE NPC» + EFECTOS
    Los alumnos siguen manejando su robot con el teclado y además
    programan a los enemigos (NPC) en la pestaña «👾 Enemigos».
    Cada NPC es un robot malvado que corre el programa de robotOf()[2]
@@ -7408,7 +7408,7 @@ function drawShotOrb(s){
   ctx.fillStyle='#bf5af2'; circ(s.x,s.y,s.r); ctx.fill(); ctx.fillStyle='#fff'; circ(s.x-2,s.y-2,s.r*0.35); ctx.fill();
 }
 /* =========================================================
-   ROBO MISIONES · ISLAS NUEVAS (después de los 5 mundos de aprender)
+   CODE ISLAND · ISLAS NUEVAS (después de los 5 mundos de aprender)
    Cada isla trae UNA mecánica que el alumno programa desde cero con sensores.
    · Desierto (n:6): trepar. 'T' = pared trepable, 'U' = arena movediza.
        sensor «¿toco pared?» (spared, en 10-motor.js tocaPared) · «subir» sin
@@ -7607,7 +7607,7 @@ const DLEVELS=[
   if(lv.quitar) lv.blocks=lv.blocks.filter(b=>!lv.quitar.includes(b)); if(lv.extra) lv.blocks=[...lv.blocks,...lv.extra.filter(b=>!lv.blocks.includes(b))];}
   LEVELS.push(...DLEVELS);})();
 /* =========================================================
-   ROBO MISIONES · CAMINO «SOLO» (bifurcación de cada mundo)
+   CODE ISLAND · CAMINO «SOLO» (bifurcación de cada mundo)
    Después del Nivel 2 el mapa se divide: «Con compañero» (3 cooperativos) o
    «Solo» (2 niveles VERTICALES para un jugador). Cualquiera de los dos abre el
    jefe (isUnlocked en 05-pantallas.js). Cada mundo trae una mecánica:
@@ -7975,7 +7975,7 @@ const SLEVELS=[
   }
 })();
 /* =========================================================
-   ROBO MISIONES · TERRENO: rampas y mejoras del dibujo de los pisos
+   CODE ISLAND · TERRENO: rampas y mejoras del dibujo de los pisos
    '/' = rampa que sube hacia la derecha · '\' = rampa que baja hacia la derecha.
    La casilla de la rampa no es sólida: el robot (y los slimes, cajas…) se paran
    sobre la línea inclinada (rampaY, llamado al final de moveY). La casilla de
@@ -8044,7 +8044,7 @@ function bordesBloque(x,y,c,r,solido){
   ctx.stroke(); ctx.restore();
 }
 /* =========================================================
-   ROBO MISIONES · PODERES Y OBJETOS (islas Neón y Cielo)
+   CODE ISLAND · PODERES Y OBJETOS (islas Neón y Cielo)
    Letras del mapa:
      'o' diana: un orbe la activa y abre la puerta de energía 'J' más cercana (todo el grupo pegado)
      'J' puerta de energía (sólida hasta que se activa su diana)
@@ -8381,7 +8381,7 @@ function pwNube(x,y,c,r){
   ctx.globalAlpha=1; return true;
 }
 /* =========================================================
-   ROBO MISIONES · ISLAS NEÓN (n:7) y CIELO (n:8)
+   CODE ISLAND · ISLAS NEÓN (n:7) y CIELO (n:8)
    Misma estructura que el Desierto (29-islas.js): Nivel 1 largo con estaciones, Nivel 2 largo,
    3 cooperativos, 2 niveles Solo verticales (se insertan antes del jefe), jefe y Desafío.
    · Neón: ENERGÍA y ORBES (32-poderes.js). Cada orbe gasta 25; sin energía, sobrecarga.
@@ -8722,7 +8722,7 @@ const CIELO_SOLO=[
 // Neón y Cielo heredan los controles del Desierto (↑ trepa si toca pared): «subir» solo sirve pegado a una pared
 (function(){ for(const lv of [...NEON_LV,...NEON_SOLO,...CIELO_LV,...CIELO_SOLO]) if(!lv.desafio) lv.trepar=true; })();
 /* ============================================================
-   ENEMIGOS NUEVOS (8.º Robo Misiones): uno por mundo, cada uno con su habilidad.
+   ENEMIGOS NUEVOS (8.º Code Island): uno por mundo, cada uno con su habilidad.
    En el mapa van con la letra 'G' («enemigo del mundo»): el tipo sale del mundo del nivel.
      pradera  abeja       vuela en ondas de lado a lado
      cueva    murcielago  cuelga del techo y baja en picada cuando pasas debajo
@@ -8942,8 +8942,8 @@ const ENE_PUESTOS={   // Nivel 1 y Nivel 2 de cada mundo (sus grabaciones ya los
   lv.map=lv.map.map(f=>typeof f==='string'?f:f.join(''));
   for(const [c,r] of ENE_PUESTOS[id]){ const f=lv.map[r]; if(f&&f[c]==='.') lv.map[r]=f.slice(0,c)+'G'+f.slice(c+1); } } })();
 /* ============================================================
-   PANTALLA DEL NIVEL (Robo Misiones): juego más grande y decorado con el tema del mundo.
-   - #level[data-juego] deja que el CSS agrande el juego solo en Robo Misiones.
+   PANTALLA DEL NIVEL (Code Island): juego más grande y decorado con el tema del mundo.
+   - #level[data-juego] deja que el CSS agrande el juego solo en Code Island.
    - La misión se pliega (queda solo la meta) al pulsar ▶ Jugar; «📖 Ver misión» la abre otra vez.
    - Sobre el juego va una etiqueta de cuaderno con el mundo y el número del nivel (#stCap).
    ============================================================ */
@@ -8991,7 +8991,7 @@ function pnGarabatos(){
 }
 (function(){ const pa=pnAplicar; pnAplicar=function(){ pa.apply(this,arguments); try{ pnGarabatos(); }catch(e){} }; })();
 /* =========================================================
-   ROBO MISIONES · MODO AVENTURA
+   CODE ISLAND · MODO AVENTURA
    Juega seguidas las misiones ya ganadas, sin el editor, con lo que
    el alumno programó: vidas según la dificultad (23-dificultad.js),
    estrellas y puntaje. También sirve para jugar UNA misión con vidas
@@ -9203,7 +9203,7 @@ function avBotonMision(){
   const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();
 /* =========================================================
-   ROBO MISIONES · «TU PROPIO NIVEL» (CREAR Y RETAR) + FICHA
+   CODE ISLAND · «TU PROPIO NIVEL» (CREAR Y RETAR) + FICHA
    El alumno elige mundo, tamaño (corto, largo o vertical) y jugadores, dibuja su
    nivel (store.miNivel2) con las piezas y mecánicas del juego, lo juega con su robot
    y, cuando lo gana, lo comparte con un código corto (retoCodigo) que un compañero
@@ -9428,7 +9428,7 @@ function retoGanado(title){
   modal(`<h3>${title}</h3><p>🎯 ¡Superaste el reto de tu compañero en <b>${seg} s</b>! 🎉</p><p>Cuéntale tu tiempo, o crea tu propio nivel y rétalo tú.</p>`,
     [['Jugar otra vez','pill',()=>{closeModal(); stopGame();}],['🛠️ Crear mi nivel','big',()=>{closeModal(); openLevel(lvCrea,GL().indexOf(lvCrea));}]]);
 }
-// abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Robo Misiones el botón 🧪 lleva aquí
+// abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Code Island el botón 🧪 lleva aquí
 (function(){
   const abrir=openLevel;
   openLevel=function(lv,i){ return abrir(lv===lvCrea?lvMio:lv,i); };
@@ -9505,7 +9505,7 @@ function fichaHTML(){
   const d=datosFicha(), li=x=>`<li><b>${esc(x.cuando)}</b>: ${esc(x.hace)}</li>`;
   let img=''; try{ if(level&&level.editor) img=`<h2>🛠️ Mi nivel</h2><img src="${canvas.toDataURL('image/png')}" style="max-width:100%;border-radius:12px">`; }catch(e){}
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Ficha de habilidades</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;color:#1d1d1f}h1{color:#7d3cff}li{margin:4px 0}.caja{background:#f5f5f7;border-radius:12px;padding:12px 16px;white-space:pre-wrap}</style></head><body>
-  <h1>📋 Ficha de habilidades · Robo Misiones</h1>
+  <h1>📋 Ficha de habilidades · Code Island</h1>
   <p><b>${esc(d.quien||'(sin nombre)')}</b> · ${esc(d.f.fecha||'')}</p>
   <p>✅ Misiones ganadas: <b>${d.hechas}/${d.total}</b> · 🎮 Récord de la aventura: <b>${d.record}</b></p>
   <h2>🤖 Lo que programé en mi robot</h2><ul>${d.robot.map(li).join('')}</ul>
@@ -9570,7 +9570,7 @@ function tpPintar(){
   setInterval(tpPintar,400);
 })();
 /* =========================================================
-   ROBO MISIONES · DIFICULTAD (fácil, difícil, heavy)
+   CODE ISLAND · DIFICULTAD (fácil, difícil, heavy)
    - Aventura: se elige al empezar (AV.dif).
    - Práctica de una misión: solo en los mundos con `dificultad:true`
      (los mundos nuevos, después de los de aprender); se guarda en
@@ -9611,7 +9611,7 @@ function difPanel(){
   difConectar('difPractica',k=>{store.difPractica=k; save(); stopGame();});
 }
 /* =========================================================
-   ROBO MISIONES · ARTE (encargo 2 del profesor, docs/graficos/prompt-svg-8egb-v2.md)
+   CODE ISLAND · ARTE (encargo 2 del profesor, docs/graficos/prompt-svg-8egb-v2.md)
    - artW(): nombre del arte del mundo (theme.art, o meadow/cave/ice/factory).
    - artVar(): variante de fondo de la misión ('', '_2', '_3'), según su
      posición dentro del mundo (o level.bg), para que no se vean iguales.
@@ -9720,7 +9720,7 @@ function drawLuciernagas(){
   ctx.globalAlpha=1;
 }
 /* =========================================================
-   ROBO MISIONES · NIVELES LARGOS (tipo plataforma con cámara)
+   CODE ISLAND · NIVELES LARGOS (tipo plataforma con cámara)
    - lv.long=true: un solo robot, la cámara lo sigue y las estrellas
      son bonus (no hacen falta para ganar).
    - '$' en el mapa = estación. lv.stations[k] (de izquierda a derecha):
@@ -9985,7 +9985,7 @@ function abrirNivel(lv,i){
 function estAbrir(lv){ if(lv) EST.cp[lv.id]=null; EST.pausa=false; EST.nuevos=[]; }
 /* =========================================================
    MAPA DE MUNDOS (estilo «cuaderno de aventura»)
-   Para los juegos de OW_JUEGOS (por ahora 8.º · Robo Misiones):
+   Para los juegos de OW_JUEGOS (por ahora 8.º · Code Island):
    1) mapa general: una isla por mundo, unidas por una ruta de puntitos;
    2) mapa de la isla: los niveles son puntos de un camino y el robot
       camina de uno a otro (flechas ← →, clic o toque; Enter = jugar).
@@ -11006,7 +11006,7 @@ function exportarNotas(gs){
 /* --- ver los programas de un grupo (solo lectura) --- */
 const ROBOT_JUEGO={robot:'robo',robot2:'robo2',robotH:'huerto',robotB:'brawl',robotF:'futbol',robotC:'ciudad',robotM:'mina',robotK:'cocina'};
 function misionPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id); if(l) return {g:GAMES[g],l};} return null;}
-// ficha de habilidades que el grupo llenó en el nivel final de Robo Misiones (texto de alumnos: siempre con esc)
+// ficha de habilidades que el grupo llenó en el nivel final de Code Island (texto de alumnos: siempre con esc)
 function fichaPanel(f){
   if(!f||typeof f!=='object') return '';
   return `<details class="p-ficha" open><summary>📋 Ficha de habilidades ${f.fecha?'· '+esc(f.fecha):''}</summary>
@@ -11061,7 +11061,7 @@ $('pSalir').onclick=()=>{pToken=null; pCurso=null; try{sessionStorage.removeItem
 $('btnPanel').onclick=()=>abrirPanel();
 $('btnPanel').classList.toggle('oculto',!SERVIDOR);
 /* =========================================================
-   PERSONALIZAR EL ROBOT (8.º, Robo Misiones)
+   PERSONALIZAR EL ROBOT (8.º, Code Island)
    store.look = {color, acc:{cabeza,cara,cuello,espalda}, pj}
    Es del grupo: viaja con el progreso (cuentas) como lo demás del store.
    - Colores: cambian los colores clave de los SVG (#0A84FF y su sombra #0062CC).
@@ -11592,7 +11592,7 @@ function accesoriosIlus(p,pose,x,y,R,cual){
   }
 }
 /* ============================================================
-   AVATAR DE CADA ALUMNO (Robo Misiones, diciembre 2026, pedido del profesor)
+   AVATAR DE CADA ALUMNO (Code Island, diciembre 2026, pedido del profesor)
    - Con cuenta, cada integrante del grupo tiene SU avatar: personaje, color, accesorios (solo el robot),
      marco del retrato e insignia. Es el personaje con el que juega (jugador 1) y el que camina en el mapa.
    - Lo que se puede elegir se gana con el progreso del GRUPO (todos desbloquean lo mismo; cada uno elige lo suyo).
@@ -11800,7 +11800,7 @@ if(typeof iniciarSesion==='function'){
   iniciarSesion=function(c){
     const r=isBase.apply(this,arguments);
     try{ avBoton(); const L=avatarDe(c.usuario);
-      if(!L._t&&typeof toast==='function') setTimeout(()=>{ if(avUsuario()===c.usuario&&!look()._t) toast('🎨 ¡Arma tu avatar! Toca «Mi avatar» en el mapa de Robo Misiones'); },600);
+      if(!L._t&&typeof toast==='function') setTimeout(()=>{ if(avUsuario()===c.usuario&&!look()._t) toast('🎨 ¡Arma tu avatar! Toca «Mi avatar» en el mapa de Code Island'); },600);
     }catch(e){}
     return r;
   };
@@ -11868,7 +11868,7 @@ function capaPisos(){
   return true;
 }
 /* =========================================================
-   ROBO MISIONES · CAJONES Y HOJA GRANDE (pedido del profesor, diciembre 2026)
+   CODE ISLAND · CAJONES Y HOJA GRANDE (pedido del profesor, diciembre 2026)
    - «Hoja grande»: clic en el robot (con el juego parado) o en el botón 🔍 de la barra:
      la hoja de bloques se agranda y el juego queda pequeño. Otro clic vuelve.
    - Cajones: las teclas del robot se ordenan solas en columnas con nombre
@@ -11989,8 +11989,8 @@ function hojaPoner(on){ const el=$('level'); if(el&&el.classList.contains('hoja-
   const bp=$('btnPlay'); if(bp) bp.addEventListener('click',()=>setTimeout(()=>{ try{ if(playing&&hojaAuto()){ hojaPoner(false); if(typeof pnPlegar==='function') pnPlegar(true); } }catch(e){} },0));
 })();
 /* =========================================================
-   BIENVENIDA DE ROBO MISIONES (diciembre 2026)
-   La app es solo Robo Misiones: la portada es un libro de aventuras abierto sobre el
+   BIENVENIDA DE CODE ISLAND (diciembre 2026)
+   La app es solo Code Island: la portada es un libro de aventuras abierto sobre el
    pupitre. Página izquierda: la ilustración de la portada y las 8 islas (abiertas,
    ganadas o con candado). Página derecha: título, progreso del grupo, «▶ Jugar» y los
    atajos a Aventura, Crear y retar y Mi robot.
@@ -12319,10 +12319,10 @@ function movEnemigo(e,cx,fy,vuela){
    ========================================================= */
 const APR_KEY='robomisiones_aprende';   // clave vieja (antes de las notas): se pasa a store.apr una vez
 const APR={lec:null,pag:0,t:[],tecla:null,juego:'robo'};
-// tres juegos con Aprende: Robo Misiones (LECCIONES, 8.º), Cocina Bot (LECCIONES_CO, 9.º, 48-aprende-cocina.js) y Brawl Bots
+// tres juegos con Aprende: Code Island (LECCIONES, 8.º), Cocina Bot (LECCIONES_CO, 9.º, 48-aprende-cocina.js) y Brawl Bots
 // (LECCIONES_BR, 10.º, 46-aprende-brawl.js). pre: con qué empieza el id de sus lecciones (así viajan en store.apr)
 const APR_JUEGOS={
-  robo:{pre:null,nombre:'Robo Misiones',curso:'',lecs:()=>LECCIONES},
+  robo:{pre:null,nombre:'Code Island',curso:'',lecs:()=>LECCIONES},
   cocina:{pre:'kl_',nombre:'Cocina Bot',curso:'9.º ',lecs:()=>LECCIONES_CO},
   brawl:{pre:'br_',nombre:'Brawl Bots',curso:'10.º ',lecs:()=>LECCIONES_BR},
 };
@@ -12939,7 +12939,7 @@ Object.assign(DEFS,{
 });
 for(const k of ['ap_paso','ap_saltar','ap_avanzar','ap_luz_on','ap_luz_off','ap_abrir','ap_cerrar','ap_recoger','ap_codigo','ap_roca','ap_pared','ap_meta','ap_gema','ap_boton','ap_oscuro','ap_puerta','ap_numa','ap_numb']) ORDER.push(k);
 
-/* --- los 40 ejercicios (5 por lección, de fácil a extremo; world = id de la lección = id del mundo de Robo Misiones) --- */
+/* --- los 40 ejercicios (5 por lección, de fácil a extremo; world = id de la lección = id del mundo de Code Island) --- */
 const AP_COMUN=['inicio'];
 const AP_DEF={players:1,noKeys:true,zone:'nivel',chips:[],sinMapa:true};
 const apRocas=(desde,hasta,n)=>{ // n rocas al azar entre dos casillas, separadas por 3 o más (así cabe saltar y dar un paso)
@@ -14976,8 +14976,8 @@ function simCoFun(el){
   pinta();
 }
 const GAMES={
-  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
-  robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
+  robo:{id:'robo',name:'Code Island',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo2:{id:'robo2',name:'Code Island 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
   brawl:{id:'brawl',name:'Brawl Bots',grade:'10.º EGB',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
@@ -14989,7 +14989,7 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-/* Diciembre 2026 (pedido del profesor): la app es SOLO Robo Misiones. Los demás juegos siguen en el código
+/* Diciembre 2026 (pedido del profesor): la app es SOLO Code Island. Los demás juegos siguen en el código
    y en las pruebas, pero no salen en la portada (ver docs/JUEGOS-PAUSADOS.md). Para volver a mostrarlos,
    pásalos de JUEGOS_PAUSADOS a GAME_ORDER y pon SOLO_ROBO en false. */
 const SOLO_ROBO=true;

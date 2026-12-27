@@ -1,5 +1,5 @@
 """
-Genera el PDF «Robo Misiones · Fichas de clase» (las 8 lecciones de «📘 Aprende», una por isla).
+Genera el PDF «Code Island · Fichas de clase» (las 8 lecciones de «📘 Aprende», una por isla).
 
 Las fichas salen del mismo código de la app (LECCIONES y aprFicha en src/js/43-aprende.js):
 explicación con ejemplos de la vida, los bloques de verdad, un dibujo para trabajar en papel,
@@ -15,9 +15,9 @@ import os, pathlib, subprocess, sys
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SALIDA = RAIZ / "entregas" / "Robo-Misiones-fichas-de-clase.pdf"
+SALIDA = RAIZ / "entregas" / "Code-Island-fichas-de-clase.pdf"
 PIE = ('<div style="width:100%;font-size:8px;color:#76583a;text-align:center;font-family:sans-serif">'
-       'Robo Misiones · Fichas de clase · hoja <span class="pageNumber"></span> de <span class="totalPages"></span></div>')
+       'Code Island · Fichas de clase · hoja <span class="pageNumber"></span> de <span class="totalPages"></span></div>')
 
 
 def main():

@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · CAMINO «SOLO» (bifurcación de cada mundo)
+   CODE ISLAND · CAMINO «SOLO» (bifurcación de cada mundo)
    Después del Nivel 2 el mapa se divide: «Con compañero» (3 cooperativos) o
    «Solo» (2 niveles VERTICALES para un jugador). Cualquiera de los dos abre el
    jefe (isUnlocked en 05-pantallas.js). Cada mundo trae una mecánica:
