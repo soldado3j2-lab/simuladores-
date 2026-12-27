@@ -1,12 +1,18 @@
-# Plan: juego de leyendas del Ecuador (9.º EGB) · propuesta, 27 de diciembre de 2026
+# Plan: «Ñawpa: Ecuadorian Legends» (9.º EGB) · propuesta, segunda versión, 27 de diciembre de 2026
 
-Juego de plataformas entre **Code Island** (8.º) y **Kipu y Sisa por el Ecuador** (10.º). Cada mundo es **una leyenda ecuatoriana**, y sus niveles cuentan esa historia. Reemplaza a Cocina Bot. Nombre por decidir; en este plan se llama «Leyendas».
+Juego de plataformas entre **Code Island** (8.º) y **Kipu y Sisa por el Ecuador** (10.º). Cada mundo es **una leyenda ecuatoriana**, y sus niveles cuentan esa historia. Reemplaza a Cocina Bot.
+
+**La idea en una frase:** tú juegas siempre con el teclado, y programas a tus enemigos.
+
+**El nombre (propuesto).** El *ñawpa rimay* es el nombre kichwa de los relatos antiguos: mitos y leyendas que cuentan los mayores. *Ñawpa* se refiere al tiempo antiguo. Se lee «ñaupa». Otras opciones: «Ñawpa Rimay» o «Ñawpa Legends». Conviene que un kichwahablante lo revise. En archivos y enlaces se escribe `nawpa`.
 
 ## 1. Lo que ya decidió el profesor
 
 - Plataformas de lado, tipo Mario Bros., con la calidad de Code Island **como mínimo**.
 - Todo es del Ecuador: personajes, enemigos, fondos y objetos.
-- Empieza con teclado y termina con el programa como parte central.
+- **Se juega con el teclado de principio a fin.** Lo automático son los enemigos, los personajes del escenario y los jefes, y eso es lo que se programa.
+- Al vencer a un jefe, el alumno puede **programarlo para hacerlo más difícil**.
+- El nombre mezcla inglés o español con kichwa u otro idioma del Ecuador.
 - Cada leyenda tiene unos 5 o 6 niveles individuales y 2 o 3 cooperativos extras.
 - Los personajes cambian según la leyenda.
 - El fondo son **4 dibujos que se mueven a distinta velocidad**.
@@ -15,54 +21,76 @@ Juego de plataformas entre **Code Island** (8.º) y **Kipu y Sisa por el Ecuador
 
 Todo lo demás es propuesta.
 
-## 2. Las leyendas y cómo se suelta el teclado
+## 2. Cómo se juega y qué se programa
 
-| N.º | Leyenda | Lugar | Concepto principal | Qué trabaja solo |
+Cada nivel tiene tres momentos:
+
+1. **Juega.** Los enemigos vienen con un programa muy simple, a la vista. El personaje ya sabe moverse: eso se aprendió en 8.º.
+2. **Programa.** Hay un punto que no se pasa con los enemigos como vienen. Hay que cambiarles el programa.
+3. **Vuelve a jugar**, contra lo que él mismo programó.
+
+**Por qué hace falta programar:** en este juego los enemigos también son **herramientas**. Sirven de escalón, cargan cosas, pisan botones y empujan. Un diablillo que camina mal se cae; uno bien programado te lleva al otro lado, aunque si lo tocas de frente te hace daño.
+
+### La revancha: tu propio jefe
+
+Al vencer a un jefe se ganan dos cosas: **un poder** para el personaje y **el programa del jefe**, abierto para cambiarlo.
+
+- **Arma su comportamiento** con bloques: volar a (x, y), lanzar, embestir, llamar ayudantes, esperar, y sensores de distancia y de vida.
+- **Cada ataque avisa antes.** El aviso viene dentro del bloque y no se puede quitar. Así siempre es justo.
+- **El jefe tiene energía.** Cada ataque gasta y se recupera con el tiempo. No se puede atacar sin parar: hay que pensar una estrategia.
+- **Para compartirlo, primero tienes que vencerlo tú.** Es la regla de Super Mario Maker, y evita los jefes imposibles.
+- **Otros grupos lo enfrentan** con un código, como en «Crear y retar» de Code Island. Se guarda cuántos cayeron y quién lo venció.
+
+El motor ya tiene la base: en el Taller de NPC de Code Island los enemigos corren un programa de bloques mientras el alumno juega con el teclado.
+
+### Las seis leyendas
+
+| N.º | Leyenda | Lugar | Concepto principal | Qué se programa |
 |---|---|---|---|---|
-| 1 | **Cantuña** | Quito, San Francisco | Repaso y **coordenadas (x, y)** | Un diablillo ayudante |
-| 2 | **El Padre Almeida** | Quito, San Diego | **Objetos con su programa y mensajes** | Puertas, escaleras y faroles |
-| 3 | **El gallo de la Catedral** | Quito, los tejados | **Repetir dentro de repetir** | Plataformas y campanas |
-| 4 | **El Riviel** | Ríos de Esmeraldas | **Variables y operaciones** | La canoa y la luz |
-| 5 | **La Dama Tapada** | Guayaquil, Las Peñas | **Sensores y repetir hasta que** | El personaje, en la mitad de cada nivel |
-| 6 | **Etsa e Iwia** | Amazonía, pueblo shuar | **Estados y bloques propios** | El personaje, todo el nivel |
+| 1 | **Cantuña** | Quito, San Francisco | **Patrullas y coordenadas (x, y)** | Burro de carga, grúa y diablillos |
+| 2 | **El Padre Almeida** | Quito, San Diego | **Mensajes** | Guardianes que se avisan entre ellos, puertas y faroles |
+| 3 | **El gallo de la Catedral** | Quito, los tejados | **Repetir dentro de repetir** | Bandadas y ataques con ritmo |
+| 4 | **El Riviel** | Ríos de Esmeraldas | **Variables y operaciones** | Vida, energía y velocidad de los enemigos |
+| 5 | **La Dama Tapada** | Guayaquil, Las Peñas | **Comparar, y/o/no, azar** | Enemigos que miran, persiguen y engañan |
+| 6 | **Etsa e Iwia** | Amazonía, pueblo shuar | **Estados y bloques propios** | Un jefe completo, desde cero |
 
-- **Leyendas 1 y 2:** el alumno maneja, y programa ayudantes.
-- **Leyendas 3 y 4:** maneja, pero sin su programa el escenario no se mueve.
-- **Leyendas 5 y 6:** el personaje camina solo. El nivel cambia en cada intento (huecos, alturas, enemigos) y el mismo programa debe ganar siempre.
-
-Lo que ya saben viene listo. Solo lo nuevo se programa de cero.
+**Hacia 10.º:** quien programa enemigos que deciden solos llega preparado para Kipu y Sisa, donde los robots trabajan sin teclado.
 
 **Cuidados con las historias**
-- En el Padre Almeida y el gallo se quita el alcohol: uno se escapa a tocar la guitarra y el otro es un fanfarrón que se burla del gallo. En el juego no se trepa la imagen de Cristo; se sale por la ventana.
-- Etsa e Iwia es mitología shuar viva. Antes de dibujarla conviene consultarla con alguien del pueblo shuar.
-- Otras de Quito para después: Bella Aurora y la casa 1028, y la olla del Panecillo.
+- En el Padre Almeida y el gallo se quita el alcohol: uno se escapa a tocar la guitarra y el otro es un fanfarrón que se burla del gallo. No se trepa la imagen de Cristo; se sale por la ventana.
+- Etsa e Iwia es mitología shuar viva. Los juegos Never Alone (pueblo iñupiat) y Mulaka (pueblo tarahumara) se hicieron con gente de esas comunidades; aquí conviene igual.
+- Para después: Bella Aurora y la casa 1028, y la olla del Panecillo.
 
 ## 3. Leyenda 1: Cantuña
 
 **La historia.** Cantuña debe terminar el atrio de San Francisco y no le alcanza el tiempo. Pacta con el diablo: su alma, a cambio de terminar antes del amanecer. Los diablillos construyen toda la noche. Cantuña esconde **una piedra**, la obra queda incompleta y se salva. Hay varias versiones; esta es la más contada.
 
-**Por qué sirve para programar:** los diablillos **obedecen al pie de la letra**. Hacen lo que dice el programa, no lo que uno quiso decir. Son los primeros ayudantes automáticos del juego.
+**Por qué sirve para programar:** los diablillos **obedecen al pie de la letra**. Hacen lo que dice el programa, no lo que uno quiso decir.
 
 ### Niveles individuales
 
+Todos se juegan con teclado.
+
 | Nivel | Qué pasa | Mecánica principal | Qué programa |
 |---|---|---|---|
-| 1. **El encargo** | Día en la plaza. Subir por los andamios con las primeras piedras | Andamios y **poleas** que suben de un lado y bajan del otro | Repaso de teclas; mira su x, y en pantalla |
-| 2. **La cantera** | En las faldas del Pichincha, a buscar piedra | **Carreta sobre rieles**, rocas que ruedan, piso que se rompe | Una grúa: «ir a x, y» para soltar la piedra donde falta el puente |
-| 3. **El pacto** | Cae la noche y aparece el diablo | Plataformas que **aparecen y desaparecen** con las antorchas | Su primer **diablillo**: lleva una piedra a (x, y) sin teclas |
-| 4. **Mil diablillos** | La obra crece mientras uno sube. Nivel **vertical**, de 3 pantallas | **Bloques que se construyen solos**, grúas que giran, campana que se balancea | Un diablillo que arma una escalera: una x y una y por escalón |
-| 5. **Antes del gallo** | Amanece. Carrera por los tejados con la luz del sol detrás | **Pantalla que avanza sola**, tejas que se caen, cuerdas para balancearse | Tramo final sin teclas: Cantuña lo cruza con su programa |
-| 6. **Jefe: La última piedra** | Contra el diablo | Ver abajo | Todo junto |
+| 1. **El encargo** | Día en la plaza. Subir por los andamios | **Poleas**: un lado baja y el otro sube | El burro de carga: va y viene entre dos x, y te lleva encima |
+| 2. **La cantera** | A buscar piedra en las faldas del Pichincha | **Carreta sobre rieles** y piso que se rompe | La grúa: «ir a x, y» para poner la piedra que falta en el puente |
+| 3. **El pacto** | Cae la noche y aparece el diablo | Plataformas que **aparecen con el ritmo** de las antorchas | Su primer diablillo: patrulla sin caerse y pisa el botón |
+| 4. **Mil diablillos** | La obra crece mientras subes. Nivel **vertical**, de 3 pantallas | **Rebotar en los enemigos** y campana que se balancea | Los diablillos construyen tu escalera: una x y una y por escalón |
+| 5. **Antes del gallo** | Amanece. Carrera por los tejados | **Algo te persigue**, tejas que caen y cuerdas | Las gárgolas: cada cuánto escupen. Su chorro te empuja hacia arriba |
+| 6. **Jefe: La última piedra** | Contra el diablo | Ver abajo | Tu diablillo, y después el diablo |
 
 ### El jefe: «El Diablo del Pacto»
 
 El nivel se llama **«La última piedra»** y ocupa toda la pantalla, en tres partes:
 
-1. **En el cerro.** El diablo vuela y lanza bolas de fuego. Hay que llevarlo debajo de la campana y soltarla: el golpe lo marea. Tres veces.
-2. **La bajada.** Cae hacia la ciudad y el jugador lo persigue saltando entre bloques que caen.
-3. **En el atrio.** Los diablillos ponen piedra tras piedra, y un contador muestra cuántas faltan. El alumno programa a **su** diablillo para que esconda la última en un lugar (x, y) que cambia en cada intento. Canta el gallo, falta una piedra y el diablo se va en una nube de humo.
+1. **En el cerro.** El diablo vuela y lanza bolas de fuego. Hay que devolverle una de un golpe o llevarlo debajo de la campana. Tres veces y queda mareado.
+2. **La bajada.** Cae hacia la ciudad y lo persigues saltando entre bloques que caen.
+3. **En el atrio.** Los diablillos ponen piedra tras piedra, y un contador muestra cuántas faltan. Mientras lo esquivas, el diablillo que programaste esconde la última en un lugar (x, y) que cambia en cada intento. Canta el gallo, falta una piedra y el diablo se va en una nube de humo.
 
-Se gana **con astucia, no con golpes**, igual que en la leyenda. El cerro puede ser el Panecillo, dibujado **sin la Virgen**, que se construyó siglos después.
+Se gana **con astucia**, igual que en la leyenda. El cerro puede ser el Panecillo, dibujado **sin la Virgen**, que se construyó siglos después.
+
+**La revancha.** Se abre su programa: «por siempre: volar arriba, lanzar, esperar 2». El alumno lo mejora, por ejemplo: «si la distancia es menor que 5, embestir; si no, lanzar». Después lo vence y lo comparte.
 
 ### Cooperativos (extras)
 
@@ -70,53 +98,80 @@ Se gana **con astucia, no con golpes**, igual que en la leyenda. El cerro puede 
 |---|---|
 | C1. **La polea de dos** | Uno baja para que el otro suba, y luego se turnan |
 | C2. **La cuerda** | Van atados: uno se sostiene y el otro se balancea |
-| C3. **Las campanas** | Las dos tienen que sonar a la vez; se avisan con mensajes |
+| C3. **Las campanas** | Las dos tienen que sonar a la vez, desde los dos extremos de la pantalla |
+
+Los dos juegan con teclado. En la revancha, además, uno puede programar al jefe y el otro enfrentarlo.
 
 ### Personajes
 
 - **Cantuña:** joven indígena, constructor, con poncho corto y cincel.
 - **Compañera del cooperativo:** aprendiz de la obra, inventada para el juego. Nombre por decidir.
 - **Enemigos:** diablillos cargadores, diablillos con alas, murciélagos del campanario y gárgolas que escupen agua.
-- **Ayudante:** un diablillo pequeño y torpe que obedece al alumno.
+- **Se programan:** el burro, la grúa, las gárgolas y un diablillo pequeño y torpe.
 - **Jefe:** el Diablo del Pacto, elegante, con capa y contrato en la mano. Gracioso, no de terror.
 
-## 4. Mecánicas
+## 4. Mecánicas: qué hacen los mejores juegos y qué tomamos
 
-**Cómo se arma cada nivel** (el método de Koichi Hayashida, de Nintendo): se **presenta** la mecánica sin peligro, se **desarrolla**, se le da un **giro** y se **cierra**. Celeste hace algo parecido: después de enseñar una mecánica, la mezcla con las anteriores. Por eso cada nivel tiene **una mecánica principal** y repite una o dos de antes.
+### Lo que enseñan esos juegos
 
-La lista junta lo que ya hace el motor de Code Island con mecánicas conocidas del género. ✅ ya existe · 🔧 se adapta · 🆕 nueva
+- **Una idea por nivel.** Nintendo la presenta sin peligro, la desarrolla, le da un giro y la cierra. Celeste además la mezcla después con las anteriores.
+- **El escenario sorprende.** En Super Mario Bros. Wonder una flor cambia las reglas a mitad del nivel: estampidas, plantas que cantan, uno mismo convertido en Goomba.
+- **Muchas ideas, usadas poco tiempo.** Una crítica resume It Takes Two así: treinta mecánicas, y suelta cada una antes de que aburra.
+- **Los controles perdonan.** Maddy Thorson, de Celeste, explica varias trampas a favor del jugador: poder saltar un instante después de salir del borde, y recordar el salto si se apretó un poco antes de caer.
+- **Los jefes avisan.** En Cuphead casi todos los ataques se anuncian, y los más difíciles, con más tiempo. Cada jefe cambia de forma en fases.
+- **Cambiar solo números motiva menos.** Un estudio sobre modificar juegos en clase encontró más interés cuando los alumnos ponían ideas propias. Por eso el jefe se programa con bloques y no con botones de «más rápido» o «más vida».
 
-| Mecánica | Estado | Se puede programar | Dónde |
-|---|---|---|---|
-| **Suben y bajan** | | | |
-| Ascensor | ✅ | «subir hasta y = …» | Cantuña 4 |
-| Polea doble: un lado baja y el otro sube | 🆕 | Cuánto peso va en cada lado | Cantuña 1, C1 |
-| Resorte (toldos del mercado) | ✅ | La fuerza | Gallo |
-| Corriente de aire | ✅ | Cuándo sopla | Gallo |
-| Agua que sube y baja (marea) | 🆕 | «repetir hasta que nivel = …» | Riviel |
-| **Se mueven y giran** | | | |
-| Plataforma que va y viene | 🔧 | De qué x a qué x | Almeida |
-| Rueda con plataformas | 🆕 | La velocidad | Gallo |
-| Grúa que carga cosas | 🆕 | «ir a x, y», agarrar y soltar | Cantuña 2 y 4 |
-| Cuerda para balancearse | 🔧 (hoy solo se trepa) | Cuándo soltarse | Cantuña 5, C2 |
-| Campana que se balancea | 🆕 | Cada cuánto suena | Cantuña 4 y jefe |
-| **Aparecen, caen o se rompen** | | | |
-| Piso que se cae al pisarlo | ✅ | | Cantuña 2 y 5 |
-| Plataformas que prende una luz | 🔧 | El ritmo, con «esperar» | Cantuña 3 |
-| Bloques que se construyen solos | 🆕 | Dónde y en qué orden | Cantuña 4 |
-| **Llevan al jugador** | | | |
-| Carreta sobre rieles | 🆕 | Frenar y cambiar de riel | Cantuña 2 |
-| Canoa en el río | 🆕 | Remar y cuidar la carga | Riviel |
-| Cañón de fuegos artificiales | 🆕 | El ángulo y la fuerza | Gallo |
-| Pantalla que avanza sola | 🆕 | | Cantuña 5 |
-| **Cambian las reglas** | | | |
-| Oscuridad y linterna | ✅ | Batería | Riviel |
-| Zona sin teclas | ✅ | Todo | Al final de cada leyenda |
-| Esconderse de una mirada | 🆕 | «si me mira → quieto» | Dama Tapada |
-| Sombras: solo se ven las siluetas | 🆕 | | Etsa e Iwia |
-| Nivel que cambia en cada intento | 🔧 | Todo | Leyendas 5 y 6 |
+### Las que elegimos
 
-**Regla para no ocupar solo el piso.** Hoy la pantalla mide 20 × 12 casillas y muchos niveles usan las de abajo. Aquí:
+La búsqueda confirmó los ejemplos marcados con •. Los demás salen de lo que se conoce del género, porque desde aquí no se pudieron abrir las guías nivel por nivel.
+**Estado:** ✅ ya está en el motor · 🔧 se adapta · 🆕 nueva
+
+| Mecánica | Quién la hace bien | Cómo la mejoramos aquí | Estado | Dónde |
+|---|---|---|---|---|
+| **Usar enemigos** | | | | |
+| Agarrar a un enemigo para lanzarlo o saltar más | Klonoa • | El enemigo lo programó el alumno | 🆕 | Cantuña 4 |
+| Rebotar golpeando hacia abajo | Hollow Knight •, Shovel Knight | También rebota en campanas y faroles | 🆕 | Cantuña 4 y 5 |
+| Devolver un disparo o impulsarse con él | Ori • | Sirve contra el jefe | 🆕 | Cantuña, jefe |
+| Montarse en un personaje | Yoshi, Donkey Kong | El burro va donde dice su programa | 🔧 | Cantuña 1 |
+| **Suben y bajan** | | | | |
+| Polea de dos lados | New Super Mario Bros. | El peso de las piedras cuenta | 🆕 | Cantuña 1, C1 |
+| Plataformas que van y vienen, ascensor | Todos | Las mueve un personaje programado | ✅ | Todas |
+| Agua que sube y te persigue | Ori • | La marea del río | 🆕 | Riviel |
+| Ola gigante: buscar refugio a tiempo | Donkey Kong Country Returns • | La creciente del río | 🆕 | Riviel |
+| **Se mueven y giran** | | | | |
+| Cuerdas para balancearse | Donkey Kong | Cuerdas de obra y de campana | 🔧 | Cantuña 5, C2 |
+| Rueda con plataformas | Donkey Kong | Castillo de fuegos artificiales | 🆕 | Gallo |
+| Viento que empuja | Celeste • | Viento entre las torres | 🔧 | Gallo |
+| **Aparecen, caen, se rompen** | | | | |
+| Piso que se cae | Todos | Tejas de barro | ✅ | Cantuña 2 y 5 |
+| Bloques que aparecen con ritmo | Mega Man | Los prenden las antorchas | 🔧 | Cantuña 3 |
+| Escenario que se construye mientras subes | Pocos | **Es nuestra mecánica especial** | 🆕 | Cantuña 4 |
+| **Llevan al jugador** | | | | |
+| Carreta que salta rieles | Donkey Kong • | Carreta de cantera | 🆕 | Cantuña 2 |
+| Barril cañón | Donkey Kong • | Cohete de fiesta de pueblo | 🆕 | Gallo |
+| Canoa | Rayman | Con carga que pesa | 🆕 | Riviel |
+| **Cambian el juego** | | | | |
+| Algo te persigue | Ori •, Donkey Kong • | El amanecer | 🔧 | Cantuña 5 |
+| Nivel al ritmo de la música | Rayman Legends •, Donkey Kong • | Pasacalle, bomba o marimba, compuestos para el juego | 🆕 | Gallo, Riviel |
+| Solo se ven siluetas | Donkey Kong • | Con el sol de Etsa detrás | 🆕 | Etsa e Iwia |
+| Esconderse de una luz o de una mirada | Rayman Legends | La mirada la programa el alumno | 🆕 | Almeida, Dama Tapada |
+| Las reglas cambian de golpe | Mario Wonder • | El momento mágico de cada leyenda | 🆕 | Uno por leyenda |
+| Controlar a otro personaje | Mario Wonder •, Inside • | Ser un diablillo por un rato | 🆕 | Cantuña 4 |
+| **Para dos** | | | | |
+| Ir atados y balancearse | Unravel Two • | Cuerda de obra | 🆕 | C2 |
+| Subirse uno en otro, empujar juntos | Pico Park • | | ✅ | C1 |
+| Dos personajes con habilidades distintas | Never Alone • | Uno trepa y el otro carga | 🆕 | Riviel |
+| **Premios** | | | | |
+| Ganar el poder del jefe | Mega Man • | Y también su programa | 🆕 | Todas |
+| Vencer tu creación antes de compartirla | Super Mario Maker • | | 🔧 | Revancha |
+
+### Los controles, primero
+
+Antes de los niveles se ajusta cómo se siente saltar: los dos perdones de Celeste, el salto más alto si se mantiene la tecla y un pequeño empujón al rozar una esquina. Hoy el motor no los tiene. Se activan solo en este juego, para no cambiar los niveles ya probados de Code Island.
+
+### Para no ocupar solo el piso
+
+Hoy la pantalla mide 20 × 12 casillas y muchos niveles usan las de abajo. Aquí:
 - cada pantalla tiene **tres alturas** con algo que hacer (abajo, medio y arriba);
 - siempre hay **por lo menos dos cosas moviéndose**, y una es la mecánica principal;
 - hay un camino fácil y otro más alto, con premios;
@@ -146,7 +201,7 @@ Cada personaje lleva las 18 poses de Code Island: quieto, caminar 1 y 2, saltar,
 |---|---|
 | Fondos: plaza de día, cantera, obra de noche y cerro (4 capas cada uno) | 16 |
 | Cantuña y su compañera (20 poses cada uno) | 40 |
-| Diablillo ayudante, cargador, con alas; murciélago y gárgola (4 poses cada uno) | 20 |
+| Burro, diablillo cargador, diablillo con alas, murciélago y gárgola (4 poses cada uno) | 20 |
 | El Diablo del Pacto | 10 |
 | Pisos y rellenos (piedra, madera, tejas) | 15 |
 | Objetos: polea, grúa, campana, carreta, rieles, antorcha, piedra, contrato… | 20 |
@@ -157,26 +212,36 @@ Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una e
 ## 7. Cómo se construye
 
 - Usa el **mismo motor y los mismos bloques** de Code Island, y las mismas cuentas y panel. Así los alumnos no se pierden y todo se corrige una sola vez.
-- Sale como **su propio archivo HTML**, para que Code Island no pese más. En la portada tendrá su tarjeta y el enlace `/noveno`.
-- Cada nivel se prueba solo: con la solución gana y sin el concepto no gana.
+- Sale como **su propio archivo HTML**, para que Code Island no pese más. En la portada tendrá su tarjeta y el enlace `/nawpa`.
+- Cada nivel se prueba solo: con los enemigos bien programados se gana, y como vienen de fábrica, no.
 
 | Fase | Qué se entrega |
 |---|---|
-| 1 | **Nivel de prueba** de Cantuña con las 4 capas, la polea, la grúa y el diablillo ayudante, con dibujos provisionales. Aquí se decide si se siente bien |
-| 2 | Los 6 niveles de Cantuña y el jefe, con el arte definitivo |
-| 3 | Los 3 cooperativos y el Aprende de coordenadas |
-| 4 | Se prueba con un curso y se corrige |
-| 5 en adelante | Las otras cinco leyendas, una por fase |
+| 1 | **Nivel de prueba** de Cantuña, con dibujos provisionales: controles nuevos, 4 capas de fondo, polea, burro programable y rebote en los enemigos. Aquí se decide si se siente bien |
+| 2 | **Prueba del jefe:** el diablo con una fase y su revancha programable. Es la idea más importante y hay que probarla pronto |
+| 3 | Los 6 niveles de Cantuña con el arte definitivo |
+| 4 | Los 3 cooperativos, compartir jefes con código y el Aprende |
+| 5 | Se prueba con un curso y se corrige |
+| 6 en adelante | Las otras cinco leyendas, una por fase |
 
-## 8. Falta decidir
+## 8. Qué hace falta para empezar
 
-1. El nombre del juego. Ideas: «Leyendas», «Code Leyendas» o «Tierra de Leyendas».
-2. Si las seis leyendas y su orden están bien.
-3. El nombre de la compañera de Cantuña.
+**Para la fase 1 solo hace falta que el profesor apruebe este plan.** Los dibujos provisionales se hacen con código.
+
+Mientras tanto, y sin apuro:
+1. Confirmar el nombre.
+2. Los 5 dibujos del encargo `graficos/prompt-leyendas-1.md`.
+3. Saber qué computadora tiene el laboratorio (procesador y memoria), o abrir ahí el nivel de prueba, para ver si las 4 capas van fluidas.
+4. El nombre de la compañera de Cantuña.
 
 ## Fuentes
 
 - Cantuña: [Cultura Genial](https://www.culturagenial.com/es/leyenda-de-cantuna/), [El Comercio](https://www.elcomercio.com/actualidad/quito/leyenda-de-cantuna-se-cuenta/), [revista Pucara](https://publicaciones.ucuenca.edu.ec/ojs/index.php/pucara/article/view/4012/4055)
 - Otras leyendas: [Primicias, el gallo de la Catedral](https://www.primicias.ec/nota_comercial/hablemos-de/asi-se-vive/cultura/el-gallo-de-la-catedral), [Elyex, el Padre Almeida](https://elyex.com/leyenda-del-padre-almeida-resumen-corto/), [Primicias, la Dama Tapada](https://primicias.ec/noticias/entretenimiento/leyendas-terror-miedo-ecuador-dama-tapada), [Wikipedia, el Riviel](https://wikipedia.com/wiki/Riviel), [USC, Etsa e Iwia](https://folklore.usc.edu/etsa/)
+- Nombre: [UASB, los ñawpa rimay de Cotacachi](https://repositorio.uasb.edu.ec/handle/10644/6637), [colección Aya Uma](https://www.secretariapueblosynacionalidades.gob.ec/wp-content/uploads/2023/12/EDITABLE-AYA-UMA-REVISION-FINAL.pdf)
 - Diseño de niveles: [Nintendo Life, los cuatro pasos](https://www.nintendolife.com/news/2015/03/video_nintendos_four_step_stage_design_is_why_you_love_super_mario_games_so_much), [diseño de niveles 2D](https://medium.com/swlh/how-to-design-breathtaking-2d-platformer-levels-e8a261cdac93)
 - Fondos por capas: [Godot, 2D Parallax](https://docs.godotengine.org/en/stable/tutorials/2d/2d_parallax.html)
+- Mecánicas: [efectos de Mario Wonder](https://www.digitaltrends.com/gaming/super-mario-bros-wonder-top-10-wonder-effects/), [Donkey Kong Country Returns](https://videochums.com/top10/donkey-kong-country-returns-levels), [Tropical Freeze](https://www.pockettactics.com/donkey-kong-country-tropical-freeze-review), [Celeste](https://thecolorandshapeofplay.substack.com/p/how-celeste-builds-complexity-into), [controles de Celeste](https://threadreaderapp.com/thread/1238338574220546049.html), [Klonoa](https://birthbydrip.neocities.org/reviews/klonoa_dtp/), [Ori](https://oriandtheblindforest.fandom.com/wiki/Bash_(Blind_Forest)), [Hollow Knight](https://allgameguides.com/games/hollow-knight/guides/tips/), [música en Rayman Legends](https://tvtropes.org/pmwiki/pmwiki.php/YMMV/RaymanLegends), [Inside](https://en.wikipedia.org/wiki/Inside_(video_game)), [Mega Man](https://en.wikipedia.org/wiki/Mega_Man_(1987_video_game))
+- Jefes: [Cuphead, un caso de estudio](https://exagworkshop.institutedigitalgames.com/archive/wood2019battles.pdf), [diseño de jefes en Cuphead](https://epiloguegaming.com/cupheads-boss-design/), [Super Mario Maker 2, vencer antes de publicar](https://gamefaqs.gamespot.com/switch/258608-super-mario-maker-2/answers/514996-why-cant-you-use-checkpoints-in-quotclear-checkquot)
+- Para dos: [plataformas cooperativos](https://www.twoaveragegamers.com/co-op-games-couples-mixed-platformer-skill/), [Never Alone](https://www.thesixthaxis.com/2014/11/18/never-alone-kisima-ingitchuna-review/), [Mulaka y la comunidad tarahumara](https://variety.com/2018/gaming/features/mulaka-mexico-lienzo-developer-1202749723/)
+- Aprender modificando juegos: [Game Modding for Learning](https://files.eric.ed.gov/fulltext/EJ1361225.pdf), [Learning through Game Modding](https://ics.uci.edu/~wscacchi/GameLab/Recommended%20Readings/Learning-Game-Modding-2006.pdf)

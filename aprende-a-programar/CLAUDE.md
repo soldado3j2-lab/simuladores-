@@ -24,7 +24,7 @@ Todo el texto de la interfaz va en **español de Ecuador**, tuteando al alumno. 
 
 ## Foco actual (diciembre 2026)
 
-**Juegos para 2 (aprobado, `docs/PLAN-JUEGOS-2.md`):** 9.º tendrá un juego nuevo de plataformas con leyendas del Ecuador (plan en `docs/PLAN-LEYENDAS.md`; Cocina Bot se eliminó en diciembre 2026 por pedido del profesor), 10.º Brawl Bots para 2 (en curso: mundo «Juego en pareja», código de duelo y **Aprende de 10.º** hechos: `46-aprende-brawl.js`, 5 lecciones y 20 ejercicios con bloques) y 3.º BGU Misión Cóndor (dos placas Arduino que se hablan, en un juego). Mientras se preparan siguen fuera de la portada; se abren con `?juego=brawl` en la dirección.
+**Juegos para 2 (aprobado, `docs/PLAN-JUEGOS-2.md`):** 9.º tendrá un juego nuevo de plataformas con leyendas del Ecuador, «Ñawpa: Ecuadorian Legends» (nombre propuesto): se juega con teclado y se programan los enemigos (plan en `docs/PLAN-LEYENDAS.md`; Cocina Bot se eliminó en diciembre 2026 por pedido del profesor), 10.º Brawl Bots para 2 (en curso: mundo «Juego en pareja», código de duelo y **Aprende de 10.º** hechos: `46-aprende-brawl.js`, 5 lecciones y 20 ejercicios con bloques) y 3.º BGU Misión Cóndor (dos placas Arduino que se hablan, en un juego). Mientras se preparan siguen fuera de la portada; se abren con `?juego=brawl` en la dirección.
 
 **Nombre:** el juego se llamaba «Robo Misiones»; el profesor lo cambió a **Code Island** (diciembre 2026). Solo cambió lo que se ve: las claves `robomisiones_*`, `GAMES.robo` y los enlaces siguen igual para no perder el avance.
 
