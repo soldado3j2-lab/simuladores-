@@ -23,7 +23,7 @@ function mira(S,b,c,calla){const x=Math.round(b.x),z=Math.round(b.z),[dx,dz]=DIR
  if(c.s==='grieta'&&r)S.visto.add(clave(X,Z));if(!calla)S.ev.push(['mide',b.i,X,Z,r]);const v=r!==!!c.no;if(!c.op)return v;const w=mira(S,b,c.c2,calla);return c.op==='y'?v&&w:v||w}
 const contar=l=>l.reduce((a,n)=>a+1+contar(n.b||[])+contar(n.e||[]),0);
 
-// ---------- Modo automático: un turno = una acción por robot ----------
+// ---------- Modo automático: un turno = una acción por personaje ----------
 const pisos=(S,c)=>{if(!c||c.o&&AGUA.includes(c.o))return[];const p=[];if(!('hH'.includes(c.o)&&c.o)||S.open[canal(c.o)])if(!c.d||c.d-c.h>=3)p.push(c.h);if(c.d)p.push(c.d);return p};
 const cerrada=(S,c)=>c&&c.o&&((OBST.includes(c.o))||esReja(c.o)&&!pasable(S,c.o));
 const SENS={
@@ -52,10 +52,10 @@ function* correr(l,S,b,q){for(const n of l){
  else if(n.t==='av'||n.t==='es')for(let i=0,m=veces(S,b,q,n.n);i<m;i++)yield{k:n.t,n};
  else yield{k:n.t,n}}}
 function iniciarAuto(S,progs){S.hilos=progs.map((p,i)=>p.filter(h=>h.t==='G').map(h=>({g:correr(h.b,S,S.bots[i],{}),h})));S.progs=progs;S.linea=[[],[]]}
-// Hace un turno. Devuelve qué hizo cada robot y si terminó: 'win', 'fall', 'fin', 'lim'
+// Hace un turno. Devuelve qué hizo cada uno y si terminó: 'win', 'fall', 'fin', 'lim'
 function turnoAuto(S){S.turno++;if(S.v.cap&&S.turno>=S.v.cap)S.cap=true;const ev=[],env=[];
  // mensajes del turno anterior
- // (un robot no se escucha a sí mismo; si está ocupado, el mensaje espera su turno)
+ // (nadie se escucha a sí mismo; si está ocupado, el mensaje espera su turno)
  for(const{m,de,x}of S.msgs)S.progs.forEach((p,i)=>i!==de&&p.forEach(h=>{if(h.t==='V'&&h.m===m&&S.hilos[i].length<12){if(Array.isArray(x))S.bots[i].li=[...x];S.hilos[i].push({g:correr(h.b,S,S.bots[i],{dato:Array.isArray(x)?0:x}),h})}}));S.msgs=[];
  let activo=false;
  S.bots.forEach((b,i)=>{let a=null;if(b.pend){a=b.pend;b.pend=null}else for(let j=0;j<S.hilos[i].length&&!a;){let q,v=0;const H=S.hilos[i][j];do q=H.g.next();while(!q.done&&q.value.k==='v'&&++v<60);if(q.done)S.hilos[i].splice(j,1);else a=q.value}
@@ -96,7 +96,7 @@ function iniciarTecla(S,progs){S.t=0;S.progs=progs;S.teclas=new Set;S.hilos=[[],
  progs.forEach((p,i)=>p.forEach(h=>{if(h.t==='G')S.hilos[i].push({g:correrT(h.b,S,S.bots[i],h,{}),h,w:0})}))}
 // Con «toque», una tecla larga (repetir, pasos, manivela) corre una vez por cada toque, no mientras se la mantiene
 const largo=l=>l.some(n=>'gm pa sl pi eh so R'.split(' ').includes(n.t)||n.b&&largo(n.b)||n.e&&largo(n.e));
-// Cordada: el robot espera (hasta 3 s, o menos si el otro ya no hace nada) si el paso lo aleja demasiado de su compañero
+// Cordada: el personaje espera (hasta 3 s, o menos si el otro ya no hace nada) si el paso lo aleja demasiado de su compañero
 function* cuerda(S,b,x,z){const o=S.bots[1-b.i];if(!S.L.cuerda)return true;for(let i=0;i<180;i++){if(Math.hypot(x-o.x,z-o.z)<=S.L.cuerda+.1)return true;if(i===20)S.ev.push(['cuerda',b.i]);if(i>30&&!S.hilos[o.i].length)return false;yield DT}return false}
 const alInicio=(S,b)=>{Object.assign(b,{x:b.x0,z:b.z0,y:b.y0,vy:0,sobre:null});if(S.L.toque)S.corta=(S.corta||[]).concat(b.i)};
 // «abrir», «cerrar» y «jalar» piden estar en el lugar y, con radio, haber empezado con un mensaje
@@ -127,7 +127,7 @@ function* correrT(l,S,b,h,q){for(const n of l){
  else if(n.t==='jb'){const B=S.bal;if(sirve(S,b,h,'j')&&B&&!B.mov){B.lado=1-B.lado;B.mov=true;S.ev.push(['palanca',b.i])}}}}
 // La reja sigue por los lados sobre el vacío (hasta 2 casillas) para que no se la rodee saltando. [de, a] a lo ancho y si cierra el paso en X
 function anchoReja(S,x,z){const enX=!!(celda(S,x-1,z)||celda(S,x+1,z)),libre=k=>{const c=enX?celda(S,x,z+k):celda(S,x+k,z);return !c||!!c.o&&(AGUA+'hH').includes(c.o)};let a=0,b=0;while(a<2&&libre(-a-1))a++;while(b<2&&libre(b+1))b++;return{enX,a:-a-.5,b:b+.5}}
-// cajas sólidas cerca del robot: [x0,x1,y0,y1,z0,z1]
+// cajas sólidas cerca del personaje: [x0,x1,y0,y1,z0,z1]
 function cajas(S,b){const o=[],X=Math.round(b.x),Z=Math.round(b.z);
  for(let z=Z-1;z<=Z+1;z++)for(let x=X-1;x<=X+1;x++){const c=celda(S,x,z);if(!c||c.o==='x'||c.o==='L'||S.hoyo.has(clave(x,z)))continue;const y=YH(c.h),q=(a,e,m=.5)=>o.push([x-m,x+m,a,e,z-m,z+m]);
   if(c.o&&'hH'.includes(c.o)){if(S.open[canal(c.o)])q(y-.14,y)}else if(!c.o||!AGUA.includes(c.o))q(-9,y);

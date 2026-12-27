@@ -1,7 +1,7 @@
 "use strict";
 // ===== Mapa: el Ecuador flotando entre las nubes, una casilla por cada 0,1° =====
 TH.mapa={...TH.paramo,sky:hex('#3f9fe6'),hor:hex('#a9d9f7'),sea:hex('#58b2ea'),dir:[.5,1,.42],si:2.35,ai:.95,sno:0,nub:[1.12,1.11,1.1],nub2:[.36,.56,.88]};
-const MS=.5,GS=.42,OX=-11.5,OZ=-16.2,GX=-34,GZ=3.2,ABRE=.26,AGUA0=-.08;// AGUA0: altura del agua de la orilla
+const MS=.5,GS=.42,OX=-11.5,OZ=-16.2,GX=-30.5,GZ=3.2,ABRE=.26,AGUA0=-.08;// AGUA0: altura del agua de la orilla
 // Un color distinto para cada provincia vecina
 const TINTE={costa:['#a3c24e','#bdbb58','#7fb553','#c7a95a','#a9cc6a'],sierra:['#5fae3e','#8dbb4a','#48985a','#a3a84c','#6fc06a'],oriente:['#3f9d46','#62b04a','#2f8a5c','#4fae7a','#7ab648'],islas:['#d3b872']},ALTURA={costa:.26,sierra:.8,oriente:.32,islas:.24};
 // Más animales que también viven ahí
@@ -137,7 +137,8 @@ function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:
    if(agua&&r>.6)px('cubo',c.x,c.ty+.012,c.z+(r-.8)*.5,.14,.008,.02,C.w,.5)}
   for(const[x,y,z,a,b]of S.bor)px('cubo',x,y-.035,z,a===.07?.05:a+.05,.04,b===.07?.05:b+.05,'#fff6dc',.35);
   // animales: en casillas libres y lejos entre sí
-  const oc=[S.c,...S.t.filter(c=>c.u==='vol'||c.u==='ciu'||c.u==='hito')],lib=S.t.filter(c=>!c.u),lejos=()=>{let m=-1,o=null;for(const c of lib){if(oc.includes(c))continue;const b=c.V.filter(q=>q&&q.k===c.k).length,v=Math.min(3.4,...oc.map(q=>Math.hypot(q.x-c.x,q.z-c.z)))+b*.12;if(v>m){m=v;o=c}}if(o){oc.push(o);o.an=1;o.V.forEach(q=>{if(q)q.an=1})}return o};
+  const nl=nivelesDe(id).length,luz=nl?lugares(id,nl):[];for(const c of S.t)c.claro=luz.some(q=>Math.hypot(q.x-c.x,q.z-c.z)<.8);
+  const oc=[S.c,...luz,...S.t.filter(c=>c.u==='vol'||c.u==='ciu'||c.u==='hito')],lib=S.t.filter(c=>!c.u&&!c.claro),lejos=()=>{let m=-1,o=null;for(const c of lib){if(oc.includes(c))continue;const b=c.V.filter(q=>q&&q.k===c.k).length,v=Math.min(3.4,...oc.map(q=>Math.hypot(q.x-c.x,q.z-c.z)))+b*.12;if(v>m){m=v;o=c}}if(o){oc.push(o);o.an=1;o.V.forEach(q=>{if(q)q.an=1})}return o};
   for(const c of S.t)c.an=0;for(const f of[S.ani,...EXTRA[id]||[]]){const c=lejos();if(c)W.ani.push({f,x:c.x,y:c.y,z:c.z,g:.4-rnd(c.cx,c.f)*.9,s:f===S.ani?1.35:1,id})}
   if(id==='sucumbios'){const h=HITOS.find(h=>h[3]==='Cuyabeno').c,d=W.ani.find(a=>a.f==='delfin');d.x=h.x+.25;d.y=h.y;d.z=h.z}}
  mallaSuelo();mallaAgua();
@@ -147,7 +148,7 @@ function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:
  for(const c of CASILLAS)if(reg0(c)==='oriente')c.V.forEach((q,i)=>{if(q)return;const[a,b]=VEC[i];for(let j=0;j<2;j++){const u=rnd(c.cx+j,c.f*3+i),d=.42+j*.6+u*.25;copon(c.x+a*d+(b?(u-.5)*.6:0),-.5-j*.4-u*.2,c.z+b*d+(a?(u-.5)*.6:0),.52+j*.16+u*.2,c.cx+c.f+j)}});
  for(const id in SITIO){const S=SITIO[id];
   // vegetación y cultivos
-  for(const c of S.t){if(c.u||c.an)continue;const r=rnd(c.cx*3+1,c.f*5+2),q=rnd(c.f*7,c.cx*3),n=c.s,X=(a,b)=>[c.x+a*n,c.y,c.z+b*n];
+  for(const c of S.t){if(c.u||c.an||c.claro)continue;const r=rnd(c.cx*3+1,c.f*5+2),q=rnd(c.f*7,c.cx*3),n=c.s,X=(a,b)=>[c.x+a*n,c.y,c.z+b*n];
    if(c.palmar){if(r<.6){palmita(...X(-.18,-.12),1.15);palmita(...X(.18,.14),.95)}else if(r<.75){mata(...X(-.1,.1),.9,'#a5d65a');mata(...X(.2,-.15),.7)}else if(r<.86)casita(c.x,c.y,c.z,1,c.cx)}
    else if(c.playa){if(r<.42)palmita(...X(.1,-.1),1.1);else if(r<.55)px('bolita',c.x,c.y+.02,c.z,.07,.05,.09,C.w);else if(r<.63){px('cubo',c.x,c.y+.09,c.z,.015,.18,.015,C.w);px('con',c.x,c.y+.19,c.z,.22,.08,.22,['#ef5f8f','#2f8bff','#ffc52e'][c.f%3])}}
    else if(c.mar&&c.golfo)for(let i=0;i<3;i++){const x=c.x+(i-1)*.15,z=c.z+(rnd(i,c.cx+c.f)-.5)*.3;for(const k of[-1,1])px('cubo',x+k*.03,c.y+.05,z,.015,.13,.015,C.wood,0,0,0,k*.4);px('bolita',x,c.y+.17,z,.24,.17,.22,i%2?'#3f8a4a':'#2f7a44')}// manglar
@@ -180,26 +181,32 @@ function rotulos(){const o=[];const pon=(q,t,p,cl)=>o.push({p:q,t,pr:p,cl}); pon
  $('rot').innerHTML=o.map(r=>`<span class="${r.cl}">${r.t}</span>`).join('');const e=[...$('rot').children];o.forEach((r,i)=>{r.e=e[i];r.prov=r.cl.split(' ')[2]});W.rot=o}
 // ---------- cámara y selección
 const portrait=()=>cv.clientWidth<=860||cv.clientWidth<cv.clientHeight;
-function acotar(){const f=W.foco;f[0]=Math.max(-26,Math.min(16,f[0]));f[2]=Math.max(-15,Math.min(15,f[2]))}
+function acotar(){const f=W.foco;f[0]=Math.max(-32,Math.min(17,f[0]));f[2]=Math.max(-16,Math.min(17,f[2]))}
 function mirar(){// general o de cerca sobre la provincia elegida
- const as=cv.clientWidth/Math.max(1,cv.clientHeight),p=portrait(),s=W.sel&&SITIO[W.sel];W.gen=p?Math.max(48,15.5/(.342*as)):Math.max(51,24.6/(.342*as));W.pit=s?.8:.98;W.foco=s?[s.mx,s.c.y,s.mz]:p?[3,0,0]:[-4.2,0,2];cam.base=s?Math.max(9.5,Math.min(27,s.r*(p?3:2.7)+4.8)):W.gen;cam.zm=1;W.sx=s&&!p?-.34:0;W.sy=p?(s?.36:-.02):-.03;if(calm||!W.lista)saltarCam()}
+ const as=cv.clientWidth/Math.max(1,cv.clientHeight),p=portrait(),s=DON==='prov'&&SITIO[W.sel],ini=DON==='inicio';W.gen=ini?p?62:52:Math.max(p?46:55,(p?14:27.5)/(.342*as));W.pit=s?.8:.98;W.foco=s?[s.mx,s.c.y,s.mz]:ini?[3,0,p?4:1]:p?[2.5,0,1.5]:[-6,0,2.4];cam.base=s?Math.max(9.5,Math.min(27,s.r*2.55*Math.max(1,1.25/as)+4)):W.gen;cam.zm=1;W.sx=ini&&!p?-.42:0;W.sy=ini&&p?.55:s?-.04:0;if(calm||!W.lista)saltarCam()}
 function saltarCam(){cam.t=[...W.foco];cam.dist=cam.base*cam.zm;cam.sx=W.sx;cam.sy=W.sy;cam.pit=W.pit;W.lista=true}
 function aPantalla(x,y,z){const m=cam.vp,w=m[3]*x+m[7]*y+m[11]*z+m[15];return[((m[0]*x+m[4]*y+m[8]*z+m[12])/w*.5+.5)*cv.clientWidth,(.5-(m[1]*x+m[5]*y+m[9]*z+m[13])/w*.5)*cv.clientHeight,w]}
 function provinciaEn(px,py){if(!cam.v)return null;const v=cam.v,nx=px/cv.clientWidth*2-1-cam.sx,ny=1-py/cv.clientHeight*2-cam.sy,X=nx*cam.fy*cam.as,Y=ny*cam.fy,d=[0,1,2].map(i=>v[i*4]*X+v[i*4+1]*Y-v[i*4+2]);let o=null;
  for(let y=1.5;y>.05;y-=.06){const k=(y-cam.eye[1])/d[1],x=cam.eye[0]+d[0]*k,z=cam.eye[2]+d[2]*k;let m=.36;for(const c of CASILLAS)if(Math.abs(c.y-y)<.035){const q=Math.max(Math.abs(c.x-x),Math.abs(c.z-z));if(q<m&&q<c.s*.52){m=q;o=c}}if(o)break}return o&&TIERRA[o.k][0]}
-function cuadroMapa(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t(x,y,z,0,0,0,s,h,s),c,a),k=1-Math.exp(-dt*5);
+function cuadroMapa(dt,time){fotoProv(time);DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t(x,y,z,0,0,0,s,h,s),c,a),k=1-Math.exp(-dt*5);
  for(let i=0;i<3;i++)cam.t[i]+=(W.foco[i]-cam.t[i])*k;cam.dist+=(cam.base*cam.zm-cam.dist)*k;cam.sx+=(W.sx-cam.sx)*k;cam.sy+=(W.sy-cam.sy)*k;cam.pit+=(W.pit-cam.pit)*k;W.R=Math.max(9,Math.min(29,cam.dist*.56));LIG=cam.dist>32?LEJOS:LIGERO;camara();const ve=(x,y,z,r)=>{const m=cam.vp,w=m[3]*x+m[7]*y+m[11]*z+m[15],q=r*3/w;return w>0&&Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12])/w<1.05+q/cam.as&&Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13])/w<1.05+q};
  const vis=[...cam.eye,cam.sx,cam.sy,cam.as].map(v=>v.toFixed(3)).join();if(vis!==W.vis){W.vis=vis;SB.recortar(R.st,cam.vp,cam.as,cv.clientHeight/2/cam.fy,sinSombra?3:1.5)}
- for(const[id,e]of[[W.sel,1],[W.sobre!==W.sel?W.sobre:null,0]])if(id)for(const[x,y,z,a,b]of SITIO[id].bor)DB.put('cubo',M.t(x,y+.02,z,0,0,0,a*(e?1.3:1),.06,b*(e?1.3:1)),e?[1,.62,.06]:C.w,.75);moviles(time);const gr=1+.55*Math.max(0,Math.min(1,(cam.dist-24)/22));// de lejos, los animales se ven más grandes
+ for(const[id,e]of DON==='inicio'?[]:[[W.sel,1],[W.sobre!==W.sel?W.sobre:null,0]])if(id)for(const[x,y,z,a,b]of SITIO[id].bor)DB.put('cubo',M.t(x,y+.02,z,0,0,0,a*(e?1.3:1),.06,b*(e?1.3:1)),e?[1,.62,.06]:C.w,.75);moviles(time);const gr=1+.55*Math.max(0,Math.min(1,(cam.dist-24)/22));// de lejos, los animales se ven más grandes
  W.ani.forEach((a,i)=>{let y=a.y,t=time+i*1.37+(a.d||0);const b=W.brinco[a.id];if(b!==undefined&&!calm)y+=Math.abs(Math.sin(b*9))*.4*Math.max(0,1-b/1.1);else if(!calm&&a.f!=='ballena')y+=Math.max(0,Math.sin(t*.9))**24*.13;if(ve(a.x,y,a.z,1.3*a.s))FAUNA[a.f](DB,M.t(a.x,y,a.z,a.g,0,0,a.s*gr),t)});
  for(const id in W.brinco)if((W.brinco[id]+=dt)>1.1)delete W.brinco[id];
  for(const[x,y,z]of W.humo)for(let i=0;i<4;i++){const u=calm?i/4:(time*.16+i/4)%1;DB.put('ball',M.t(x+u*.35,y+u*.8,z,0,0,0,(.12+u*.3)*Math.min(1,(1-u)*2.5)),C.w,.35)}
- const Q=W.rob;if(Q){Q.u=Math.min(1,Q.u+dt/Math.max(.5,Q.d*.22));const e=ease(Q.u),lift=Math.sin(Q.u*Math.PI)*(.4+Q.d*.16),x=Q.a[0]+(Q.b[0]-Q.a[0])*e,y=Q.a[1]+(Q.b[1]-Q.a[1])*e+lift,z=Q.a[2]+(Q.b[2]-Q.a[2])*e,va=Q.u<1;for(let i=0;i<2;i++){const t=time+i*1.7,w=Math.max(0,Math.sin(t*.8));jugador(DB,g,M.t(x+(i?.36:-.36),y+(va||calm?0:Math.max(0,Math.sin(t*2.2))**8*.08),z+.05,va?Math.atan2(Q.b[0]-Q.a[0],Q.b[2]-Q.a[2])*.7:i?-.15:.15,0,0,1),{blink:!calm&&t%3.4<.13?.12:1,arm:va?1.3:0,wave:!calm&&w>.3?2.3+Math.sin(t*9)*.35:0,happy:va,look:calm?0:Math.sin(t*.7)*.16,sinAro:1},i)}}
+ const Q=W.rob;
+ // en el inicio saludan de cerca, delante de la cámara
+ if(DON==='inicio'){const v=cam.v,q=portrait();for(const i of[0,1]){const t=time+i*1.7,a=(i?.95:-.55)*(q?.75:1)+(q?-.05:0),b=q?-.12:-2.15,w=Math.max(0,Math.sin(t*.8)),e=cam.eye,o=[0,1,2].map(k=>e[k]-v[k*4+2]*9+v[k*4]*a+v[k*4+1]*b),R3=new Float32Array([v[0],v[4],v[8],0,v[1],v[5],v[9],0,v[2],v[6],v[10],0,...o,1]);jugador(DB,g,M.mul(R3,M.t(0,calm?0:Math.max(0,Math.sin(t*2.2))**8*.06,0,i?-.25:.25,.12,0,q?.9:1.35)),{blink:!calm&&t%3.4<.13?.12:1,arm:.1,wave:i&&!calm&&w>.2?2.3+Math.sin(t*9)*.35:0,sinAro:1},i)}}
+ else if(Q){const kn=1+.7*Math.max(0,Math.min(1,(cam.dist-20)/22));Q.u=Math.min(1,Q.u+dt/Math.max(.5,Q.d*.22));const e=ease(Q.u),lift=Math.sin(Q.u*Math.PI)*(.4+Q.d*.16),x=Q.a[0]+(Q.b[0]-Q.a[0])*e,y=Q.a[1]+(Q.b[1]-Q.a[1])*e+lift,z=Q.a[2]+(Q.b[2]-Q.a[2])*e,va=Q.u<1;for(let i=0;i<2;i++){const t=time+i*1.7,w=Math.max(0,Math.sin(t*.8));jugador(DB,g,M.t(x+(i?.36:-.36)*kn,y+(va||calm?0:Math.max(0,Math.sin(t*2.2))**8*.08),z+.05,va?Math.atan2(Q.b[0]-Q.a[0],Q.b[2]-Q.a[2])*.7:i?-.15:.15,0,0,kn),{blink:!calm&&t%3.4<.13?.12:1,arm:va?1.3:0,wave:!calm&&w>.3?2.3+Math.sin(t*9)*.35:0,happy:va,look:calm?0:Math.sin(t*.7)*.16,sinAro:1},i)}}
+ if(DON==='prov')for(const[x,y,z,h]of W.senda)DB.put('ball',M.t(x,y,z,0,0,0,.1),h?C.yel:C.w,.5);
  DB.up(R.dy);render('mapa',W.lights,W.R,time);etiquetas()}
-function viajar(id,ya){const c=SITIO[id].c,b=[c.x,c.y,c.z],Q=W.rob;if(!Q||ya){W.rob={a:b,b,u:1,d:0};return}if(Q.id===id)return;const e=ease(Q.u),a=Q.a.map((v,i)=>v+(Q.b[i]-v)*e);W.rob={a,b,u:calm?1:0,d:Math.hypot(a[0]-b[0],a[2]-b[2])};W.rob.id=id}
+const viajar=(id,ya)=>viajarA(id,SITIO[id].c,ya);
+function viajarA(id,c,ya){const b=[c.x,c.y,c.z],Q=W.rob;if(!Q||ya){W.rob={a:b,b,u:1,d:0,id};return}if(Q.id===id)return;const e=ease(Q.u),a=Q.a.map((v,i)=>v+(Q.b[i]-v)*e);W.rob={a,b,u:calm?1:0,d:Math.hypot(a[0]-b[0],a[2]-b[2])};W.rob.id=id}
 // Coloca los rótulos; si dos chocan, se queda el más importante
-function etiquetas(){const oc=[],s0=W.sel&&SITIO[W.sel],lejos=cam.dist>32,libre=(x,y,a,h)=>{const r=[x-a/2-3,y-h/2-1,x+a/2+3,y+h/2+1];if(oc.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return false;oc.push(r);return true},pon=(e,q)=>{e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`};
+function etiquetas(){const oc=[],s0=DON==='prov'&&SITIO[W.sel],lejos=cam.dist>32,libre=(x,y,a,h)=>{const r=[x-a/2-3,y-h/2-1,x+a/2+3,y+h/2+1];if(oc.some(o=>r[0]<o[2]&&r[2]>o[0]&&r[1]<o[3]&&r[3]>o[1]))return false;oc.push(r);return true},pon=(e,q)=>{e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-50%)`};
  const n=$('capi');n.hidden=!s0;if(s0&&s0.cc){const q=aPantalla(s0.cc.x,s0.cc.y+.75,s0.cc.z);n.textContent=s0.cap;n.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,-100%)`;libre(q[0],q[1]-14,s0.cap.length*8+20,28)}
- for(const e of W.pines){const s=SITIO[e.dataset.p],con=W.rob&&Math.hypot(W.rob.b[0]-s.c.x,W.rob.b[2]-s.c.z)<.1,q=aPantalla(s.c.x,s.c.y+(con?1.75:.1),s.c.z);if(!e.an){e.classList.remove('solo');e.an=e.offsetWidth;e.classList.add('solo');e.a1=e.offsetWidth;e.solo=1}
-  const ruta=s.n>=0,yo=e.dataset.p===W.sel;pon(e,q);const cabe=libre(q[0],q[1],e.an,ruta?30:18);if(!cabe&&ruta)libre(q[0],q[1],e.a1,26);const solo=cabe?0:1;if(solo!==e.solo){e.solo=solo;e.classList.toggle('solo',!!solo)}const oc2=!ruta&&yo;if(e.oc!==oc2){e.oc=oc2;e.style.visibility=oc2?'hidden':''}}
- for(const r of W.rot){let v=r.prov?r.prov===W.sel:r.pr===9?!lejos:true;if(v){const q=aPantalla(...r.p);if(!r.a){r.e.style.display='';r.a=r.e.offsetWidth;r.v=null}v=q[2]>0&&libre(q[0],q[1]-(r.prov?8:0),r.a,18);if(v)r.e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r.prov?-100:-50}%)`}if(r.v!==v){r.v=v;r.e.style.display=v?'':'none'}}}
+ if(W.nodos)for(const q of W.nodos){const p=aPantalla(q.c.x,q.c.y,q.c.z+.42);pon(q.e,p);libre(p[0],p[1],64,72)}
+ if(DON==='mapa')for(const e of W.pines){const s=SITIO[e.dataset.p],con=W.rob&&Math.hypot(W.rob.b[0]-s.c.x,W.rob.b[2]-s.c.z)<.1,q=aPantalla(s.c.x,s.c.y+(con?1.75:.1),s.c.z);if(!e.an){e.classList.remove('solo');e.an=e.offsetWidth;e.classList.add('solo');e.a1=e.offsetWidth;e.solo=1}
+  const ruta=!e.classList.contains('otra');pon(e,q);const cabe=libre(q[0],q[1],e.an,ruta?30:18);if(!cabe&&ruta)libre(q[0],q[1],e.a1,26);const solo=cabe?0:1;if(solo!==e.solo){e.solo=solo;e.classList.toggle('solo',!!solo)}}
+ for(const r of W.rot){let v=DON==='inicio'?false:r.prov?DON==='prov'&&r.prov===W.sel:r.pr===9?!lejos:true;if(v){const q=aPantalla(...r.p);if(!r.a){r.e.style.display='';r.a=r.e.offsetWidth;r.v=null}v=q[2]>0&&libre(q[0],q[1]-(r.prov?8:0),r.a,18);if(v)r.e.style.transform=`translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) translate(-50%,${r.prov?-100:-50}%)`}if(r.v!==v){r.v=v;r.e.style.display=v?'':'none'}}}

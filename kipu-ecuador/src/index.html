@@ -1,19 +1,26 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><title>Kipu y Sisa por el Ecuador</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="estilo.css"></head><body>
-<div id="app" class="full"><section id="stage" aria-label="Mundo 3D"><canvas id="c"></canvas>
- <div class="hud" id="top" hidden><button class="ic" id="bhome" aria-label="Volver al mapa"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h2 class="chip" id="lname" style="font-size:16px"></h2><div id="ldif" hidden></div><span class="sp"></span><span class="chip" id="pil"></span><button class="ic" id="bson"></button></div>
- <p class="hud" id="say" role="status" aria-live="polite" hidden></p>
- <div id="num" aria-hidden="true"></div><div class="hud" id="lin" hidden></div>
- <div class="hud" id="ctl" hidden><button id="bpaso">Paso</button><button id="run"></button><button id="brst">Reiniciar</button><button id="bpis">Pista</button><button id="bvel" aria-label="Velocidad"></button></div>
-</section>
+<div id="app" class="full" data-don="inicio">
+<header id="top"><a id="aJuegos" href="../../" hidden>← Juegos</a><button id="bhome"></button><h2 id="lname"></h2><div id="ldif" hidden></div><span class="sp"></span>
+ <button id="bper">🎨 <span>Mis personajes</span></button><button id="bapr">📘 <span>Aprende</span></button><button class="ic" id="bson"></button><button id="bpis">💡 <span>Pista</span></button><button id="run"></button></header>
 <section id="panel" aria-label="Programas">
- <div id="tabs" role="tablist"><button id="t0" role="tab">Kipu<small></small></button><button id="t1" role="tab">Sisa<small></small></button></div>
- <div id="ph"><button id="bdes">Deshacer</button><button id="bbor">Borrar</button><span class="sp"></span><button id="bcod">Ver código</button></div>
+ <div id="tabs" role="tablist"><button id="t0" role="tab"><img alt=""><span></span><small></small></button><button id="t1" role="tab"><img alt=""><span></span><small></small></button></div>
+ <div id="ph"><button id="bdes">↶ Deshacer</button><button id="bbor">Borrar</button><span class="sp"></span><button id="bcod">Ver código</button></div>
  <div id="pb"><div id="pal"></div><div id="ws"></div></div><pre id="code" hidden tabindex="0"></pre>
-</section></div>
-<main id="home"><div id="rot" aria-hidden="true"></div><nav id="pines" aria-label="Provincias"></nav><span id="capi" hidden></span><div id="hc"><a id="aJuegos" href="../../" hidden>← Juegos</a><h1>Kipu y Sisa por el Ecuador</h1><p>Toca una provincia para empezar.</p><button class="pri" id="bplay"></button></div><section id="wl" aria-label="Provincia" hidden></section></main>
-<div id="apr" hidden role="dialog" aria-modal="true" aria-label="Aprende: esperar y mensajes"><div id="aprc"></div></div>
+</section>
+<section id="stage" aria-label="Mundo 3D"><div id="mis" hidden></div>
+ <div id="vista"><canvas id="c"></canvas>
+  <span class="chip hud" id="pil" hidden></span><p class="hud" id="say" role="status" aria-live="polite" hidden></p>
+  <div id="num" aria-hidden="true"></div><div class="hud" id="lin" hidden></div>
+  <div class="hud" id="ctl" hidden><button id="bpaso">Paso</button><button id="bvel" aria-label="Velocidad"></button><button id="brst">↺ Reiniciar</button></div>
+  <div id="home"><div id="rot" aria-hidden="true"></div><nav id="pines" aria-label="Provincias"></nav><nav id="nodos" aria-label="Misiones"></nav><span id="capi" hidden></span><div id="bzo" role="group" aria-label="Acercar o alejar"><button id="bmas" aria-label="Acercar">+</button><button id="bmen" aria-label="Alejar">−</button><button id="btod">Ver todo</button></div></div></div>
+ <div id="cinta"></div>
+</section>
+<aside id="wl" aria-live="polite"></aside></div>
+<div id="apr" hidden role="dialog" aria-modal="true" aria-label="Aprende"><div id="aprc"></div></div>
+<div id="per" hidden role="dialog" aria-modal="true" aria-label="Mis personajes"><div></div></div>
 <div id="win" hidden role="dialog" aria-modal="true" aria-label="Nivel superado"><div><div class="st" id="wst"></div><h2 id="wt" style="font-size:28px"></h2><ul id="wu"></ul><div class="row"><button id="wrep">Mejorar programa</button><button id="wdif" hidden></button><button class="pri" id="wnext"></button></div></div></div>
 <script src="js/01-niveles.js"></script><script src="js/05-niveles-auto.js"></script>
-<script src="js/06-listo.js"></script><script src="js/02-logica.js"></script><script src="js/07-dificil-mando.js"></script><script src="js/08-dificil-auto.js"></script><script src="js/03-mapa.js"></script><script src="js/10-motor3d.js"></script><script src="js/20-modelos.js"></script><script src="js/22-personajes.js"></script><script src="js/15-nubes.js"></script><script src="js/25-animales.js"></script><script src="js/28-paisajes.js"></script><script src="js/30-mundo.js"></script><script src="js/35-mapa.js"></script><script src="js/40-app.js"></script><script src="js/50-aprende.js"></script>
+<script src="js/06-listo.js"></script><script src="js/02-logica.js"></script><script src="js/07-dificil-mando.js"></script><script src="js/08-dificil-auto.js"></script><script src="js/03-mapa.js"></script><script src="js/10-motor3d.js"></script><script src="js/20-modelos.js"></script><script src="js/22-personajes.js"></script><script src="js/15-nubes.js"></script><script src="js/25-animales.js"></script><script src="js/28-paisajes.js"></script><script src="js/30-mundo.js"></script><script src="js/35-mapa.js"></script><script src="js/40-app.js"></script><script src="js/45-navega.js"></script><script src="js/50-aprende.js"></script>
+<script>arrancar()</script>
 </body></html>

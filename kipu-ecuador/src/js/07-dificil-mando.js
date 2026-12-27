@@ -83,7 +83,7 @@ MAS('i2',1,'Dos puentes y dos rejas. Kipu tiene solo tres teclas y Sisa, ninguna
 {const k=[K('KeyE',pa('der'),re(),en('listo'),es(1),pa('der'),Mk('h'),pa('der'),Mk('h'),pa('der'),es(3),pa('der'),Mk('n'),pa('der'),Mk('C'),ab(),en('ya crucé'),pa('der'))],
  s=[V('listo',pa('der'),Mk('c'),ab(),es(3),ce()),V('ya crucé',pa('der'),Mk('H'),pa('der'),Mk('H'),re(),pa('der'),pa('der'))];
 s[1].b=[pa('der'),Mk('H'),pa('der'),Mk('H'),pa('der'),re(),pa('der')];
-MAS('i2',2,'Un solo toque y nadie maneja. Primero Sisa le pone el puente a Kipu; después él se lo pone a ella.',['¿Cuántos segundos tiene que durar el puente? Cuenten los pasos de Kipu.','Kipu no puede pasar la reja azul hasta que el puente se quite. ¿Qué hace mientras tanto?'],
+MAS('i2',2,'Un solo toque y nadie maneja. Primero Sisa le pone el puente a Kipu; después Kipu se lo pone a Sisa.',['¿Cuántos segundos tiene que durar el puente? Cuenten los pasos de Kipu.','Kipu no puede pasar la reja azul hasta que el puente se quite. ¿Qué hace mientras tanto?'],
  {...UNA,teclas:[['KeyE'],[]],palR:[['K','V','pa','re','en','es','ab','ce'],['V','pa','re','en','es','ab','ce']],...pasos(k,s),guion:[[0,'t','KeyE']]})}
 MAS('i3',1,'La polea de este lado está detrás de una reja. Y solo hay cuatro teclas: pedir que jalen tiene que compartir tecla con un movimiento.',['Alguien pisa la placa para que el otro llegue a la polea. ¿Y quién va en la balsa?','¿Qué movimiento casi no se usa cuando uno está en la balsa? Al otro lado también hay una placa amarilla y otra polea. Se usan en orden.'],
  {v:[{m:'. 1j 1o 1o 1o 1o 1o 1j 1 1p/1f 1m 1o 1o 1o 1o 1o 1 1 1t/1K 1 1a 1o 1o 1o 1A 1 1 1k/1S 1p 1o 1o 1o 1o 1o 1 1 1s'}],
@@ -185,7 +185,7 @@ MAS('k3',2,'Tres tramos para Kipu y dos relevos. Cada tramo tiene su problema, y
 // Un sendero que avanza a la derecha y dobla m veces de n hacia el otro lado
 const dobla=(n,m,d,q,fin='')=>{const r=suerte(q*104729);for(;;){const s=Array(n).fill('der');let k=0;while(k<m){const i=1+Math.floor(r()*(n-2));if(s[i]==='der'){s[i]=d;k++}}if(s[0]==='der')return s.map((e,i)=>[e,[i===n-1?fin:'']])}},SIGO=d=>SN('grieta','der',[pa(d)],[pa('der')]);
 {const sol=[[V('listo',Re(12,SIGO('fon')),en('ya crucé'))],[K('KeyP',Re(9,SIGO('fre')),en('listo')),V('ya crucé',Re(4,SIGO('fre')))]];
-MAS('k4',1,'El sendero es más largo y cambia siempre. Primero sale Sisa, después cruza Kipu y al final ella termina.',['Son 12 pasos para Kipu. Sisa hace 9, espera y hace 4 más.','Un puente que todavía no existe se ve como un vacío. ¿Quién debe avisar y cuándo?'],
+MAS('k4',1,'El sendero es más largo y cambia siempre. Primero sale Sisa, después cruza Kipu y al final Sisa termina.',['Son 12 pasos para Kipu. Sisa hace 9, espera y hace 4 más.','Un puente que todavía no existe se ve como un vacío. ¿Quién debe avisar y cuándo?'],
  {...UN_TOQUE,teclas:[[],['KeyP']],guion:[[1,'t','KeyP']],tope:{pa:4},v:tres(q=>{const a=dobla(12,5,'fon',q,'q'),b=[...dobla(9,4,'fre',q+7,'p'),['der',['H']],...dobla(3,1,'fre',q+2)];a[0][1][0]='h';return[a,b]},{tope:'',aire:0}).map(v=>({m:v.m})),sol})}
 {const sol=[[V('listo',Re(7,SIGO('fon')),Re(7,SIGO('fre')),en('ya crucé'))],[K('KeyP',Re(6,SIGO('fre')),Re(6,SIGO('fon')),en('listo')),V('ya crucé',Re(4,SIGO('fon')))]];
 MAS('k4',2,'Los senderos suben y después bajan. En la mitad cambia hacia dónde dobla el camino.',['En la primera mitad, si no hay piso a la derecha, el camino sigue para un lado; en la segunda, para el otro.','La mitad siempre queda en el mismo paso. Cuéntenlo en las tres versiones.'],

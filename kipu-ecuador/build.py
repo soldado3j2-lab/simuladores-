@@ -14,7 +14,9 @@ def une(profe):
     h = (S / 'index.html').read_text('utf8')
     h = h.replace('<link rel="stylesheet" href="estilo.css">', '<style>\n' + (S / 'estilo.css').read_text('utf8') + '</style>')
     h = re.sub(r'<script src="(.+?)"></script>', js, h)
-    assert 'src="' not in h
+    assert not re.search(r'<script src=|<link ', h)
     if not profe: assert not re.search(r'"(sol|bot|guion)":|\b(sol|bot|guion):|LISTO\[|\.sol\b', h), 'quedó una solución en el archivo de los estudiantes'
-    (R / 'dist').mkdir(exist_ok=True); f = R / 'dist' / ('kipu-ecuador-profe.html' if profe else 'kipu-ecuador.html'); f.write_text(h, 'utf8'); print(f.name, len(h) // 1024, 'KB')
+    (R / 'dist').mkdir(exist_ok=True); f = R / 'dist' / ('kipu-ecuador-profe.html' if profe else 'kipu-ecuador.html'); f.write_text(h, 'utf8')
+    # la letra y los bloques que comparten todos los juegos
+    subprocess.run(['node', str(R.parent / 'comun' / 'aplicar.mjs'), str(f), 'kipu'], check=True, stdout=subprocess.DEVNULL); print(f.name, f.stat().st_size // 1024, 'KB')
 une(True); une(False)

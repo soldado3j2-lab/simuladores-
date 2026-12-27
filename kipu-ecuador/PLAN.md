@@ -1,6 +1,6 @@
 # Kipu y Sisa por el Ecuador · plan (23 de diciembre de 2026)
 
-Juego 3D para aprender a programar con bloques, **siempre entre dos**. Dos robots, **Kipu** (poncho rojo) y **Sisa** (poncho azul, nombre por confirmar), recorren el Ecuador de norte a sur, del páramo a Galápagos. Cada provincia enseña **un concepto**.
+Juego 3D para aprender a programar con bloques, **siempre entre dos**. **Kipu** (rojo) y **Sisa** (azul), una pareja de los Andes, recorren el Ecuador de norte a sur, del páramo a Galápagos. Cada provincia enseña **un concepto**.
 
 Parte de «Kipu sobre las nubes».
 
@@ -12,7 +12,7 @@ Parte de «Kipu sobre las nubes».
 
 ## 1. Qué tenemos hoy
 
-**Se queda:** el dibujo 3D, el robot, el editor de bloques, el monitor serie, la vista de código Arduino y el editor de niveles. Todo cabe en un solo archivo y funciona sin internet.
+**Se queda:** el dibujo 3D, el editor de bloques, el monitor serie, la vista de código Arduino y el editor de niveles. Todo cabe en un solo archivo y funciona sin internet.
 
 **Se cambia:**
 
@@ -20,30 +20,30 @@ Parte de «Kipu sobre las nubes».
 |---|---|---|
 | **Ningún nivel obliga a usar su concepto** | Un programa buscó soluciones: los 16 niveles se ganan **sin repetir, sin sensores y sin funciones**. «Ojos ultrasónicos» sale con 19 bloques sueltos | Las cinco reglas del punto 3 |
 | El salto de dificultad es brusco | El mundo 4 junta luz, variables y funciones en 4 niveles | Un concepto por provincia |
-| Es para uno | Un solo robot y un solo programa | Dos robots y dos programas a la vez |
+| Es para uno | Un solo personaje y un solo programa | Dos personajes y dos programas a la vez |
 | La altura casi no se usa | Solo hay escalones. Cada casilla tiene una sola altura, así que no se puede pasar **por debajo** de un puente | Casillas con varios pisos y objetos que se mueven |
 
 ---
 
 ## 2. Cómo se juega entre dos
 
-- **Cada estudiante programa un robot.** Hay dos pestañas: 🔴 Kipu y 🔵 Sisa. Al pulsar ▶, los dos programas corren **juntos**.
-- **En el mundo automático, el tiempo va por turnos.** En cada turno, cada robot hace una acción. Así todo es exacto: el mismo programa da siempre el mismo resultado en cualquier PC.
+- **Cada estudiante programa un personaje.** Hay dos pestañas: 🔴 Kipu y 🔵 Sisa. Al pulsar ▶, los dos programas corren **juntos**.
+- **En el mundo automático, el tiempo va por turnos.** En cada turno, cada uno hace una acción. Así todo es exacto: el mismo programa da siempre el mismo resultado en cualquier PC.
 - **Línea de tiempo.** Debajo del mundo se ven los dos programas turno a turno, uno sobre otro, como dos pistas de música. Ahí se ve quién llegó antes y quién tuvo que esperar.
 - **Se gana solo si llegan los dos.** No hay camino para uno solo.
-- **Los dos aprenden lo mismo.** Los robots son iguales; lo que cambia es el puesto. En la misión siguiente se cambian los papeles.
+- **Los dos aprenden lo mismo.** Todos los personajes hacen lo mismo; lo que cambia es el puesto. En la misión siguiente se cambian los papeles.
 
 ### Los dos mundos
 
 | | 🎮 Con mando | ⚙️ Automático |
 |---|---|---|
-| Provincias | Carchi, Esmeraldas, Pichincha, Cotopaxi y Tungurahua | Napo, Orellana, Morona Santiago, Guayas, Manabí y Galápagos |
-| Cómo se juega | Cada uno programa sus teclas y maneja su robot en tiempo real | Se pulsa ▶ y los robots trabajan solos |
+| Provincias | Carchi, Esmeraldas, Pichincha, Chimborazo y Tungurahua | Sucumbíos, Pastaza, Morona Santiago, El Oro, Manabí y Galápagos |
+| Cómo se juega | Cada uno programa sus teclas y maneja su personaje en tiempo real | Se pulsa ▶ y los personajes trabajan solos |
 | Qué se programa | «al presionar D → mover derecha 5» | «al empezar → avanzar 3» |
 | Qué exige | Programar bien la habilidad y coordinarse | Pensar todo antes y avisarse con mensajes |
 | Teclas | Kipu: W A S D, espacio, E, Q. Sisa: flechas, Enter, P, L | Ninguna |
 
-La enseñanza sigue una sola línea: primero programan lo que controlan y después programan robots que deciden solos.
+La enseñanza sigue una sola línea: primero programan lo que controlan y después programan personajes que deciden solos.
 
 ### Estrellas
 
@@ -55,13 +55,25 @@ La enseñanza sigue una sola línea: primero programan lo que controlan y despu�
 
 ---
 
+### Personajes
+
+Los principales son niños ecuatorianos: **Kipu** (páramos de Carchi) y **Sisa** (Otavalo). En «🎨 Mis personajes» también están Rumi (saraguro), Nantu (shuar), Malena (Esmeraldas), Juancho (montuvio), Coral (guardaparques de Galápagos) y el Aya Uma. Los dos robots, K-1 y K-2, son extras. Todos hacen lo mismo; los textos usan el nombre elegido.
+
+### Pantallas
+
+El recorrido es el mismo de Code Island: **inicio → mapa → provincia → nivel**. ← y → mueven, Enter entra y Esc regresa. Los botones están en los mismos lugares.
+
+**Aprende** tiene la lista de lecciones a la izquierda y cuatro pestañas: 📖 Entiende (una idea por pantalla, con dibujos «en la vida» y «en el juego»), 🕹️ Pruébalo, 📝 Test y 🎮 Al juego.
+
+---
+
 ## 3. Cinco reglas para que el concepto sea necesario
 
-1. **Tres versiones de cada nivel.** El mismo programa debe ganar en las tres. En Esmeraldas cambian los tiempos (una llama tarda más o menos en dejar el paso), y por eso hacen falta mensajes. Desde Cotopaxi cambia también el terreno, y por eso hacen falta sensores.
+1. **Tres versiones de cada nivel.** El mismo programa debe ganar en las tres. En Esmeraldas cambian los tiempos (una llama tarda más o menos en dejar el paso), y por eso hacen falta mensajes. Desde Chimborazo cambia también el terreno, y por eso hacen falta sensores.
 2. **Mochila con límite.** En repetir y en funciones solo caben cierto número de bloques. Copiar y pegar no alcanza.
 3. **Límite de turnos** (mundo automático). Esperar «por si acaso» hace perder. Hay que avisarse con mensajes.
-4. **Nadie sobra.** Ningún nivel se gana si uno de los robots se queda quieto.
-5. **La computadora lo comprueba.** Una prueba automática revisa cada nivel: con la solución gana; sin el concepto, no; con un solo robot, tampoco.
+4. **Nadie sobra.** Ningún nivel se gana si uno de los dos se queda quieto.
+5. **La computadora lo comprueba.** Una prueba automática revisa cada nivel: con la solución gana; sin el concepto, no; con un solo personaje, tampoco.
 
 ---
 
@@ -69,18 +81,18 @@ La enseñanza sigue una sola línea: primero programan lo que controlan y despu�
 
 | Mecánica | Cómo funciona | Por qué hacen falta dos |
 |---|---|---|
-| **Hombros** | Un robot sirve de escalón | El otro sube a un muro que solo no alcanza |
+| **Hombros** | Uno sirve de escalón | El otro sube a un muro que solo no alcanza |
 | **Puente pisado** | El puente existe mientras alguien pisa la placa | Uno sostiene y el otro cruza; después se turnan |
 | **Balsa** | Uno jala la cuerda desde la orilla | El otro viaja encima |
 | **Piedra pesada** | Se mueve solo si empujan los dos en el mismo turno | Hay que coincidir |
 | **Teleférico de manivela** | Cada vuelta sube la cabina un piso | Uno gira y el otro sube |
 | **Cordada** | Van atados y no pueden separarse más de 3 casillas | Si uno corre, jala al otro |
-| **Tarabita** | Cruza el cañón cuando se cumplen dos condiciones | Cada robot cuida una |
+| **Tarabita** | Cruza el cañón cuando se cumplen dos condiciones | Cada uno cuida una |
 | **Canoa de dos remos** | Si reman los dos, avanza; si rema uno, gira | Cada uno lleva un lado |
 | **Tren y agujas** | Uno conduce y el otro cambia los rieles | Sin cambio, el tren no sube el zigzag |
 | **Balanza** | Una plataforma baja y la otra sube, según el peso | Hay que contar y repartir la carga |
 | **Grúa** | Uno la mueve sobre el piso y el otro sube y baja el gancho | Cada uno maneja una parte de las tres coordenadas |
-| **Ojos del robot** | Botón para ver lo que ve cada robot | Uno ve lo que al otro le tapa la montaña |
+| **Ojos del personaje** | Botón para ver lo que ve cada uno | Uno ve lo que al otro le tapa la montaña |
 
 Cada provincia trae una o dos mecánicas nuevas y vuelve a usar las anteriores.
 
@@ -88,27 +100,27 @@ Cada provincia trae una o dos mecánicas nuevas y vuelve a usar las anteriores.
 
 ## 5. La ruta: 11 provincias de las cuatro regiones, un concepto en cada una
 
-Reorganizada el 24 de diciembre por pedido del profesor: la primera ruta casi no salía de la Sierra. El orden de los conceptos no cambió.
+Reorganizada dos veces por pedido del profesor: el 24 de diciembre, para usar más la Costa y la Amazonía, y el 27, para repartir los niveles por todo el mapa y que no queden pegados. El orden de los conceptos no cambió.
 
 | N.º | Provincia y lugar | Región | Concepto | Paisaje |
 |---|---|---|---|---|
 | 1 | **Carchi**, páramo de El Ángel | Sierra | **Eventos, secuencia y números** | Frailejones, lagunas y un volcán nevado |
 | 2 | **Esmeraldas**, los manglares | Costa | **Esperar y mensajes** | Mangles con raíces en el agua, casas sobre palos, canoas |
 | 3 | **Pichincha**, Quito y el teleférico | Sierra | **Repetir** | Cabinas que suben al Rucu |
-| 4 | **Cotopaxi**, el volcán | Sierra | **Sensores, si y si no** | Nieve y volcán que echa humo |
+| 4 | **Chimborazo**, el volcán más alto | Sierra | **Sensores, si y si no** | Nieve y volcán que echa humo |
 | 5 | **Tungurahua**, Baños y las cascadas | Sierra | **y, o, no** | Volcán con lava y cascadas |
-| 6 | **Napo**, río y selva | Amazonía | **Repetir hasta que** | Árboles gigantes que nacen debajo de las nubes |
-| 7 | **Orellana**, las copas del Yasuní | Amazonía | **Repetir dentro de repetir** | Se camina por pasarelas de tablas sobre las copas |
+| 6 | **Sucumbíos**, río y selva | Amazonía | **Repetir hasta que** | Árboles gigantes que nacen debajo de las nubes |
+| 7 | **Pastaza**, las copas de la selva | Amazonía | **Repetir dentro de repetir** | Se camina por pasarelas de tablas sobre las copas |
 | 8 | **Morona Santiago**, la Cueva de los Tayos | Amazonía | **Variables y cuentas** | Piedra morada, cristales, tayos y el Sangay al fondo |
-| 9 | **Guayas**, puerto de Guayaquil | Costa | **Funciones** | Grúa, faro y mar con botes |
+| 9 | **El Oro**, Puerto Bolívar | Costa | **Funciones** | Grúa, faro y mar con botes |
 | 10 | **Manabí**, Montecristi y las ballenas | Costa | **Listas** | Playa, sombrillas y ballenas |
 | 11 | **Galápagos** | Insular | **Proyecto final** | Islas de lava, cactus y tortugas |
 
 ### Las 24 provincias aparecen
 
 - **11** son los mundos de la ruta: 4 de la Sierra, 3 de la Costa, 3 de la Amazonía y Galápagos.
-- **9** son los desafíos opcionales: Sucumbíos, Imbabura, Santo Domingo, Los Ríos, Pastaza, Zamora Chinchipe, Chimborazo (el tren de la Nariz del Diablo), Azuay y Santa Elena.
-- **4** quedan para **«Crea tu provincia»**: Bolívar, Cañar, Loja y El Oro. Cada pareja diseña ahí su nivel y lo comparte con un código.
+- **9** tienen un desafío opcional: Napo, Imbabura, Santo Domingo, Los Ríos, Orellana, Zamora Chinchipe, Cañar, Azuay y Santa Elena.
+- **4** se ven en el mapa sin niveles: Cotopaxi, Guayas, Bolívar y Loja. Quedan para **«Crea tu provincia»**.
 
 ### Por qué en este orden
 
@@ -139,10 +151,10 @@ Es la misma idea de Robo Misiones, pero todo en pareja. En el mundo con mando, l
 | Mover | Carchi 1 y 2 (en el 2, solo fondo y frente) | Siempre viene listo |
 | Recoger | Carchi 2 y 3 | Siempre viene listo |
 | Saltar | Carchi 2 y 4 | Siempre viene listo |
-| Gradas con «repetir» | Pichincha 2 | Listas para Kipu en el 4 y para los dos en la cumbre del Cotopaxi |
-| «Si hay grieta… si no…» | Cotopaxi 2, 3 y 5 | Viene listo desde Los Ríos; falta completar la pregunta |
+| Gradas con «repetir» | Pichincha 2 | Listas para Kipu en el 4 y para los dos en la cumbre del Chimborazo |
+| «Si hay grieta… si no…» | Chimborazo 2, 3 y 5 | Viene listo desde Los Ríos; falta completar la pregunta |
 | «grieta o lava» | Tungurahua 2 y 4 | Viene listo en el Pailón |
-| Función «traer» | Guayas 2 y 5 | Lista en Guayas 3, Isabela y el proyecto final |
+| Función «traer» | El Oro 2 y 5 | Lista en El Oro 3, Isabela y el proyecto final |
 | Leer letreros en una lista | Manabí 1, 2, 3 y 5, por turnos entre los dos | Lista en Manabí 4 (Kipu) y en el proyecto final |
 
 Mover, saltar y recoger vienen con la tecla y el número que cada uno eligió en el último nivel que ganó. Todo se puede cambiar. «Vaciar» borra lo nuevo y deja lo que ya saben. Con lo que viene listo no se completa ningún nivel, salvo el gran reto de Carchi, que es para jugar.
@@ -169,7 +181,7 @@ Los niveles están en `src/js/07-dificil-mando.js` y `src/js/08-dificil-auto.js`
 
 | Nivel | Qué pasa |
 |---|---|
-| 1. Dos robots en el páramo | Cada uno programa sus cuatro teclas y llega a su base |
+| 1. Dos personajes en el páramo | Cada uno programa sus cuatro teclas y llega a su base |
 | 2. Escalones de la montaña | Con la fuerza de fábrica no se sube: hay que cambiar el número |
 | 3. La reja del frailejón | Uno pisa la placa para que pase el otro, y luego se turnan |
 | 4. Hombros | Uno se sube en la cabeza del otro para pasar el muro |
@@ -206,9 +218,9 @@ Para que «repetir» sea obligatorio hay una **mochila**: solo caben 1 o 2 bloqu
 
 La «piedra pesada» del punto 5 no se usó: con la manivela y el teleférico alcanza. Queda para otra provincia.
 
-### 4. Cotopaxi · sensores, si y si no (hecha)
+### 4. Chimborazo · sensores, si y si no (hecha)
 
-Cada nivel tiene **tres caminos seguidos** y el mismo programa debe pasar los tres. Las grietas están tapadas por la nieve: el estudiante no las ve, pero el sensor sí. Además hay una sola tecla, así que quien decide es el programa. Los robots van **atados**: no pueden alejarse más de 3 casillas y, si uno cae, la cuerda lo devuelve a la última casilla firme.
+Cada nivel tiene **tres caminos seguidos** y el mismo programa debe pasar los tres. Las grietas están tapadas por la nieve: el estudiante no las ve, pero el sensor sí. Además hay una sola tecla, así que quien decide es el programa. Los personajes van **atados**: no pueden alejarse más de 3 casillas y, si uno cae, la cuerda lo devuelve a la última casilla firme.
 
 | Nivel | Qué pasa |
 |---|---|
@@ -234,14 +246,14 @@ El hielo que hace resbalar no se usó: el nivel ya tiene bastante con grietas, m
 
 ### 6 a 11. Mundo automático (hechas)
 
-Casi todos los niveles cambian de versión y el mismo programa debe ganar en todas. En Orellana y Guayas, además, cada robot tiene un número máximo de bloques.
+Casi todos los niveles cambian de versión y el mismo programa debe ganar en todas. En Pastaza y El Oro, además, cada personaje tiene un número máximo de bloques.
 
 | Provincia | Niveles | Lo nuevo |
 |---|---|---|
-| **Napo** · repetir hasta que | Ahora van solos · ¡Listo! · Hasta la orilla · La curva del río · Reto: la selva sin mapa · Desafío (Zamora Chinchipe) | Los largos cambian: nadie los puede contar |
-| **Orellana** · repetir dentro de repetir | La pasarela entre las copas · Zigzag entre los árboles · Tramos sin medir · Un mirador a la vez · Reto: la copa del ceibo gigante · Desafío (Chimborazo: la Nariz del Diablo) | «Poner pieza» y máximo de bloques |
+| **Sucumbíos** · repetir hasta que | Ahora van solos · ¡Listo! · Hasta la orilla · La curva del río · Reto: la selva sin mapa · Desafío (Zamora Chinchipe) | Los largos cambian: nadie los puede contar |
+| **Pastaza** · repetir dentro de repetir | La pasarela entre las copas · Zigzag entre los árboles · Tramos sin medir · Un mirador a la vez · Reto: la copa del ceibo gigante · Desafío (Cañar) | «Poner pieza» y máximo de bloques |
 | **Morona Santiago** · variables y cuentas | El número de la cueva · Un número por radio · Sumar los tayos · El pedido de guayusa · Reto: la balanza de la cueva · Desafío (Azuay) | Letreros, teclados con alarma y mensajes que llevan un número |
-| **Guayas** · funciones | Las gradas de Las Peñas · La grúa · Del camión al barco · Muelles · Reto: el puerto no para · Desafío (Santa Elena) | Funciones con «n», cargas y una plataforma donde uno deja y el otro toma |
+| **El Oro** · funciones | Las gradas del malecón · La grúa · Del camión al barco · Muelles · Reto: el puerto no para · Desafío (Santa Elena) | Funciones con «n», cargas y una plataforma donde uno deja y el otro toma |
 | **Manabí** · listas | El tejido de Montecristi · Ruta de ballenas · Listas de cualquier largo · Ida y vuelta · Reto: el mapa del pescador | La lista guarda colores, distancias y hasta órdenes |
 | **Galápagos** · proyecto final | San Cristóbal · Santa Cruz · Isabela · Fernandina · Final: todas a casa | Rescatar tortugas con todo lo aprendido |
 
@@ -270,11 +282,11 @@ al recibir «ya crucé»
 
 | Fase | Qué se hace | Qué puede revisar usted |
 |---|---|---|
-| **1. Base para dos** (primera versión hecha) | Dos programas a la vez, turnos, mensajes, línea de tiempo y casillas con varios pisos | Un nivel de prueba con los dos robots |
+| **1. Base para dos** (primera versión hecha) | Dos programas a la vez, turnos, mensajes, línea de tiempo y casillas con varios pisos | Un nivel de prueba con los dos personajes |
 | **2. Carchi y Esmeraldas** | 10 niveles, sus Aprende y sus desafíos | **Jugarlos con una pareja de estudiantes** antes de seguir |
 | **3. Pichincha a Tungurahua** | Repetir, sensores y lógica; terrenos que cambian | 15 niveles más |
-| **4. Napo a Morona Santiago** | Repetir hasta que, repetir doble y variables | 15 niveles más |
-| **5. Guayas a Galápagos** | Funciones, listas y final | 15 niveles más y «Crea tu provincia» |
+| **4. Sucumbíos a Morona Santiago** | Repetir hasta que, repetir doble y variables | 15 niveles más |
+| **5. El Oro a Galápagos** | Funciones, listas y final | 15 niveles más y «Crea tu provincia» |
 | **6. Para la clase** | Cuentas, notas, versión profe con soluciones y fichas | El juego completo |
 
 La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige ahí y no en 55 niveles.
@@ -288,10 +300,10 @@ La fase 2 es la importante: si algo no funciona con los estudiantes, se corrige 
 
 ## 9. Archivos y pruebas
 
-`src/js/01-niveles.js` (niveles con mando y los 3 primeros de Napo) · `05-niveles-auto.js` (de Napo a Galápagos) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `28-paisajes.js` (paisaje de cada región) · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (pantalla y bloques) · `50-aprende.js` (los 11 Aprende).
+`src/js/01-niveles.js` (niveles con mando y los 3 primeros de Sucumbíos) · `05-niveles-auto.js` (de Sucumbíos a Galápagos) · `02-logica.js` (reglas de los dos mundos) · `03-mapa.js` (forma y datos de las provincias) · `10-motor3d.js` · `15-nubes.js` (nubes) · `20-modelos.js` · `25-animales.js` · `28-paisajes.js` (paisaje de cada región) · `22-personajes.js` (los diez personajes) · `35-mapa.js` (mapa en 3D) · `30-mundo.js` (dibujo) · `40-app.js` (bloques y nivel) · `45-navega.js` (inicio, mapa, provincia y elegir personajes) · `50-aprende.js` (los 11 Aprende).
 
     python build.py                      → dist/kipu-ecuador.html
-    node tests/probar_niveles.js         cada nivel gana con los dos robots y no gana sin uno o sin el concepto
+    node tests/probar_niveles.js         cada nivel gana con los dos personajes y no gana sin uno o sin el concepto
     node tests/probar_dificil.js          lo mismo para las 110 versiones de difícil y experto, y que todo se pueda armar
     node tests/probar_pantalla.js DIR    juega en el navegador con clics y teclas; guarda capturas en DIR
 

@@ -34,7 +34,7 @@ const resDe=l=>l.res||resume(l),listoDe=l=>copiaP(resDe(l).listo),mueven=p=>p.fi
 const copiaP=p=>JSON.parse(JSON.stringify(p));
 // Las teclas sencillas (mover, saltar, recoger) vienen como cada uno las programó: su tecla y su número
 const sencillo=h=>h.t==='K'&&h.b.length===1&&['mv','sa','re'].includes(h.b[0].t);
-// ganados: los programas de los niveles que ya ganaron, del más nuevo al más viejo. teclas: las que cada robot puede usar aquí
+// ganados: los programas de los niveles que ya ganaron, del más nuevo al más viejo. teclas: las que cada uno puede usar aquí
 function traer(l,ganados,teclas){return listoDe(l).map((p,i)=>{const us=[],fijas=p.filter(h=>h.t==='K'&&!sencillo(h)).map(h=>h.k);
  return p.map(h=>{let r=h;if(sencillo(h)){const b=h.b[0];let m;for(const g of ganados){m=g[i].find(q=>sencillo(q)&&q.b[0].t===b.t&&q.b[0].d===b.d);if(m)break}
    if(m){const k=[m.k,h.k,...teclas[i]].find(k=>teclas[i].includes(k)&&!us.includes(k)&&!fijas.includes(k))||h.k;r={t:'K',k,b:[{...m.b[0]}]}}us.push(r.k)}

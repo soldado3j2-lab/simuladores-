@@ -51,9 +51,9 @@ function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...
 function reabrir(){const o=W;armar(o.S);for(const k of['bots','parts','br','taken','med','gm'])W[k]=o[k]}
 // Coloca a los dos donde dicen las reglas
 function poner(S){W.S=S;W.taken={};W.parts=[];if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
-function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0];if(W.L.de)ajustar()}
-// Los mapas de difícil y experto son más grandes: se acerca o aleja hasta que todo quepa entre el mensaje y la línea de tiempo
-function ajustar(){const c0=W.L.at?1.25:.7,w=cv.clientWidth,h=cv.clientHeight,au=W.L.modo==='auto',ch=w<600,a=ch?h*.3:Math.min(130,h*.18),b=h-(au?(ch?130:182):ch?64:84),P=[];cam.sx=cam.sy=0;W.S.G.forEach((r,z)=>r.forEach((c,x)=>c&&P.push([W.X(x),YH(c.h),W.Z(z)])));if(b-a<80||!P.length)return;
+function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0];if(!W.decor)ajustar()}
+// Se acerca o aleja hasta que todo quepa entre el mensaje y la línea de tiempo
+function ajustar(){const c0=W.L.at?1.25:.7,w=cv.clientWidth,h=cv.clientHeight,au=W.L.modo==='auto',ch=w<600,a=ch?44:60,b=h-(au?(ch?112:172):ch?54:66),P=[];cam.sx=cam.sy=0;W.S.G.forEach((r,z)=>r.forEach((c,x)=>c&&P.push([W.X(x),YH(c.h),W.Z(z)])));if(b-a<80||!P.length)return;
  for(let i=0;i<5;i++){cam.sx=cam.sy=0;camara();let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[x,y,z]of P)for(const[u,v]of[[-.5,-.5],[.5,-.5],[-.5,.5],[.5,.5]])for(const k of[c0,-.4]){const s=aPantalla(x+u,y+k,z+v);x0=Math.min(x0,s[0]);x1=Math.max(x1,s[0]);y0=Math.min(y0,s[1]);y1=Math.max(y1,s[1])}
   cam.sx=((w-x0-x1)/w);cam.sy=-(a+b-y0-y1)/h;const f=Math.max((x1-x0)/(w-36),(y1-y0)/(b-a),6/cam.base);if(Math.abs(f-1)<.01)break;cam.base*=f;cam.dist=cam.base*(cam.zm||1)}camara()}
 function polvo(x,y,z){if(!calm)for(let i=0;i<6;i++){const a=i/6*6.28;W.parts.push({m:'ball',p:[x,y+.05,z],v:[Math.sin(a)*.9,.6,Math.cos(a)*.9],l:.45,L:.45,c:C.w,s:.14,g:1})}}
