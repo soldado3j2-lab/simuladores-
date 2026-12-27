@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · MODO AVENTURA
+   CODE ISLAND · MODO AVENTURA
    Juega seguidas las misiones ya ganadas, sin el editor, con lo que
    el alumno programó: vidas según la dificultad (23-dificultad.js),
    estrellas y puntaje. También sirve para jugar UNA misión con vidas

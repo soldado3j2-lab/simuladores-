@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · DIFICULTAD (fácil, difícil, heavy)
+   CODE ISLAND · DIFICULTAD (fácil, difícil, heavy)
    - Aventura: se elige al empezar (AV.dif).
    - Práctica de una misión: solo en los mundos con `dificultad:true`
      (los mundos nuevos, después de los de aprender); se guarda en

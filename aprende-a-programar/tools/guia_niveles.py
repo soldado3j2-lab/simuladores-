@@ -1,5 +1,5 @@
 """
-Genera el PDF «Robo Misiones · Qué enseña cada nivel» (guía para el profesor).
+Genera el PDF «Code Island · Qué enseña cada nivel» (guía para el profesor).
 
 Lee los niveles directamente del juego (src/index.html): qué bloques aparecen por
 primera vez en cada nivel, las estaciones 🧩 y qué conceptos (eventos, bucles,
@@ -16,7 +16,7 @@ import os, re, html, pathlib
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-SALIDA = RAIZ / "entregas" / "Robo-Misiones-que-ensena-cada-nivel.pdf"
+SALIDA = RAIZ / "entregas" / "Code-Island-que-ensena-cada-nivel.pdf"
 
 EXTRAER = r"""()=>{GAME='robo';
  const nom=t=>DEFS[t]?blockText(t).replace(/\s*\(\s*\)\s*/g,' … ').replace(/\s+/g,' ').trim():t;
@@ -33,7 +33,7 @@ EXTRAER = r"""()=>{GAME='robo';
  const defs={}; for(const t in DEFS) defs[t]={n:nom(t),c:cat(t),cat:DEFS[t].cat,bool:!!DEFS[t].bool,rep:!!DEFS[t].rep};
  return {mundos,lv,defs};}"""
 
-PIE = '<div style="font-size:8px;width:100%;text-align:center;color:#6b5a48">Robo Misiones · Qué enseña cada nivel · página <span class="pageNumber"></span> de <span class="totalPages"></span></div>'
+PIE = '<div style="font-size:8px;width:100%;text-align:center;color:#6b5a48">Code Island · Qué enseña cada nivel · página <span class="pageNumber"></span> de <span class="totalPages"></span></div>'
 
 
 def armar_html(d):
@@ -106,7 +106,7 @@ def armar_html(d):
     .ley span{margin-right:3mm}
     </style></head><body>''')
     # portada
-    out.append('''<div class="portada"><h1>🤖 Robo Misiones<br>Qué enseña cada nivel</h1>
+    out.append('''<div class="portada"><h1>🤖 Code Island<br>Qué enseña cada nivel</h1>
     <p>Guía para el profesor: los conceptos de programación (eventos, bucles, «si», «si… si no», lógica, variables, funciones…) y los bloques que aparecen en cada isla y en cada nivel.</p>
     <p class="peq">Generado desde el juego el 17 de diciembre de 2026 · 8 islas · 79 niveles. Los bloques de cada nivel salen de su <b>solución de ejemplo</b>: es lo que el nivel pide usar.</p></div>''')
     # resumen escalera

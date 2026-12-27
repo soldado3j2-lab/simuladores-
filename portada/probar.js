@@ -16,12 +16,12 @@ srv.listen(0, async () => {
   const llega = async (p, u, parte) => { await p.goto(B + u); await p.waitForURL((x) => String(x).includes(parte), { timeout: 15000 }).catch(() => {}); ok(p.url().includes(parte), `/${u} abre ${parte}`); };
   try {
     await Promise.all([
-      (async () => { /* portada y Robo Misiones */
+      (async () => { /* portada y Code Island */
         const p = await nueva(); await p.goto(B); await p.waitForTimeout(400); await foto(p, "portada");
         ok(!(await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)), "las imágenes cargan");
         const L = await p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href)); for (const u of L) { const r = await p.request.get(u); if (!r.ok()) ok(false, "no abre " + u); } ok(L.length >= 4, `los ${L.length} enlaces de la portada abren`);
         await p.click(".robo a"); await p.waitForURL(/dist\/web\/$/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#aJuegos").evaluate((a) => a.getBoundingClientRect().left < 40), "el juego tiene «← Juegos» en la esquina"); await foto(p, "robo");
-        await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "de Robo Misiones se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas);
+        await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "de Code Island se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* Taller y torneo */
         const p = await nueva(); await p.goto(B); await p.click("text=Taller de Robots 3D"); await p.waitForURL(/taller-robots\.html/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible(), "el Taller abre y tiene «←»"); await foto(p, "taller");

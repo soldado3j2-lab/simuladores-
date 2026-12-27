@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   PERSONALIZAR EL ROBOT (8.º, Robo Misiones)
+   PERSONALIZAR EL ROBOT (8.º, Code Island)
    store.look = {color, acc:{cabeza,cara,cuello,espalda}, pj}
    Es del grupo: viaja con el progreso (cuentas) como lo demás del store.
    - Colores: cambian los colores clave de los SVG (#0A84FF y su sombra #0062CC).

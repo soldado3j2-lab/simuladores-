@@ -141,7 +141,7 @@ function renderZone(){
   const z=$('zoneSeg'); z.innerHTML='';
   const on=usesRobot(level); z.style.display=on?'':'none';
   if(!on){$('zoneTip').textContent='Cada misión empieza desde cero: ¡programa de nuevo tu robot!';return;}
-  // Robo Misiones: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
+  // Code Island: una sola hoja («Mi robot»). Lo que quedó en «Este nivel» de antes pasa a la hoja (pedido del profesor: las dos pestañas confundían)
   if(GAME==='robo'){
     z.style.display='none'; zone='robot';
     const C=codeFor(level), R=robotOf(); let movidas=0;

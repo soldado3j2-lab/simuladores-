@@ -12,10 +12,10 @@
    ========================================================= */
 const APR_KEY='robomisiones_aprende';   // clave vieja (antes de las notas): se pasa a store.apr una vez
 const APR={lec:null,pag:0,t:[],tecla:null,juego:'robo'};
-// tres juegos con Aprende: Robo Misiones (LECCIONES, 8.º), Cocina Bot (LECCIONES_CO, 9.º, 48-aprende-cocina.js) y Brawl Bots
+// tres juegos con Aprende: Code Island (LECCIONES, 8.º), Cocina Bot (LECCIONES_CO, 9.º, 48-aprende-cocina.js) y Brawl Bots
 // (LECCIONES_BR, 10.º, 46-aprende-brawl.js). pre: con qué empieza el id de sus lecciones (así viajan en store.apr)
 const APR_JUEGOS={
-  robo:{pre:null,nombre:'Robo Misiones',curso:'',lecs:()=>LECCIONES},
+  robo:{pre:null,nombre:'Code Island',curso:'',lecs:()=>LECCIONES},
   cocina:{pre:'kl_',nombre:'Cocina Bot',curso:'9.º ',lecs:()=>LECCIONES_CO},
   brawl:{pre:'br_',nombre:'Brawl Bots',curso:'10.º ',lecs:()=>LECCIONES_BR},
 };

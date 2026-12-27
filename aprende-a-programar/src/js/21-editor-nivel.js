@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · «TU PROPIO NIVEL» (CREAR Y RETAR) + FICHA
+   CODE ISLAND · «TU PROPIO NIVEL» (CREAR Y RETAR) + FICHA
    El alumno elige mundo, tamaño (corto, largo o vertical) y jugadores, dibuja su
    nivel (store.miNivel2) con las piezas y mecánicas del juego, lo juega con su robot
    y, cuando lo gana, lo comparte con un código corto (retoCodigo) que un compañero
@@ -225,7 +225,7 @@ function retoGanado(title){
   modal(`<h3>${title}</h3><p>🎯 ¡Superaste el reto de tu compañero en <b>${seg} s</b>! 🎉</p><p>Cuéntale tu tiempo, o crea tu propio nivel y rétalo tú.</p>`,
     [['Jugar otra vez','pill',()=>{closeModal(); stopGame();}],['🛠️ Crear mi nivel','big',()=>{closeModal(); openLevel(lvCrea,GL().indexOf(lvCrea));}]]);
 }
-// abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Robo Misiones el botón 🧪 lleva aquí
+// abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Code Island el botón 🧪 lleva aquí
 (function(){
   const abrir=openLevel;
   openLevel=function(lv,i){ return abrir(lv===lvCrea?lvMio:lv,i); };
@@ -302,7 +302,7 @@ function fichaHTML(){
   const d=datosFicha(), li=x=>`<li><b>${esc(x.cuando)}</b>: ${esc(x.hace)}</li>`;
   let img=''; try{ if(level&&level.editor) img=`<h2>🛠️ Mi nivel</h2><img src="${canvas.toDataURL('image/png')}" style="max-width:100%;border-radius:12px">`; }catch(e){}
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Ficha de habilidades</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:30px auto;padding:0 20px;color:#1d1d1f}h1{color:#7d3cff}li{margin:4px 0}.caja{background:#f5f5f7;border-radius:12px;padding:12px 16px;white-space:pre-wrap}</style></head><body>
-  <h1>📋 Ficha de habilidades · Robo Misiones</h1>
+  <h1>📋 Ficha de habilidades · Code Island</h1>
   <p><b>${esc(d.quien||'(sin nombre)')}</b> · ${esc(d.f.fecha||'')}</p>
   <p>✅ Misiones ganadas: <b>${d.hechas}/${d.total}</b> · 🎮 Récord de la aventura: <b>${d.record}</b></p>
   <h2>🤖 Lo que programé en mi robot</h2><ul>${d.robot.map(li).join('')}</ul>

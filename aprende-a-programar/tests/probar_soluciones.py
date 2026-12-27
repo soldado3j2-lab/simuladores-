@@ -16,7 +16,7 @@ grabación de teclas (level.demo): entonces se reproduce la grabación. Si la
 misión trae level.cheat (una solución sin la habilidad nueva), con la misma
 grabación NO debe ganar.
 
-Además, en Robo Misiones se quita de la solución el concepto de la isla
+Además, en Code Island se quita de la solución el concepto de la isla
 (PROG_CONCEPTO: «si», bucles, variables…; los bloques con cuerpo se
 reemplazan por su contenido) y se vuelve a jugar: si igual gana, el nivel no
 obliga a usar el concepto. En las islas de NECESITA es un error; en las
