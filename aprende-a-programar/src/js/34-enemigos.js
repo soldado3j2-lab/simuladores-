@@ -14,7 +14,7 @@
    ENE_PUESTOS pone los enemigos en los niveles al cargar (así los mapas viejos no se reescriben).
    ============================================================ */
 const ENE_DE_MUNDO={pradera:'abeja',cueva:'murcielago',hielo:'pinguino',fabrica:'torreta',desierto:'escorpion',neon:'dron',cielo:'pajaro'};
-const ENE_TAM={abeja:[28,22],murcielago:[30,20],pinguino:[28,32],torreta:[30,32],escorpion:[34,22],dron:[30,24],pajaro:[30,22]};
+const ENE_TAM={abeja:[28,22],murcielago:[30,20],pinguino:[28,32],torreta:[30,32],escorpion:[34,22],dron:[30,24],pajaro:[30,22],mini:[26,32]};
 const ENE_NOMBRE={abeja:'Abeja',murcielago:'Murciélago',pinguino:'Pingüino',torreta:'Torreta',escorpion:'Escorpión',dron:'Dron',pajaro:'Pájaro'};
 
 function eneNuevo(c,r,lv){
@@ -27,7 +27,10 @@ function eneNuevo(c,r,lv){
 
 const eneVel=()=>(typeof dif==='function'?dif().vel:1);
 const eneCerca=(e,dx,dy)=>players.find(p=>Math.abs(p.x+p.w/2-(e.x+e.w/2))<dx&&Math.abs(p.y+p.h/2-(e.y+e.h/2))<dy);
-function eneToca(e){ for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-5})) killPlayer(p,'slime'); }
+function eneToca(e){ for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-5})){
+  if(!e.roba){ killPlayer(p,'slime'); continue; }
+  if(p.inv>0) continue;   // dron de la Máquina Arcade: no apaga, se lleva energía
+  p.energia=Math.max(0,(p.energia||0)-25); p.inv=40; e.alive=false; e.deadT=24; p.bubble='¡Me quitó energía! ⚡-25'; p.bubbleT=80; sfx('hurt'); burst(e.x+e.w/2,e.y+e.h/2,'#64d2ff',14,3); } }
 function eneCamina(e,v){   // como el slime: gira en paredes y bordes
   e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
   const bump=moveX(e,e.dir*v);
@@ -39,6 +42,7 @@ function eneCamina(e,v){   // como el slime: gira en paredes y bordes
 function eneTick(e){
   const v=eneVel(); e.t++;
   switch(e.kind){
+    case 'mini': { eneCamina(e,1.1*v); const p=eneCerca(e,6*T,T); if(p&&e.t%50===0) e.dir=Math.sign(p.x-e.x)||e.dir; eneToca(e); break; }   // copia pequeña del Robot de pruebas
     case 'abeja': {
       if(moveX(e,e.dir*1.3*v)||Math.abs(e.x-e.hx)>3*T&&Math.sign(e.x-e.hx)===e.dir) e.dir*=-1;
       e.y=e.hy+Math.sin(e.t*0.07)*16; eneToca(e); break; }
@@ -101,7 +105,7 @@ const ENE_APAGADO={abeja:'apagada',torreta:'apagada'};
 function eneIlus(e){
   const k=e.kind, d=e.dir>0?1:-1, f=frame+e.hx, pose=(n)=>'ene_'+k+'_'+n;
   let n;
-  if(!e.alive) n=pose(ENE_APAGADO[k]||'apagado');
+  if(!e.alive) n=k==='mini'?'tal_npc_apagado':pose(ENE_APAGADO[k]||'apagado');
   else switch(k){
     case 'abeja': case 'dron': n=pose(Math.floor(f/6)%2?'vuela2':'vuela1'); break;
     case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':e.st==='baja'&&typeof listoIl==='function'&&listoIl('ene_murcielago_picada')?'picada':'vuela'); break;   // picada: encargo 19
@@ -109,6 +113,7 @@ function eneIlus(e){
     case 'torreta': n=pose(e.st==='avisa'&&frame%8<4?'aviso':'quieta'); break;
     case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;
     case 'pajaro': n=pose(e.st==='picada'?'picada':'vuela'); break;
+    case 'mini': n=Math.floor(f/8)%2?'tal_npc_caminar2':'tal_npc_caminar'; break;
   }
   if(e.alive&&n&&/_(camina|vuela)$/.test(n)&&typeof alterna==='function') n=alterna(n,n+'2',k==='murcielago'||k==='pajaro'?6:8,f);   // pasos y aleteo (encargo 17)
   const im=n&&imgIlus(n); if(!im) return false;

@@ -70,7 +70,8 @@ $('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabRanking').onclick=()=>
 function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,ranking:pintarRankingProfe,monedas:pintarMonedas})[pTab]();}
 
 /* --- monedas: cada Desafío ganado da una moneda al grupo; el profe marca cuándo la entregó --- */
-function desafioPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id&&x.desafio); if(l) return {g:GAMES[g],l};} return null;}
+const misJuego=j=>j.levels.filter(l=>!l.revancha).length;   // las revanchas son un extra: no cuentan en el total
+function desafioPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id&&opcional(x)); if(l) return {g:GAMES[g],l};} return null;}
 async function pintarMonedas(){
   pCargando();
   const r=await pLlamar('profe.grupos',{curso:pCurso}); if(!r.ok) return pError(r.error);
@@ -84,10 +85,10 @@ async function pintarMonedas(){
       return `<button type="button" class="p-mon${ok?' ok':''}" data-g="${esc(g.grupo)}" data-d="${esc(id)}" data-ok="${ok?1:0}" title="${ok?'Entregada · toca para deshacer':'Toca cuando le entregues la moneda'}">${ok?'✓':'🪙'} ${esc(d.g.grade)} · ${esc(d.l.title)}</button>`;}).join('');
     return `<tr><td><b>${esc(g.nombre)}</b><br><small>${(g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>
       <td>${ganadas.length}</td><td>${pend?`<span class="p-mon-pend">${pend}</span>`:'0'}</td>
-      <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío.</small>'}</div></td></tr>`;
+      <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío ni revancha.</small>'}</div></td></tr>`;
   }).join('');
-  pCont().innerHTML=`<p class="p-vacio">Cada <b>Desafío</b> ganado da <b>una moneda</b> al grupo. Cuando se la entregues, toca la moneda para marcarla como entregada. ${pendTotal?`Te faltan por entregar: <b>${pendTotal}</b>.`:'No tienes monedas pendientes.'}</p>
-    <div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Ganadas</th><th>Por entregar</th><th>Desafíos</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-vacio">Cada <b>Desafío</b> y cada <b>revancha 👑👑</b> que ganan da <b>una moneda</b> al grupo. Cuando se la entregues, toca la moneda para marcarla como entregada. ${pendTotal?`Te faltan por entregar: <b>${pendTotal}</b>.`:'No tienes monedas pendientes.'}</p>
+    <div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Ganadas</th><th>Por entregar</th><th>Desafíos y revanchas</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   for(const b of pCont().querySelectorAll('.p-mon')) b.onclick=async()=>{
     const ok=b.dataset.ok==='1'; b.disabled=true;
     const x=await pLlamar('profe.moneda',{grupo:b.dataset.g,desafio:b.dataset.d,entregada:!ok});
@@ -110,7 +111,7 @@ async function pintarEquipos(){
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
-    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=j.levels.length?'p-lleno':n?'':'p-cero'}">${n}/${j.levels.length}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
+    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=misJuego(j)?'p-lleno':n?'':'p-cero'}">${n}/${misJuego(j)}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
@@ -172,7 +173,7 @@ function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
   const lecs=pLecs(gs), tall=usanTaller(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
     for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }

@@ -104,12 +104,12 @@ function mezclar(local,otro){
   return m;
 }
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; s.resRobo=resumenJuegos(); return s;}   // resRobo: el Taller de Robots lo pone en el resumen cuando es él quien sube
-// misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
+// misiones por juego y puntos (misión 1, jefe 3, Desafío y revancha 5, ⭐ de programador +1) para la tabla del profesor y el ranking
 function resumenJuegos(){
   const r={puntos:0,desafios:[]};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.filter(l=>!l.revancha).length; r.puntos+=L.reduce((s,l)=>s+(opcional(l)?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
-    for(const l of L) if(l.desafio) r.desafios.push(l.id);
+    for(const l of L) if(opcional(l)) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
   if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of aprTodas()){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }

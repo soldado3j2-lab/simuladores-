@@ -523,6 +523,7 @@ button,input,select,textarea{font-family:inherit}
 .ow-ficha{background:var(--papel-2);border:3px solid var(--lapiz);border-radius:22px;box-shadow:var(--sombra-tarjeta);padding:20px 20px 22px;display:flex;flex-direction:column;gap:8px;position:sticky;top:16px}
 .ow-ficha h3{margin:0;font-size:30px;line-height:1.05;color:var(--lapiz-osc)}
 .ow-ficha .ow-desc{margin:0;font-size:16.5px;line-height:1.4;color:var(--tinta)}
+.ow-ficha .ow-falta{margin:6px 0;padding:8px 12px;border:2px solid #7a3fa0;border-radius:12px;background:#f3e8fa;font-size:15px}
 .ow-ficha .ow-tipo{margin:0;font-size:14.5px;font-weight:700;color:var(--verde-osc)}
 .ow-ficha .ow-sub{margin:4px 0 0;font-weight:800;font-size:14px;color:var(--tinta-suave)}
 .ow-hecho{align-self:flex-start;font-size:13px;font-weight:800;color:#fff;background:var(--verde);border-radius:999px;padding:1px 10px}
@@ -1771,6 +1772,7 @@ const ILUS={
 "acc_cinta_roja": "../../src/assets/ilustraciones/acc_cinta_roja.webp",
 "acc_corbatin": "../../src/assets/ilustraciones/acc_corbatin.webp",
 "acc_corona": "../../src/assets/ilustraciones/acc_corona.webp",
+"acc_corona_oro": "../../src/assets/ilustraciones/acc_corona_oro.webp",
 "acc_gafas_sol": "../../src/assets/ilustraciones/acc_gafas_sol.webp",
 "acc_gafas_soldador": "../../src/assets/ilustraciones/acc_gafas_soldador.webp",
 "acc_gorra": "../../src/assets/ilustraciones/acc_gorra.webp",
@@ -2445,6 +2447,7 @@ const DEFS={
   pw_codigo:{cat:'se',rep:true,parts:['código encontrado 🔢']},
   pw_numa:{cat:'se',rep:true,parts:['número A de la pantalla 🅰️']},
   pw_numb:{cat:'se',rep:true,parts:['número B de la pantalla 🅱️']},
+  pw_juego:{cat:'se',rep:true,parts:['juego de la pantalla 🎮 (1 suma · 2 resta · 3 por)']},
   pw_poder:{cat:'se',bool:true,parts:['¿tengo poder? ⭐']},
   pw_delante:{cat:'se',bool:true,parts:['¿diana o slime delante?']},
   pw_hayportal:{cat:'se',bool:true,parts:['¿hay portal? 🌀']},
@@ -2653,8 +2656,8 @@ const LEVELS=[
   map:['..................#.','........#####.....#.','........#...#.....#.','........#...#.....#.','........#.K.#.....#.','........#AAA#.....#.','.....*............#.','..................D.','..................D.','.12a............a.DF','####################','####################']},
  {world:'pradera',boss:'slime',id:'b1',title:'Jefe: Rey Slime',chips:['jefe','usa tu código'],newBlocks:[],players:1,
   goal:'👑 Derrota al Rey Slime: pégale 5 veces.',
-  explain:'El Rey Slime salta hacia ti. Cuando cae al suelo queda <b>mareado</b> unos segundos: ese es tu momento para pegarle. Programa tus controles (moverte, saltar y pegar) y véncelo.',
-  hint:'Aléjate cuando salte y acércate cuando caiga. Si te falta algún control, agrégalo en «Mi robot» (por ejemplo «al presionar tecla X» + «pegar»).',
+  explain:'Cada vez que le pegas, el Rey Slime <b>se parte</b> y suelta slimes pequeños. Mientras estén despiertos <b>no le puedes hacer daño</b>, y si se acaba el tiempo ⏱ <b>se los come</b> y recupera energía. Apágalos rápido y vuelve por él. También llama <b>abejas</b> 🐝.',
+  hint:'Acércate cuando esté quieto en el piso y pégale desde el lado. Apaga primero el slime más cercano. Si te falta algún control, agrégalo en «Mi robot» (por ejemplo «al presionar tecla X» + «pegar»).',
   
   map:[E20,E20,E20,E20,E20,E20,E20,'...###........###...',E20,'.1............X.....',G20,G20]},
  {world:'pradera',desafio:true,propio:true,mecProg:true,quitar:['saltar'],extra:['subir','bajar'],id:'dpr',title:'La torre del jardín',chips:['desafío','salto a mano','resorte programable'],newBlocks:[],players:1,
@@ -2708,10 +2711,10 @@ const LEVELS=[
   
   
   map:['####################','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......#......#....#','#......A.*....B....#','#......A......B....#','#12.a..A.#a.b.B.b.F#','####################','####################']},
- {world:'cueva',boss:'murcielago',id:'b2',dark:true,lamp:true,title:'Jefe: Murciélago Gigante',chips:['jefe','linterna','agacharse'],newBlocks:[],players:1,
-  goal:'👑 Derrota al Murciélago Gigante: pégale 5 veces cuando caiga mareado.',
-  explain:'La cueva está a oscuras: <b>prende la linterna</b> para verlo (a oscuras solo verás sus ojos). Cuando sus ojos se ponen <b>rojos</b>, baja en picada a la altura de tu cabeza: <b>agáchate</b> para que pase por encima. Al chocar contra la pared cae mareado: acércate y pégale, pero solo le atinas si lo <b>alumbras con la linterna</b>.',
-  hint:'Deja la linterna prendida todo el tiempo. Cuando los ojos se pongan rojos, mantén tu tecla de agacharte. Después corre hacia donde cayó y pégale con X.',
+ {world:'cueva',boss:'murcielago',id:'b2',dark:true,lamp:true,bateria:420,title:'Jefe: Murciélago Gigante',chips:['jefe','linterna','batería','agacharse'],newBlocks:[],players:1,
+  goal:'👑 Derrota al Murciélago Gigante: hazlo caer con la luz y pégale 4 veces.',
+  explain:'Al murciélago <b>le molesta la luz</b>. Alúmbralo de cerca con la <b>linterna</b> hasta que se llene la barra 💡: cae encandilado y ahí le pegas. Pero la <b>batería</b> 🔋 no alcanza para tenerla siempre prendida: apágala para que se recargue. Cuando sus ojos se ponen <b>rojos</b>, baja en picada: <b>agáchate</b>. También llama murciélagos pequeños.',
+  hint:'Prende la linterna solo cuando lo tengas cerca y camina detrás de él, porque huye de la luz. También sirve tu linterna con temporizador: «linterna, esperar 3 segundos, linterna». Con los ojos rojos, mantén tu tecla de agacharte.',
   
   map:[G20,'#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1........X........#',G20,G20]},
  {world:'cueva',desafio:true,propio:true,mecProg:true,quitar:['saltar'],extra:['subir','bajar'],dark:true,lamp:true,bateria:900,id:'dcu',title:'El lago escondido',chips:['desafío','salto a mano','linterna con temporizador','cuerda programable'],newBlocks:[],players:1,
@@ -2766,10 +2769,10 @@ const LEVELS=[
    
   
   map:['...............#..............','...............#..............','...............#..............','...............#..............','...............#..............','...............#..............','.....*....#....#..............','..........A....D..............','..........A....D..............','.1.K......A.2..D.a..........F.','###########IIII###############','##############################']},
- {world:'hielo',boss:'yeti',id:'b3',title:'Jefe: Yeti',chips:['jefe','patrones'],newBlocks:[],players:1,
-  goal:'👑 Derrota al Yeti: haz que choque contra la pared y pégale mientras está aturdido.',
-  explain:'El Yeti lanza bolas de nieve y luego <b>embiste</b>. Si solo huyes por el suelo, frena antes de la pared. Pero si lo <b>saltas</b> mientras embiste (el doble salto ayuda), choca contra la pared y queda aturdido: ese es el momento de pegarle.',
-  hint:'Espéralo cerca de una pared. Cuando ruja y embista, salta por encima de él con doble salto y bájate a pegarle mientras está aturdido.',
+ {world:'hielo',boss:'yeti',id:'b3',title:'Jefe: Yeti',chips:['jefe','repetir','devolver'],newBlocks:[],players:1,
+  goal:'👑 Derrota al Yeti: rompe su armadura de hielo y pégale 6 veces.',
+  explain:'El Yeti tiene una <b>armadura de hielo</b> de 3 capas 🧊. Se rompe de dos formas: <b>devolviéndole sus bolas de nieve</b> con tu golpe, o con <b>3 golpes seguidos</b> muy rápidos. Sin armadura le puedes pegar 2 veces; después se congela otra vez y salta al otro lado. Cuando <b>ruge</b>, caen carámbanos. También llama <b>pingüinos</b> 🐧.',
+  hint:'Quédate lejos y pega justo cuando la bola llegue a ti (si mantienes X, golpeas varias veces). Un <b>bucle</b> ayuda: «al presionar tecla X» → «repetir 3: pegar, esperar 0.4 segundos». Muévete cuando veas sombras en el piso.',
   
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#...###......###...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',13)+'X...#',G20,G20]},
  {world:'hielo',desafio:true,propio:true,mecProg:true,quitar:['saltar','dsalto'],extra:['subir','bajar'],vuelos:2,pulso:['ArrowUp'],id:'dhi',title:'El glaciar',chips:['desafío','salto con repetir','doble salto a mano','viento programable'],newBlocks:[],players:1,
@@ -2830,9 +2833,9 @@ const LEVELS=[
   map:['############Z#######','....................','...............#####','.2..#.............a#','######<<<###########','....................','....................','..........A.........','..........A.........','......1...A.......F.','####################','####################']},
  {world:'fabrica',boss:'mecha',id:'b4',title:'Jefe final: Mecha X',chips:['jefe final','escudo automático','si'],newBlocks:[],players:1,
   mando:['ArrowRight','ArrowLeft','ArrowUp','KeyX'],escudoSinPegar:true,jefeCura:true,extra:['inicio','siempre'],monitor:['speligro'],
-  goal:'👑 Jefe final: derrota a Mecha X pegándole en el núcleo cuando se abre.',
-  explain:'Mecha X lanza bombas (mira su sombra) y luego dispara un <b>barrido de láser</b> que cruza toda la sala sin huecos: solo lo aguantas con el <b>escudo</b>. Pero tu mando tiene solo <b>4 botones</b> (→ ← ↑ X) y <b>con el escudo puesto no puedes pegar</b>. Programa un <b>escudo automático</b>: que tu robot se proteja solo cuando ve el peligro. Después del barrido, Mecha X abre su <b>núcleo</b> brillante: corre y pégale. ¡Ojo! Cada vez que te apaga, <b>se repara</b> un poco.',
-  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces escudo». Con X le pegas al núcleo cuando brilla. Aléjate de las sombras de las bombas.',
+  goal:'👑 Jefe final: derrota a Mecha X. Cuando está rojo, cúbrete; cuando está azul, pégale.',
+  explain:'Mecha X <b>cambia de color</b> sin avisar cuánto va a durar. 🔴 <b>Rojo:</b> llena toda la sala de energía y solo lo aguantas con el <b>escudo</b>. 🔵 <b>Azul:</b> su núcleo se abre y le puedes pegar (cuidado con las bombas). Tu mando tiene solo <b>4 botones</b> (→ ← ↑ X) y <b>con el escudo puesto no puedes pegar</b>: programa un <b>escudo automático</b> que decida solo. ¡Ojo! Cada vez que te apaga, <b>se repara</b>. También llama <b>torretas</b>.',
+  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces escudo». Con X le pegas al núcleo cuando está azul. Aléjate de las sombras de las bombas.',
   
   map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#..###...###.......#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
  {world:'fabrica',desafio:true,propio:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar','sascensor'],monitor:['sascensor','ssuelo'],laserAlways:true,mecProg:true,mando:['ArrowRight','ArrowLeft','ArrowUp','Space','KeyE'],id:'dfa',title:'El río de lava',chips:['desafío','saltar y planear con si','escudo','ascensor programable'],newBlocks:[],players:1,
@@ -2991,9 +2994,11 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 // los Desafíos son opcionales: no hace falta ganarlos para seguir (el nivel que viene después mira el anterior al desafío)
+const opcional=lv=>!!(lv&&(lv.desafio||lv.revancha));   // Desafíos y revanchas: dan moneda y no bloquean a nadie
 function isUnlocked(i){
   const L=GL(); if(store.teacher||i===0||store.done[L[i].id]) return true;
-  let j=i-1; if(!L[i].desafio) while(j>0&&L[j].desafio) j--;
+  if(L[i].revancha) return !!store.done[L[i].jefeDe]&&!!store.done[L[i].requiere];   // 49-jefes.js
+  let j=i-1; if(!L[i].desafio) while(j>0&&opcional(L[j])) j--;
   // bifurcación (30-solo.js): el camino «Solo» sale del nivel de antes de los cooperativos,
   // y lo que viene después (el jefe) se abre ganando el último cooperativo O el último nivel Solo
   if(L[i].solo&&!L[j].solo) while(j>0&&L[j].players===2&&L[j].world===L[i].world) j--;
@@ -3001,7 +3006,7 @@ function isUnlocked(i){
   return !!store.done[L[j].id];
 }
 // el que sigue al ganar: del último cooperativo se salta el camino Solo (va al jefe)
-function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; return k; }
+function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; while(k<L.length&&L[k].revancha) k++; return k; }   // la revancha se juega desde el mapa
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
 const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️'};
@@ -3017,7 +3022,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio+(lv.dif?' · '+lv.dif:'');   // taller de Aprende (44-aprende-taller.js)
-  if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2) return '👥 Cooperativo';
+  if(lv.revancha) return '👑👑 Revancha'; if(lv.boss) return '👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2) return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&l.players!==2&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
@@ -3148,7 +3153,7 @@ function renderTabs(){
   for(const p of quien){
     const b=document.createElement('button');
     b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
-    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>${level.npcAmigo?'🤝 Ayudante':'👾 Enemigos'}`:`<span class="dot" style="background:${colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }
@@ -3719,12 +3724,13 @@ function loadWorld(lv){
 function mkPlayer(i,c,r){return {i,x:c*T+7,y:r*T+T-34,w:26,h:34,vx:0,vy:0,dx:0,onGround:false,onPlat:null,ground:'',slide:false,facing:1,held:null,sx:c*T+7,sy:r*T+T-34,cdG:0,cdH:0,hitT:0,crouch:false,crouchReq:false,lamp:false,cdL:0,jumpT:-1,djUsed:false,dy:0,subeN:0,subeH:0,subeT:-9,shield:false,glide:0,bubble:'',bubbleT:0,walkT:0,moving:false,inv:60,color:typeof colorJugador==='function'?colorJugador(i).c:PCOLORS[i]};}
 function mkItem(type,x,y,w,h){return {type,x,y,w,h,vy:0,vx:0,sx:x,sy:y,heldBy:null,gone:false,onPlat:null};}
 function mkBoss(kind,a){
-  const S=(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[kind])||{slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:4,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:5,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:5,name:'Murciélago Gigante'}}[kind];
+  const S=(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[kind])||{slime:{w:96,h:72,hp:5,name:'Rey Slime'},topo:{w:72,h:62,hp:6,name:'Topo Gigante'},yeti:{w:64,h:84,hp:6,name:'Yeti'},mecha:{w:110,h:120,hp:6,name:'Mecha X'},bigbot:{w:76,h:92,hp:6,name:'Robot de pruebas'},murcielago:{w:70,h:44,hp:4,name:'Murciélago Gigante'}}[kind];
   const B=Object.assign({kind,state:'idle',t:0,vx:0,vy:0,dir:-1,inv:0,onGround:false,jumps:0,harm:true,vuln:false},S);
-  B.hp=Math.max(2,S.hp+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
+  B.hp=Math.max(2,(level&&level.jefeHp||S.hp)+dif().jefe); B.max=B.hp; B.x=a.c*T+T/2-B.w/2; B.y=a.r*T+T-B.h;
   if(kind==='topo'){B.state='hidden';B.t=0;B.hole=-1;B.rise=0;B.x=(holes[1]||400)-B.w/2;}
   if(kind==='murcielago'){B.state='fly';B.suelo=a.r*T+T;B.alto=2*T+10;B.y=B.alto;B.lastHp=B.hp;}
-  if(kind==='mecha'){B.state='bombs';B.bombs=3;B.baseY=B.y;}
+  if(kind==='mecha'){B.state='bombs';B.baseY=B.y;}
+  jefePrepara(B,a);   // 49-jefes.js
   return B;
 }
 
@@ -3842,13 +3848,13 @@ function hit(p){
   p.hitT=14; sfx('hit');
   const hb={x:p.facing>0?p.x+p.w:p.x-38,y:p.y-2,w:38,h:p.h+4};
   for(const e of enemies) if(e.alive&&overlap(hb,e)){e.alive=false;e.deadT=24;burst(e.x+e.w/2,e.y+e.h/2,theme.slime,16,4);sfx('slime');fxChispa(e.x+e.w/2,e.y+e.h/2);fxHumo(e.x+e.w/2,e.y+e.h/2);npGolpe(p,e.x+e.w/2,e.y+e.h/2);}
-  for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
+  if(!level.npcAmigo) for(const n of npcs) if(n.off<=0&&overlap(hb,n)) npKnock(n,p);
   const c0=Math.floor(hb.x/T),c1=Math.floor((hb.x+hb.w)/T),r0=Math.floor(hb.y/T),r1=Math.floor((hb.y+hb.h)/T);
   for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++) if(at(c,r)==='W'){grid[r][c]='.';burst(c*T+T/2,r*T+T/2,'#b08968',14,4);sfx('pop');fxChispa(c*T+T/2,r*T+T/2);}
   const B=boss;
-  if(B&&B.vuln&&B.inv<=0&&B.state!=='dead'&&overlap(hb,B)){
-    B.hp--; B.inv=25; shakeAmt=6; burst(hb.x+hb.w/2,p.y+p.h/2,'#ffd60a',18,5); sfx('boss_hit'); fxChispa(hb.x+hb.w/2,p.y+p.h/2);
-    if(B.hp<=0){sfx('boss_down');fxOnda(B.x+B.w/2,B.y+B.h/2,200);B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+  if(B&&B.state!=='dead'&&introT<=0&&overlap(hb,B)){
+    if(B.vuln&&!B.soloOrbe){ if(B.inv<=0) pwDanoJefe(B,hb.x+hb.w/2,p.y+p.h/2); }
+    else if(B.inv<=0&&typeof JEFES_N!=='undefined'&&JEFES_N[B.kind]) JEFES_N[B.kind].duro(B,p);   // ahora no le hace daño: el robot dice por qué
   }
 }
 // causa: 'laser'|'roca'|'disparo'|'lava'|'pinchos'|'caida'|'agua'|'slime'|'jefe'|'rodante'
@@ -3866,7 +3872,7 @@ function killPlayer(p,cause){
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
-  if(level&&level.jefeCura&&boss&&boss.hp>0&&boss.hp<boss.max){ boss.hp++; p.bubble='¡'+(boss.name||'El jefe')+' se repara!'; p.bubbleT=70; }   // Mecha X: si te apaga, recupera 1 de energía
+  if(level&&level.jefeCura&&boss&&boss.hp>0&&boss.hp<boss.max&&jefeSeCura(boss,cause)){ boss.hp++; p.bubble='¡'+(boss.name||'El jefe')+' se repara!'; p.bubbleT=70; }   // Mecha X: si te apaga, recupera 1 de energía
   if(AV.on) avHurt();
 }
 /* --- mecánicas cooperativas (B3 poner bloque, B6 lanzar) --- */
@@ -3951,7 +3957,7 @@ function cond(p,c){
     case 'speligro': {
       const zoneR={x:p.facing>0?p.x:p.x-30,y:p.y,w:p.w+30,h:p.h};   // delante o encima: mientras cruza un láser sigue diciendo que sí
       if(lasers.some(L=>laserState(L)!=='off'&&overlap(zoneR,beamRect(L)))) return true;
-      if(boss&&boss.kind==='mecha'&&(boss.laserOn||boss.laserWarn)&&boss.sweepX!=null&&Math.abs(boss.sweepX-(p.x+p.w/2))<90) return true;   // barrido de Mecha X (cruza toda la sala)
+      if(boss&&boss.peligro&&(boss.ondaX==null||Math.abs(boss.ondaX-(p.x+p.w/2))<90)) return true;   // jefes que llenan la sala (Mecha X en rojo, chillido, truenos): 49-jefes.js
       const c2=Math.floor((p.facing>0?p.x+p.w+12:p.x-12)/T), hz=ch=>ch==='^'||ch==='~'||ch==='L';
       return hz(at(c2,Math.floor((p.y+p.h-4)/T)))||hz(at(c2,Math.floor((p.y+p.h+4)/T)));
     }
@@ -4055,16 +4061,7 @@ function updateBoss(){
   }
   if(introT>0){ if(B.kind!=='topo'&&B.kind!=='murcielago'){B.vy=Math.min(B.vy+0.6,14); if(B.kind!=='mecha') moveY(B,B.vy);} return; }
   const P=players[0], pcx=P.x+P.w/2, bcx=B.x+B.w/2; B.t++;
-  if(B.kind==='slime'){
-    const fast=B.hp<=2;
-    if(B.state==='idle'){B.harm=true;B.vuln=false; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
-      if(B.t>(fast?35:55)){B.state='jump';B.t=0;B.vy=-13;B.vx=(Math.sign(pcx-bcx)||1)*(fast?4.2:3.2);}}
-    else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
-      if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,B.y+B.h,theme.slime,20,4); B.jumps++;
-        if(B.jumps%2===0&&enemies.filter(e=>e.alive).length<2) enemies.push({x:bcx-16,y:B.y+B.h-30,w:32,h:26,vy:-6,dir:pcx<bcx?-1:1,alive:true,deadT:0,onGround:false});}}
-    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy); if(B.t>85){B.state='idle';B.t=0;B.vuln=false;}}
-  }
-  else if(B.kind==='topo'){
+  if(B.kind==='topo'){
     B.harm=false; const fast=B.hp<=3;
     if(B.state==='hidden'){B.vuln=false;B.rise=0; if(B.t>(fast?40:60)&&holes.length){let h; do{h=Math.floor(Math.random()*holes.length);}while(holes.length>1&&h===B.hole); B.hole=h; B.x=holes[h]-B.w/2; B.state='rise';B.t=0;sfx('drop');}}
     else if(B.state==='rise'){B.rise=Math.min(1,B.t/15); if(B.t>=15){B.state='up';B.t=0;}}
@@ -4072,63 +4069,7 @@ function updateBoss(){
     else if(B.state==='sink'){B.vuln=false;B.rise=Math.max(0,1-B.t/15); if(B.t>=15){B.state='hidden';B.t=0;}}
     if(lt%(fast?75:105)===0) warns.push({x:Math.max(60,Math.min(GW*T-60,pcx+(Math.random()*160-80))),t:48,kind:'rock'});
   }
-  else if(B.kind==='yeti'){
-    const fast=B.hp<=2;
-    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-    if(B.state==='idle'){B.state='walk';B.t=0;}
-    if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; moveX(B,B.dir*1.2); if(B.t>60){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-    else if(B.state==='throw'){ if(B.t%30===15&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+12,vx:(pcx-bcx)/45,vy:-8,g:0.36,r:10,kind:'snow'}); sfx('drop');} if(B.t>(fast?100:70)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
-    else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); B.fooled=false; if(B.t>38){B.state='charge';B.t=0;sfx('hurt');}}
-    else if(B.state==='charge'){
-      // solo choca contra la pared si el robot lo saltó (estuvo en el aire por encima de él); si no, frena antes
-      if(!P.onGround&&P.y+P.h<=B.y+8&&Math.abs(pcx-bcx)<B.w) B.fooled=true;
-      if(!B.fooled&&rectSolid(B.x+B.dir*50,B.y,B.w,B.h-4)){B.state='walk';B.t=0;burst(B.dir>0?B.x+B.w:B.x,B.y+B.h,'#ffffff',10,2);}
-      else if(moveX(B,B.dir*(fast?7.5:6))){B.state='stunned';B.t=0;shakeAmt=10;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#ffffff',20,4);} }
-    else if(B.state==='stunned'){B.harm=false;B.vuln=true; if(B.t>115){B.state='walk';B.t=0;B.vuln=false;}}
-  }
-  else if(B.kind==='mecha'){
-    const fast=B.hp<=3;
-    B.y=B.baseY+Math.sin(lt*0.05)*3;
-    if(B.state==='laser'){
-      // barrido: una pared de láser de arriba abajo que cruza toda la sala; no tiene huecos, solo se aguanta con el escudo
-      B.harm=true;B.vuln=false;
-      if(B.t===1){B.sweepX=B.x-14;}
-      B.laserWarn=B.t<45; B.laserOn=B.t>=45;
-      if(B.laserOn){ if(B.t===45) sfx('hit'); B.sweepX-=fast?8:6; const beam={x:B.sweepX-6,y:0,w:12,h:10*T}; for(const p of players) if(overlap(p,beam)) killPlayer(p,'laser');
-        if(B.sweepX<T){B.state='open';B.t=0;B.laserOn=B.laserWarn=false;sfx('door');} }
-    }
-    else if(B.state==='bombs'){ if(B.t%42===1&&B.bombs>0){B.bombs--; B.tiroLt=lt; warns.push({x:pcx,t:38,kind:'bomb'});} if(B.t>(fast?195:165)){B.state='laser';B.t=0;}}
-    else if(B.state==='open'){B.harm=false;B.vuln=true; if(B.t>(fast?115:145)){B.state='bombs';B.t=0;B.vuln=false;B.bombs=fast?4:3;}}
-  }
-  else if(B.kind==='murcielago'){
-    // vuela a oscuras; chilla (ojos rojos) y baja en picada a la altura de la cabeza: agáchate.
-    // al chocar con la pared cae mareado, y solo se le puede pegar si está alumbrado por la linterna
-    const fast=B.hp<=2, salaW=GW*T, diveY=B.suelo-23-B.h;
-    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='fly';B.t=0;B.vuln=false;}}
-    if(B.state==='fly'){B.harm=B.t>40;B.vuln=false; /* al despegar no hace daño */ const tx=Math.max(T,Math.min(salaW-T-B.w,pcx-B.w/2+Math.sin(lt*0.03)*90));
-      B.x+=Math.max(-3,Math.min(3,tx-B.x)); B.y+=(B.alto+Math.sin(lt*0.08)*14-B.y)*0.08;
-      if(B.t>(fast?70:100)){B.state='aim';B.t=0;B.side=pcx<salaW/2?1:-1;}}
-    else if(B.state==='aim'){B.harm=true; const tx=B.side>0?salaW-T-6-B.w:T+6;
-      B.x+=Math.max(-6,Math.min(6,tx-B.x)); B.y+=Math.max(-3,Math.min(3,diveY-B.y));
-      if(Math.abs(B.x-tx)<1&&Math.abs(B.y-diveY)<1&&B.t>20){B.state='warn';B.t=0;sfx('hurt');}}
-    else if(B.state==='warn'){ if(B.t>(fast?24:34)){B.state='dive';B.t=0;B.vx=-B.side*(fast?8:6.5);sfx('dash');}}
-    else if(B.state==='dive'){ if(moveX(B,B.vx)){B.state='fall';B.t=0;B.vy=0;B.harm=false;shakeAmt=8;sfx('hit');burst(B.vx>0?B.x+B.w:B.x,B.y+B.h/2,'#bf5af2',18,4);} }
-    else if(B.state==='fall'){B.harm=false; B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy); if(B.onGround){B.state='dizzy';B.t=0;}}
-    else if(B.state==='dizzy'){B.harm=false; B.vuln=litAt(bcx,B.y+B.h/2); if(B.t>(fast?90:115)){B.state='fly';B.t=0;B.vuln=false;}}
-    if(fast&&lt%95===0) warns.push({x:Math.max(60,Math.min(salaW-60,pcx+(Math.random()*160-80))),t:48,kind:'rock'});
-  }
-  else if(B.kind==='bigbot'){
-    // repite lo del Taller: patrulla, dispara orbes (altos: agáchate; bajos: salta; o escudo) y da un gran salto; al aterrizar queda mareado
-    const fast=B.hp<=2, suelo=B.y+B.h;
-    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-    if(B.state==='idle'){B.state='walk';B.t=0;}
-    if(B.state==='walk'){B.harm=true;B.vuln=false; if(moveX(B,B.dir*(fast?2.4:1.7))) B.dir*=-1; if(B.t>(fast?60:85)){B.state='shoot';B.t=0;B.shots=fast?4:3;B.dir=Math.sign(pcx-bcx)||1;}}
-    else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; B.tiroLt=lt; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
-      if(B.t>(fast?115:100)){B.state='jump';B.t=0;B.vy=-13;B.vx=Math.max(-5,Math.min(5,(pcx-bcx)/38));} }
-    else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; if(B.onGround&&B.t>5){B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(bcx,suelo,'#bf5af2',20,4);} }
-    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?75:100)){B.state='walk';B.t=0;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1;}}
-  }
-  else if(typeof JEFES_EXTRA!=='undefined'&&JEFES_EXTRA[B.kind]) JEFES_EXTRA[B.kind].update(B,P,pcx,bcx);
+  else jefePaso(B,P,pcx,bcx);   // los 8 jefes de las islas: 49-jefes.js
   if(B.harm) for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:B.x+8,y:B.y+8,w:B.w-16,h:B.h-8})) killPlayer(p,'jefe');
 }
 
@@ -4249,7 +4190,7 @@ function update(){
   warns=warns.filter(w=>!w.done);
   for(const s of shots){
     s.vy+=s.g; s.x+=s.vx; s.y+=s.vy;
-    const hp=players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
+    const hp=!s.dev&&players.find(p=>overlap(p,{x:s.x-s.r+3,y:s.y-s.r+3,w:2*s.r-6,h:2*s.r-6}));
     if(hp&&s.kind!=='bomb'&&!(hp.shield)){killPlayer(hp,'disparo'); s.dead=true;} else if(hp&&s.kind!=='bomb'){s.dead=true; burst(s.x,s.y,'#64d2ff',8,2);}
     if(s.dead) continue;
     if((s.vy>0&&solidAt(Math.floor(s.x/T),Math.floor((s.y+s.r)/T)))||(s.g===0&&solidAt(Math.floor(s.x/T),Math.floor(s.y/T)))||s.y>WH+30||hp){
@@ -4275,7 +4216,7 @@ function winLevel(){
   if(won) return;
   won=true; sfx('win'); fxConfeti(); EST.cp[level.id]=null;
   for(let i=0;i<120;i++){const cols=['#ff375f','#ffd60a','#30d158','#0a84ff','#bf5af2','#ff9f0a'];parts.push({x:camX+Math.random()*W,y:-20-Math.random()*200,vx:(Math.random()-.5)*2,vy:Math.random()*2+1,life:200,color:cols[i%6],size:4+Math.random()*4,conf:true});}
-  setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name:'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
+  setTimeout(()=>finishLevel(level.boss?`🏆 ¡Venciste a ${boss?boss.name.replace(' · Revancha',' en la revancha'):'el jefe'}!`:'🎉 ¡Misión cumplida!'),1100);
 }
 
 /* sello de «misión cumplida» (estilo cuaderno) */
@@ -4295,13 +4236,16 @@ function finishLevel(title){
   if(level.editor) return edGanado(title);          // 21-editor-nivel.js: nivel propio → ficha
   const LV=GL(), WD=GAMES[GAME].worlds;
   const last=sigNivel(levelIndex)>=LV.length;
-  const sig1=sigNivel(levelIndex); let sig=sig1; while(sig<LV.length&&LV[sig].desafio) sig++;   // el Desafío no tapa el mundo que se abre
-  const nextWorld=!level.desafio&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
+  const sig1=sigNivel(levelIndex); let sig=sig1; while(sig<LV.length&&opcional(LV[sig])) sig++;   // el Desafío no tapa el mundo que se abre
+  const nextWorld=!opcional(level)&&sig<LV.length&&LV[sig].world!==level.world;   // tras el Desafío, el mundo siguiente ya estaba abierto
   const abreDesafio=!last&&LV[sig1].desafio&&!store.done[LV[sig1].id];
+  const revs=typeof revAbiertas==='function'&&!yaGanado?revAbiertas(level):[];   // revanchas que se abren con esta misión (49-jefes.js)
   const extra=(last?`<p>¡Completaste todas las misiones de ${GAMES[GAME].name}! Prueba ${GAME==='robo'?'<b>Crear y retar</b>':'el <b>Modo libre</b>'}.</p>`:nextWorld?`<p>Se abrió un mundo nuevo: <b>${WD[LV[sig].world].name}</b>.</p>`:'')
     +(abreDesafio?`<p class="gana-moneda">🪙 También se abrió el <b>Desafío</b> del mundo: si lo ganan, consiguen una moneda.</p>`:'')
-    +(level.desafio?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
-  const enMundo=LV.filter(l=>l.world===level.world), hechos=enMundo.filter(l=>store.done[l.id]).length;
+    +revs.map(r=>`<p class="gana-moneda">👑👑 Se abrió la <b>${esc(r.title.replace('Revancha: ','revancha de '))}</b> (${esc(WD[r.world].name)}): si la ganan, consiguen una moneda y la corona dorada.</p>`).join('')
+    +(level.revancha&&!yaGanado?`<p class="gana-moneda">👑 También ganaron la <b>corona dorada</b> para «Mi robot».</p>`:'')
+    +(opcional(level)?(yaGanado?`<p class="gana-moneda">🪙 Esta moneda ya la tenían.</p>`:`<p class="gana-moneda grande">${typeof ILUS!=='undefined'&&ILUS.obj_moneda?`<img class="moneda-ilus" src="${ILUS.obj_moneda}" alt="🪙">`:'🪙'} <b>¡Ganaron una moneda!</b> Avísenle al profe: la anota en su panel para la impresión 3D.</p>`):'');
+  const enMundo=LV.filter(l=>l.world===level.world&&!l.revancha), hechos=enMundo.filter(l=>store.done[l.id]).length;
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
   const prog=progRevisar(level);
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
@@ -4774,18 +4718,13 @@ function drawEnemy(e){
   ctx.strokeStyle='#1d1d1f'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-11,-23); ctx.lineTo(-2,-20); ctx.moveTo(11,-23); ctx.lineTo(2,-20); ctx.stroke();
   ctx.restore(); ctx.globalAlpha=1;
 }
-// barrido del Mecha X: aviso punteado y luego la pared de láser
-function drawMechaBeam(B){
-  if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x-20,0);ctx.lineTo(B.x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
-  if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
-}
 const bossSpriteBase=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
   B.kind==='murcielago'?(B.state==='dizzy'||B.state==='fall'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
-  B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
+  B.kind==='slime'?(B.state==='jump'||B.state==='sube'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
-  B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='charge'||B.state==='prep')?'attack':'idle'):
-  (B.state==='open'?'dizzy':(B.laserOn||B.laserWarn)?'attack':'idle'));
+  B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='ruge'||B.state==='salto')?'attack':'idle'):
+  (B.state==='azul'?'dizzy':B.state==='rojo'?'attack':'idle'));
 // con los dibujos de pasos del encargo 17 (si llegaron), los jefes que caminan o vuelan alternan dos dibujos
 const bossSprite=B=>{const n=bossSpriteBase(B); return typeof bossPaso==='function'?bossPaso(B,n):n;};
 function dizzyStars(cx,cy,rad){for(let k=0;k<3;k++){const a=frame*0.12+k*2.1; ctx.fillStyle='#ffd60a'; starPath(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*0.35,6,2.5); ctx.fill();}}
@@ -4808,7 +4747,6 @@ function drawBoss(){
     else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
     ctx.restore(); ctx.save();
     if(((B.kind==='slime'||B.kind==='bigbot'||B.kind==='murcielago')&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
-    if(B.kind==='mecha') drawMechaBeam(B);
     ctx.restore(); ctx.globalAlpha=1; return;
   }
   if(B.kind==='slime'){
@@ -4861,9 +4799,8 @@ function drawBoss(){
     ctx.fillStyle='#ff453a'; ctx.globalAlpha=Math.min(ctx.globalAlpha,0.6+0.4*Math.sin(frame*0.2)); rr(x+36,y+12,B.w-72,8,4); ctx.fill(); ctx.globalAlpha=(B.inv>0&&B.inv%6<3)?0.45:1;
     ctx.fillStyle='#4a4f5a'; rr(x-14,y+B.h-46,30,16,6); ctx.fill(); ctx.fillStyle='#1c1c1e'; ctx.fillRect(x-18,y+B.h-42,8,8);
     const cx=x+B.w/2-10, cy=y+B.h-58;
-    if(B.state==='open'){ const g=ctx.createRadialGradient(cx,cy,2,cx,cy,30); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#64d2ff'); g.addColorStop(1,'rgba(100,210,255,0)'); ctx.fillStyle=g; circ(cx,cy,30); ctx.fill(); ctx.fillStyle='#5a5f6b'; ctx.fillRect(cx-34,cy-26,12,52); ctx.fillRect(cx+22,cy-26,12,52); }
+    if(B.state==='azul'){ const g=ctx.createRadialGradient(cx,cy,2,cx,cy,30); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#64d2ff'); g.addColorStop(1,'rgba(100,210,255,0)'); ctx.fillStyle=g; circ(cx,cy,30); ctx.fill(); ctx.fillStyle='#5a5f6b'; ctx.fillRect(cx-34,cy-26,12,52); ctx.fillRect(cx+22,cy-26,12,52); }
     else { ctx.fillStyle='#3a3d45'; circ(cx,cy,16); ctx.fill(); ctx.strokeStyle='#7d8494'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx-16,cy); ctx.lineTo(cx+16,cy); ctx.stroke(); }
-    drawMechaBeam(B);
   }
   ctx.restore(); ctx.globalAlpha=1;
 }
@@ -4872,11 +4809,13 @@ function drawShotsWarns(){
   for(const s of shots){
     if(typeof proIlus==='function'&&proIlus(s)) continue;   // proyectil en acuarela (encargo 17)
     if(s.kind==='orb'){drawShotOrb(s);}
+    else if(s.kind==='jalea'){ctx.fillStyle='#9b45d6';circ(s.x,s.y,s.r);ctx.fill();ctx.strokeStyle='#3B2618';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';circ(s.x-4,s.y-4,3);ctx.fill();}
+    else if(s.kind==='hielo'){ctx.fillStyle='#d6f0fc';ctx.strokeStyle='#3b7ea6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-8,s.y-16);ctx.lineTo(s.x+8,s.y-16);ctx.lineTo(s.x,s.y+s.r+4);ctx.closePath();ctx.fill();ctx.stroke();}
+    else if(s.kind==='bloque'){ctx.fillStyle=['#5ce1e6','#ff5fa2','#ffd60a'][Math.floor(s.x)%3];ctx.strokeStyle='#3B2618';ctx.lineWidth=2.5;ctx.fillRect(s.x-12,s.y-12,24,24);ctx.strokeRect(s.x-12,s.y-12,24,24);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(s.x-8,s.y-8,8,8);}
     else if(s.kind==='arena'){ctx.fillStyle='#d9a55a';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#f0cf8c';circ(s.x-3,s.y-3,s.r*0.5);ctx.fill();ctx.fillStyle='rgba(217,165,90,.35)';circ(s.x-s.vx*2,s.y-s.vy*2,s.r*0.7);ctx.fill();}
     else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
-    else if(s.kind==='rock'&&boss&&boss.kind==='tormenta'&&dibIlus('rayo_tormenta',s.x-14,s.y-40,28,56)){}   // el granizo de la Nube Tormenta es un rayo (encargo 14)
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
   }
 }
@@ -5025,11 +4964,11 @@ function drawHUD(){
     ctx.fillStyle='#3B2618'; ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText(`${got} / ${stars.length}`,45,32);
   }
   if(boss){
-    const bw=300, bx=W/2-bw/2;
-    cajaPapel(bx-10,8,bw+20,44,14);
-    ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,W/2,27);
-    ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34,bw,10,5); ctx.fill();
-    ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
+    const ab=jefeAbajo(), bw=ab?280:300, cx=ab?423:W/2, bx=cx-bw/2, dy=ab?396:0;   // dy: la barra va abajo si el jefe pelea en lo alto
+    cajaPapel(bx-10,8+dy,bw+20,44,14);
+    ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,cx,27+dy);
+    ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34+dy,bw,10,5); ctx.fill();
+    ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33+dy,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
     if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
   if(!playing&&!won&&!(level&&level.editor)){
@@ -5063,7 +5002,7 @@ function drawWorld(){
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
-  drawRocks(); drawChaser(); drawBoss();
+  drawRocks(); drawChaser(); jefeDrawAtras(); drawBoss(); jefeDraw();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns(); if(typeof pwDrawFrente==='function') pwDrawFrente();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
@@ -5072,7 +5011,7 @@ function drawWorld(){
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark){ drawDark(); drawBatEyes(); }
-  drawHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
+  jefeDrawPantalla(); drawHUD(); jefeHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
 }
 
 /* =========================================================
@@ -7253,12 +7192,12 @@ const NLEVELS=[
    
   
   map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E........N.F.',G20,G20]},
- {world:'npc',boss:'bigbot',id:'b5',title:'Jefe: Robot de pruebas',chips:['jefe','todo junto'],newBlocks:[],players:1,
-  goal:'👑 Vence al Robot de pruebas: pégale cuando quede mareado después de su gran salto.',
-  explain:'El Robot de pruebas hace todo lo que programaste en el Taller: <b>patrulla</b>, <b>dispara orbes</b> (unos altos y otros bajos) y da un <b>gran salto</b>. Agáchate bajo los orbes altos, salta los bajos o usa el <b>escudo</b>. Cuando aterriza queda mareado: ¡ese es el momento de pegarle!',
-  hint:'Mantente lejos mientras patrulla, usa el escudo (o agáchate y salta) cuando dispare y corre a pegarle apenas aterrice.',
-  
-  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#.##............##.#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
+ {world:'npc',boss:'bigbot',npc:true,npcAmigo:true,antenas:[[4,3],[15,3]],id:'b5',title:'Jefe: Robot de pruebas',chips:['jefe','ayudante','¿borde delante?'],newBlocks:[],players:1,
+  goal:'👑 Vence al Robot de pruebas: programa un ayudante que apague su campo de energía y pégale 6 veces.',
+  explain:'Un <b>campo de energía</b> protege al Robot de pruebas: tus golpes rebotan. Arriba hay un <b>ayudante</b> 🤝 y dos <b>antenas</b>. Si el ayudante <b>toca las dos</b>, el campo se apaga unos segundos y le puedes pegar 2 veces. El ayudante no tiene teclas: prográmalo en la pestaña <b>🤝 Ayudante</b> para que camine de un lado al otro <b>sin caerse</b>. El jefe dispara orbes, salta y llama <b>copias pequeñas</b>.',
+  hint:'Ayudante: «al hacer clic en ▶» → «por siempre» → «avanzar 2 pasos» y «si ¿borde delante? entonces dar la vuelta». Tu robot: agáchate bajo los orbes altos, salta los bajos o usa el escudo, y corre a pegarle cuando el campo se apague.',
+   
+  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#........N.........#','#...############...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
  {world:'npc',id:'crea',editor:true,title:'Tu propio nivel',chips:['diseñar','presentar'],newBlocks:[],players:1,npc:true,
   goal:'🛠️ <b>Crea tu propio nivel</b>, juégalo con tu robot y reta a tus compañeros.',
   explain:'Elige mundo, tamaño y jugadores; pon piezas con clic (inicio 🤖 y bandera 🚩). Gánalo con ▶ Jugar y compártelo con <b>🔗</b> para retar a tus compañeros.',
@@ -7328,7 +7267,7 @@ function updateNpcs(){
     const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
     for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
     if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,WH-20),NPC_COL,12,3); sfx('drop'); continue;}
-    for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
+    if(!level.npcAmigo) for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
   }
 }
 function npGoalOk(){
@@ -7453,18 +7392,23 @@ function arenaMovediza(p,c,r){
   let sup=r; while(at(c,sup-1)==='U') sup--;
   if(p.y>=sup*T-4&&!tocaPared(p)) killPlayer(p,'arena');
 }
+const MON_CORTO={pw_juego:'juego',pw_numa:'A',pw_numb:'B'};
 // monitor del sensor «¿toco pared?» (el alumno primero ve el valor y luego lo usa)
 function hudIslas(){
   if(!level||!players.length) return;
   const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
   const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
+  if(sens.every(t=>MON_CORTO[t])&&ps.length===1){   // varios números de la pantalla: en una sola fila, para no tapar al robot
+    cajaPapel(10,H-46,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
+    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,H-22); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,H-37,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,H-22); x+=44; }
+    ctx.textAlign='left'; return; }
   const h=16+filas.length*22, y0=H-12-h, w=246;
   cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
-  filas.forEach(([p,t],k)=>{const si=cond(p,{type:t}), y=y0+26+k*22;
+  filas.forEach(([p,t],k)=>{const rep=!!DEFS[t].rep, si=rep?!!evalRep(p,{type:t,args:{}}):cond(p,{type:t}), y=y0+26+k*22;
     ctx.fillStyle='#3B2618'; ctx.fillText((ps.length>1?`J${p.i+1} `:'')+DEFS[t].parts[0],22,y);
     ctx.fillStyle=si?'#2D7D7B':'rgba(59,38,24,.45)'; rr(w-48,y-14,48,19,9); ctx.fill();
-    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(si?'sí':'no',w-24,y); ctx.textAlign='left';});
+    ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(rep?fmtNum(evalRep(p,{type:t,args:{}})):si?'sí':'no',w-24,y); ctx.textAlign='left';});
 }
 
 /* --- jefe del Desierto: Escarabajo gigante ---
@@ -7473,16 +7417,6 @@ function hudIslas(){
    trepa un pilar (o sáltalo). */
 const JEFES_EXTRA={
   escarabajo:{w:88,h:54,hp:5,name:'Escarabajo Gigante',
-    update(B,P,pcx,bcx){
-      const fast=B.hp<=2;
-      B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-      if(B.state==='idle'){B.state='walk';B.t=0;}
-      if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>30) moveX(B,B.dir*1.1); if(B.t>(fast?45:65)){B.state='throw';B.t=0;B.throws=fast?3:2;}}
-      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop');} if(B.t>(fast?90:66)){B.state='prep';B.t=0;B.dir=Math.sign(pcx-bcx)||1;}}
-      else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>(fast?36:44)){B.state='roll';B.t=0;sfx('dash');}}
-      else if(B.state==='roll'){ if(moveX(B,B.dir*(fast?7.5:6.2))){B.state='dizzy';B.t=0;shakeAmt=9;sfx('hit');burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#e8c27a',20,4);} else if(lt%3===0) burst(bcx-B.dir*30,B.y+B.h,'#e8c27a',2,1.5); }
-      else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?85:110)){B.state='walk';B.t=0;B.vuln=false;}}
-    },
     draw(B,bcx){
       const suelo=B.y+B.h, d=B.dir||-1;
       ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2,6,0,0,Math.PI*2); ctx.fill();
@@ -7522,7 +7456,7 @@ const DMAP={
   dc1:["...........#........", "...........#........", "...........#........", "a..........#.......a", "T..........#.......T", "T..........#.......T", "T..........A.......T", "T......*...A.......T", "T..........A.......T", "T.12.......A....F..T", "####################", "####################"],
   dc2:["....................", "....................", "....................", ".....OO.............", "...T###.............", "...T................", "...T............T...", "...T.......*....T...", "...T............T...", "12.T............T.F.", "#########UUUU#######", "####################"],
   dc3:[".............##.....", "........T....##.....", "....T...T....##.....", "....T...T....##.....", "2...T...T...a##.....", "###############.....", "..............A.....", ".......T......A.....", ".......T..*...A.....", ".1.....T......A...F.", "####################", "####################"],
-  dj:["....................", "....................", "....................", "....................", "....................", "........####........", "....................", "...T............T...", "...T............T...", "...T..1.....X...T...", "####################", "####################"],
+  dj:["....................", "....................", "....................", "....................", "....................", "....................", "....................", "...T...T....T...T...", "...T...T....T...T...", "...T.1.T....T.X.T...", "####################", "####################"],
   dd:["....................", "....................", "T................F..", "T.##################", "T...................", "T...................", "T.......*.........T.", "#################.T.", "..................T.", "..................T.", "..................T.", ".1................T.", "####################", "####################"],
 };
 const DLEVELS=[
@@ -7569,10 +7503,10 @@ const DLEVELS=[
    
   
   map:DMAP.dc3},
- {world:'desierto',boss:'escarabajo',trepar:true,jefeCura:true,mando:['ArrowRight','ArrowLeft','KeyX'],extra:['inicio','siempre','si','hasta','op_not'],monitor:['spared'],id:'b6',title:'Jefe: Escarabajo Gigante',chips:['jefe','trepar automático','repetir hasta que'],newBlocks:[],players:1,
-  goal:'👑 Vence al Escarabajo Gigante: pégale 5 veces.',
-  explain:'El escarabajo lanza bolas de arena y, cuando tiembla, <b>se hace bola y rueda</b> muy rápido. Súbete a un pilar para que pase por debajo: si choca contra el pilar queda mareado y ahí le puedes pegar. ¡Ojo! Tu mando aquí tiene solo <b>3 botones</b> (→ ← X): no hay ↑. Programa un <b>trepar automático</b>: que tu robot suba solo cuando toque un pilar.',
-  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿toco pared? entonces repetir hasta que no ¿toco pared?: subir 4». Cuando tiembla, corre hacia un pilar: tu robot sube solo. Cuando quede mareado, baja caminando y pega con X.',
+ {world:'desierto',boss:'escarabajo',trepar:true,jefeCura:true,mando:['ArrowRight','ArrowLeft','KeyX'],extra:['inicio','siempre','si','hasta','op_not'],monitor:['spared'],id:'b6',title:'Jefe: Escarabajo Gigante',chips:['jefe','trepar automático','repetir hasta que','caer encima'],newBlocks:[],players:1,
+  goal:'👑 Vence al Escarabajo Gigante: cáele encima 5 veces.',
+  explain:'Su caparazón es <b>muy duro</b>: pegarle no sirve. Cuando tiembla, <b>se hace bola y rueda</b>. Si choca contra un <b>pilar</b>, lo <b>rompe</b> y queda boca arriba: <b>cáele encima</b> desde lo alto. ¡Ojo! Los pilares se van acabando (y si se acaban todos, él se cura). Tu mando tiene solo <b>3 botones</b> (→ ← X): no hay ↑. Programa un <b>trepar automático</b>. X sirve para los <b>escorpiones</b> 🦂.',
+  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si ¿toco pared? entonces repetir hasta que no ¿toco pared?: subir 4». Súbete al pilar que está <b>más cerca de él</b>. Cuando choque, el pilar se rompe: en el aire, muévete hacia el escarabajo para caerle encima.',
    
   map:DMAP.dj},
  {world:'desierto',desafio:true,propio:true,noKeys:true,trepar:true,quitar:['saltar','dsalto','planear'],extra:['subir','bajar','inicio','siempre'],id:'dde',title:'El explorador solo',chips:['desafío','repetir hasta que','sensor','programa automático'],newBlocks:[],players:1,
@@ -8136,7 +8070,7 @@ function pwTick(){
       if(o.dead) break;
       const B=boss;
       if(B&&B.state!=='dead'&&overlap(hb,B)){ o.dead=true; burst(o.x,o.y,'#64d2ff',12,3);
-        if(B.orbeGolpe) B.orbeGolpe(B);   // el jefe decide qué le hace un orbe (Arcade: su pantalla)
+        const N=JEFES_N[B.kind]; if(N&&N.orbe) N.orbe(B,o);   // el jefe decide qué le hace un orbe (49-jefes.js)
         else if(B.vuln&&B.inv<=0) pwDanoJefe(B,o.x,o.y);
         break; }
     }
@@ -8144,9 +8078,11 @@ function pwTick(){
   }
   PW.orbes=PW.orbes.filter(o=>!o.dead);
 }
+// un golpe al jefe (de «pegar», de un orbe o de caerle encima)
 function pwDanoJefe(B,x,y){
-  B.hp--; B.inv=25; shakeAmt=6; burst(x,y,'#ffd60a',18,5); sfx('boss_hit');
-  if(B.hp<=0){sfx('boss_down');B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+  B.hp--; B.inv=25; shakeAmt=6; burst(x,y,'#ffd60a',18,5); sfx('boss_hit'); fxChispa(x,y);
+  if(B.hp>0){ if(JEFES_N[B.kind]) JEFES_N[B.kind].golpe(B); return; }
+  {sfx('boss_down');fxOnda(B.x+B.w/2,B.y+B.h/2,200);B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
 }
 
 /* --- bloques --- */
@@ -8159,6 +8095,7 @@ function* pwAct(p,b){
       pl.target=level.pisos[k-1]*T; pl.piso=k; p.bubble='🛗 Piso '+k; p.bubbleT=50; break;
     }
     case 'pw_orbe': {
+      if(p.shield&&level.escudoSinPegar){ p.bubble='¡Con el escudo no puedo lanzar!'; p.bubbleT=50; break; }
       PW.lanzados++;   // cuenta cada vez que se ejecuta el bloque (la puerta «¿cuántos orbes lanzaste?»)
       if(p.cdO>0||p.aturdido>0||PW.orbes.some(o=>o.p===p)) break;   // un orbe a la vez por robot
       if(p.energia!=null){
@@ -8172,11 +8109,11 @@ function* pwAct(p,b){
       if(p.cdV>0) break;
       if(!p.onGround&&!rectSolid(p.x+2,p.y+p.h,p.w-4,3)){ if(!(p.bubbleT>0)){p.bubble='El portal va en el suelo 🌀'; p.bubbleT=60;} break; }
       if(p.portal&&Math.abs(p.portal.x-p.x)<4&&Math.abs(p.portal.y-p.y)<4) break;
-      p.portal={x:p.x,y:p.y}; p.cdV=30; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;
+      p.portal={x:p.x,y:p.y,f:p.facing}; p.cdV=30; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;   // recuerda el lugar y hacia dónde miraba
     case 'pw_viajar':
       if(p.cdV>0) break;
       if(!p.portal){ p.cdV=30; p.bubble='Todavía no hay portal 🌀'; p.bubbleT=60; break; }
-      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.portal=null; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);   // el portal se usa una vez
+      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.facing=p.portal.f||p.facing; p.portal=null; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);   // el portal se usa una vez
       if(p.held){p.held.x=p.x+p.w/2-p.held.w/2; p.held.y=p.y-p.held.h+2;}
       burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',20,4); sfx('dash'); break;
   }
@@ -8189,6 +8126,7 @@ function pwRep(p,r){
     case 'pw_codigo': return pwCodigo();
     case 'pw_numa': return boss&&boss.state==='pantalla'?boss.numA:0;   // jefe Arcade: la suma de su pantalla
     case 'pw_numb': return boss&&boss.state==='pantalla'?boss.numB:0;
+    case 'pw_juego': return boss&&boss.state==='pantalla'?boss.juego||0:0;   // 1 suma, 2 resta, 3 multiplicación
   }
   return 0;
 }
@@ -8335,7 +8273,7 @@ function pwHUD(){
   for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
-  const w=200, h=12+filas.length*26, x0=W-w-10, y0=level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
+  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
   cajaPapel(x0,y0,w,h,12); ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([t,p],k)=>{ const y=y0+26+k*26; ctx.fillStyle='#3B2618';
     if(t==='en'){ ctx.fillText(J(p)+'⚡ '+Math.round(p.energia),x0+12,y); const bx=x0+92, bw=w-104;
@@ -8387,6 +8325,9 @@ WORLDS.cielo={kind:'pradera',art:'sky',n:8,name:'Reino del Cielo',color:'#5aa3d9
 const DECIR=(rep)=>S(B('tecla',{key:'KeyC'}),B('decir',{t:''},null,null,null,{t:rep}));
 
 
+// jefe Arcade: dice el resultado del juego que esté en la pantalla (1 suma, 2 resta, 3 multiplicación)
+
+
 
 
 
@@ -8397,28 +8338,7 @@ const DECIR=(rep)=>S(B('tecla',{key:'KeyC'}),B('decir',{t:''},null,null,null,{t:
 JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
   // Fase 3: la pantalla muestra «A + B» (números al azar). Se marea solo si un robot DICE la suma:
   // como cambian cada vez, hay que usar «decir (A + B)» con los reporteros de la pantalla.
-  orbeGolpe(B){ if(B.vuln&&B.inv<=0) pwDanoJefe(B,B.x+B.w/2,B.y+30); },
   marear(B){ B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(B.x+B.w/2,B.y+30,'#30d158',20,4); },
-  update(B,P,pcx,bcx){
-    const fast=B.hp<=2, suelo=B.y+B.h;
-    if(B.lastHp==null) B.lastHp=B.hp;
-    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='walk';B.t=0;B.vuln=false;}}
-    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-    if(B.state==='idle'){B.state='walk';B.t=0;}
-    // fase 5: «ruido». Si un robot habla con la pantalla apagada, la máquina se repara 1 (y muestra 🔊 +1)
-    if(B.ruidoT>0) B.ruidoT--;
-    if(level.ruido&&(B.state==='walk'||B.state==='shoot')&&players.some(q=>q.dijoLt!=null&&q.dijoLt>=lt-1)){ if(!(B.ruidoT>0)){ B.ruidoT=90; if(B.hp<B.max){B.hp++; B.lastHp=B.hp;} sfx('lose'); } }
-    if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>60) moveX(B,B.dir*(fast?1.6:1.1));
-      if(fast&&B.t===30&&enemies.filter(e=>e.alive).length<2) enemies.push({x:bcx-16,y:B.y+B.h-30,w:32,h:26,vy:-6,dir:B.dir,alive:true,deadT:0,onGround:false});
-      if(B.t>(fast?50:70)){B.state='shoot';B.t=0;B.shots=fast?4:3;}}
-    else if(B.state==='shoot'){ if(B.t%26===10&&B.shots>0){ const alto=B.shots%2===1; B.shots--; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
-      if(B.t>(fast?110:95)){B.state='pantalla';B.t=0;B.numA=2+Math.floor(Math.random()*8);B.numB=2+Math.floor(Math.random()*8);B.dijo={};sfx('coin');} }
-    else if(B.state==='pantalla'){ B.harm=true;
-      for(const q of players){ if(!(q.bubbleT>0&&q.bubble)||B.dijo[q.i]===q.bubble) continue; B.dijo[q.i]=q.bubble;
-        if(String(q.bubble).trim()===String(B.numA+B.numB)){ this.marear(B); break; } else { sfx('lose'); } }
-      if(B.state==='pantalla'&&B.t>(fast?110:140)){B.state='walk';B.t=0;} }
-    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?100:130)){B.state='walk';B.t=0;B.vuln=false;}}
-  },
   draw(B,bcx){
     const suelo=B.y+B.h, S=132;
     ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2+6,6,0,0,Math.PI*2); ctx.fill();
@@ -8431,7 +8351,7 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }
     if(B.state==='pantalla'){ const cx=bcx, cy=suelo-S+6+S*0.3, on=frame%20<14;   // la suma en la pantalla
       ctx.fillStyle=on?'#1d1b3a':'#2a2752'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(cx-34,cy-15,68,30,6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='#5ce1e6'; ctx.font='800 19px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(B.numA+' + '+B.numB,cx,cy+7); }
+      ctx.fillStyle='#5ce1e6'; ctx.font='800 19px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(B.numA+' '+['','+','−','×'][B.juego||1]+' '+B.numB,cx,cy+7); }
     if(B.state==='dizzy') dizzyStars(bcx,B.y-6,40);
   }};
 
@@ -8492,10 +8412,10 @@ const NEON_LV=[
    
   
   map:NEON_MAP.nc3},
- {world:'neon',boss:'arcade',energia:true,ruido:true,mando:['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyX','KeyZ','ShiftLeft','Space'],id:'nj',title:'Jefe: Máquina Arcade',chips:['jefe','sumar automático','si','orbes'],newBlocks:[],extra:['pw_numa','pw_numb','inicio','siempre','si','op_gt'],monitor:['pw_numa','pw_numb'],players:1,
-  goal:'👑 Vence a la Máquina Arcade: pégale 5 veces.',
-  explain:'La Máquina Arcade dispara bolitas altas y bajas. Cuando se queda quieta, su pantalla muestra una <b>suma</b> (por ejemplo «4 + 7») con números <b>distintos cada vez</b>. Si tu robot <b>dice el resultado</b>, la máquina queda mareada: ahí pégale o lánzale un orbe. Bloques nuevos: <b>«número A de la pantalla»</b> y <b>«número B de la pantalla»</b> (con la pantalla apagada valen 0). Tu mando no tiene la tecla C: el robot tiene que <b>sumar solo</b>. Y cuidado: si habla con la pantalla apagada, el <b>ruido 🔊 repara</b> a la máquina.',
-  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si número A > 0 entonces decir ( número A + número B )». Bolita alta: agáchate. Bolita baja: salta. Cuando quede mareada, pégale con X o lánzale un orbe con Z.',
+ {world:'neon',boss:'arcade',energia:true,ruido:true,mando:['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyX','KeyZ','ShiftLeft','Space'],id:'nj',title:'Jefe: Máquina Arcade',chips:['jefe','calcular solo','varios «si»','+ − ×'],newBlocks:[],extra:['pw_juego','pw_numa','pw_numb','inicio','siempre','si','op_gt','op_eq'],monitor:['pw_juego','pw_numa','pw_numb'],players:1,
+  goal:'👑 Vence a la Máquina Arcade: gana sus tres juegos y pégale 5 veces.',
+  explain:'La Máquina Arcade <b>cambia de juego</b>: <b>1</b> suma ➕, <b>2</b> resta ➖ y <b>3</b> multiplicación ✖️. Cuando se queda quieta, su pantalla muestra una cuenta con números <b>distintos cada vez</b>. Si tu robot <b>dice el resultado</b>, sale GAME OVER y le puedes pegar. Bloques nuevos: <b>«juego de la pantalla»</b> (1, 2 o 3), <b>«número A»</b> y <b>«número B»</b> (con la pantalla apagada valen 0). Tu mando no tiene la tecla C: el robot tiene que <b>calcular solo</b>. Si habla con la pantalla apagada, el <b>ruido 🔊 repara</b> a la máquina. Sus <b>drones</b> no te apagan, pero <b>te quitan energía</b> ⚡.',
+  hint:'«al hacer clic en ▶» → «por siempre» → tres «si»: «si juego = 1 entonces decir (A + B)», «si juego = 2 entonces decir (A − B)» y «si juego = 3 entonces decir (A × B)». Juego 1: agáchate o salta las bolitas. Juego 2: caen bloques, ¡muévete! Pégale con X o lánzale un orbe con Z.',
    
   map:NEON_MAP.nj},
  {world:'neon',desafio:true,propio:true,noKeys:true,energia:true,quitar:['saltar','dsalto','planear'],extra:['inicio','siempre','si','op_and','pw_delante','v_set','v_chg','v_get'],cuenta:{valor:'orbes',etiqueta:'¿orbes?'},id:'nde',title:'Robot centinela',chips:['desafío','sensor','variable','y'],newBlocks:[],players:1,
@@ -8573,24 +8493,9 @@ const CIELO_MAP=/*CMAPAS*/{
    alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: lo mejor es dejar un
    portal en la plataforma y viajar cuando ella baja. */
 JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
-  update(B,P,pcx,bcx){
-    const fast=B.hp<=2, alto=26, cama={x:400-B.w/2,y:3*T-B.h};
-    if(B.lastHp==null) B.lastHp=B.hp;
-    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='sube';B.t=0;B.vuln=false;shakeAmt=6;}}
-    if(B.state==='idle'){B.state='sube';B.t=0;}
-    if(B.state==='vuela'){ B.harm=true;B.vuln=false;
-      const tx=Math.max(T,Math.min(GW*T-T-B.w,pcx-B.w/2)); B.x+=Math.max(-2.5,Math.min(2.5,tx-B.x)); B.y+=(alto+Math.sin(lt*0.07)*8-B.y)*0.1;
-      if(B.t%(fast?48:66)===20) warns.push({x:Math.max(30,Math.min(GW*T-30,pcx)),t:42,kind:'rock'});
-      if(B.t>(fast?250:300)){B.state='baja';B.t=0;} }
-    else if(B.state==='baja'){ B.harm=true; const dx=cama.x-B.x, dy=cama.y-B.y; B.x+=Math.max(-3,Math.min(3,dx)); B.y+=Math.max(-2,Math.min(2,dy));
-      if(Math.abs(dx)<1&&Math.abs(dy)<1){B.state='descansa';B.t=0;sfx('glide');} }
-    else if(B.state==='descansa'){ B.harm=false;B.vuln=true; if(B.t>(fast?160:200)){B.state='sube';B.t=0;B.vuln=false;} }
-    else if(B.state==='sube'){ B.harm=false;B.vuln=false; B.y-=2.5; if(B.y<=alto){B.y=alto;B.state='vuela';B.t=0;} }
-    if(level.trueno){ const c=B.state==='descansa'; for(const q of players){ if(c&&!q.congela){q.bubble='⚡ ¡Trueno! Mis teclas no arrancan nada';q.bubbleT=70;} q.congela=c; } }   // fase 5
-  },
   draw(B,bcx){
     {   // acuarela (encargo 14): mira a la izquierda; descansa = mareado, baja o vuela soltando rayos = ataque
-      let n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      let n=B.state==='descansa'?'mareado':/rayo|furia|baja/.test(B.state)?'ataque':'idle', S=150;
       if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'tormenta'); if(nv) n=nv; }   // encargo 22
       const flip=!!(players[0]&&players[0].x>bcx);
       if(dibIlus('jefe_tormenta_'+n,bcx-S/2,B.y+B.h/2-S*0.53,S,S,flip)){ if(B.state==='descansa') dizzyStars(bcx,B.y-4,34); return; }
@@ -8652,10 +8557,10 @@ const CIELO_LV=[
    
   
   map:CIELO_MAP.kc3},
- {world:'cielo',boss:'tormenta',energia:true,trueno:true,id:'kj',teclaCorta:true,title:'Jefe: Nube Tormenta',chips:['jefe','portal automático','control pequeño'],newBlocks:['pw_descansa'],extra:['inicio','siempre','si'],monitor:['pw_descansa'],players:1,
-  goal:'👑 Vence a la Nube Tormenta: pégale 4 veces.',
-  explain:'La Nube Tormenta deja caer <b>granizo</b> donde estás. Cada tanto baja a <b>descansar</b> en la plataforma alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: deja tu <b>portal</b> en la plataforma y viaja cuando ella baje. ¡Ojo! Al bajar a descansar suelta un <b>trueno ⚡</b>: mientras descansa, tus teclas no arrancan nada nuevo. Sensor nuevo: <b>«¿la nube descansa? 💤»</b>.',
-  hint:'🧩 Control pequeño: guarda en bloques propios el salto/trepar (↑), el orbe (Z) y el portal (V). Haz un bloque propio «vigilar»: «por siempre: si ¿la nube descansa? entonces viajar al portal y pegar», y llámalo desde «al hacer clic en ▶». Sube por las nubes, pon tu portal en la plataforma (V) y baja. Esquiva el granizo. Cuando la nube descanse, tu robot viaja y le pega solo. Después de cada golpe, vuelve a poner el portal arriba.',
+ {world:'cielo',boss:'tormenta',energia:true,trueno:true,jefeSuelo:10,pararrayos:[600],id:'kj',teclaCorta:true,title:'Jefe: Nube Tormenta',chips:['jefe','portal automático','pararrayos','control pequeño'],newBlocks:['pw_descansa'],extra:['inicio','siempre','si'],monitor:['pw_descansa'],players:1,
+  goal:'👑 Vence a la Nube Tormenta: haz que su rayo caiga en el pararrayos y pégale 4 veces cuando descanse.',
+  explain:'La Nube Tormenta se divide en <b>tres</b>: solo una es de verdad, la que <b>brilla</b> ✨. Ella te persigue y luego suelta un <b>rayo</b> hacia abajo. Muévete para dejarla <b>encima del pararrayos</b> y quítate: si el rayo cae ahí, se queda sin fuerza y baja a <b>descansar</b> en la plataforma alta. ¡Ojo! Al descansar suelta un <b>trueno</b> y <b>tus teclas no arrancan nada</b>: solo sigue lo que ya está corriendo. Deja tu <b>portal</b> arriba y programa que tu robot <b>viaje y pegue solo</b>. También llama <b>pájaros</b>.',
+  hint:'🧩 Control pequeño: guarda en bloques propios el salto/trepar (↑), el orbe (Z) y el portal (V). Haz un bloque propio «vigilar»: «por siempre: si ¿la nube descansa? entonces viajar al portal y pegar», y llámalo desde «al hacer clic en ▶». Sube por las nubes, pon tu portal en la plataforma mirando al centro (V) y baja. Lleva la nube que brilla sobre el pararrayos. Después de cada golpe, vuelve a poner el portal arriba.',
    
   map:CIELO_MAP.kj},
  {world:'cielo',desafio:true,propio:true,noKeys:true,quitar:['saltar','dsalto','planear'],extra:['inicio','hasta','siempre','sobjeto','coger','pw_portal','pw_viajar'],id:'kde',title:'Ida y vuelta',chips:['desafío','portal','bloques propios'],newBlocks:[],players:1,
@@ -8715,7 +8620,7 @@ const CIELO_SOLO=[
    ENE_PUESTOS pone los enemigos en los niveles al cargar (así los mapas viejos no se reescriben).
    ============================================================ */
 const ENE_DE_MUNDO={pradera:'abeja',cueva:'murcielago',hielo:'pinguino',fabrica:'torreta',desierto:'escorpion',neon:'dron',cielo:'pajaro'};
-const ENE_TAM={abeja:[28,22],murcielago:[30,20],pinguino:[28,32],torreta:[30,32],escorpion:[34,22],dron:[30,24],pajaro:[30,22]};
+const ENE_TAM={abeja:[28,22],murcielago:[30,20],pinguino:[28,32],torreta:[30,32],escorpion:[34,22],dron:[30,24],pajaro:[30,22],mini:[26,32]};
 const ENE_NOMBRE={abeja:'Abeja',murcielago:'Murciélago',pinguino:'Pingüino',torreta:'Torreta',escorpion:'Escorpión',dron:'Dron',pajaro:'Pájaro'};
 
 function eneNuevo(c,r,lv){
@@ -8728,7 +8633,10 @@ function eneNuevo(c,r,lv){
 
 const eneVel=()=>(typeof dif==='function'?dif().vel:1);
 const eneCerca=(e,dx,dy)=>players.find(p=>Math.abs(p.x+p.w/2-(e.x+e.w/2))<dx&&Math.abs(p.y+p.h/2-(e.y+e.h/2))<dy);
-function eneToca(e){ for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-5})) killPlayer(p,'slime'); }
+function eneToca(e){ for(const p of players) if(overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:e.x+3,y:e.y+3,w:e.w-6,h:e.h-5})){
+  if(!e.roba){ killPlayer(p,'slime'); continue; }
+  if(p.inv>0) continue;   // dron de la Máquina Arcade: no apaga, se lleva energía
+  p.energia=Math.max(0,(p.energia||0)-25); p.inv=40; e.alive=false; e.deadT=24; p.bubble='¡Me quitó energía! ⚡-25'; p.bubbleT=80; sfx('hurt'); burst(e.x+e.w/2,e.y+e.h/2,'#64d2ff',14,3); } }
 function eneCamina(e,v){   // como el slime: gira en paredes y bordes
   e.vy=Math.min(e.vy+0.6,14); moveY(e,e.vy);
   const bump=moveX(e,e.dir*v);
@@ -8740,6 +8648,7 @@ function eneCamina(e,v){   // como el slime: gira en paredes y bordes
 function eneTick(e){
   const v=eneVel(); e.t++;
   switch(e.kind){
+    case 'mini': { eneCamina(e,1.1*v); const p=eneCerca(e,6*T,T); if(p&&e.t%50===0) e.dir=Math.sign(p.x-e.x)||e.dir; eneToca(e); break; }   // copia pequeña del Robot de pruebas
     case 'abeja': {
       if(moveX(e,e.dir*1.3*v)||Math.abs(e.x-e.hx)>3*T&&Math.sign(e.x-e.hx)===e.dir) e.dir*=-1;
       e.y=e.hy+Math.sin(e.t*0.07)*16; eneToca(e); break; }
@@ -8802,7 +8711,7 @@ const ENE_APAGADO={abeja:'apagada',torreta:'apagada'};
 function eneIlus(e){
   const k=e.kind, d=e.dir>0?1:-1, f=frame+e.hx, pose=(n)=>'ene_'+k+'_'+n;
   let n;
-  if(!e.alive) n=pose(ENE_APAGADO[k]||'apagado');
+  if(!e.alive) n=k==='mini'?'tal_npc_apagado':pose(ENE_APAGADO[k]||'apagado');
   else switch(k){
     case 'abeja': case 'dron': n=pose(Math.floor(f/6)%2?'vuela2':'vuela1'); break;
     case 'murcielago': n=pose(e.st===''||e.st==='espera'?'cuelga':e.st==='baja'&&typeof listoIl==='function'&&listoIl('ene_murcielago_picada')?'picada':'vuela'); break;   // picada: encargo 19
@@ -8810,6 +8719,7 @@ function eneIlus(e){
     case 'torreta': n=pose(e.st==='avisa'&&frame%8<4?'aviso':'quieta'); break;
     case 'escorpion': n=pose(e.st==='caza'||e.st==='sale'||e.st==='entra'?'camina':'escondido'); break;
     case 'pajaro': n=pose(e.st==='picada'?'picada':'vuela'); break;
+    case 'mini': n=Math.floor(f/8)%2?'tal_npc_caminar2':'tal_npc_caminar'; break;
   }
   if(e.alive&&n&&/_(camina|vuela)$/.test(n)&&typeof alterna==='function') n=alterna(n,n+'2',k==='murcielago'||k==='pajaro'?6:8,f);   // pasos y aleteo (encargo 17)
   const im=n&&imgIlus(n); if(!im) return false;
@@ -8920,6 +8830,439 @@ const ENE_PUESTOS={   // Nivel 1 y Nivel 2 de cada mundo (sus grabaciones ya los
 (function(){ for(const id in ENE_PUESTOS){ const lv=LEVELS.find(l=>l.id===id); if(!lv||!lv.map) continue;
   lv.map=lv.map.map(f=>typeof f==='string'?f:f.join(''));
   for(const [c,r] of ENE_PUESTOS[id]){ const f=lv.map[r]; if(f&&f[c]==='.') lv.map[r]=f.slice(0,c)+'G'+f.slice(c+1); } } })();
+/* =========================================================
+   JEFES DE CODE ISLAND (diciembre 2026) · se carga después de 34-enemigos.js
+   Cada jefe se vence de una forma distinta (antes casi todos chocaban y quedaban mareados):
+     slime      Rey Slime: cada golpe lo parte; hay que apagar sus slimes antes de que se los coma
+     murcielago la luz de la linterna lo hace caer (hay que alumbrarlo un rato, con batería)
+     yeti       armadura de hielo: se rompe devolviéndole sus bolas de nieve o con 3 golpes seguidos
+     mecha      cambia de color: rojo = cúbrete, azul = pégale
+     bigbot     campo de energía: lo apaga un AYUDANTE que programa el alumno
+     escarabajo rompe los pilares al chocar: hay que caerle encima
+     arcade     cambia de juego: suma, resta o multiplicación
+     tormenta   tres nubes, una real: su rayo tiene que caer en el pararrayos
+   Todos llaman a las criaturas de su isla (jefeLlama; primero se ve un remolino, para que sea justo).
+   REVANCHA (level.revancha, 👑👑): el mismo jefe más difícil. Es opcional y su candado dice qué falta
+   (level.requiere = la misión que enseña lo que se necesita). Si el jefe te apaga, recupera energía
+   (level.jefeCura, jefeSeCura): así, sin la habilidad nueva, no se puede ganar.
+   B.aviso = texto debajo de la barra de energía · B.barra = {v,max,c} segunda barra.
+   ========================================================= */
+const jefeVivos=()=>enemies.filter(e=>e.alive&&e.llamado).length;
+// una criatura en un punto (x = centro, y = pies)
+function eneEn(kind,x,y,mas){
+  const [w,h]=ENE_TAM[kind]||[32,26];
+  const e={x:Math.max(4,Math.min(GW*T-w-4,x-w/2)),y:y-h,w,h,vy:0,vx:0,dir:players[0]&&players[0].x<x?-1:1,alive:true,deadT:0,onGround:false,t:0,st:'',llamado:true};
+  if(kind) e.kind=kind; e.hx=e.x; e.hy=e.y; return Object.assign(e,mas||{});
+}
+// el jefe llama a una criatura de su isla: sale en 45 cuadros, lejos del robot
+function jefeLlama(B,max,o){
+  o=o||{}; if(jefeVivos()+B.llam.length>=max) return;
+  const kind=level.world==='npc'?'mini':ENE_DE_MUNDO[level.world], P=players[0], lejos=P.x+P.w/2<GW*T/2?0.78:0.22;
+  const x=o.x!=null?o.x:GW*T*lejos+(Math.random()*80-40);
+  const suelo=B.suelo0||10*T, y=o.y!=null?o.y:{abeja:suelo-46,murcielago:2*T+4,torreta:suelo-2,pajaro:suelo-4.5*T,dron:suelo-4*T}[kind]||suelo;
+  B.llam.push({t:45,kind,x,y,mas:kind==='dron'?{roba:true}:null}); sfx('glide');
+}
+function jefeLlamadas(B){
+  for(const q of B.llam) if(--q.t<=0) enemies.push(eneEn(q.kind,q.x,q.y,q.mas));
+  B.llam=B.llam.filter(q=>q.t>0);
+}
+// golpe a un jefe que en ese momento no recibe daño: dice por qué
+function jefeDuro(p,txt){ if(p.bubbleT>40) return; p.bubble=txt; p.bubbleT=80; sfx('shield'); }
+function jefeRayoSala(B){   // pulso que llena toda la sala: solo se aguanta con el escudo
+  B.pulso=14; shakeAmt=Math.max(shakeAmt,6); sfx('laser');
+  for(const p of players){ const antes=p.inv; killPlayer(p,'laser'); if(B.rev&&p.inv>antes&&B.hp<B.max) B.hp++; }
+}
+// revancha: por no usar la habilidad nueva (rayo, sonido, púas) se cura siempre; por lo demás, máximo 1 cada 10 segundos
+function jefeSeCura(B,causa){
+  if(!B.rev||causa==='laser'||causa==='pinchos') return true;
+  if(B.curaLt!=null&&lt-B.curaLt<600) return false; B.curaLt=lt; return true;
+}
+const jefeSueloEn=(c)=>{ for(let r=1;r<GH;r++) if(solidAt(c,r)) return r*T; return WH; };
+
+/* paso de cada jefe (una vez por cuadro). `golpe` = después de recibir daño · `duro` = le pegan sin poder dañarlo */
+const JEFES_N={
+  /* --- Rey Slime --- */
+  slime:{
+    paso(B,P,pcx){
+      const rev=B.rev, fast=B.hp<=2, pie=B.y+B.h, cx=B.x+B.w/2, k=0.58+0.42*B.hp/B.max;
+      B.w=96*k; B.h=72*k; B.x=Math.max(1,Math.min(GW*T-B.w-1,cx-B.w/2)); B.y=pie-B.h;
+      const hijos=enemies.filter(e=>e.hijo&&e.alive);
+      if(hijos.length){
+        B.plazo--;
+        if(B.plazo<150) for(const e of hijos) e.dir=Math.sign(cx-(e.x+16))||e.dir;   // vuelven caminando hacia él
+        if(B.plazo<=0) for(const e of hijos){ const dx=cx-(e.x+16), dy=B.y+B.h/2-(e.y+13), d=Math.hypot(dx,dy)||1;
+          e.vy=0; e.x+=dx/d*7; e.y+=dy/d*7;
+          if(d<34){ e.alive=false; e.deadT=0; if(B.hp<B.max) B.hp++; B.lastHp=B.hp; burst(cx,B.y+B.h/2,theme.slime,18,4); sfx('slime'); } }
+        B.barra={v:Math.max(0,B.plazo),max:B.plazoMax,c:'#e0a23b'};
+        B.aviso=B.plazo>0?`¡Apaga sus ${hijos.length} slimes antes de que se los coma!`:'¡Se está comiendo sus slimes!';
+      } else { B.plazo=0; B.barra=null; }
+      const enTrono=rev&&B.state==='trono';
+      B.vuln=!hijos.length&&(!rev||enTrono); B.harm=true;
+      if(!hijos.length) B.aviso=!rev?'¡Ahora! Está solo: pégale':enTrono?'¡Está en su trono! Sube con doble salto y pégale':'En el piso su gelatina es dura: espera a que suba al trono';
+      if(B.state==='idle'){ B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
+        if(B.t>(fast?38:55)){
+          if(rev&&B.saltos>=3&&!hijos.length){ B.state='sube'; B.t=0; B.saltos=0; B.x0=B.x; B.y0=B.y; sfx('jump'); }
+          else { B.state='jump'; B.t=0; B.vy=-13; const s=(Math.sign(pcx-cx)||1)*(B.huye?-1:1); B.huye=false; B.vx=s*(fast?4.2:rev?3.8:3.2); } } }
+      else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; B.vy=Math.min(B.vy+0.55,14); moveY(B,B.vy);
+        if(B.onGround&&B.t>5){ B.state='idle'; B.t=0; B.saltos=(B.saltos||0)+1; B.brincos=(B.brincos||0)+1; shakeAmt=6; sfx('land'); burst(cx,B.y+B.h,theme.slime,12,3);
+          if(B.brincos%(rev?3:4)===0) jefeLlama(B,rev?2:1); } }
+      else if(B.state==='sube'){ const u=Math.min(1,B.t/50), tx=GW*T/2-B.w/2, ty=B.trono-B.h; B.x=B.x0+(tx-B.x0)*u; B.y=B.y0+(ty-B.y0)*u-Math.sin(u*Math.PI)*70; B.vy=0;
+        if(u>=1){ B.state='trono'; B.t=0; shakeAmt=8; sfx('land'); jefeLlama(B,2); } }
+      else if(B.state==='trono'){ if(B.t%70===40){ B.tiroLt=lt; const vx=(pcx-cx)/50; shots.push({x:cx,y:B.y+6,vx:Math.max(-7,Math.min(7,vx)),vy:-7,g:0.36,r:11,kind:'jalea'}); sfx('pop'); }
+        if(B.t>(fast?300:360)){ B.state='idle'; B.t=0; B.saltos=0; B.state='jump'; B.vy=-6; B.vx=(Math.sign(pcx-cx)||1)*4; } }
+    },
+    golpe(B){   // se parte en slimes y se aleja de un salto
+      const n=B.rev?3:2, cx=B.x+B.w/2; B.plazoMax=B.plazo=B.rev?400:460; B.huye=false;
+      const P=players[0], s=cx<P.x+P.w/2?-1:1;   // salen hacia el lado contrario del robot
+      for(const p of players) p.inv=Math.max(p.inv,45);
+      for(let i=0;i<n;i++) enemies.push({x:Math.max(4,Math.min(GW*T-36,cx-16+s*(10+i*34))),y:B.y+B.h-34,w:32,h:26,vy:-6-i,dir:s,alive:true,deadT:0,onGround:false,hijo:true}); B.state='jump'; B.t=0; B.vy=-13; B.vx=(cx<P.x+P.w/2?-1:1)*4.5; burst(cx,B.y+B.h/2,theme.slime,26,5); sfx('slime');
+    },
+    duro(B,p){ jefeDuro(p,enemies.some(e=>e.hijo&&e.alive)?'¡Primero sus slimes!':'¡Aquí es de gelatina dura!'); }
+  },
+
+  /* --- Murciélago Gigante --- */
+  murcielago:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2, sala=GW*T, meta=140, picaY=B.suelo-23-B.h;
+      if(B.luz==null){ B.luz=0; B.vueltas=0; }
+      const alumbrado=litAt(bcx,B.y+B.h/2), arriba=B.state==='fly'||B.state==='warn'||B.state==='dive';
+      if(arriba){ B.luz=Math.max(0,B.luz+(alumbrado?1:-0.3)); if(alumbrado&&lt%6===0) parts.push({x:bcx+(Math.random()-.5)*50,y:B.y+B.h/2,vx:0,vy:-1,life:18,color:'#ffe9a8',size:3,float:true}); }
+      B.barra={v:arriba?B.luz:meta,max:meta,c:'#ffd60a'};
+      B.aviso=B.state==='dizzy'||B.state==='fall'?'¡Cayó encandilado! Corre y pégale':B.state==='grito'?'¡Va a chillar! Solo el escudo aguanta ese sonido':alumbrado?'💡 ¡La luz le molesta! No dejes de alumbrarlo':'💡 Alúmbralo de cerca con la linterna hasta que caiga';
+      if(arriba&&B.luz>=meta){ B.state='fall'; B.t=0; B.vy=0; B.harm=false; B.luz=0; B.ondaX=null; B.peligro=false; sfx('hit'); burst(bcx,B.y+B.h/2,'#ffd60a',22,4); return; }
+      if(B.state==='fly'){ B.harm=B.t>40; B.vuln=false;
+        let tx=pcx-B.w/2+Math.sin(lt*0.035)*110; if(alumbrado) tx=B.x+(Math.sign(bcx-pcx)||1)*60;   // huye de la luz
+        tx=Math.max(T+4,Math.min(sala-T-4-B.w,tx)); const v=alumbrado?1.7:2.8; B.x+=Math.max(-v,Math.min(v,tx-B.x));
+        B.y+=(B.suelo-165+Math.sin(lt*0.06)*16-B.y)*0.06;
+        if(rev&&B.t===80){ B.state='grito'; B.t=0; }
+        else if(B.t>(fast?150:200)){ B.state='warn'; B.t=0; sfx('hurt'); } }
+      else if(B.state==='warn'){ if(B.t>(fast?26:34)){ B.state='dive'; B.t=0; B.x0=B.x; B.y0=B.y; const s=Math.sign(pcx-bcx)||1; B.x1=Math.max(T+4,Math.min(sala-T-4-B.w,pcx-B.w/2+s*190)); B.dir=s; sfx('dash'); } }
+      else if(B.state==='dive'){ const n=fast?58:70, u=Math.min(1,B.t/n); B.vx=B.dir; B.x=B.x0+(B.x1-B.x0)*u; B.y=B.y0+(picaY-B.y0)*Math.pow(Math.sin(u*Math.PI),0.6);
+        if(u>=1){ B.state='fly'; B.t=0; } }
+      else if(B.state==='grito'){   // revancha: onda de sonido de pared a pared (como un láser, la ve «¿peligro delante?»)
+        B.harm=true; if(B.t===1){ B.lado=bcx<sala/2?1:-1; sfx('hurt'); }
+        if(B.t===42) B.ondaX=B.lado>0?T:sala-T;
+        if(B.t>=42){ B.ondaX+=B.lado*9; for(const p of players) if(overlap(p,{x:B.ondaX-8,y:0,w:16,h:B.suelo})) killPlayer(p,'laser');
+          if(B.ondaX<T-8||B.ondaX>sala-T+8){ B.ondaX=null; B.state='fly'; B.t=81; } }
+        B.peligro=B.ondaX!=null; }
+      else if(B.state==='fall'){ B.harm=false; B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy); if(B.onGround){ B.state='dizzy'; B.t=0; shakeAmt=6; sfx('land'); } }
+      else if(B.state==='dizzy'){ B.harm=false; B.vuln=true; if(B.t>(fast?110:135)){ B.state='fly'; B.t=0; B.vuln=false; } }
+    },
+    golpe(B){ B.state='fly'; B.t=0; B.vuln=false; B.luz=0; jefeLlama(B,B.rev?3:2); },
+    duro(B,p){ jefeDuro(p,'¡Primero hazlo caer con la luz!'); }
+  },
+
+  /* --- Yeti --- */
+  yeti:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2;
+      if(B.arm==null){ B.arm=3; B.dados=0; }
+      if(B.state!=='salto'){ B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy); }
+      if(B.rachaT>0&&--B.rachaT===0) B.racha=0;
+      // el robot devuelve las bolas de nieve con «pegar»
+      for(const s of shots) if(s.kind==='snow'&&!s.dev) for(const p of players) if(p.hitT>0&&overlap({x:(p.facing>0?p.x+p.w-6:p.x-42)-s.r,y:p.y-12-s.r,w:48+2*s.r,h:p.h+16+2*s.r},{x:s.x,y:s.y,w:1,h:1})){
+        s.dev=true; const dx=bcx-s.x, n=Math.max(8,Math.abs(dx)/10); s.g=0; s.vx=dx/n; s.vy=(B.y+B.h*0.45-s.y)/n; burst(s.x,s.y,'#ffffff',10,3); sfx('hit'); p.inv=Math.max(p.inv,8); }
+      for(const s of shots) if(s.dev&&!s.dead&&overlap({x:s.x-s.r,y:s.y-s.r,w:2*s.r,h:2*s.r},B)){ s.dead=true; burst(s.x,s.y,'#d6f0fc',14,3); if(B.arm>0) this.rompe(B); }
+      B.barra={v:B.arm,max:3,c:'#64b5e8',pasos:3};
+      B.aviso=B.state==='stunned'?`¡Sin armadura! Pégale (${2-B.dados} más)`:'🧊 Rompe su armadura: devuélvele las bolas de nieve con tu golpe';
+      if(B.state==='idle'){ B.state='walk'; B.t=0; }
+      if(B.state==='walk'){ B.harm=true; B.vuln=false; B.dir=Math.sign(pcx-bcx)||1;
+        if(!rev&&Math.abs(pcx-bcx)>90){ const nx=B.dir>0?B.x+B.w+4:B.x-4; if(solidAt(Math.floor(nx/T),Math.floor((B.y+B.h+4)/T))) moveX(B,B.dir*1.2); }
+        if(B.t>(fast?45:65)){ B.rondas=(B.rondas||0)+1; B.state=B.rondas%3===0?'ruge':'throw'; B.t=0; B.throws=fast||rev?4:3; } }
+      else if(B.state==='throw'){ B.dir=Math.sign(pcx-bcx)||1;
+        if(B.t%42===21&&B.throws>0){ B.throws--; B.tiroLt=lt; const n=55, g=0.3, y0=B.y+14, dy=P.y+P.h/2-y0; shots.push({x:bcx+B.dir*20,y:y0,vx:(pcx-bcx-B.dir*20)/n,vy:(dy-0.5*g*n*n)/n,g,r:12,kind:'snow'}); sfx('drop'); }
+        if(B.throws<=0&&B.t%42===20){ B.state='walk'; B.t=0; } }
+      else if(B.state==='ruge'){ B.harm=true; if(B.t===1){ sfx('hurt'); for(let i=0;i<(rev?4:3);i++) warns.push({x:Math.max(60,Math.min(GW*T-60,pcx+(i-1)*95)),t:44+i*12,kind:'hielo'}); }
+        shakeAmt=Math.max(shakeAmt,2); if(B.t>60){ B.state='walk'; B.t=0; } }
+      else if(B.state==='stunned'){ B.harm=false; B.vuln=true; if(B.t>(rev?150:180)) this.congela(B,P); }
+      else if(B.state==='salto'){ const u=Math.min(1,B.t/55); B.harm=u>0.2&&u<0.95; B.x=B.x0+(B.x1-B.x0)*u; B.y=B.y0+(B.y1-B.y0)*u-Math.sin(u*Math.PI)*110; B.vy=0; if(u>=1){ B.state='walk'; B.t=0; shakeAmt=8; sfx('land'); } }
+    },
+    rompe(B){ B.arm--; shakeAmt=5; sfx('pop'); burst(B.x+B.w/2,B.y+B.h/2,'#9be7ff',18,4); if(B.arm<=0){ B.state='stunned'; B.t=0; B.dados=0; sfx('boom'); shots=shots.filter(s=>s.kind!=='snow'||s.dev); } },
+    // se vuelve a cubrir de hielo y salta al otro lado (en la revancha, al otro risco)
+    congela(B){ B.arm=3; B.vuln=false; B.state='salto'; B.t=0; B.x0=B.x; B.y0=B.y; const izq=B.x+B.w/2>GW*T/2, c=izq?(B.rev?2:3):GW-(B.rev?3:4); B.x1=c*T+T/2-B.w/2; B.y1=jefeSueloEn(B.rev?c:1+c%GW)-B.h; if(!B.rev) B.y1=B.suelo0-B.h;
+      sfx('shield'); jefeLlama(B,1,{x:B.x+B.w/2,y:B.y+B.h}); },
+    golpe(B){ B.dados++; if(B.dados>=2) this.congela(B); },
+    duro(B,p){ if(B.state==='salto') return; B.racha=(B.racha||0)+1; B.rachaT=40; sfx('shield'); burst(B.x+B.w/2,B.y+B.h/2,'#d6f0fc',5,2); if(B.racha>=3){ B.racha=0; if(B.arm>0) this.rompe(B); } else jefeDuro(p,'¡Hielo! Golpes seguidos: '+B.racha+' de 3'); }
+  },
+
+  /* --- Mecha X --- */
+  mecha:{
+    paso(B,P,pcx){
+      const rev=B.rev, fast=B.hp<=3; B.y=B.baseY+Math.sin(lt*0.05)*3; B.harm=false;
+      if(B.state==='bombs'){ B.state='amarillo'; B.t=0; B.sigue='rojo'; }
+      B.peligro=B.state==='rojo'||(B.state==='amarillo'&&B.sigue==='rojo'&&B.t>18);
+      B.barra=null;
+      if(B.state==='amarillo'){ B.vuln=false; B.aviso='🟡 Está cambiando de color…'; if(B.t>32){ B.state=B.sigue; B.t=0; B.dados=0; B.dura=(rev?95:130)+Math.floor(Math.random()*70); if(B.state==='rojo'){ sfx('hurt'); if(!B.primera){ B.primera=true; } else jefeLlama(B,rev?2:1,{x:pcx<7*T?11*T:2.5*T}); } else sfx('coin'); } }
+      else if(B.state==='rojo'){ B.vuln=false; B.aviso='🔴 ¡ROJO! Cúbrete con el escudo';
+        if(B.t===45||B.t===(fast?95:110)) jefeRayoSala(B);
+        if(B.t>(fast?120:140)){ B.state='amarillo'; B.t=0; B.sigue=Math.random()<(B.repite?0:0.25)?'rojo':'azul'; B.repite=B.sigue==='rojo'; } }
+      else if(B.state==='azul'){ B.vuln=true; B.repite=false; B.aviso=rev?'🔵 ¡AZUL! Lánzale un orbe al núcleo':'🔵 ¡AZUL! Corre y pégale';
+        if(B.t%80===22){ B.tiroLt=lt; warns.push({x:pcx,t:40,kind:'bomb'}); }
+        if(B.t>B.dura){ B.state='amarillo'; B.t=0; B.sigue='rojo'; } }
+    },
+    golpe(B){ if(++B.dados>=2){ B.state='amarillo'; B.t=0; B.sigue='rojo'; B.vuln=false; } },
+    duro(B,p){ jefeDuro(p,B.rev&&B.state==='azul'?'¡Mi golpe no le hace nada! Necesito orbes ⚡':'¡Solo cuando está azul!'); }
+  },
+
+  /* --- Robot de pruebas --- */
+  bigbot:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2, suelo=B.y+B.h;
+      if(B.campo==null){ B.campo=true; B.carga=0; B.pide=2; B.ants=(level.antenas||[]).map(([c,r])=>({x:c*T+T/2,y:r*T+T,on:false})); }
+      B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
+      // el ayudante toca las antenas de la plataforma: con todas prendidas, el campo se apaga un rato
+      if(B.campo&&B.ants.length){ for(const a of B.ants) if(!a.on&&npcs.some(n=>n.off<=0&&Math.abs(n.x+n.w/2-a.x)<30&&Math.abs(n.y+n.h-a.y)<30)){ a.on=true; sfx('coin'); burst(a.x,a.y-20,'#30d158',14,3); }
+        if(B.ants.every(a=>a.on)) this.apaga(B,rev?200:230); }
+      if(!B.campo&&--B.sinCampo<=0) this.prende(B);
+      B.vuln=!B.campo; B.harm=B.state!=='pregunta';
+      B.barra=B.campo?(rev?{v:B.carga,max:B.pide,c:'#64d2ff',pasos:B.pide}:{v:B.ants.filter(a=>a.on).length,max:Math.max(1,B.ants.length),c:'#30d158',pasos:Math.max(1,B.ants.length)}):{v:B.sinCampo,max:B.sinCampoMax,c:'#ffd60a'};
+      B.aviso=!B.campo?'⚡ ¡Sin campo de energía! Pégale ahora':B.state==='pregunta'?'❓ ¿Cuántos orbes lanzaste en total? ¡Dilo!':rev?`Dale ${B.pide} orbes a su campo de energía`:'Tu ayudante 🤝 tiene que tocar las dos antenas de arriba';
+      if(B.state==='idle'){ B.state='walk'; B.t=0; }
+      if(B.state==='walk'){ if(moveX(B,B.dir*(fast?2.4:1.7))) B.dir*=-1; if(B.t>(fast?70:95)){ B.state='shoot'; B.t=0; B.shots=fast?4:3; B.dir=Math.sign(pcx-bcx)||1; } }
+      else if(B.state==='shoot'){ if(B.t%28===12&&B.shots>0){ const alto=B.shots%2===1; B.shots--; B.tiroLt=lt; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?5.6:4.8),vy:0,g:0,r:8,kind:'orb'}); sfx('laser'); }
+        if(B.t>(fast?115:100)){ B.vueltas=(B.vueltas||0)+1; B.state=B.vueltas%2?'jump':'walk'; B.t=0; if(B.state==='jump'){ B.vy=-13; B.vx=Math.max(-5,Math.min(5,(pcx-bcx)/38)); } else B.dir=Math.sign(pcx-bcx)||1; } }
+      else if(B.state==='jump'){ if(moveX(B,B.vx)) B.vx*=-1; if(B.onGround&&B.t>5){ B.state='walk'; B.t=0; B.dir=Math.sign(pcx-bcx)||1; shakeAmt=7; sfx('land'); burst(bcx,suelo,'#bf5af2',16,4); } }
+      else if(B.state==='pregunta'){   // revancha: hay que decir cuántos orbes se lanzaron (una variable que los cuenta)
+        for(const p of players) if(p.dijoLt!=null&&p.dijoLt>=lt-1&&p.bubble!==B.oido){ B.oido=p.bubble;
+          if(String(p.bubble).trim()===String(PW.lanzados)){ this.apaga(B,230); B.state='walk'; B.t=0; }
+          else { sfx('lose'); if(B.hp<B.max) B.hp++; B.state='walk'; B.t=0; B.carga=0; p.bubble='Lancé '+PW.lanzados+', no '+String(p.bubble).slice(0,12); p.bubbleT=110; }
+          break; }
+        if(B.state==='pregunta'&&B.t>300){ B.state='walk'; B.t=0; B.carga=0; } }
+    },
+    apaga(B,n){ B.campo=false; B.sinCampo=B.sinCampoMax=n; B.dados=0; B.carga=0; for(const a of B.ants) a.on=false; sfx('door'); shakeAmt=6; burst(B.x+B.w/2,B.y+B.h/2,'#64d2ff',26,5); },
+    prende(B){ B.campo=true; B.vuln=false; B.pide=B.hp<=3?3:2; sfx('shield'); jefeLlama(B,B.rev?2:1); },
+    orbe(B,o){ if(B.vuln&&B.inv<=0) pwDanoJefe(B,o.x,o.y); else if(B.rev&&B.campo&&B.state!=='pregunta'){ B.carga++; sfx('coin'); if(B.carga>=B.pide){ B.state='pregunta'; B.t=0; B.oido=null; shots=[]; sfx('power'); } } },
+    golpe(B){ const P=players[0]; moveX(B,(B.x+B.w/2<P.x+P.w/2?-1:1)*30); if(++B.dados>=2) this.prende(B); },   // el golpe lo empuja
+    duro(B,p){ jefeDuro(p,'¡El campo de energía me rebota!'); }
+  },
+
+  /* --- Escarabajo Gigante --- */
+  escarabajo:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2, enPiso=P.y+P.h>B.y-2*T;
+      if(!B.pil){ B.pil=[]; B.tot=0; for(let c=0;c<GW;c++) if(at(c,Math.round(B.suelo0/T)-1)==='T') B.tot++; }
+      B.vuln=false; B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
+      // los pilares rotos vuelven a salir de la arena
+      for(const q of B.pil) if(--q.t<=0){ const caja={x:q.c*T-2,y:q.r0*T-2,w:T+4,h:q.n*T+4}; if(players.some(p=>overlap(p,caja))||overlap(B,caja)){ q.t=20; continue; } for(let r=q.r0;r<q.r0+q.n;r++) grid[r][q.c]='T'; burst(q.c*T+T/2,(q.r0+q.n)*T,'#e8c27a',14,3); sfx('drop'); }
+      B.pil=B.pil.filter(q=>q.t>0);
+      B.aviso=B.state==='dizzy'?'¡Boca arriba! Cáele encima desde lo alto':rev?'Haz que choque con la columna y vuelve arriba con tu portal':B.tot-B.pil.length>1?'Trepa un pilar: cuando choque, cáele encima':'¡Casi no quedan pilares!';
+      B.barra=rev?null:{v:B.tot-B.pil.length,max:Math.max(1,B.tot),c:'#c98a3a',pasos:Math.max(1,B.tot)};
+      // caerle encima
+      if(B.state==='dizzy'&&B.inv<=0) for(const p of players) if(p.vy>=4&&p.y+p.h>=B.y&&p.y<B.y&&p.x+p.w>B.x&&p.x<B.x+B.w){ pwDanoJefe(B,p.x+p.w/2,B.y); p.vy=-9; p.inv=Math.max(p.inv,30); return; }
+      if(B.state==='idle'){ B.state='walk'; B.t=0; }
+      if(B.calma>0) B.calma--;   // recién golpeado: unos cuadros quieto y sin hacer daño
+      if(B.state==='walk'){ B.harm=!(B.calma>0); B.dir=Math.sign(pcx-bcx)||1; if(!B.calma&&enPiso&&Math.abs(pcx-bcx)>60) moveX(B,B.dir*1.1);
+        if(B.t>(fast?45:65)&&(!rev||enPiso)){ B.state='throw'; B.t=0; B.throws=fast||rev?3:2; } }
+      else if(B.state==='throw'){ if(B.t%26===13&&B.throws>0){ B.throws--; B.tiroLt=lt; shots.push({x:bcx,y:B.y+10,vx:(pcx-bcx)/42,vy:-8,g:0.38,r:10,kind:'arena'}); sfx('drop'); } if(B.t>(fast?90:70)){ B.state='prep'; B.t=0; B.dir=Math.sign(pcx-bcx)||1; } }
+      else if(B.state==='prep'){ shakeAmt=Math.max(shakeAmt,2); if(B.t>(fast?36:46)){ B.state='roll'; B.t=0; sfx('dash'); } }
+      else if(B.state==='roll'){ if(moveX(B,B.dir*(rev?7.5:fast?7:6))) this.choca(B); else if(lt%3===0) burst(bcx-B.dir*30,B.y+B.h,'#e8c27a',2,1.5); }
+      else if(B.state==='dizzy'){ B.harm=false; if(B.t>(rev?170:fast?105:130)){ B.state='walk'; B.t=0; } }
+    },
+    choca(B){
+      const c=Math.floor((B.dir>0?B.x+B.w+4:B.x-4)/T), r=Math.round(B.suelo0/T)-1, pared=c<=0||c>=GW-1;
+      shakeAmt=9; sfx('hit'); burst(B.dir>0?B.x+B.w:B.x,B.y+B.h/2,'#e8c27a',20,4); B.t=0;
+      if(at(c,r)==='T'){ let r0=r; while(at(c,r0-1)==='T') r0--; for(let k=r0;k<=r;k++){ grid[k][c]='.'; burst(c*T+T/2,k*T+T/2,'#d9a55a',10,3); } sfx('boom'); B.pil.push({c,r0,n:r-r0+1,t:540}); B.state='dizzy';
+        if(B.pil.length>=B.tot){ if(B.hp<B.max) B.hp++; for(const q of B.pil) q.t=200; } }   // sin pilares: la arena lo cura y los levanta otra vez
+      else B.state=B.rev&&!pared?'dizzy':'walk';
+    },
+    golpe(B){ B.state='walk'; B.t=-30; B.calma=60; B.harm=false; jefeLlama(B,B.rev?2:1); },
+    duro(B,p){ jefeDuro(p,B.state==='dizzy'?'¡Desde el piso no! Hay que caerle encima':'¡Su caparazón es muy duro!'); }
+  },
+
+  /* --- Máquina Arcade --- */
+  arcade:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2, suelo=B.y+B.h, arriba=q=>!rev||q.y<suelo;
+      if(!B.fila) B.fila=[];
+      B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
+      if(B.state==='idle'){ B.state='walk'; B.t=0; }
+      if(!B.juego){ if(!B.fila.length) B.fila=[1,2,3].sort(()=>Math.random()-0.5); B.juego=B.fila.pop(); }
+      // «ruido»: si un robot habla con la pantalla apagada, la máquina se repara 1
+      if(B.ruidoT>0) B.ruidoT--;
+      if(level.ruido&&(B.state==='walk'||B.state==='shoot')&&players.some(q=>q.dijoLt!=null&&q.dijoLt>=lt-1)){ if(!(B.ruidoT>0)){ B.ruidoT=90; if(B.hp<B.max) B.hp++; sfx('lose'); } }
+      const nom=['','SUMA','RESTA','MULTIPLICACIÓN'][B.juego];
+      B.aviso=B.state==='dizzy'?(rev?'¡Te mandó al sótano! Vuelve con tu portal y pégale':'¡GAME OVER! Pégale ahora'):B.state==='pantalla'?`🎮 Juego ${B.juego}: ${nom}. ¡Di el resultado!`:`Cargando el juego ${B.juego}…`;
+      if(B.state==='walk'){ B.harm=true; B.vuln=false; B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>60) moveX(B,B.dir*(fast?1.6:1.1));
+        if(B.t>(fast?50:70)){ B.state='shoot'; B.t=0; B.shots=fast?4:3; if(B.juego===3) jefeLlama(B,rev?2:1); } }
+      else if(B.state==='shoot'){   // cada juego ataca distinto: 1 bolitas · 2 bloques que caen · 3 drones (y menos bolitas)
+        if(B.t%26===10&&B.shots>0){ B.shots--; B.tiroLt=lt;
+          if(B.juego===2) warns.push({x:Math.max(30,Math.min(GW*T-30,pcx)),t:40,kind:'bloque'});
+          else if(B.juego===1||B.shots%2){ const alto=B.shots%2===1; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser'); } }
+        if(B.t>(fast?110:95)){ B.state='pantalla'; B.t=0; const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1)); B.numA=r(4,9); B.numB=B.juego===2?r(1,B.numA-1):r(2,9); B.dijo={}; sfx('coin'); } }
+      else if(B.state==='pantalla'){ B.harm=true; const bien=B.juego===1?B.numA+B.numB:B.juego===2?B.numA-B.numB:B.numA*B.numB;
+        for(const q of players){ if(!arriba(q)||!(q.bubbleT>0&&q.bubble)||!(q.dijoLt>=lt-B.t)||B.dijo[q.i]===q.bubble) continue; B.dijo[q.i]=q.bubble;
+          if(String(q.bubble).trim()===String(bien)){ JEFES_EXTRA.arcade.marear(B); if(rev) this.expulsa(B); break; } else sfx('lose'); }
+        if(B.state==='pantalla'&&B.t>(fast?120:150)){ B.state='walk'; B.t=0; B.juego=0; } }
+      else if(B.state==='dizzy'){ B.harm=false; B.vuln=true; if(B.t>(rev?190:fast?100:130)){ B.state='walk'; B.t=0; B.vuln=false; B.juego=0; } }
+    },
+    // revancha: al perder, la máquina manda al robot al sótano; solo se vuelve con el portal (o apagándose)
+    expulsa(B){ const [c,r]=level.sotano; for(const p of players){ burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',18,4); p.x=c*T+7; p.y=r*T+T-p.h; p.vy=0; p.vx=0; p.cdV=6; p.inv=Math.max(p.inv,20); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',18,4); } sfx('dash'); },
+    golpe(B){ B.state='walk'; B.t=0; B.vuln=false; B.juego=0; },
+    duro(B,p){ jefeDuro(p,'¡Primero dile el resultado!'); }
+  },
+
+  /* --- Nube Tormenta --- */
+  tormenta:{
+    paso(B,P,pcx,bcx){
+      const rev=B.rev, fast=B.hp<=2, alto=13, sala=GW*T, cama={x:400-B.w/2,y:3*T-B.h}, pr=level.pararrayos||[600];
+      if(!B.falsas){ B.falsas=[{x:B.x,y:B.y},{x:B.x,y:B.y}]; B.vara=0; B.lugares=[0,1,-1]; }
+      const mezcla=()=>{ B.lugares=[-1,0,1].sort(()=>Math.random()-0.5); };
+      if(B.state==='idle'){ B.state='sube'; B.t=0; mezcla(); }
+      const meta=(k)=>Math.max(8,Math.min(sala-8-B.w,pcx+k*170-B.w/2));
+      const cielo=B.state==='vuela'||B.state==='carga'||B.state==='rayo';
+      // las falsas acompañan a la de verdad (nadie las puede golpear) y sueltan granizo
+      B.falsas.forEach((f,i)=>{ f.vis=cielo||B.state==='sube'; const tx=meta(B.lugares[i+1]), v=2.4; f.x+=Math.max(-v,Math.min(v,tx-f.x)); f.y=alto+Math.sin(lt*0.07+i*2)*6;
+        if(B.state==='vuela'&&(B.t+i*45)%(fast?80:100)===60) warns.push({x:f.x+B.w/2,t:42,kind:'hielo'}); });
+      B.peligro=false; B.barra=null;
+      if(B.state==='vuela'){ B.harm=false; B.vuln=false; const tx=meta(B.lugares[0]), v=fast?3.2:2.7;
+        B.x+=Math.max(-v,Math.min(v,tx-B.x)); B.y+=(alto+Math.sin(lt*0.07)*6-B.y)*0.1;
+        B.aviso='✨ Lleva la nube que brilla al pararrayos';
+        if(B.t>(fast?200:240)){ B.state='carga'; B.t=0; sfx('hurt'); } }
+      else if(B.state==='carga'){ B.aviso='⚡ ¡Va a caer un rayo! Quítate de debajo'; if(B.t>42){ B.state='rayo'; B.t=0; } }
+      else if(B.state==='rayo'){
+        if(B.t===1){ B.rayoX=bcx; shakeAmt=9; sfx('boom'); const vx=pr[B.vara%pr.length]; for(const p of players) if(Math.abs(p.x+p.w/2-bcx)<34) killPlayer(p,'laser'); B.dio=Math.abs(vx-bcx)<56; if(B.dio){ burst(vx,B.suelo0-90,'#ffd60a',34,6); sfx('power'); } }
+        B.aviso=B.dio?'¡Le dio al pararrayos! Se quedó sin fuerza':'Falló el pararrayos… ¡otra vez!';
+        if(B.t>26){ B.state=B.dio?(rev?'furia':'baja'):'vuela'; B.t=0; mezcla(); } }
+      else if(B.state==='furia'){   // revancha: antes de bajar llena la sala de truenos (escudo automático)
+        B.harm=false; B.peligro=true; B.aviso='⚡ ¡Truenos en toda la sala! Solo te salva el escudo'; if(B.t===45||B.t===100) jefeRayoSala(B); if(B.t>120){ B.state='baja'; B.t=0; } }
+      else if(B.state==='baja'){ B.harm=false; const dx=cama.x-B.x, dy=cama.y-B.y; B.x+=Math.max(-4,Math.min(4,dx)); B.y+=Math.max(-2,Math.min(2,dy)); B.aviso='Baja a descansar en la plataforma…';
+        if(Math.abs(dx)<1&&Math.abs(dy)<1){ B.state='descansa'; B.t=0; B.hielo=rev; sfx('glide'); } }
+      else if(B.state==='descansa'){ B.harm=false; B.vuln=!B.hielo; B.aviso=B.hielo?'🧊 Está cubierta de hielo: rómpelo con un orbe y pégale':'💤 ¡La nube descansa! Pégale'; if(B.t>(fast?170:210)){ B.state='sube'; B.t=0; B.vuln=false; } }
+      else if(B.state==='sube'){ B.harm=false; B.vuln=false; B.y-=2.5; B.aviso=''; if(B.y<=alto){ B.y=alto; B.state='vuela'; B.t=0; } }
+      if(level.trueno){ const c=B.state==='descansa'||B.state==='furia'; for(const q of players){ if(c&&!q.congela){ q.bubble='⚡ ¡Trueno! Mis teclas no arrancan nada'; q.bubbleT=70; } q.congela=c; } }
+    },
+    orbe(B,o){ if(B.hielo&&B.state==='descansa'){ B.hielo=false; sfx('pop'); burst(o.x,o.y,'#9be7ff',24,4); } else if(B.vuln&&B.inv<=0) pwDanoJefe(B,o.x,o.y); },
+    golpe(B){ B.state='sube'; B.t=0; B.vuln=false; B.vara++; shakeAmt=6; jefeLlama(B,1); },
+    duro(B,p){ jefeDuro(p,B.hielo?'¡Está cubierta de hielo!':'¡Todavía no descansa!'); }
+  }
+};
+
+/* el motor (10-motor.js) llama aquí una vez por cuadro */
+function jefePaso(B,P,pcx,bcx){
+  jefeLlamadas(B); if(B.pulso>0) B.pulso--;
+  JEFES_N[B.kind].paso(B,P,pcx,bcx);
+}
+// datos extra al crear el jefe (mkBoss)
+function jefePrepara(B,a){
+  B.llam=[]; B.suelo0=a.r*T+T; B.rev=!!level.revancha; if(!JEFES_N[B.kind]) return;
+  B.trono=level.trono?level.trono*T:0; if(level.jefeSuelo) B.suelo0=level.jefeSuelo*T;
+  if(B.rev) B.name=B.name+' · Revancha'; B.soloOrbe=B.rev&&B.kind==='mecha';
+}
+
+/* --- dibujo --- */
+// detrás del jefe: antenas, pararrayos, nubes falsas y aura de color
+function jefeDrawAtras(){
+  const B=boss; if(!B||!B.llam) return; const bcx=B.x+B.w/2, cy=B.y+B.h/2;
+  if(B.kind==='bigbot') for(const a of B.ants||[]){ ctx.fillStyle='#4b5563'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(a.x-9,a.y-8,18,8,3); ctx.fill(); ctx.stroke(); ctx.beginPath(); ctx.moveTo(a.x,a.y-8); ctx.lineTo(a.x,a.y-34); ctx.stroke(); ctx.fillStyle=a.on?'#30d158':B.campo?'#ff453a':'#9aa0a8'; circ(a.x,a.y-38,7); ctx.fill(); ctx.stroke(); if(a.on){ ctx.strokeStyle='rgba(48,209,88,.6)'; circ(a.x,a.y-38,11+Math.sin(frame*0.2)*2); ctx.stroke(); } }
+  if(B.kind==='tormenta'){
+    (level.pararrayos||[600]).forEach((x,i)=>{ if(level.pararrayos.length>1&&i!==(B.vara||0)%level.pararrayos.length) return; const y=B.suelo0, on=B.state==='rayo'&&B.dio;
+      ctx.strokeStyle='#3B2618'; ctx.lineWidth=9; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-92); ctx.stroke(); ctx.strokeStyle=on?'#ffd60a':'#c9853f'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y-92); ctx.stroke();
+      ctx.fillStyle='#7d8494'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2.5; rr(x-16,y-10,32,10,3); ctx.fill(); ctx.stroke(); ctx.fillStyle=on||frame%60<30?'#ffd60a':'#f2c230'; circ(x,y-96,8); ctx.fill(); ctx.stroke(); });
+    if(B.state!=='dead') for(const f of B.falsas||[]) if(f.vis&&f.y!=null){ ctx.save(); ctx.globalAlpha=0.72; JEFES_EXTRA.tormenta.draw({kind:'tormenta',state:'falsa',t:1,x:f.x,y:f.y,w:B.w,h:B.h,hp:9,inv:0},f.x+B.w/2); ctx.restore(); }
+    if(B.state==='vuela'||B.state==='carga'){ const r=74+Math.sin(frame*0.18)*6, g=ctx.createRadialGradient(bcx,cy,10,bcx,cy,r); g.addColorStop(0,'rgba(255,214,10,.75)'); g.addColorStop(1,'rgba(255,214,10,0)'); ctx.fillStyle=g; circ(bcx,cy,r); ctx.fill(); }
+    if(B.state==='carga'&&frame%6<3){ ctx.strokeStyle='rgba(255,159,10,.9)'; ctx.setLineDash([10,8]); ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(bcx,B.y+B.h); ctx.lineTo(bcx,B.suelo0); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  if(B.kind==='mecha'&&/rojo|azul|amarillo/.test(B.state)){ const c={rojo:'255,59,48',azul:'10,132,255',amarillo:'255,214,10'}[B.state], r=104+Math.sin(frame*0.2)*8, g=ctx.createRadialGradient(bcx,cy,16,bcx,cy,r); g.addColorStop(0,`rgba(${c},.85)`); g.addColorStop(0.6,`rgba(${c},.45)`); g.addColorStop(1,`rgba(${c},0)`); if(B.state!=='amarillo'||frame%10<6){ ctx.fillStyle=g; circ(bcx,cy,r); ctx.fill(); } }
+}
+// delante del jefe: remolinos de las criaturas, escudos, campo, rayos y corona de la revancha
+function jefeDraw(){
+  const B=boss; if(!B||!B.llam) return; const bcx=B.x+B.w/2, cy=B.y+B.h/2, vivo=B.state!=='dead';
+  for(const q of B.llam){ const k=1-q.t/45, y=q.y-14; ctx.save(); ctx.translate(q.x,y); ctx.rotate(frame*0.25); ctx.strokeStyle='#7d3cff'; ctx.lineWidth=3.5; for(let i=0;i<3;i++){ ctx.beginPath(); ctx.arc(0,0,6+i*6*k+4,i*2.1,i*2.1+2.4); ctx.stroke(); } ctx.restore(); }
+  if(!vivo) return;
+  const burbuja=(c,r)=>{ ctx.fillStyle=`rgba(${c},.2)`; ctx.strokeStyle=`rgba(${c},.9)`; ctx.lineWidth=3; circ(bcx,cy,r+Math.sin(frame*0.15)*3); ctx.fill(); ctx.stroke(); };
+  if(B.kind==='slime'&&!B.vuln&&B.t!=null&&introT<=0) burbuja('155,69,214',B.w*0.68);
+  if(B.kind==='yeti'&&B.arm>0){ ctx.save(); ctx.translate(bcx,cy); for(let i=0;i<B.arm;i++){ const a=frame*0.03+i*Math.PI*2/3, x=Math.cos(a)*46, y=Math.sin(a)*40; ctx.fillStyle='rgba(155,231,255,.9)'; ctx.strokeStyle='#3b7ea6'; ctx.lineWidth=2.5; ctx.save(); ctx.translate(x,y); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(0,-13); ctx.lineTo(9,0); ctx.lineTo(0,13); ctx.lineTo(-9,0); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); } ctx.fillStyle='rgba(155,231,255,.22)'; ctx.strokeStyle='rgba(59,126,166,.7)'; circ(0,0,54); ctx.fill(); ctx.stroke(); ctx.restore(); }
+  if(B.kind==='bigbot'&&B.campo){ burbuja('100,210,255',72); if(B.state==='pregunta'){ cajaPapel(bcx-58,B.y-62,116,34,12); ctx.fillStyle='#3B2618'; ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('¿orbes? 🔢',bcx,B.y-39); } }
+  if(B.kind==='bigbot'&&!B.campo&&frame%5===0) parts.push({x:B.x+Math.random()*B.w,y:B.y+Math.random()*B.h,vx:0,vy:-1,life:14,color:'#ffd60a',size:3,float:true});
+  if(B.kind==='tormenta'){ if(B.state==='rayo'&&B.t<16){ const x=B.rayoX; ctx.strokeStyle='#fff3b0'; ctx.lineWidth=12; ctx.lineJoin='round'; ctx.beginPath(); ctx.moveTo(x,B.y+B.h-6); for(let y=B.y+B.h+20;y<B.suelo0;y+=34) ctx.lineTo(x+(Math.sin(y+frame)*14),y); ctx.lineTo(x,B.suelo0); ctx.stroke(); ctx.strokeStyle='#ffb703'; ctx.lineWidth=5; ctx.stroke(); } if(B.hielo&&B.state==='descansa') burbuja('155,231,255',62); }
+  if(B.kind==='escarabajo') for(const q of B.pil||[]){ ctx.fillStyle='#d9a55a'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; const x=q.c*T+T/2, y=(q.r0+q.n)*T; for(const [a,b] of [[-10,8],[2,11],[12,7]]){ ctx.beginPath(); ctx.ellipse(x+a,y-b/2,b,b*0.7,0,0,Math.PI*2); ctx.fill(); ctx.stroke(); } }
+  if(B.kind==='murcielago'&&B.ondaX!=null){ ctx.strokeStyle='rgba(191,90,242,.95)'; ctx.lineWidth=5; for(let k=0;k<3;k++){ ctx.globalAlpha=1-k*0.3; ctx.beginPath(); for(let y=0;y<=B.suelo;y+=20) ctx.lineTo(B.ondaX-B.lado*k*13+Math.sin(y*0.12+frame*0.6)*6,y); ctx.stroke(); } ctx.globalAlpha=1; }
+  if(B.rev){ const im=typeof imgIlus==='function'&&imgIlus('acc_corona_oro'), y=B.y-(B.kind==='slime'?30:26)+Math.sin(frame*0.1)*3; if(im) { const k=im.width/128; ctx.drawImage(im,42*k,0,44*k,36*k,bcx-24,y-22,48,39); } else { ctx.font='26px serif'; ctx.textAlign='center'; ctx.fillText('👑',bcx,y+6); } }
+}
+// en la pantalla (encima de la oscuridad): destello del pulso y ojos de los murciélagos pequeños
+function jefeDrawPantalla(){
+  const B=boss; if(!B||!B.llam) return;
+  if(B.pulso>0){ const r=(14-B.pulso)/14; ctx.fillStyle=`rgba(${B.kind==='tormenta'?'255,243,176':'255,90,80'},${0.38*(1-r)})`; ctx.fillRect(0,0,W,H); ctx.strokeStyle=B.kind==='tormenta'?'#ffd60a':'#ff453a'; ctx.lineWidth=10*(1-r)+2; circ(B.x+B.w/2-camX,B.y+B.h/2-camY,r*W); ctx.stroke(); }
+  if(level.dark){ for(const e of enemies) if(e.alive&&e.kind==='murcielago'){ ctx.fillStyle='#ff9f0a'; const x=e.x+e.w/2-camX, y=e.y+e.h/2-camY; circ(x-4,y,2.4); ctx.fill(); circ(x+4,y,2.4); ctx.fill(); }
+    if(B.ondaX!=null){ ctx.save(); ctx.translate(-camX,-camY); ctx.strokeStyle='#d59bff'; ctx.lineWidth=5; ctx.beginPath(); for(let y=0;y<=B.suelo;y+=20) ctx.lineTo(B.ondaX+Math.sin(y*0.12+frame*0.6)*6,y); ctx.stroke(); ctx.restore(); }
+    for(const q of B.llam){ ctx.strokeStyle='#b48bff'; ctx.lineWidth=3; circ(q.x-camX,q.y-14-camY,10+(45-q.t)*0.2); ctx.stroke(); } }
+}
+// debajo de la barra de energía: segunda barra (slimes, luz, armadura, campo…) y qué hacer ahora
+// jefes que pelean en lo alto (nubes, trono): su barra y los monitores van sobre el piso para no taparlos
+const jefeAbajo=()=>!!(boss&&(boss.kind==='tormenta'||boss.trono));
+function jefeHUD(){
+  const B=boss; if(!B||!B.llam||!playing||introT>0||B.state==='dead') return;
+  const ab=jefeAbajo(), cx=ab?423:W/2; let y=ab?452:56;
+  if(B.barra){ const w=220, x=ab?20:W/2-w/2, q=B.barra, y0=y; if(ab) y=418; cajaPapel(x-6,y,w+12,18,8); ctx.fillStyle='rgba(59,38,24,.18)'; rr(x,y+5,w,8,4); ctx.fill(); const f=Math.max(0,Math.min(1,q.v/q.max)); if(f>0){ ctx.fillStyle=q.c; rr(x,y+5,Math.max(8,w*f),8,4); ctx.fill(); }
+    if(q.pasos>1){ ctx.fillStyle='#3B2618'; for(let k=1;k<q.pasos;k++) ctx.fillRect(x+w*k/q.pasos-1,y+4,2,10); } y=ab?y0:y+24; }
+  if(B.aviso){ ctx.textAlign='center'; let f=14; do ctx.font='800 '+f+'px '+LETRA_HUD; while(ab&&ctx.measureText(B.aviso).width>286&&--f>10); const w=ctx.measureText(B.aviso).width+24; cajaPapel(cx-w/2,y,w,25,11,.94); ctx.fillStyle='#3B2618'; ctx.fillText(B.aviso,cx,y+17); }
+}
+
+/* =========================================================
+   LAS 8 REVANCHAS · level.revancha, level.jefeDe (el jefe normal), level.requiere (misión que enseña lo que falta),
+   level.falta (texto del candado). Los bloques son los de la misión `requiere` más `extra`.
+   ========================================================= */
+const REV_V=rp('.',20), REV_M='#'+rp('.',18)+'#';
+
+
+
+const REVANCHAS=[
+ {world:'pradera',boss:'slime',jefeDe:'b1',requiere:'ha',falta:'el doble salto (isla del Hielo)',jefeHp:7,trono:4,usaRobot:true,id:'b1r',title:'Revancha: Rey Slime',chips:['revancha','doble salto'],players:1,
+  goal:'👑👑 Rey Slime está más grande y sube a un trono muy alto. Alcánzalo con doble salto y pégale 7 veces.',
+  explain:'En el piso su gelatina es <b>dura</b>: ahí no le haces nada. Cada tres brincos <b>sube a su trono</b>, tan alto que un salto no alcanza: necesitas <b>doble salto</b>. Con cada golpe se parte en <b>3 slimes</b>. Si te apaga, <b>recupera energía</b>.',
+  hint:'Espéralo a un lado del trono. Cuando suba, salta y en el aire presiona ↑ otra vez; muévete hacia la plataforma en lo más alto. Pega desde el borde. Después apaga los 3 slimes antes de que se acabe el tiempo.',
+   
+  map:[REV_V,REV_V,REV_V,REV_V,rp('.',7)+'######'+rp('.',7),REV_V,REV_V,REV_V,REV_V,'.1............X.....',G20,G20]},
+ {world:'cueva',boss:'murcielago',jefeDe:'b2',requiere:'b4',falta:'el escudo automático (jefe de la Fábrica)',jefeHp:5,dark:true,lamp:true,bateria:420,escudoSinPegar:true,mando:['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyX','KeyL'],monitor:['speligro'],extra:['inicio','siempre','si','escudo','speligro'],id:'b2r',title:'Revancha: Murciélago Gigante',chips:['revancha','escudo automático','linterna'],players:1,
+  goal:'👑👑 El Murciélago Gigante ahora chilla: su sonido cruza toda la cueva. Hazlo caer con la luz y pégale 5 veces.',
+  explain:'Igual que antes, la <b>luz</b> lo hace caer. Pero ahora <b>chilla</b>: una onda de sonido cruza la cueva de pared a pared y solo la aguanta el <b>escudo</b>. Tu mando <b>no tiene tecla para el escudo</b> y con el escudo puesto no puedes pegar: tiene que ser <b>automático</b>. Si te apaga, <b>recupera energía</b>.',
+  hint:'«al hacer clic en ▶» → «por siempre» → «si ¿peligro delante? entonces escudo». Con eso el sonido no te hace nada y tú te ocupas de la linterna y la batería.',
+   
+  map:[G20,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,'#1........X........#',G20,G20]},
+ {world:'hielo',boss:'yeti',jefeDe:'b3',requiere:'da',falta:'trepar paredes (isla del Desierto)',jefeHp:8,trepar:true,id:'b3r',title:'Revancha: Yeti',chips:['revancha','trepar','devolver'],players:1,
+  goal:'👑👑 El Yeti vive en lo alto de dos riscos. Trepa hasta él, rompe su armadura y pégale 8 veces.',
+  explain:'El Yeti te espera arriba y los riscos son <b>altísimos</b>: ni con doble salto llegas. Las paredes cafés se <b>trepan</b> con «subir». Rompe su armadura devolviéndole las bolas de nieve; después de 2 golpes <b>salta al otro risco</b>. Si te caes, vuelve a trepar. Si te apaga, <b>recupera energía</b>.',
+  hint:'Pégate a la pared del risco y mantén ↑ para trepar. Arriba quédate lejos de él y golpea justo cuando llegue la bola. Para pasar al otro risco: corre, salta y usa el doble salto en la mitad.',
+   
+  map:[REV_V,REV_V,REV_V,REV_V,rp('.',17)+'X..',...Array(10).fill('######T......T######'),'######T..1...T######',G20,G20]},
+ {world:'fabrica',boss:'mecha',jefeDe:'b4',requiere:'na',falta:'el orbe de energía (isla Neón)',jefeHp:8,energia:true,escudoSinPegar:true,mando:['ArrowRight','ArrowLeft','ArrowUp','KeyX','KeyZ'],monitor:['speligro'],extra:['inicio','siempre','si','escudo','speligro','pw_orbe','pw_energia','op_gt'],id:'b4r',title:'Revancha: Mecha X',chips:['revancha','orbe de energía','escudo automático'],players:1,
+  goal:'👑👑 Mecha X tiene un núcleo blindado: solo le hacen daño los orbes de energía. Acierta 8.',
+  explain:'Los golpes ya <b>no le hacen nada</b>. Cuando esté 🔵 <b>azul</b>, lánzale <b>orbes de energía</b> ⚡. Cuando esté 🔴 <b>rojo</b>, escudo automático. Cada orbe gasta energía: recárgala en el <b>cargador</b> del piso mientras esté rojo. Cambia de color más rápido y, si te apaga, <b>se repara</b>.',
+  hint:'Necesitas dos programas: «por siempre: si ¿peligro delante? entonces escudo» y, en la tecla Z, «si mi energía > 24 entonces lanzar orbe». Quédate cerca del cargador: el orbe llega lejos.',
+   
+  map:[REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,'#1...z.........X...#',G20,G20]},
+ {world:'npc',boss:'bigbot',jefeDe:'b5',requiere:'na',falta:'los orbes y las variables (isla Neón)',jefeHp:8,energia:true,extra:['pw_orbe','pw_energia','v_set','v_chg','v_get','decir','op_gt'],id:'b5r',title:'Revancha: Robot de pruebas',chips:['revancha','orbes','contar con una variable'],players:1,
+  goal:'👑👑 El Robot de pruebas ya no tiene antenas: su campo hace una pregunta. Cuenta tus orbes con una variable y pégale 8 veces.',
+  explain:'Ya no hay ayudante. Dale <b>orbes</b> a su campo de energía: cuando reciba 2 (o 3), se detiene y pregunta <b>¿cuántos orbes lanzaste?</b> en total, desde el inicio. Si tu robot <b>dice el número correcto</b>, el campo se apaga y le puedes pegar. Si se equivoca, <b>recupera energía</b>. Llevar la cuenta de memoria no sirve: usa una <b>variable</b>.',
+  hint:'Tecla Z: «si mi energía > 24 entonces lanzar orbe y cambiar orbes en 1». Tecla C: «decir (orbes)». Recarga la energía en los cargadores de los lados.',
+   
+  map:[REV_M,REV_M,REV_M,REV_M,REV_M,REV_M,'#.##............##.#',REV_M,REV_M,'#1.z...........X.z.#',G20,G20]},
+ {world:'desierto',boss:'escarabajo',jefeDe:'b6',requiere:'ka',falta:'el portal (Reino del Cielo)',jefeHp:6,trepar:true,energia:true,extra:['pw_portal','pw_viajar','pw_hayportal'],id:'b6r',title:'Revancha: Escarabajo Gigante',chips:['revancha','portal','caer encima'],players:1,
+  goal:'👑👑 Ya no hay pilares para trepar. Deja tu portal arriba, engaña al Escarabajo y cáele encima 6 veces.',
+  explain:'Empiezas en una torre muy alta y <b>nada te vuelve a subir</b>. Antes de bajar, deja tu <b>portal</b>. En el piso, haz que el escarabajo ruede y <b>choque con la columna</b> del centro: queda boca arriba. Entonces viaja a tu portal y <b>cáele encima</b>. El portal se usa una vez: ¡pon otro antes de saltar! Si te apaga, vuelves arriba, pero él <b>recupera energía</b>.',
+  hint:'V: «si ¿hay portal? viajar, si no poner portal». Ponlo cerca del borde de la torre, baja y quédate al otro lado de la columna para que choque. Cuando choque: V (viajas), V otra vez (dejas uno nuevo) y camina hasta caerle encima.',
+   
+  map:[REV_V,REV_V,REV_V,REV_V,'.........1..........',rp('.',7)+'######'+rp('.',7),...Array(8).fill(REV_V),'.........##.........','.........##....X....',G20,G20]},
+ {world:'neon',boss:'arcade',jefeDe:'nj',requiere:'ka',falta:'el portal y los bloques propios (Reino del Cielo)',jefeHp:6,energia:true,ruido:true,teclaCorta:true,sotano:[10,13],extra:['pw_juego','pw_numa','pw_numb','inicio','siempre','si','op_gt','op_eq','pw_portal','pw_viajar','pw_hayportal','f_def','f_call'],monitor:['pw_juego','pw_numa','pw_numb'],id:'njr',title:'Revancha: Máquina Arcade',chips:['revancha','portal','bloques propios','+ − ×'],players:1,
+  goal:'👑👑 La Máquina Arcade es mala perdedora: si le ganas, te manda al sótano. Vuelve con tu portal y pégale 6 veces.',
+  explain:'Los juegos son los mismos (suma, resta y multiplicación), pero al decir el resultado la máquina te <b>manda al sótano</b>, que no tiene salida. Deja tu <b>portal</b> cerca de ella <b>antes</b> de que tu robot responda: viaja y pégale mientras se reinicia. Además hay <b>control pequeño</b>: cada evento lleva un solo bloque, así que tus programas largos van en <b>bloques propios</b>. Sin portal, la única salida son las púas… y ella <b>recupera energía</b>.',
+  hint:'Bloques propios: «calcular» (por siempre, con los tres «si») llamado desde «al hacer clic en ▶», y «usar portal» en la tecla V. Pon el portal apenas empiece a disparar; en el sótano presiona V y pégale con X. Luego pon otro portal.',
+   
+  map:[...Array(8).fill(REV_V),'.1..z..........X....',G20,G20,REV_V,REV_V,'.^^.............z...',G20,G20]},
+ {world:'cielo',boss:'tormenta',jefeDe:'kj',requiere:'kj',falta:'ganarle a la Nube Tormenta',jefeHp:5,energia:true,trueno:true,teclaCorta:true,trepar:true,jefeSuelo:10,pararrayos:[190,610],monitor:['speligro'],extra:['speligro','escudo','inicio','siempre','si','spared','subir'],id:'kjr',title:'Revancha: Nube Tormenta',chips:['revancha','todo lo aprendido'],players:1,
+  goal:'👑👑 La última prueba de Code Island: usa todo lo que aprendiste y pégale 5 veces a la Nube Tormenta.',
+  explain:'El pararrayos <b>cambia de lugar</b>. Cuando le cae el rayo, la nube se enoja y llena la sala de <b>truenos</b>: solo te salva un <b>escudo automático</b>. Después baja a descansar <b>cubierta de hielo</b>: rómpelo con un <b>orbe</b> y pégale. Desde los truenos hasta que despierta, <b>tus teclas no arrancan nada</b>: tu robot tiene que hacerlo todo solo. Para subir a la plataforma: <b>trepa</b> los pilares y salta. Si te apaga, <b>recupera energía</b>.',
+  hint:'Un bloque propio «vigilar» con «por siempre»: 1) «si ¿peligro delante? entonces escudo»; 2) «si ¿la nube descansa? entonces viajar al portal, si mi energía > 24 lanzar orbe, y pegar». Deja el portal arriba mirando al centro. El escudo y el orbe gastan energía: recárgate en el cargador del piso.',
+   
+  map:[REV_V,REV_V,REV_V,'T.....########.....T',...Array(5).fill('T..................T'),'T...1z.....X.......T',G20,G20]}
+];
+(function(){ for(const lv of REVANCHAS){ lv.revancha=true; lv.jefeCura=true; lv.newBlocks=[];
+  const base=LEVELS.find(l=>l.id===lv.requiere), jefe=LEVELS.find(l=>l.id===lv.jefeDe); lv.blocks=[...new Set([...jefe.blocks,...base.blocks,...(lv.extra||[])])].filter(b=>lv.trepar||(b!=='subir'&&b!=='bajar'));   // sin paredes que trepar, «subir» sería volar
+  let i=LEVELS.length-1; while(i>0&&LEVELS[i].world!==lv.world) i--; LEVELS.splice(i+1,0,lv); } })();
+// revanchas que se abren al ganar la misión lv
+const revAbiertas=lv=>LEVELS.filter(r=>r.revancha&&!store.done[r.id]&&(r.requiere===lv.id||r.jefeDe===lv.id)&&store.done[r.requiere]&&store.done[r.jefeDe]);
+// por qué está cerrada (texto del candado del mapa)
+const revFalta=r=>!store.done[r.jefeDe]?'Primero vence al jefe de esta isla':'Vuelve cuando tengas '+r.falta;
 /* ============================================================
    PANTALLA DEL NIVEL (Code Island): juego más grande y decorado con el tema del mundo.
    - #level[data-juego] deja que el CSS agrande el juego solo en Code Island.
@@ -10027,12 +10370,12 @@ const OW_MAR=`<defs><pattern id="owOlas" width="120" height="70" patternUnits="u
 /* --- datos --- */
 function owMundos(){
   const M=mundosDe(), WD=GAMES[GAME].worlds;
-  return M.map(m=>{const hechos=m.lvs.filter(x=>store.done[x.lv.id]).length; return Object.assign(m,{wd:WD[m.w]||{name:m.w,n:0,desc:''},hechos,abierto:m.lvs.some(x=>isUnlocked(x.i)),todo:hechos===m.lvs.length});});
+  return M.map(m=>{const base=m.lvs.filter(x=>!x.lv.revancha), hechos=base.filter(x=>store.done[x.lv.id]).length; return Object.assign(m,{wd:WD[m.w]||{name:m.w,n:0,desc:''},hechos,abierto:m.lvs.some(x=>isUnlocked(x.i)),tot:base.length,todo:hechos===base.length});});
 }
 // nivel donde aparece el robot: el último elegido; si no, el primero abierto sin completar
 function owNivelInicial(m){
   const prev=OW.nivel[m.w]; if(prev&&m.lvs.some(x=>x.lv.id===prev&&isUnlocked(x.i))) return prev;
-  const x=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id])||[...m.lvs].reverse().find(x=>isUnlocked(x.i))||m.lvs[0];
+  const x=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]&&!x.lv.revancha)||[...m.lvs].reverse().find(x=>isUnlocked(x.i))||m.lvs[0];
   return x.lv.id;
 }
 function owIslaInicial(MS){
@@ -10102,7 +10445,7 @@ function owIslas(g){
       <g transform="translate(${x},${y+62})"><path d="M-92 -16 H92 L82 0 L92 16 H-92 L-82 0Z" fill="#fbf3dd" stroke="${TINTA}" stroke-width="2"/>
         <text y="6" text-anchor="middle" font-size="19" font-weight="800" fill="${TINTA}">${m.wd.n} · ${esc(m.wd.name)}</text></g>
       <g transform="translate(${x+78},${y-58})"><circle r="21" fill="${m.todo?'#2f7d6d':m.abierto?'#fbf3dd':'#cdbf9f'}" stroke="${TINTA}" stroke-width="2"/>
-        <text y="6" text-anchor="middle" font-size="${m.abierto?14:17}" font-weight="800" fill="${m.todo?'#fff':TINTA}">${m.abierto?`${m.hechos}/${m.lvs.length}`:'🔒'}</text></g>
+        <text y="6" text-anchor="middle" font-size="${m.abierto?14:17}" font-weight="800" fill="${m.todo?'#fff':TINTA}">${m.abierto?`${m.hechos}/${m.tot}`:'🔒'}</text></g>
       ${m.todo?`<g transform="translate(${x-70},${y-66})"><line x1="0" y1="0" x2="0" y2="34" stroke="${TINTA}" stroke-width="3"/><path d="M0 0 L24 7 L0 14Z" fill="#d9534f" stroke="${TINTA}" stroke-width="1.5"/></g>`:''}
     </g>`;}).join('');
   const k=MS.findIndex(m=>m.w===sel), [rx,ry]=P[Math.max(0,k)];
@@ -10137,7 +10480,7 @@ function owIslasIlus(g){
       <g transform="translate(${x},${ly})"><path d="M-100 -18 H100 L89 0 L100 18 H-100 L-89 0Z" fill="#fbf3dd" stroke="#3B2618" stroke-width="2.5"/>
         <text y="7" text-anchor="middle" font-size="21" font-weight="800" fill="#3B2618">${m.wd.n} · ${esc(m.wd.name)}</text></g>
       <g transform="translate(${x+rx*.62},${y-ry*.78})"><circle r="25" fill="${m.todo?'#2D7D7B':m.abierto?'#fbf3dd':'#e4d7bb'}" stroke="#3B2618" stroke-width="2.5"/>
-        ${m.abierto?`<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${m.todo?'#fff':'#3B2618'}">${m.hechos}/${m.lvs.length}</text>`:owIco('candado','🔒',34)}</g>
+        ${m.abierto?`<text y="6" text-anchor="middle" font-size="16" font-weight="800" fill="${m.todo?'#fff':'#3B2618'}">${m.hechos}/${m.tot}</text>`:owIco('candado','🔒',34)}</g>
       ${m.todo?`<g transform="translate(${x-rx*.62},${y-ry*.85})">${owIco('bandera','🚩',46)}</g>`:''}
     </g>`;}).join('');
   const k=MS.findIndex(m=>m.w===sel), [rx,ry]=P[Math.max(0,k)];
@@ -10157,10 +10500,10 @@ function owIslasIlus(g){
 }
 function owFichaIsla(m){
   const f=$('owFicha'); if(!f||!m) return;
-  const prox=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]);
+  const prox=m.lvs.find(x=>isUnlocked(x.i)&&!store.done[x.lv.id]&&!x.lv.revancha), rev=m.lvs.find(x=>x.lv.revancha&&isUnlocked(x.i)&&!store.done[x.lv.id]);
   f.innerHTML=`<span class="ow-etq">Mundo ${m.wd.n}</span><h3>${esc(m.wd.name)}</h3><p class="ow-desc">${esc(m.wd.desc||'')}</p>
-    <div class="ow-barra" aria-label="${m.hechos} de ${m.lvs.length} misiones"><i style="width:${Math.round(m.hechos/m.lvs.length*100)}%"></i></div>
-    <p class="ow-cuenta">${m.todo?'⭐ ¡Isla completa!':`${m.hechos} de ${m.lvs.length} misiones`}${prox?` · sigue: <b>${esc(prox.lv.title)}</b>`:''}</p>
+    <div class="ow-barra" aria-label="${m.hechos} de ${m.tot} misiones"><i style="width:${Math.round(m.hechos/m.tot*100)}%"></i></div>
+    <p class="ow-cuenta">${m.todo?'⭐ ¡Isla completa!':`${m.hechos} de ${m.tot} misiones`}${prox?` · sigue: <b>${esc(prox.lv.title)}</b>`:''}</p>${rev?'<p class="ow-cuenta">👑👑 Hay una <b>revancha</b> abierta</p>':''}
     <button class="big ow-entrar" id="owEntrar" type="button">${m.abierto?'Entrar a la isla <span class="flecha" aria-hidden="true">→</span>':icoHTML('candado','🔒')+' Bloqueada'}</button>`;
   const b=$('owEntrar'); b.disabled=!m.abierto; b.onclick=()=>abrirMundo(m.w);
 }
@@ -10177,9 +10520,10 @@ function owIrIsla(w){
 // camino «Solo» (30-solo.js): los nodos del mundo van por el sendero de siempre; los niveles Solo
 // forman un ramal aparte, entre el nivel de antes de los cooperativos y el jefe
 function owConRamal(m,puntos,W,H){
-  const prin=m.lvs.filter(x=>!x.lv.solo), sol=m.lvs.filter(x=>x.lv.solo);
+  const prin=m.lvs.filter(x=>!x.lv.solo&&!x.lv.revancha), sol=m.lvs.filter(x=>x.lv.solo);
   const P0=puntos(prin.length); if(!P0) return null;
-  const P=[]; let k=0; for(const x of m.lvs) if(!x.lv.solo) P[m.lvs.indexOf(x)]=P0[k++];
+  const P=[]; let k=0; for(const x of m.lvs) if(!x.lv.solo&&!x.lv.revancha) P[m.lvs.indexOf(x)]=P0[k++];
+  m.lvs.forEach((x,i)=>{ if(!x.lv.revancha) return; const b=P[m.lvs.findIndex(q=>q.lv.boss&&!q.lv.revancha)], q=OW_REV[owTema(m.w)]; if(b) P[i]=q?[b[0]+q[0]*W/100,b[1]+q[1]*H/100]:[b[0]+20,Math.max(70,b[1]-H*0.18)]; });   // revancha: junto a su jefe
   if(!sol.length) return P;
   const i0=m.lvs.indexOf(sol[0]), iA=m.lvs.findIndex(x=>x.lv.players===2)-1, iB=i0+sol.length;
   const A=P[Math.max(0,iA)], B=P[iB]||P[i0-1];
@@ -10211,6 +10555,7 @@ function owPuntos(n){
   return P;
 }
 function owNodoInfo(lv){
+  if(lv.revancha) return {ico:'👑',cls:'jefe revancha',r:30};
   if(lv.boss) return {ico:'👑',cls:'jefe',r:36};
   if(lv.desafio) return {ico:'🪙',cls:'desafio',r:34};
   if(lv.editor) return {ico:'🛠',cls:'editor',r:30};
@@ -10219,7 +10564,7 @@ function owNodoInfo(lv){
   return {ico:(etiquetaNivel(lv).replace('Nivel ','')||'•'),cls:lv.long?'largo':'normal',r:30};
 }
 function owIsla(g,m){
-  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.filter(x=>!x.lv.solo).length,owTema(m.w))) return owIslaIlus(g,m);
+  if(ilus('isla_'+owTema(m.w))&&owPuntosIlus(m.lvs.filter(x=>!x.lv.solo&&!x.lv.revancha).length,owTema(m.w))) return owIslaIlus(g,m);
   const WD=GAMES[GAME].worlds, wd=WD[m.w]||{name:m.w,n:0,desc:''}, tema=owTema(m.w), t=OW_TEMAS[tema];
   const P=owConRamal(m,owPuntos,1000,620), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const seed=(wd.n||1)*131;
@@ -10227,14 +10572,14 @@ function owIsla(g,m){
   const R=owAzar(seed+5), deco=[];
   for(let k=0;k<26;k++){const x=90+R()*820, y=130+R()*400; if(P.some(p=>Math.hypot(p[0]-x,p[1]-y)<70)) continue; if(Math.hypot((x-500)/430,(y-340)/245)>1) continue; deco.push(owDeco(t.deco,x,y,.8+R()*.5));}
   let camino='';
-  const prin=m.lvs.map((x,i)=>i).filter(i=>!m.lvs[i].lv.solo);
+  const prin=m.lvs.map((x,i)=>i).filter(i=>!m.lvs[i].lv.solo&&!m.lvs[i].lv.revancha);
   for(let q=0;q+1<prin.length;q++){
     const k=prin[q], a=P[k],b=P[prin[q+1]], abierto=isUnlocked(m.lvs[prin[q+1]].i);
     camino+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${abierto?'#8a5a2b':'#c2b392'}" stroke-width="6" stroke-dasharray="2 15" stroke-linecap="round"/>`;
   }
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r;
-    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
+    const fill=locked?'#cdbf9f':done?'#4a8f4a':lv.revancha?'#7a3fa0':lv.boss?'#d9534f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     const color=locked?'#7a6a52':(done||lv.boss)?'#fff':TINTA;
     return `<g class="ow-nodo ${inf.cls}${locked?' locked':''}${done?' done':''}${lv.id===sel?' sel':''}" data-id="${lv.id}" tabindex="${locked?-1:0}" role="button" aria-label="${esc(etiquetaNivel(lv))}: ${esc(lv.title)}${locked?' (bloqueado)':done?' (completado)':''}" transform="translate(${x},${y})">
       <ellipse cy="${r*.55}" rx="${r}" ry="${r*.42}" fill="rgba(62,42,23,.22)"/>
@@ -10249,7 +10594,7 @@ function owIsla(g,m){
     :`<path d="${owMancha(500,345,470,270,seed,14)}" fill="${t.orilla}" stroke="${TINTA}" stroke-width="3"/><path d="${owMancha(500,340,430,240,seed+2,14)}" fill="${t.tierra}"/><path d="${owMancha(470,360,250,120,seed+9,9)}" fill="${t.tierra2}" opacity=".45"/>`;
   g.className='ow-wrap isla';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
-      <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
+      <span class="ow-cont">✓ ${m.hechos}/${m.tot}</span></div>
     <svg viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}">${OW_MAR}${isla}${deco.join('')}${camino}${owRamalSVG(m,P)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-24})">${owRobotSVG()}</g></svg>
     <p class="ow-ayuda">⬅ ➡ para caminar · Enter para jugar · Esc para volver a las islas</p></div>
@@ -10259,7 +10604,7 @@ function owIsla(g,m){
   owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
   g.querySelectorAll('.ow-nodo').forEach(el=>{
     const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
-    el.onclick=()=>{ if(!isUnlocked(x.i)) return toast('🔒 Gana la misión anterior para abrir esta'); if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
+    el.onclick=()=>{ if(!isUnlocked(x.i)){ if(x.lv.revancha) owFichaNivel(x); return toast('🔒 '+owPorQue(x.lv)); } if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
   });
 }
@@ -10268,10 +10613,11 @@ function owIslaIlus(g,m){
   const P=owConRamal(m,Object.assign(n=>owPuntosIlus(n,tema),{ramal:OW_ILUS_RAMAL[tema]}),OW_IW,OW_IH), sel=owNivelInicial(m); OW.nivel[m.w]=sel;
   const nodos=m.lvs.map(({lv,i},k)=>{
     const [x,y]=P[k], locked=!isUnlocked(i), done=!!store.done[lv.id], inf=owNodoInfo(lv), r=inf.r-2;
-    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
+    const fill=locked?'#e4d7bb':done?'#4a8f4a':lv.revancha?'#7a3fa0':lv.boss?'#c8473f':lv.desafio?'#f2c230':lv.players===2?'#e0a23b':lv.solo?'#8cc7c4':'#fbf3dd';
     let ico;
     if(locked) ico=owIco('candado','🔒',r*1.35);
     else if(done&&!lv.boss) ico=`<text y="9" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">✓</text>`;
+    else if(lv.revancha) ico=`<g transform="translate(-7,3)">${owIco('corona','👑',r*1.05)}</g><g transform="translate(8,-5)">${owIco('corona','👑',r*1.05)}</g>`;
     else if(lv.boss) ico=owIco('corona','👑',r*1.5,-2);
     else if(lv.players===2) ico=owIco('coop','👥',r*1.55);
     else if(lv.solo) ico=owIco('solo','🧗',r*1.4);
@@ -10287,7 +10633,7 @@ function owIslaIlus(g,m){
   const k=m.lvs.findIndex(x=>x.lv.id===sel), [rx,ry]=P[Math.max(0,k)];
   g.className='ow-wrap isla ilus';
   g.innerHTML=`<div class="ow-mapa"><div class="ow-cabeza"><button class="pill ow-volver" type="button">← Islas</button><div><span class="ow-etq">Mundo ${wd.n}</span> <b>${esc(wd.name)}</b></div>
-      <span class="ow-cont">✓ ${m.lvs.filter(x=>store.done[x.lv.id]).length}/${m.lvs.length}</span></div>
+      <span class="ow-cont">✓ ${m.hechos}/${m.tot}</span></div>
     <svg viewBox="0 0 ${OW_IW} ${OW_IH}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa de ${esc(wd.name)}"><image href="${ilus('isla_'+tema)}" width="${OW_IW}" height="${OW_IH}"/>${owRamalSVG(m,P,1.25)}${nodos}
     <g id="owRobot" transform="translate(${rx},${ry-26})"><g transform="scale(1.15)">${owRobotSVG()}</g></g></svg>
     <p class="ow-ayuda">← → para caminar · Enter para jugar · Esc para volver a las islas</p></div>
@@ -10297,13 +10643,16 @@ function owIslaIlus(g,m){
   owFichaNivel(m.lvs.find(x=>x.lv.id===sel));
   g.querySelectorAll('.ow-nodo').forEach(el=>{
     const x=m.lvs.find(x=>x.lv.id===el.dataset.id);
-    el.onclick=()=>{ if(!isUnlocked(x.i)) return toast('🔒 Gana la misión anterior para abrir esta'); if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
+    el.onclick=()=>{ if(!isUnlocked(x.i)){ if(x.lv.revancha) owFichaNivel(x); return toast('🔒 '+owPorQue(x.lv)); } if(OW.nivel[m.w]===x.lv.id) return abrirNivel(x.lv,x.i); owIrNivel(x.lv.id); };
     el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault(); el.onclick();}};
   });
 }
+// lugar de la revancha: % desde el nodo de su jefe
+const OW_REV={pradera:[7,-17],cueva:[4.5,-17],hielo:[1.5,-21],fabrica:[7,-17],taller:[10,12],desierto:[9,-16],neon:[5.5,-19],cielo:[6.5,-17]};
+const owPorQue=lv=>lv.revancha&&typeof revFalta==='function'?revFalta(lv):'Gana la misión anterior para abrir esta';
 // «👑 Jefe», «👥 Cooperativo»… con el ícono ilustrado
 function etqConIco(lv){
-  const t=esc(etiquetaNivel(lv)), m={'👑':['corona'],'👥':['coop'],'🛠️':['taller'],'🧗':['solo']};
+  const t=esc(etiquetaNivel(lv)), m={'👑👑':['corona'],'👑':['corona'],'👥':['coop'],'🛠️':['taller'],'🧗':['solo']};
   for(const e in m) if(t.startsWith(e)) return icoHTML(m[e][0],e)+t.slice(e.length);
   return t;
 }
@@ -10311,9 +10660,10 @@ function owFichaNivel(x){
   const f=$('owFicha'); if(!f||!x) return;
   const {lv,i}=x, locked=!isUnlocked(i), done=!!store.done[lv.id];
   const nuevos=(lv.newBlocks||[]).filter(t=>DEFS[t]).map(t=>`<span class="chip blq" style="background:${CATS[DEFS[t].cat].color}">${esc(blockText(t))}</span>`).join(' ');
-  const tipo=lv.solo?'Camino Solo · para un jugador · nivel vertical (abre el jefe igual que los cooperativos)':lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
+  const tipo=lv.revancha?'Opcional · el mismo jefe, más difícil · si lo ganan: una moneda 🪙 y la corona dorada para «Mi robot»':lv.solo?'Camino Solo · para un jugador · nivel vertical (abre el jefe igual que los cooperativos)':lv.desafio?'Opcional y difícil · usa todo lo del mundo · si lo ganan, consiguen una moneda 🪙':lv.boss?'Una pantalla · vence al jefe':lv.players===2?'Puzzle para 2 jugadores en la misma PC':lv.editor?'Diseña y juega tu propio nivel':lv.long?(lv.stations&&lv.stations.some(s=>(s.blocks||[]).length)?'Nivel largo · aprendes bloques nuevos en las estaciones 🧩':'Nivel largo'):lv.noKeys?'El robot se mueve solo con su programa':'';
   f.innerHTML=`<span class="ow-etq">${etqConIco(lv)}</span>${done?'<span class="ow-hecho">✓ Completado</span>':''}
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
+    ${lv.revancha&&locked?`<p class="ow-falta">🔒 <b>${esc(owPorQue(lv))}</b></p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
     ${typeof progFicha==='function'?progFicha(lv):''}
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
@@ -10332,7 +10682,7 @@ function owIrNivel(id){
 // puntos por los que pasa el robot de a hasta b (sigue el camino)
 function owTramo(P,a,b){
   const m=owIsla.m, ram=k=>{const l=m&&m.lvs[k]&&m.lvs[k].lv; return !l?'':l.solo?'s':l.players===2?'c':'';};
-  const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d){ const x=ram(k); if(x&&x!==ram(a)&&x!==ram(b)) continue; r.push(P[k]); } return r;}
+  const r=[]; const d=b>a?1:-1; for(let k=a;k!==b+d;k+=d){ const x=ram(k); if(x&&x!==ram(a)&&x!==ram(b)||m&&m.lvs[k]&&m.lvs[k].lv.revancha&&k!==a&&k!==b) continue; r.push(P[k]); } return r;}
 function owCaminar(pts){
   const rob=$('owRobot'); if(!rob||!pts.length) return;
   cancelAnimationFrame(OW.anim);
@@ -10356,7 +10706,7 @@ window.addEventListener('keydown',e=>{
   const izq=e.key==='ArrowLeft'||e.key==='ArrowUp', der=e.key==='ArrowRight'||e.key==='ArrowDown';
   if(MAPA.mundo&&owIsla.m){
     const m=owIsla.m, k=m.lvs.findIndex(x=>x.lv.id===OW.nivel[m.w]);
-    if(izq||der){e.preventDefault(); const j=k+(der?1:-1); if(j>=0&&j<m.lvs.length&&isUnlocked(m.lvs[j].i)) owIrNivel(m.lvs[j].lv.id); else if(der&&j<m.lvs.length) toast('🔒 Gana esta misión para seguir el camino');}
+    if(izq||der){e.preventDefault(); const j=k+(der?1:-1); if(j>=0&&j<m.lvs.length&&isUnlocked(m.lvs[j].i)) owIrNivel(m.lvs[j].lv.id); else if(der&&j<m.lvs.length) toast('🔒 '+(m.lvs[j].lv.revancha?owPorQue(m.lvs[j].lv):'Gana esta misión para seguir el camino'));}
     else if(e.key==='Enter'&&!(e.target&&e.target.closest&&e.target.closest('button,.ow-nodo'))){e.preventDefault(); const x=m.lvs[k]; if(x&&isUnlocked(x.i)) abrirNivel(x.lv,x.i);}
     else if(e.key==='Escape'){MAPA.mundo=null; renderMap();}
   } else if(!MAPA.mundo&&owIslas.MS){
@@ -10501,12 +10851,12 @@ function mezclar(local,otro){
   return m;
 }
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; s.resRobo=resumenJuegos(); return s;}   // resRobo: el Taller de Robots lo pone en el resumen cuando es él quien sube
-// misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
+// misiones por juego y puntos (misión 1, jefe 3, Desafío y revancha 5, ⭐ de programador +1) para la tabla del profesor y el ranking
 function resumenJuegos(){
   const r={puntos:0,desafios:[]};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.filter(l=>!l.revancha).length; r.puntos+=L.reduce((s,l)=>s+(opcional(l)?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
-    for(const l of L) if(l.desafio) r.desafios.push(l.id);
+    for(const l of L) if(opcional(l)) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
   if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of aprTodas()){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
@@ -10877,7 +11227,8 @@ $('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabRanking').onclick=()=>
 function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,ranking:pintarRankingProfe,monedas:pintarMonedas})[pTab]();}
 
 /* --- monedas: cada Desafío ganado da una moneda al grupo; el profe marca cuándo la entregó --- */
-function desafioPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id&&x.desafio); if(l) return {g:GAMES[g],l};} return null;}
+const misJuego=j=>j.levels.filter(l=>!l.revancha).length;   // las revanchas son un extra: no cuentan en el total
+function desafioPorId(id){for(const g of GAME_ORDER){const l=GAMES[g].levels.find(x=>x.id===id&&opcional(x)); if(l) return {g:GAMES[g],l};} return null;}
 async function pintarMonedas(){
   pCargando();
   const r=await pLlamar('profe.grupos',{curso:pCurso}); if(!r.ok) return pError(r.error);
@@ -10891,10 +11242,10 @@ async function pintarMonedas(){
       return `<button type="button" class="p-mon${ok?' ok':''}" data-g="${esc(g.grupo)}" data-d="${esc(id)}" data-ok="${ok?1:0}" title="${ok?'Entregada · toca para deshacer':'Toca cuando le entregues la moneda'}">${ok?'✓':'🪙'} ${esc(d.g.grade)} · ${esc(d.l.title)}</button>`;}).join('');
     return `<tr><td><b>${esc(g.nombre)}</b><br><small>${(g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>
       <td>${ganadas.length}</td><td>${pend?`<span class="p-mon-pend">${pend}</span>`:'0'}</td>
-      <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío.</small>'}</div></td></tr>`;
+      <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío ni revancha.</small>'}</div></td></tr>`;
   }).join('');
-  pCont().innerHTML=`<p class="p-vacio">Cada <b>Desafío</b> ganado da <b>una moneda</b> al grupo. Cuando se la entregues, toca la moneda para marcarla como entregada. ${pendTotal?`Te faltan por entregar: <b>${pendTotal}</b>.`:'No tienes monedas pendientes.'}</p>
-    <div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Ganadas</th><th>Por entregar</th><th>Desafíos</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+  pCont().innerHTML=`<p class="p-vacio">Cada <b>Desafío</b> y cada <b>revancha 👑👑</b> que ganan da <b>una moneda</b> al grupo. Cuando se la entregues, toca la moneda para marcarla como entregada. ${pendTotal?`Te faltan por entregar: <b>${pendTotal}</b>.`:'No tienes monedas pendientes.'}</p>
+    <div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Ganadas</th><th>Por entregar</th><th>Desafíos y revanchas</th></tr></thead><tbody>${filas}</tbody></table></div>`;
   for(const b of pCont().querySelectorAll('.p-mon')) b.onclick=async()=>{
     const ok=b.dataset.ok==='1'; b.disabled=true;
     const x=await pLlamar('profe.moneda',{grupo:b.dataset.g,desafio:b.dataset.d,entregada:!ok});
@@ -10917,7 +11268,7 @@ async function pintarEquipos(){
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
-    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=j.levels.length?'p-lleno':n?'':'p-cero'}">${n}/${j.levels.length}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
+    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=misJuego(j)?'p-lleno':n?'':'p-cero'}">${n}/${misJuego(j)}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
@@ -10979,7 +11330,7 @@ function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
   const lecs=pLecs(gs), tall=usanTaller(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${j.levels.length})`),'Estrellas de programador','Desafíos ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
     for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
@@ -11080,11 +11431,12 @@ const ACCESORIOS=[
   {id:'bufanda',n:'Bufanda',ico:'🧣',lugar:'cuello',premio:()=>lookMundo('hielo'),como:'Termina el Hielo'},
   {id:'gafas_soldador',n:'Gafas de soldador',ico:'🥽',lugar:'cara',premio:()=>lookMundo('fabrica'),como:'Termina la Fábrica volcán'},
   {id:'corona',n:'Corona',ico:'👑',lugar:'cabeza',premio:()=>lookJefes()>=1,como:'Vence a un jefe'},
+  {id:'corona_oro',n:'Corona dorada',ico:'👑',lugar:'cabeza',premio:()=>LEVELS.some(lv=>lv.revancha&&store.done[lv.id]),como:'Gana una revancha 👑👑'},
   {id:'mochila_cohete',n:'Mochila cohete',ico:'🚀',lugar:'espalda',premio:()=>lookDesafios()>=1,como:'Gana 1 Desafío'},
   {id:'sombrero_copa',n:'Sombrero de copa',ico:'🎩',lugar:'cabeza',premio:()=>lookDesafios()>=2,como:'Gana 2 Desafíos'},
   {id:'corbatin',n:'Corbatín',ico:'🎗️',lugar:'cuello',premio:()=>lookDesafios()>=3,como:'Gana 3 Desafíos'},
   {id:'capa',n:'Capa',ico:'🦸',lugar:'espalda',premio:()=>['pradera','cueva','hielo','fabrica'].every(lookMundo),como:'Termina los 4 mundos'},
-  {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
+  {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||lv.revancha||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
   // paquete 3 de arte: uno nuevo cada 2 misiones ganadas (el profe puede cambiar «gana»)
   ...[['sombrero_paja','Sombrero de paja','👒','cabeza'],['orejas_gato','Orejas de gato','🐱','cabeza'],['lentes_estrella','Lentes de estrella','⭐','cara'],
     ['cinta_roja','Cinta roja','🎽','cabeza'],['boina_artista','Boina de artista','🎨','cabeza'],['bandana_pirata','Pañuelo pirata','🏴‍☠️','cabeza'],
@@ -11113,8 +11465,8 @@ const pjListo=p=>p.id==='robot'||(typeof ILUS!=='undefined'&&!!ILUS['pj_'+p.id+'
 const LUGARES=['espalda','cuello','cabeza','cara'];   // orden de dibujo (la espalda va primero)
 
 // --- qué tiene ganado el grupo ---
-const lookMundo=w=>LEVELS.filter(lv=>lv.world===w&&!lv.desafio&&!lv.editor&&!lv.free).every(lv=>store.done[lv.id]);
-const lookJefes=()=>LEVELS.filter(lv=>lv.boss&&WORLDS[lv.world]&&store.done[lv.id]).length;
+const lookMundo=w=>LEVELS.filter(lv=>lv.world===w&&!lv.desafio&&!lv.revancha&&!lv.editor&&!lv.free).every(lv=>store.done[lv.id]);
+const lookJefes=()=>LEVELS.filter(lv=>lv.boss&&!lv.revancha&&WORLDS[lv.world]&&store.done[lv.id]).length;
 const lookDesafios=()=>LEVELS.filter(lv=>lv.desafio&&store.done[lv.id]).length;
 const lookGanadas=()=>LEVELS.filter(lv=>!lv.editor&&!lv.free&&store.done[lv.id]).length;
 const ganado=x=>!x.premio||!!store.teacher||!!x.premio();
@@ -11341,9 +11693,9 @@ function checkGris(im){
 }
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
-  const sq=B.state==='jump'?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
+  const sq=/jump|sube/.test(B.state)?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
   const nv=poseNuevaJefe(B,'slime_rey');
-  const n=nv?'jefe_slime_rey_'+nv:B.state==='jump'&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
+  const n=nv?'jefe_slime_rey_'+nv:/jump|sube/.test(B.state)&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
   return dibIlus(n,bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
 }
 
@@ -11363,7 +11715,7 @@ const alterna=(a,b,cada,f=frame)=>listoIl(b)&&Math.floor(f/cada)%2?b:a;
 function accionJefe(B,k){
   const L=s=>listoIl(`jefe_${k}_${EST_JEFE[s]}`)?s:null, suelta=B.tiroLt!=null&&lt-B.tiroLt<12;
   if(B.kind==='yeti'&&B.state==='throw'){ if(suelta) return L('throw2'); if(B.throws>0&&B.t%30>=3) return L('throw1'); }
-  if(B.kind==='mecha'&&B.state==='bombs'&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
+  if(B.kind==='mecha'&&(B.state==='bombs'||B.state==='azul')&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
   if(B.kind==='bigbot'&&B.state==='shoot') return L('shoot');
   if(B.kind==='bigbot'&&B.state==='jump'&&!B.onGround) return L('jumpup');
   return null;
@@ -11376,12 +11728,12 @@ function poseNuevaJefe(B,k){
   if((B.inv||0)>12) return ok('golpe');
   let prep=false;
   if(B.kind==='slime') prep=B.state==='idle'&&t>(f?35:55)-20;
-  else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep';
-  else if(B.kind==='murcielago') prep=B.state==='warn';
-  else if(B.kind==='mecha') prep=B.state==='laser'&&!!B.laserWarn;
+  else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep'||B.state==='ruge';
+  else if(B.kind==='murcielago') prep=B.state==='warn'||B.state==='grito';
+  else if(B.kind==='mecha') prep=B.state==='amarillo';
   else if(B.kind==='bigbot') prep=(B.state==='walk'&&t>(f?60:85)-16)||(B.state==='shoot'&&!(B.shots>0)&&t>(f?115:100)-18);   // ya disparó todo: se agacha para el gran salto
   else if(B.kind==='arcade') prep=B.state==='walk'&&t>(B.hp<=2?50:70)-18;
-  else if(B.kind==='tormenta') prep=B.state==='vuela'&&t%66>=52;
+  else if(B.kind==='tormenta') prep=B.state==='carga';
   return prep?ok('prepara'):null;
 }
 function bossPaso(B,n){
@@ -11734,6 +12086,9 @@ function abrirAvatar(intro){
       <h4>Insignia</h4><div class="look-accs">${ins}</div>
       ${robot?`<h4>Accesorios del robot <small>(${ACCESORIOS.filter(ganado).length} de ${ACCESORIOS.length} ganados)</small></h4><div class="look-accs">${acc}</div>`:'<p class="cnota">Los accesorios son del robot: elige el personaje 🤖 Robo para ponértelos.</p>'}`,
       [['Listo','big',()=>{closeModal(); if(typeof renderMap==='function'&&$('map')&&$('map').classList.contains('active')) renderMap();}]]);
+    // la primera vez el dibujo del robot todavía se está cargando: se cambia el emoji en cuanto llega
+    const espera=n=>{ const r=$('modalCard').querySelector('.look>.av-retrato'); if(!r||!r.querySelector('.av-emoji')||n<1) return; if(avatarImg(L)) r.outerHTML=avatarHTML(L,150,'grande'); else setTimeout(()=>espera(n-1),150); };
+    espera(40);
     const card=$('modalCard'), no=(x,t)=>{aviso=`🔒 ${x.n}: ${x.como}.`; pinta();};
     card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=COLORES_ROBOT.find(x=>x.id===b.dataset.c); if(!ganado(c)) return no(c);
       L.color=c.id; aviso=`Color: ${c.n}.`; marca(); pinta();});
@@ -11990,7 +12345,7 @@ const RM_CORTO={pradera:'Pradera',cueva:'Cueva',hielo:'Hielo',fabrica:'Fábrica'
 function rmIslas(){
   const L=GAMES.robo.levels, W=GAMES.robo.worlds;
   return Object.entries(W).filter(([k,w])=>w&&w.n&&L.some(l=>l.world===k)).sort((a,b)=>a[1].n-b[1].n).map(([k,w])=>{
-    const idx=L.map((l,i)=>({l,i})).filter(x=>x.l.world===k&&!x.l.desafio&&!x.l.editor);
+    const idx=L.map((l,i)=>({l,i})).filter(x=>x.l.world===k&&!x.l.desafio&&!x.l.revancha&&!x.l.editor);
     const abierta=idx.some(x=>isUnlocked(x.i)), hechas=idx.filter(x=>store.done[x.l.id]).length;
     const jefe=idx.find(x=>x.l.boss), ganada=jefe?!!store.done[jefe.l.id]:hechas===idx.length;
     return {k,w,abierta,hechas,total:idx.length,ganada};
@@ -11999,7 +12354,7 @@ function rmIslas(){
 function renderBienvenida(){
   const img=$('rmPortada'), ilus=n=>(typeof ILUS!=='undefined'&&ILUS[n])||'';
   if(img&&!img.getAttribute('src')&&ilus('portada_robo')) img.src=ilus('portada_robo');
-  const L=GAMES.robo.levels, cuenta=L.filter(l=>!l.editor), hechas=cuenta.filter(l=>store.done[l.id]).length;
+  const L=GAMES.robo.levels, cuenta=L.filter(l=>!l.editor&&!l.revancha), hechas=cuenta.filter(l=>store.done[l.id]).length;
   const islas=rmIslas(), ganadas=islas.filter(x=>x.ganada).length, pct=Math.round(100*hechas/Math.max(1,cuenta.length));
   $('rmProg').innerHTML=`<div class="rm-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${cuenta.length}" aria-valuenow="${hechas}"><i style="width:${pct}%"></i></div>
     <div class="rm-datos"><span><b>${hechas}</b> de ${cuenta.length} misiones</span><span><b>${ganadas}</b> de ${islas.length} islas</span></div>`;

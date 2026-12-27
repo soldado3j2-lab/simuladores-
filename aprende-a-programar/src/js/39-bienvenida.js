@@ -11,7 +11,7 @@ const RM_CORTO={pradera:'Pradera',cueva:'Cueva',hielo:'Hielo',fabrica:'Fábrica'
 function rmIslas(){
   const L=GAMES.robo.levels, W=GAMES.robo.worlds;
   return Object.entries(W).filter(([k,w])=>w&&w.n&&L.some(l=>l.world===k)).sort((a,b)=>a[1].n-b[1].n).map(([k,w])=>{
-    const idx=L.map((l,i)=>({l,i})).filter(x=>x.l.world===k&&!x.l.desafio&&!x.l.editor);
+    const idx=L.map((l,i)=>({l,i})).filter(x=>x.l.world===k&&!x.l.desafio&&!x.l.revancha&&!x.l.editor);
     const abierta=idx.some(x=>isUnlocked(x.i)), hechas=idx.filter(x=>store.done[x.l.id]).length;
     const jefe=idx.find(x=>x.l.boss), ganada=jefe?!!store.done[jefe.l.id]:hechas===idx.length;
     return {k,w,abierta,hechas,total:idx.length,ganada};
@@ -20,7 +20,7 @@ function rmIslas(){
 function renderBienvenida(){
   const img=$('rmPortada'), ilus=n=>(typeof ILUS!=='undefined'&&ILUS[n])||'';
   if(img&&!img.getAttribute('src')&&ilus('portada_robo')) img.src=ilus('portada_robo');
-  const L=GAMES.robo.levels, cuenta=L.filter(l=>!l.editor), hechas=cuenta.filter(l=>store.done[l.id]).length;
+  const L=GAMES.robo.levels, cuenta=L.filter(l=>!l.editor&&!l.revancha), hechas=cuenta.filter(l=>store.done[l.id]).length;
   const islas=rmIslas(), ganadas=islas.filter(x=>x.ganada).length, pct=Math.round(100*hechas/Math.max(1,cuenta.length));
   $('rmProg').innerHTML=`<div class="rm-barra" role="progressbar" aria-valuemin="0" aria-valuemax="${cuenta.length}" aria-valuenow="${hechas}"><i style="width:${pct}%"></i></div>
     <div class="rm-datos"><span><b>${hechas}</b> de ${cuenta.length} misiones</span><span><b>${ganadas}</b> de ${islas.length} islas</span></div>`;
