@@ -49,13 +49,27 @@ const perfilLocal=p=>({nombre:String(p.nombre||''),grupo:String(p.grupo||''),gru
   curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||'')});
 const nombresGrupo=c=>(c&&c.integrantes||[]).map(a=>a.nombre).join(', ');
 
+/* --- colegios: cada uno tiene su propio servidor. El alumno no elige: al entrar se busca su usuario (o el código del
+   curso) en todos a la vez, y su cuenta recuerda cuál es --- */
+function usarColegio(k){SERVIDOR=k.url; COLEGIO=k.nombre;}
+const colegioDe=c=>COLEGIOS.length===1?COLEGIOS[0]:COLEGIOS.find(k=>c&&k.nombre===c.colegio);
+async function buscarColegio(accion,datos,primero){
+  if(primero){const r=await llamar(accion,datos,primero.url); if(r.ok){usarColegio(primero); return r;}}
+  const rs=await Promise.all(COLEGIOS.map(k=>llamar(accion,datos,k.url).then(r=>({k,r})))), si=rs.filter(x=>x.r.ok);
+  if(si.length){const x=si.length>1?await preguntarColegio(si):si[0]; usarColegio(x.k); return x.r;}
+  // si uno no contestó, el alumno podría ser de ese: gana el error de conexión. Si no, el aviso más útil que «no es de aquí»
+  const x=rs.find(x=>x.r.codigo==='red')||rs.find(x=>!/^Usuario o contraseña incorrectos|código de curso no existe/.test(x.r.error||''))||rs[0];
+  return x?x.r:{ok:false,codigo:'red',error:'No hay servidor configurado.'};
+}
+// caso raro: el mismo usuario con la misma contraseña en dos colegios
+const preguntarColegio=lista=>new Promise(ok=>modal('<h3>🏫 ¿De qué colegio eres?</h3><p>Hay dos alumnos con ese mismo usuario.</p>',lista.map(x=>[esc(x.k.nombre),'big',()=>{closeModal(); ok(x);}])));
 /* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
-async function llamar(accion,datos){
-  if(!SERVIDOR) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
+async function llamar(accion,datos,url=SERVIDOR){
+  if(!url) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
   // el servidor de Google atiende un pedido a la vez: con toda la clase guardando, puede tardar (antes se cortaba a los 15 s y decía «necesitas internet»)
   let tarde=false; const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{tarde=true; if(ctl) ctl.abort();},45000);
   try{
-    const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
     const j=await r.json();
     return j&&typeof j==='object'?j:{ok:false,codigo:'red',error:'El servidor respondió algo raro.'};
   }catch(e){return {ok:false,codigo:'red',lento:tarde,error:tarde?'El servidor tardó demasiado.':'Sin conexión con el servidor.'};}
@@ -107,7 +121,7 @@ function alGuardar(){
   if(!cuenta.pendiente){cuenta.pendiente=true; guardarCuentas(); pintarCuenta();}
 }
 function iniciarSesion(c,remoto,actualizado){
-  cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
+  c.colegio=COLEGIO; cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
   usarStore(claveGrupo(c));
   if(remoto) aplicarRemoto(c,remoto);
   if(actualizado) c.base=Math.max(c.base||0,actualizado);
@@ -127,12 +141,15 @@ function aplicarRemoto(c,remoto){
 function restaurarSesion(){
   let u=null; try{u=sessionStorage.getItem(SESKEY);}catch(e){}
   const c=u&&leerCuentas()[u];
-  if(c&&c.grupo&&SERVIDOR){cuenta=c; usarStore(claveGrupo(c));}
+  if(c&&c.grupo&&SERVIDOR){
+    cuenta=c; usarStore(claveGrupo(c));
+    const k=colegioDe(c); if(k) usarColegio(k); else {c.token=null; estadoRed='reauth';}   // cuenta guardada antes de que existiera el colegio: vuelve a entrar una vez
+  }
 }
 async function cerrarSesion(){
   if(!cuenta) return;
   if(cuenta.pendiente&&cuenta.token) await sincronizar();
-  cuenta=null; estadoRed='ok';
+  cuenta=null; estadoRed='ok'; if(COLEGIOS.length>1) COLEGIO='';
   try{sessionStorage.removeItem(SESKEY);}catch(e){}
   usarStore(SKEY);
   pintarCuenta(); if(typeof renderCourses==='function') renderCourses(); show('home');
@@ -260,20 +277,22 @@ function cOcupado(si){for(const id of ['cBtnEntrar','cBtnCrear']){const b=$(id);
 async function enviarEntrar(){
   const u=$('cUsuario').value.trim().toLowerCase(), pw=$('cPass').value;
   if(!u||!pw) return cErr('Escribe tu usuario y tu contraseña.');
-  cOcupado(true); const r=await llamar('entrar',{usuario:u,pass:pw}); cOcupado(false);
+  cOcupado(true); const g=leerCuentas()[u], reauth=cuenta&&colegioDe(cuenta);
+  const r=reauth?await llamar('entrar',{usuario:u,pass:pw}):await buscarColegio('entrar',{usuario:u,pass:pw},g&&g.colegio&&colegioDe(g)); cOcupado(false);
   if(r.ok) return entrarCon(u,pw,r);
   if(r.codigo!=='red') return cErr(r.error||'No se pudo entrar.');
   // sin internet: solo una cuenta que ya entró en esta PC, con su contraseña
   const c=leerCuentas()[u];
   if(!c||!c.verificador||!c.grupo) return cErr('Sin internet solo puedes entrar en una computadora donde ya entraste antes. Conéctate a internet para entrar aquí.');
   if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
+  const k=colegioDe(c); if(k) usarColegio(k);
   closeModal(); estadoRed='sinred'; iniciarSesion(c,null,0); pintarCuenta();
 }
 async function enviarCrear(){
   const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN');
   if(!v('cCodigo').trim()||!v('cGrupo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
   if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
-  cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
+  cOcupado(true); const r=await buscarColegio('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
   if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Para crear el grupo necesitas internet.'):(r.error||'No se pudo crear el grupo.'));
   entrarCon(u,pw,r);
   // recién creado: invita a registrar a los compañeros (si no está preguntando por el progreso de invitado)
@@ -305,7 +324,9 @@ function pedirNuevaPass(u,r){
 function entrarCon(u,pw,r){
   if(r.debeCambiar) return pedirNuevaPass(u,r);
   const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
-  const c=Object.assign({},leerCuentas()[u]||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
+  // el mismo usuario puede existir en los dos colegios: de otra cuenta no se hereda nada
+  const g=leerCuentas()[u], mismo=g&&(g.colegio?g.colegio===COLEGIO:g.grupo===(r.perfil||{}).grupo);
+  const c=Object.assign({},mismo?g:{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
   closeModal(); estadoRed='ok';
   iniciarSesion(c,r.estado,r.actualizado);
 }

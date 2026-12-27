@@ -5,8 +5,8 @@
    mover, borrar, ver programas) y ranking. Usa las acciones profe.* del servidor.
    ========================================================= */
 const PKEY='robomisiones_profe';   // token del profesor en sessionStorage (se cierra con la pestaña)
-let pToken=null, pCursos=[], pCurso=null, pTab='equipos';
-try{pToken=sessionStorage.getItem(PKEY);}catch(e){}
+let pToken=null, pColegio=COLEGIOS[0], pCursos=[], pCurso=null, pTab='equipos';
+try{pToken=sessionStorage.getItem(PKEY); const n=sessionStorage.getItem(PKEY+'_colegio'); pColegio=COLEGIOS.find(k=>k.nombre===n)||pColegio;}catch(e){}
 
 const fecha=t=>{if(!t) return '—'; const d=new Date(Number(t)); return d.toLocaleDateString('es-EC',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',hour12:false});};
 const pCont=()=>$('pContenido');
@@ -14,7 +14,7 @@ function pCargando(){pCont().innerHTML='<p class="p-cargando">Cargando…</p>';}
 function pError(m){pCont().innerHTML=`<p class="cerr">${esc(m)}</p>`;}
 // llama al servidor con el token del profesor; si se venció, vuelve a pedir la contraseña
 async function pLlamar(accion,datos){
-  const r=await llamar(accion,Object.assign({token:pToken},datos||{}));
+  const r=await llamar(accion,Object.assign({token:pToken},datos||{}),pColegio.url);
   if(!r.ok&&r.codigo==='sesion'){pToken=null; try{sessionStorage.removeItem(PKEY);}catch(e){} abrirPanel();}
   if(!r.ok&&r.codigo==='red') r.error=msgRed(r,'Sin conexión con el servidor. El panel necesita internet.');
   return r;
@@ -28,15 +28,16 @@ function confirmar(html,etiqueta,fn){
 function abrirPanel(){
   if(pToken){show('panel'); pintarCursos(); return;}
   modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe tu contraseña de profesor. <b>La primera vez</b> en este colegio, la que escribas aquí queda como tu contraseña (mínimo 8 caracteres).</p>
-  <form id="ppForm" class="cform"><label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
+  <form id="ppForm" class="cform">${COLEGIOS.length>1?`<label>Colegio <select id="ppColegio">${COLEGIOS.map(k=>`<option${k===pColegio?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label>`:''}<label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <button id="ppBtn" class="big" type="submit">Entrar al panel</button></form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
   $('ppPass').focus();
   $('ppForm').onsubmit=async e=>{
     e.preventDefault(); const b=$('ppBtn'); b.disabled=true; b.textContent='Conectando…';
-    const r=await llamar('profe.entrar',{pass:$('ppPass').value});
+    if($('ppColegio')) pColegio=COLEGIOS[$('ppColegio').selectedIndex];   // aquí sí se elige: en un colegio nuevo, la primera contraseña que llega queda como la del profesor
+    const r=await llamar('profe.entrar',{pass:$('ppPass').value},pColegio.url);
     b.disabled=false; b.textContent='Entrar al panel';
     if(!r.ok) return cErr(r.codigo==='red'?'No se pudo conectar con el servidor del colegio. Revisa que haya internet. Si hay, el servidor no está publicado para «Cualquier persona» (Apps Script → Implementar → Administrar implementaciones).':(r.error||'No se pudo entrar.'));
-    pToken=r.token; try{sessionStorage.setItem(PKEY,pToken);}catch(e){}
+    pToken=r.token; try{sessionStorage.setItem(PKEY,pToken); sessionStorage.setItem(PKEY+'_colegio',pColegio.nombre);}catch(e){}
     closeModal(); show('panel'); pintarCursos();
   };
 }
