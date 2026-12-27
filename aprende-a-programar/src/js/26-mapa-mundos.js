@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================
    MAPA DE MUNDOS (estilo «cuaderno de aventura»)
-   Para los juegos de OW_JUEGOS (por ahora 8.º · Robo Misiones):
+   Para los juegos de OW_JUEGOS (por ahora 8.º · Code Island):
    1) mapa general: una isla por mundo, unidas por una ruta de puntitos;
    2) mapa de la isla: los niveles son puntos de un camino y el robot
       camina de uno a otro (flechas ← →, clic o toque; Enter = jugar).

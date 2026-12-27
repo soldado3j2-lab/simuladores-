@@ -4,3 +4,4 @@ node_modules/
 solo-arduino*.html
 # Privado: soluciones de las misiones (el repositorio es público)
 tests/soluciones.js
+tests/soluciones-aprende.js

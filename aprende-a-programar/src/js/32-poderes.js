@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · PODERES Y OBJETOS (islas Neón y Cielo)
+   CODE ISLAND · PODERES Y OBJETOS (islas Neón y Cielo)
    Letras del mapa:
      'o' diana: un orbe la activa y abre la puerta de energía 'J' más cercana (todo el grupo pegado)
      'J' puerta de energía (sólida hasta que se activa su diana)

@@ -1,7 +1,7 @@
 "use strict";
 const GAMES={
-  robo:{id:'robo',name:'Robo Misiones',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
-  robo2:{id:'robo2',name:'Robo Misiones 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
+  robo:{id:'robo',name:'Code Island',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo2:{id:'robo2',name:'Code Island 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
   brawl:{id:'brawl',name:'Brawl Bots',grade:'10.º EGB',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
   futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
   ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
@@ -13,7 +13,7 @@ const GAMES={
 };
 const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
-/* Diciembre 2026 (pedido del profesor): la app es SOLO Robo Misiones. Los demás juegos siguen en el código
+/* Diciembre 2026 (pedido del profesor): la app es SOLO Code Island. Los demás juegos siguen en el código
    y en las pruebas, pero no salen en la portada (ver docs/JUEGOS-PAUSADOS.md). Para volver a mostrarlos,
    pásalos de JUEGOS_PAUSADOS a GAME_ORDER y pon SOLO_ROBO en false. */
 const SOLO_ROBO=true;
@@ -65,6 +65,11 @@ renderCourses();
 /* Juegos en preparación (plan de juegos para 2, diciembre 2026): no salen en la portada, pero se abren con
    ?juego=brawl en la dirección, para que el profesor los pruebe antes de mostrarlos a un curso. */
 (function(){ try{ const q=new URLSearchParams(location.search).get('juego'); if(q&&GAMES[q]&&q!=='apr'){ GAME=q; if(typeof MAPA!=='undefined') MAPA.mundo=null; renderMap(); show('map'); } }catch(e){} })();
+/* La página publicada (portada/ e index.html de la raíz): «← Juegos» vuelve a la portada y ?panel abre el panel del profe.
+   Con el archivo suelto (doble clic) no hay portada, así que el enlace no sale. */
+{ const raiz=location.pathname.split('/aprende-a-programar/dist/'), web=/^https?:$/.test(location.protocol)&&raiz.length>1;
+  if(web) $('aJuegos').href=raiz[0]+'/'; $('aJuegos').classList.toggle('oculto',!web); }
+if(SERVIDOR&&/[?&]panel\b/.test(location.search)) abrirPanel();
 $('mapBack').onclick=()=>{renderCourses();show('home');};
 /* --- portada --- */
 const hc=$('homeCanvas'); hc.width=640*DPR; hc.height=240*DPR; const hctx=hc.getContext('2d');

@@ -15,7 +15,7 @@
 - **Configuración:** `config/servidor.txt` → `build.py` escribe `src/js/00-servidor.js` (`const SERVIDOR=…`).
 - **Pruebas de navegador:** inyectan `servidor/Codigo.gs` + un adaptador en memoria y reemplazan `fetch` para la URL de prueba. Así se prueba la lógica real del servidor sin red, y se puede simular «sin internet».
 
-**Diseño que implementa:** `docs/superpowers/specs/2026-12-13-login-y-panel-design.md` (aprobado el 13 de diciembre de 2026: «dale todo», con el cierre de sesión al cerrar la pestaña).
+**Diseño que implementa:** `docs/archivo/superpowers/specs/2026-12-13-login-y-panel-design.md` (aprobado el 13 de diciembre de 2026: «dale todo», con el cierre de sesión al cerrar la pestaña).
 
 ## Restricciones globales
 - **El juego funciona sin internet y sin cuenta.**

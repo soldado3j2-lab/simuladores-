@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   AVATAR DE CADA ALUMNO (Robo Misiones, diciembre 2026, pedido del profesor)
+   AVATAR DE CADA ALUMNO (Code Island, diciembre 2026, pedido del profesor)
    - Con cuenta, cada integrante del grupo tiene SU avatar: personaje, color, accesorios (solo el robot),
      marco del retrato e insignia. Es el personaje con el que juega (jugador 1) y el que camina en el mapa.
    - Lo que se puede elegir se gana con el progreso del GRUPO (todos desbloquean lo mismo; cada uno elige lo suyo).
@@ -208,7 +208,7 @@ if(typeof iniciarSesion==='function'){
   iniciarSesion=function(c){
     const r=isBase.apply(this,arguments);
     try{ avBoton(); const L=avatarDe(c.usuario);
-      if(!L._t&&typeof toast==='function') setTimeout(()=>{ if(avUsuario()===c.usuario&&!look()._t) toast('🎨 ¡Arma tu avatar! Toca «Mi avatar» en el mapa de Robo Misiones'); },600);
+      if(!L._t&&typeof toast==='function') setTimeout(()=>{ if(avUsuario()===c.usuario&&!look()._t) toast('🎨 ¡Arma tu avatar! Toca «Mi avatar» en el mapa de Code Island'); },600);
     }catch(e){}
     return r;
   };

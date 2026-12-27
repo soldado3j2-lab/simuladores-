@@ -12,10 +12,19 @@ const EJEMPLOS_R = [
 /* El robot del estudiante siempre tiene sus programas y sus cables, aunque estén vacíos */
 const limpiarMio = (r) => { const q = limpiarRobot(r); q.prog = q.prog || limpiarProg({}); q.sumo = q.sumo || limpiarProg({}); q.cables = q.cables || []; return q; };
 /* av: misiones hechas, programas de las misiones que llevan el suyo y cables del robot dañado */
-let mio = limpiarMio({}), mejores = {}, av = { hechas: [], prog: {}, cab: null, sumo: [] }, otros = []; /* otros: robots recibidos */
-function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, cab: Array.isArray(a.cab) ? limpiarCables(a.cab, 2) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); } return q; }
-try { const d = JSON.parse(localStorage.getItem(CLAVE) || "{}"); mio = limpiarMio(d.robot); av = limpiarAvance(d.av); if (Array.isArray(d.otros)) otros = d.otros.slice(0, TOPE_OTROS).map(limpiarMio); if (d.v === VERSION) for (const k in PISTAS) if (d.mejores && d.mejores[k] > 0) mejores[k] = Number(d.mejores[k]); } catch (e) { /* sin almacenamiento o dañado: se empieza con el robot de fábrica */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ v: VERSION, robot: mio, mejores, av, otros })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+let mio = limpiarMio({}), mejores = {}, av = limpiarAvance(), otros = [], clave = CLAVE, tCambio = 0, tRobot = 0, robotVisto = ""; /* otros: robots recibidos; clave: dónde se guarda (la de esta PC o la del grupo que entró, 66-cuentas.js); tCambio y tRobot: cuándo cambió algo y cuándo cambió el robot */
+function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, cab: Array.isArray(a.cab) ? limpiarCables(a.cab, 2) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); }
+  /* Aprende: lo contestado y ganado, y el programa y los cables de cada ejercicio */
+  q.apr = limpiarApr(a.apr); q.cabs = {}; for (const e of EJERCICIOS) { if (e.prog === "aparte" && a.prog && a.prog[e.id]) q.prog[e.id] = limpiarProg(a.prog[e.id]); if (!e.cabFijo && a.cabs && Array.isArray(a.cabs[e.id])) q.cabs[e.id] = limpiarCables(a.cabs[e.id], e.robot.sensores, "l298", e.robot.dist); } return q; }
+/* Pone en uso un robot con su avance; lo que falta o está dañado queda como de fábrica */
+function ponDatos(d) {
+  d = d && typeof d === "object" ? d : {}; mio = limpiarMio(d.robot); av = limpiarAvance(d.av); otros = Array.isArray(d.otros) ? d.otros.slice(0, TOPE_OTROS).map(limpiarMio) : []; mejores = {}; if (d.v === VERSION) for (const k in PISTAS) if (d.mejores && d.mejores[k] > 0) mejores[k] = Number(d.mejores[k]);
+  tCambio = Number(d.t) || 0; tRobot = Number(d.tr) || 0; robotVisto = JSON.stringify(mio);
+}
+const leeDatos = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; /* sin almacenamiento o dañado: se empieza con el robot de fábrica */ } };
+ponDatos(leeDatos(clave));
+const datosAct = () => ({ v: VERSION, robot: mio, mejores, av, t: tCambio, tr: tRobot }), escribe = () => { try { localStorage.setItem(clave, JSON.stringify({ ...datosAct(), otros })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+const guardar = () => { const j = JSON.stringify(mio); tCambio = Date.now(); if (j !== robotVisto) { robotVisto = j; tRobot = tCambio; } escribe(); alGuardar(); };
 
 let mis = null, pantalla = "misiones", ver = 0, idPista = "ovalo", quienes = [true, true, true, true, true, ...otros.map(() => false)], modo = "carrera", slot = "prog", practica = "s_borde", com = null, duelo = [0, 0], entre = 0, pest = "base", sep = 0, camara = "arriba", mundo = null, corredores = [], corriendo = false, espera = 0, acum = 0, hubo = false, girando = true;
 const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => (enT ? corrT() : todos().filter((_, i) => quienes[i]));
@@ -23,12 +32,12 @@ const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => (enT ? corrT
 const cual = () => (mis ? (mis.prog === "sumo" ? "sumo" : "prog") : slot);
 
 /* ---------- El robot con el que se trabaja: el del estudiante, o el de la misión ---------- */
-const progAct = () => (mis && mis.prog === "fijo" ? limpiarProg(mis.programa()) : mis && mis.prog === "aparte" ? av.prog[mis.id] || limpiarProg({}) : mio[cual()]);
-const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progAct(), cables: av.cab || mis.cables() } : { ...mio, prog: progAct() });
-const campoAct = () => (mis && mis.campo) || (cual() === "sumo" ? practica : idPista);
+const progAct = () => (mis && mis.prog === "fijo" ? limpiarProg(mis.programa()) : mis && mis.prog === "aparte" ? av.prog[mis.id] || (mis.inicial ? mis.inicial() : limpiarProg({})) : mio[cual()]);
+const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progAct(), cables: (mis.lec ? av.cabs[mis.id] : av.cab) || mis.cables() } : { ...mio, prog: progAct() });
+const campoAct = () => (mis && (mis.campos ? mis.campos[ed.caso] : mis.campo)) || (cual() === "sumo" ? practica : idPista);
 /* Deshacer: c = cables, p = programa */
 const hist = { c: [], p: [] }, recuerda = (k, v) => { hist[k].push(JSON.stringify(v)); if (hist[k].length > 40) hist[k].shift(); };
-function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador, r.dist); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
+function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador, r.dist); if (mis && mis.lec) av.cabs[mis.id] = L; else if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
 function ponProg(p, sinHist, campo) { if (!sinHist) recuerda("p", progAct()); p = limpiarProg(p); if (mis && mis.prog === "aparte") av.prog[mis.id] = p; else mio[cual()] = p; guardar(); if (campo) pintaLuego(); else pintaProg(); }
 function pintaProg() { ed.luego = 0; if (pantalla !== "programar") return; if (corriendo || corredores[0]?.fin) corriendo = false; montarPista(); $("#cuenta").textContent = ""; entraProgramar(); info(); }
 function deshacer(k) { const v = hist[k].pop(); if (!v) return; if (k === "c") ponCables(JSON.parse(v), true); else { ed.sel = null; ponProg(JSON.parse(v), true); } }
@@ -44,6 +53,7 @@ function panelPasos(donde) {
 }
 function barraMision() {
   const el = $("#mision"); el.hidden = !mis; if (!mis) return;
+  if (mis.lec) { el.innerHTML = barraEjercicio(); return; }
   el.innerHTML = `<b>Misión ${MISIONES.indexOf(mis) + 1} · ${mis.nombre}</b><span>${mis.meta}</span><span class="der">${mis.pista ? '<button data-pista-m="1">Pista</button>' : ""}<button data-sal="1">Salir de la misión</button></span>`;
 }
 const abierta = (i) => i === 0 || av.hechas.includes(MISIONES[i - 1].id) || av.hechas.includes(MISIONES[i].id);
@@ -53,9 +63,10 @@ function hojaMisiones() {
     <ol class="mis">${MISIONES.map((m, i) => { const h = av.hechas.includes(m.id), a = abierta(i); return `<li class="${h ? "hecha" : i === sig ? "sig" : ""}"><button data-mis="${m.id}" ${a ? "" : "disabled"}><i class="num">${h ? "✓" : i + 1}</i><span><b>${m.nombre}</b><small>${a ? m.meta : "Se abre al terminar la anterior."}</small></span></button></li>`; }).join("")}</ol>
     <p class="av">También puedes ir directo a Armar, Conectar y Programar. Para competir, tu robot necesita las conexiones completas y un programa hecho por ti.</p>`;
 }
-function empezar(id) { mis = MISIONES.find((m) => m.id === id); hist.c = []; hist.p = []; ed.sel = null; ed.pila = mis.id === "parar" ? "setup" : "loop"; if (mis.robot && av.hechas.includes(id)) av.cab = null; if (mis.modo) modo = mis.modo; ir(mis.donde); }
-function salirMision(a) { if (mis) slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; ir(a || "misiones"); }
+function empezar(id) { mis = MISIONES.find((m) => m.id === id) || EJERCICIOS.find((m) => m.id === id); hist.c = []; hist.p = []; ed.sel = null; ed.caso = 0; ed.pila = mis.id === "parar" || mis.pila ? "setup" : "loop"; if (mis.robot && !mis.lec && av.hechas.includes(id)) av.cab = null; if (mis.modo) modo = mis.modo; ir(mis.donde); }
+function salirMision(a) { if (mis && mis.lec) return ir(a || "aprende"); if (mis) slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; ir(a || "misiones"); }
 function cumplida() {
+  if (mis.lec) return ejercicioGanado();
   const m = mis, i = MISIONES.indexOf(m), s = MISIONES[i + 1]; if (!av.hechas.includes(m.id)) av.hechas.push(m.id); guardar();
   $("#dlgC").innerHTML = `<h2>¡Misión cumplida!</h2><p class="logro">${m.nombre}</p><p><b>Lo que aprendiste:</b> ${m.aprende}</p>${s ? `<button class="ir" data-mis="${s.id}">Siguiente: ${s.nombre}</button>` : '<button class="ir" data-sal="correr">Seguir compitiendo</button>'}<button class="sec" data-sal="misiones">Ver las misiones</button>`; abreDlg();
 }
@@ -80,8 +91,8 @@ function montarTaller() { const r = todos()[ver], cam = mundo && pantalla === "a
 const prende = (k, pin, v) => { mundo.encender(`s${k}_${pin}`, v); mundo.encender(`o${k}_${pin}`, v); };
 function montarPista() {
   const pr = pantalla === "programar", su = !pr && modo === "sumo", id = pr ? campoAct() : su ? "s_combate" : idPista, tipo = pistaLista(id).sumo; let L = pr ? [robotAct()] : su ? enDuelo() : enPista(); com = null; entre = 0;
-  if (tipo) { com = new Combate(su ? L.map(deSumo) : L, tipo); if (!su) L = com.R; } montar(escenaPista(id, L)); corredores = com ? com.L : L.map((r) => new Corredor(r, pistaLista(id))); corriendo = false; hubo = false; acum = 0; if (!mundo) return; if (!pistaLista(id).abierta) mundo.grupo("linea", { ez: 0.05 }); ponerCamara(camara); pintarCorredores(); }
-function pintarCorredores() { corredores.forEach((c, k) => { colocar3d(mundo, c.r, k, c); for (const s of c.sen) prende(k, s.pin, s.ve); }); }
+  if (tipo) { com = new Combate(su ? L.map(deSumo) : L, tipo); if (!su) L = com.R; } montar(escenaPista(id, L)); corredores = com ? com.L : L.map((r) => new Corredor(r, pistaLista(id))); corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; if (!pistaLista(id).abierta) mundo.grupo("linea", { ez: 0.05 }); ponerCamara(camara); pintarCorredores(); }
+function pintarCorredores() { corredores.forEach((c, k) => { colocar3d(mundo, c.r, k, c); for (const s of c.sen) prende(k, s.pin, s.ve); if (c.p.pared) mundo.grupo("pared", { x: c.paredX }); }); }
 function ponerCamara(c) { camara = c; if (!mundo || pantalla === "armar") return; if (c === "seguir" && com) { mundo.inicial(); mundo.cam.dist = 105; mundo.cam.pitch = 0.6; } else if (c === "seguir") { mundo.cam.dist = 95; mundo.cam.pitch = 0.55; const q = lider(); if (q) mundo.cam.yaw = q.a + Math.PI; } else { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight); mundo.cam.dist = com ? Math.max(205 / as, 165) : Math.max(400 / as, 300); /* que quepa la mesa a lo ancho y a lo alto */ } botonesCamara(); }
 const lider = () => { const L = corredores.filter((c) => !c.fin); return (L.length ? L : corredores).reduce((a, b) => (!a || b.avance > a.avance ? b : a), null); };
 function botonesCamara() { const B = pantalla !== "armar" ? [["arriba", com ? "Todo el tablero" : "Toda la pista"], ["seguir", com ? "De cerca" : pantalla === "programar" ? "Seguir" : "Seguir al primero"]] : []; $("#camaras").innerHTML = B.map(([k, t]) => `<button data-cam="${k}" class="${camara === k ? "on" : ""}">${t}</button>`).join("") || [[0, "Armado"], [1, "Desarmado"]].map(([k, t]) => `<button data-sep="${k}" class="${sep === k ? "on" : ""}">${t}</button>`).join(""); }
@@ -110,7 +121,7 @@ function cuadro(t) {
 function correr() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; lado(); info(); return; } montarPista(); corriendo = true; espera = 3; cuadro.fines = 0; med.prueba = []; lado(); info(); }
 function probar() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; info(); return; } montarPista(); corriendo = true; espera = 0; cuadro.fines = 0; info(); }
 function terminar() {
-  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; info(); vivo(true); const c = corredores[0]; if (mis && mis.campo && c.fin === "llego" && !faltaEnMision(mis, c.r.prog)) cumplida(); return; }
+  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; const c = corredores[0]; if (mis && mis.lec && c.fin === "llego") ed.falta = faltaEjercicio(mis, c.r, c.t, ed.caso); info(); vivo(true); if (mis && mis.campo && c.fin === "llego" && !(mis.lec ? ed.falta : faltaEnMision(mis, c.r.prog))) cumplida(); return; }
   if (com) return finSumo(); if (enT) finPartido(); corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const y = corredores.find((c) => c.r === mio);
   if (y && y.fin === "llego" && !(mejores[idPista] <= y.t)) { mejores[idPista] = y.t; guardar(); } lado(); info(); if (mis && mis.id === "carrera" && y && y.fin === "llego" && corredores.some((c) => c !== y && (c.fin !== "llego" || c.t > y.t))) cumplida();
 }
@@ -128,8 +139,8 @@ const PEST = {
 const des = (campo, t, u, r, fijo) => `<label class="des"><span>${t}</span><b>${r[campo]}${u}</b><input type="range" data-des="${campo}" min="${RANGOS[campo][0]}" max="${RANGOS[campo][1]}" step="${RANGOS[campo][1] > 50 ? 5 : 1}" value="${r[campo]}" ${fijo ? "disabled" : ""}></label>`;
 function lado() {
   const L = todos(), el = $("#lado"), propio = ver > EJEMPLOS_R.length;
-  for (const t of ["Misiones", "Armar", "Conectar", "Programar", "Correr", "Torneo"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", (enT ? "torneo" : pantalla) === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr")); }
-  if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
+  for (const t of ["Aprende", "Misiones", "Armar", "Conectar", "Programar", "Correr", "Torneo"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", (enT ? "torneo" : pantalla) === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr" || (k === "conectar" && mis.cabFijo))); }
+  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
   if (pantalla === "correr") {
     if (enT) { el.innerHTML = ladoPartido(); return; }
     const que = `<div class="seg" role="group" aria-label="Competencia">${[["carrera", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-modo="${k}" class="${k === modo ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("")}</div>`; if (modo === "sumo") { el.innerHTML = que + ladoSumo(); return; }
@@ -154,7 +165,7 @@ function porque(c) {
   return `Se acabó el tiempo${c.p.abierta ? "" : ` al ${k} % de la vuelta`}.`;
 }
 function info() {
-  const el = $("#info"); if (["misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
+  const el = $("#info"); if (["aprende", "misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
   if (pantalla === "armar") {
     const r = todos()[ver], f = fichaDe(r), giro = 0.0014 / f.inercia, $c = costo(r), mal = $c > PRESUPUESTO;
     el.innerHTML = `<h2>Ficha de ${esc(r.nombre)}</h2><div class="fila"><p>Presupuesto<b>${$c} de ${PRESUPUESTO}</b></p><div class="barra ${mal ? "mal" : ""}"><i style="width:${Math.min(100, ($c / PRESUPUESTO) * 100)}%"></i></div></div>
@@ -169,10 +180,10 @@ function info() {
 }
 /* partido: true si «correr» se abre para ver un partido del torneo */
 function ir(p, partido) {
-  if (!partido) sueltaT(); faena = null; const no = p === "correr" && !enT && falta(mio).length; if (p === "correr" && !enT) { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
+  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && falta(mio).length; if (p === "correr" && !enT) { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
   pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p; $("#cuenta").textContent = ""; barraMision();
   if (p === "armar") montarTaller(); else if (p === "correr" || p === "programar") montarPista(); else { if (mundo) mundo.cerrar(); mundo = null; corredores = []; $("#lienzo").replaceChildren(); $("#info").innerHTML = ""; $("#lado").innerHTML = ""; }
-  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision();
+  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (p === "misiones" || p === "aprende") traeGrupo();
 }
 
 /* ---------- Clics ---------- */
@@ -180,7 +191,7 @@ function cambia(campo, v) { mio = limpiarMio({ ...mio, [campo]: v }); guardar();
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
   if ($("#dlg").open && (d.ir || d.mis || d.sal || d.abre)) $("#dlg").close();
-  if (clicTorneo(b, d) || clicSumo(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
+  if (clicTorneo(b, d) || clicSumo(b, d) || clicAprende(b, d) || clicCuenta(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
   else if (d.deshacer) deshacer(d.deshacer); else if (d.vaciar) ponCables([]); else if (d.quita) { const W = [...robotAct().cables]; W.splice(cx.cable, 1); cx.cable = -1; ponCables(W); } else if (d.colc) { const W = robotAct().cables.map((w) => [...w]); W[cx.cable][2] = d.colc; ponCables(W); }
   else if (d.rev != null) { cx.guia = d.rev ? d.rev.split("|") : []; pintaTablero(); }
   else if (d.nuevo) { if (performance.now() - (ed.noClic || 0) > 80) agrega(d.nuevo); } else if (d.mb) botonBloque(d.mb); else if (b.id === "bProbar") probar(); else if (d.lento) { ed.lento = !ed.lento; info(); }

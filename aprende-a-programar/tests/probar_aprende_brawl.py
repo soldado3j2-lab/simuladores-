@@ -55,7 +55,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("document.querySelector('.screen.active').id") == 'map' and pg.evaluate("GAME") == 'brawl', '«← Misiones» vuelve al mapa de Brawl Bots')
     # el Aprende de 8.º sigue igual
     pg.evaluate("abrirAprende()"); pg.wait_for_timeout(100)
-    ok(len(pg.query_selector_all('#aprLista [data-lec]')) == 8 and pg.inner_text('#aprBack') == '← Inicio', 'el Aprende de Robo Misiones sigue con sus 8 lecciones')
+    ok(len(pg.query_selector_all('#aprLista [data-lec]')) == 8 and pg.inner_text('#aprBack') == '← Inicio', 'el Aprende de Code Island sigue con sus 8 lecciones')
     ok(pg.evaluate("aprFichasTodas('brawl')") == 5, 'las 5 fichas de 10.º se arman para imprimir')
     ok(not err, 'sin errores en la página: ' + '; '.join(err[:3]))
     b.close()

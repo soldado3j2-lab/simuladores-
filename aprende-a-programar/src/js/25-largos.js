@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · NIVELES LARGOS (tipo plataforma con cámara)
+   CODE ISLAND · NIVELES LARGOS (tipo plataforma con cámara)
    - lv.long=true: un solo robot, la cámara lo sigue y las estrellas
      son bonus (no hacen falta para ganar).
    - '$' en el mapa = estación. lv.stations[k] (de izquierda a derecha):

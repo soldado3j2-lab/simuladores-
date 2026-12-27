@@ -49,13 +49,27 @@ const perfilLocal=p=>({nombre:String(p.nombre||''),grupo:String(p.grupo||''),gru
   curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||'')});
 const nombresGrupo=c=>(c&&c.integrantes||[]).map(a=>a.nombre).join(', ');
 
+/* --- colegios: cada uno tiene su propio servidor. El alumno no elige: al entrar se busca su usuario (o el código del
+   curso) en todos a la vez, y su cuenta recuerda cuál es --- */
+function usarColegio(k){SERVIDOR=k.url; COLEGIO=k.nombre;}
+const colegioDe=c=>COLEGIOS.length===1?COLEGIOS[0]:COLEGIOS.find(k=>c&&k.nombre===c.colegio);
+async function buscarColegio(accion,datos,primero){
+  if(primero){const r=await llamar(accion,datos,primero.url); if(r.ok){usarColegio(primero); return r;}}
+  const rs=await Promise.all(COLEGIOS.map(k=>llamar(accion,datos,k.url).then(r=>({k,r})))), si=rs.filter(x=>x.r.ok);
+  if(si.length){const x=si.length>1?await preguntarColegio(si):si[0]; usarColegio(x.k); return x.r;}
+  // si uno no contestó, el alumno podría ser de ese: gana el error de conexión. Si no, el aviso más útil que «no es de aquí»
+  const x=rs.find(x=>x.r.codigo==='red')||rs.find(x=>!/^Usuario o contraseña incorrectos|código de curso no existe/.test(x.r.error||''))||rs[0];
+  return x?x.r:{ok:false,codigo:'red',error:'No hay servidor configurado.'};
+}
+// caso raro: el mismo usuario con la misma contraseña en dos colegios
+const preguntarColegio=lista=>new Promise(ok=>modal('<h3>🏫 ¿De qué colegio eres?</h3><p>Hay dos alumnos con ese mismo usuario.</p>',lista.map(x=>[esc(x.k.nombre),'big',()=>{closeModal(); ok(x);}])));
 /* --- hablar con el servidor (Apps Script). text/plain evita la consulta previa de CORS --- */
-async function llamar(accion,datos){
-  if(!SERVIDOR) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
+async function llamar(accion,datos,url=SERVIDOR){
+  if(!url) return {ok:false,codigo:'red',error:'No hay servidor configurado.'};
   // el servidor de Google atiende un pedido a la vez: con toda la clase guardando, puede tardar (antes se cortaba a los 15 s y decía «necesitas internet»)
   let tarde=false; const ctl=typeof AbortController!=='undefined'?new AbortController():null, to=setTimeout(()=>{tarde=true; if(ctl) ctl.abort();},45000);
   try{
-    const r=await fetch(SERVIDOR,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({accion},datos)),signal:ctl?ctl.signal:undefined});
     const j=await r.json();
     return j&&typeof j==='object'?j:{ok:false,codigo:'red',error:'El servidor respondió algo raro.'};
   }catch(e){return {ok:false,codigo:'red',lento:tarde,error:tarde?'El servidor tardó demasiado.':'Sin conexión con el servidor.'};}
@@ -84,12 +98,14 @@ function mezclar(local,otro){
     m.apr={t,ok:Object.assign({},a.ok||{},b.ok||{})}; }
   m.caidas={}; for(const o of [viejo.caidas,nuevo.caidas]) if(o&&typeof o==='object') for(const k in o){const n=Number(o[k])||0; if(n>(m.caidas[k]||0)) m.caidas[k]=n;}   // la cuenta más alta
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
+  // Taller de Robots 3D (../taller-robots): vive en la misma cuenta y lleva su propio contador de subidas; aquí solo se guarda y se devuelve igual
+  { const T=[viejo.taller,nuevo.taller].filter(x=>x&&typeof x==='object').sort((a,b)=>(Number(b.n)||0)-(Number(a.n)||0))[0]; if(T) m.taller=T; else delete m.taller; }
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
 }
-function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; return s;}
+function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; s.resRobo=resumenJuegos(); return s;}   // resRobo: el Taller de Robots lo pone en el resumen cuando es él quien sube
 // misiones por juego y puntos (misión 1, jefe 3, Desafío 5, ⭐ de programador +1) para la tabla del profesor y el ranking
-function calcResumen(){
+function resumenJuegos(){
   const r={puntos:0,desafios:[]};
   for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.length; r.puntos+=L.reduce((s,l)=>s+(l.desafio?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
@@ -97,6 +113,12 @@ function calcResumen(){
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
   // notas de Aprende (sobre 10) de las lecciones que el grupo empezó: {pradera:7.5,…}
   if(typeof LECCIONES!=='undefined'&&typeof aprNota==='function'){ const a={}; for(const l of aprTodas()){ const n=aprNota(l); if(n.empezada) a[l.id]=n.nota; } if(Object.keys(a).length) r.apr=a; }
+  return r;
+}
+// lo que ve el profesor: los juegos de aquí y lo del Taller de Robots (misiones y notas de sus lecciones), que ya viene calculado
+function calcResumen(){
+  const r=resumenJuegos(), t=store.taller&&store.taller.res;
+  if(t&&typeof t==='object'){ r.taller={mis:Number(t.mis)||0,de:Number(t.de)||0}; if(t.apr&&typeof t.apr==='object') r.apr=Object.assign({},t.apr,r.apr); }
   return r;
 }
 
@@ -107,7 +129,7 @@ function alGuardar(){
   if(!cuenta.pendiente){cuenta.pendiente=true; guardarCuentas(); pintarCuenta();}
 }
 function iniciarSesion(c,remoto,actualizado){
-  cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
+  c.colegio=COLEGIO; cuenta=c; try{sessionStorage.setItem(SESKEY,c.usuario);}catch(e){}
   usarStore(claveGrupo(c));
   if(remoto) aplicarRemoto(c,remoto);
   if(actualizado) c.base=Math.max(c.base||0,actualizado);
@@ -118,7 +140,7 @@ function iniciarSesion(c,remoto,actualizado){
 }
 // mezcla lo que hay en el servidor con lo de esta PC; si esta PC tenía algo que el servidor no, queda pendiente de subir
 function aplicarRemoto(c,remoto){
-  const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; return JSON.stringify(x);};
+  const m=mezclar(store,remoto), sin=s=>{const x=Object.assign({},s); delete x.teacher; delete x._t; delete x.resRobo; return JSON.stringify(x);};
   const cambio=sin(m)!==sin(store);
   if(sin(m)!==sin(normalizar(JSON.parse(JSON.stringify(remoto))))) c.pendiente=true;
   store=m; guardarLocal();
@@ -127,12 +149,15 @@ function aplicarRemoto(c,remoto){
 function restaurarSesion(){
   let u=null; try{u=sessionStorage.getItem(SESKEY);}catch(e){}
   const c=u&&leerCuentas()[u];
-  if(c&&c.grupo&&SERVIDOR){cuenta=c; usarStore(claveGrupo(c));}
+  if(c&&c.grupo&&SERVIDOR){
+    cuenta=c; usarStore(claveGrupo(c));
+    const k=colegioDe(c); if(k) usarColegio(k); else {c.token=null; estadoRed='reauth';}   // cuenta guardada antes de que existiera el colegio: vuelve a entrar una vez
+  }
 }
 async function cerrarSesion(){
   if(!cuenta) return;
   if(cuenta.pendiente&&cuenta.token) await sincronizar();
-  cuenta=null; estadoRed='ok';
+  cuenta=null; estadoRed='ok'; if(COLEGIOS.length>1) COLEGIO='';
   try{sessionStorage.removeItem(SESKEY);}catch(e){}
   usarStore(SKEY);
   pintarCuenta(); if(typeof renderCourses==='function') renderCourses(); show('home');
@@ -260,20 +285,22 @@ function cOcupado(si){for(const id of ['cBtnEntrar','cBtnCrear']){const b=$(id);
 async function enviarEntrar(){
   const u=$('cUsuario').value.trim().toLowerCase(), pw=$('cPass').value;
   if(!u||!pw) return cErr('Escribe tu usuario y tu contraseña.');
-  cOcupado(true); const r=await llamar('entrar',{usuario:u,pass:pw}); cOcupado(false);
+  cOcupado(true); const g=leerCuentas()[u], reauth=cuenta&&colegioDe(cuenta);
+  const r=reauth?await llamar('entrar',{usuario:u,pass:pw}):await buscarColegio('entrar',{usuario:u,pass:pw},g&&g.colegio&&colegioDe(g)); cOcupado(false);
   if(r.ok) return entrarCon(u,pw,r);
   if(r.codigo!=='red') return cErr(r.error||'No se pudo entrar.');
   // sin internet: solo una cuenta que ya entró en esta PC, con su contraseña
   const c=leerCuentas()[u];
   if(!c||!c.verificador||!c.grupo) return cErr('Sin internet solo puedes entrar en una computadora donde ya entraste antes. Conéctate a internet para entrar aquí.');
   if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
+  const k=colegioDe(c); if(k) usarColegio(k);
   closeModal(); estadoRed='sinred'; iniciarSesion(c,null,0); pintarCuenta();
 }
 async function enviarCrear(){
   const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN');
   if(!v('cCodigo').trim()||!v('cGrupo').trim()||!v('cNombre').trim()||!u||!pw) return cErr('Llena todos los campos.');
   if(pw!==v('cPass2N')) return cErr('Las contraseñas no coinciden.');
-  cOcupado(true); const r=await llamar('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
+  cOcupado(true); const r=await buscarColegio('registrar',{codigo:v('cCodigo'),grupo:v('cGrupo'),nombre:v('cNombre'),usuario:u,pass:pw}); cOcupado(false);
   if(!r.ok) return cErr(r.codigo==='red'?msgRed(r,'Para crear el grupo necesitas internet.'):(r.error||'No se pudo crear el grupo.'));
   entrarCon(u,pw,r);
   // recién creado: invita a registrar a los compañeros (si no está preguntando por el progreso de invitado)
@@ -305,7 +332,9 @@ function pedirNuevaPass(u,r){
 function entrarCon(u,pw,r){
   if(r.debeCambiar) return pedirNuevaPass(u,r);
   const sal=sha256(Math.random()+'|'+Date.now()).slice(0,16);
-  const c=Object.assign({},leerCuentas()[u]||{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
+  // el mismo usuario puede existir en los dos colegios: de otra cuenta no se hereda nada
+  const g=leerCuentas()[u], mismo=g&&(g.colegio?g.colegio===COLEGIO:g.grupo===(r.perfil||{}).grupo);
+  const c=Object.assign({},mismo?g:{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
   closeModal(); estadoRed='ok';
   iniciarSesion(c,r.estado,r.actualizado);
 }

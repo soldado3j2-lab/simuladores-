@@ -19,7 +19,8 @@ button { cursor: pointer; min-height: 40px; border: 1.5px solid var(--borde); ba
 button:disabled { opacity: .45; cursor: not-allowed; } button:hover { border-color: #9aa6cf; } button:active { transform: translateY(1px); }
 :focus-visible { outline: 3px solid #5b8def; outline-offset: 2px; }
 header { display: flex; align-items: center; gap: 14px; padding: 10px 16px; flex-wrap: wrap; }
-h1 { font-size: 21px; color: var(--tinta); } h1 small { font-size: 13px; font-weight: 700; background: var(--ambar); border-radius: 99px; padding: 2px 9px; vertical-align: 2px; }
+h1 { font-size: 21px; color: var(--tinta); }
+#aJuegos:not([hidden]) { display: grid; place-items: center; width: 40px; height: 40px; margin-right: -4px; border: 1.5px solid var(--borde); border-radius: 12px; background: var(--papel); color: var(--tinta); font-size: 22px; font-weight: 700; text-decoration: none; } #aJuegos:hover { border-color: #9aa6cf; }
 nav { display: flex; gap: 6px; } .tab { border-radius: 99px; padding: 6px 18px; } .tab.on { background: var(--azul); border-color: var(--azul); color: #fff; }
 .chip { margin-left: auto; font-weight: 400; color: var(--texto); border-radius: 99px; } .chip b { font-variant-numeric: tabular-nums; } .chip.mal b { color: var(--rojo); } .chip.bien b { color: var(--verde); }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: 330px minmax(0, 1fr) 290px; gap: 12px; padding: 0 16px 14px; }
@@ -45,8 +46,8 @@ label.des { display: grid; grid-template-columns: 1fr auto; font-size: 15px; mar
 .chk { display: flex; align-items: center; gap: 9px; min-height: 40px; } .chk input { width: 20px; height: 20px; accent-color: var(--azul); }
 dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width: min(620px, 94vw); max-height: 90vh; color: inherit; } dialog::backdrop { background: #10123c99; } pre { background: #12173a; color: #e8ecff; border-radius: 12px; padding: 14px; font: 14px/1.45 ui-monospace, Consolas, monospace; overflow: auto; max-height: 58vh; white-space: pre-wrap; margin-top: 8px; }
 /* Qué se ve en cada pantalla */
-#hoja { display: none; } :is([data-p="misiones"], [data-p="torneo"]) :is(#lado, #escena, #info), [data-p="conectar"] :is(#escena, #info) { display: none; } :is([data-p="misiones"], [data-p="torneo"], [data-p="conectar"], [data-p="programar"]) #hoja { display: flex; flex-direction: column; min-width: 0; }
-:is([data-p="misiones"], [data-p="torneo"]) main { grid-template-columns: minmax(0, 1fr); } :is([data-p="misiones"], [data-p="torneo"]) #hoja { background: none; overflow: auto; display: block; } [data-p="conectar"] main { grid-template-columns: 320px minmax(0, 1fr); }
+#hoja { display: none; } :is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"]) :is(#lado, #escena, #info), [data-p="conectar"] :is(#escena, #info) { display: none; } :is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"], [data-p="conectar"], [data-p="programar"]) #hoja { display: flex; flex-direction: column; min-width: 0; }
+:is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"]) main { grid-template-columns: minmax(0, 1fr); } :is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"]) #hoja { background: none; overflow: auto; display: block; } [data-p="conectar"] main { grid-template-columns: 320px minmax(0, 1fr); }
 [data-p="programar"] main { grid-template-columns: 208px minmax(0, 1fr) minmax(330px, 31vw); grid-template-rows: minmax(0, 1fr) minmax(0, 1.05fr); } [data-p="programar"] :is(#lado, #hoja) { grid-row: 1 / 3; } [data-p="programar"] #escena { grid-column: 3; } [data-p="programar"] #info { grid-column: 3; max-height: none; } [data-p="programar"] #ayuda { display: none; }
 #mision { display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap; margin: 0 16px 10px; padding: 8px 14px; background: #fff3cf; border-radius: 12px; } #mision[hidden] { display: none; } #mision b { color: var(--tinta); } #mision span:nth-child(2) { flex: 1 1 300px; } .der { margin-left: auto; display: flex; gap: 6px; } #mision button, .barraC button { min-height: 34px; padding: 3px 11px; font-size: 14.5px; }
 /* Misiones */
@@ -73,7 +74,7 @@ dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width:
 @media (prefers-reduced-motion: reduce) { .pt.guia .t { animation: none; opacity: .8; } }
 @media (max-width: 1080px) { main { grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } #info { grid-column: 1 / 3; max-height: 34vh; } }
 @media (max-width: 720px) { body { overflow: auto; height: auto; } main { display: flex; flex-direction: column; } #escena { order: -1; height: 52vh; flex: none; position: sticky; top: 0; z-index: 2; } #lado, #info { overflow: visible; max-height: none; } #ayuda { display: none; } .chip { margin-left: 0; } }
-@media (max-width: 1080px) { [data-p="conectar"] main { grid-template: minmax(0, 1fr) / 250px minmax(0, 1fr); } :is([data-p="misiones"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } [data-p="programar"] main { grid-template: minmax(0, .8fr) minmax(0, 1fr) / 168px minmax(0, 1fr) 290px; } .viv small { display: block; margin: 0; } .ctl .ir { font-size: 16px; padding: 4px 8px; } .tab { padding: 6px 12px; } h1 small { display: none; } }
+@media (max-width: 1080px) { [data-p="conectar"] main { grid-template: minmax(0, 1fr) / 250px minmax(0, 1fr); } :is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } [data-p="programar"] main { grid-template: minmax(0, .8fr) minmax(0, 1fr) / 168px minmax(0, 1fr) 290px; } .viv small { display: block; margin: 0; } .ctl .ir { font-size: 16px; padding: 4px 8px; } .tab { padding: 6px 12px; } h1 small { display: none; } }
 @media (max-width: 720px) { [data-p="programar"] #escena { height: 34vh; } #tablero { width: 860px; height: auto; } .paleta { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; } .paleta h3 { grid-column: 1 / 3; } nav { flex-wrap: wrap; } #bloques { max-height: none; } [data-p="conectar"] #lado { order: -1; } }
 /* Sumo y robots compartidos */
 .seg { display: inline-flex; gap: 3px; background: #eef1fb; border-radius: 12px; padding: 3px; } div.seg { display: flex; margin-bottom: 14px; } div.seg button { flex: 1; } .seg button { border-color: transparent; background: none; min-height: 36px; padding: 4px 14px; margin: 0; border-radius: 10px; } .barraC p .seg button { margin: 0; } .seg .on { background: var(--azul); color: #fff; }
@@ -94,14 +95,28 @@ dialog { margin: auto; border: 0; border-radius: var(--r); padding: 20px; width:
 .llave { max-width: 1240px; margin: 0 auto 18px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; } .llave > div { background: var(--papel); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; justify-content: space-around; } h4 { font-size: 15px; color: var(--tinta); margin-top: 8px; }
 .podio { max-width: 1240px; margin: 0 auto 14px; background: var(--papel); border-radius: var(--r); padding: 16px; } .podio .logro { font-size: 26px; } .podio ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; } .podio li { background: #fff3cf; border-radius: 12px; padding: 9px 12px; } .podio b, .podio small { display: block; } .podio b { color: var(--tinta); font-size: 18px; } .podio small { font-size: 14px; }
 @media (max-width: 720px) { .llave { grid-auto-flow: row; } .cabT .seg button { padding: 4px 7px; font-size: 15px; } .cabT .der2 { margin-left: 0; } }
-@media (max-width: 1080px) { :is([data-p="misiones"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } }
+@media (max-width: 1080px) { :is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"]) main { grid-template: minmax(0, 1fr) / minmax(0, 1fr); } }
+/* Aprende */
+.lecs button { position: relative; } .lecs button b { padding-right: 78px; } .lecs .nota { position: absolute; top: 12px; right: 12px; } .lecs .nota b { padding: 0; } .av2 { color: var(--suave) !important; } .nota { flex: none; align-self: flex-start; background: #eef1fb; border-radius: 99px; padding: 2px 11px; font-size: 14.5px; font-weight: 400; color: var(--texto); white-space: nowrap; } .nota b { color: var(--tinta); font-size: 17px; } .nota.lista { background: #ddf5e4; }
+.lec { max-width: 980px; margin: 4px auto 30px; } .cabL { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 16px; margin-bottom: 12px; } .cabL > div:nth-child(2) { flex: 1 1 260px; } .cabL h2 { font-size: 24px; margin: 0; } .notaL { text-align: right; } .notaL small { display: block; font-size: 14px; color: var(--suave); margin-top: 4px; } .pesL { background: #dfe4f5; flex-wrap: wrap; } .pesL button { white-space: nowrap; }
+.pte { margin: 12px 4px; } #cuerpoL > .caja { margin-top: 12px; } .idea h3, .preg h3 { font-size: 18px; display: block; } .idea > p { max-width: 74ch; } .ejs, .par2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px 16px; margin-top: 12px; } .ejs > div { background: #eef1fb; border-radius: 12px; padding: 10px 14px; font-size: 15px; } .ejs > div:first-child { background: #fff3cf; } .ejs b:first-child { color: var(--tinta); } .ejs ul { padding-left: 18px; } .ejs li { margin-top: 4px; }
+.fijo { min-width: 0; } .fijo .bq { font-weight: 400; } .fijo .bq b { background: #fff; color: #1d2333; border-radius: 7px; padding: 0 7px; } .fijo .bq:not(.c) { width: fit-content; } .fijo .pila { min-height: 0; } .par2 pre { margin-top: 3px; padding: 10px 12px; } .par2 small { color: var(--suave); font-size: 14px; }
+.ir.corto { width: auto; padding: 6px 26px; } #cuerpoL > .mis { max-width: none; margin-top: 12px; } #cuerpoL > .que { font-size: 15.5px; margin: 12px 4px 0; } .niv { font-style: normal; font-weight: 700; font-size: 13.5px; border-radius: 99px; padding: 1px 10px; margin-left: 8px; background: #ddf5e4; color: #0e4d26; } .niv.medio { background: #fff3cf; color: #6b4a00; } .niv.dificil { background: #ffe3c7; color: #7a3a00; } .niv.extremo { background: #fde7e5; color: #7d1a14; }
+.ops { display: grid; gap: 7px; margin-top: 8px; } .ops button { text-align: left; font-weight: 400; color: var(--texto); min-height: 44px; } .ops .bien { background: #ddf5e4; border-color: var(--verde); opacity: 1; font-weight: 700; } .ops .mal { background: #fde7e5; border-color: var(--rojo); }
+.simF { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px 22px; align-items: center; } #sim svg { width: 100%; max-height: 270px; background: #f7f9ff; border-radius: 12px; display: block; } #sim .dos { margin: 10px 0; } #sim h4 { margin-bottom: 4px; } #sim label:not(.des):not(.chk) { display: block; font-size: 15px; margin-top: 8px; } .cajasV > div { background: #eef1fb; border-radius: 12px; padding: 10px 14px; } .cajasV strong { font-size: 24px; color: var(--tinta); font-variant-numeric: tabular-nums; } #sim .izq { font-weight: 400; } .fijo .bq.usa { box-shadow: 0 0 0 3px #4ce07a; }
+.casos { display: inline-flex; gap: 4px; } .casos button { min-width: 38px; padding: 4px 8px; } .barraC b.malo { color: var(--rojo); }
+/* Cuenta */
+.cta + .chip { margin-left: 0; } .cta { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cta b { color: var(--tinta); } .cam { display: block; margin-top: 10px; font-size: 15px; } .cam .nom { margin-top: 3px; } .err { color: var(--rojo); font-weight: 700; margin-top: 8px; } .err:empty { display: none; } .sec.corto { width: auto; margin: 4px 0 0 6px; min-height: 36px; padding: 3px 16px; min-width: 0; }
+abbr { text-decoration: none; } @media (max-width: 1500px) { header { gap: 10px; } h1 { font-size: 19px; } nav { gap: 4px; } .tab { padding: 6px 13px; } .cta { max-width: 190px; } .chip { padding: 6px 12px; } } body:is([data-p="misiones"], [data-p="aprende"], [data-p="torneo"], [data-p="conectar"]) #bPc { display: none; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Taller de Robots 3D <small>prueba técnica</small></h1>
-  <nav aria-label="Pantallas"><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button><button id="tTorneo" class="tab" data-ir="torneo">Torneo</button></nav>
-  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> cuadros por segundo</button>
+  <a id="aJuegos" href="../../" aria-label="Volver a todos los juegos" title="Todos los juegos" hidden>←</a>
+  <h1>Taller de Robots 3D</h1>
+  <nav aria-label="Pantallas"><button id="tAprende" class="tab" data-ir="aprende">Aprende</button><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button><button id="tTorneo" class="tab" data-ir="torneo">Torneo</button></nav>
+  <button id="bCuenta" class="chip cta" hidden></button>
+  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> <abbr title="Cuadros por segundo">FPS</abbr></button>
 </header>
 <div id="mision" hidden></div>
 <main>
@@ -1737,6 +1752,15 @@ if (typeof module !== "undefined") module.exports = Mundo3D;
 </script>
 <script>
 "use strict";
+const COLEGIOS = (typeof window !== "undefined" && window.COLEGIOS_PRUEBA) || [{"nombre": "Atenas School", "url": "https://script.google.com/macros/s/AKfycbynsM7ECBfursiPk3Vw-WUn_oAcRJpZH4hmxXEuljiXI4xzmZZoX_xMjbl3S-2jxVEL/exec"}, {"nombre": "INTIYAN", "url": "https://script.google.com/macros/s/AKfycbyi4yUPEJOdN7tBre39NKaNs_IG7VKqDTODh8lOwntr7VKQJ-PZw7fnFiHY22oUXQOE/exec"}];
+</script>
+<script>
+"use strict";
+/* GENERADO por tests/tabla_robo.js: misiones de Code Island con sus puntos (5: Desafío) y lecciones con sus preguntas y ejercicios */
+const ROBO = {"juegos":{"robo":{"p1":1,"p2":1,"pc1":1,"pc":1,"pc3":1,"ps1":1,"ps2":1,"ps3":1,"b1":3,"dpr":5,"ca":1,"cb":1,"cc1":1,"cc":1,"cc3":1,"cs1":1,"cs2":1,"cs3":1,"b2":3,"dcu":5,"ha":1,"hb":1,"hc1":1,"hc":1,"hc3":1,"hs1":1,"hs2":1,"hs3":1,"b3":3,"dhi":5,"fa":1,"fb":1,"fc1":1,"fc":1,"fc3":1,"fs1":1,"fs2":1,"fs3":1,"b4":3,"dfa":5,"n1":1,"n2":1,"n3":1,"n4":1,"n5":1,"n6":1,"n7":1,"b5":3,"crea":1,"da":1,"db":1,"dc1":1,"dc2":1,"dc3":1,"ds1":1,"ds2":1,"ds3":1,"b6":3,"dde":5,"na":1,"nb":1,"nc1":1,"nc2":1,"nc3":1,"ns1":1,"ns2":1,"ns3":1,"nj":3,"nde":5,"ka":1,"kb":1,"kc1":1,"kc2":1,"kc3":1,"ks1":1,"ks2":1,"ks3":1,"kj":3,"kde":5}},"lecs":{"pradera":[5,["ap_pr1","ap_pr2","ap_pr3","ap_pr4","ap_pr5"]],"cueva":[5,["ap_cu1","ap_cu2","ap_cu3","ap_cu4","ap_cu5"]],"hielo":[5,["ap_hi1","ap_hi2","ap_hi3","ap_hi4","ap_hi5"]],"fabrica":[5,["ap_fa1","ap_fa2","ap_fa3","ap_fa4","ap_fa5"]],"npc":[6,["ap_ta1","ap_ta2","ap_ta3","ap_ta4","ap_ta5"]],"desierto":[5,["ap_de1","ap_de2","ap_de3","ap_de4","ap_de5"]],"neon":[6,["ap_ne1","ap_ne2","ap_ne3","ap_ne4","ap_ne5"]],"cielo":[5,["ap_ci1","ap_ci2","ap_ci3","ap_ci4","ap_ci5"]],"kl_xy":[5,["kx_a1","kx_a2","kx_a3","kx_a4"]],"kl_bucle":[5,["kx_b1","kx_b2","kx_b3","kx_b4"]],"kl_var":[5,["kx_v1","kx_v2","kx_v3","kx_v4"]],"kl_ope":[5,["kx_o1","kx_o2","kx_o3","kx_o4"]],"kl_msg":[5,["kx_m1","kx_m2","kx_m3","kx_m4"]],"kl_hasta":[5,["kx_h1","kx_h2","kx_h3","kx_h4"]],"kl_fun":[5,["kx_f1","kx_f2","kx_f3","kx_f4"]],"br_dist":[5,["bx_d1","bx_d2","bx_d3","bx_d4"]],"br_ene":[5,["bx_e1","bx_e2","bx_e3","bx_e4"]],"br_msg":[5,["bx_m1","bx_m2","bx_m3","bx_m4"]],"br_est":[5,["bx_s1","bx_s2","bx_s3","bx_s4"]],"br_fun":[5,["bx_f1","bx_f2","bx_f3","bx_f4"]]}};
+</script>
+<script>
+"use strict";
 /* Piezas del robot. Medidas en metros y kilos; las de la pantalla, en centímetros.
    Cada pieza que cuesta puntos tiene ventajas y desventajas: no debe haber una que sea la mejor en todo (lo revisa tests/probar_taller.js).
    Las de estilo cuestan 0 puntos (menos las de adelante, que sirven en el sumo), pero pesan. Para agregar una pieza: una entrada aquí y su dibujo en 50-robot3d.js. */
@@ -2166,6 +2190,27 @@ const ARENAS = {
   giro: { nombre: "Esquina", salida: [-80, -45, 0], cintas: [], meta: { x: 10, y: 40, r: 20, quieto: true } },
   franja: { nombre: "Franja negra", salida: [-90, 0, 0], cintas: [[50, -40, 50, 40, 16]], meta: { x: 50, y: 0, r: 14, quieto: true, negro: true } },
 };
+/* Campos de los ejercicios de Aprende. pasa: círculos por los que hay que ir antes, en orden. zona: la raya negra también tiene que ser la de la meta.
+   blanco: detenerse fuera de lo negro. pared: { x, mueve(t) } mide y choca el sensor de distancia; cerca: [mín, máx] cm a los que hay que parar;
+   lejos: cm a los que hay que ir después de acercarse; sigue: segundos que hay que mantener la distancia */
+const rayaV = (x, w = 8) => [x, -45, x, 45, w], aFranja = (x) => ({ salida: [-90, 0, 0], cintas: [rayaV(x, 14)], meta: { x, y: 0, r: 14, quieto: true, negro: true } });
+const aCuenta = (L, k, mas = {}) => ({ salida: [-105, 0, 0], cintas: L.map(([x, w]) => rayaV(x, w)), meta: { x: L[k][0], y: 0, r: L[k][1] / 2 + 5, quieto: true, negro: true, zona: true, ...mas } });
+const aPared = (x, m, y0 = -100) => ({ salida: [y0, 0, 0], cintas: [], pared: { x, ...(m.mueve ? { mueve: m.mueve } : {}) }, meta: { x: 0, y: 0, r: 1, quieto: true, ...m, mueve: undefined } });
+Object.assign(ARENAS, {
+  e_cerca: { salida: [-90, 0, 0], cintas: [], meta: { x: 20, y: 0, r: 13, quieto: true } },
+  e_derecha: { salida: [-80, 45, 0], cintas: [], meta: { x: 10, y: -40, r: 18, quieto: true } },
+  e_vuelta: { salida: [-60, 0, 0], cintas: [], meta: { x: -55, y: 0, r: 15, quieto: true, pasa: [[55, 0, 13]] } },
+  e_cuadro: { salida: [-35, -35, 0], cintas: [], meta: { x: -35, y: -30, r: 20, quieto: true, pasa: [[35, -35, 20], [35, 35, 20], [-35, 35, 20]] } },
+  e_franja1: aFranja(35), e_franja2: aFranja(-25), e_franja3: aFranja(85),
+  ...Object.fromEntries([[-10], [55], [-50]].map(([x], i) => ["e_sale" + (i + 1), { salida: [-95, 0, 0], cintas: [[-119, 0, x, 0, 90]], meta: { x: 0, y: 0, r: 1, quieto: true, blanco: true, max: x + 45 } }])),
+  e_dos1: aCuenta([[-50, 8], [10, 8], [70, 8]], 1), e_dos2: aCuenta([[-60, 8], [50, 8], [95, 8]], 1), e_dos3: aCuenta([[0, 8], [40, 8], [90, 8]], 1),
+  e_tres1: aCuenta([[-60, 6], [-15, 24], [30, 6], [80, 10]], 2), e_tres2: aCuenta([[-60, 26], [0, 6], [18, 6], [70, 12]], 2), e_tres3: aCuenta([[-70, 6], [-40, 10], [40, 20], [90, 6]], 2),
+  e_regresa1: aCuenta([[-50, 8], [0, 8], [50, 8]], 0, { pasa: [[50, 0, 14]] }), e_regresa2: aCuenta([[-60, 8], [30, 8], [80, 8]], 0, { pasa: [[80, 0, 14]] }),
+  e_pared1: aPared(40, { cerca: [8, 30] }), e_pared2: aPared(95, { cerca: [8, 30] }), e_pared3: aPared(-20, { cerca: [8, 30] }),
+  e_suave1: aPared(90, { cerca: [4, 12] }), e_suave2: aPared(20, { cerca: [4, 12] }),
+  e_sigue1: aPared(-55, { sigue: 12, cerca: [8, 60], mueve: (t) => 12 * Math.max(0, Math.min(t - 1, 10)) }), e_sigue2: aPared(-15, { sigue: 12, cerca: [8, 60], mueve: (t) => 45 * Math.sin(t * 0.45) }, -50),
+  e_rebote1: aPared(70, { cerca: [0, 22], lejos: [60, 85] }), e_rebote2: aPared(20, { cerca: [0, 22], lejos: [60, 85] }),
+});
 /* Tableros de sumo (los simula 42-sumo.js). modo: solo, buscar, empujar o combate */
 const SUMO_R = 54, SUMO_BORDE = 4;
 Object.assign(ARENAS, {
@@ -2175,7 +2220,7 @@ const datosPista = (id) => (Object.prototype.hasOwnProperty.call(ARENAS, id) ? A
 function arenaLista(id) {
   const p = ARENAS[id]; if (p.sumo) return { id, abierta: true, sumo: p.sumo, cintas: [], enTierra: () => false, ejes: [], largo: 1, negro: (u, v) => (u * u + v * v < (SUMO_R - SUMO_BORDE) ** 2 ? 1 : 0) };
   const [x, y, a] = p.salida;
-  return { id, abierta: true, meta: p.meta, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
+  return { id, abierta: true, meta: p.meta, pared: p.pared, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
 }
 function curvaCerrada(p) {
   const P = p.puntos, n = P.length, C = [];
@@ -2215,14 +2260,18 @@ class Corredor {
     this.r = robot; this.f = fichaDe(robot); this.p = pista; this.sen = sensoresDe(robot).map((s) => ({ ...s, ve: 0 })); this.cto = cableado(robot);
     const s = pista.salida; this.a = s.a; const atras = pista.abierta ? 0 : robot.avance; this.x = s.x - Math.cos(s.a) * atras; this.y = s.y - Math.sin(s.a) * atras; /* los sensores empiezan sobre la salida */
     this.v = 0; this.w = 0; this.gi = 0; this.gd = 0; this.t = 0; this.n = 0; this.i = 0; this.punta = 0; this.fin = ""; this.derrapa = 0; this.tAv = 0; this.tq = 0;
-    this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin));
+    this.pinUs = (robot.prog && robot.prog.us) || US; this.cara = medidas(robot).xf - 0.5; this.leerSensores(); this.ard = new Arduino(programaDe(robot), (pin) => this.lee(pin), () => this.midePared()); this.paso_i = 0; this.motivo = ""; this.toco = false; this.siguio = 0;
   }
   leerSensores() { const c = Math.cos(this.a), s = Math.sin(this.a); for (const q of this.sen) q.ve = this.p.negro(this.x + (c * q.x - s * q.y) * 100, this.y + (s * q.x + c * q.y) * 100); }
   /* Lo que lee un pin: su sensor, si está encendido. Un pin suelto lee cualquier cosa, como en la placa real (aquí cambia solo, pero siempre igual) */
   lee(pin) { const id = this.cto.pinSensor[pin]; if (id && this.cto.sen[id]) { for (const q of this.sen) if ("s" + q.pin === id) return q.ve; } return ((this.n >> 5) + pin) % 3 === 0 ? 1 : 0; }
+  /* Con pared (ejercicios de Aprende): centímetros desde la cara del robot hasta ella, y dónde está ahora */
+  get paredX() { const w = this.p.pared; return w.x + (w.mueve ? w.mueve(this.t) : 0); }
+  get hueco() { return this.paredX - this.x - Math.cos(this.a) * this.cara; }
+  midePared() { if (!this.p.pared || !this.cto.mide(this.ard ? this.pinUs : [])) return 200; const c = Math.cos(this.a); return c < 0.3 ? 200 : Math.max(2, Math.min(200, Math.floor(this.hueco / c))); }
   paso() {
     if (this.fin) return;
-    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); if (this.cto.ard) this.ard.hasta(this.t * 1e6);
+    const f = this.f, h = PASO, tierra = this.p.enTierra(this.x, this.y); this.n++; this.t = this.n * h; this.leerSensores(); if (this.p.pared) this.dist = this.cto.us ? this.midePared() : 200; if (this.cto.ard) this.ard.hasta(this.t * 1e6);
     /* Motor de corriente continua: empuja según lo que falta para la velocidad que pide el programa; si pide menos, frena */
     const vi = this.v - (this.w * f.via) / 2, vd = this.v + (this.w * f.via) / 2, mu = f.agarre * (tierra ? 0.8 : 1), tope = (mu * f.traccion * f.masa * G) / 2;
     const F = (u, v) => Math.max(-tope, Math.min(tope, (f.par * (u - v / f.vmax)) / f.radio));
@@ -2237,11 +2286,23 @@ class Corredor {
     this.avanza();
     if (!this.fin && this.t >= TIEMPO_MAX) this.fin = "tiempo";
   }
+  /* Por qué no cuenta el lugar donde se detuvo (solo en los ejercicios de Aprende) */
+  dondeQuedo(m) {
+    const h = this.p.pared ? Math.round(this.hueco) : 0; if (m.lejos) return this.toco ? `Regresó, pero quedó a ${h} cm de la pared.` : `Quedó a ${h} cm de la pared sin haber llegado a menos de ${m.cerca[1]}.`; if (m.cerca) return `Se detuvo a ${h} cm de la pared.`;
+    if (m.pasa && this.paso_i < m.pasa.length) return m.negro ? "Se detuvo antes de llegar a la última franja." : "Se detuvo sin pasar por todos los círculos amarillos, en orden."; if (m.zona) return "Se detuvo, pero no sobre la franja que se pide."; return m.blanco ? "No se detuvo al salir de lo negro." : "";
+  }
+  /* ¿Está donde pide la meta? Los círculos de «pasa» se tocan antes y en orden */
+  enMeta(m, d, k, negro) {
+    const P = m.pasa || []; if (this.paso_i < P.length) { const [x, y, r] = P[this.paso_i]; if (Math.hypot(this.x + Math.cos(this.a) * k - x, this.y + Math.sin(this.a) * k - y) < r) this.paso_i++; return false; }
+    if (m.sigue) return false; if (m.lejos) { if (this.hueco <= m.cerca[1]) this.toco = true; return this.toco && this.hueco >= m.lejos[0] && this.hueco <= m.lejos[1]; }
+    if (m.cerca) return this.hueco >= m.cerca[0] && this.hueco <= m.cerca[1]; if (m.blanco) return !negro && this.x < m.max;
+    return m.negro ? negro && (!m.zona || Math.abs(this.x + this.r.avance - m.x) < m.r) : d < m.r;
+  }
   /* Avance sobre la línea: busca el punto más cercano solo un poco adelante, así nadie gana cortando camino */
   avanza() {
     if (this.p.abierta) { /* campo de misión: llegar a un lugar o detenerse en él */
-      const m = this.p.meta, k = this.r.avance / 2, d = Math.hypot(this.x + Math.cos(this.a) * k - m.x, this.y + Math.sin(this.a) * k - m.y), va = m.negro ? this.sen.some((s) => s.ve) : d < m.r, q = va && (!m.quieto || (Math.abs(this.v) < 0.02 && Math.abs(this.w) < 0.1));
-      this.tq = q ? this.tq + PASO : 0; this.tp = Math.abs(this.v) < 0.005 && Math.abs(this.w) < 0.02 ? (this.tp || 0) + PASO : 0; if (this.tq > (m.quieto ? QUIETO : 0)) this.fin = "llego"; else if (Math.abs(this.x) > MESA[0] / 2 || Math.abs(this.y) > MESA[1] / 2) this.fin = "fuera"; else if (this.tp > 3) this.fin = "quieto"; else if (this.t > 20) this.fin = "tiempo"; return;
+      const m = this.p.meta, k = this.r.avance / 2, d = Math.hypot(this.x + Math.cos(this.a) * k - m.x, this.y + Math.sin(this.a) * k - m.y), negro = this.sen.some((s) => s.ve), va = this.enMeta(m, d, k, negro), q = va && (!m.quieto || (Math.abs(this.v) < 0.02 && Math.abs(this.w) < 0.1));
+      this.tq = q ? this.tq + PASO : 0; this.tp = Math.abs(this.v) < 0.005 && Math.abs(this.w) < 0.02 ? (this.tp || 0) + PASO : 0; if (this.tq > (m.quieto ? QUIETO : 0)) this.fin = "llego"; else if (this.p.pared && this.hueco < 0.5) { this.fin = "fuera"; this.motivo = "Chocó con la pared. ¿Desde qué distancia empieza a frenar?"; } else if (m.sigue && (this.siguio = this.t > 1.5 ? this.siguio + PASO : 0) && (this.hueco < m.cerca[0] || this.hueco > m.cerca[1])) { this.fin = "fuera"; this.motivo = this.hueco < m.cerca[0] ? "Se acercó demasiado: a menos de " + m.cerca[0] + " cm." : "Se quedó atrás: a más de " + m.cerca[1] + " cm."; } else if (m.sigue && this.siguio >= m.sigue) this.fin = "llego"; else if (Math.abs(this.x) > MESA[0] / 2 || Math.abs(this.y) > MESA[1] / 2) this.fin = "fuera"; else if (this.tp > 3 && !m.sigue) { this.fin = "quieto"; this.motivo = this.punta < 0.01 ? "" : this.dondeQuedo(m); } else if (this.t > 20) this.fin = "tiempo"; return;
     }
     const E = this.p.ejes, n = E.length, px = this.x + Math.cos(this.a) * this.r.avance, py = this.y + Math.sin(this.a) * this.r.avance; let mejor = 1e9, mi = this.i;
     for (let k = Math.max(0, this.i - 8); k <= this.i + 14; k++) { const e = E[k % n], d = (e[0] - px) ** 2 + (e[1] - py) ** 2; if (d < mejor) { mejor = d; mi = k; } }
@@ -2778,7 +2839,9 @@ function escenaPista(id, robots) {
     for (let j = 0; j < 26; j++) { const a = az(j) * PI2, q = Math.sqrt(az(j + 40)) * r * 0.92, u = x + Math.cos(a) * q, v = y + Math.sin(a) * q; if (Math.abs(u) > W / 2 - 2 || Math.abs(v) > H / 2 - 2 || p.ejes.some((e) => (e[0] - u) ** 2 + (e[1] - v) ** 2 < 100)) continue; const t = 0.5 + az(j + 80) * 0.9; mt.torno([[t, 0], [t * 0.8, t * 0.6], [0, t * 0.8]], 6, "z", [u, v, 0], { c: ["#8A6A4A", "#9C9489", "#6F5A44"][j % 3], br: 0.05 }); }
   }); O.push(...mt.objetos());
   if (p.abierta) { /* campo de misión: rayas y un círculo de meta */
-    const m = p.meta; if (!m.negro) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    const m = p.meta; if (!m.negro && !m.blanco && !p.pared) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    for (const [x, y, r] of m.pasa || []) if (!m.negro) for (const [q, c, z] of [[r, "#E0A400", 0.03], [r - 1.6, "#FFF3CF", 0.07]]) O.push({ f: "cil", p: [x, y, z], t: [q * 2, q * 2, 0.04], c, sin: true });
+    if (p.pared) { grupos.pared = [0, 0, 0]; O.push({ f: "caja", p: [1.5, 0, 0], t: [3, 70, 16], c: "#C9553D", g: "pared", br: 0.2 }, { f: "caja", p: [1.5, 0, 16], t: [3.6, 71, 1.2], c: "#F4F3EE", g: "pared", br: 0.2 }); }
     for (const [x1, y1, x2, y2, w] of p.cintas) O.push({ f: "caja", p: [(x1 + x2) / 2, (y1 + y2) / 2, 0], t: [Math.hypot(x2 - x1, y2 - y1), w, 0.08], c: "#15171B", br: 0, rz: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, sin: true });
     robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
     return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: 1.12, dist: 300, centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
@@ -2864,6 +2927,196 @@ const faltaEnMision = (m, prog) => (m.exige ? m.exige(prog) : "");
 </script>
 <script>
 "use strict";
+/* Aprende: 7 lecciones con el mismo orden de Code Island (lo que ya sabes, la idea con ejemplos de la vida y del robot, el simulador, los ejercicios y el test).
+   Los conceptos van en el orden de las misiones («mis» dice en cuáles se practican) y una lección solo usa lo de ella o lo de las anteriores.
+   ej: ejercicios, de fácil a extremo. Son misiones con un robot de clase que ya viene armado, igual para todos: no tocan el robot del estudiante.
+     campos: se gana en todos (la franja o la pared cambian de lugar, así no sirve memorizar tiempos). prog: "aparte" (lo hace el estudiante; «inicial» es con lo que empieza) o "fijo".
+     cables(): con los que empieza; si no hay, vienen puestos y no se cambian. tope: máximo de bloques. antes: segundos. Sus soluciones van en tests/soluciones-aprende.js, que es privado.
+   test: la primera opción es la correcta (en pantalla salen mezcladas).
+   NOTA de cada lección, sobre 10 y del grupo: preguntas bien al primer intento + ejercicios ganados, sobre el total. */
+const ROBOT_A = { nombre: "Robot de clase", color: "#2E6FCE", color2: "#F5C518", chasis: "redondo", ruedas: "medianas", motores: "medios", bateria: "pilas", apoyo: "bola", controlador: "l298", cara: "sapo", sensores: 2, separacion: 5, avance: 11 };
+const ROBOT_1 = { ...ROBOT_A, sensores: 1, cara: "visor" }, ROBOT_D = { ...ROBOT_A, dist: 1, cara: "antenas" }, ROBOT_S = { ...ROBOT_A, chasis: "ancho", ruedas: "anchas", motores: "fuertes", dist: 1, herramienta: "pala", cara: "monstruo" };
+const NIVELES_A = { facil: "Fácil", medio: "Medio", dificil: "Difícil", extremo: "Extremo" };
+/* Lo que debe usar un programa */
+const usaVariable = (p) => { let lee = false; const V = variablesDe(p); recorreProg(p, (b) => { for (const v of [b.cond && b.cond.l, b.cond && b.cond.r, b.i, b.d]) if (v && v.k === "var" && V.includes(v.name)) lee = true; }); return lee; };
+const pideVar = (p) => (usaVariable(p) ? "" : "Llegó, pero falta usar una variable: guárdale un valor y léela en un «si» o en «mover»."), pideSensor = (p) => (pinesLeidos(p).length ? "" : "Llegó, pero falta usar «si» con un sensor: el robot tiene que decidir solo.");
+const pideDist = (p) => (mideDistancia(p) ? "" : "Llegó, pero falta usar «si distancia»."), pideZonas = (p) => pideDist(p) || (cuentaBloques(p, "ifx") > 1 ? "" : "Llegó, pero solo con dos zonas. Falta la del medio: cerca, despacio."), pideRep = (p) => (cuentaBloques(p, "rep") ? "" : "Llegó, pero falta usar «repetir veces»: los cuatro lados son iguales.");
+/* Cables de un robot de clase con cambios: q = {cable viejo: null (sin él) o su otro extremo} */
+const cablesCon = (q, n = 2) => cablesBase(n).flatMap(([a, b, c]) => { const k = a + ">" + b; return k in q ? (q[k] ? [[a, q[k], c]] : []) : [[a, b, c]]; });
+const RECTO = () => limpiarProg({ loop: bMover(150, 150) }), bRep = (n, body) => ({ type: "rep", n, body }), bPon = (name, v) => ({ type: "set", name, v: typeof v === "number" ? bNum(v) : v }), bSuma = (name, n) => ({ type: "add", name, n }), bVar = (name) => ({ k: "var", name }), bEs = (name, op, n) => ({ l: bVar(name), op, r: bNum(n) });
+const dosSensores = (a, b) => limpiarProg({ loop: [bSi(bNegro(2), bMover(...a), [bSi(bNegro(3), bMover(...b), bMover(150, 150))])] });
+
+const LECCIONES = [
+  { id: "tr_energia", corto: "Circuito", titulo: "Energía y órdenes", pregunta: "¿Por qué un robot con batería nueva puede no moverse?", mis: ["energia", "ruedas"], sim: "energia",
+    antes: "Ya prendiste un LED: la corriente salía de un lado, pasaba por él y volvía. Un robot es lo mismo, con más caminos.", luego: "En la lección 2 decides cuánta fuerza recibe cada rueda y durante cuánto tiempo.",
+    entiende: [
+      { h: "La energía va y vuelve", t: "La corriente sale del <b>+</b> de la batería, pasa por cada placa y vuelve por el <b>−</b> (GND). Si falta uno de los dos caminos, no hay circuito y nada se enciende.", vida: ["Una manguera sin agua en el tanque no moja, y una con la punta tapada tampoco.", "El bus que baja a la terminal tiene que poder regresar, o la ruta se corta."], robot: ["El + de la batería va al controlador y a VIN del Arduino.", "El − de los dos se une en GND. Así todos miden los voltajes desde el mismo punto."] },
+      { h: "Unos cables llevan fuerza y otros, órdenes", t: "Un pin del Arduino solo da una <b>señal</b>: aguanta muy poca corriente (40 mA como máximo). El motor pide mucho más. Por eso hay un <b>controlador</b>: recibe la orden del pin y entrega la fuerza de la batería.", vida: ["El interruptor del pasillo lo mueves con un dedo, pero la luz la pone la red eléctrica.", "El director dice cuándo, pero la que carga las cajas es la grúa."], robot: ["Órdenes: pines 5, 6, 9 y 10 hacia IN1, IN2, IN3 e IN4.", "Fuerza: OUT1 y OUT2 a un motor, OUT3 y OUT4 al otro."] },
+      { h: "El sentido depende de los dos cables", t: "Un motor de corriente continua gira hacia un lado si la corriente entra por una pata y hacia el otro si entra por la contraria. Si <b>intercambias sus cables</b>, gira al revés.", vida: ["Una pila puesta al revés en un carrito lo hace andar para atrás."], robot: ["Si el robot da vueltas en su sitio cuando debería ir recto, una rueda tiene los cables cambiados."] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Falta un camino", meta: "Este robot no enciende. Falta un solo cable: encuéntralo y llega al círculo verde.", pista: "La batería tiene + y −. Sigue con el dedo el camino de cada uno hasta el Arduino.", donde: "conectar", campo: "recta", prog: "fijo", programa: RECTO, cables: () => cablesCon({ "drv:GND>uno:GND1": null }) },
+      { nivel: "medio", nombre: "Una rueda dormida", meta: "Solo gira la rueda izquierda. Faltan dos cables en el lado derecho.", pista: "La rueda derecha necesita la fuerza (sus dos patas a OUT3 y OUT4) y la orden (el pin 9 en IN3).", donde: "conectar", campo: "recta", prog: "fijo", programa: RECTO, cables: () => cablesCon({ "md:+>drv:OUT3": null, "uno:9>drv:IN3": null }) },
+      { nivel: "dificil", nombre: "Marcha atrás", meta: "El programa dice «adelante» y el robot retrocede. Arréglalo sin tocar el programa. Aquí la revisión automática está apagada.", pista: "Las dos ruedas giran al revés. ¿Qué dos cables hay que intercambiar en cada motor?", donde: "conectar", campo: "recta", prog: "fijo", programa: RECTO, sinRevision: true, cables: () => cablesCon({ "mi:+>drv:OUT1": "drv:OUT2", "mi:−>drv:OUT2": "drv:OUT1", "md:+>drv:OUT3": "drv:OUT4", "md:−>drv:OUT4": "drv:OUT3" }) },
+      { nivel: "extremo", nombre: "Tablero vacío", meta: "Conecta todo desde cero y llega al círculo. Los sensores no hacen falta.", pista: "Hazlo en orden: primero la energía (4 cables), luego los motores (4) y al final las órdenes (4).", donde: "conectar", campo: "recta", prog: "fijo", programa: RECTO, cables: () => [] },
+    ],
+    test: [
+      { p: "Un robot tiene el + de la batería conectado, pero el − suelto. ¿Qué pasa?", o: ["No enciende: la corriente no tiene por dónde volver", "Enciende, pero con la mitad de fuerza", "Enciende normal: el − es solo de seguridad"], x: "Sin camino de regreso no hay circuito." },
+      { p: "¿Por qué el motor no va directo a un pin del Arduino?", o: ["Porque pide más corriente de la que un pin puede dar", "Porque el pin solo funciona con sensores", "Porque el motor necesita una señal más lenta"], x: "El pin da la orden; el controlador entrega la fuerza de la batería." },
+      { p: "El robot debería ir recto, pero gira en su sitio. ¿Qué revisas primero?", o: ["Si un motor tiene sus dos cables intercambiados", "Si la batería está descargada", "Si el sensor izquierdo está encendido"], x: "Una rueda va hacia adelante y la otra hacia atrás: el sentido depende de los dos cables del motor." },
+      { p: "¿A dónde va el cable del pin 5 del Arduino?", o: ["A una entrada (IN) del controlador", "A una salida (OUT) del controlador", "Al + del motor"], x: "Por IN entran las órdenes. Por OUT sale la fuerza." },
+      { p: "¿Para qué se unen el GND del Arduino y el GND del controlador?", o: ["Para que los dos midan los voltajes desde el mismo punto", "Para que la batería dure más", "Para que el motor gire al otro lado"], x: "Sin un GND común, el controlador no entiende las señales del Arduino." },
+    ] },
+  { id: "tr_ruedas", corto: "Movimiento", titulo: "Fuerza, tiempo y orden", pregunta: "¿Cómo gira un robot que no tiene volante?", mis: ["ruedas", "parar"], sim: "ruedas",
+    antes: "Ya sabes qué cable lleva la orden y cuál lleva la fuerza. Ahora escribes las órdenes.", luego: "En la lección 3 el robot deja de moverse a ciegas y decide con sus sensores.",
+    entiende: [
+      { h: "PWM: prender y apagar muy rápido", t: "Un pin solo sabe estar prendido o apagado. Con <b>PWM</b> se prende y se apaga cientos de veces por segundo, y el motor siente el promedio. El número va de <b>0</b> (siempre apagado) a <b>255</b> (siempre prendido). En «mover», un número negativo es hacia atrás.", vida: ["Si abres y cierras la llave muy rápido, el balde se llena a media velocidad."], robot: ["127 es más o menos la mitad del tiempo prendido.", "Con un número muy bajo el motor no logra vencer el roce y el robot no arranca."], b: () => bMover(150, 150) },
+      { h: "Gira por la diferencia", t: "El robot dobla cuando una rueda avanza más que la otra, y dobla <b>hacia la rueda lenta</b>. Cuanta más diferencia, más cerrada es la curva.", vida: ["Al remar solo con el remo derecho, la canoa se va a la izquierda."], robot: ["80 y 200: curva abierta a la izquierda.", "0 y 150: gira sobre la rueda izquierda.", "−150 y 150: gira en su sitio."], b: () => bMover(0, 150) },
+      { h: "Una orden dura hasta la siguiente", t: "Los bloques se cumplen <b>de arriba hacia abajo</b>. «mover» no dice cuánto tiempo: la rueda sigue igual hasta que llegue otra orden. El tiempo lo pone «<b>esperar</b>».", vida: ["Una receta: poner la olla, esperar 10 minutos, apagar. Si te saltas el «esperar», no se cocina."], robot: ["Avanza 1 segundo, gira medio segundo y se detiene."], b: () => [...bMover(150, 150), ...bEspera(1), ...bMover(0, 150), ...bEspera(0.5), ...bMover(0, 0)] },
+      { h: "Repetir lo que es igual", t: "Si una parte se hace varias veces, no la copies: ponla dentro de «<b>repetir veces</b>». El programa queda corto y, si cambias un número, cambia en todas las vueltas.", vida: ["«Haz 10 sentadillas» en vez de decir «sentadilla» 10 veces."], robot: ["Dos tramos con su giro forman medio cuadrado; cuatro, el cuadrado completo."], b: () => [bRep(2, [...bMover(150, 150), ...bEspera(1), ...bMover(0, 150), ...bEspera(0.5)])] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Frena a tiempo", meta: "Avanza y detente dentro del círculo verde.", pista: "En «al empezar»: mover, esperar y detener ruedas. Si te quedas corto, sube el tiempo; si te pasas, bájalo.", donde: "programar", campo: "e_cerca", bloques: ["mover", "wait"] },
+      { nivel: "medio", nombre: "Esquina a la derecha", meta: "Avanza, gira a la derecha y detente dentro del círculo.", pista: "Dobla hacia la rueda lenta: para ir a la derecha, la derecha va más despacio. Ajusta primero el giro y después los tramos.", donde: "programar", campo: "e_derecha", bloques: ["mover", "wait"] },
+      { nivel: "dificil", nombre: "Ida y vuelta", meta: "Toca el círculo amarillo, regresa en reversa y detente en el verde.", pista: "Los números negativos van hacia atrás. Al cambiar de sentido el robot tarda en frenar: el regreso no dura lo mismo que la ida.", donde: "programar", campo: "e_vuelta", bloques: ["mover", "wait"] },
+      { nivel: "extremo", nombre: "El cuadrado", meta: "Pasa por las tres esquinas amarillas en orden y detente en la verde. Máximo 6 bloques.", pista: "Un lado es avanzar y girar 90 grados. Si el giro te sale de 80 o de 100, el error se suma en cada esquina: ajústalo con centésimas de segundo.", donde: "programar", campo: "e_cuadro", bloques: ["mover", "wait", "rep"], tope: 6, exige: pideRep },
+    ],
+    test: [
+      { p: "Con «mover izquierda 200, derecha 80», ¿hacia dónde va el robot?", o: ["Hace una curva a la derecha", "Hace una curva a la izquierda", "Va recto, pero más lento"], x: "Dobla hacia la rueda lenta, que es la derecha." },
+      { p: "¿Qué hace un pin con PWM en 127?", o: ["Está prendido cerca de la mitad del tiempo", "Da la mitad del voltaje sin apagarse nunca", "Se prende 127 veces y se detiene"], x: "Se prende y se apaga muy rápido; el motor siente el promedio." },
+      { p: "Un programa dice: mover 150 y 150, mover 0 y 0. No hay ningún «esperar». ¿Qué ves?", o: ["Casi nada: la segunda orden llega enseguida", "Avanza un segundo y se detiene", "Avanza sin parar"], x: "Sin «esperar», entre una orden y la otra pasan milésimas de segundo." },
+      { p: "¿Cómo haces que el robot gire en su sitio?", o: ["Una rueda hacia adelante y la otra hacia atrás", "Las dos ruedas en 0", "Las dos ruedas en 255"], x: "Con números opuestos, el centro del robot no avanza." },
+      { p: "Quieres que avance 4 tramos con un giro después de cada uno. ¿Qué conviene?", o: ["Poner un tramo y un giro dentro de «repetir 4 veces»", "Copiar los bloques 4 veces", "Poner «esperar 4 segundos» al final"], x: "Es más corto y, si cambias un tiempo, cambia en los cuatro." },
+    ] },
+  { id: "tr_ver", corto: "Sensor IR", titulo: "Ver y decidir", pregunta: "¿Cómo sigue una línea un robot que no tiene ojos?", mis: ["ver", "seguir"], sim: "ver",
+    antes: "Tu robot ya se mueve, pero a ciegas: si la meta cambia de lugar, tus tiempos dejan de servir.", luego: "En la lección 4 el robot recuerda lo que vio cuando ya no lo está viendo.",
+    entiende: [
+      { h: "El sensor IR ve luz que tú no ves", t: "Manda luz infrarroja hacia el piso y mira cuánta regresa. El blanco la refleja y el negro se la traga. Entrega solo dos valores: <b>ALTA</b> sobre negro y <b>BAJA</b> sobre blanco.", vida: ["Una camiseta negra al sol se calienta más: se queda con la luz.", "La puerta del centro comercial se abre porque algo cambió delante de su sensor."], robot: ["Los sensores van adelante de las ruedas para avisar antes de llegar.", "Mira los «Sensores en vivo» antes de programar: primero ves el dato y luego lo usas."] },
+      { h: "«si… si no» escoge un camino", t: "La pregunta tiene dos respuestas: sí o no. Se cumple <b>una sola</b> de las dos partes, nunca las dos.", vida: ["Si llueve, llevo paraguas; si no, llevo gorra."], robot: ["Si el pin 2 ve negro, se detiene; si no, avanza."], b: () => [bSi(bNegro(2), bMover(0, 0), bMover(130, 130))] },
+      { h: "Preguntar todo el tiempo", t: "Dentro de «<b>repetir siempre</b>» el robot pregunta miles de veces por segundo. En «al empezar» preguntaría una sola vez, antes de moverse. Ojo con «esperar»: mientras espera, <b>no mira</b>.", vida: ["Al cruzar la calle miras varias veces, no solo cuando sales de la casa."], robot: ["Con un «esperar 1 segundo» adentro, el robot pasa por encima de la línea sin verla."] },
+      { h: "Dos sensores, tres casos", t: "Con un «si» dentro de otro se separan tres casos: la línea está a la izquierda, está a la derecha o está en el medio. Si la ve el izquierdo, hay que girar a la <b>izquierda</b>.", vida: ["El conductor corrige hacia el lado por el que se le acerca la línea del carril."], robot: ["Pin 2: sensor izquierdo. Pin 3: sensor derecho."], b: () => [bSi(bNegro(2), bMover(0, 140), [bSi(bNegro(3), bMover(140, 0), bMover(150, 150))])] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Frena en lo negro", meta: "Detente sobre la franja negra. En cada caso está en otro lugar: con tiempos no se puede.", pista: "Dentro de «repetir siempre»: si el pin 2 ve negro, detener; si no, avanzar.", donde: "programar", campos: ["e_franja1", "e_franja2", "e_franja3"], bloques: ["mover", "wait", "ifx"], exige: pideSensor },
+      { nivel: "medio", nombre: "Sal de lo negro", meta: "Empiezas dentro de una zona negra. Avanza y detente apenas salgas a lo blanco.", pista: "Es la pregunta al revés: ¿qué hace mientras ve negro?, ¿y cuando ve blanco?", donde: "programar", campos: ["e_sale1", "e_sale2", "e_sale3"], bloques: ["mover", "wait", "ifx"], exige: pideSensor },
+      { nivel: "dificil", nombre: "Un solo ojo", meta: "Da la vuelta al óvalo con un robot que tiene un solo sensor, en el pin 2.", pista: "Con un sensor no se sigue la línea, se sigue su borde: si ve negro gira un poco a un lado y si ve blanco, al otro.", robot: ROBOT_1, donde: "programar", campo: "ovalo", bloques: ["mover", "wait", "ifx"], exige: pideSensor },
+      { nivel: "extremo", nombre: "Esquinas de 90 grados", meta: "Completa la pista Esquinas con dos sensores y sin variables.", pista: "En una esquina cerrada no alcanza con frenar una rueda: ponla en reversa. Y baja la velocidad en las rectas.", donde: "programar", campo: "esquinas", bloques: ["mover", "wait", "ifx"], exige: pideSensor },
+    ],
+    test: [
+      { p: "El sensor está sobre la línea negra. ¿Qué entrega?", o: ["ALTA, porque el negro no devuelve la luz", "BAJA, porque el negro no devuelve la luz", "Un número entre 0 y 255"], x: "En este módulo, sin luz de regreso la salida queda en ALTA." },
+      { p: "La línea la ve el sensor izquierdo. ¿Hacia dónde gira el robot?", o: ["A la izquierda, para volver a dejarla en el medio", "A la derecha, para alejarse de ella", "Sigue recto hasta que la vean los dos"], x: "Si la línea está a la izquierda, el robot se fue hacia la derecha." },
+      { p: "Pones el «si» en «al empezar» y no en «repetir siempre». ¿Qué pasa?", o: ["Pregunta una sola vez y después ya no mira", "Funciona igual, pero más rápido", "Pregunta solo cuando el sensor cambia"], x: "«Al empezar» se hace una vez. Para vigilar hay que repetir." },
+      { p: "El robot pasa por encima de la línea sin detenerse. Su programa tiene «esperar 1 segundo» en el bucle. ¿Por qué?", o: ["Mientras espera no lee el sensor", "«esperar» apaga los sensores", "El segundo hace que las ruedas aceleren"], x: "Durante la espera el programa no avanza y nadie hace la pregunta." },
+      { p: "En un «si… si no», ¿cuántas de las dos partes se cumplen en cada vuelta?", o: ["Una sola", "Las dos, primero una y luego la otra", "Ninguna, si el sensor ve blanco"], x: "Si la respuesta es sí, va la primera; si es no, la segunda." },
+    ] },
+  { id: "tr_memoria", corto: "Variables", titulo: "Recordar y contar", pregunta: "¿Cómo sabe el robot algo que ya no está viendo?", mis: ["memoria"], sim: "memoria",
+    antes: "Con «si» el robot reacciona a lo que ve en ese instante. Si deja de ver la línea, no sabe por dónde se fue.", luego: "En la lección 5 usas todo esto para encontrar qué anda mal en un robot.",
+    entiende: [
+      { h: "Una variable es una caja con nombre", t: "Guarda <b>un</b> número. «poner» cambia lo que hay adentro y borra lo anterior; «sumar a» le agrega. Leerla no la vacía.", vida: ["El marcador del estadio: muestra 2 hasta que alguien lo cambia a 3."], robot: ["Usa nombres que digan qué guarda: «lado», «franjas», «velocidad»."], b: () => [bPon("velocidad", 150), { type: "mover", i: bVar("velocidad"), d: bVar("velocidad") }] },
+      { h: "Recordar lo que pasó", t: "Cuando el sensor ve algo, guárdalo. Después decide con la variable, aunque el sensor ya no vea nada.", vida: ["Pones una marca en el libro: mañana sabes en qué página ibas."], robot: ["«lado» vale 1 si la línea se fue por la izquierda y 2 si se fue por la derecha."], b: () => [bSi(bNegro(2), [bLado(1)]), bSi(bEsLado(1), bMover(0, 140), bMover(150, 150))] },
+      { h: "Contar una vez cada cosa", t: "El bucle da miles de vueltas mientras el sensor está sobre una franja. Si sumas en cada vuelta, una franja cuenta por cientos. Hay que sumar solo <b>cuando empieza</b>: otra variable recuerda si ya la contaste, y se borra al volver a lo blanco.", vida: ["El torniquete del estadio cuenta a cada persona una vez, aunque se quede parada ahí."], robot: ["«encima» vale 1 mientras el robot sigue sobre la misma franja."], b: () => [bSi(bNegro(2), [bSi(bEs("encima", "==", 0), [bSuma("franjas", 1), bPon("encima", 1)])], [bPon("encima", 0)])] },
+      { h: "Valores iniciales", t: "Pon el valor con el que empieza cada variable en «<b>al empezar</b>». Si lo pones en «repetir siempre», vuelve a cero en cada vuelta y nunca cuenta.", vida: ["El árbitro pone el marcador en 0 a 0 antes del partido, no después de cada gol."], robot: ["franjas = 0 y encima = 0, una sola vez."] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Velocidad con nombre", meta: "Llega al círculo y detente en él. La velocidad debe salir de una variable.", pista: "Crea la variable con «poner». Después, en «mover», cambia «número» por el nombre de tu variable.", donde: "programar", campo: "e_cerca", bloques: ["mover", "wait", "set", "add"], exige: pideVar },
+      { nivel: "medio", nombre: "La segunda franja", meta: "Pasa la primera franja y detente sobre la segunda. En cada caso están en otro lugar.", pista: "Suma 1 al ver negro y espera un momento para salir de la franja antes de volver a mirar. Cuando la variable llegue a 2, detente.", donde: "programar", campos: ["e_dos1", "e_dos2", "e_dos3"], bloques: ["mover", "wait", "ifx", "set", "add"], exige: pideVar },
+      { nivel: "dificil", nombre: "Anchas y angostas", meta: "Detente sobre la tercera franja. Unas miden 6 cm y otras 26: esperar un tiempo fijo no alcanza.", pista: "Usa dos variables: «franjas» para contar y «encima» para no contar dos veces la misma. Solo suma si encima es 0.", donde: "programar", campos: ["e_tres1", "e_tres2", "e_tres3"], bloques: ["mover", "wait", "ifx", "set", "add"], exige: pideVar },
+      { nivel: "extremo", nombre: "Tres de ida, dos de vuelta", meta: "Cuenta hasta la tercera franja, regresa en reversa y detente sobre la primera.", pista: "No dejes de contar al regresar: la tercera es la 3, la del medio será la 4 y la primera, la 5. La variable te dice en qué etapa va.", donde: "programar", campos: ["e_regresa1", "e_regresa2"], bloques: ["mover", "wait", "ifx", "set", "add"], exige: pideVar },
+    ],
+    test: [
+      { p: "«franjas» vale 3. Pones «poner franjas en 1» y luego «sumar a franjas 1». ¿Cuánto vale?", o: ["2", "4", "5"], x: "«poner» borra el 3 y deja 1. Después suma 1." },
+      { p: "El robot suma 1 cada vez que ve negro, sin nada más. Pasa por una sola franja y la variable marca 412. ¿Por qué?", o: ["El bucle dio 412 vueltas mientras estaba encima", "El sensor está dañado", "La variable empezó en 411"], x: "Hay que contar cuando empieza la franja, no en cada vuelta." },
+      { p: "¿Dónde va «poner franjas en 0»?", o: ["En «al empezar»", "En «repetir siempre»", "Dentro del «si» que ve negro"], x: "Se pone una sola vez. Dentro del bucle volvería a cero a cada rato." },
+      { p: "El robot perdió la línea y ningún sensor la ve. ¿Qué lo ayuda a volver?", o: ["Una variable que guardó por qué lado la vio por última vez", "Leer los sensores más rápido", "Subir la velocidad para encontrarla antes"], x: "El sensor habla del presente; la variable, de lo que pasó." },
+      { p: "¿Qué nombre de variable ayuda más a quien lea tu programa?", o: ["ultimoLado", "x", "variable1"], x: "Un buen nombre dice qué guarda." },
+    ] },
+  { id: "tr_fallas", corto: "Fallas", titulo: "Encontrar la falla", pregunta: "Si el robot no hace lo que quieres, ¿por dónde empiezas?", mis: ["arreglar"], sim: "fallas",
+    antes: "Ya sabes conectar, mover, decidir y recordar. Eso son muchos lugares donde algo puede salir mal.", luego: "En la lección 6 agregas un sensor que no dice sí o no: entrega un número.",
+    entiende: [
+      { h: "Mira antes de cambiar", t: "Primero describe <b>qué hace</b> el robot y <b>qué debería hacer</b>. «No sirve» no ayuda. «Gira a la izquierda cuando la línea está a la derecha» ya dice dónde buscar.", vida: ["El médico pregunta dónde duele antes de recetar."], robot: ["Prueba en «Lento» y mira los sensores y las ruedas en vivo."] },
+      { h: "Una causa, una prueba", t: "Piensa qué cable o qué bloque explicaría eso. Cambia <b>una sola cosa</b> y prueba. Si cambias tres a la vez y funciona, no sabes cuál era; y si empeora, tampoco.", vida: ["Si la linterna no prende, cambias la pila. Si sigue igual, pruebas el foco."], robot: ["Si el cambio no ayudó, usa «Deshacer» antes de probar otra idea."] },
+      { h: "¿Es cable o es código?", t: "Divide el problema. Si el <b>sensor en vivo</b> marca mal, la falla está en los cables: el programa todavía no hizo nada. Si el sensor marca bien y las ruedas hacen otra cosa, mira el <b>programa</b> o los cables de los motores.", vida: ["Si la canción suena mal en todos los parlantes, el problema es el archivo, no el parlante."], robot: ["Sin dato («—»): al sensor le falta energía o su cable OUT.", "Dato en el pin equivocado: los OUT están cambiados.", "Rueda al revés: cables del motor cambiados o un signo en el programa."] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Se va para el otro lado", meta: "El programa está bien, pero el robot huye de la línea. Hay una falla en los cables.", pista: "Pon una prueba en «Lento». Cuando la línea está a la izquierda, ¿qué pin avisa? El programa dice: izquierdo en 2 y derecho en 3.", donde: "conectar", campo: "ovalo", prog: "fijo", sinRevision: true, programa: () => dosSensores([0, 140], [140, 0]), cables: () => cablesCon({ "s2:OUT>uno:2": "uno:3", "s3:OUT>uno:3": "uno:2" }) },
+      { nivel: "medio", nombre: "Bien conectado, mal pensado", meta: "Los cables están bien. La falla está en el programa: encuéntrala y completa el óvalo.", pista: "Lee el programa como si fueras el robot: «si el izquierdo ve negro…». ¿Hacia qué lado gira con esos números?", donde: "programar", campo: "ovalo", bloques: ["mover", "wait", "ifx"], inicial: () => dosSensores([140, 0], [0, 140]) },
+      { nivel: "dificil", nombre: "Una de cada una", meta: "Hay una falla en los cables y otra en el programa. Arregla las dos y completa el óvalo.", pista: "Primero los cables: ¿las dos ruedas giran hacia donde dice su número? Después lee los números de cada «mover»: ¿con todos dobla?", donde: "programar", campo: "ovalo", sinRevision: true, bloques: ["mover", "wait", "ifx"], inicial: () => dosSensores([140, 140], [140, 0]), cables: () => cablesCon({ "md:+>drv:OUT3": "drv:OUT4", "md:−>drv:OUT4": "drv:OUT3" }) },
+      { nivel: "extremo", nombre: "El robot del curso anterior", meta: "Lo encontraste en una caja y nadie sabe qué tiene. Haz que complete la Serpiente.", pista: "Son cuatro fallas: dos en los cables y dos en el programa. Anota cada una cuando la encuentres. Empieza por lo que ni siquiera se enciende.", donde: "programar", campo: "serpiente", sinRevision: true, bloques: ["mover", "wait", "ifx"], inicial: () => limpiarProg({ loop: [bSi(bNegro(2), bMover(0, 140), [bSi(bNegro(4), bMover(140, 0), bMover(110, 110))]), ...bEspera(0.5)] }), cables: () => cablesCon({ "s2:−>r-:3": null, "mi:+>drv:OUT1": "drv:OUT2", "mi:−>drv:OUT2": "drv:OUT1" }) },
+    ],
+    test: [
+      { p: "En «Sensores en vivo» el izquierdo marca «—» todo el tiempo. ¿Dónde buscas?", o: ["En los cables de ese sensor", "En el «si» del programa", "En los motores"], x: "Ni siquiera hay dato: el programa todavía no tiene la culpa." },
+      { p: "Tienes tres ideas de qué puede estar mal. ¿Qué haces?", o: ["Cambio una, pruebo y miro si mejora", "Cambio las tres y pruebo una vez", "Borro todo y empiezo de nuevo"], x: "Con un cambio a la vez sabes cuál era la causa." },
+      { p: "¿Cuál descripción ayuda más a encontrar la falla?", o: ["«La rueda derecha gira hacia atrás cuando el programa dice 150»", "«El robot está loco»", "«Ayer sí funcionaba»"], x: "Dice qué hace, qué debería hacer y en qué parte." },
+      { p: "El sensor marca bien, pero el robot gira al lado contrario. ¿Qué es lo menos probable?", o: ["Que al sensor le falte energía", "Que los números de «mover» estén cambiados", "Que los cables OUT de los sensores estén cambiados entre sí"], x: "Si el sensor marca, tiene energía." },
+      { p: "Hiciste un cambio y el robot sigue igual de mal. ¿Qué conviene hacer?", o: ["Deshacer ese cambio y probar otra idea", "Dejarlo y agregar otro cambio encima", "Repetir la prueba hasta que salga"], x: "Si dejas cambios que no sirven, creas fallas nuevas." },
+    ] },
+  { id: "tr_distancia", corto: "Distancia", titulo: "Medir y comparar", pregunta: "¿Cómo frena un robot antes de chocar, sin tocar nada?", mis: ["buscar"], sim: "distancia",
+    antes: "El sensor IR contesta sí o no. Hay cosas que necesitan un número: ¿a cuántos centímetros está?", luego: "En la lección 7 juntas los dos sensores para el sumo.",
+    entiende: [
+      { h: "Medir con un sonido", t: "El sensor ultrasónico manda un sonido por <b>Trig</b> y espera el eco en <b>Echo</b>. El sonido va y vuelve en unos <b>58 millonésimas de segundo por cada centímetro</b>. Con el tiempo se calcula la distancia.", vida: ["El murciélago vuela a oscuras escuchando el eco de sus chillidos.", "Si gritas frente a una quebrada, el eco tarda más mientras más lejos está la pared."], robot: ["Eco de 1160 millonésimas: 1160 ÷ 58 = 20 cm.", "Si no hay nada adelante, en este juego la distancia vale 200."] },
+      { h: "Comparar con un límite", t: "«distancia &lt; 30» se contesta sí o no. Ese 30 es el <b>umbral</b>: lo escoges tú, midiendo. El robot necesita espacio para frenar, así que el umbral es <b>más grande</b> que la distancia a la que quieres quedar.", vida: ["La refrigeradora prende su motor cuando la temperatura pasa de cierto número."], robot: ["Si viene rápido, frena más tarde: sube el umbral o baja la velocidad."], b: () => [bSi(bCerca(30), bMover(0, 0), bMover(150, 150))] },
+      { h: "Más de dos zonas", t: "Con un «si» dentro del «si no» separas zonas: lejos, cerca y muy cerca. Pregunta primero por la <b>más chica</b>. Si primero preguntas «&lt; 60», un objeto a 10 cm ya cae ahí y nunca llega a la otra pregunta.", vida: ["El sensor de reversa del carro: pita lento, rápido o continuo."], robot: ["Muy cerca: para. Cerca: despacio. Lejos: rápido."], b: () => [bSi(bCerca(15), bMover(0, 0), [bSi(bCerca(60), bMover(90, 90), bMover(220, 220))])] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "Antes de la pared", meta: "Detente entre 8 y 30 cm de la pared, sin chocar. En cada caso está en otro lugar.", pista: "Usa «si distancia <». Mira la distancia en vivo cuando el robot queda quieto: ¿dónde frenó de verdad?", robot: ROBOT_D, donde: "programar", campos: ["e_pared1", "e_pared2", "e_pared3"], bloques: ["mover", "wait", "ifx", "ifd"], exige: pideDist },
+      { nivel: "medio", nombre: "Rápido y suave", meta: "Detente entre 4 y 12 cm de la pared, en menos de 6 segundos y con tres zonas: lejos, rápido; cerca, despacio; muy cerca, quieto.", pista: "Pregunta primero por la zona más chica. Si empiezas a ir despacio demasiado lejos, no alcanza el tiempo.", robot: ROBOT_D, donde: "programar", campos: ["e_suave1", "e_suave2"], antes: 6, bloques: ["mover", "wait", "ifx", "ifd"], exige: pideZonas },
+      { nivel: "dificil", nombre: "Mantén la distancia", meta: "La pared se mueve. Síguela durante 12 segundos sin acercarte a menos de 8 cm ni alejarte a más de 60.", pista: "Son tres casos: muy cerca, retrocede; lejos, avanza; en medio, quieto. ¿Tu velocidad le gana a la de la pared?", robot: ROBOT_D, donde: "programar", campos: ["e_sigue1", "e_sigue2"], bloques: ["mover", "wait", "ifx", "ifd"], exige: pideDist },
+      { nivel: "extremo", nombre: "Toca y regresa", meta: "Acércate a menos de 22 cm de la pared, retrocede y detente entre 60 y 85 cm de ella.", pista: "A 40 cm el robot puede estar yendo o regresando: la distancia sola no alcanza. Usa una variable que diga en qué etapa va.", robot: ROBOT_D, donde: "programar", campos: ["e_rebote1", "e_rebote2"], bloques: ["mover", "wait", "ifx", "ifd", "set", "add"], exige: (p) => pideDist(p) || pideVar(p) },
+    ],
+    test: [
+      { p: "El eco tardó 580 millonésimas de segundo en volver. ¿A qué distancia está el objeto?", o: ["10 cm", "58 cm", "580 cm"], x: "580 ÷ 58 = 10." },
+      { p: "Quieres que el robot quede a 10 cm de la pared y viene rápido. ¿Qué umbral pruebas primero?", o: ["Uno mayor que 10, porque tarda en frenar", "Justo 10", "Uno menor que 10, por seguridad"], x: "Mientras frena sigue avanzando." },
+      { p: "Primero preguntas «distancia < 60» y en el «si no» preguntas «distancia < 15». ¿Cuándo se cumple la segunda?", o: ["Nunca: lo que está a menos de 15 ya cayó en la primera", "Cuando el objeto está a menos de 15 cm", "Cuando no hay ningún objeto"], x: "Pregunta primero por la zona más chica." },
+      { p: "¿Qué hace el pin Trig?", o: ["Da la orden de mandar el sonido", "Recibe el eco", "Alimenta el sensor con 5 V"], x: "Trig dispara y Echo escucha." },
+      { p: "No hay nada adelante y la distancia marca 200. ¿Qué responde «distancia < 30»?", o: ["No", "Sí", "No responde hasta que vuelva el eco"], x: "200 no es menor que 30." },
+    ] },
+  { id: "tr_sumo", corto: "Estrategia", titulo: "Fuerza y prioridades", pregunta: "¿Por qué un robot más fuerte puede perder?", mis: ["carrera", "borde", "empujar", "combate"], sim: "fuerza",
+    antes: "Tienes dos sensores: uno ve el borde y el otro encuentra al rival. A veces los dos avisan a la vez.", luego: "Es la última lección. Ahora prueba tus ideas en carreras, en sumo y en el torneo del curso.",
+    entiende: [
+      { h: "Qué se revisa primero", t: "En una cadena de «si… si no» gana <b>la primera respuesta que sea sí</b>; lo de más abajo ni se mira. Por eso el orden es una decisión: arriba va lo que no puede esperar.", vida: ["En emergencias atienden primero lo grave, no al que llegó antes."], robot: ["Borde primero: casi nunca se cae, pero a veces suelta al rival cuando ya casi sale.", "Rival primero: empuja hasta el final, pero se arriesga a salir con él."], b: () => [bSi(bBlanco(2), [...bMover(-180, -180), ...bEspera(0.4)], [bSi(bCerca(40), bMover(200, 200), bMover(120, -120))])] },
+      { h: "Fuerza no es lo mismo que agarre", t: "El motor hace girar la rueda y el <b>agarre</b> la sostiene contra el piso. Lo que empuja de verdad es <b>la menor de las dos</b>. Si el motor puede más que el agarre, la rueda patina.", vida: ["Con medias sobre baldosa no puedes empujar un armario, aunque tengas fuerza."], robot: ["El agarre crece con el peso y con el material de la rueda.", "Un robot pesado empuja más, pero en carrera arranca más lento."] },
+      { h: "Dónde empujas también cuenta", t: "Si empujas por el <b>centro</b>, el rival retrocede. Si empujas por una esquina, gira y se te escapa. Y si te pegan de lado, tus ruedas casi no te sostienen.", vida: ["Empuja una puerta cerca de la bisagra y cerca de la manija: no cuesta lo mismo."], robot: ["Apunta antes de acelerar.", "La pala levanta al rival y le quita agarre."] },
+      { h: "Mejorar con pruebas", t: "No hay un robot que gane siempre. Mira <b>cómo</b> perdiste, cambia una sola cosa y repite. Este tablero no usa azar: si el resultado cambia, fue por tu cambio.", vida: ["Un equipo mira el video del partido antes de cambiar la táctica."], robot: ["¿Quién vio primero al otro? ¿Quién pegó de lado? ¿Saliste empujado o te saliste solo?"] },
+    ],
+    ej: [
+      { nivel: "facil", nombre: "El borde manda", meta: "Recorre 2 metros en 15 segundos sin salirte del tablero.", pista: "Si un sensor ve blanco: retrocede, gira y sigue. Usa «esperar» para que alcance a alejarse.", robot: ROBOT_S, donde: "programar", campo: "s_borde", bloques: ["mover", "wait", "ifx"], exige: pideSensor },
+      { nivel: "medio", nombre: "Encuéntralo pronto", meta: "Toca al rival antes de 6 segundos.", pista: "Gira para buscar y avanza cuando la distancia baje. Si giras muy rápido, te pasas; si giras muy lento, no alcanza el tiempo.", robot: ROBOT_S, donde: "programar", campo: "s_buscar", antes: 6, bloques: ["mover", "wait", "ifx", "ifd"], exige: pideDist },
+      { nivel: "dificil", nombre: "Fuera del tablero", meta: "Encuentra al rival y sácalo sin salirte tú.", pista: "¿Lo sueltas justo en el borde? Mira qué pregunta va primero en tu programa.", robot: ROBOT_S, donde: "programar", campo: "s_empujar", bloques: ["mover", "wait", "ifx", "ifd"], exige: pideDist },
+      { nivel: "extremo", nombre: "Corto y rápido", meta: "Sácalo antes de 6 segundos con 8 bloques como máximo.", pista: "Cada bloque tiene que ganarse su lugar. ¿Qué decisiones son indispensables en este tablero y cuáles puedes quitar?", robot: ROBOT_S, donde: "programar", campo: "s_empujar", antes: 6, tope: 8, bloques: ["mover", "wait", "ifx", "ifd"], exige: pideDist },
+    ],
+    test: [
+      { p: "Tu programa pregunta primero por el rival y en el «si no» por el borde. El rival está cerca y tú estás en el borde. ¿Qué hace?", o: ["Avanza hacia el rival: el borde ni se revisa", "Retrocede, porque el borde es más peligroso", "Hace las dos cosas, una después de la otra"], x: "Gana la primera respuesta que sea sí." },
+      { p: "Pones motores más fuertes, pero las ruedas patinan. ¿Qué le falta al robot?", o: ["Agarre: mejores ruedas o más peso", "Todavía más fuerza en el motor", "Más velocidad en el programa"], x: "Empuja la menor de las dos: fuerza del motor o agarre." },
+      { p: "Empujas al rival por una esquina. ¿Qué es lo más probable?", o: ["Que gire y se te escape", "Que salga más rápido", "Que se quede sin batería"], x: "Fuera del centro, el empujón lo hace girar." },
+      { p: "Agregar peso a tu robot, ¿es bueno o malo?", o: ["Depende: ayuda a empujar, pero en carrera arranca más lento", "Siempre es bueno", "Siempre es malo"], x: "Casi toda pieza da algo y quita algo." },
+      { p: "Perdiste un combate. ¿Cuál es el mejor siguiente paso?", o: ["Ver cómo perdiste, cambiar una cosa y repetir", "Cambiar todas las piezas", "Repetir igual, a ver si hay suerte"], x: "Aquí no hay azar: sin cambios, el resultado es el mismo." },
+    ] },
+];
+/* Los ejercicios quedan como misiones: así usan el mismo editor, tablero y prueba */
+const EJERCICIOS = LECCIONES.flatMap((l) => l.ej.map((e, i) => Object.assign(e, { id: l.id + "_" + (i + 1), lec: l.id, robot: e.robot || ROBOT_A, prog: e.prog || "aparte", campos: e.campos || [e.campo], campo: e.campo || e.campos[0], pila: l.id === "tr_ruedas" || e.nombre === "Velocidad con nombre", cabFijo: !e.cables, cables: e.cables || (() => cablesBase((e.robot || ROBOT_A).sensores, "l298", (e.robot || ROBOT_A).dist)) })));
+/* ¿Qué le faltó a un ejercicio que llegó a la meta en el campo que se ve? "" si está ganado. r: el robot con su programa y sus cables. */
+const correEn = (r, id) => { const p = pistaLista(id); if (p.sumo) { const c = new Combate([r], p.sumo); while (!c.fin) c.paso(); return c.L[0]; } const c = new Corredor(r, p); while (!c.fin) c.paso(); return c; };
+function faltaEjercicio(e, r, t, visto = 0) {
+  const n = cuentaBloques(r.prog), x = e.exige ? e.exige(r.prog) : ""; if (x) return { t: x }; if (e.tope && n > e.tope) return { t: `Llegó, pero con ${n} bloques. El máximo es ${e.tope}.` };
+  const tarde = (s) => `Llegó en ${s.toFixed(1).replace(".", ",")} segundos. Hay que hacerlo en menos de ${e.antes}.`; if (e.antes && t >= e.antes) return { t: tarde(t) };
+  for (let k = 0; k < e.campos.length; k++) if (k !== visto) { const c = correEn(r, e.campos[k]); if (c.fin !== "llego" || (e.antes && c.t >= e.antes)) return { t: c.fin === "llego" ? `En el caso ${k + 1} tardó más. ${tarde(c.t)}` : `Aquí funcionó, pero en el caso ${k + 1} no.`, k }; }
+  return null;
+}
+/* Preguntas del test en otro orden, siempre el mismo para cada pregunta: devuelve los índices originales */
+const ordenTest = (id, i) => { let h = [...(id + i)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7); const L = [0, 1, 2]; for (let k = 2; k > 0; k--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 16) % (k + 1); [L[k], L[j]] = [L[j], L[k]]; } return L; };
+
+/* ---------- Nota ---------- */
+/* apr: { t: { "tr_energia:1": 1 o 0 } la primera respuesta, ok: {…: 1} ya resuelta, ej: { tr_energia_1: 1 } ganado }. Solo pasa lo que existe */
+function limpiarApr(a) { a = a && typeof a === "object" ? a : {}; const q = { t: {}, ok: {}, ej: {} }, de = (o, k) => (o && typeof o === "object" && Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined); for (const l of LECCIONES) { l.test.forEach((_, i) => { const k = l.id + ":" + (i + 1), v = de(a.t, k); if (v !== undefined) q.t[k] = v === 1 ? 1 : 0; if (de(a.ok, k)) q.ok[k] = 1; }); for (const e of l.ej) if (de(a.ej, e.id)) q.ej[e.id] = 1; } return q; }
+function notaDe(l, apr) {
+  const nt = l.test.length, ne = l.ej.length, k = (i) => l.id + ":" + (i + 1), bien = l.test.filter((_, i) => apr.t[k(i)] === 1).length, resp = l.test.filter((_, i) => k(i) in apr.t).length, prog = l.ej.filter((e) => apr.ej[e.id]).length;
+  return { bien, resp, nt, prog, ne, nota: Math.round((100 * (bien + prog)) / (nt + ne)) / 10, empezada: resp + prog > 0, completa: resp === nt && prog === ne };
+}
+/* Lo que ve el profesor en su panel: misiones hechas y nota de cada lección empezada */
+function resumenTaller(hechas, apr) { const n = {}; for (const l of LECCIONES) { const q = notaDe(l, apr); if (q.empezada) n[l.id] = q.nota; } return { mis: hechas.length, de: MISIONES.length, apr: n }; }
+</script>
+<script>
+"use strict";
 /* La aplicación: qué pantalla se ve, el robot del estudiante, el 3D, las carreras y las misiones. */
 const $ = (s) => document.querySelector(s), esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]), coma = (n, d = 1) => n.toFixed(d).replace(".", ",");
 const TOPE_OTROS = 12, CLAVE = "tallerRobots_v1", VERSION = 3; /* al cambiar las piezas o la física sube VERSION: el robot se conserva y los récords viejos se borran */
@@ -2877,10 +3130,19 @@ const EJEMPLOS_R = [
 /* El robot del estudiante siempre tiene sus programas y sus cables, aunque estén vacíos */
 const limpiarMio = (r) => { const q = limpiarRobot(r); q.prog = q.prog || limpiarProg({}); q.sumo = q.sumo || limpiarProg({}); q.cables = q.cables || []; return q; };
 /* av: misiones hechas, programas de las misiones que llevan el suyo y cables del robot dañado */
-let mio = limpiarMio({}), mejores = {}, av = { hechas: [], prog: {}, cab: null, sumo: [] }, otros = []; /* otros: robots recibidos */
-function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, cab: Array.isArray(a.cab) ? limpiarCables(a.cab, 2) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); } return q; }
-try { const d = JSON.parse(localStorage.getItem(CLAVE) || "{}"); mio = limpiarMio(d.robot); av = limpiarAvance(d.av); if (Array.isArray(d.otros)) otros = d.otros.slice(0, TOPE_OTROS).map(limpiarMio); if (d.v === VERSION) for (const k in PISTAS) if (d.mejores && d.mejores[k] > 0) mejores[k] = Number(d.mejores[k]); } catch (e) { /* sin almacenamiento o dañado: se empieza con el robot de fábrica */ }
-const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify({ v: VERSION, robot: mio, mejores, av, otros })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+let mio = limpiarMio({}), mejores = {}, av = limpiarAvance(), otros = [], clave = CLAVE, tCambio = 0, tRobot = 0, robotVisto = ""; /* otros: robots recibidos; clave: dónde se guarda (la de esta PC o la del grupo que entró, 66-cuentas.js); tCambio y tRobot: cuándo cambió algo y cuándo cambió el robot */
+function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, cab: Array.isArray(a.cab) ? limpiarCables(a.cab, 2) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); }
+  /* Aprende: lo contestado y ganado, y el programa y los cables de cada ejercicio */
+  q.apr = limpiarApr(a.apr); q.cabs = {}; for (const e of EJERCICIOS) { if (e.prog === "aparte" && a.prog && a.prog[e.id]) q.prog[e.id] = limpiarProg(a.prog[e.id]); if (!e.cabFijo && a.cabs && Array.isArray(a.cabs[e.id])) q.cabs[e.id] = limpiarCables(a.cabs[e.id], e.robot.sensores, "l298", e.robot.dist); } return q; }
+/* Pone en uso un robot con su avance; lo que falta o está dañado queda como de fábrica */
+function ponDatos(d) {
+  d = d && typeof d === "object" ? d : {}; mio = limpiarMio(d.robot); av = limpiarAvance(d.av); otros = Array.isArray(d.otros) ? d.otros.slice(0, TOPE_OTROS).map(limpiarMio) : []; mejores = {}; if (d.v === VERSION) for (const k in PISTAS) if (d.mejores && d.mejores[k] > 0) mejores[k] = Number(d.mejores[k]);
+  tCambio = Number(d.t) || 0; tRobot = Number(d.tr) || 0; robotVisto = JSON.stringify(mio);
+}
+const leeDatos = (k) => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; /* sin almacenamiento o dañado: se empieza con el robot de fábrica */ } };
+ponDatos(leeDatos(clave));
+const datosAct = () => ({ v: VERSION, robot: mio, mejores, av, t: tCambio, tr: tRobot }), escribe = () => { try { localStorage.setItem(clave, JSON.stringify({ ...datosAct(), otros })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+const guardar = () => { const j = JSON.stringify(mio); tCambio = Date.now(); if (j !== robotVisto) { robotVisto = j; tRobot = tCambio; } escribe(); alGuardar(); };
 
 let mis = null, pantalla = "misiones", ver = 0, idPista = "ovalo", quienes = [true, true, true, true, true, ...otros.map(() => false)], modo = "carrera", slot = "prog", practica = "s_borde", com = null, duelo = [0, 0], entre = 0, pest = "base", sep = 0, camara = "arriba", mundo = null, corredores = [], corriendo = false, espera = 0, acum = 0, hubo = false, girando = true;
 const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => (enT ? corrT() : todos().filter((_, i) => quienes[i]));
@@ -2888,12 +3150,12 @@ const todos = () => [mio, ...EJEMPLOS_R, ...otros], enPista = () => (enT ? corrT
 const cual = () => (mis ? (mis.prog === "sumo" ? "sumo" : "prog") : slot);
 
 /* ---------- El robot con el que se trabaja: el del estudiante, o el de la misión ---------- */
-const progAct = () => (mis && mis.prog === "fijo" ? limpiarProg(mis.programa()) : mis && mis.prog === "aparte" ? av.prog[mis.id] || limpiarProg({}) : mio[cual()]);
-const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progAct(), cables: av.cab || mis.cables() } : { ...mio, prog: progAct() });
-const campoAct = () => (mis && mis.campo) || (cual() === "sumo" ? practica : idPista);
+const progAct = () => (mis && mis.prog === "fijo" ? limpiarProg(mis.programa()) : mis && mis.prog === "aparte" ? av.prog[mis.id] || (mis.inicial ? mis.inicial() : limpiarProg({})) : mio[cual()]);
+const robotAct = () => limpiarMio(mis && mis.robot ? { ...mis.robot, prog: progAct(), cables: (mis.lec ? av.cabs[mis.id] : av.cab) || mis.cables() } : { ...mio, prog: progAct() });
+const campoAct = () => (mis && (mis.campos ? mis.campos[ed.caso] : mis.campo)) || (cual() === "sumo" ? practica : idPista);
 /* Deshacer: c = cables, p = programa */
 const hist = { c: [], p: [] }, recuerda = (k, v) => { hist[k].push(JSON.stringify(v)); if (hist[k].length > 40) hist[k].shift(); };
-function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador, r.dist); if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
+function ponCables(L, sinHist) { const r = robotAct(); if (!sinHist) recuerda("c", r.cables); L = limpiarCables(L, r.sensores, r.controlador, r.dist); if (mis && mis.lec) av.cabs[mis.id] = L; else if (mis && mis.robot) av.cab = L; else mio.cables = L; guardar(); ladoConectar($("#lado")); pintaTablero(); barraMision(); revisaMision(); }
 function ponProg(p, sinHist, campo) { if (!sinHist) recuerda("p", progAct()); p = limpiarProg(p); if (mis && mis.prog === "aparte") av.prog[mis.id] = p; else mio[cual()] = p; guardar(); if (campo) pintaLuego(); else pintaProg(); }
 function pintaProg() { ed.luego = 0; if (pantalla !== "programar") return; if (corriendo || corredores[0]?.fin) corriendo = false; montarPista(); $("#cuenta").textContent = ""; entraProgramar(); info(); }
 function deshacer(k) { const v = hist[k].pop(); if (!v) return; if (k === "c") ponCables(JSON.parse(v), true); else { ed.sel = null; ponProg(JSON.parse(v), true); } }
@@ -2909,6 +3171,7 @@ function panelPasos(donde) {
 }
 function barraMision() {
   const el = $("#mision"); el.hidden = !mis; if (!mis) return;
+  if (mis.lec) { el.innerHTML = barraEjercicio(); return; }
   el.innerHTML = `<b>Misión ${MISIONES.indexOf(mis) + 1} · ${mis.nombre}</b><span>${mis.meta}</span><span class="der">${mis.pista ? '<button data-pista-m="1">Pista</button>' : ""}<button data-sal="1">Salir de la misión</button></span>`;
 }
 const abierta = (i) => i === 0 || av.hechas.includes(MISIONES[i - 1].id) || av.hechas.includes(MISIONES[i].id);
@@ -2918,9 +3181,10 @@ function hojaMisiones() {
     <ol class="mis">${MISIONES.map((m, i) => { const h = av.hechas.includes(m.id), a = abierta(i); return `<li class="${h ? "hecha" : i === sig ? "sig" : ""}"><button data-mis="${m.id}" ${a ? "" : "disabled"}><i class="num">${h ? "✓" : i + 1}</i><span><b>${m.nombre}</b><small>${a ? m.meta : "Se abre al terminar la anterior."}</small></span></button></li>`; }).join("")}</ol>
     <p class="av">También puedes ir directo a Armar, Conectar y Programar. Para competir, tu robot necesita las conexiones completas y un programa hecho por ti.</p>`;
 }
-function empezar(id) { mis = MISIONES.find((m) => m.id === id); hist.c = []; hist.p = []; ed.sel = null; ed.pila = mis.id === "parar" ? "setup" : "loop"; if (mis.robot && av.hechas.includes(id)) av.cab = null; if (mis.modo) modo = mis.modo; ir(mis.donde); }
-function salirMision(a) { if (mis) slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; ir(a || "misiones"); }
+function empezar(id) { mis = MISIONES.find((m) => m.id === id) || EJERCICIOS.find((m) => m.id === id); hist.c = []; hist.p = []; ed.sel = null; ed.caso = 0; ed.pila = mis.id === "parar" || mis.pila ? "setup" : "loop"; if (mis.robot && !mis.lec && av.hechas.includes(id)) av.cab = null; if (mis.modo) modo = mis.modo; ir(mis.donde); }
+function salirMision(a) { if (mis && mis.lec) return ir(a || "aprende"); if (mis) slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; ir(a || "misiones"); }
 function cumplida() {
+  if (mis.lec) return ejercicioGanado();
   const m = mis, i = MISIONES.indexOf(m), s = MISIONES[i + 1]; if (!av.hechas.includes(m.id)) av.hechas.push(m.id); guardar();
   $("#dlgC").innerHTML = `<h2>¡Misión cumplida!</h2><p class="logro">${m.nombre}</p><p><b>Lo que aprendiste:</b> ${m.aprende}</p>${s ? `<button class="ir" data-mis="${s.id}">Siguiente: ${s.nombre}</button>` : '<button class="ir" data-sal="correr">Seguir compitiendo</button>'}<button class="sec" data-sal="misiones">Ver las misiones</button>`; abreDlg();
 }
@@ -2945,8 +3209,8 @@ function montarTaller() { const r = todos()[ver], cam = mundo && pantalla === "a
 const prende = (k, pin, v) => { mundo.encender(`s${k}_${pin}`, v); mundo.encender(`o${k}_${pin}`, v); };
 function montarPista() {
   const pr = pantalla === "programar", su = !pr && modo === "sumo", id = pr ? campoAct() : su ? "s_combate" : idPista, tipo = pistaLista(id).sumo; let L = pr ? [robotAct()] : su ? enDuelo() : enPista(); com = null; entre = 0;
-  if (tipo) { com = new Combate(su ? L.map(deSumo) : L, tipo); if (!su) L = com.R; } montar(escenaPista(id, L)); corredores = com ? com.L : L.map((r) => new Corredor(r, pistaLista(id))); corriendo = false; hubo = false; acum = 0; if (!mundo) return; if (!pistaLista(id).abierta) mundo.grupo("linea", { ez: 0.05 }); ponerCamara(camara); pintarCorredores(); }
-function pintarCorredores() { corredores.forEach((c, k) => { colocar3d(mundo, c.r, k, c); for (const s of c.sen) prende(k, s.pin, s.ve); }); }
+  if (tipo) { com = new Combate(su ? L.map(deSumo) : L, tipo); if (!su) L = com.R; } montar(escenaPista(id, L)); corredores = com ? com.L : L.map((r) => new Corredor(r, pistaLista(id))); corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; if (!pistaLista(id).abierta) mundo.grupo("linea", { ez: 0.05 }); ponerCamara(camara); pintarCorredores(); }
+function pintarCorredores() { corredores.forEach((c, k) => { colocar3d(mundo, c.r, k, c); for (const s of c.sen) prende(k, s.pin, s.ve); if (c.p.pared) mundo.grupo("pared", { x: c.paredX }); }); }
 function ponerCamara(c) { camara = c; if (!mundo || pantalla === "armar") return; if (c === "seguir" && com) { mundo.inicial(); mundo.cam.dist = 105; mundo.cam.pitch = 0.6; } else if (c === "seguir") { mundo.cam.dist = 95; mundo.cam.pitch = 0.55; const q = lider(); if (q) mundo.cam.yaw = q.a + Math.PI; } else { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight); mundo.cam.dist = com ? Math.max(205 / as, 165) : Math.max(400 / as, 300); /* que quepa la mesa a lo ancho y a lo alto */ } botonesCamara(); }
 const lider = () => { const L = corredores.filter((c) => !c.fin); return (L.length ? L : corredores).reduce((a, b) => (!a || b.avance > a.avance ? b : a), null); };
 function botonesCamara() { const B = pantalla !== "armar" ? [["arriba", com ? "Todo el tablero" : "Toda la pista"], ["seguir", com ? "De cerca" : pantalla === "programar" ? "Seguir" : "Seguir al primero"]] : []; $("#camaras").innerHTML = B.map(([k, t]) => `<button data-cam="${k}" class="${camara === k ? "on" : ""}">${t}</button>`).join("") || [[0, "Armado"], [1, "Desarmado"]].map(([k, t]) => `<button data-sep="${k}" class="${sep === k ? "on" : ""}">${t}</button>`).join(""); }
@@ -2975,7 +3239,7 @@ function cuadro(t) {
 function correr() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; lado(); info(); return; } montarPista(); corriendo = true; espera = 3; cuadro.fines = 0; med.prueba = []; lado(); info(); }
 function probar() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; info(); return; } montarPista(); corriendo = true; espera = 0; cuadro.fines = 0; info(); }
 function terminar() {
-  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; info(); vivo(true); const c = corredores[0]; if (mis && mis.campo && c.fin === "llego" && !faltaEnMision(mis, c.r.prog)) cumplida(); return; }
+  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; const c = corredores[0]; if (mis && mis.lec && c.fin === "llego") ed.falta = faltaEjercicio(mis, c.r, c.t, ed.caso); info(); vivo(true); if (mis && mis.campo && c.fin === "llego" && !(mis.lec ? ed.falta : faltaEnMision(mis, c.r.prog))) cumplida(); return; }
   if (com) return finSumo(); if (enT) finPartido(); corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const y = corredores.find((c) => c.r === mio);
   if (y && y.fin === "llego" && !(mejores[idPista] <= y.t)) { mejores[idPista] = y.t; guardar(); } lado(); info(); if (mis && mis.id === "carrera" && y && y.fin === "llego" && corredores.some((c) => c !== y && (c.fin !== "llego" || c.t > y.t))) cumplida();
 }
@@ -2993,8 +3257,8 @@ const PEST = {
 const des = (campo, t, u, r, fijo) => `<label class="des"><span>${t}</span><b>${r[campo]}${u}</b><input type="range" data-des="${campo}" min="${RANGOS[campo][0]}" max="${RANGOS[campo][1]}" step="${RANGOS[campo][1] > 50 ? 5 : 1}" value="${r[campo]}" ${fijo ? "disabled" : ""}></label>`;
 function lado() {
   const L = todos(), el = $("#lado"), propio = ver > EJEMPLOS_R.length;
-  for (const t of ["Misiones", "Armar", "Conectar", "Programar", "Correr", "Torneo"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", (enT ? "torneo" : pantalla) === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr")); }
-  if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
+  for (const t of ["Aprende", "Misiones", "Armar", "Conectar", "Programar", "Correr", "Torneo"]) { const b = $("#t" + t), k = t.toLowerCase(); b.classList.toggle("on", (enT ? "torneo" : pantalla) === k); b.disabled = !!(mis && mis.robot && (k === "armar" || k === "correr" || (k === "conectar" && mis.cabFijo))); }
+  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "misiones") return hojaMisiones(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
   if (pantalla === "correr") {
     if (enT) { el.innerHTML = ladoPartido(); return; }
     const que = `<div class="seg" role="group" aria-label="Competencia">${[["carrera", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-modo="${k}" class="${k === modo ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("")}</div>`; if (modo === "sumo") { el.innerHTML = que + ladoSumo(); return; }
@@ -3019,7 +3283,7 @@ function porque(c) {
   return `Se acabó el tiempo${c.p.abierta ? "" : ` al ${k} % de la vuelta`}.`;
 }
 function info() {
-  const el = $("#info"); if (["misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
+  const el = $("#info"); if (["aprende", "misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
   if (pantalla === "armar") {
     const r = todos()[ver], f = fichaDe(r), giro = 0.0014 / f.inercia, $c = costo(r), mal = $c > PRESUPUESTO;
     el.innerHTML = `<h2>Ficha de ${esc(r.nombre)}</h2><div class="fila"><p>Presupuesto<b>${$c} de ${PRESUPUESTO}</b></p><div class="barra ${mal ? "mal" : ""}"><i style="width:${Math.min(100, ($c / PRESUPUESTO) * 100)}%"></i></div></div>
@@ -3034,10 +3298,10 @@ function info() {
 }
 /* partido: true si «correr» se abre para ver un partido del torneo */
 function ir(p, partido) {
-  if (!partido) sueltaT(); faena = null; const no = p === "correr" && !enT && falta(mio).length; if (p === "correr" && !enT) { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
+  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && falta(mio).length; if (p === "correr" && !enT) { if (modo === "carrera") quienes[0] = !no; if (no) avisoFalta(); }
   pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p; $("#cuenta").textContent = ""; barraMision();
   if (p === "armar") montarTaller(); else if (p === "correr" || p === "programar") montarPista(); else { if (mundo) mundo.cerrar(); mundo = null; corredores = []; $("#lienzo").replaceChildren(); $("#info").innerHTML = ""; $("#lado").innerHTML = ""; }
-  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision();
+  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (p === "misiones" || p === "aprende") traeGrupo();
 }
 
 /* ---------- Clics ---------- */
@@ -3045,7 +3309,7 @@ function cambia(campo, v) { mio = limpiarMio({ ...mio, [campo]: v }); guardar();
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || b.disabled) return; const d = b.dataset;
   if ($("#dlg").open && (d.ir || d.mis || d.sal || d.abre)) $("#dlg").close();
-  if (clicTorneo(b, d) || clicSumo(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
+  if (clicTorneo(b, d) || clicSumo(b, d) || clicAprende(b, d) || clicCuenta(b, d)) return; if (d.ir) ir(d.ir); else if (d.mis) empezar(d.mis); else if (d.sal) salirMision(d.sal === "1" ? "" : d.sal); else if (d.pistaM) aviso("Pista", mis.pista);
   else if (d.deshacer) deshacer(d.deshacer); else if (d.vaciar) ponCables([]); else if (d.quita) { const W = [...robotAct().cables]; W.splice(cx.cable, 1); cx.cable = -1; ponCables(W); } else if (d.colc) { const W = robotAct().cables.map((w) => [...w]); W[cx.cable][2] = d.colc; ponCables(W); }
   else if (d.rev != null) { cx.guia = d.rev ? d.rev.split("|") : []; pintaTablero(); }
   else if (d.nuevo) { if (performance.now() - (ed.noClic || 0) > 80) agrega(d.nuevo); } else if (d.mb) botonBloque(d.mb); else if (b.id === "bProbar") probar(); else if (d.lento) { ed.lento = !ed.lento; info(); }
@@ -3220,7 +3484,7 @@ function ladoConectar(el) {
   cx.guia = guia ? siguientePaso().p || [] : cx.guia;
   const cual = mis && mis.robot ? "" : `<h2>Controlador</h2><div class="ctls">${Object.entries(PIEZAS.controlador).map(([k, v]) => `<button data-ctl="${k}" class="${k === r.controlador ? "on" : ""}" aria-pressed="${k === r.controlador}">${v.nombre}<small>${v.cuesta} puntos</small></button>`).join("")}</div>${guia ? "" : `<p class="que">${ctlDe(r.controlador).que}.</p>`}`;
   el.innerHTML = `${guia ? "" : cual}${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
-    ${!guia && q.listo && !(mis && mis.sinRevision) ? '<button class="ir" data-ir="programar">Ir a programar</button>' : ""}${guia ? cual : ""}`;
+    ${(mis && mis.lec) || (!guia && q.listo && !(mis && mis.sinRevision)) ? '<button class="ir" data-ir="programar">Ir a ' + (mis && mis.lec ? "probar" : "programar") + "</button>" : ""}${guia ? cual : ""}`;
 }
 function entraConectar() { cx.sel = null; cx.cable = -1; cx.msg = ""; cx.guia = []; ladoConectar($("#lado")); pintaTablero(); }
 const puntoEn = (e) => { const q = document.elementFromPoint(e.clientX, e.clientY), g = q && q.closest && q.closest("[data-pt]"); return g ? g.dataset.pt : null; };
@@ -3369,7 +3633,7 @@ const TIPOS = {
   print: ["imprimir", "note", () => ({ type: "print", v: { k: "dig", pin: 2 } })],
 };
 const GRUPOS_T = [["Ruedas", ["mover", "parar"]], ["Control", ["wait", "ifx", "ifd", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
-const ed = { sel: null, pila: "loop", lento: false, arr: null };
+const ed = { sel: null, pila: "loop", lento: false, arr: null, caso: 0, falta: null };
 const fijoEd = () => !!(mis && mis.prog === "fijo");
 
 /* ---------- Dibujo de los bloques ---------- */
@@ -3398,11 +3662,11 @@ function htmlBloques(p, r) {
 }
 function pintaEditor() {
   const p = progAct(), r = robotAct(), h = $("#hoja"), y = h.querySelector("#bloques") ? h.querySelector("#bloques").scrollTop : 0, n = cuentaBloques(p), s = ed.sel != null;
-  h.innerHTML = `<div class="barraC">${fijoEd() ? "<p>Este programa está bien: no se cambia. La falla está en los cables.</p>" : s ? `<p><button data-mb="sube">↑ Subir</button><button data-mb="baja">↓ Bajar</button><button data-mb="copia">Duplicar</button><button data-mb="quita">Quitar</button></p>` : `<p>${mis ? "" : `<span class="seg" role="group" aria-label="Programa">${[["prog", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-slot="${k}" class="${slot === k ? "on" : ""}" aria-pressed="${slot === k}">${t}</button>`).join("")}</span> `}${n ? n + (n === 1 ? " bloque" : " bloques") : "Arrastra un bloque o tócalo para ponerlo."}</p>`}<span class="der">${fijoEd() ? "" : `<button data-deshacer="p" ${hist.p.length ? "" : "disabled"}>Deshacer</button>${mis && mis.prog === "aparte" ? "" : '<button data-ejemplos="1">Ejemplos</button>'}`}<button data-ino="act">Ver código</button></span></div><div id="bloques">${htmlBloques(p, r)}</div>`;
+  h.innerHTML = `<div class="barraC">${fijoEd() ? "<p>Este programa está bien: no se cambia. La falla está en los cables.</p>" : s ? `<p><button data-mb="sube">↑ Subir</button><button data-mb="baja">↓ Bajar</button><button data-mb="copia">Duplicar</button><button data-mb="quita">Quitar</button></p>` : `<p>${mis ? "" : `<span class="seg" role="group" aria-label="Programa">${[["prog", "Carrera"], ["sumo", "Sumo"]].map(([k, t]) => `<button data-slot="${k}" class="${slot === k ? "on" : ""}" aria-pressed="${slot === k}">${t}</button>`).join("")}</span> `}${mis && mis.tope ? `<b class="${n > mis.tope ? "malo" : ""}">${n} de ${mis.tope} bloques</b>` : n ? n + (n === 1 ? " bloque" : " bloques") : "Arrastra un bloque o tócalo para ponerlo."}</p>`}<span class="der">${fijoEd() ? "" : `<button data-deshacer="p" ${hist.p.length ? "" : "disabled"}>Deshacer</button>${mis && mis.prog === "aparte" ? "" : '<button data-ejemplos="1">Ejemplos</button>'}`}<button data-ino="act">Ver código</button></span></div><div id="bloques">${htmlBloques(p, r)}</div>`;
   h.querySelector("#bloques").scrollTop = y;
 }
 function ladoProgramar(el) {
-  const B = mis && mis.bloques; el.innerHTML = `${panelPasos("programar")}${fijoEd() ? `<h2>${esc(mis.nombre)}</h2><p class="que">${esc(mis.meta)}</p><button class="sec" data-ir="conectar">Ver los cables</button>` : `<h2>Bloques</h2><div class="paleta">${GRUPOS_T.map(([t, L]) => { const q = L.filter((k) => !B || B.includes(k === "parar" ? "mover" : k)); return q.length ? `<h3>${t}</h3>${q.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}` : ""; }).join("")}</div>`}`;
+  const B = mis && mis.bloques; el.innerHTML = `${panelPasos("programar")}${fijoEd() ? `<h2>${esc(mis.nombre)}</h2><p class="que">${esc(mis.meta)}</p><button class="sec" ${mis.cabFijo ? "hidden" : ""} data-ir="conectar">Ver los cables</button>` : `<h2>Bloques</h2><div class="paleta">${GRUPOS_T.map(([t, L]) => { const q = L.filter((k) => !B || B.includes(k === "parar" ? "mover" : k)); return q.length ? `<h3>${t}</h3>${q.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}` : ""; }).join("")}</div>`}`;
 }
 
 /* ---------- Cambios al programa ---------- */
@@ -3468,8 +3732,8 @@ document.addEventListener("keydown", (e) => { if (pantalla !== "programar" || fi
 /* ---------- Prueba en vivo ---------- */
 function infoProgramar(el) {
   const c = corredores[0], r = c.r, k = cableado(r), S = sensoresDe(r), id = campoAct();
-  el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(cual() === "sumo" ? ARENAS : PISTAS).filter(([, p]) => cual() !== "sumo" || (p.sumo && p.sumo !== "combate")).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
-    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}">${c.fin === "llego" ? (mis && mis.campo && faltaEnMision(mis, r.prog)) || (com ? `¡Lo logró en ${coma(c.t, 1)} s!` : `¡Llegó en ${coma(c.t, 2)} s!`) : porque(c)}</p>` : ""}
+  el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${mis && mis.lec ? casosEjercicio() : mis && mis.campo ? "" : `<select id="sPista" aria-label="Pista de prueba">${opc(id, Object.entries(cual() === "sumo" ? ARENAS : PISTAS).filter(([, p]) => cual() !== "sumo" || (p.sumo && p.sumo !== "combate")).map(([a, p]) => [a, p.nombre]))}</select>`}</div>
+    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" && !ed.falta ? "bien" : ""}">${c.fin === "llego" ? (ed.falta && ed.falta.t) || (mis && !mis.lec && mis.campo && faltaEnMision(mis, r.prog)) || (com ? `¡Lo logró en ${coma(c.t, 1)} s!` : `¡Llegó en ${coma(c.t, 2)} s!`) : porque(c)}${c.fin === "llego" && ed.falta && ed.falta.k != null && ed.falta.k !== ed.caso ? ` <button class="sec corto" data-caso="${ed.falta.k}">Ver el caso ${ed.falta.k + 1}</button>` : ""}</p>` : ""}
     <h3>Sensores en vivo</h3>${S.map((s) => { const n = "s" + s.pin, p = k.pinDe(n); return `<p class="viv"><span>${esc(nombreSensor(n, r.sensores))}<small>${p ? "pin " + p : "sin pin"}${k.sen[n] ? "" : " · apagado"}</small></span><b data-viv="${n}">–</b></p>`; }).join("")}${r.dist ? `<p class="viv"><span>Distancia<small>${k.us && k.trig && k.echo ? `Trig ${k.trig}, Echo ${k.echo}` : "sin conectar"}</small></span><b data-viv="us">–</b></p>` : ""}
     <h3>Ruedas</h3>${[["i", "Izquierda"], ["d", "Derecha"]].map(([l, t]) => `<p class="viv"><span>${t}</span><i class="med2"><i data-rue="${l}"></i></i><b data-rut="${l}">0</b></p>`).join("")}<div id="vars"></div>`;
   vivo(true);
@@ -3487,8 +3751,291 @@ function entraProgramar() { ladoProgramar($("#lado")); pintaEditor(); }
 </script>
 <script>
 "use strict";
+/* Pantalla «Aprende»: la lista de lecciones y cada lección con Entiende, Pruébalo, Ejercicios, Test y Misiones. El contenido está en 56-lecciones.js. */
+const ap = { lec: null, pest: "entiende" };
+const PEST_A = [["entiende", "Entiende"], ["prueba", "Pruébalo"], ["ejercicios", "Ejercicios"], ["test", "Test"], ["misiones", "Misiones"]];
+const lecDe = (id) => LECCIONES.find((l) => l.id === id), nota1 = (n) => String(n).replace(".", ",");
+
+/* ---------- Bloques quietos, para leer ---------- */
+const COMPARA = { "==": "=", "!=": "≠", "<": "<", ">": ">" }, valorTxt = (v) => (v.k === "num" ? nota1(v.n) : v.k === "var" ? esc(v.name) : v.k === "us" ? "distancia" : "pin " + v.pin);
+function bloquesFijos(L) {
+  const b1 = (t) => `<b>${t}</b>`, pila = (P) => `<div class="pila">${P.map(uno).join("")}</div>`;
+  const uno = (b) => {
+    const cl = b.type === "mover" ? "out" : TIPOS[b.type][1];
+    if (b.type === "mover") return `<div class="bq out">${b.i.n === 0 && b.d.n === 0 ? "detener ruedas" : `mover ruedas: izquierda ${b1(valorTxt(b.i))} derecha ${b1(valorTxt(b.d))}`}</div>`;
+    if (b.type === "rep") return `<div class="bq c ${cl}"><div class="cab2">repetir ${b1(b.n)} veces</div>${pila(b.body)}<div class="pie"></div></div>`;
+    if (b.type === "ifx") return `<div class="bq c ${cl}"><div class="cab2">si ${b1(valorTxt(b.cond.l))} ${b.cond.l.k === "dig" ? b1(b.cond.r.k === "alta" ? "ve negro" : "ve blanco") : COMPARA[b.cond.op] + " " + b1(valorTxt(b.cond.r))} entonces</div>${pila(b.then)}${b.other.length ? `<div class="cab2 m">si no</div>${pila(b.other)}` : ""}<div class="pie"></div></div>`;
+    return `<div class="bq ${cl}">${b.type === "wait" ? `esperar ${b1(nota1(b.s))} segundos` : b.type === "set" ? `poner ${b1(esc(b.name))} en ${b1(valorTxt(b.v))}` : `sumar a ${b1(esc(b.name))} ${b1(b.n)}`}</div>`;
+  };
+  return L.map(uno).join("");
+}
+/* Lo mismo en Arduino: solo lo de adentro de loop() */
+function arduinoDe(L) { const t = Codigo.generar(limpiarProg({ loop: L })).texto, i = t.indexOf("void loop() {"); return t.slice(i + 13, t.indexOf("\n}", i)).split("\n").filter((x) => x.trim()).map((x) => x.replace(/^ {2}/, "")).join("\n"); }
+
+/* ---------- Pantallas ---------- */
+const medalla = (q) => `<span class="nota ${q.completa ? "lista" : ""}">${q.empezada ? `<b>${nota1(q.nota)}</b> / 10` : "sin nota"}</span>`;
+function hojaAprende() {
+  const h = $("#hoja"); if (ap.lec) return hojaLeccion(h); const hay = LECCIONES.some((l) => notaDe(l, av.apr).empezada);
+  h.innerHTML = `<div class="intro"><h2>Aprende antes de competir</h2><p>Siete lecciones cortas. En cada una lees la idea, la pruebas en un simulador, la programas en cuatro ejercicios y respondes un test.</p>${avisoNota(hay)}</div>
+    <ol class="mis lecs">${LECCIONES.map((l, i) => { const q = notaDe(l, av.apr); return `<li class="${q.completa ? "hecha" : ""}"><button data-lec="${l.id}"><i class="num">${q.completa ? "✓" : i + 1}</i><span><b>${l.titulo}</b><small>${l.pregunta}</small><small class="av2">Ejercicios ${q.prog} de ${q.ne} · test ${q.resp} de ${q.nt}</small></span>${medalla(q)}</button></li>`; }).join("")}</ol>`;
+}
+function hojaLeccion(h) {
+  const l = ap.lec, q = notaDe(l, av.apr), i = LECCIONES.indexOf(l), P = { entiende: pEntiende, prueba: pPrueba, ejercicios: pEjercicios, test: pTest, misiones: pMisiones };
+  h.innerHTML = `<div class="lec"><div class="cabL"><button data-lec="" aria-label="Volver a las lecciones">← Lecciones</button><div><h2>${i + 1}. ${l.titulo}</h2><p>${l.pregunta}</p></div><div class="notaL">${medalla(q)}<small>test ${q.bien} de ${q.nt} · ejercicios ${q.prog} de ${q.ne}</small></div></div>
+    <div class="seg pesL" role="group" aria-label="Partes de la lección">${PEST_A.map(([k, t]) => `<button data-pl="${k}" class="${ap.pest === k ? "on" : ""}" aria-pressed="${ap.pest === k}">${t}</button>`).join("")}</div><div id="cuerpoL">${P[ap.pest](l)}</div></div>`;
+  if (ap.pest === "prueba") { const el = $("#sim"); SIMS[l.sim].crear(el); }
+}
+const sigueL = (k) => { const i = PEST_A.findIndex((p) => p[0] === k), s = PEST_A[i + 1]; return `<button class="ir corto" data-pl="${s[0]}">Seguir: ${s[1]}</button>`; };
+function pEntiende(l) {
+  const lista = (L) => `<ul>${L.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+  return `<p class="pte"><b>Lo que ya sabes.</b> ${l.antes}</p>${l.entiende.map((c, i) => { const B = c.b && c.b(); return `<article class="caja idea"><h3>${i + 1}. ${c.h}</h3><p>${c.t}</p>${B ? `<div class="par2"><div class="fijo">${bloquesFijos(limpiarProg({ loop: B }).loop)}</div><div><small>En Arduino</small><pre>${esc(arduinoDe(B))}</pre></div></div>` : ""}<div class="ejs"><div><b>En la vida</b>${lista(c.vida)}</div><div><b>En el robot</b>${lista(c.robot)}</div></div></article>`; }).join("")}<p class="pte"><b>Lo que viene.</b> ${l.luego}</p>${sigueL("entiende")}`;
+}
+const pPrueba = (l) => `<article class="caja"><h3>${SIMS[l.sim].titulo}</h3><p>${SIMS[l.sim].que}</p><div id="sim"></div></article>${sigueL("prueba")}`;
+const pEjercicios = (l) => `<p class="que">Usas un robot de clase que ya viene armado: el tuyo no cambia. Cada ejercicio ganado suma a la nota y puedes intentarlo las veces que quieras.</p><ol class="mis">${l.ej.map((e) => { const h = av.apr.ej[e.id]; return `<li class="${h ? "hecha" : ""}"><button data-mis="${e.id}"><i class="num">${h ? "✓" : l.ej.indexOf(e) + 1}</i><span><b>${e.nombre}</b><em class="niv ${e.nivel}">${NIVELES_A[e.nivel]}</em><small>${e.meta}</small></span></button></li>`; }).join("")}</ol>${sigueL("ejercicios")}`;
+/* intento: lo último que se tocó en cada pregunta (solo para mostrarlo) */
+const intento = {};
+function pTest(l) {
+  return `<p class="que">Para la nota cuenta <b>tu primera respuesta</b> de cada pregunta. Si fallas puedes volver a intentar para aprender.</p>${l.test.map((q, i) => {
+    const k = l.id + ":" + (i + 1), ok = av.apr.ok[k], pri = av.apr.t[k], u = intento[k];
+    return `<article class="caja preg"><h3>${i + 1}. ${q.p}</h3><div class="ops">${ordenTest(l.id, i).map((j) => `<button data-resp="${k}" data-j="${j}" ${ok ? "disabled" : ""} class="${ok && !j ? "bien" : !ok && u === j ? "mal" : ""}">${q.o[j]}</button>`).join("")}</div>${ok ? `<p class="av bien">${q.x} ${pri === 1 ? "La respondiste bien a la primera: suma a la nota." : "Esta vez no suma: contó la primera respuesta."}</p>` : pri === 0 ? '<p class="av">Todavía no. Vuelve a leer «Entiende» y prueba otra vez.</p>' : ""}</article>`;
+  }).join("")}${sigueL("test")}`;
+}
+function pMisiones(l) {
+  const s = LECCIONES[LECCIONES.indexOf(l) + 1];
+  return `<p class="que">Aquí usas lo mismo, pero con tu propio robot.</p><ol class="mis">${l.mis.map((id) => { const m = MISIONES.find((x) => x.id === id), i = MISIONES.indexOf(m), a = abierta(i), h = av.hechas.includes(id); return `<li class="${h ? "hecha" : ""}"><button data-mis="${id}" ${a ? "" : "disabled"}><i class="num">${h ? "✓" : i + 1}</i><span><b>${m.nombre}</b><small>${a ? m.meta : "Se abre al terminar la misión anterior."}</small></span></button></li>`; }).join("")}</ol>${s ? `<button class="ir corto" data-lec="${s.id}">Siguiente lección: ${s.titulo}</button>` : ""}`;
+}
+
+/* ---------- Un ejercicio en marcha ---------- */
+const barraEjercicio = () => { const l = lecDe(mis.lec); return `<b>${l.titulo} · ${mis.nombre}</b><span>${mis.meta}</span><span class="der"><button data-pista-m="1">Pista</button><button data-otravez="1">Empezar de nuevo</button><button data-sal="aprende">Volver a la lección</button></span>`; };
+/* Un ejercicio con varios casos: se ve uno, pero para ganar se prueban todos */
+const casosEjercicio = () => (mis.campos.length < 2 ? "" : `<span class="casos" role="group" aria-label="Caso">${mis.campos.map((_, k) => `<button data-caso="${k}" class="${ed.caso === k ? "on" : ""}" aria-pressed="${ed.caso === k}" aria-label="Caso ${k + 1}">${k + 1}</button>`).join("")}</span>`);
+function ejercicioGanado() {
+  const e = mis, l = lecDe(e.lec), s = l.ej[l.ej.indexOf(e) + 1], ya = av.apr.ej[e.id]; av.apr.ej[e.id] = 1; guardar(); subePronto(); const q = notaDe(l, av.apr);
+  $("#dlgC").innerHTML = `<h2>¡Ejercicio ganado!</h2><p class="logro">${e.nombre}</p><p>${e.campos.length > 1 ? `Funcionó en los ${e.campos.length} casos. ` : ""}${ya ? "Ya lo tenías: la nota no cambia." : `La nota de esta lección es <b>${nota1(q.nota)}</b> sobre 10.`}</p>${s ? `<button class="ir" data-mis="${s.id}">Siguiente: ${s.nombre}</button>` : '<button class="ir" data-pl="test">Ir al test</button>'}<button class="sec" data-pl="ejercicios">Volver a la lección</button>`; abreDlg();
+}
+function clicAprende(b, d) {
+  if (d.lec != null) { ap.lec = lecDe(d.lec) || null; ap.pest = "entiende"; ir("aprende"); return true; }
+  if (d.pl) { if ($("#dlg").open) $("#dlg").close(); if (mis && mis.lec) ap.lec = lecDe(mis.lec); ap.pest = d.pl; ir("aprende"); return true; }
+  if (d.ir === "aprende" || d.sal === "aprende") { if (mis && mis.lec) { ap.lec = lecDe(mis.lec); ap.pest = "ejercicios"; } else if (pantalla === "aprende") ap.lec = null; ir("aprende"); return true; }
+  if (d.resp) { const [id, n] = d.resp.split(":"), bien = d.j === "0"; if (!(d.resp in av.apr.t)) av.apr.t[d.resp] = bien ? 1 : 0; if (bien) av.apr.ok[d.resp] = 1; intento[d.resp] = +d.j; guardar(); subePronto(); const y = $("#hoja").scrollTop; hojaAprende(); $("#hoja").scrollTop = y; const f = document.querySelectorAll(".preg")[n - 1], g = f && (f.querySelector("button:not(:disabled)") || f); if (g && g.focus) g.focus({ preventScroll: true }); return true; }
+  if (d.caso) { ed.caso = +d.caso; montarPista(); $("#cuenta").textContent = ""; info(); return true; }
+  if (d.otravez) { delete av.prog[mis.id]; delete av.cabs[mis.id]; hist.c = []; hist.p = []; ed.sel = null; guardar(); ir(mis.donde); return true; }
+  return false;
+}
+
+/* ---------- Simuladores ---------- */
+/* Cada uno dibuja en «el» y se vuelve a calcular con cada cambio. Los controles llevan data-s: el nombre del dato */
+function simBase(el, E, html, pinta) {
+  el.innerHTML = html; const ve = () => pinta(E, (s) => el.querySelector(s));
+  el.oninput = el.onchange = (e) => { const t = e.target, k = t.dataset.s; if (!k) return; E[k] = t.type === "checkbox" ? t.checked : t.tagName === "SELECT" ? t.value : +t.value; ve(); }; ve(); return ve;
+}
+const desliza = (k, t, a, b, v, p = 1) => `<label class="des"><span>${t}</span><b data-v="${k}">${v}</b><input type="range" data-s="${k}" min="${a}" max="${b}" step="${p}" value="${v}"></label>`, marcaS = (k, t, v) => `<label class="chk"><input type="checkbox" data-s="${k}" ${v ? "checked" : ""}>${t}</label>`;
+const dice = (el, t, bien) => { el.className = "av" + (bien === true ? " bien" : bien === false ? " mal" : ""); el.innerHTML = t; };
+const robotSvg = (x, y, a, c = "#2E6FCE", e = 1) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${e})"><rect x="-13" y="-17" width="16" height="6" rx="2" fill="#2A2D33"/><rect x="-13" y="11" width="16" height="6" rx="2" fill="#2A2D33"/><rect x="-16" y="-11" width="34" height="22" rx="7" fill="${c}"/><path d="M8 -6 L16 0 L8 6Z" fill="#fff"/></g>`;
+const SIMS = {
+  energia: { titulo: "Quita y pon cables", que: "Quita un cable a la vez y mira qué se apaga. Trata de adivinar antes de tocar.", crear(el) {
+    simBase(el, { mas: true, menos: true, orden: true, cruza: false }, `<div class="simF"><div>${marcaS("mas", "Cable + de la batería", 1)}${marcaS("menos", "Cable − de la batería (GND)", 1)}${marcaS("orden", "Orden del pin 5 a IN1", 1)}${marcaS("cruza", "Cables del motor intercambiados", 0)}</div><svg viewBox="0 0 440 210" role="img" aria-label="Batería, Arduino, controlador y motor"></svg></div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      const en = E.mas && E.menos, gira = en && E.orden, c = (on, si, col) => (si ? `stroke="${on ? col : "#9aa3b8"}" stroke-width="5"` : 'stroke="#c9d0e2" stroke-width="3" stroke-dasharray="4 7"'), caja = (x, y, w, h, t, f) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${f}"/><text x="${x + w / 2}" y="${y + h / 2 + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#fff">${t}</text>`;
+      $s("svg").innerHTML = `<g fill="none" stroke-linecap="round"><path d="M100 128H175" ${c(en, E.mas, "#D7262B")}/><path d="M100 164H175" ${c(en, E.menos, "#20242B")}/><path d="M230 68V112" ${c(gira, E.orden, "#8A4FD6")}/><path d="${E.cruza ? "M285 128L340 164M285 164L340 128" : "M285 128H340M285 164H340"}" ${c(gira, true, "#E08A00")}/></g>${caja(12, 112, 88, 68, "Batería", "#2B2F3A")}${caja(175, 112, 110, 68, "Controlador", en ? "#B3262E" : "#a9a3ad")}${caja(180, 20, 100, 48, "Arduino", en ? "#0B7F8E" : "#9fb0b8")}<text x="137" y="120" text-anchor="middle" font-size="16" font-weight="700" fill="#D7262B">+</text><text x="137" y="184" text-anchor="middle" font-size="16" font-weight="700" fill="#20242B">−</text><circle cx="380" cy="146" r="40" fill="#2A2D33"/><circle cx="380" cy="146" r="24" fill="${gira ? "#F5C518" : "#cfd5e4"}"/><text x="380" y="155" text-anchor="middle" font-size="27" font-weight="700" fill="#1b1a5e">${gira ? (E.cruza ? "↺" : "↻") : "·"}</text>`;
+      dice($s(".av"), !en ? `Falta el ${!E.mas && !E.menos ? "+ y el −" : E.mas ? "−: la corriente sale, pero no puede volver" : "+: no sale corriente"}. No se enciende nada, ni siquiera el Arduino.` : !E.orden ? "Hay energía y todo está encendido, pero nadie le dice al controlador que mueva la rueda." : E.cruza ? "La rueda gira hacia atrás: la corriente entra por la otra pata del motor." : "La rueda gira hacia adelante: hay energía y hay orden.", gira && !E.cruza ? true : undefined);
+    }); } },
+  ruedas: { titulo: "¿Por dónde va el robot?", que: "Mueve los números de las dos ruedas. La línea es el camino que haría en 2 segundos.", crear(el) {
+    simBase(el, { i: 150, d: 90 }, `<div class="simF"><div>${desliza("i", "Rueda izquierda", -255, 255, 150, 5)}${desliza("d", "Rueda derecha", -255, 255, 90, 5)}</div><svg viewBox="-160 -150 320 230" role="img" aria-label="Camino del robot"></svg></div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      for (const k of ["i", "d"]) $s(`[data-v="${k}"]`).textContent = E[k]; const q = (v) => (Math.abs(v) < 40 ? 0 : v * 0.24), v = (q(E.i) + q(E.d)) / 2, w = (q(E.d) - q(E.i)) / 32; let x = 0, y = 0, a = Math.PI / 2, P = "M0 0"; for (let k = 0; k < 100; k++) { x += Math.cos(a) * v * 0.02; y += Math.sin(a) * v * 0.02; a += w * 0.02; P += `L${x.toFixed(1)} ${(-y).toFixed(1)}`; }
+      $s("svg").innerHTML = `<path d="M-160 0H160M0 -150V80" stroke="#d8deee" stroke-width="1.5"/>${robotSvg(0, 0, -90, "#c3cbe2")}<path d="${P}" fill="none" stroke="#17803d" stroke-width="4" stroke-dasharray="7 6"/>${robotSvg(x, -y, (-a * 180) / Math.PI)}`;
+      const A = q(E.i), B = q(E.d); dice($s(".av"), !A && !B ? (E.i || E.d ? "Quieto: con tan poco PWM el motor no vence el roce." : "Quieto: las dos ruedas están en 0.") : A === B ? (A > 0 ? "Recto hacia adelante: las dos ruedas avanzan igual." : "Recto hacia atrás.") : Math.abs(A + B) < 0.01 ? `Gira en su sitio hacia la ${B > A ? "izquierda" : "derecha"}.` : `${A + B > 0 ? "Avanza" : "Retrocede"} y ${A + B > 0 ? `dobla a la ${B > A ? "izquierda: la rueda lenta es la izquierda" : "derecha: la rueda lenta es la derecha"}` : "se va curvando porque una rueda va más rápido que la otra"}.`);
+    }); } },
+  ver: { titulo: "¿Qué ve y qué decide?", que: "Mueve el robot de lado a lado sobre la línea. Mira primero lo que entregan los sensores y después qué parte del programa se cumple.", crear(el) {
+    const B = [bSi(bNegro(2), bMover(0, 140), [bSi(bNegro(3), bMover(140, 0), bMover(150, 150))])];
+    simBase(el, { p: 0 }, `<div class="simF"><div><svg viewBox="-110 -80 220 160" role="img" aria-label="Robot sobre la línea"></svg>${desliza("p", "Posición del robot", -6, 6, 0, 0.5)}<p class="viv"><span>Izquierdo<small>pin 2</small></span><b data-k="i"></b></p><p class="viv"><span>Derecho<small>pin 3</small></span><b data-k="d"></b></p></div><div class="fijo">${bloquesFijos(limpiarProg({ loop: B }).loop)}</div></div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      const lee = (x) => Math.abs(x) <= 1.4, iz = lee(E.p - 2.5), de = lee(E.p + 2.5), z = 14, X = E.p * z; $s('[data-v="p"]').textContent = E.p === 0 ? "centro" : nota1(Math.abs(E.p)) + " cm a la " + (E.p > 0 ? "derecha" : "izquierda");
+      $s("svg").innerHTML = `<rect x="${-1.2 * z}" y="-80" width="${2.4 * z}" height="160" fill="#15171b"/>${robotSvg(X, 28, -90, "#2E6FCE", 1.9)}${[[-2.5, iz], [2.5, de]].map(([o, v]) => `<circle cx="${X + o * z}" cy="-22" r="9" fill="${v ? "#4ce07a" : "#fff"}" stroke="#1b1a5e" stroke-width="3"/>`).join("")}`;
+      for (const [k, v] of [["i", iz], ["d", de]]) { const b = $s(`[data-k="${k}"]`); b.textContent = v ? "NEGRO · ALTA" : "blanco · BAJA"; b.className = v ? "neg" : ""; }
+      [...el.querySelectorAll(".fijo .bq.out")].forEach((b, n) => b.classList.toggle("usa", n === (iz ? 0 : de ? 1 : 2)));
+      dice($s(".av"), iz ? "El robot se fue a la derecha y el sensor izquierdo pisó la línea: gira a la izquierda." : de ? "El robot se fue a la izquierda y el sensor derecho pisó la línea: gira a la derecha." : Math.abs(E.p) < 1.2 ? "La línea queda entre los dos sensores: va recto." : Math.abs(E.p) > 3 ? "Se pasó: ninguno ve la línea y el programa cree que todo va bien. Para esto sirve la próxima lección." : "Ningún sensor la ve todavía: sigue recto.");
+    }); } },
+  memoria: { titulo: "Contar bien una franja", que: "Cada toque es una vuelta del bucle y el robot avanza un poco. Compara las dos formas de contar.", crear(el) {
+    const F = [[5, 9], [15, 17], [24, 31]], E = { x: 0, mal: 0, bien: 0, enc: 0 };
+    const ve = simBase(el, E, `<svg viewBox="0 0 440 90" role="img" aria-label="Robot pasando sobre franjas"></svg><div class="dos"><button data-va="1">Una vuelta del bucle</button><button data-va="0">Volver al inicio</button></div><div class="par2 cajasV"><div><b>Sumar siempre que ve negro</b><p>franjas = <strong data-k="mal"></strong></p></div><div><b>Sumar solo si «encima» es 0</b><p>franjas = <strong data-k="bien"></strong> · encima = <strong data-k="enc"></strong></p></div></div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      const negro = F.some(([a, b]) => E.x >= a && E.x <= b); $s("svg").innerHTML = `<rect width="440" height="90" fill="#f4f3ee"/>${F.map(([a, b]) => `<rect x="${a * 12 + 28}" width="${(b - a + 1) * 12}" height="90" fill="#15171b"/>`).join("")}${robotSvg(E.x * 12 + 16, 45, 0)}<circle cx="${E.x * 12 + 34}" cy="45" r="6" fill="${negro ? "#4ce07a" : "#fff"}" stroke="#1b1a5e" stroke-width="2.5"/>`;
+      for (const k of ["mal", "bien", "enc"]) $s(`[data-k="${k}"]`).textContent = E[k];
+      dice($s(".av"), E.x === 0 ? "El robot está en lo blanco. Dale vueltas al bucle." : negro ? (E.nueva ? "Empieza una franja: los dos suman 1. El segundo pone «encima» en 1 para no repetir." : "Sigue sobre la misma franja: el primero vuelve a sumar y el segundo ya no.") : E.x > 31 ? `Pasó 3 franjas. Un programa contó ${E.mal} y el otro, ${E.bien}.` : "Está en lo blanco: «encima» vuelve a 0, listo para la siguiente.", E.x > 31 ? true : undefined); el.querySelector('[data-va="1"]').disabled = E.x > 32;
+    });
+    el.onclick = (e) => { const b = e.target.closest("[data-va]"); if (!b) return; if (b.dataset.va === "0") Object.assign(E, { x: 0, mal: 0, bien: 0, enc: 0 }); else { E.x++; const n = F.some(([a, c]) => E.x >= a && E.x <= c); E.nueva = n && !E.enc; if (n) { E.mal++; if (!E.enc) { E.bien++; E.enc = 1; } } else E.enc = 0; } ve(); };
+  } },
+  fallas: { titulo: "Detective de robots", que: "Este robot no completa la pista y tiene una sola falla escondida. Haz pruebas y, cuando estés seguro, di cuál es. Mientras menos pruebas, mejor.", crear(el) {
+    const PR = [["ard", "¿Prende el Arduino?"], ["iz", "Poner el sensor izquierdo sobre negro"], ["de", "Poner el sensor derecho sobre negro"], ["rueda", "Pedir «mover 150 y 150»"]];
+    const N = { ard: "Sí, su luz está encendida.", iz: "El pin 2 marca ALTA.", de: "El pin 3 marca ALTA.", rueda: "Las dos ruedas giran hacia adelante." }, C = [
+      ["Al sensor izquierdo le falta energía", { iz: "Ningún pin cambia. En vivo sale «—»." }], ["Los cables OUT de los sensores están cambiados", { iz: "Cambia el pin 3, no el 2.", de: "Cambia el pin 2, no el 3." }], ["Un motor tiene sus cables intercambiados", { rueda: "La derecha avanza y la izquierda retrocede: gira en su sitio." }], ["Falta el GND de la batería", { ard: "No, está apagado.", iz: "Nada: todo está apagado.", de: "Nada: todo está apagado.", rueda: "Ninguna rueda se mueve." }], ["La falla está en el programa", {}]];
+    let f = -1, vistas = [], res = null; const nuevo = () => { let k; do k = Math.floor(Math.random() * C.length); while (k === f); f = k; vistas = []; res = null; ve(); };
+    const ve = () => { el.innerHTML = `<div class="par2"><div><h4>Pruebas</h4>${PR.map(([k, t]) => `<button class="sec izq" data-pr="${k}">${t}${vistas.includes(k) ? `<br><small>${C[f][1][k] || N[k]}</small>` : ""}</button>`).join("")}</div><div><h4>¿Cuál es la falla?</h4>${C.map(([t], i) => `<button class="sec izq" data-dg="${i}" ${res && res.ok ? "disabled" : ""}>${t}</button>`).join("")}</div></div><p class="av ${res ? (res.ok ? "bien" : "mal") : ""}" aria-live="polite">${res ? res.t : vistas.length ? "¿Qué causa explica todo lo que viste?" : "Empieza con una prueba."}</p>${res && res.ok ? '<button class="sec" data-otro="1">Otro robot dañado</button>' : ""}`; };
+    el.oninput = el.onchange = null; el.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.pr) { if (!vistas.includes(d.pr)) vistas.push(d.pr); res = null; } else if (d.dg) { const g = +d.dg, no = vistas.find((k) => (C[g][1][k] || N[k]) !== (C[f][1][k] || N[k])); res = no ? { t: `No puede ser: con esa falla, «${PR.find((p) => p[0] === no)[1]}» habría dado otro resultado.` } : g === f ? { ok: true, t: `Correcto, con ${vistas.length} ${vistas.length === 1 ? "prueba" : "pruebas"}. ${f === 4 ? "Si todos los cables responden bien, queda el programa." : ""}${vistas.length < 1 ? "Aunque sin pruebas fue pura suerte." : ""}` } : { t: "Podría ser, pero con esas pruebas todavía no se sabe. Haz otra." }; } else if (d.otro) return nuevo(); ve(); };
+    nuevo();
+  } },
+  distancia: { titulo: "El eco y el umbral", que: "Acerca la pared y cambia el umbral. ¿Cuándo cambia la respuesta?", crear(el) {
+    simBase(el, { d: 70, u: 30 }, `<div class="simF"><div>${desliza("d", "Distancia real", 3, 120, 70)}${desliza("u", "Umbral del «si»", 5, 100, 30)}</div><svg viewBox="0 0 440 130" role="img" aria-label="Robot frente a una pared"></svg></div><p class="viv"><span>Tiempo del eco</span><b data-k="us"></b></p><p class="viv"><span>Cálculo</span><b data-k="cu"></b></p><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      for (const k of ["d", "u"]) $s(`[data-v="${k}"]`).textContent = E[k] + " cm"; const z = 3, x0 = 52, si = E.d < E.u, W = x0 + E.d * z; $s("svg").innerHTML = `<rect x="${x0}" y="22" width="${E.u * z}" height="78" fill="${si ? "#ddf5e4" : "#fff3cf"}"/><path d="M${x0 + E.u * z} 16V106" stroke="#b85a00" stroke-width="2.5" stroke-dasharray="6 5"/><text x="${x0 + E.u * z}" y="124" text-anchor="middle" font-size="14" fill="#b85a00">umbral</text>${robotSvg(33, 61, 0)}${[0.3, 0.55, 0.8].map((k) => { const r = E.d * z * k; return r > 8 ? `<path d="M${x0 + r * 0.95} ${61 - r * 0.22}Q${x0 + r * 1.05} 61 ${x0 + r * 0.95} ${61 + r * 0.22}" fill="none" stroke="#2e6fce" stroke-width="3"/>` : ""; }).join("")}<rect x="${W}" y="12" width="14" height="96" fill="#c9553d"/>`;
+      $s('[data-k="us"]').textContent = E.d * 58 + " millonésimas de segundo"; $s('[data-k="cu"]').textContent = `${E.d * 58} ÷ 58 = ${E.d} cm`; dice($s(".av"), `¿${E.d} &lt; ${E.u}? <b>${si ? "Sí" : "No"}</b>. ${si ? "El robot se detiene." : "El robot sigue avanzando."}${E.d === E.u ? " Son iguales, y «menor que» no cuenta el empate." : ""}`, si ? true : undefined);
+    }); } },
+  fuerza: { titulo: "¿Quién empuja a quién?", que: "Cambia el peso, las ruedas y el motor de los dos robots. Empuja de verdad la menor de las dos: la fuerza del motor o el agarre.", crear(el) {
+    const op = (k, L, v) => `<select class="sel1" data-s="${k}">${L.map(([n, t]) => `<option value="${n}" ${n === v ? "selected" : ""}>${t}</option>`).join("")}</select>`, uno = (n, t, p, g, m) => `<div><h4>${t}</h4>${desliza("p" + n, "Peso", 400, 1000, p, 50)}<label>Ruedas${op("g" + n, [["0.4", "Finas: resbalan"], ["0.55", "Medianas"], ["0.7", "Anchas: agarran"]], g)}</label><label>Motor${op("m" + n, [["2", "Rápido, poca fuerza"], ["3.5", "Medio"], ["5.5", "Fuerte, lento"]], m)}</label><div class="fza" data-f="${n}"></div></div>`;
+    simBase(el, { p1: 500, g1: "0.4", m1: "5.5", p2: 700, g2: "0.7", m2: "3.5" }, `<div class="par2">${uno(1, "Robot azul", 500, "0.4", "5.5")}${uno(2, "Robot rojo", 700, "0.7", "3.5")}</div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      const R = [1, 2].map((n) => { const a = (+E["g" + n] * E["p" + n] * 9.8) / 1000, m = +E["m" + n], e = Math.min(a, m); $s(`[data-v="p${n}"]`).textContent = E["p" + n] + " g"; $s(`[data-f="${n}"]`).innerHTML = [["Motor", m, "#2e6fce"], ["Agarre", a, "#b85a00"], ["Empuje", e, "#17803d"]].map(([t, v, c]) => `<div class="fila"><p>${t}<b>${v.toFixed(1).replace(".", ",")} N</b></p><div class="barra"><i style="width:${Math.min(100, v * 14)}%;background:${c}"></i></div></div>`).join("") + `<p class="que">${m > a + 0.05 ? "Las ruedas patinan: le falta agarre." : a > m + 0.05 ? "No patina: lo limita el motor." : "Motor y agarre están parejos."}</p>`; return e; });
+      const d = R[0] - R[1]; dice($s(".av"), Math.abs(d) < 0.15 ? "Quedan trabados: empujan casi igual." : `Gana el ${d > 0 ? "azul" : "rojo"} si chocan de frente y por el centro.`, undefined);
+    }); } },
+};
+</script>
+<script>
+"use strict";
+/* Cuentas de grupo: las mismas de Code Island (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
+   El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Code Island y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
+   Sin internet se sigue con lo guardado en esta PC y se sube después. Las contraseñas nunca se guardan. */
+const CLAVE_CTAS = "robomisiones_cuentas", CLAVE_SES = "robomisiones_sesion", claveDe = (c) => "tallerRobots_g_" + c.grupo, MAX_GRUPO = 6;
+let cta = null; /* la cuenta que entró en esta pestaña */
+const red = { base: 0, ult: undefined, pend: false, va: false, baje: 0, estado: "ok", ver: 0, reloj: 0 }; /* ult: último estado que se vio en el servidor; estado: ok, sinred o reauth */
+
+const SHA_K = (() => { const K = [], P = []; for (let n = 2; P.length < 64; n++) if (P.every((p) => n % p)) { P.push(n); K.push(Math.floor((Math.cbrt(n) % 1) * 4294967296) >>> 0); } return K; })();
+function sha256(texto) {
+  const b = new TextEncoder().encode(String(texto)), n = ((b.length + 72) >> 6) << 6, m = new Uint8Array(n), v = new DataView(m.buffer), H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], w = new Uint32Array(64), r = (x, k) => (x >>> k) | (x << (32 - k));
+  m.set(b); m[b.length] = 128; v.setUint32(n - 4, b.length * 8);
+  for (let o = 0; o < n; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = v.getUint32(o + i * 4); for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = w[i - 16] + (r(x, 7) ^ r(x, 18) ^ (x >>> 3)) + w[i - 7] + (r(y, 17) ^ r(y, 19) ^ (y >>> 10)); }
+    let [a, c, d, e, f, g, h, k] = H; for (let i = 0; i < 64; i++) { const t = (k + (r(f, 6) ^ r(f, 11) ^ r(f, 25)) + ((f & g) ^ (~f & h)) + SHA_K[i] + w[i]) | 0, u = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & c) ^ (a & d) ^ (c & d))) | 0; k = h; h = g; g = f; f = (e + t) | 0; e = d; d = c; c = a; a = (t + u) | 0; }
+    [a, c, d, e, f, g, h, k].forEach((x, i) => { H[i] = (H[i] + x) >>> 0; });
+  }
+  return H.map((x) => x.toString(16).padStart(8, "0")).join("");
+}
+const verificador = (sal, pass) => { let h = sal + "|" + pass; for (let i = 0; i < 1000; i++) h = sha256(sal + h); return h; };
+
+/* ---------- Guardado en esta PC ---------- */
+/* base, pendiente e importado son de Code Island: aquí ni se leen ni se cambian */
+const sinRobo = ({ base, pendiente, importado, ...c }) => c;
+const leeCtas = () => { const c = leeDatos(CLAVE_CTAS); return c && typeof c === "object" ? c : {}; };
+function guardaCta() { if (!cta) return; try { const c = leeCtas(); c[cta.usuario] = { ...c[cta.usuario], ...sinRobo(cta) }; localStorage.setItem(CLAVE_CTAS, JSON.stringify(c)); } catch (e) { /* bloqueado */ } }
+const perfilDe = (p) => ({ nombre: String(p.nombre || ""), grupo: String(p.grupo || ""), grupoNombre: String(p.grupoNombre || ""), creador: !!p.creador, curso: String(p.curso || ""), cursoNombre: String(p.cursoNombre || ""), integrantes: (Array.isArray(p.integrantes) ? p.integrantes : []).filter((a) => a && typeof a === "object").map((a) => ({ usuario: String(a.usuario || ""), nombre: String(a.nombre || ""), creador: !!a.creador })) });
+const leePend = () => { try { return localStorage.getItem(claveDe(cta) + "_pend") === "1"; } catch (e) { return false; } };
+function ponPend(si) { red.pend = si; try { if (si) localStorage.setItem(claveDe(cta) + "_pend", "1"); else localStorage.removeItem(claveDe(cta) + "_pend"); } catch (e) { /* bloqueado */ } pintaCuenta(); }
+/* Lo llama guardar() con cada cambio */
+function alGuardar() { if (!cta) return; red.ver++; if (!red.pend) ponPend(true); }
+
+/* ---------- Servidor ---------- */
+const urlDe = (c) => (COLEGIOS.length === 1 ? COLEGIOS[0] : COLEGIOS.find((k) => c && k.nombre === c.colegio) || {}).url;
+/* text/plain evita la consulta previa de CORS. Google atiende de a uno: con toda la clase puede tardar */
+async function llamar(accion, datos, url = urlDe(cta)) {
+  if (!url) return { ok: false, codigo: "sesion", error: "Vuelve a entrar." }; const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 45000);
+  try { const r = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ accion, ...datos }), signal: ctl.signal }), j = await r.json(); return j && typeof j === "object" ? j : { ok: false, codigo: "red" }; } catch (e) { return { ok: false, codigo: "red", lento: ctl.signal.aborted }; } finally { clearTimeout(to); }
+}
+const errRed = (r) => (r.codigo !== "red" ? r.error || "No se pudo." : r.lento ? "El servidor del colegio está ocupado. Espera unos segundos y prueba otra vez." : navigator.onLine === false ? "No hay internet en esta PC." : "No se pudo conectar con el servidor del colegio. Espera unos segundos y prueba otra vez.");
+/* El alumno no dice de qué colegio es: se pregunta a todos a la vez */
+async function buscaColegio(accion, datos, antes) {
+  const L = antes ? COLEGIOS.filter((k) => k.nombre === antes) : [], prueba = async (K) => Promise.all(K.map(async (k) => ({ k, r: await llamar(accion, datos, k.url) }))); let T = L.length ? await prueba(L) : []; if (!T.some((x) => x.r.ok)) T = await prueba(COLEGIOS); const si = T.filter((x) => x.r.ok);
+  if (si.length) return { ...(si.length > 1 ? await cualColegio(si) : si[0]) }; return T.find((x) => x.r.codigo === "red") || T.find((x) => !/incorrectos|no existe/.test(x.r.error || "")) || T[0] || { r: { ok: false, codigo: "red" } };
+}
+const cualColegio = (L) => new Promise((ok) => { $("#dlgC").innerHTML = `<h2>¿De qué colegio eres?</h2><p>Hay dos estudiantes con ese usuario.</p>${L.map((x, i) => `<button class="sec" data-coleg="${i}">${esc(x.k.nombre)}</button>`).join("")}`; $("#dlgC").querySelectorAll("[data-coleg]").forEach((b) => { b.onclick = () => ok(L[+b.dataset.coleg]); }); abreDlg(); });
+
+/* ---------- Mezclar lo de dos PC del mismo grupo ----------
+   Lo ganado se suma; una pregunta fallada en cualquiera queda fallada; el robot y los programas, los más nuevos */
+function mezclaT(a, b) {
+  a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {}; const nuevo = (b.t || 0) > (a.t || 0) ? b : a, viejo = nuevo === a ? b : a, A = limpiarAvance(a.av), B = limpiarAvance(b.av), N = nuevo === a ? A : B, V = nuevo === a ? B : A, t = { ...A.apr.t };
+  for (const k in B.apr.t) t[k] = k in t ? Math.min(t[k], B.apr.t[k]) : B.apr.t[k]; const mejores = {}; for (const q of [a, b]) if (q.v === VERSION && q.mejores) for (const k in PISTAS) { const x = Number(q.mejores[k]); if (x > 0 && !(mejores[k] <= x)) mejores[k] = x; }
+  const R = (b.tr || 0) > (a.tr || 0) ? b : a;
+  return { v: VERSION, robot: limpiarMio(R.robot), mejores, t: Math.max(a.t || 0, b.t || 0), tr: R.tr || 0, n: Math.max(a.n || 0, b.n || 0), av: limpiarAvance({ hechas: [...A.hechas, ...B.hechas], sumo: [...A.sumo, ...B.sumo], prog: { ...V.prog, ...N.prog }, cabs: { ...V.cabs, ...N.cabs }, cab: N.cab || V.cab, apr: { t, ok: { ...A.apr.ok, ...B.apr.ok }, ej: { ...A.apr.ej, ...B.apr.ej } } }) };
+}
+/* Lo que llegó del servidor entra a esta PC sin perder lo de aquí */
+function recibeNube(estado) {
+  red.ult = estado && typeof estado === "object" ? estado : {}; const T = red.ult.taller; if (!T) return; const m = mezclaT(datosAct(), T), cambio = JSON.stringify(m.robot) !== JSON.stringify(mio), otro = JSON.stringify(limpiarAvance(m.av)) !== JSON.stringify(av), lista = otros;
+  if (!cambio && !otro) return; ponDatos({ ...m, otros: lista }); escribe(); if (enT || corriendo || $("#dlg").open) return;
+  if (["misiones", "aprende"].includes(pantalla)) { const y = $("#hoja").scrollTop; if (!(pantalla === "aprende" && ap.lec && ap.pest === "prueba")) lado(); $("#hoja").scrollTop = y; } else if (cambio && !(mis && mis.robot)) { ir(pantalla); aviso("Tu grupo cambió el robot en otra PC", "Aquí está la versión más nueva."); }
+}
+function resumenRobo(e) {
+  const o = (x) => (x && typeof x === "object" ? x : {}), hecho = o(e.done), prog = o(e.prog), ca = o(e.caidas), t = o(o(e.apr).t), r = { puntos: 0, desafios: [], prog: 0, caidas: 0 }, a = {};
+  for (const g in ROBO.juegos) { r[g] = 0; for (const id in ROBO.juegos[g]) { const p = ROBO.juegos[g][id]; r.caidas += Math.max(0, Number(ca[id]) || 0); if (!hecho[id]) continue; r[g]++; r.puntos += p + (prog[id] ? 1 : 0); r.prog += prog[id] ? 1 : 0; if (p === 5) r.desafios.push(id); } }
+  for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
+  if (Object.keys(a).length) r.apr = a; return r;
+}
+/* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
+function paquete() {
+  const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
+  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de } }, base: red.base };
+}
+async function sincronizar() {
+  if (!cta || red.va) return; if (!cta.token) { red.estado = "reauth"; pintaCuenta(); return; } if (!red.pend && red.ult !== undefined) return; red.va = true; const yo = cta;
+  try {
+    for (let i = 0; i < 4; i++) {
+      const trae = red.ult === undefined, ver = red.ver, env = trae ? {} : paquete(), r = await llamar(trae ? "bajar" : "subir", { token: yo.token, ...env }); if (cta !== yo) return;
+      if (r.codigo === "sesion") { yo.token = null; red.estado = "reauth"; guardaCta(); return; }
+      if (r.codigo === "conflicto") { red.base = r.actualizado || 0; recibeNube(r.estado); continue; } if (!r.ok) { red.estado = "sinred"; return; }
+      red.estado = "ok"; red.base = r.actualizado || 0; if (r.perfil) { Object.assign(yo, perfilDe(r.perfil)); guardaCta(); }
+      if (trae) { red.baje = Date.now(); recibeNube(r.estado); if (!red.pend) return; continue; } red.ult = env.estado; if (red.ver === ver) ponPend(false); return;
+    }
+  } finally { red.va = false; pintaCuenta(); }
+}
+/* Al volver a Misiones o a Aprende se trae lo que hicieron los demás en otras PC, como mucho una vez por minuto */
+function traeGrupo() { if (cta && cta.token && !red.va && red.ult !== undefined && Date.now() - red.baje > 60000) { red.ult = undefined; sincronizar(); } }
+/* Después de ganar o responder algo se sube pronto; lo demás, cada 30 segundos */
+function subePronto() { if (!cta) return; clearTimeout(red.reloj); red.reloj = setTimeout(sincronizar, 2500); }
+
+/* ---------- Entrar y salir ---------- */
+function abreSesion(c, r) {
+  const inv = clave === CLAVE ? { ...datosAct(), otros } : leeDatos(CLAVE) || {}; if (r) { red.base = r.actualizado || 0; } cta = sinRobo(c); red.ult = undefined; red.baje = Date.now(); red.estado = r ? "ok" : "sinred"; red.ver = 0; try { sessionStorage.setItem(CLAVE_SES, c.usuario); } catch (e) { /* bloqueado */ }
+  clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); if (r) recibeNube(r.estado); quienes = todos().map((_, i) => i < 5); guardaCta(); pintaCuenta(); mis = null; ap.lec = null; ver = 0; ir(pantalla === "aprende" ? "aprende" : "misiones"); if ($("#dlg").open) $("#dlg").close();
+  const a = limpiarAvance(inv.av), n = a.hechas.length + Object.keys(a.apr.ej).length + Object.keys(a.apr.t).length, vacio = !av.hechas.length && !Object.keys(av.apr.t).length && !Object.keys(av.apr.ej).length;
+  if (n && vacio) { $("#dlgC").innerHTML = `<h2>Hay avance en esta PC</h2><p>Alguien jugó aquí sin entrar (misiones: ${a.hechas.length}, ejercicios: ${Object.keys(a.apr.ej).length}, preguntas: ${Object.keys(a.apr.t).length}). ¿Lo hizo tu grupo?</p><button class="ir" id="bPasa">Sí, pasarlo a ${esc(c.grupoNombre)}</button><button class="sec" id="bNoPasa">No, empezar de cero</button>`; $("#bPasa").onclick = () => { ponDatos({ ...inv, t: Date.now(), tr: Date.now() }); guardar(); $("#dlg").close(); lado(); sincronizar(); }; $("#bNoPasa").onclick = () => $("#dlg").close(); abreDlg(); }
+  sincronizar();
+}
+async function cierraSesion() {
+  if (red.pend) await sincronizar(); clearTimeout(red.reloj); try { sessionStorage.removeItem(CLAVE_SES); } catch (e) { /* bloqueado */ }
+  cta = null; red.ult = undefined; red.pend = false; red.estado = "ok"; clave = CLAVE; ponDatos(leeDatos(CLAVE)); quienes = todos().map((_, i) => i < 5); mis = null; ap.lec = null; ver = 0; pintaCuenta(); if ($("#dlg").open) $("#dlg").close(); ir("misiones");
+}
+function entroCon(usuario, pass, colegio, r) {
+  if (r.debeCambiar) return pideClave(usuario, colegio, r); const sal = sha256(Math.random() + "|" + Date.now()).slice(0, 16), g = leeCtas()[usuario], mismo = g && g.colegio === colegio ? g : {};
+  abreSesion({ ...mismo, usuario, colegio, token: r.token, salLocal: sal, verificador: verificador(sal, pass), ...perfilDe(r.perfil || {}) }, r);
+}
+const campoC = (id, t, mas = "") => `<label class="cam">${t}<input id="${id}" class="nom" ${mas}></label>`, CLAVE_IN = 'type="password" maxlength="64"';
+function dlgCuenta(crear) {
+  $("#dlgC").innerHTML = `<h2>${cta ? "Vuelve a entrar" : "Entra con tu grupo"}</h2><p class="que">${cta ? "Tu sesión se venció. Lo que hiciste está guardado en esta PC." : "Es el mismo usuario de Code Island. Con tu cuenta, el robot, las misiones y las notas te siguen a cualquier PC."}</p>${cta ? "" : `<div class="seg"><button data-ctab="0" class="${crear ? "" : "on"}">Ya tengo usuario</button><button data-ctab="1" class="${crear ? "on" : ""}">Crear grupo</button></div>`}
+    <form id="fCta">${crear ? `<p class="que">Lo hace una sola persona del grupo. Después registra a sus compañeros.</p>${campoC("cCod", "Código del curso (te lo da tu profesor)", 'maxlength="12" autocapitalize="characters" autocomplete="off"')}${campoC("cGru", "Nombre del grupo", 'maxlength="40" autocomplete="off"')}${campoC("cNom", "Tu nombre y la inicial de tu apellido", 'maxlength="40" autocomplete="off"')}` : ""}${campoC("cUsu", "Tu usuario", `maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="username" ${cta ? `value="${esc(cta.usuario)}" readonly` : ""}`)}${campoC("cCla", "Tu contraseña", CLAVE_IN + ` autocomplete="${crear ? "new" : "current"}-password"`)}${crear ? campoC("cCla2", "Repite la contraseña", CLAVE_IN + ' autocomplete="new-password"') : ""}<p class="err" role="alert"></p><button class="ir" type="submit">${crear ? "Crear grupo" : "Entrar"}</button></form>`;
+  $("#fCta").onsubmit = (e) => { e.preventDefault(); (crear ? creaGrupo : entra)(); }; abreDlg(); $(cta ? "#cCla" : crear ? "#cCod" : "#cUsu").focus();
+}
+const errC = (t) => { const e = $("#dlgC .err"); if (e) e.textContent = t || ""; }, ocupa = (si) => { const b = $('#dlgC [type="submit"]'); if (b) { b.disabled = si; if (si) { b._t = b.textContent; b.textContent = "Conectando…"; } else if (b._t) b.textContent = b._t; } }, valC = (id) => $(id).value.trim();
+async function entra() {
+  const u = valC("#cUsu").toLowerCase(), pass = $("#cCla").value, g = leeCtas()[u]; if (!u || !pass) return errC("Escribe tu usuario y tu contraseña."); errC(); ocupa(true); const { k, r } = await buscaColegio("entrar", { usuario: u, pass }, g && g.colegio); ocupa(false);
+  if (r.ok) return entroCon(u, pass, k.nombre, r); if (r.codigo !== "red") return errC(r.error || "No se pudo entrar.");
+  /* sin internet: solo quien ya entró en esta PC */
+  if (!g || !g.verificador || !g.grupo) return errC(errRed(r) + " Sin conexión solo entras en una PC donde ya entraste antes."); if (verificador(g.salLocal, pass) !== g.verificador) return errC("Usuario o contraseña incorrectos."); abreSesion(g, null);
+}
+async function creaGrupo() {
+  const d = { codigo: valC("#cCod"), grupo: valC("#cGru"), nombre: valC("#cNom"), usuario: valC("#cUsu").toLowerCase(), pass: $("#cCla").value }; if (Object.values(d).some((x) => !x)) return errC("Llena todos los campos."); if (d.pass !== $("#cCla2").value) return errC("Las contraseñas no son iguales.");
+  errC(); ocupa(true); const { k, r } = await buscaColegio("registrar", d); ocupa(false); if (!r.ok) return errC(errRed(r)); entroCon(d.usuario, d.pass, k.nombre, r); if (!$("#dlg").open) dlgGrupo();
+}
+/* Entró con una contraseña temporal: antes de seguir elige la suya */
+function pideClave(u, colegio, r) {
+  $("#dlgC").innerHTML = `<h2>Elige tu contraseña</h2><p>Entraste con una temporal. La nueva es solo tuya: no la compartas.</p><form id="fCta">${campoC("cCla", "Contraseña nueva (mínimo 6 caracteres)", CLAVE_IN + ' autocomplete="new-password"')}${campoC("cCla2", "Repítela", CLAVE_IN + ' autocomplete="new-password"')}<p class="err" role="alert"></p><button class="ir" type="submit">Guardar y entrar</button></form>`; $("#cCla").focus();
+  $("#fCta").onsubmit = async (e) => { e.preventDefault(); const n = $("#cCla").value; if (n.length < 6) return errC("Debe tener al menos 6 caracteres."); if (n !== $("#cCla2").value) return errC("Las contraseñas no son iguales."); ocupa(true); const x = await llamar("cambiarPass", { token: r.token, nueva: n }, urlDe({ colegio })); ocupa(false); if (!x.ok) return errC(errRed(x)); entroCon(u, n, colegio, { ...r, debeCambiar: false }); };
+}
+function dlgGrupo(nuevo) {
+  const I = cta.integrantes || [], lleno = I.length >= MAX_GRUPO;
+  $("#dlgC").innerHTML = `<h2>${esc(cta.grupoNombre)}</h2><p>Entraste como <b>${esc(cta.nombre || cta.usuario)}</b>${cta.cursoNombre ? `, ${esc(cta.cursoNombre)}` : ""}. ${esc(textoRed())}</p>${nuevo ? `<p class="av bien">Dale estos datos a ${esc(nuevo[0])}. Usuario: <b>${esc(nuevo[1])}</b>. Contraseña temporal: <b>${esc(nuevo[2])}</b>. Al entrar elige la suya.</p>` : ""}<h3>Integrantes <span>${I.length} de ${MAX_GRUPO}</span></h3><ul class="lisT">${I.map((a) => `<li><div><b>${esc(a.nombre)}</b><small>${esc(a.usuario)}</small></div></li>`).join("")}</ul>
+    ${cta.creador && !lleno ? `<h3>Registrar a un compañero</h3><form id="fCta">${campoC("cNom", "Su nombre y la inicial de su apellido", 'maxlength="40" autocomplete="off"')}${campoC("cUsu", "Su usuario", 'maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="off"')}${campoC("cCla", "Contraseña temporal", 'maxlength="64" autocomplete="off"')}<p class="err" role="alert"></p><button class="ir" type="submit">Registrar</button></form>` : `<p class="que">${lleno ? "El grupo está completo." : "Solo quien creó el grupo registra a los demás."}</p>`}<button class="sec" data-csal="1">Salir de la cuenta</button>`; abreDlg();
+  const f = $("#fCta"); if (!f) return; const L = "abcdefghjkmnpqrstuvwxyz23456789", h = sha256(Math.random() + "|" + Date.now()); $("#cCla").value = Array.from({ length: 6 }, (_, i) => L[parseInt(h.substr(i * 2, 2), 16) % L.length]).join("");
+  f.onsubmit = async (e) => { e.preventDefault(); const n = valC("#cNom"), u = valC("#cUsu").toLowerCase(), t = valC("#cCla"); if (!n || !u || !t) return errC("Llena los tres campos."); if (!cta.token) return dlgCuenta(); ocupa(true); const r = await llamar("agregar", { token: cta.token, nombre: n, usuario: u, temporal: t }); ocupa(false); if (!r.ok) return errC(errRed(r)); if (r.perfil) { Object.assign(cta, perfilDe(r.perfil)); guardaCta(); } dlgGrupo([n, u, t]); };
+}
+const textoRed = () => (red.estado === "reauth" ? "Tu sesión se venció: vuelve a entrar para subir el avance." : red.estado === "sinred" ? "Sin conexión: el avance está en esta PC y se sube después." : red.pend || red.va ? "Hay avance por subir." : "Todo está guardado en la nube.");
+function pintaCuenta() { const b = $("#bCuenta"); b.hidden = !COLEGIOS.length; b.innerHTML = cta ? `<b>${esc(cta.nombre || cta.usuario)}</b> · ${red.estado === "reauth" ? "vuelve a entrar" : red.estado === "sinred" ? "sin conexión" : red.pend ? "guardando…" : "guardado ✓"}` : "<b>Entrar</b>"; b.title = cta ? textoRed() : "Entra con tu grupo para guardar el avance y las notas"; }
+const avisoNota = (hay) => (cta ? `<p class="que">Las notas son del grupo <b>${esc(cta.grupoNombre)}</b> y tu profesor las ve en su panel.</p>` : COLEGIOS.length ? `<p class="av">${hay ? "Estas notas están solo en esta PC." : "Sin entrar, las notas quedan solo en esta PC."} Para que lleguen a tu profesor, entra con tu grupo. <button class="sec corto" data-ctab="0">Entrar</button></p>` : '<p class="que">Las notas quedan guardadas en esta PC.</p>');
+function clicCuenta(b, d) { if (b.id === "bCuenta") { if (cta && red.estado !== "reauth") dlgGrupo(); else dlgCuenta(); return true; } if (d.ctab) { dlgCuenta(d.ctab === "1"); return true; } if (d.csal) { cierraSesion(); return true; } return false; }
+
+/* Si ya entró en esta pestaña (aquí o en Code Island), sigue adentro */
+function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); pintaCuenta(); setTimeout(sincronizar, 800); }
+restauraSesion();
+if (COLEGIOS.length) { setInterval(sincronizar, 30000); addEventListener("online", sincronizar); addEventListener("pagehide", () => { if (cta && cta.token && red.pend && red.ult !== undefined && navigator.sendBeacon) try { navigator.sendBeacon(urlDe(cta), JSON.stringify({ accion: "subir", token: cta.token, ...paquete() })); } catch (e) { /* se sube la próxima vez */ } }); }
+</script>
+<script>
+"use strict";
 /* Va al final: cuando todas las pantallas ya existen */
-ir("misiones"); requestAnimationFrame(cuadro);
+/* En la página publicada, «←» vuelve a la portada; #torneo abre directo el torneo (enlace de la zona del profe) */
+$("#aJuegos").hidden = !(/^https?:$/.test(location.protocol) && location.pathname.includes("/taller-robots/dist/"));
+ir(location.hash === "#torneo" ? "torneo" : "misiones"); requestAnimationFrame(cuadro);
 </script>
 </body>
 </html>

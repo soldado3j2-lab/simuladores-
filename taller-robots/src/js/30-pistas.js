@@ -16,6 +16,27 @@ const ARENAS = {
   giro: { nombre: "Esquina", salida: [-80, -45, 0], cintas: [], meta: { x: 10, y: 40, r: 20, quieto: true } },
   franja: { nombre: "Franja negra", salida: [-90, 0, 0], cintas: [[50, -40, 50, 40, 16]], meta: { x: 50, y: 0, r: 14, quieto: true, negro: true } },
 };
+/* Campos de los ejercicios de Aprende. pasa: círculos por los que hay que ir antes, en orden. zona: la raya negra también tiene que ser la de la meta.
+   blanco: detenerse fuera de lo negro. pared: { x, mueve(t) } mide y choca el sensor de distancia; cerca: [mín, máx] cm a los que hay que parar;
+   lejos: cm a los que hay que ir después de acercarse; sigue: segundos que hay que mantener la distancia */
+const rayaV = (x, w = 8) => [x, -45, x, 45, w], aFranja = (x) => ({ salida: [-90, 0, 0], cintas: [rayaV(x, 14)], meta: { x, y: 0, r: 14, quieto: true, negro: true } });
+const aCuenta = (L, k, mas = {}) => ({ salida: [-105, 0, 0], cintas: L.map(([x, w]) => rayaV(x, w)), meta: { x: L[k][0], y: 0, r: L[k][1] / 2 + 5, quieto: true, negro: true, zona: true, ...mas } });
+const aPared = (x, m, y0 = -100) => ({ salida: [y0, 0, 0], cintas: [], pared: { x, ...(m.mueve ? { mueve: m.mueve } : {}) }, meta: { x: 0, y: 0, r: 1, quieto: true, ...m, mueve: undefined } });
+Object.assign(ARENAS, {
+  e_cerca: { salida: [-90, 0, 0], cintas: [], meta: { x: 20, y: 0, r: 13, quieto: true } },
+  e_derecha: { salida: [-80, 45, 0], cintas: [], meta: { x: 10, y: -40, r: 18, quieto: true } },
+  e_vuelta: { salida: [-60, 0, 0], cintas: [], meta: { x: -55, y: 0, r: 15, quieto: true, pasa: [[55, 0, 13]] } },
+  e_cuadro: { salida: [-35, -35, 0], cintas: [], meta: { x: -35, y: -30, r: 20, quieto: true, pasa: [[35, -35, 20], [35, 35, 20], [-35, 35, 20]] } },
+  e_franja1: aFranja(35), e_franja2: aFranja(-25), e_franja3: aFranja(85),
+  ...Object.fromEntries([[-10], [55], [-50]].map(([x], i) => ["e_sale" + (i + 1), { salida: [-95, 0, 0], cintas: [[-119, 0, x, 0, 90]], meta: { x: 0, y: 0, r: 1, quieto: true, blanco: true, max: x + 45 } }])),
+  e_dos1: aCuenta([[-50, 8], [10, 8], [70, 8]], 1), e_dos2: aCuenta([[-60, 8], [50, 8], [95, 8]], 1), e_dos3: aCuenta([[0, 8], [40, 8], [90, 8]], 1),
+  e_tres1: aCuenta([[-60, 6], [-15, 24], [30, 6], [80, 10]], 2), e_tres2: aCuenta([[-60, 26], [0, 6], [18, 6], [70, 12]], 2), e_tres3: aCuenta([[-70, 6], [-40, 10], [40, 20], [90, 6]], 2),
+  e_regresa1: aCuenta([[-50, 8], [0, 8], [50, 8]], 0, { pasa: [[50, 0, 14]] }), e_regresa2: aCuenta([[-60, 8], [30, 8], [80, 8]], 0, { pasa: [[80, 0, 14]] }),
+  e_pared1: aPared(40, { cerca: [8, 30] }), e_pared2: aPared(95, { cerca: [8, 30] }), e_pared3: aPared(-20, { cerca: [8, 30] }),
+  e_suave1: aPared(90, { cerca: [4, 12] }), e_suave2: aPared(20, { cerca: [4, 12] }),
+  e_sigue1: aPared(-55, { sigue: 12, cerca: [8, 60], mueve: (t) => 12 * Math.max(0, Math.min(t - 1, 10)) }), e_sigue2: aPared(-15, { sigue: 12, cerca: [8, 60], mueve: (t) => 45 * Math.sin(t * 0.45) }, -50),
+  e_rebote1: aPared(70, { cerca: [0, 22], lejos: [60, 85] }), e_rebote2: aPared(20, { cerca: [0, 22], lejos: [60, 85] }),
+});
 /* Tableros de sumo (los simula 42-sumo.js). modo: solo, buscar, empujar o combate */
 const SUMO_R = 54, SUMO_BORDE = 4;
 Object.assign(ARENAS, {
@@ -25,7 +46,7 @@ const datosPista = (id) => (Object.prototype.hasOwnProperty.call(ARENAS, id) ? A
 function arenaLista(id) {
   const p = ARENAS[id]; if (p.sumo) return { id, abierta: true, sumo: p.sumo, cintas: [], enTierra: () => false, ejes: [], largo: 1, negro: (u, v) => (u * u + v * v < (SUMO_R - SUMO_BORDE) ** 2 ? 1 : 0) };
   const [x, y, a] = p.salida;
-  return { id, abierta: true, meta: p.meta, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
+  return { id, abierta: true, meta: p.meta, pared: p.pared, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
 }
 function curvaCerrada(p) {
   const P = p.puntos, n = P.length, C = [];

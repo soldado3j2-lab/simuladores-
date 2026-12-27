@@ -33,7 +33,7 @@ Object.assign(DEFS,{
 });
 for(const k of ['ap_paso','ap_saltar','ap_avanzar','ap_luz_on','ap_luz_off','ap_abrir','ap_cerrar','ap_recoger','ap_codigo','ap_roca','ap_pared','ap_meta','ap_gema','ap_boton','ap_oscuro','ap_puerta','ap_numa','ap_numb']) ORDER.push(k);
 
-/* --- los 40 ejercicios (5 por lección, de fácil a extremo; world = id de la lección = id del mundo de Robo Misiones) --- */
+/* --- los 40 ejercicios (5 por lección, de fácil a extremo; world = id de la lección = id del mundo de Code Island) --- */
 const AP_COMUN=['inicio'];
 const AP_DEF={players:1,noKeys:true,zone:'nivel',chips:[],sinMapa:true};
 const apRocas=(desde,hasta,n)=>{ // n rocas al azar entre dos casillas, separadas por 3 o más (así cabe saltar y dar un paso)

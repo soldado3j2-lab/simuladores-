@@ -24,7 +24,7 @@ Documento original del plan (en claude.ai): https://claude.ai/artifact/RhkFvrPwb
 
 | Curso | Juego | Inspirado en | Qué programa el alumno | Partes de la ruta | Estado |
 |---|---|---|---|---|---|
-| 8.º EGB | Robo Misiones (juego 1) + Piloto automático (juego 2) | Mario, Geometry Dash, Stumble Guys | Juego 1: los controles de un robot (21 misiones + 4 jefes). Juego 2: el robot solo | 1 y 2 | ✅ modelo nuevo |
+| 8.º EGB | Code Island (juego 1) + Piloto automático (juego 2) | Mario, Geometry Dash, Stumble Guys | Juego 1: los controles de un robot (21 misiones + 4 jefes). Juego 2: el robot solo | 1 y 2 | ✅ modelo nuevo |
 | 9.º EGB | Mina Bot (juego 1) + Huerto Bot (juego 2) | Minecraft (minería y construcción), Grow a Garden | Juego 1: los controles de un robot minero, 1 o 2 jugadores (13 misiones + 3 jefes). Juego 2: un dron granjero automático | 3 y 4 | ✅ modelo nuevo |
 | 10.º EGB | Brawl Bots | Brawl Stars | La IA de un robot y de su equipo en una arena | 4 a 6 | ✅ |
 | 1.º BGU | Fútbol Bots | EA FC, Rocket League, RoboCup Junior | Robots futbolistas 2 contra 2 | 6 y 7 | ✅ |
@@ -52,8 +52,8 @@ Documento original del plan (en claude.ai): https://claude.ai/artifact/RhkFvrPwb
 
 | Parte | Concepto | Bloques | Dónde |
 |---|---|---|---|
-| 1 | Eventos y acciones | al presionar tecla, mover, saltar, coger, pegar, decir | Robo Misiones · Pradera |
-| 2 | Bucles, condiciones y sensores | repetir, esperar, por siempre, si, si/si no, sensores | Robo Misiones · Cueva, Hielo, Fábrica |
+| 1 | Eventos y acciones | al presionar tecla, mover, saltar, coger, pegar, decir | Code Island · Pradera |
+| 2 | Bucles, condiciones y sensores | repetir, esperar, por siempre, si, si/si no, sensores | Code Island · Cueva, Hielo, Fábrica |
 | 3 | Variables | crear variable, fijar, cambiar, monitor | Huerto Bot |
 | 4 | Operadores y lógica | > < =, y, o, no, + − ×, al azar | Huerto Bot, Brawl Bots |
 | 5 | Mensajes | enviar mensaje, al recibir | Brawl Bots |

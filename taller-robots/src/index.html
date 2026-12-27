@@ -9,9 +9,11 @@
 </head>
 <body>
 <header>
-  <h1>Taller de Robots 3D <small>prueba técnica</small></h1>
-  <nav aria-label="Pantallas"><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button><button id="tTorneo" class="tab" data-ir="torneo">Torneo</button></nav>
-  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> cuadros por segundo</button>
+  <a id="aJuegos" href="../../" aria-label="Volver a todos los juegos" title="Todos los juegos" hidden>←</a>
+  <h1>Taller de Robots 3D</h1>
+  <nav aria-label="Pantallas"><button id="tAprende" class="tab" data-ir="aprende">Aprende</button><button id="tMisiones" class="tab" data-ir="misiones">Misiones</button><button id="tArmar" class="tab" data-ir="armar">1 · Armar</button><button id="tConectar" class="tab" data-ir="conectar">2 · Conectar</button><button id="tProgramar" class="tab" data-ir="programar">3 · Programar</button><button id="tCorrer" class="tab" data-ir="correr">4 · Competir</button><button id="tTorneo" class="tab" data-ir="torneo">Torneo</button></nav>
+  <button id="bCuenta" class="chip cta" hidden></button>
+  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> <abbr title="Cuadros por segundo">FPS</abbr></button>
 </header>
 <div id="mision" hidden></div>
 <main>
@@ -25,6 +27,8 @@
 <script src="../motor/codigo.js"></script>
 <script src="../motor/componentes.js"></script>
 <script src="../motor/mundo3d.js"></script>
+<script src="js/05-servidor.js"></script>
+<script src="js/06-robo.js"></script>
 <script src="js/10-piezas.js"></script>
 <script src="js/20-programas.js"></script>
 <script src="js/22-bloques.js"></script>
@@ -37,11 +41,14 @@
 <script src="js/45-corte.js"></script>
 <script src="js/50-robot3d.js"></script>
 <script src="js/55-misiones.js"></script>
+<script src="js/56-lecciones.js"></script>
 <script src="js/60-app.js"></script>
 <script src="js/61-sumo.js"></script>
 <script src="js/62-conectar.js"></script>
 <script src="js/63-torneo.js"></script>
 <script src="js/64-editor.js"></script>
+<script src="js/65-aprende.js"></script>
+<script src="js/66-cuentas.js"></script>
 <script src="js/99-inicio.js"></script>
 </body>
 </html>

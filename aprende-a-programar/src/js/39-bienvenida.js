@@ -1,7 +1,7 @@
 "use strict";
 /* =========================================================
-   BIENVENIDA DE ROBO MISIONES (diciembre 2026)
-   La app es solo Robo Misiones: la portada es un libro de aventuras abierto sobre el
+   BIENVENIDA DE CODE ISLAND (diciembre 2026)
+   La app es solo Code Island: la portada es un libro de aventuras abierto sobre el
    pupitre. Página izquierda: la ilustración de la portada y las 8 islas (abiertas,
    ganadas o con candado). Página derecha: título, progreso del grupo, «▶ Jugar» y los
    atajos a Aventura, Crear y retar y Mi robot.

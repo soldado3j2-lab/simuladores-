@@ -208,7 +208,9 @@ function escenaPista(id, robots) {
     for (let j = 0; j < 26; j++) { const a = az(j) * PI2, q = Math.sqrt(az(j + 40)) * r * 0.92, u = x + Math.cos(a) * q, v = y + Math.sin(a) * q; if (Math.abs(u) > W / 2 - 2 || Math.abs(v) > H / 2 - 2 || p.ejes.some((e) => (e[0] - u) ** 2 + (e[1] - v) ** 2 < 100)) continue; const t = 0.5 + az(j + 80) * 0.9; mt.torno([[t, 0], [t * 0.8, t * 0.6], [0, t * 0.8]], 6, "z", [u, v, 0], { c: ["#8A6A4A", "#9C9489", "#6F5A44"][j % 3], br: 0.05 }); }
   }); O.push(...mt.objetos());
   if (p.abierta) { /* campo de misión: rayas y un círculo de meta */
-    const m = p.meta; if (!m.negro) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    const m = p.meta; if (!m.negro && !m.blanco && !p.pared) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    for (const [x, y, r] of m.pasa || []) if (!m.negro) for (const [q, c, z] of [[r, "#E0A400", 0.03], [r - 1.6, "#FFF3CF", 0.07]]) O.push({ f: "cil", p: [x, y, z], t: [q * 2, q * 2, 0.04], c, sin: true });
+    if (p.pared) { grupos.pared = [0, 0, 0]; O.push({ f: "caja", p: [1.5, 0, 0], t: [3, 70, 16], c: "#C9553D", g: "pared", br: 0.2 }, { f: "caja", p: [1.5, 0, 16], t: [3.6, 71, 1.2], c: "#F4F3EE", g: "pared", br: 0.2 }); }
     for (const [x1, y1, x2, y2, w] of p.cintas) O.push({ f: "caja", p: [(x1 + x2) / 2, (y1 + y2) / 2, 0], t: [Math.hypot(x2 - x1, y2 - y1), w, 0.08], c: "#15171B", br: 0, rz: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, sin: true });
     robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
     return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: 1.12, dist: 300, centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
