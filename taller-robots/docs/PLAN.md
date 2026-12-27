@@ -73,7 +73,7 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
 
 - El profesor entregó `solo-arduino.html`. `tools/sacar_motor.py` saca de ahí `motor.js`, `codigo.js`, `componentes.js`, `mundo3d.js` y la letra a `motor/`.
 - **`motor/` y `dist/` sí se suben:** el profesor dio permiso el 25-dic-2026. El archivo `solo-arduino.html` completo no se sube.
-- Enlace corto: `/taller/`, que abre `dist/taller-robots.html`. No está en la portada mientras sea prueba técnica.
+- Está en la portada de la página (`index.html` de la raíz). Enlaces cortos: `/segundo` y `/taller`. `#torneo` al final de la dirección abre directo el torneo; «←» vuelve a la portada y solo sale en la página publicada.
 - El intérprete de bloques se convierte de `async` a generadores para que el tiempo lo mande la simulación.
 - Las misiones se hicieron desde cero: el profesor decidió no pasar su Banco completo.
 

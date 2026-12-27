@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Robo Misiones · 8.º EGB</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+/* Si esta PC ya sabe el colegio, entra directo; si no, lo pregunta en la portada */
+(function () { var c = null; try { c = localStorage.getItem('portadaColegio'); } catch (e) {} location.replace(c === 'atenas' || c === 'intiyan' ? '../' + c + '/' : '../#robo'); })();
+</script>
+</head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:40px"><p><a href="../#robo">Abrir Robo Misiones</a></p></body>
+</html>

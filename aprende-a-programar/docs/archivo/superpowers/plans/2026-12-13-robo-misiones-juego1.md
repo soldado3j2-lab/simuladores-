@@ -12,7 +12,7 @@
 
 **Tecnología:** JS clásico en el navegador (sin módulos), Canvas 2D, Python + Playwright para las pruebas y `build.py` para unir todo.
 
-**Diseño que implementa:** `docs/superpowers/specs/2026-12-13-robo-misiones-juego1-design.md`
+**Diseño que implementa:** `docs/archivo/superpowers/specs/2026-12-13-robo-misiones-juego1-design.md`
 
 ## Restricciones globales
 - Un solo HTML que funciona sin internet (`python build.py`). Scripts clásicos; cada archivo de `src/js/` empieza con `"use strict";`.
