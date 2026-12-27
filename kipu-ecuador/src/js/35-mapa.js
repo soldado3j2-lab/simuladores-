@@ -1,15 +1,17 @@
 "use strict";
 // ===== Mapa: el Ecuador flotando entre las nubes, una casilla por cada 0,1° =====
 TH.mapa={...TH.paramo,sky:hex('#3f9fe6'),hor:hex('#a9d9f7'),sea:hex('#58b2ea'),dir:[.5,1,.42],si:2.35,ai:.95,sno:0,nub:[1.12,1.11,1.1],nub2:[.36,.56,.88]};
-const MS=.5,GS=.42,OX=-11.5,OZ=-16.2,GX=-26.3,GZ=3.2,AGUA0=-.08;// AGUA0: altura del agua de la orilla
+const MS=.5,GS=.42,OX=-11.5,OZ=-16.2,GX=-34,GZ=3.2,ABRE=.26,AGUA0=-.08;// AGUA0: altura del agua de la orilla
 // Un color distinto para cada provincia vecina
 const TINTE={costa:['#a3c24e','#bdbb58','#7fb553','#c7a95a','#a9cc6a'],sierra:['#5fae3e','#8dbb4a','#48985a','#a3a84c','#6fc06a'],oriente:['#3f9d46','#62b04a','#2f8a5c','#4fae7a','#7ab648'],islas:['#d3b872']},ALTURA={costa:.26,sierra:.8,oriente:.32,islas:.24};
 // Más animales que también viven ahí
 const EXTRA={carchi:['llama','conejo','condor'],imbabura:['llama','condor','colibri'],pichincha:['conejo','llama','tucan','oso','colibri'],cotopaxi:['llama','venado','oveja','conejo'],tungurahua:['oveja','colibri'],napo:['capibara','mariposa','oso','papagayo','danta'],chimborazo:['llama','oveja','condor','vicuna'],azuay:['llama','colibri','cuy','oveja'],guayas:['garza','papagayo','cangrejo','iguana','garza'],manabi:['garza','pelicano','iguana','piquero','garza','pelicano'],galapagos:['piquero','iguana','pelicano','tortuga','iguana'],esmeraldas:['tucan','cangrejo','mono','pelicano','rana'],santodomingo:['colibri','mariposa'],santaelena:['cangrejo','piquero'],losrios:['iguana','papagayo'],bolivar:['llama'],canar:['cuy'],eloro:['pelicano','iguana'],loja:['venado','papagayo','oveja','colibri','ardilla'],zamora:['oso','colibri','tucan'],morona:['mariposa','rana','mono','tucan','jaguar','capibara','oso'],pastaza:['mono','tucan','mariposa','danta','jaguar','papagayo','capibara'],orellana:['tucan','capibara','rana','mono','papagayo','mariposa'],sucumbios:['mono','papagayo','capibara','mariposa','danta','tucan']};
 const SITIO={};// id -> {k, nom, reg, ani, dato, cap, t casillas, c centro, bor borde}
 let CASILLAS=null,GR=null;const VEC=[[1,0],[-1,0],[0,1],[0,-1]],vecina=(c,d)=>GR.get((c.k==='i'?'g':'m')+(c.cx+d[0])+','+(c.f+d[1]));
+// ABRE: cuánto se separan las provincias para que cada una sea su propia isla
+const separa=(v,c)=>v+(v-c)*ABRE,desepara=(v,c)=>(v+c*ABRE)/(1+ABRE);
 // De longitud y latitud a posición en el mundo
-const mundo=(lo,la)=>lo<-85?[GX+((lo-GLO)/PASO-.5)*GS,GZ+((GLA-la)/PASO-.5)*GS]:[OX+((lo-LO0)/PASO-.5)*MS,OZ+((LA0-la)/PASO-.5)*MS];
+const mundo=(lo,la)=>lo<-85?[GX+((lo-GLO)/PASO-.5)*GS,GZ+((GLA-la)/PASO-.5)*GS]:[separa(OX+((lo-LO0)/PASO-.5)*MS,2),separa(OZ+((LA0-la)/PASO-.5)*MS,0)];
 // Mar de verdad: se llena desde el oeste, para no confundir con agua los huecos de la frontera
 let MAR=null;function llenarMar(){const H=VECI.length,A=VECI[0].length,tie=(x,y)=>VECI[y][x]!=='.'||GR.has('m'+(x-20)+','+(y-30));MAR=new Uint8Array(A*H);const P=[0];MAR[0]=1;while(P.length){const i=P.pop(),x=i%A,y=i/A|0;for(const[a,b]of VEC){const X=x+a,Y=y+b,j=Y*A+X;if(X>=0&&Y>=0&&X<A&&Y<H&&!MAR[j]&&!tie(X,Y)){MAR[j]=1;P.push(j)}}}}
 // casilla del mapa grande (cx, f): 1 si es mar
@@ -28,8 +30,7 @@ function trazar(){if(CASILLAS)return;CASILLAS=[];GR=new Map;const mete=(R,s,ox,o
   const y=r==='sierra'?b+.5*Math.exp(-((dm(c,no)-2.4)**2)/2.6)+rnd(c.cx,c.f)*.12:r==='islas'?b+rnd(c.cx,c.f)*.08:b+.5*Math.exp(-dm(c,sie)/1.9)+rnd(c.cx,c.f)*.07;c.y=Math.round(y/.06)*.06;
   c.golfo=(c.k==='j'||c.k==='g')&&c.cx>8&&c.f>38||c.k==='h'&&c.cx+.5>(-79.25-LO0)/PASO;if(c.mar){c.y=.1;c.playa=!c.golfo||rnd(c.cx,c.f*3)<.25}else if(r==='costa'){const d=c.V.some(q=>q&&q.mar);if(d){c.y=.18;c.palmar=1}}}
  for(const k in TIERRA){const[id,nom,re,ani,dato,cap]=TIERRA[k],t=CASILLAS.filter(c=>c.k===k),mx=t.reduce((a,c)=>a+c.x,0)/t.length,mz=t.reduce((a,c)=>a+c.z,0)/t.length;
-  // se separan un poco para que cada provincia sea su propia isla
-  const ex=k==='i'?0:(mx-2)*.05,ez=k==='i'?0:mz*.05;t.forEach(c=>{c.x+=ex;c.z+=ez});SITIO[id]={k,id,nom,reg:re,ani,dato,cap,t,mx:mx+ex,mz:mz+ez,n:ORDEN.indexOf(k),lug:[]}}
+  const ex=k==='i'?0:(mx-2)*ABRE,ez=k==='i'?0:mz*ABRE;t.forEach(c=>{c.x+=ex;c.z+=ez});SITIO[id]={k,id,nom,reg:re,ani,dato,cap,t,mx:mx+ex,mz:mz+ez,n:ORDEN.indexOf(k),lug:[]}}
  // colores: cada provincia toma uno que no use ninguna vecina
  const ve={};for(const c of CASILLAS)for(const q of c.V)if(q&&q.k!==c.k)(ve[c.k]=ve[c.k]||new Set).add(q.k);
  for(const k of Object.keys(TIERRA).sort((a,b)=>(ve[b]||new Set).size-(ve[a]||new Set).size)){const S=SITIO[TIERRA[k][0]],u=[...ve[k]||[]].map(q=>SITIO[TIERRA[q][0]]).filter(q=>q.tin).map(q=>q.tin);S.tin=TINTE[S.reg].find(t=>!u.includes(t))||TINTE[S.reg][0]}
@@ -90,7 +91,7 @@ const DIBUJO={
  cascada(c){px('rock',c.x,c.y+.13,c.z-.08,.42,.36,.3,'#6f7f6a');px('cubo',c.x,c.y+.13,c.z+.07,.1,.3,.03,'#bfeaff',.5);px('cil',c.x,c.y+.01,c.z+.14,.26,.02,.16,C.agua2,.3);for(let i=0;i<3;i++)px('bolita',c.x-.05+i*.05,c.y+.03,c.z+.1,.06,.05,.05,C.w,.4)}};
 function volcan(c,s,nieve,bs){const z=s*1.02;px('bolita',c.x,c.y,c.z,1.1*z,.4*z,1.05*z,bs);px('cono',c.x,c.y+.46*z,c.z,z,.95*z,z,nieve?'#73829a':'#7d7f63',0,s*9);if(nieve){SB.put('nieve',M.t(c.x,c.y+.46*z,c.z,s*9,0,0,z,.95*z,z),C.w);for(let i=0;i<5;i++)px('bolita',c.x+Math.sin(i*1.26)*.25*z,c.y+(.44-(i%2)*.06)*z,c.z+Math.cos(i*1.26)*.25*z,.13*z,.2*z,.13*z,C.w)}else px('cil',c.x,c.y+.93*z,c.z,.13*z,.02,.13*z,'#5b4a40')}
 // Tramo de c a q sobre el suelo de cada una: cinta de ancho w; tablas sobre el agua
-function cinta(c,q,w,k,dy,tab){const dx=q.x-c.x,dz=q.z-c.z,d=Math.hypot(dx,dz);if(d>1.8)return;const a=Math.atan2(dx,dz),h=d/2+w*.3;for(const[p,s]of[[c,1],[q,-1]])px('cubo',p.x+dx/d*s*(h/2-w*.15),p.y+dy,p.z+dz/d*s*(h/2-w*.15),w,.02,h,tab&&(p.u==='rio'||c.k!==q.k)?C.wood:k,0,a);if(Math.abs(c.y-q.y)>.05)px('cubo',(c.x+q.x)/2,(c.y+q.y)/2+dy,(c.z+q.z)/2,w,Math.abs(c.y-q.y)+.02,.03,k,0,a)}
+function cinta(c,q,w,k,dy,tab){const dx=q.x-c.x,dz=q.z-c.z,d=Math.hypot(dx,dz);if(d>3.2)return;const a=Math.atan2(dx,dz),h=d/2+w*.3;for(const[p,s]of[[c,1],[q,-1]])px('cubo',p.x+dx/d*s*(h/2-w*.15),p.y+dy,p.z+dz/d*s*(h/2-w*.15),w,.02,h,tab&&(p.u==='rio'||c.k!==q.k)?C.wood:k,0,a);if(Math.abs(c.y-q.y)>.05)px('cubo',(c.x+q.x)/2,(c.y+q.y)/2+dy,(c.z+q.z)/2,w,Math.abs(c.y-q.y)+.02,.03,k,0,a)}
 // ---------- suelo: todas las casillas en una sola malla. Solo se hacen las caras que se ven
 function mallaSuelo(P){const p=[],n=[],k=[],I=[],cara=(a,b,c,d,N,K,e=0)=>{const i=p.length/3;for(const v of[a,b,c,d]){p.push(...v);n.push(...N);k.push(K[0],K[1],K[2],e)}I.push(i,i+1,i+2,i,i+2,i+3)},E=.04;
  for(const c of CASILLAS){const h=c.s/2,H=h-E,{x,z}=c,y=c.ty,K=c.col,e=c.u==='rio'?.18:0;cara([x-H,y,z-H],[x-H,y,z+H],[x+H,y,z+H],[x+H,y,z-H],[0,1,0],K,e);
@@ -98,11 +99,11 @@ function mallaSuelo(P){const p=[],n=[],k=[],I=[],cara=(a,b,c,d,N,K,e=0)=>{const 
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);[[p,0,3],[n,1,3],[k,6,4]].forEach(([d,l,t])=>{gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(d),gl.STATIC_DRAW);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,t,gl.FLOAT,false,0,0)});gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),gl.STATIC_DRAW);gl.bindVertexArray(null);R.suelo={vao,c:I.length}}
 function pintarSuelo(){const g=R.suelo;if(!g)return;gl.vertexAttrib4f(2,1,0,0,0);gl.vertexAttrib4f(3,0,1,0,0);gl.vertexAttrib4f(4,0,0,1,0);gl.vertexAttrib4f(5,0,0,0,1);gl.bindVertexArray(g.vao);gl.drawElements(gl.TRIANGLES,g.c,gl.UNSIGNED_INT,0)}
 // ---------- agua de la orilla: un plano que solo se pinta cerca de la playa y se pierde entre las nubes
-const MRX=-38,MRZ=-30,MRA=70,MRH=60,MRP=8;// esquina, tamaño y puntos por unidad
+const MRX=-42,MRZ=-32,MRA=76,MRH=64,MRP=8;// esquina, tamaño y puntos por unidad
 let ORI=null;// distancia a la tierra y cantidad de agua en cada punto
 const LAGOS=[[-81.45,-1.42,2],[-81.4,-2.65,1.2]];// pozas más grandes, para ballenas y botes: lon, lat, radio
 function campoAgua(){if(ORI)return ORI;const A=MRA*MRP,H=MRH*MRP,g=new Float32Array(A*H),m=new Float32Array(A*H),t=new Float32Array(A*H),suave=g=>{for(let r=0;r<2;r++)for(const[o,d,s]of[[g,t,1],[t,g,A]])for(let q=0;q<A*H;q++){let a=0;for(let k=-2;k<=2;k++){const w=q+k*s;a+=o[w<0||w>=A*H||s===1&&(w/A|0)!==(q/A|0)?q:w]}d[q]=a/5}};
- for(let j=0;j<H;j++)for(let i=0;i<A;i++){const x=MRX+(i+.5)/MRP,z=MRZ+(j+.5)/MRP;m[j*A+i]=x<-14||esMar(Math.floor((x-OX)/MS+.5),Math.floor((z-OZ)/MS+.5))?1:0}
+ for(let j=0;j<H;j++)for(let i=0;i<A;i++){const x=MRX+(i+.5)/MRP,z=MRZ+(j+.5)/MRP;m[j*A+i]=x<-19||esMar(Math.floor((desepara(x,2)-OX)/MS+.5),Math.floor((desepara(z,0)-OZ)/MS+.5))?1:0}
  for(const c of CASILLAS){const a=Math.round((c.x-c.s/2-MRX)*MRP),b=Math.round((c.z-c.s/2-MRZ)*MRP),l=Math.round(c.s*MRP)+1;for(let j=b;j<b+l;j++)for(let i=a;i<a+l;i++)g[j*A+i]=1}
  suave(g);suave(m);const D=new Float32Array(A*H).fill(99),pas=(q,l)=>{for(const[o,w]of l){const v=q+o;if(v>=0&&v<A*H&&D[v]+w<D[q])D[q]=D[v]+w}};for(let q=0;q<A*H;q++)if(g[q]>=.5)D[q]=0;for(let q=0;q<A*H;q++)pas(q,[[-1,1],[-A,1],[-A-1,1.41],[-A+1,1.41]]);for(let q=A*H;q--;)pas(q,[[1,1],[A,1],[A+1,1.41],[A-1,1.41]]);
  const L=LAGOS.map(([lo,la,r])=>[...mundo(lo,la),r]),w=new Float32Array(A*H);for(let q=0;q<A*H;q++){D[q]/=MRP;const x=MRX+(q%A+.5)/MRP,z=MRZ+((q/A|0)+.5)/MRP,o=Math.sin(x*1.1+z*.7)*.28+Math.sin(z*1.7-x*.6)*.22;let d=D[q]-1.25-o;for(const[a,b,r]of L)d=Math.min(d,Math.hypot(x-a,(z-b)*1.15)-r-o*.6);w[q]=Math.max(0,Math.min(1,.5-d*1.1))*Math.max(0,Math.min(1,m[q]*3-1.6))}
@@ -124,7 +125,7 @@ function pintarMar(T,time,sd,lp){const s=R.mar;if(!s)return;gl.useProgram(s.p);g
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.colorMask(true,true,true,false);gl.depthMask(false);gl.bindVertexArray(R.ev);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);gl.colorMask(true,true,true,true);gl.disable(gl.BLEND)}
 // Mar de nubes debajo, nubes pegadas al borde del país y otras alrededor del agua
 function nublar(){NUB=[];const F=campoAgua();let k=0;for(let z=-40;z<32;z+=5)for(let x=-52;x<46;x+=5.8){k++;const X=x+(rnd(k,1)-.5)*3,Z=z+(rnd(k,2)-.5)*3,[d]=F.en(X,Z);if(d<.05&&CASILLAS.filter(c=>Math.hypot(c.x-X,c.z-Z)<2.4).length>45)continue;if(rnd(k,9)<.86)nube(X,-3.6-rnd(k,3)*1.8,Z,1.5+rnd(k,4)*1.3,7,k)}
- for(let z=-22;z<24;z+=1.45)for(let x=-34;x<24;x+=1.55){k++;const X=x+(rnd(k,1)-.5)*1.2,Z=z+(rnd(k,2)-.5)*1.2,[d,w]=F.en(X,Z),r=rnd(k,3);if(d<.35||w>.45)continue;if(w>.02||d<1.3){if(r<.5)nube(X,-.66-rnd(k,4)*.35,Z,.5+rnd(k,5)*.34,6,k)}else if(d<5&&r<.2)nube(X,-1.5-rnd(k,4)*.9,Z,.8+rnd(k,5)*.7,7,k)}
+ for(let z=-26;z<29;z+=1.5)for(let x=-42;x<29;x+=1.6){k++;const X=x+(rnd(k,1)-.5)*1.2,Z=z+(rnd(k,2)-.5)*1.2,[d,w]=F.en(X,Z),r=rnd(k,3);if(d<.35||w>.45)continue;if(w>.02||d<1.3){if(r<.5)nube(X,-.66-rnd(k,4)*.35,Z,.5+rnd(k,5)*.34,6,k)}else if(d<5&&r<.2)nube(X,-1.5-rnd(k,4)*.9,Z,.8+rnd(k,5)*.7,7,k)}
  for(const[x,z,s]of[[-34,-12,1.2],[-20,-13,1],[-31,4,1],[-13,-20,1.1],[-14,17,1.2],[12,-17,1.1],[19,-12,1.3],[25,0,1.2],[20,13,1.3],[11,16,1],[-24,18,1.2]])nube(x,.5,z,s,8,x*3+z);for(const c of CASILLAS)if(reg0(c)==='oriente'&&!c.an&&!c.u&&rnd(c.cx*5,c.f*9)<.05)nube(c.x,c.y+.62,c.z,.2+rnd(c.f,c.cx)*.12,5,c.cx+c.f);subirNubes()}
 const reg0=c=>TIERRA[c.k][2];
 function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:'mapa'},lights:[],R:18,ani:[],humo:[],parts:[],brinco:{},sel:null,rob:null,movil:[]};
@@ -193,7 +194,7 @@ function cuadroMapa(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad'
  W.ani.forEach((a,i)=>{let y=a.y,t=time+i*1.37+(a.d||0);const b=W.brinco[a.id];if(b!==undefined&&!calm)y+=Math.abs(Math.sin(b*9))*.4*Math.max(0,1-b/1.1);else if(!calm&&a.f!=='ballena')y+=Math.max(0,Math.sin(t*.9))**24*.13;if(ve(a.x,y,a.z,1.3*a.s))FAUNA[a.f](DB,M.t(a.x,y,a.z,a.g,0,0,a.s*gr),t)});
  for(const id in W.brinco)if((W.brinco[id]+=dt)>1.1)delete W.brinco[id];
  for(const[x,y,z]of W.humo)for(let i=0;i<4;i++){const u=calm?i/4:(time*.16+i/4)%1;DB.put('ball',M.t(x+u*.35,y+u*.8,z,0,0,0,(.12+u*.3)*Math.min(1,(1-u)*2.5)),C.w,.35)}
- const Q=W.rob;if(Q){Q.u=Math.min(1,Q.u+dt/Math.max(.5,Q.d*.22));const e=ease(Q.u),lift=Math.sin(Q.u*Math.PI)*(.4+Q.d*.16),x=Q.a[0]+(Q.b[0]-Q.a[0])*e,y=Q.a[1]+(Q.b[1]-Q.a[1])*e+lift,z=Q.a[2]+(Q.b[2]-Q.a[2])*e,va=Q.u<1;for(let i=0;i<2;i++){const t=time+i*1.7,w=Math.max(0,Math.sin(t*.8));kipu(DB,g,M.t(x+(i?.36:-.36),y+(va||calm?0:Math.max(0,Math.sin(t*2.2))**8*.08),z+.05,va?Math.atan2(Q.b[0]-Q.a[0],Q.b[2]-Q.a[2])*.7:i?-.15:.15,0,0,1),{blink:!calm&&t%3.4<.13?.12:1,arm:va?1.3:0,wave:!calm&&w>.3?2.3+Math.sin(t*9)*.35:0,happy:va,look:calm?0:Math.sin(t*.7)*.16},i)}}
+ const Q=W.rob;if(Q){Q.u=Math.min(1,Q.u+dt/Math.max(.5,Q.d*.22));const e=ease(Q.u),lift=Math.sin(Q.u*Math.PI)*(.4+Q.d*.16),x=Q.a[0]+(Q.b[0]-Q.a[0])*e,y=Q.a[1]+(Q.b[1]-Q.a[1])*e+lift,z=Q.a[2]+(Q.b[2]-Q.a[2])*e,va=Q.u<1;for(let i=0;i<2;i++){const t=time+i*1.7,w=Math.max(0,Math.sin(t*.8));jugador(DB,g,M.t(x+(i?.36:-.36),y+(va||calm?0:Math.max(0,Math.sin(t*2.2))**8*.08),z+.05,va?Math.atan2(Q.b[0]-Q.a[0],Q.b[2]-Q.a[2])*.7:i?-.15:.15,0,0,1),{blink:!calm&&t%3.4<.13?.12:1,arm:va?1.3:0,wave:!calm&&w>.3?2.3+Math.sin(t*9)*.35:0,happy:va,look:calm?0:Math.sin(t*.7)*.16,sinAro:1},i)}}
  DB.up(R.dy);render('mapa',W.lights,W.R,time);etiquetas()}
 function viajar(id,ya){const c=SITIO[id].c,b=[c.x,c.y,c.z],Q=W.rob;if(!Q||ya){W.rob={a:b,b,u:1,d:0};return}if(Q.id===id)return;const e=ease(Q.u),a=Q.a.map((v,i)=>v+(Q.b[i]-v)*e);W.rob={a,b,u:calm?1:0,d:Math.hypot(a[0]-b[0],a[2]-b[2])};W.rob.id=id}
 // Coloca los rótulos; si dos chocan, se queda el más importante

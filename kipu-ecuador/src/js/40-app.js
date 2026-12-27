@@ -1,6 +1,6 @@
 "use strict";
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let DBS={est:{},prog:{},mudo:false,vel:1,dif:0};try{Object.assign(DBS,JSON.parse(localStorage.getItem('kipuecuador_v1')||'{}'))}catch(e){}
+let DBS={est:{},prog:{},mudo:false,vel:1,dif:0,per:[0,1]};try{Object.assign(DBS,JSON.parse(localStorage.getItem('kipuecuador_v1')||'{}'))}catch(e){}
 const guardar=()=>{try{localStorage.setItem('kipuecuador_v1',JSON.stringify(DBS))}catch(e){}};
 const estrella=on=>`<svg viewBox="0 0 24 24"><path fill="${on?'#ffc52e':'rgba(20,28,45,.22)'}" d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/></svg>`,estrellas=n=>[1,2,3].map(i=>estrella(i<=n)).join('');
 // ---------- sonido
