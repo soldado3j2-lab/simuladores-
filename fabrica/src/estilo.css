@@ -120,3 +120,6 @@ dialog{border-radius:24px;border-width:3px;border-top:12px solid var(--t);box-sh
 .luz{width:13px;height:13px;border-radius:50%;background:#04444A;box-shadow:inset 0 0 0 1.5px #0006}.en.on .luz{background:#59E07A;box-shadow:0 0 8px #59E07A}.sa.on .luz{background:#FFB52E;box-shadow:0 0 8px #FFB52E}.placaA canvas{width:150px;height:15px;background:linear-gradient(#ffffff14,#ffffff14) 0 100%/100% 1px no-repeat}
 @media(max-width:1150px){.placaA li{grid-template-columns:14px 44px minmax(0,1fr) 80px}.placaA canvas{width:80px}}@media(max-width:760px){.placaA{grid-template-columns:1fr}#banco{max-height:none}#bEst{margin-left:0}}
 @media(min-width:761px){#marcador:empty~#controles{top:26px}}
+/* Nivel avanzado */
+.b.pin.apaga,#paleta [data-a=pin0]{background:#6E3A45}.orden [data-pin][aria-pressed=true]{background:#FFB52E;box-shadow:0 0 0 3px #22302F}.tituloPro{grid-column:1/-1;margin:8px 0 0;padding-top:8px;border-top:2px dashed var(--linea);line-height:1.3}.tituloPro b{display:block}
+#ficha .nivelP{display:inline-flex;margin:6px 8px 0 0;vertical-align:middle}#ficha .nivelP button{margin:0;padding:2px 14px;background:#fff;color:#22302F;border:0;border-radius:0}#ficha .nivelP [aria-pressed=true]{background:#22302F;color:#fff}

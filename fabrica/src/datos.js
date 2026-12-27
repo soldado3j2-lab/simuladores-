@@ -321,6 +321,21 @@ export const MODULOS = {
   lampara: { nombre: "Farol", precio: 25, zona: 0, adorno: true, que: "Da una luz cálida." },
   barriles: { nombre: "Barriles", precio: 20, zona: 0, adorno: true, que: "Barriles de cacao, como en las fábricas antiguas." },
 };
+/* Nivel avanzado de la fábrica de enlatados: cada motor es un pin que se prende y se apaga, y cada sensor dice dónde está una parte.
+   pines: [nombre, qué hace] · sens: igual que en las máquinas */
+export const PRO = { eje: 0.12, ejexy: 0.05, cabezal: 0.08, giro: 1.1, piston: 0.08, pinza: 0.08, tope: 0.4, gruesa: 1.6, fina: 60 };
+const BANDAP = ["motor de la banda", "Mueve la banda de la estación mientras esté prendido."], EN_POS = ["lata en posición", "", "1 = hay una lata justo en el centro"];
+Object.entries({
+  almacen: { pines: { der: ["motor a la derecha", "Lleva la pinza hacia la columna 3."], izq: ["motor a la izquierda", "Lleva la pinza hacia la columna 1."], sube: ["motor que sube", "Lleva la pinza hacia el piso 2."], baja: ["motor que baja", "Lleva la pinza hacia la cinta, que es el piso 0."], pinza: ["pinza", "Prendida se cierra y agarra. Apagada se abre."], pedir: ["pedido al proveedor", "Prendido medio segundo llena el estante. Para otro pedido hay que apagarlo y prenderlo."] },
+    sens: { col: ["columna", "", "De 1 a 3. Entre dos columnas marca con decimales"], piso: ["piso", "", "0 es la cinta, 1 y 2 son los pisos del estante"], hay: ["hay lata", "", "1 = hay una lata frente a la pinza"], tiene: ["pinza con lata", "", "1 = la pinza ya la agarró"], cinta: ["cinta ocupada", "", "1 = hay una lata, 0 = libre"], quedan: ["quedan", "", "Cuántas latas hay en el estante"] } },
+  llenado: { pines: { banda: BANDAP, gruesa: ["válvula grande", "Llena muy rápido, pero al cerrarla gotean unos 8 gramos."], fina: ["válvula fina", "Llena despacio, 3 gramos cada vez. Sirve para llegar al peso exacto."] }, sens: { llego: EN_POS, peso: ["peso", " g", "Lo justo es de 150 a 170"] } },
+  tapado: { pines: { banda: BANDAP, iman: ["imán de tapas", "Prendido arriba, levanta una tapa. A veces falla: apágalo y préndelo otra vez."], baja: ["motor que baja", "Baja el cabezal mientras esté prendido."], sube: ["motor que sube", "Sube el cabezal mientras esté prendido."], giro: ["motor que gira", "Aprieta la tapa mientras esté prendido, con el cabezal abajo."] },
+    sens: { llego: EN_POS, tapa: ["tiene tapa", "", "1 = el cabezal tiene una tapa"], arriba: ["cabezal arriba", "", "1 = llegó arriba del todo"], abajo: ["cabezal abajo", "", "1 = llegó hasta la lata"], cierre: ["cierre", " %", "Bien sellada: de 95 a 125"] } },
+  revision: { pines: { banda: BANDAP, botar: ["pistón de botar", "Prendido sale y empuja la lata al tacho. Apagado regresa."], apartar: ["pistón de apartar", "Prendido sale y manda la lata a la derecha. Apagado regresa."] },
+    sens: { llego: EN_POS, peso: ["peso", " g", "Lo justo es de 150 a 170"], golpe: ["golpe", "", "1 = la lata está golpeada"], fuga: ["fuga", "", "1 = la tapa deja pasar aire"], afuera: ["pistón afuera", "", "1 = ya empujó"], adentro: ["pistones adentro", "", "1 = los dos regresaron"] } },
+  brazoxy: { pines: { xmas: ["eje x avanza", "Lleva la pinza de la cinta (x 0) hacia x 3."], xmen: ["eje x regresa", "Lleva la pinza hacia la cinta."], ymas: ["eje y avanza", "Lleva la pinza hacia la fila 2."], ymen: ["eje y regresa", "Lleva la pinza hacia la fila 1."], piston: ["pistón que baja", "Prendido baja la pinza. Apagado, sube sola."], pinza: ["pinza", "Prendida se cierra y agarra. Apagada se abre."], tapadora: ["tapadora de cajas", "Prendida medio segundo cierra la caja y la entrega. Después hay que apagarla."] },
+    sens: { posx: ["posición x", "", "0 es la cinta; de 1 a 3, la caja"], posy: ["posición y", "", "Fila 1 o fila 2 de la caja"], hay: ["lata en la cinta", "", "1 = hay una lata esperando"], tiene: ["pinza con lata", "", "1 = la pinza ya la agarró"], arriba: ["pinza arriba", "", "1 = ya se puede mover"], abajo: ["pinza abajo", "", "1 = llegó abajo"], caja: ["latas en la caja", "", "De 0 a 6"] } },
+}).forEach(([t, q]) => { MODULOS[t].pro = q; });
 /* Dos maneras de hacer lo mismo: se compran por separado y se pueden mezclar. [fácil o cara, la otra] */
 export const PARES = [
   { que: "Soltar cacao", a: "tolva", b: "tolvas", va: "Barata. Tú calculas cuánto esperar, y si la línea se atrasa, derrama.", vb: "Más cara. Mira la cinta antes de soltar: si la programas bien, nunca derrama." },
@@ -342,7 +357,7 @@ export const PARES = [
   { que: "Apilar", a: "paletizador", b: "brazoang", va: "Cara y fácil: un bloque apila cada caja en su lugar.", vb: "Cuesta menos de la mitad, pero tú decides los ángulos de cada movimiento." },
 ];
 /* Los sensores de una máquina en esta fábrica: el mezclador solo reconoce la fruta en la de helados */
-export const sensoresDe = (t, fab) => ((MODULOS[t].desde || 1) <= fab && MODULOS[t].sensores) || {};
+export const sensoresDe = (t, fab, pro) => (pro ? MODULOS[t].pro.sens : ((MODULOS[t].desde || 1) <= fab && MODULOS[t].sensores) || {});
 /* ¿Se usa esta máquina en esta fábrica? */
 export const vale = (t, fab) => (MODULOS[t].fab || 1) <= fab && !MODULOS[t].no?.includes(fab);
 /* El kit del alumno: los mismos pines que en la granja de drones. Se pueden leer desde cualquier máquina */

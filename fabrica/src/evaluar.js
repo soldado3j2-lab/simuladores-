@@ -4,7 +4,7 @@ import { etapas, FRUTA, FIGURAS } from "./datos.js";
 /* Con «figs» se piden tantas de cada figura: las que sobran de una no completan a otra */
 const cuenta = (g, l) => (g.figs ? { length: Object.entries(g.figs).reduce((a, [k, n]) => a + Math.min(n, l.filter((v) => v.fr === k).length), 0) } : l);
 export function evaluar(paso, s) {
-  const g = paso.meta, bien = cuenta(g, s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.sab || 1) >= (g.sab || 1) && (v.n || 1) >= (g.min || 1) && (!g.fig || v.fr === g.fig) && (!g.ped || v.ped === 1) && (!g.en || v.id === g.en) && (!g.par || v.fr === g.par[v.col]))).length, fin = s.t >= g.s - 1e-9;
+  const g = paso.meta, bien = cuenta(g, s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.sab || 1) >= (g.sab || 1) && (v.n || 1) >= (g.min || 1) && (!g.fig || v.fr === g.fig) && (!g.ped || v.ped === 1) && (!g.gramos || (v.p >= g.gramos[0] && v.p <= g.gramos[1])) && (!g.en || v.id === g.en) && (!g.par || v.fr === g.par[v.col]))).length, fin = s.t >= g.s - 1e-9;
   if (g.va) { const mal = s.ventas.find((v) => g.va[v.id] && v.c !== g.va[v.id]); if (mal) return { n: bien, gano: false, porque: `Llegó un mango ${FRUTA.nombre[mal.c]} al camión de los ${FRUTA.nombre[g.va[mal.id]]}s.` }; }
   if (g.limpia && s.ventas.some((v) => v.mal)) return { n: bien, gano: false, porque: "Se escapó una lata mala: estaba golpeada, mal cerrada o casi vacía." };
   if (g.pura) { const v = s.ventas.find((q) => q.id === g.en && q.q < 1); if (v) return { n: bien, gano: false, porque: "Al camión de adelante llegó una lata con un peso que no es." }; if (bien >= g.n && s.ventas.filter((q) => q.id !== g.en).length < g.aparte) return { n: g.n - 1, gano: s.t >= g.s - 1e-9 ? false : null, porque: "Falta mandar a la derecha las latas buenas que tienen otro peso." }; }
@@ -20,6 +20,7 @@ export function evaluar(paso, s) {
   if (!fin) return { n: bien, gano: null };
   if (g.sab && bien < g.n && s.ventas.some((v) => v.e === g.e && v.q >= (g.q || 0) && (v.sab || 1) < g.sab)) return { n: bien, gano: false, porque: `Llegaron paletas con menos de ${g.sab} sabores distintos.` };
   if (g.fig && !s.m.some((m) => m.falla) && s.ventas.some((v) => v.fr && v.fr !== g.fig)) return { n: bien, gano: false, porque: `Se pide otra figura: ${FIGURAS[g.fig].nombre}.` };
+  if (g.gramos && !s.m.some((m) => m.falla)) { const v = s.ventas.find((q) => q.p < g.gramos[0] || q.p > g.gramos[1]); if (v) return { n: bien, gano: false, porque: `Llegó una lata con ${Math.round(v.p)} gramos: este cliente la quiere entre ${g.gramos[0]} y ${g.gramos[1]}.` }; }
   const roto = s.m.find((m) => m.falla), malos = s.ventas.length - bien, aviso = [...s.avisos].reverse().find((a) => a.txt);
   return { n: bien, gano: false, porque: roto ? roto.falla : malos && aviso ? aviso.txt : malos ? `Llegaron ${malos} que no sirven: se pide ${etapas(s.fab)[g.e].nombre} de buena calidad.` : `Se acabó el tiempo con ${bien} de ${g.n}.` };
 }

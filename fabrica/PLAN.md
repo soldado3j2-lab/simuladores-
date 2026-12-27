@@ -126,6 +126,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 | 7 ✅ | **Mapa de niveles** y **fábrica de enlatados**: almacén, llenado, tapado y revisión se programan uno por uno y luego se unen; el proyecto final y el diploma pasan aquí |
 | 8 ✅ | **Aspecto**: cada fábrica es una maqueta con su paisaje, carteles, luces y colores propios; toldo, robot guía y tienda nuevos |
 | 9 ✅ | **Taller y sonido**: cada módulo se ve y se prueba solo, con los pines de su Arduino, a mano o bloque por bloque; sonidos hechos con código |
+| 10 ✅ | **Nivel avanzado de los enlatados**: cada módulo motor por motor, con sus sensores; 20 ejercicios opcionales y los dos niveles en la fábrica propia |
 
 Después de cada entrega el profesor la juega y dice qué cambiar.
 

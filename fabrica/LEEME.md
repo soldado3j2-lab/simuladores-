@@ -17,6 +17,7 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/editor.js`, `src/juego.js` | Los bloques, y la pantalla con la tienda, los turnos y las lecciones |
 | `src/paisaje.js` | Lo que rodea a cada fábrica (jardín, playa, calle, chimeneas) y los adornos de las paredes. Solo se ve, no cambia el juego |
 | `src/tablero.js`, `src/banco.js` | El taller: qué sensores y motores tiene cada módulo y en qué pin de su Arduino van, la línea donde se prueba solo, y su panel |
+| `src/fisica.js` | El nivel avanzado: cómo se mueve cada pieza mientras su motor está prendido, y qué lo avería |
 | `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
 | `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
@@ -131,6 +132,19 @@ Al elegir una máquina que se programa, «Probar en el taller» la muestra sola,
 - **Código:** empieza con los pines y el `setup()` de esa placa. Si el programa usa el kit no se muestran, para no confundir los pines de las dos placas.
 
 Los pines son del juego: la placa real que se conecta es la del kit.
+
+## El nivel avanzado (enlatados)
+
+Las cinco máquinas de la fábrica de enlatados (almacén, llenado, tapado, revisión y brazo por coordenadas) se pueden programar **motor por motor**: se prende
+un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `digitalRead` con el nombre de cada pin.
+
+- **Dónde está:** al final de cada zona de enlatados. Es opcional: no hace falta para pasar de zona ni para el diploma.
+- **Averías nuevas:** un motor que sigue empujando contra el tope, los dos sentidos prendidos a la vez, una pinza que se mueve abajo o un pistón que choca con la lata.
+- **En la fábrica propia:** al ganar el ejercicio medio, la máquina muestra «Normal / Avanzado». Guarda los dos programas por separado.
+- **Por qué conviene:** varios motores pueden moverse a la vez. Con las soluciones del profesor, la misma línea gana cerca de un 33 % más.
+- **Lo que se ajusta:** `PRO` en `datos.js` (tiempos de los motores y cuánto aguanta contra el tope). Pines y sensores, en `MODULOS[…].pro`.
+
+`medir(pin)`, en el código, es `analogRead(pin)` convertido a gramos, columnas o %.
 
 ## Cómo funciona
 

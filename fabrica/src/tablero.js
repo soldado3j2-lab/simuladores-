@@ -37,7 +37,11 @@ const ENT = {
 /* Los pines de la placa: las salidas que no son solo sí o no van primero a los que tienen PWM (~); luego los sensores desde el 2,
    y las demás salidas en los que quedan. Los sensores que miden cuánto van en A0, A1… Alcanzan para todos los módulos */
 const PWM = [5, 6, 9, 10], NOMBRE = (t) => t.normalize("NFD").replace(/[^\w ]/g, "").toUpperCase().replace(/ +/g, "_");
-export function senales(t, fab) {
+export function senales(t, fab, pro) {
+  if (pro) { /* nivel avanzado: los pines son justo los que el alumno prende, y los sensores los que puede preguntar */
+    const { pines, sens } = MODULOS[t].pro, l = Object.entries(sens), siNo = ([, q]) => q[2].startsWith("1 ="); let p = 2, a = 0; const uno = (k, n, f, u, w) => ({ k, n, f, u, pin: w ? "A" + a : p, d: w ? "A" + a++ : "D" + p++, c: NOMBRE(n) });
+    return { ent: l.filter(siNo).map(([k, q]) => uno(k, q[0], (m, s) => s.sensor(m, k) === 1)), entW: l.filter((q) => !siNo(q)).map(([k, q]) => uno(k, q[0], (m, s) => s.sensor(m, k), q[1], 1)), sal: Object.entries(pines).map(([k, q]) => uno(k, q[0], (m) => !!(m.pines && m.pines[k]))), salW: [] };
+  }
   const S = Object.entries(sensoresDe(t, fab)), siNo = ([, q]) => q[2].startsWith("1 ="), propia = MODULOS[t].fuente, banda = ["llenado", "tapado", "revision"].includes(t);
   const E = [...(propia ? [] : [["pieza en la entrada", (m) => m.ent.length > 0]]), ...(propia || banda || ["robot", "brazo", "brazoxy", "brazoang", "paletizador", "tanque", "congelador", "capas"].includes(t) ? [] : [["pieza adentro", (m) => !!m.dentro]]), ...(t === "robot" ? [] : [["salida libre", (m, s) => { const f = s.frente(m); return !!f && !f.item; }]]), ...S.filter(siNo).filter(([k]) => !(k === "hay" && t === "capas") && k !== "cinta").map(([k, q]) => [q[0], (m, s) => s.sensor(m, k) === 1]), ...(ENT[t] || [])];
   const W = S.filter((q) => !siNo(q) && k0(t, q[0])).map(([k, q]) => [q[0], (m, s) => s.sensor(m, k), q[1]]), sal = SAL[t] || [], aS = sal.filter((q) => q.length > 2), libres = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].filter((p) => !PWM.slice(0, aS.length).includes(p));
@@ -47,8 +51,8 @@ export function senales(t, fab) {
 const k0 = (t, k) => !(t === "capas" && FRUTAS[k.slice(1)]); // en la llenadora los tanques ya se ven en el monitor
 
 /* Cómo empieza el programa de esa placa: un nombre para cada pin y su pinMode */
-export function pinesDe(t, fab) {
-  const S = senales(t, fab), I = [...S.ent, ...S.entW], O = [...S.sal, ...S.salW]; return [`// La placa Arduino de este módulo`, ...[...I, ...O].map((q) => `const int ${q.c} = ${q.pin};`), "", "void setup() {", ...I.map((q) => `  pinMode(${q.c}, INPUT);`), ...O.map((q) => `  pinMode(${q.c}, OUTPUT);`), "}", ""];
+export function pinesDe(t, fab, pro) {
+  const S = senales(t, fab, pro), I = [...S.ent, ...S.entW], O = [...S.sal, ...S.salW]; return [`// La placa Arduino de este módulo`, ...[...I, ...O].map((q) => `const int ${q.c} = ${q.pin};`), "", "void setup() {", ...I.map((q) => `  pinMode(${q.c}, INPUT);`), ...O.map((q) => `  pinMode(${q.c}, OUTPUT);`), "}", ...(pro && S.entW.length ? ["// medir(pin) es analogRead(pin) convertido a su unidad"] : []), ""];
 }
 
 /* La línea de prueba: quien le entrega, el módulo y su salida */
