@@ -216,6 +216,30 @@ def escribir_ilustraciones():
 
 # El resto de los dibujos se baja de a poco cuando el juego ya se ve: así no parpadean al cambiar
 # de isla y el juego sigue si se corta internet. Con el ahorro de datos encendido solo se baja lo que se usa.
+def construir_nawpa():
+    """Ñawpa (9.º EGB, en prueba): el mismo motor con src/js/nawpa/ y solo los dibujos que usa. Un HTML aparte: Code Island no lo lleva.
+
+    Sin cuentas y con su propia clave de guardado, para no tocar el progreso de nadie."""
+    import json
+    html = construir()
+    dentro = leer("js/00-ilustraciones.js")[len(STRICT):]
+    uso = re.compile(r"^(cua_|obj_|fx_|victoria)")
+    datos = {f.stem: f for f in sorted((RAIZ / "src" / "assets" / "ilustraciones").glob("*.webp")) if uso.match(f.stem)}
+    datos.update({f.stem: f for f in sorted((RAIZ / "src" / "assets" / "nawpa").glob("*.webp"))})
+    ilus = {n: "data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() for n, f in datos.items()}
+    html = html.replace(dentro, "const ILUS=" + json.dumps(ilus, indent=0) + ";\n")
+    clave = "const SKEY='robomisiones_v1';"
+    if html.count(clave) != 1:
+        sys.exit("Ñawpa: no encontré la clave de guardado (03-almacenamiento.js)")
+    html = html.replace(clave, "const SKEY='nawpa_prueba_v1';")
+    propios = [leer(f"js/nawpa/{f.name}")[len(STRICT):] for f in sorted((SRC / "js" / "nawpa").glob("*.js"))]
+    marca = "</script>\n</body>"
+    if html.count(marca) != 1:
+        sys.exit("Ñawpa: no encontré el final del script")
+    html = html.replace(marca, "".join(js for _, js in sin_soluciones([("", js) for js in propios])) + marca)
+    return re.sub(r"<title>.*?</title>", "<title>Ñawpa: Ecuadorian Legends (prueba)</title>", html, count=1)
+
+
 PRECARGA = """
 window.addEventListener('load',()=>{
   if(navigator.connection&&navigator.connection.saveData) return;
@@ -276,6 +300,9 @@ def main():
     escribir(WEB / "index.html", version_web(construir()), " (web, todos los colegios)")
     escribir_servidor(principal)
     html = construir()
+    escribir_servidor([])
+    escribir(RAIZ / "dist" / "nawpa.html", construir_nawpa(), " (Ñawpa, nivel de prueba)")
+    escribir_servidor(principal)
     escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
     escribir(SALIDA_PROFE, con_profe(construir(True)), " (versión profe, no se sube a git)")
 

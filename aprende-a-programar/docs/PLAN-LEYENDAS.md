@@ -224,6 +224,15 @@ Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una e
 | 5 | Se prueba con un curso y se corrige |
 | 6 en adelante | Las otras cinco leyendas, una por fase |
 
+### Estado de la fase 1 (27 de diciembre de 2026)
+
+El nivel de prueba ya se juega: `dist/nawpa.html` (código en `src/js/nawpa/`, arte en `src/assets/nawpa/`, prueba en `tests/probar_nawpa.py`). Se arma con `python build.py`, no lleva cuentas y guarda aparte (`nawpa_prueba_v1`). No está publicado ni sale en la portada.
+
+- **Tiene:** los controles nuevos, 4 capas de fondo, cámara que sube, burro y diablillo programables, rebote, polea, andamios, puntos de control y reglas de x, y.
+- **Provisional:** burro, diablillos, piedra, madera y polea (dibujados con código). Cantuña tiene una sola pose; las piernas se mueven recortando ese dibujo.
+- **Arte que falta:** `graficos/prompt-leyendas-2.md`.
+- **Cuidado al hacer mapas:** no usar signos que ya significan algo en el motor. `%` es viento, y el personaje flotaba.
+
 ## 8. Qué hace falta para empezar
 
 **Para la fase 1 solo hace falta que el profesor apruebe este plan.** Los dibujos provisionales se hacen con código.
