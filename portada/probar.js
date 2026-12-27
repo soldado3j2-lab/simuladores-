@@ -13,23 +13,18 @@ srv.listen(0, async () => {
   const B = `http://localhost:${srv.address().port}/simuladores-/`, b = await chromium.launch();
   const nueva = async (w = 1366, h = 768) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2 }), p = await c.newPage(); p.malas = []; p.on("pageerror", (e) => p.malas.push(e.message)); p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(B) ) p.malas.push(r.url()); }); return p; };
   const foto = (p, n) => FOTOS && p.screenshot({ path: path.join(FOTOS, n + ".png") });
-  const colegio = async (p) => (await p.waitForLoadState("load"), p.url().replace(B, ""));
   const llega = async (p, u, parte) => { await p.goto(B + u); await p.waitForURL((x) => String(x).includes(parte), { timeout: 15000 }).catch(() => {}); ok(p.url().includes(parte), `/${u} abre ${parte}`); };
   try {
     await Promise.all([
-      (async () => { /* portada: elegir colegio y recordarlo */
+      (async () => { /* portada y Robo Misiones */
         const p = await nueva(); await p.goto(B); await p.waitForTimeout(400); await foto(p, "portada");
-        ok(await p.locator(".juego").count() === 2 && await p.locator("#elige").isVisible(), "la portada muestra los 2 juegos y pregunta el colegio");
-        const rotas = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length); ok(!rotas, "las imágenes cargan");
-        ok(await p.evaluate(() => [...document.images].every((i) => Math.abs(i.clientWidth / i.clientHeight - 16 / 9) < 0.03)), "las fotos no se deforman"); ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight), "la portada entra completa en 1366 × 768");
-        await p.click('[data-cole="intiyan"]'); ok(/intiyan\.html$/.test(await colegio(p)), "INTIYAN abre su juego");
-        ok(await p.locator("#aJuegos").isVisible() && await p.locator("#aJuegos").evaluate((a) => a.getBoundingClientRect().left < 40), "el juego tiene «← Juegos» en la esquina"); await foto(p, "robo");
-        await p.click("#aJuegos"); await p.waitForURL(B); ok(await p.locator("#jugar").innerText() === "Jugar · INTIYAN", "al volver recuerda el colegio"); await foto(p, "portada-recuerda");
-        await p.click("#jugar"); ok(/intiyan\.html$/.test(await colegio(p)), "«Jugar» entra directo"); await llega(p, "octavo", "intiyan.html");
-        await p.goto(B); await p.click("#cambiar"); ok(await p.locator("#elige").isVisible(), "se puede cambiar de colegio"); ok(!p.malas.length, "sin errores " + p.malas);
+        ok(!(await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length)), "las imágenes cargan");
+        const L = await p.evaluate(() => [...document.querySelectorAll("main a")].map((a) => a.href)); for (const u of L) { const r = await p.request.get(u); if (!r.ok()) ok(false, "no abre " + u); } ok(L.length >= 6, `los ${L.length} enlaces de la portada abren`);
+        await p.click("text=INTIYAN"); await p.waitForURL(/web\/intiyan\.html$/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#aJuegos").evaluate((a) => a.getBoundingClientRect().left < 40), "el juego tiene «← Juegos» en la esquina"); await foto(p, "robo");
+        await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "de Robo Misiones se vuelve a la portada"); await llega(p, "octavo", "intiyan.html"); ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* Taller y torneo */
-        const p = await nueva(); await p.goto(B); await p.click("#taller .b"); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible(), "el Taller abre y tiene «←»"); await foto(p, "taller");
+        const p = await nueva(); await p.goto(B); await p.click("text=Taller de Robots 3D"); await p.waitForURL(/taller-robots\.html/); await p.waitForTimeout(800); ok(await p.locator("#aJuegos").isVisible(), "el Taller abre y tiene «←»"); await foto(p, "taller");
         await p.click("#aJuegos"); await p.waitForURL(B); ok(true, "del Taller se vuelve a la portada");
         await p.goto(B + "profe/"); await p.click("text=Abrir el torneo"); await p.waitForTimeout(800); ok(await p.locator("#tTorneo.on").count() === 1, "la zona del profe abre el torneo");
         ok(!p.malas.length, "sin errores " + p.malas);
@@ -42,9 +37,9 @@ srv.listen(0, async () => {
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* enlaces cortos y tamaños de pantalla */
-        const p = await nueva(); await llega(p, "octavo", "#robo"); await llega(p, "atenas", "atenas-school.html"); await llega(p, "octavo", "atenas-school.html"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html");
+        const p = await nueva(); await llega(p, "octavo", "#robo"); await llega(p, "atenas", "atenas-school.html"); await llega(p, "octavo", "atenas-school.html"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html");
         for (const [w, h] of [[390, 844], [1024, 640]]) { const q = await nueva(w, h); for (const u of ["", "profe/"]) { await q.goto(B + u); await q.waitForTimeout(200); ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `/${u} cabe en ${w} px`); if (FOTOS) await q.screenshot({ path: path.join(FOTOS, `${u ? "profe" : "portada"}-${w}.png`), fullPage: true }); }
-          for (const [u, n] of [["octavo-", "aprende-a-programar/dist/aprende-a-programar-atenas-school.html"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
+          for (const [u, n] of [["octavo-", "aprende-a-programar/dist/web/atenas-school.html"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
     ]);

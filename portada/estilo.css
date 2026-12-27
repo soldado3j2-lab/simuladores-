@@ -1,6 +1,6 @@
-/* Portada y zona del profe: el mismo cuaderno sobre el pupitre de Robo Misiones */
+/* Zona del profe: el cuaderno sobre el pupitre de Robo Misiones. La portada lleva sus estilos adentro (index.html) */
 @font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(baloo2.woff2) format("woff2"); }
-:root { --tinta: #3b2618; --suave: #5a4330; --papel: #f6eed9; --hoja: #fffdf6; --tapa: #7a4e2d; --amarillo: #ffd23f; --marca: #ffe58a; --raya: #cdb98f; --foco: #0a5fd0; }
+:root { --tinta: #3b2618; --suave: #5a4330; --papel: #f6eed9; --hoja: #fffdf6; --tapa: #7a4e2d; --amarillo: #ffd23f; --raya: #cdb98f; --foco: #0a5fd0; }
 * { box-sizing: border-box; margin: 0; }
 body { min-height: 100vh; padding: 18px 20px; font: 18px/1.45 "Baloo 2", system-ui, sans-serif; color: var(--tinta); background: #d9ae72 url(mesa.webp) 0 0 / 512px; }
 .hoja { max-width: 1060px; margin: 0 auto; padding: 20px 44px 18px; border: 12px solid var(--tapa); border-radius: 16px; background: var(--papel) url(papel.webp) 0 0 / 512px; box-shadow: 0 16px 34px rgba(59, 38, 24, .4); }
@@ -9,24 +9,11 @@ h1 { font-size: clamp(34px, 5vw, 52px); font-weight: 800; line-height: 1; text-s
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; border-radius: 12px; }
 
-/* una fila por juego */
-.juegos { list-style: none; padding: 0; margin-top: 14px; }
-.juego { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 34px; align-items: center; padding: 20px 0; border-top: 2px dashed var(--raya); scroll-margin-top: 20px; }
-.foto { position: relative; padding: 9px; background: #fff; box-shadow: 0 7px 16px rgba(59, 38, 24, .3); transform: rotate(-1.4deg); }
-.juego:nth-child(even) .foto { transform: rotate(1.2deg); }
-.foto::before { content: ""; position: absolute; z-index: 1; left: 50%; top: -14px; width: 84px; height: 26px; margin-left: -42px; background: url(cinta.webp) center / 100% 100%; }
-.foto img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
-.curso { display: inline-block; padding: 0 10px; background: linear-gradient(var(--marca), var(--marca)) 0 60% / 100% 74% no-repeat; font-weight: 700; }
-h2 { font-size: clamp(27px, 3.4vw, 38px); font-weight: 800; line-height: 1.1; }
-.juego p { max-width: 48ch; color: var(--suave); }
+h2 { font-weight: 800; line-height: 1.1; }
 .botones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 14px; }
-.botones .que { flex-basis: 100%; margin-bottom: -6px; font-weight: 700; color: var(--tinta); }
 .b { display: inline-block; padding: 9px 22px; border: 2.5px solid var(--tinta); border-radius: 14px; background: var(--amarillo); box-shadow: 0 4px 0 var(--tinta); font: inherit; font-size: 20px; font-weight: 800; color: var(--tinta); text-decoration: none; cursor: pointer; transition: transform .1s, box-shadow .1s; }
 .b:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--tinta); } .b:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--tinta); }
 .b.claro { background: var(--hoja); font-size: 17px; padding: 7px 15px; box-shadow: 0 3px 0 var(--tinta); }
-.enlace { padding: 6px 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--suave); text-decoration: underline; cursor: pointer; } .enlace:hover { color: var(--tinta); }
-.pie { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 16px; border-top: 2px dashed var(--raya); color: var(--suave); }
-[hidden] { display: none !important; }
 
 /* zona del profe */
 .profe section { margin-top: 20px; padding-top: 18px; border-top: 2px dashed var(--raya); }
@@ -38,7 +25,6 @@ h2 { font-size: clamp(27px, 3.4vw, 38px); font-weight: 800; line-height: 1.1; }
 
 @media (max-width: 760px) {
   body { padding: 12px 8px; } .hoja { padding: 20px 18px 24px; border-width: 8px; }
-  .juego { grid-template-columns: 1fr; gap: 14px; } .foto { max-width: 420px; }
   .dir li { grid-template-columns: 1fr auto; } .dir a { grid-column: 1; grid-row: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .b { transition: none; } }

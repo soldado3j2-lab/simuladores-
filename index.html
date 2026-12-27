@@ -4,62 +4,46 @@
 <meta charset="utf-8">
 <title>Aprende a programar</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Juegos para aprender a programar con bloques: Robo Misiones y Taller de Robots 3D.">
-<link rel="stylesheet" href="portada/estilo.css">
+<meta name="description" content="Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna.">
+<meta name="theme-color" content="#F6ECD6">
+<style>
+@font-face{font-family:Baloo;src:url(portada/baloo2.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root{--papel:#F6ECD6;--hoja:#FFFBF0;--tinta:#3B2618;--suave:#6E4F35;--verde:#23705D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--papel);color:var(--tinta);font:500 1.0625rem/1.4 Baloo,system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:20px 16px max(28px,env(safe-area-inset-bottom));display:grid;gap:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;line-height:1.1}h2{font-size:1.3rem;font-weight:800;line-height:1.2}
+header p,.juego p{color:var(--suave)}
+img{display:block;width:100%;height:100%;object-fit:cover}
+.juego{background:var(--hoja);border:2px solid var(--tinta);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none}
+/* En el celular cada juego es una fila corta: se ven varios sin deslizar */
+.fila{display:grid;grid-template-columns:118px 1fr;min-height:104px}.fila div{padding:10px 12px;align-self:center}.fila img{border-right:2px solid var(--tinta)}
+a.fila:active,.entrar a:active{transform:translateY(2px)}
+.robo img{aspect-ratio:2/1;height:auto;border-bottom:2px solid var(--tinta)}.robo>div{padding:12px 14px 14px}
+.entrar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.entrar a{display:grid;place-items:center;min-height:52px;border-radius:12px;background:var(--verde);color:#fff;font-size:1.15rem;font-weight:700;text-decoration:none;text-align:center}
+.entrar .inv{grid-column:1/-1;min-height:44px;background:none;border:2px solid var(--tinta);color:var(--tinta);font-size:1rem}
+footer{text-align:right}footer a{display:inline-block;padding:10px 4px;color:var(--suave)}
+.pronto img{filter:saturate(.35) opacity(.7)}.pronto b{color:#8A4B00}
+a:focus-visible{outline:3px solid #1D5FBF;outline-offset:3px}
+@media (hover:hover){a.fila:hover{background:#fff}.entrar a:hover{filter:brightness(1.1)}}
+@media (min-width:760px){main{grid-template-columns:repeat(4,1fr);gap:18px;padding-top:32px}header,.robo,footer{grid-column:1/-1}.robo{display:grid;grid-template-columns:1.1fr 1fr}.robo img{aspect-ratio:auto;height:100%;max-height:300px;border:0;border-right:2px solid var(--tinta)}.robo>div{align-self:center;padding:20px 24px}.fila{display:block}.fila img{height:auto;aspect-ratio:8/5;border:0;border-bottom:2px solid var(--tinta)}}
+</style>
 </head>
 <body>
-<main class="hoja">
-  <header>
-    <h1>Aprende a programar</h1>
-    <p>Elige tu juego</p>
-  </header>
-  <ul class="juegos">
-    <li class="juego" id="robo">
-      <div class="foto"><img src="portada/robo.webp" width="960" height="540" alt="Dos robots caminan por una pradera con islas flotantes"></div>
-      <div>
-        <span class="curso">8.º EGB</span>
-        <h2>Robo Misiones</h2>
-        <p>Programa tu robot con bloques, ayúdalo a cruzar 8 islas y vence a sus jefes.</p>
-        <div class="botones" id="elige">
-          <span class="que">¿En qué colegio estás?</span>
-          <a class="b" data-cole="atenas" href="aprende-a-programar/dist/aprende-a-programar-atenas-school.html">Atenas School</a>
-          <a class="b" data-cole="intiyan" href="aprende-a-programar/dist/aprende-a-programar-intiyan.html">INTIYAN</a>
-          <a class="enlace" href="aprende-a-programar/dist/aprende-a-programar.html">Jugar sin cuenta</a>
-        </div>
-        <div class="botones" id="sigue" hidden>
-          <a class="b" id="jugar" href="#robo">Jugar</a>
-          <button class="enlace" id="cambiar" type="button">Cambiar de colegio</button>
-        </div>
-      </div>
-    </li>
-    <li class="juego" id="taller">
-      <div class="foto"><img src="portada/taller.webp" width="960" height="540" alt="Robots de Arduino en una pista de carreras en 3D"></div>
-      <div>
-        <span class="curso">2.º BGU</span>
-        <h2>Taller de Robots 3D</h2>
-        <p>Arma tu robot con piezas de Arduino, conéctalo y prográmalo. Después compite en carreras y sumo.</p>
-        <div class="botones"><a class="b" href="taller-robots/dist/taller-robots.html">Jugar</a></div>
-      </div>
-    </li>
-  </ul>
-  <footer class="pie">
-    <span>Próximamente: 9.º EGB, 10.º EGB, 1.º BGU y 3.º BGU</span>
-    <a href="profe/">Zona del profe</a>
-  </footer>
+<main>
+<header><h1>Aprende a programar</h1><p>Elige un juego. Cada uno se abre por separado.</p></header>
+
+<section class="juego robo" id="robo"><img src="portada/robo.webp" width="720" height="450" alt="">
+<div><h2>Robo Misiones</h2><p>Programa tu robot con bloques y cruza 8 islas. Entra con tu colegio para guardar tu avance.</p>
+<nav class="entrar" aria-label="Entrar a Robo Misiones"><a href="atenas/">Atenas School</a><a href="intiyan/">INTIYAN</a><a class="inv" href="aprende-a-programar/dist/web/">Jugar sin cuenta</a></nav></div></section>
+
+<a class="juego fila" href="granja-drones/granja-drones.html"><img src="portada/granja.webp" width="560" height="350" alt=""><div><h2>Granja de drones</h2><p>Arduino con bloques: luces, sonido y sensores.</p></div></a>
+<a class="juego fila" href="taller/"><img src="portada/taller.webp" width="560" height="350" alt=""><div><h2>Taller de Robots 3D</h2><p>Arma, conecta y programa tu robot.</p></div></a>
+<!-- Cuando se publique cada uno: cambiar <div class="juego fila pronto"> por <a class="juego fila" href="…">, cerrar con </a> y quitar «Pronto» -->
+<div class="juego fila pronto"><img src="portada/kipu.webp" width="560" height="350" alt=""><div><h2>Kipu por el Ecuador</h2><p><b>Pronto.</b> Recorre las provincias en equipo.</p></div></div>
+<div class="juego fila pronto"><img src="portada/fabrica.webp" width="560" height="350" alt=""><div><h2>Fábrica de chocolate</h2><p><b>Pronto.</b> Programa las máquinas y vende más.</p></div></div>
+<footer><a href="profe/">Zona del profe</a></footer>
 </main>
-<script>
-/* Recuerda el colegio en esta PC, para no preguntarlo cada vez */
-(function () {
-  var K = 'portadaColegio', $ = function (i) { return document.getElementById(i); }, lee = function () { try { return localStorage.getItem(K); } catch (e) { return null; } };
-  function pinta() {
-    var a = document.querySelector('#elige [data-cole="' + (lee() === 'intiyan' ? 'intiyan' : lee() === 'atenas' ? 'atenas' : 'x') + '"]');
-    $('elige').hidden = !!a; $('sigue').hidden = !a;
-    if (a) { $('jugar').href = a.href; $('jugar').textContent = 'Jugar · ' + a.textContent; }
-  }
-  document.querySelectorAll('[data-cole]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem(K, a.dataset.cole); } catch (e) {} }); });
-  $('cambiar').onclick = function () { try { localStorage.removeItem(K); } catch (e) {} pinta(); document.querySelector('[data-cole]').focus(); };
-  window.addEventListener('pageshow', pinta); pinta();
-})();
-</script>
 </body>
 </html>

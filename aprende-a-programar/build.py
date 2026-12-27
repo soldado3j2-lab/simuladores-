@@ -12,6 +12,11 @@ Cuentas: config/servidor.txt tiene una línea «Colegio | URL de Apps Script»
 por colegio. Con dos o más colegios sale además un archivo por colegio
 (dist/aprende-a-programar-<colegio>.html), cada uno con su servidor.
 
+Versión web: dist/web/ tiene los mismos archivos sin los dibujos adentro. El
+navegador los pide a src/assets/ilustraciones/ cuando los usa y el juego se ve
+en segundos. Es la que abren los enlaces de GitHub Pages; sin internet se usa
+el archivo único de dist/.
+
 Cada archivo de src/js/ empieza con "use strict"; para que funcione igual
 al abrir src/index.html. En el archivo unido, esa línea va una sola vez.
 """
@@ -22,6 +27,7 @@ SRC = RAIZ / "src"
 SALIDA = RAIZ / "dist" / "aprende-a-programar.html"
 # versión profe: todo abierto y con las soluciones cargadas (NO se sube a git: ver .gitignore)
 SALIDA_PROFE = RAIZ / "dist" / "aprende-a-programar-profe.html"
+WEB = RAIZ / "dist" / "web"
 STRICT = '"use strict";\n'
 
 
@@ -117,6 +123,30 @@ def escribir_ilustraciones():
     (SRC / "js" / "00-ilustraciones.js").write_text(js, encoding="utf-8")
 
 
+# El resto de los dibujos se baja de a poco cuando el juego ya se ve: así no parpadean al cambiar
+# de isla y el juego sigue si se corta internet. Con el ahorro de datos encendido solo se baja lo que se usa.
+PRECARGA = """
+window.addEventListener('load',()=>{
+  if(navigator.connection&&navigator.connection.saveData) return;
+  const cola=Object.keys(ILUS), primero=n=>/^(pj_robot|acc_)/.test(n)?0:/^(isla|fondo)_/.test(n)?1:2;
+  cola.sort((a,b)=>primero(a)-primero(b));
+  const listos=window.ILUS_LISTOS=[];
+  const sigue=()=>{ const n=cola.shift(); if(!n) return; const im=new Image(); im.fetchPriority='low'; im.onload=im.onerror=sigue; im.src=ILUS[n]; listos.push(im); };
+  setTimeout(()=>{ for(let i=0;i<4;i++) sigue(); },1500);
+});
+"""
+
+
+def version_web(html):
+    """El mismo HTML con la dirección de cada dibujo en lugar del dibujo."""
+    import json
+    dentro = leer("js/00-ilustraciones.js")[len(STRICT):]
+    if html.count(dentro) != 1:
+        sys.exit("No encontré las ilustraciones dentro del HTML para hacer la versión web")
+    rutas = {f.stem: f"../../src/assets/ilustraciones/{f.name}" for f in sorted((RAIZ / "src" / "assets" / "ilustraciones").glob("*.webp"))}
+    return html.replace(dentro, "const ILUS=" + json.dumps(rutas, indent=0) + ";\n" + PRECARGA)
+
+
 def con_profe(html):
     profe = leer("profe/profe.js")
     if "</script" in profe.lower():
@@ -146,6 +176,7 @@ def main():
             escribir_servidor(nombre, url)
             html = construir()
             escribir(SALIDA.with_name(f"aprende-a-programar-{slug(nombre)}.html"), html, f" · {nombre}")
+            escribir(WEB / f"{slug(nombre)}.html", version_web(html), f" · {nombre} (web)")
             escribir(SALIDA.with_name(f"aprende-a-programar-profe-{slug(nombre)}.html"), con_profe(html), " (versión profe, no se sube a git)")
         principal = ("", "")          # el archivo general queda sin cuentas: cada colegio usa el suyo
     else:
@@ -153,6 +184,7 @@ def main():
     escribir_servidor(*principal)
     html = construir()
     escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
+    escribir(WEB / "index.html", version_web(html), " (web)")
     escribir(SALIDA_PROFE, con_profe(html), " (versión profe, no se sube a git)")
 
 

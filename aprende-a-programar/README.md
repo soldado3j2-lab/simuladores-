@@ -15,7 +15,8 @@ Videojuegos para aprender a programar con bloques. Hoy se publica **Robo Misione
 | Carpeta | Qué hay |
 |---|---|
 | `src/` | el código del juego, los estilos y el arte |
-| `dist/` | los archivos listos para jugar: uno por colegio y uno sin cuentas |
+| `dist/` | los archivos listos para jugar sin internet: uno por colegio y uno sin cuentas |
+| `dist/web/` | los mismos juegos para la página: cargan los dibujos aparte y abren más rápido |
 | `config/`, `servidor/` | cuentas de los colegios y cómo instalarlas (`servidor/LEEME.md`) |
 | `tests/`, `tools/` | pruebas y herramientas de arte y fichas |
 | `docs/` | planes y guías; lo que ya no se usa está en `docs/archivo/` |
