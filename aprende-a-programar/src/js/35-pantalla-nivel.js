@@ -15,7 +15,7 @@ function pnAplicar(){
   const cap=$('stCap');
   if(cap){
     const w=(GAME==='robo'||GAME==='apr')&&!level.free&&WORLDS[level.world];
-    cap.textContent=w?(GAME==='apr'?'📘 Aprende · '+w.name+' · Ejercicio '+(apEjerciciosDe(level.world).indexOf(level)+1):w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title)):'';
+    cap.textContent=w?(GAME==='apr'?'📘 Aprende · '+w.name+' · Ejercicio '+(apEjerciciosDe(level.world).indexOf(level)+1)+(level.dif?' · '+level.dif:''):w.name+' · '+(typeof etiquetaNivel==='function'?etiquetaNivel(level):level.title)):'';
     cap.hidden=!w;
   }
 }

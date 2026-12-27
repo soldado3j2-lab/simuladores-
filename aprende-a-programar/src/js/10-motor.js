@@ -237,6 +237,8 @@ function openDoor(c,r){
 
 /* --- ejecutar el programa de cada robot (hilos tipo Scratch) --- */
 let threads=[];
+// variables: cada robot de Brawl Bots tiene las suyas (p.vars), para que dos robots con estados («modo») no se pisen
+const varsDe=p=>p&&p.vars?p.vars:runVars;
 const fmtNum=v=>{const n=Number(v); return isNaN(n)?String(v):String(Math.round(n*100)/100);};
 const numOrStr=v=>{const n=parseFloat(String(v).replace(',','.')); return isNaN(n)?String(v):n;};
 function evalArg(p,b,k){const ab=b.argBlocks&&b.argBlocks[k]; return ab?evalRep(p,ab):b.args[k];}
@@ -248,7 +250,7 @@ function evalRep(p,r){
     case 'op_sub': return N(p,r,'a')-N(p,r,'b');
     case 'op_mul': return N(p,r,'a')*N(p,r,'b');
     case 'op_rand': {const a=Math.round(N(p,r,'a')),b=Math.round(N(p,r,'b')),lo=Math.min(a,b),hi=Math.max(a,b); return lo+Math.floor(Math.random()*(hi-lo+1));}
-    case 'v_get': return runVars[r.args.v]??0;
+    case 'v_get': return varsDe(p)[r.args.v]??0;
   }
   if(DEFS[r.type]&&DEFS[r.type].bool) return cond(p,r)?1:0;
   if(r.type.startsWith('h_')) return hbRep(p,r);
@@ -256,6 +258,7 @@ function evalRep(p,r){
   if(r.type.startsWith('fu_')) return fuRep(p,r);
   if(r.type.startsWith('ct_')) return ctRep(p,r);
   if(r.type.startsWith('mi_')) return mnRep(p,r);
+  if(r.type.startsWith('co_')) return coRep(p,r);   // Cocina Bot (47-cocina.js)
   if(r.type.startsWith('n_')) return npRep(p,r);
   if(r.type.startsWith('pw_')) return pwRep(p,r);
   if(r.type.startsWith('ap_')) return apRep(p,r);   // taller de Aprende (44-aprende-taller.js)
@@ -266,6 +269,7 @@ function cond(p,c){
   if(!c) return false;
   PROG_USO.add(c.type);
   if(c.type.startsWith('ap_')) return apCond(p,c);
+  if(c.type.startsWith('co_')) return coCond(p,c);
   switch(c.type){
     case 'op_gt': return N(p,c,'a')>N(p,c,'b');
     case 'op_lt': return N(p,c,'a')<N(p,c,'b');
@@ -336,20 +340,20 @@ function* execBlock(p,b){
     case 'pegar': if(p.cdH<=0){hit(p);p.cdH=22;} break;
     case 'decir': {const v=evalArg(p,b,'t'); p.dijoLt=lt; p.bubble=String(typeof v==='number'?fmtNum(v):(v??'')).slice(0,40); p.bubbleT=Math.max(p.bubbleT,90); break;}
     case 'esperar': {let f=Math.round(num(evalArg(p,b,'n'),0,30)*60); while(f-->0) yield;} break;
-    case 'v_set': runVars[b.args.v]=numOrStr(evalArg(p,b,'n')); break;
-    case 'v_chg': runVars[b.args.v]=(parseFloat(runVars[b.args.v])||0)+num(evalArg(p,b,'n'),-1e9,1e9); break;
+    case 'v_set': varsDe(p)[b.args.v]=numOrStr(evalArg(p,b,'n')); break;
+    case 'v_chg': {const V=varsDe(p); V[b.args.v]=(parseFloat(V[b.args.v])||0)+num(evalArg(p,b,'n'),-1e9,1e9); break;}
     case 'hasta': {let g=0; while(!cond(p,b.cond)){yield* execList(p,b.body||[]); yield; if(++g>1e6) break;}} break;
     case 'repetir': {const n=Math.floor(num(evalArg(p,b,'n'),0,1000)); for(let i=0;i<n;i++){yield* execList(p,b.body||[]); yield;}} break;
     case 'siempre': while(true){yield* execList(p,b.body||[]); yield;}
     case 'si': if(cond(p,b.cond)) yield* execList(p,b.body||[]); break;
     case 'sisino': if(cond(p,b.cond)) yield* execList(p,b.body||[]); else yield* execList(p,b.body2||[]); break;
-    case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
+    case 'msg_send': for(const o of (GAME==='brawl'?brTeamOf(p):GAME==='futbol'?FB.bots:GAME==='cocina'&&level.duel?[p]:players)) (o.msgs||(o.msgs=new Set())).add(b.args.m); break;
     case 'f_call': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_def'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--;} break; }
     case 'f_callp': { if((p.depth||0)>12) break; const nm=String(b.args.name).trim(); const st=stacksOf(p.i).find(s=>s.blocks[0]&&s.blocks[0].type==='f_defp'&&String(s.blocks[0].args.name).trim()===nm); if(st){p.params=p.params||[]; p.params.push(evalArg(p,b,'n')); p.depth=(p.depth||0)+1; yield* execStack(p,st); p.depth--; p.params.pop();} break; }
-    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b); else if(b.type.startsWith('ap_')) yield* apAct(p,b);
+    default: if(b.type.startsWith('h_')) yield* hbAct(p,b); else if(b.type.startsWith('b_')) yield* brAct(p,b); else if(b.type.startsWith('fu_')) yield* fuAct(p,b); else if(b.type.startsWith('ct_')) yield* ctAct(p,b); else if(b.type.startsWith('mi_')) yield* mnAct(p,b); else if(b.type.startsWith('co_')) yield* coAct(p,b); else if(b.type.startsWith('n_')||b.type.startsWith('fx_')) yield* npAct(p,b); else if(b.type.startsWith('pw_')) yield* pwAct(p,b); else if(b.type.startsWith('ap_')) yield* apAct(p,b);
   }
 }
-const stacksOf=pi=>AV.on?avStacks(pi):[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
+const stacksOf=pi=>AV.on?avStacks(pi):GAME==='cocina'&&pi===9?coPractica():[...(usesRobot(level)?(robotOf()[pi]||[]):[]),...(codeFor(level)[pi]||[])];
 // lv.pulso: teclas que NO se repiten solas al mantenerlas: su programa corre una vez por pulsación (Desafío del Hielo: el salto se arma con «repetir»)
 let PULSO=new WeakMap();
 const teclaPulso=(st,k)=>{ if(!level.pulso||!level.pulso.includes(k)) return true; if(PULSO.get(st)===keyPressT[k]) return false; PULSO.set(st,keyPressT[k]); return true; };
@@ -651,7 +655,7 @@ function finishLevel(title){
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }
-const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):GAME==='apr'?apLoad(lv):loadWorld(lv);
+const loadLevelWorld=lv=>GAME==='huerto'?hbLoad(lv):GAME==='brawl'?brLoad(lv):GAME==='futbol'?fuLoad(lv):GAME==='ciudad'?ctLoad(lv):GAME==='mina'?mnLoad(lv):GAME==='cocina'?coLoad(lv):GAME==='apr'?apLoad(lv):loadWorld(lv);
 /* --- jugar / detener --- */
 function startGame(){
   PROG_USO.clear(); runVars={}; for(const v of store.vars) runVars[v]=0; loadLevelWorld(level); threads=[]; playing=true; won=false; startPending=true; noEffect=0; toastShown=false; keysDown.clear();

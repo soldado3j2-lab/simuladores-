@@ -172,6 +172,38 @@ function qDraw(x,y,c,r){
   return true;
 }
 
+/* --- señales de las puertas (pedido del profesor): que se distinga a simple vista
+   🔑 puerta con llave = candado dorado + cartel con la llave
+   💬 puerta parlante  = brillo morado + globo «¡Háblame!» que se mueve
+   (la puerta con código de Neón ya trae su cartel en 32-poderes.js) --- */
+function puertasSenal(){
+  if(!grid||!grid.length) return;
+  const c0=Math.max(0,Math.floor(camX/T)-1), c1=Math.ceil((camX+W)/T)+1, r0=Math.max(0,Math.floor(camY/T)-1), r1=Math.min(grid.length-1,Math.ceil((camY+H)/T)+1);
+  for(let r=r0;r<=r1;r++){ const fila=grid[r]; if(!fila) continue;
+    for(let c=c0;c<=c1&&c<fila.length;c++){
+      const ch=fila[c]; if((ch!=='D'&&ch!=='Q')||at(c,r-1)===ch) continue;
+      let n=1; while(at(c,r+n)===ch) n++;
+      const x=c*T, y=r*T, cx=x+T/2;
+      if(ch==='D'){ const h=Math.max(2,n)*T, ly=y+h*0.5;   // candado dorado en la mitad de la puerta
+        ctx.save(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(cx,ly-4,7,Math.PI,0); ctx.stroke();
+        ctx.strokeStyle='#f2c230'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(cx,ly-4,7,Math.PI,0); ctx.stroke();
+        ctx.fillStyle='#f2c230'; rr(cx-11,ly-4,22,17,4); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(cx-11,ly-4,22,17,4); ctx.stroke();
+        ctx.fillStyle='#3B2618'; circ(cx,ly+2,2.6); ctx.fill(); ctx.fillRect(cx-1,ly+2,2,6); ctx.restore();
+        const by=y-(n>=2?32:34); cajaPapel(cx-20,by,40,28,9);
+        if(!drawSpr('key',cx-15,by-1,30,30)){ ctx.font='800 14px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#b8860b'; ctx.fillText('llave',cx,by+19); }
+      } else { const h=(n>=2?2:Math.max(1,n))*T, top=y+n*T-Math.max(2*T,h), b=Math.sin(frame*0.08)*2.5, a=0.45+0.3*Math.sin(frame*0.1);
+        ctx.save(); ctx.strokeStyle=`rgba(191,90,242,${a})`; ctx.lineWidth=5; rr(x+2,top+2,T-4,y+n*T-top-2,12); ctx.stroke(); ctx.restore();
+        const bw=78, bx=cx-bw/2, by=top-34+b;   // globo de diálogo con colita
+        ctx.save(); ctx.fillStyle='rgba(59,38,24,.9)'; rr(bx,by+3,bw,24,11); ctx.fill();
+        ctx.fillStyle='#f6ecff'; rr(bx,by,bw,24,11); ctx.fill(); ctx.strokeStyle='#5e3aa8'; ctx.lineWidth=2.5; rr(bx,by,bw,24,11); ctx.stroke();
+        ctx.fillStyle='#f6ecff'; ctx.beginPath(); ctx.moveTo(cx-7,by+22); ctx.lineTo(cx+3,by+22); ctx.lineTo(cx-4,by+32); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(cx-7,by+24); ctx.lineTo(cx-4,by+32); ctx.lineTo(cx+3,by+24); ctx.stroke();
+        ctx.font='800 13px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#5e3aa8'; ctx.fillText('¡Háblame!',cx,by+17); ctx.restore();
+      }
+    }
+  }
+}
+
 /* --- dibujo de las estaciones y la pausa --- */
 function estDraw(){
   zonaCarteles();

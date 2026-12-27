@@ -4,8 +4,8 @@
    ========================================================= */
 const SKEY='robomisiones_v1';   // progreso del invitado (nunca cambia de forma)
 let SKEY_ACTUAL=SKEY;            // la clave que usa save(): la del invitado o la de una cuenta (robomisiones_u_<usuario>)
-const ROBOTS=['robot','robotH','robotB','robotF','robotC','robot2','robotM'];
-function storeBase(){return {done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],robot2:[[],[]],robotM:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};}
+const ROBOTS=['robot','robotH','robotB','robotF','robotC','robot2','robotM','robotK'];
+function storeBase(){return {done:{},code:{},robot:[[],[]],robotH:[[],[]],robotB:[[],[]],robotF:[[],[]],robotC:[[],[]],robot2:[[],[]],robotM:[[],[]],robotK:[[],[]],frival:'basic',rival:'patrol',vars:[],sound:true,teacher:false};}
 // completa un store guardado (o null) con los campos que falten y aplica la migración a v:3
 function normalizar(s){
   const st=Object.assign(storeBase(), s&&typeof s==='object'?s:{});

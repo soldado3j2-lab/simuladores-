@@ -25,7 +25,7 @@ El profesor pidió que el juego 1 sea **tipo plataforma**: niveles largos que re
 - `long:true`: la cámara sigue al robot y las estrellas son bonus.
 - `'$'` en el mapa = estación (`stations[k]`, de izquierda a derecha). Con `blocks` pausa el juego, muestra «¡Bloque nuevo!», la paleta crece (`level.blocks`, `newBlocks` y `explain` son getters) y el botón dice «▶ Seguir». Sin `blocks` es solo punto de control. Al perder o al volver a pulsar Jugar se empieza en la última estación tocada (se olvida al abrir el nivel desde el mapa). `store.est[id]` guarda cuántas abrió.
 - `inicio`: bloques con los que empieza el Nivel 1; `newBlocks` debe listar también los de las estaciones (así los cuentan los niveles siguientes).
-- `'Q'` = puerta parlante: se abre cuando un robot cerca usa «decir».
+- `'Q'` = puerta parlante: se abre cuando un robot cerca usa «decir». Se dibuja con brillo morado y un globo «¡Háblame!»; la puerta `'D'` (llave) lleva candado dorado y un cartel con la llave (`puertasSenal` en `25-largos.js`), y la de código `'&'` es de metal con su cartel. Así las tres se distinguen a simple vista.
 - Pruebas: `EST.auto=true` hace que las estaciones no pausen. Las grabaciones (`demo`) de los niveles largos se generan con un robot automático que juega con la solución.
 - Estación «idea» 💡: `{titulo,texto,pista}` sin `blocks`; pausa para cambiar el programa sin bloque nuevo (por ejemplo, correr = «mover 9»). Al pulsar «▶ Seguir» arrancan los «al hacer clic en ▶» agregados en la pausa.
 - `zonas: [{de, a, …}]` (columnas): `dark` (oscuro con cristales), `lamp` (oscuro sin cristales: linterna), `laser` (láseres siempre encendidos), `sinTeclas` (se apagan los «al presionar tecla»: hay que usar el bucle del juego), `congela` (tormenta: ninguna tecla arranca algo nuevo, pero lo que ya corre sigue), `roca: {speed, delay}` (roca gigante que rueda desde `de` y se rompe en `a`) y `aviso` (texto al entrar). Se aplican al robot 1 en cada cuadro (`zonaUpdate`).
@@ -301,6 +301,33 @@ Misiones:
 7. hu7: repetir hasta que monedas > 59, mercado.
 8. hu8: lluvia aleatoria con y, o, no.
 
+## 9.º · Cocina Bot (para 2, `GAME='cocina'`, objeto `CO`, archivo `src/js/47-cocina.js`)
+
+Cocina de 15 × 8 vista desde arriba, con plano cartesiano (x de 0 a 14, y de 0 abajo a 7 arriba). Dos robots cocineros, los dos programados. Se abre con `?juego=cocina` (fuera de la portada). Bloques `co_`, mapas con letras (leyenda al inicio del archivo), ids `ck<mundo><a|b|j>`.
+
+| Mundo | Nivel 1 | Nivel 2 | Cliente exigente (contra reloj) |
+|---|---|---|---|
+| 1 Primer día (teclado) | `ck1a` mover, coger, soltar | `ck1b` tabla y olla | `ck1j` Abuela Rosita, 100 s |
+| 2 El mapa de la cocina | `ck2a` «ir a x y» | `ck2b` una sola puerta: darse paso | `ck2j` La Inspectora, 25 s |
+| 3 Pedidos grandes | `ck3a` 3 bolones × 6 golpes | `ck3b` 2 ollas × 3 papas | `ck3j` Don Goloso, 35 s |
+| 4 La despensa | `ck4a` contar platos y anotarlos | `ck4b` dos bandejas tapadas y 5 compras | `ck4j` El Contador, 45 s |
+| 5 La caja | `ck5a` precio × cantidad | `ck5b` vuelto | `ck5j` Señor Propina, 60 s |
+| 6 Hora pico | `ck6a` «listo» | `ck6b` queso si (bolón o locro) y no alérgico | `ck6j` Doña Apuro, 60 s |
+| 7 En su punto | `ck7a` espesor de 80 a 100 | `ck7b` olla de tiempo variable que quema | `ck7j` Chef Perfección, 60 s |
+| 8 Restaurante propio | `ck8a` servir mesa (x) | `ck8b` pedido (cantidad) y campana | `ck8j` El gran servicio, 35 s |
+| 9 Batalla de cocinas | `ckduelo`: 90 s, dos cocinas iguales, mismos pedidos | | |
+
+**Reglas:** 3 quejas terminan la misión. «coger» y «soltar» esperan solos en los mundos automáticos, menos con `sinEspera` (hora pico). Si un robot no puede pasar durante 4 s, la misión se detiene y explica por qué. `memoria` limita los bloques de cada robot (obliga a repetir y a usar bloques propios).
+**Campos del nivel:** `ped` (pedidos fijos) o `azar`, `cola` (pedidos que se aceptan a la vez), `golpes`, `olla`, `coc`/`quema`, `licua`, `stock`/`compras`, `cobro`, `conQueso`, `campana`, `oculta`, `tiempo`, `monitor`.
+**Duelo:** igual que Brawl Bots (Jugador 2, robot de práctica o código de otro grupo; el rival se guarda en `store.dueloK`). Cada cocina usa x de 0 a 6, así el mismo programa sirve a los dos lados.
+
+**📘 Aprende de 9.º** (`48-aprende-cocina.js`, diciembre 2026): el botón «📘 Aprende» del mapa de Cocina abre 7 lecciones (`LECCIONES_CO`, ids `kl_*`), una por concepto de los mundos 2 a 8: Coordenadas, Bucles anidados, Variables, Operaciones, Mensajes y lógica, Repetir hasta que y Bloques propios con valor. Cada una tiene Entiende (🏠 En la vida y 🎮 En el juego), un simulador, 4 ejercicios con bloques (🟢🟡🟠🔥), Test de 5 preguntas y Al juego.
+
+- Los 28 ejercicios (`KAPR`, ids `kx_*`) se juegan en la cocina con su propio programa y no salen en el mapa. Son para **un solo robot** (`players:1`: el mapa solo lleva `a`), menos los de mensajes, que son para dos. `kxMapa` pone las estaciones por su x, y.
+- Campos nuevos en `47-cocina.js`: `players:1`, `pide` (bloques que hay que usar; si se gana sin ellos, avisa y no cuenta), `verXY` (coordenadas debajo del robot) y propina también en `cobro:'vuelto'`.
+- Abrir, ganar y volver a la lección usa las funciones de 10.º (`bxAbrir`, `bxFin`, `bxVolver`, con `BX_JUEGOS`). La lista de juegos con lecciones está en `APR_JUEGOS` (`43-aprende.js`); el panel y «Descargar notas» muestran las de 9.º cuando algún grupo ya tiene una.
+- Prueba: `python tests/probar_aprende_cocina.py` (cada ejercicio gana con su solución, 12 veces seguidas si tiene azar; 26 programas sin el concepto no ganan). En «Hasta que no haya nadie» se puede acertar por suerte 1 de cada 5 veces.
+
 ## 10.º · Brawl Bots (`GAME='brawl'`, objeto `BR`)
 
 Arena vista desde arriba (20×12).
@@ -319,7 +346,23 @@ Misiones:
 6. br8: bloques propios + súper.
 7. Modo batalla: primero en llegar a 5 derribos, en 2 minutos.
 
-**Ajustar:** el nivel «Profe» pierde contra la solución de ejemplo; hay que subirle la dificultad.
+8. **Juego en pareja** (mundo 4, diciembre 2026, plan `docs/PLAN-JUEGOS-2.md`). Dos jugadores, dos programas: pestañas Jugador 1 y Jugador 2 (`players:2`; el Jugador 1 usa la hoja 0 de «Mi robot» y el Jugador 2 la hoja 1).
+   - bp1 «Dos cerebros»: arena partida por un muro (`PARTIDA`); cada jugador vence a 2 patrullas en su lado. Los robots buscan lo de su zona (`brRegiones`).
+   - bp2 «Distrae y ataca»: el **Guardián** (`k`) tiene escudo por delante y mira al robot más cercano; un jugador distrae y avisa con un mensaje, el otro va a la **🔙 espalda del enemigo** (objetivo nuevo).
+   - bp3 «El modo del robot»: máquina de estados con la variable «modo». **Cada robot de Brawl tiene sus propias variables** (`p.vars`, `varsDe` en `10-motor.js`) y se ven debajo de él.
+   - bp4 «Duelo 1 contra 1» y bp5 «2 contra 2»: mejor de 3 rondas en arenas reflejadas (`ARENA`, `ARENA2`, `ARENA3`); sin reaparición; ronda de 45 s (si se acaba el tiempo, gana quien tiene más energía). Si el Jugador 2 no tiene programa, juega el **🤖 robot de práctica** (IA `hunter`).
+9. El rival **Profe** ya no es fácil (diciembre 2026): apunta adonde va a estar el robot, tiene 110 de energía y dispara más rápido. Gana 5 de 5 a la solución de ejemplo del modo batalla y unas 4 de 5 a la de br8.
+
+10. **Código de duelo** (`45-duelo.js`, diciembre 2026): en bp4 y bp5 se elige el rival del Jugador 1 (🟥 Jugador 2, 🤖 robot de práctica o 📥 otro grupo).
+    - «📤 Compartir mi programa» arma un texto `DUELO-…` (programa de la pestaña abierta, en base64 con una suma de control) y permite copiarlo o descargarlo como `.txt`. Va con un apodo del robot, nunca el nombre real.
+    - «📥 Cargar programa de otro grupo» acepta el texto o el archivo. Rechaza códigos cortados o cambiados, bloques que no son de Brawl Bots y programas de más de 500 bloques. El programa queda en la hoja 2 de «Mi robot» (`robotB[2]`, sin pestaña): no borra al Jugador 2 y no se puede ver, solo enfrentar.
+    - Funciona sin internet: el código se pasa por USB, por el chat del curso o copiándolo. Prueba: `python tests/probar_duelo.py`.
+11. **📘 Aprende de 10.º** (`46-aprende-brawl.js`, diciembre 2026): el botón «📘 Aprende» del mapa de Brawl abre 5 lecciones (`LECCIONES_BR`): 1 Distancia (sensores con números y comparar), 2 Energía (si … si no), 3 Mensajes (entre dos robots, roles), 4 Estados (variable «modo») y 5 Bloques propios. Cada una tiene Entiende (🏠 En la vida y 🎮 En el juego), un simulador «Pruébalo», 4 ejercicios con bloques (🟢 Fácil, 🟡 Medio, 🟠 Difícil, 🔥 Extremo), Test de 5 preguntas y Al juego (niveles br4 a bp5).
+    - Los ejercicios (`BAPR`, ids `bx_*`) se juegan en la arena de Brawl con su propio programa (`propio:true`); no salen en el mapa. Mecánicas nuevas en `13-brawl.js`: `sinReaparecer` (si tu robot se apaga, pierdes), `hpIni`, `foeHp`, `torretaCd`, metas `hp` y `modo`, `monitor` (muestra el número del sensor abajo de la arena) y `sinInicioJ` (el Jugador 2 solo arranca con un mensaje; en `hatOff`, `04-estado.js`). Los de bloques propios usan el «control pequeño» (`teclaCorta`).
+    - La nota (test al primer intento + ejercicios ganados) viaja con el progreso del grupo como las de 8.º (`store.apr`, claves `br_*`); el panel del profe y «Descargar notas» muestran las de 10.º solo cuando algún grupo ya tiene una.
+    - Prueba: `python tests/probar_aprende_brawl.py` (cada ejercicio gana con su solución; «Gemas bajo fuego» sin «si … si no» no gana).
+
+**Probar sin mostrarlo a los alumnos:** Brawl Bots sigue fuera de la portada; se abre con `?juego=brawl` al final de la dirección (por ejemplo `aprende-a-programar.html?juego=brawl`). `python tests/probar_soluciones.py brawl` prueba un juego pausado si se pide por nombre.
 
 ## 1.º BGU · Fútbol Bots (`GAME='futbol'`, objeto `FB`)
 

@@ -11,7 +11,7 @@
 const ED_GRUPOS=[
   ['Básicas',[['#','🧱','Bloque'],['.','🧽','Borrar'],['1','🤖','Inicio'],['2','🤖','Inicio J2'],['F','🚩','Bandera'],['*','⭐','Estrella']]],
   ['Peligros',[['E','🟣','Slime'],['G','🐝','Enemigo del mundo'],['N','👾','Enemigo programable'],['^','🔺','Pinchos'],['L','🌋','Lava'],['~','💧','Agua'],['R','🪨','Roca que cae']]],
-  ['Objetos',[['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta'],['W','🪵','Muro rompible'],['a','🔘','Botón'],['A','🚧','Reja del botón'],['@','🌟','Estrella de poder']]],
+  ['Objetos',[['O','📦','Caja'],['K','🔑','Llave'],['D','🚪','Puerta con llave'],['W','🪵','Muro rompible'],['a','🔘','Botón'],['A','🚧','Reja del botón'],['@','🌟','Estrella de poder']]],
   ['Terreno y mecánicas',[['/','◢','Rampa que sube'],['\\','◣','Rampa que baja'],['I','🧊','Hielo'],['M','🛤️','Plataforma móvil'],['=','🌀','Resorte'],['|','🪢','Cuerda'],['%','💨','Viento'],['Y','🛗','Ascensor'],['S','🏖️','Arena suelta / nube'],['T','🧗','Pared para trepar'],['U','🏜️','Arena movediza']]]];
 const ED_PIEZAS=ED_GRUPOS.flatMap(g=>g[1]);
 const ED_MUNDOS=[['pradera','🌿','Pradera'],['cueva','💎','Cueva'],['hielo','❄️','Hielo'],['fabrica','🌋','Fábrica'],['npc','🛠️','Taller'],['desierto','🏜️','Desierto'],['neon','🌃','Neón'],['cielo','☁️','Cielo']];
