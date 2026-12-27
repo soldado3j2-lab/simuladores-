@@ -1756,7 +1756,7 @@ const COLEGIOS = (typeof window !== "undefined" && window.COLEGIOS_PRUEBA) || [{
 </script>
 <script>
 "use strict";
-/* GENERADO por tests/tabla_robo.js: misiones de Robo Misiones con sus puntos (5: Desafío) y lecciones con sus preguntas y ejercicios */
+/* GENERADO por tests/tabla_robo.js: misiones de Code Island con sus puntos (5: Desafío) y lecciones con sus preguntas y ejercicios */
 const ROBO = {"juegos":{"robo":{"p1":1,"p2":1,"pc1":1,"pc":1,"pc3":1,"ps1":1,"ps2":1,"ps3":1,"b1":3,"dpr":5,"ca":1,"cb":1,"cc1":1,"cc":1,"cc3":1,"cs1":1,"cs2":1,"cs3":1,"b2":3,"dcu":5,"ha":1,"hb":1,"hc1":1,"hc":1,"hc3":1,"hs1":1,"hs2":1,"hs3":1,"b3":3,"dhi":5,"fa":1,"fb":1,"fc1":1,"fc":1,"fc3":1,"fs1":1,"fs2":1,"fs3":1,"b4":3,"dfa":5,"n1":1,"n2":1,"n3":1,"n4":1,"n5":1,"n6":1,"n7":1,"b5":3,"crea":1,"da":1,"db":1,"dc1":1,"dc2":1,"dc3":1,"ds1":1,"ds2":1,"ds3":1,"b6":3,"dde":5,"na":1,"nb":1,"nc1":1,"nc2":1,"nc3":1,"ns1":1,"ns2":1,"ns3":1,"nj":3,"nde":5,"ka":1,"kb":1,"kc1":1,"kc2":1,"kc3":1,"ks1":1,"ks2":1,"ks3":1,"kj":3,"kde":5}},"lecs":{"pradera":[5,["ap_pr1","ap_pr2","ap_pr3","ap_pr4","ap_pr5"]],"cueva":[5,["ap_cu1","ap_cu2","ap_cu3","ap_cu4","ap_cu5"]],"hielo":[5,["ap_hi1","ap_hi2","ap_hi3","ap_hi4","ap_hi5"]],"fabrica":[5,["ap_fa1","ap_fa2","ap_fa3","ap_fa4","ap_fa5"]],"npc":[6,["ap_ta1","ap_ta2","ap_ta3","ap_ta4","ap_ta5"]],"desierto":[5,["ap_de1","ap_de2","ap_de3","ap_de4","ap_de5"]],"neon":[6,["ap_ne1","ap_ne2","ap_ne3","ap_ne4","ap_ne5"]],"cielo":[5,["ap_ci1","ap_ci2","ap_ci3","ap_ci4","ap_ci5"]],"kl_xy":[5,["kx_a1","kx_a2","kx_a3","kx_a4"]],"kl_bucle":[5,["kx_b1","kx_b2","kx_b3","kx_b4"]],"kl_var":[5,["kx_v1","kx_v2","kx_v3","kx_v4"]],"kl_ope":[5,["kx_o1","kx_o2","kx_o3","kx_o4"]],"kl_msg":[5,["kx_m1","kx_m2","kx_m3","kx_m4"]],"kl_hasta":[5,["kx_h1","kx_h2","kx_h3","kx_h4"]],"kl_fun":[5,["kx_f1","kx_f2","kx_f3","kx_f4"]],"br_dist":[5,["bx_d1","bx_d2","bx_d3","bx_d4"]],"br_ene":[5,["bx_e1","bx_e2","bx_e3","bx_e4"]],"br_msg":[5,["bx_m1","bx_m2","bx_m3","bx_m4"]],"br_est":[5,["bx_s1","bx_s2","bx_s3","bx_s4"]],"br_fun":[5,["bx_f1","bx_f2","bx_f3","bx_f4"]]}};
 </script>
 <script>
@@ -2927,7 +2927,7 @@ const faltaEnMision = (m, prog) => (m.exige ? m.exige(prog) : "");
 </script>
 <script>
 "use strict";
-/* Aprende: 7 lecciones con el mismo orden de Robo Misiones (lo que ya sabes, la idea con ejemplos de la vida y del robot, el simulador, los ejercicios y el test).
+/* Aprende: 7 lecciones con el mismo orden de Code Island (lo que ya sabes, la idea con ejemplos de la vida y del robot, el simulador, los ejercicios y el test).
    Los conceptos van en el orden de las misiones («mis» dice en cuáles se practican) y una lección solo usa lo de ella o lo de las anteriores.
    ej: ejercicios, de fácil a extremo. Son misiones con un robot de clase que ya viene armado, igual para todos: no tocan el robot del estudiante.
      campos: se gana en todos (la franja o la pared cambian de lugar, así no sirve memorizar tiempos). prog: "aparte" (lo hace el estudiante; «inicial» es con lo que empieza) o "fijo".
@@ -3887,8 +3887,8 @@ const SIMS = {
 </script>
 <script>
 "use strict";
-/* Cuentas de grupo: las mismas de Robo Misiones (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
-   El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Robo Misiones y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
+/* Cuentas de grupo: las mismas de Code Island (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
+   El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Code Island y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
    Sin internet se sigue con lo guardado en esta PC y se sube después. Las contraseñas nunca se guardan. */
 const CLAVE_CTAS = "robomisiones_cuentas", CLAVE_SES = "robomisiones_sesion", claveDe = (c) => "tallerRobots_g_" + c.grupo, MAX_GRUPO = 6;
 let cta = null; /* la cuenta que entró en esta pestaña */
@@ -3908,7 +3908,7 @@ function sha256(texto) {
 const verificador = (sal, pass) => { let h = sal + "|" + pass; for (let i = 0; i < 1000; i++) h = sha256(sal + h); return h; };
 
 /* ---------- Guardado en esta PC ---------- */
-/* base, pendiente e importado son de Robo Misiones: aquí ni se leen ni se cambian */
+/* base, pendiente e importado son de Code Island: aquí ni se leen ni se cambian */
 const sinRobo = ({ base, pendiente, importado, ...c }) => c;
 const leeCtas = () => { const c = leeDatos(CLAVE_CTAS); return c && typeof c === "object" ? c : {}; };
 function guardaCta() { if (!cta) return; try { const c = leeCtas(); c[cta.usuario] = { ...c[cta.usuario], ...sinRobo(cta) }; localStorage.setItem(CLAVE_CTAS, JSON.stringify(c)); } catch (e) { /* bloqueado */ } }
@@ -3953,7 +3953,7 @@ function resumenRobo(e) {
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
-/* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Robo Misiones deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
+/* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
   const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
   return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de } }, base: red.base };
@@ -3993,7 +3993,7 @@ function entroCon(usuario, pass, colegio, r) {
 }
 const campoC = (id, t, mas = "") => `<label class="cam">${t}<input id="${id}" class="nom" ${mas}></label>`, CLAVE_IN = 'type="password" maxlength="64"';
 function dlgCuenta(crear) {
-  $("#dlgC").innerHTML = `<h2>${cta ? "Vuelve a entrar" : "Entra con tu grupo"}</h2><p class="que">${cta ? "Tu sesión se venció. Lo que hiciste está guardado en esta PC." : "Es el mismo usuario de Robo Misiones. Con tu cuenta, el robot, las misiones y las notas te siguen a cualquier PC."}</p>${cta ? "" : `<div class="seg"><button data-ctab="0" class="${crear ? "" : "on"}">Ya tengo usuario</button><button data-ctab="1" class="${crear ? "on" : ""}">Crear grupo</button></div>`}
+  $("#dlgC").innerHTML = `<h2>${cta ? "Vuelve a entrar" : "Entra con tu grupo"}</h2><p class="que">${cta ? "Tu sesión se venció. Lo que hiciste está guardado en esta PC." : "Es el mismo usuario de Code Island. Con tu cuenta, el robot, las misiones y las notas te siguen a cualquier PC."}</p>${cta ? "" : `<div class="seg"><button data-ctab="0" class="${crear ? "" : "on"}">Ya tengo usuario</button><button data-ctab="1" class="${crear ? "on" : ""}">Crear grupo</button></div>`}
     <form id="fCta">${crear ? `<p class="que">Lo hace una sola persona del grupo. Después registra a sus compañeros.</p>${campoC("cCod", "Código del curso (te lo da tu profesor)", 'maxlength="12" autocapitalize="characters" autocomplete="off"')}${campoC("cGru", "Nombre del grupo", 'maxlength="40" autocomplete="off"')}${campoC("cNom", "Tu nombre y la inicial de tu apellido", 'maxlength="40" autocomplete="off"')}` : ""}${campoC("cUsu", "Tu usuario", `maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="username" ${cta ? `value="${esc(cta.usuario)}" readonly` : ""}`)}${campoC("cCla", "Tu contraseña", CLAVE_IN + ` autocomplete="${crear ? "new" : "current"}-password"`)}${crear ? campoC("cCla2", "Repite la contraseña", CLAVE_IN + ' autocomplete="new-password"') : ""}<p class="err" role="alert"></p><button class="ir" type="submit">${crear ? "Crear grupo" : "Entrar"}</button></form>`;
   $("#fCta").onsubmit = (e) => { e.preventDefault(); (crear ? creaGrupo : entra)(); }; abreDlg(); $(cta ? "#cCla" : crear ? "#cCod" : "#cUsu").focus();
 }
@@ -4025,7 +4025,7 @@ function pintaCuenta() { const b = $("#bCuenta"); b.hidden = !COLEGIOS.length; b
 const avisoNota = (hay) => (cta ? `<p class="que">Las notas son del grupo <b>${esc(cta.grupoNombre)}</b> y tu profesor las ve en su panel.</p>` : COLEGIOS.length ? `<p class="av">${hay ? "Estas notas están solo en esta PC." : "Sin entrar, las notas quedan solo en esta PC."} Para que lleguen a tu profesor, entra con tu grupo. <button class="sec corto" data-ctab="0">Entrar</button></p>` : '<p class="que">Las notas quedan guardadas en esta PC.</p>');
 function clicCuenta(b, d) { if (b.id === "bCuenta") { if (cta && red.estado !== "reauth") dlgGrupo(); else dlgCuenta(); return true; } if (d.ctab) { dlgCuenta(d.ctab === "1"); return true; } if (d.csal) { cierraSesion(); return true; } return false; }
 
-/* Si ya entró en esta pestaña (aquí o en Robo Misiones), sigue adentro */
+/* Si ya entró en esta pestaña (aquí o en Code Island), sigue adentro */
 function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); pintaCuenta(); setTimeout(sincronizar, 800); }
 restauraSesion();
 if (COLEGIOS.length) { setInterval(sincronizar, 30000); addEventListener("online", sincronizar); addEventListener("pagehide", () => { if (cta && cta.token && red.pend && red.ult !== undefined && navigator.sendBeacon) try { navigator.sendBeacon(urlDe(cta), JSON.stringify({ accion: "subir", token: cta.token, ...paquete() })); } catch (e) { /* se sube la próxima vez */ } }); }

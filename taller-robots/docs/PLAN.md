@@ -63,11 +63,11 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
    - **Cada lección** (`56-lecciones.js`, `65-aprende.js`): la idea con ejemplos de la vida y del robot, un simulador, 4 ejercicios (fácil, medio, difícil, extremo),
      un test de 5 preguntas y las misiones que usan lo mismo. Los ejercicios se hacen con un robot de clase: el propio no cambia. Varios se prueban en dos o tres casos, para que
      no se ganen con tiempos fijos.
-   - **Nota sobre 10**, igual que en Robo Misiones: respuestas correctas al primer intento más ejercicios ganados, entre 9. Los reintentos no cambian la nota del test.
-   - **Cuentas** (`66-cuentas.js`): el mismo usuario y el mismo grupo de Robo Misiones, y el mismo servidor, sin cambiarlo. El avance va en `estado.taller`. Las misiones y las notas
+   - **Nota sobre 10**, igual que en Code Island: respuestas correctas al primer intento más ejercicios ganados, entre 9. Los reintentos no cambian la nota del test.
+   - **Cuentas** (`66-cuentas.js`): el mismo usuario y el mismo grupo de Code Island, y el mismo servidor, sin cambiarlo. El avance va en `estado.taller`. Las misiones y las notas
      salen en el panel del profesor y en «Descargar notas (Excel)», solo si algún grupo del curso usa el Taller. Sin entrar, todo queda en la PC y no se usa internet.
-   - **Dos juegos, una cuenta:** Robo Misiones devuelve `estado.taller` sin tocarlo y deja su resumen en `estado.resRobo`; el Taller lo vuelve a subir. Si el grupo jugó antes de que
-     existiera ese campo, el Taller lo calcula con `06-robo.js`. Si cambian las misiones o las lecciones de Robo Misiones: `node tests/tabla_robo.js escribe` y `python build.py`.
+   - **Dos juegos, una cuenta:** Code Island devuelve `estado.taller` sin tocarlo y deja su resumen en `estado.resRobo`; el Taller lo vuelve a subir. Si el grupo jugó antes de que
+     existiera ese campo, el Taller lo calcula con `06-robo.js`. Si cambian las misiones o las lecciones de Code Island: `node tests/tabla_robo.js escribe` y `python build.py`.
    - Si se cambia el `id` o el `corto` de una lección, hay que cambiarlo también en `LECS_TALLER` (`../aprende-a-programar/src/js/17-panel.js`); `probar_cuentas.js` avisa.
 
 ## Aspecto (pedido del 25-dic-2026)
@@ -98,7 +98,7 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
     node tests/probar_sumo.js            sumo, sensor de distancia, misiones 9 a 12 y robots compartidos
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
     node tests/probar_aprende.js         los 28 ejercicios con su solución, textos y nota
-    node tests/probar_cuentas.js         dos PC, Robo Misiones y el panel con las mismas cuentas (servidor en memoria)
+    node tests/probar_cuentas.js         dos PC, Code Island y el panel con las mismas cuentas (servidor en memoria)
     node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
     node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)

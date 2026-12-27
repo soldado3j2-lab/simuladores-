@@ -1,5 +1,5 @@
 "use strict";
-/* Aprende: 7 lecciones con el mismo orden de Robo Misiones (lo que ya sabes, la idea con ejemplos de la vida y del robot, el simulador, los ejercicios y el test).
+/* Aprende: 7 lecciones con el mismo orden de Code Island (lo que ya sabes, la idea con ejemplos de la vida y del robot, el simulador, los ejercicios y el test).
    Los conceptos van en el orden de las misiones («mis» dice en cuáles se practican) y una lección solo usa lo de ella o lo de las anteriores.
    ej: ejercicios, de fácil a extremo. Son misiones con un robot de clase que ya viene armado, igual para todos: no tocan el robot del estudiante.
      campos: se gana en todos (la franja o la pared cambian de lugar, así no sirve memorizar tiempos). prog: "aparte" (lo hace el estudiante; «inicial» es con lo que empieza) o "fijo".

@@ -1,6 +1,6 @@
 "use strict";
-/* Cuentas de grupo: las mismas de Robo Misiones (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
-   El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Robo Misiones y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
+/* Cuentas de grupo: las mismas de Code Island (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
+   El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Code Island y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
    Sin internet se sigue con lo guardado en esta PC y se sube después. Las contraseñas nunca se guardan. */
 const CLAVE_CTAS = "robomisiones_cuentas", CLAVE_SES = "robomisiones_sesion", claveDe = (c) => "tallerRobots_g_" + c.grupo, MAX_GRUPO = 6;
 let cta = null; /* la cuenta que entró en esta pestaña */
@@ -20,7 +20,7 @@ function sha256(texto) {
 const verificador = (sal, pass) => { let h = sal + "|" + pass; for (let i = 0; i < 1000; i++) h = sha256(sal + h); return h; };
 
 /* ---------- Guardado en esta PC ---------- */
-/* base, pendiente e importado son de Robo Misiones: aquí ni se leen ni se cambian */
+/* base, pendiente e importado son de Code Island: aquí ni se leen ni se cambian */
 const sinRobo = ({ base, pendiente, importado, ...c }) => c;
 const leeCtas = () => { const c = leeDatos(CLAVE_CTAS); return c && typeof c === "object" ? c : {}; };
 function guardaCta() { if (!cta) return; try { const c = leeCtas(); c[cta.usuario] = { ...c[cta.usuario], ...sinRobo(cta) }; localStorage.setItem(CLAVE_CTAS, JSON.stringify(c)); } catch (e) { /* bloqueado */ } }
@@ -65,7 +65,7 @@ function resumenRobo(e) {
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
-/* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Robo Misiones deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
+/* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
   const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
   return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de } }, base: red.base };
@@ -105,7 +105,7 @@ function entroCon(usuario, pass, colegio, r) {
 }
 const campoC = (id, t, mas = "") => `<label class="cam">${t}<input id="${id}" class="nom" ${mas}></label>`, CLAVE_IN = 'type="password" maxlength="64"';
 function dlgCuenta(crear) {
-  $("#dlgC").innerHTML = `<h2>${cta ? "Vuelve a entrar" : "Entra con tu grupo"}</h2><p class="que">${cta ? "Tu sesión se venció. Lo que hiciste está guardado en esta PC." : "Es el mismo usuario de Robo Misiones. Con tu cuenta, el robot, las misiones y las notas te siguen a cualquier PC."}</p>${cta ? "" : `<div class="seg"><button data-ctab="0" class="${crear ? "" : "on"}">Ya tengo usuario</button><button data-ctab="1" class="${crear ? "on" : ""}">Crear grupo</button></div>`}
+  $("#dlgC").innerHTML = `<h2>${cta ? "Vuelve a entrar" : "Entra con tu grupo"}</h2><p class="que">${cta ? "Tu sesión se venció. Lo que hiciste está guardado en esta PC." : "Es el mismo usuario de Code Island. Con tu cuenta, el robot, las misiones y las notas te siguen a cualquier PC."}</p>${cta ? "" : `<div class="seg"><button data-ctab="0" class="${crear ? "" : "on"}">Ya tengo usuario</button><button data-ctab="1" class="${crear ? "on" : ""}">Crear grupo</button></div>`}
     <form id="fCta">${crear ? `<p class="que">Lo hace una sola persona del grupo. Después registra a sus compañeros.</p>${campoC("cCod", "Código del curso (te lo da tu profesor)", 'maxlength="12" autocapitalize="characters" autocomplete="off"')}${campoC("cGru", "Nombre del grupo", 'maxlength="40" autocomplete="off"')}${campoC("cNom", "Tu nombre y la inicial de tu apellido", 'maxlength="40" autocomplete="off"')}` : ""}${campoC("cUsu", "Tu usuario", `maxlength="20" autocapitalize="none" spellcheck="false" autocomplete="username" ${cta ? `value="${esc(cta.usuario)}" readonly` : ""}`)}${campoC("cCla", "Tu contraseña", CLAVE_IN + ` autocomplete="${crear ? "new" : "current"}-password"`)}${crear ? campoC("cCla2", "Repite la contraseña", CLAVE_IN + ' autocomplete="new-password"') : ""}<p class="err" role="alert"></p><button class="ir" type="submit">${crear ? "Crear grupo" : "Entrar"}</button></form>`;
   $("#fCta").onsubmit = (e) => { e.preventDefault(); (crear ? creaGrupo : entra)(); }; abreDlg(); $(cta ? "#cCla" : crear ? "#cCod" : "#cUsu").focus();
 }
@@ -137,7 +137,7 @@ function pintaCuenta() { const b = $("#bCuenta"); b.hidden = !COLEGIOS.length; b
 const avisoNota = (hay) => (cta ? `<p class="que">Las notas son del grupo <b>${esc(cta.grupoNombre)}</b> y tu profesor las ve en su panel.</p>` : COLEGIOS.length ? `<p class="av">${hay ? "Estas notas están solo en esta PC." : "Sin entrar, las notas quedan solo en esta PC."} Para que lleguen a tu profesor, entra con tu grupo. <button class="sec corto" data-ctab="0">Entrar</button></p>` : '<p class="que">Las notas quedan guardadas en esta PC.</p>');
 function clicCuenta(b, d) { if (b.id === "bCuenta") { if (cta && red.estado !== "reauth") dlgGrupo(); else dlgCuenta(); return true; } if (d.ctab) { dlgCuenta(d.ctab === "1"); return true; } if (d.csal) { cierraSesion(); return true; } return false; }
 
-/* Si ya entró en esta pestaña (aquí o en Robo Misiones), sigue adentro */
+/* Si ya entró en esta pestaña (aquí o en Code Island), sigue adentro */
 function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); pintaCuenta(); setTimeout(sincronizar, 800); }
 restauraSesion();
 if (COLEGIOS.length) { setInterval(sincronizar, 30000); addEventListener("online", sincronizar); addEventListener("pagehide", () => { if (cta && cta.token && red.pend && red.ult !== undefined && navigator.sendBeacon) try { navigator.sendBeacon(urlDe(cta), JSON.stringify({ accion: "subir", token: cta.token, ...paquete() })); } catch (e) { /* se sube la próxima vez */ } }); }
