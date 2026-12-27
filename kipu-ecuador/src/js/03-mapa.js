@@ -122,7 +122,7 @@ o:['morona','Morona Santiago','oriente','danta','Danta: vive en el parque Sangay
 r:['pastaza','Pastaza','oriente','rana','Rana: en la selva hay cientos de especies.','Puyo'],
 q:['orellana','Orellana','oriente','jaguar','Jaguar: el felino más grande de América, en el Yasuní.','Francisco de Orellana (El Coca)'],
 v:['sucumbios','Sucumbíos','oriente','delfin','Delfín rosado: nada en los ríos del Cuyabeno.','Nueva Loja (Lago Agrio)']};
-const ORDEN='chsfwpqojni';// el orden de RUTA
+const ORDEN='chsewvrogni';// el orden de RUTA
 
 // ---------- Lugares, en [longitud, latitud] ----------
 // Ciudades: [nombre, lon, lat, tamaño 1 a 3]
