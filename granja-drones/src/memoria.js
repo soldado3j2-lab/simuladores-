@@ -75,9 +75,11 @@ Object.assign(ICONO, { paraCada: ICONO.rep, cadaRato: ICONO.reloj, pasaron: ICON
 Object.assign(FRASES, { lista: "guarda varios datos en orden. El primero está en el lugar 0. En Arduino es un «arreglo».", paraCada: "repite una vez por cada dato. «pos» empieza en 0 y sube solo.", cadaRato: "mira el reloj: si ya pasó ese tiempo, hace lo de adentro. Si no, sigue de largo sin esperar. En Arduino es «millis».", pasaron: "hace lo de adentro si ya pasó ese tiempo desde que marcaste la hora." });
 
 /* Lo guardado se ve debajo de la cinta: una caja por variable y la lista con su lugar actual */
+/* Con dos Arduinos, la cuenta puede estar en la memoria del segundo */
+const valorVisto = (k) => estado.vars[k] ?? estado.otro?.vars[k] ?? 0;
 const altoMemoria = () => ((M.vars || []).length ? 40 : 0) + (M.lista ? 52 : 0);
 function dibujarMemoria(y) {
-  const vs = M.vars || [], cajas = vs.map((k, i) => `<g data-var="${k}"><rect x="${92 + i * 130}" y="${y}" width="120" height="30" rx="6"/><text x="${100 + i * 130}" y="${y + 20}" class="ff">${k}</text><text x="${204 + i * 130}" y="${y + 20}" text-anchor="end" class="ff vv">${estado.vars[k] || 0}</text></g>`).join("");
+  const vs = M.vars || [], cajas = vs.map((k, i) => `<g data-var="${k}"><rect x="${92 + i * 130}" y="${y}" width="120" height="30" rx="6"/><text x="${100 + i * 130}" y="${y + 20}" class="ff">${k}</text><text x="${204 + i * 130}" y="${y + 20}" text-anchor="end" class="ff vv">${valorVisto(k)}</text></g>`).join("");
   const y2 = y + (vs.length ? 40 : 0), l = M.lista && (estado.lista || Array.from({ length: M.lista.n }, () => "?")), w = l && Math.min(80, 540 / l.length), p = estado.vars.pos || 0;
   return `<g class="tabla">${vs.length ? `<text x="4" y="${y + 20}" class="ff">guarda</text>${cajas}` : ""}${l ? `<text x="4" y="${y2 + 20}" class="ff">lista</text>${l.map((d, i) => `<g data-dato="${i}"><rect x="${92 + i * w}" y="${y2}" width="${w - 6}" height="28" rx="6" class="${estado.lista && i === p ? "ya" : ""}"/><text x="${92 + i * w + (w - 6) / 2}" y="${y2 + 19}" text-anchor="middle" class="nn">${M.lista.tipo === "notas" && d in NOTAS ? NOTAS[d][0].replace("agudo", "ag.") : d}</text><text x="${92 + i * w + (w - 6) / 2}" y="${y2 + 42}" text-anchor="middle" class="ss">${i}</text></g>`).join("")}` : ""}</g>`;
 }

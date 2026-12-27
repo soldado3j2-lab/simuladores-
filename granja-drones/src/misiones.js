@@ -326,8 +326,8 @@ const DIRS = { derecha: [0, 1], izquierda: [0, -1], atras: [-1, 0], adelante: [1
 function relevo(e) { for (const k in e.otro) [e[k], e.otro[k]] = [e.otro[k], e[k]]; e.dos = !e.dos; }
 /* El ayudante hace lo que tenga para ese mensaje. En «Mi granja» trabajan a la vez: el primero solo espera si el otro sigue ocupado */
 async function enviar(e, op, dos, correr) {
-  if (e.dos) throw new Error("El ayudante solo recibe mensajes. El que envía es el primer dron.");
-  const l = dos.filter((b) => b.type === "recibir" && b.op === op); if (!l.length) throw new Error(`Se envió «${op}», pero nadie lo escucha. El ayudante necesita un «al recibir ${op}».`);
+  if (e.dos) throw new Error(M.taller ? "El Arduino 2 solo recibe mensajes. El que envía es el Arduino 1." : "El ayudante solo recibe mensajes. El que envía es el primer dron.");
+  const l = dos.filter((b) => b.type === "recibir" && b.op === op); if (!l.length) throw new Error(`Se envió «${op}», pero nadie lo escucha. El ${M.taller ? "Arduino 2" : "ayudante"} necesita un «al recibir ${op}».`);
   if (l.length > 1) throw new Error(`Hay dos «al recibir ${op}». Junta sus bloques en uno solo.`);
   const t = Math.max(e.turno, e.otro.turno); e.turno = t + 1; relevo(e); e.turno = t; try { for (const b of l) await correr(b.body); } finally { relevo(e); }
 }

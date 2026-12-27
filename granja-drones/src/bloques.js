@@ -160,15 +160,15 @@ for (const [tipo, grados] of [["cerrar", 90], ["abrir", 0]]) Codigo.bloque({
   analizar(b, info) { info.inc.add("#include <Servo.h>"); info.glob.add("Servo techo;"); info.ini.add("techo.attach(A4);"); }, codigo: (b, g, n) => g.linea(`techo.write(${grados}); // ${tipo}`, n, b.id), ejecutar: (b, x) => x.env.dron(tipo),
 });
 /* Mensajes: dos Arduinos conectados por el puerto serie. El que envía espera la respuesta del otro */
-const colores = () => MENSAJES.map((m) => [m, m]);
+const colores = () => (M.taller ? ["A", "B", "C"] : MENSAJES).map((m) => [m, m]), yColor = (b) => (M.taller ? "" : ` // ${b.op}`);
 Codigo.bloque({
-  tipo: "enviar", clase: "msj", paleta: "enviar", opciones: colores, nuevo: () => ({ type: "enviar", op: "azul" }), html: (b, u) => `<div class="blk msj" data-b="${b.id}">${ICONO.enviar}<span>enviar</span>${lista1(b, "op", colores(), "Mensaje")}${u.x(b)}</div>`,
-  analizar(b, info) { info.serie = true; info.func.add("// Pita, avisa al otro Arduino y espera a que termine\nvoid enviar(char mensaje) {\n  tone(13, 880, 100);\n  Serial.write(mensaje);\n  while (Serial.read() != 'K') {}\n}"); },
-  codigo: (b, g, n) => g.linea(`enviar('${b.op[0].toUpperCase()}'); // ${b.op}`, n, b.id), ejecutar: (b, x) => x.env.enviar(b.op, x),
+  tipo: "enviar", clase: "msj", paleta: "enviar", opciones: colores, nuevo: () => ({ type: "enviar", op: colores()[0][0] }), html: (b, u) => `<div class="blk msj" data-b="${b.id}">${ICONO.enviar}<span>enviar</span>${lista1(b, "op", colores(), "Mensaje")}${u.x(b)}</div>`,
+  analizar(b, info) { info.serie = true; info.func.add(`// ${M.taller ? "Avisa" : "Pita, avisa"} al otro Arduino y espera a que termine\nvoid enviar(char mensaje) {\n${M.taller ? "" : "  tone(13, 880, 100);\n"}  Serial.write(mensaje);\n  while (Serial.read() != 'K') {}\n}`); },
+  codigo: (b, g, n) => g.linea(`enviar('${b.op[0].toUpperCase()}');${yColor(b)}`, n, b.id), ejecutar: (b, x) => x.env.enviar(b.op, x),
 });
 Codigo.bloque({
-  tipo: "recibir", clase: "msj", paleta: "al recibir", opciones: colores, nuevo: () => ({ type: "recibir", op: "azul", body: [] }),
+  tipo: "recibir", clase: "msj", paleta: "al recibir", opciones: colores, nuevo: () => ({ type: "recibir", op: colores()[0][0], body: [] }),
   html: (b, u) => `<div class="cblk msj" data-b="${b.id}"><div class="chd"><span>al recibir</span>${lista1(b, "op", colores(), "Mensaje")}${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,
-  analizar(b, info) { info.serie = true; }, codigo(b, g, n) { g.linea(`if (mensaje == '${b.op[0].toUpperCase()}') { // ${b.op}`, n, b.id); g.lista(b.body, n + 1); g.linea("Serial.write('K'); // listo", n + 1); g.linea("}", n); },
-  ejecutar() { throw new Error("«al recibir» va en el programa del dron ayudante. Muévelo ahí."); },
+  analizar(b, info) { info.serie = true; }, codigo(b, g, n) { g.linea(`if (mensaje == '${b.op[0].toUpperCase()}') {${yColor(b)}`, n, b.id); g.lista(b.body, n + 1); g.linea("Serial.write('K'); // listo", n + 1); g.linea("}", n); },
+  ejecutar() { throw new Error("«al recibir» va en el programa del " + (M.taller ? "Arduino 2" : "dron ayudante") + ". Muévelo ahí."); },
 });

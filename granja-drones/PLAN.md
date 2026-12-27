@@ -158,4 +158,5 @@ Orden de construcción:
 4. **Módulo 3: hecho.** La lección 7 es la unidad 4; las lecciones 8 (botón) y 9 (perilla) son los talleres 4 y 5, que van después de ella. El 26 de diciembre los cinco talleres pasaron al protoboard y al Arduino del Banco, con una maqueta 3D al lado que reacciona.
 5. **Módulos 4 y 5: hechos.** Módulo 4: la unidad 5 (si), el taller 6 (comparar, con `>=`, `<=`, `==` y `!=`), la unidad 6 (si… si no), el taller 7 (varios caminos, `else if`) y el taller 8 (un si dentro de otro). Módulo 5: talleres 9 (y), 10 (o) y 11 (no), con una tabla de combinaciones que se llena sola, y la unidad 7 con los tres juntos. Se agregó el LDR a la mesa: el sol se mueve con la mano.
 6. **Módulos 6 y 7: hechos.** Módulo 6: unidades 8 (repetir hasta) y 9 (contar), y talleres 12 (calcular) y 13 (recordar un estado). Módulo 7: taller 14 (mi bloque), unidad 10 (mi bloque con número), y talleres 15 (listas) y 16 (tiempo sin parar, `millis`). Lo que guarda el programa (variables y lista) se ve debajo de la cinta.
-7. Módulo 8, repasos y música.
+7. **Módulo 8 y repasos: hechos.** Módulo 8: la unidad 11 y el taller 17 (mensajes entre dos Arduinos), la unidad 12 y el taller 18 (proyecto con el kit). Después del taller 18 se abre «Mi mesa», para inventar un proyecto propio. Cada módulo termina con un repaso de 6 preguntas, que no es obligatorio.
+8. Música.
