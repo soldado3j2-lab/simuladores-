@@ -15,6 +15,7 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/lecciones.js`, `src/evaluar.js` | Las zonas con sus ejercicios, y si se cumplió la meta |
 | `src/modelos.js`, `src/mundo.js` | Los modelos 3D (hechos con formas) y cómo se dibujan |
 | `src/editor.js`, `src/juego.js` | Los bloques, y la pantalla con la tienda, los turnos y las lecciones |
+| `src/paisaje.js` | Lo que rodea a cada fábrica (jardín, playa, calle, chimeneas) y los adornos de las paredes. Solo se ve, no cambia el juego |
 | `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
@@ -116,7 +117,7 @@ competencia el kit vale siempre lo mismo (botones sueltos, perilla 512, luz 600,
 **Competencia (en «Fábricas»):** cada alumno copia su código y el profesor pega todos, uno por línea. El juego corre un turno de cada fábrica y ordena
 por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
 
-**Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js`.
+**Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
 
 ## Cómo funciona
 
@@ -126,7 +127,7 @@ por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de 
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
 - **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
-- **Velocidad:** todo lo repetido se dibuja con mallas instanciadas. Si va lento, la imagen baja sola de calidad (sombras y resolución).
+- **Velocidad:** todo lo repetido se dibuja con mallas instanciadas. Si va lento, la imagen baja sola de calidad (sombras, resolución y adornos pequeños).
   **Para medir una PC:** abre `index.html#velocidad`; llena el galpón con 176 módulos y a los 20 segundos dice los cuadros por segundo.
 
 El avance se guarda solo en el navegador (`fabricaChocolate.v1`), sin nombres de alumnos. Necesita WebGL 2.
