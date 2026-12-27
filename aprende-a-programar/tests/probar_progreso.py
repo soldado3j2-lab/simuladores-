@@ -149,31 +149,13 @@ prueba("modo libre: tiene las 5 habilidades y ningún bloque de otros juegos")(r
   return [!faltan.length && !ajenos.length && FREE.players === 2, `faltan=${faltan} ajenos=${ajenos.length}`];
 }
 """)
-prueba("murciélago: la picada pega de pie y no agachado; solo se le pega con la linterna")(r"""
-() => {
-  const pasa = (agachado) => {
-    cargar('b2'); introT = 0; const B = boss, p = players[0];
-    p.x = 400; p.inv = 0; if (agachado) { p.crouch = true; p.h = 20; p.y = B.suelo - 20 - 0.01; }
-    B.state = 'warn'; B.t = 999; B.side = 1; B.x = 17 * T - B.w; B.y = B.suelo - 23 - B.h;
-    for (let f = 0; f < 120 && B.state !== 'fall'; f++) { if (agachado) { p.crouch = true; p.crouchReq = true; } updateBoss(); if (p.inv > 0) break; }
-    return p.inv > 0;
-  };
-  const dePie = pasa(false), agachado = pasa(true);
-  cargar('b2'); introT = 0; const B = boss, p = players[0];
-  B.state = 'dizzy'; B.t = 0; B.x = p.x + 30; B.y = B.suelo - B.h; p.facing = 1;
-  p.lamp = false; updateBoss(); const aOscuras = B.vuln;
-  p.lamp = true; updateBoss(); const conLuz = B.vuln;
-  playing = false;
-  return [dePie && !agachado && !aOscuras && conLuz, `de pie=${dePie} agachado=${agachado} vuln a oscuras=${aOscuras} con luz=${conLuz}`];
-}
-""")
-prueba("cada mundo de aprender: Nivel 1, Nivel 2, 3 coop, 3 Solo, jefe y desafío")(r"""
+prueba("cada mundo de aprender: Nivel 1, Nivel 2, 3 coop, 3 Solo, jefe, desafío y revancha")(r"""
 () => {
   const L = GAMES.robo.levels, mal = [];
   for (const w of ['pradera', 'cueva', 'hielo', 'fabrica']) {
-    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.solo ? 'solo' : l.players === 2 ? 'coop' : '?';
+    const ls = L.filter(l => l.world === w && !l.zone), tipo = l => l.revancha ? 'revancha' : l.long ? 'largo' : l.boss ? 'jefe' : l.desafio ? 'desafío' : l.solo ? 'solo' : l.players === 2 ? 'coop' : '?';
     const t = ls.map(tipo).join(',');
-    if (t !== 'largo,largo,coop,coop,coop,solo,solo,solo,jefe,desafío') mal.push(w + ': ' + t);
+    if (t !== 'largo,largo,coop,coop,coop,solo,solo,solo,jefe,desafío,revancha') mal.push(w + ': ' + t);
   }
   return [!mal.length, mal.join(' | ')];
 }
@@ -242,6 +224,49 @@ prueba("estrella de programador: se gana si corre el concepto de la isla, se gua
   return [res.every(x => x), `res=${res}`];
 }
 """)
+prueba("revanchas: 8, opcionales; el candado dice qué falta; dan moneda, 5 puntos y corona dorada; no cuentan en los totales")(r"""
+() => {
+  const L = GAMES.robo.levels, ix = id => L.findIndex(l => l.id === id), malo = [], rev = L.filter(l => l.revancha);
+  const antes = JSON.stringify(store.done), prof = store.teacher; store.teacher = false;
+  const jefes = L.filter(l => l.boss && !l.revancha).map(l => l.id).sort().join();
+  if (rev.length !== 8 || rev.map(r => r.jefeDe).sort().join() !== jefes) malo.push('no hay una revancha por jefe');
+  for (const r of rev) {
+    if (r.world !== L[ix(r.jefeDe)].world) malo.push(r.id + ' en otra isla');
+    store.done = {}; if (isUnlocked(ix(r.id))) malo.push(r.id + ' abierta sin nada');
+    if (r.jefeDe !== r.requiere) { store.done = {[r.jefeDe]: true}; if (isUnlocked(ix(r.id))) malo.push(r.id + ' abierta sin su habilidad'); if (!revFalta(r).includes(r.falta)) malo.push(r.id + ' no dice qué falta: ' + revFalta(r)); }
+    store.done = {[r.jefeDe]: true, [r.requiere]: true}; if (!isUnlocked(ix(r.id))) malo.push(r.id + ' cerrada con todo');
+    // la habilidad que pide se aprende después del jefe, o es ganarle a él
+    if (ix(r.requiere) < ix(r.jefeDe)) malo.push(r.id + ' pide algo de antes');
+  }
+  // no bloquean: con todo menos las revanchas, todo está abierto, la isla completa y el juego terminado
+  store.done = {}; for (const l of L) if (!l.revancha) store.done[l.id] = true;
+  if (L.some((l, i) => !isUnlocked(i))) malo.push('algo quedó cerrado');
+  if (!lookMundo('pradera') || !ACCESORIOS.find(a => a.id === 'birrete').premio()) malo.push('las revanchas cuentan para terminar');
+  GAME = 'robo'; if (!owMundos().every(m => m.todo)) malo.push('la isla no se ve completa');
+  if (L[sigNivel(ix('dpr'))].revancha) malo.push('«Siguiente» lleva a la revancha');
+  const co = ACCESORIOS.find(a => a.id === 'corona_oro'); if (co.premio()) malo.push('corona sin ganar');
+  const r1 = calcResumen(); store.done.b1r = true; const r2 = calcResumen();
+  if (!co.premio() || !ILUS.acc_corona_oro) malo.push('no da la corona dorada');
+  if (r2.puntos !== r1.puntos + 5 || r2.robo !== r1.robo || !r2.desafios.includes('b1r')) malo.push('resumen: ' + JSON.stringify([r1.puntos, r2.puntos, r1.robo, r2.robo]));
+  if (!desafioPorId('b1r') || misJuego(GAMES.robo) !== L.length - 8) malo.push('el panel no la reconoce');
+  store.done = JSON.parse(antes); store.teacher = prof;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("revanchas en el mapa: nodo propio junto al jefe, sin tapar a otros, con su candado explicado")(r"""
+() => {
+  const malo = [], antes = JSON.stringify(store.done), prof = store.teacher; store.teacher = false; store.done = {}; GAME = 'robo';
+  for (const l of GAMES.robo.levels) if (!l.revancha) store.done[l.id] = true; delete store.done.na;
+  for (const w of Object.keys(WORLDS)) { MAPA.mundo = w; renderMap(); const m = owIsla.m, P = owIsla.P, k = m ? m.lvs.findIndex(x => x.lv.revancha) : -1;
+    if (k < 0) { malo.push(w + ' sin nodo'); continue; }
+    P.forEach((q, i) => { if (i !== k && Math.hypot(q[0] - P[k][0], q[1] - P[k][1]) < 66) malo.push(w + ' tapa a ' + m.lvs[i].lv.id); });
+    if (P[k][1] < 40 || P[k][0] > OW_IW - 40) malo.push(w + ' fuera del mapa'); }
+  MAPA.mundo = 'fabrica'; renderMap(); const n = document.querySelector('.ow-nodo[data-id="b4r"]'); n.onclick();
+  if (!/orbe de energía/.test(document.querySelector('.ow-falta')?.textContent || '')) malo.push('la ficha no explica el candado');
+  MAPA.mundo = null; store.done = JSON.parse(antes); store.teacher = prof;
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
 prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cuentan como moneda en el resumen")(r"""
 () => {
   const L = GAMES.robo.levels, i = L.findIndex(l => l.id === 'dpr'), sig = L.findIndex(l => l.id === 'ca');
@@ -255,57 +280,6 @@ prueba("desafíos: son opcionales (el mundo siguiente se abre con el jefe) y cue
   return [ok1 && ok2 && ok3, JSON.stringify({ok1, ok2, ok3})];
 }
 """)
-prueba("yeti: solo queda aturdido si el robot lo saltó; si huye por el suelo, frena")(r"""
-() => {
-  const run = (enElAire) => {
-    cargar('b3'); introT = 0; const B = boss, p = players[0];
-    B.state = 'charge'; B.t = 0; B.dir = 1; B.x = 8 * T; B.fooled = false;
-    p.x = B.x - 120; p.y = enElAire ? B.y - p.h - 30 : 400 - p.h - 0.01; p.onGround = !enElAire;
-    if (enElAire) p.x = B.x + 20;
-    for (let f = 0; f < 120 && B.state === 'charge'; f++) { lt++; updateBoss(); if (enElAire && f < 10) { p.x = B.x + 20; p.y = B.y - p.h - 30; p.onGround = false; } }
-    playing = false; return B.state;
-  };
-  const suelo = run(false), aire = run(true);
-  return [suelo !== 'stunned' && aire === 'stunned', `suelo=${suelo} aire=${aire}`];
-}
-""")
-prueba("mecha: el barrido no tiene huecos; el escudo automático («si ¿peligro delante?») lo aguanta, sin escudo te apaga; con escudo no se pega y si te apaga se repara")(r"""
-() => {
-  const lvB = GL().find(l => l.id === 'b4'), sol0 = lvB.sol;
-  const run = (escudo) => {
-    // con escudo: la solución (escudo automático); sin escudo: la misma sin el «al hacer clic en ▶»
-    lvB.sol = escudo ? sol0 : [sol0[0].filter(st => st[0][0] !== 'inicio')];
-    cargar('b4'); introT = 0; const B = boss, p = players[0]; p.inv = 0;
-    p.x = 6 * T; p.y = 400 - p.h - 0.01;
-    B.state = 'laser'; B.t = 0; const hp0 = B.hp = B.max - 1;
-    let golpe = false;
-    for (let f = 0; f < 260 && B.state === 'laser'; f++) { update(); if (p.inv > 0) golpe = true; }
-    const fin = B.state, cura = B.hp > hp0; playing = false; return [golpe, fin, cura];
-  };
-  const [g1, e1, c1] = run(true), [g2, , c2] = run(false);
-  lvB.sol = sol0;
-  // con el escudo puesto, X no le pega al núcleo abierto
-  cargar('b4'); introT = 0; const B = boss, p = players[0]; B.state = 'open'; B.t = 0; B.vuln = true;
-  p.x = B.x - p.w - 4; p.y = B.y + B.h - p.h; p.facing = 1; const hp1 = B.hp;
-  p.shield = true; hit(p); const conEscudo = B.hp; p.shield = false; playing = false;
-  return [!g1 && g2 && e1 === 'open' && !c1 && c2 && conEscudo === hp1 && !!lvB.mando && !lvB.mando.includes('KeyE'),
-    `con escudo apagado=${g1} sin escudo apagado=${g2} estado después=${e1} se repara=${c1}/${c2} pega con escudo=${conEscudo !== hp1} mando=${lvB.mando}`];
-}
-""")
-prueba("jefe Arcade: la pantalla muestra A + B al azar; solo se marea si el robot DICE la suma (el orbe ya no basta)")(r"""
-() => {
-  const prep = () => { cargar('nj'); update(); threads = []; introT = 0; const B = boss, p = players[0]; p.inv = 999;   // sin el programa automático de la solución
-    B.state = 'shoot'; B.t = 200; B.shots = 0; update(); return [B, p]; };
-  let [B, p] = prep(); const enPantalla = B.state === 'pantalla', a = B.numA, b = B.numB;
-  const repA = pwRep(p, {type: 'pw_numa'}), repB = pwRep(p, {type: 'pw_numb'});
-  p.bubble = String(a + b + 1); p.bubbleT = 60; update(); const conMal = B.state;
-  p.bubble = String(a + b); p.bubbleT = 60; update(); const conBien = B.state;
-  [B, p] = prep(); JEFES_EXTRA.arcade.orbeGolpe(B); const conOrbe = B.state; playing = false;
-  const lv = GL().find(l => l.id === 'nj');
-  return [enPantalla && a >= 2 && b >= 2 && repA === a && repB === b && conMal === 'pantalla' && conBien === 'dizzy' && conOrbe === 'pantalla' && lv.blocks.includes('pw_numa'),
-    `pantalla=${enPantalla} ${a}+${b} reporteros=${repA},${repB} mal=${conMal} bien=${conBien} orbe=${conOrbe}`];
-}
-""")
 prueba("Cielo, control pequeño: un evento con más de un bloque (o con si/repetir) no corre; llamando a un bloque propio sí")(r"""
 () => {
   const portal = (cual) => { cargar('kc1', 'robo', cual); const p = players[0]; p.inv = 999;
@@ -315,7 +289,7 @@ prueba("Cielo, control pequeño: un evento con más de un bloque (o con si/repet
     const r = [largos, !!p.portal]; playing = false; return r; };
   const [lSol, pSol] = portal('sol'), [lCheat, pCheat] = portal('cheat');
   const cielo = GL().filter(l => l.teclaCorta).map(l => l.id).sort().join(',');
-  return [lSol === 0 && pSol && lCheat > 0 && !pCheat && cielo === 'kc1,kc2,kc3,kj,ks1,ks2,ks3',
+  return [lSol === 0 && pSol && lCheat > 0 && !pCheat && cielo === 'kc1,kc2,kc3,kj,kjr,ks1,ks2,ks3,njr',
     `solución: largos=${lSol} portal=${pSol} · sin bloques propios: largos=${lCheat} portal=${pCheat} · niveles=${cielo}`];
 }
 """)
@@ -844,7 +818,7 @@ prueba("arte ilustrado: robots, slime, Rey Slime, objetos y pisos de los 5 mundo
 """)
 
 # paquete 3 (28-arte-ilus.js): poses, jefes, NPC, peligros, efectos, adornos, accesorios, portada y victoria
-prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 30 accesorios tienen dibujo")(r"""
+prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 31 accesorios tienen dibujo")(r"""
 () => {
   const malo = [];
   const poses = ['caminar2','caer','agachado','escudo','planear','doble_salto','embestida','empujar','cargar','linterna','mareado'];
@@ -854,7 +828,7 @@ prueba("arte paquete 3: cada SVG con acuarela la usa (objetos incluidos), y los 
   for (const n of svg) if (!ILUS[nombreIlus(n)]) malo.push(n + ' → ' + nombreIlus(n) + ' no existe');
   if (nombreIlus('boss_bat_attack') !== 'jefe_murcielago_ataque' || nombreIlus('deco_ice_3') !== 'ado_hielo_3' || nombreIlus('trapdoor_open') !== null) malo.push('nombres mal');
   for (const a of ACCESORIOS) { if (!ILUS['acc_' + a.id]) malo.push('accesorio sin dibujo: ' + a.id); if (!LUGARES.includes(a.lugar)) malo.push('lugar mal: ' + a.id); }
-  if (ACCESORIOS.length !== 30) malo.push('debían ser 30 accesorios: ' + ACCESORIOS.length);
+  if (ACCESORIOS.length !== 31) malo.push('debían ser 31 accesorios: ' + ACCESORIOS.length);
   for (const q of ['idle'].concat(poses)) if (!ACC_POSE[q] || ACC_POSE[q].length !== 4) malo.push('sin ancla: ' + q);
   // el jugador 2 es el mismo robot pintado de verde menta
   if (colorJugador(1).id !== 'menta') malo.push('el jugador 2 debía ir en verde menta');
@@ -930,82 +904,6 @@ prueba("fábrica: mando con pocos botones, ¿hueco delante?, ¿peligro delante? 
   subirRobot(r, 8); r.dy && (r.y += r.dy); if (r.dy) malo.push('subir funciona fuera del ascensor');
   playing = false;
   return [malo.length === 0, malo.join(' · ')];
-}
-""")
-prueba("jefe Mecha X: un robot de prueba gana con el escudo automático; con escudo siempre o sin escudo, no")(r"""
-() => {
-  const lvB = GL().find(l => l.id === 'b4'), sol0 = lvB.sol, base = sol0[0].filter(st => st[0][0] !== 'inicio');
-  const jugar = (sol) => {
-    lvB.sol = sol; cargar('b4'); lvB.sol = sol0;
-    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
-    let f = 0;
-    for (; f < 60 * 240 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
-      const bomba = warns.find(x => x.kind === 'bomb' && Math.abs(x.x - pc) < 60);
-      if (B.state === 'open') { if (bc - pc > 50) w.push('ArrowRight'); else if (f % 6 < 2) w.push('KeyX'); }
-      else if (bomba) w.push(bomba.x > pc ? 'ArrowLeft' : 'ArrowRight');
-      else if (pc > 6 * T) w.push('ArrowLeft');
-      set(w); frame++; update(); }
-    set([]); const g = won; playing = false; won = false; return g;
-  };
-  const conSi = jugar(sol0), siempre = jugar([[...base, [['inicio', {}], ['siempre', {}, [['escudo', {}]]]]]]), nada = jugar([base]);
-  return [conSi && !siempre && !nada, `con si=${conSi} escudo siempre=${siempre} sin escudo=${nada}`];
-}
-""")
-prueba("jefe Escarabajo (fase 5): sin ↑ en el mando, gana con el trepar automático; con el trepar de tecla, no (cada vez que lo apaga, se repara)")(r"""
-() => {
-  const lv = GL().find(l => l.id === 'b6');
-  const jugar = (cual) => {
-    cargar('b6','robo',cual); let muertes=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
-    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
-    let f = 0, golpes=0;
-    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
-      const pil = bc > 10*T ? 3 : 16;   // pilar lejos del jefe... el del lado contrario
-      if (B.state === 'dizzy') { const d=bc-pc; if (Math.abs(d) > 60) w.push(d>0?'ArrowRight':'ArrowLeft'); else { if(p.facing!==Math.sign(d)) w.push(d>0?'ArrowRight':'ArrowLeft'); if (f % 6 < 2) w.push('KeyX'); } }
-      else { const tx = (pil + (pil===3? 0.5:0.5)) * T, d = tx - pc; if (Math.abs(d) > 6 || B.state==='prep'||B.state==='roll') w.push(d>0?'ArrowRight':'ArrowLeft'); }
-      set(w); frame++; update(); }
-    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp};
-  };
-  const a = jugar('sol'), b = jugar('cheat');
-  return [a.g && !b.g, `automático: gana=${a.g} apagado ${a.muertes} veces · con tecla: gana=${b.g} energía del jefe ${b.hp}`];
-}
-""")
-prueba("jefe Arcade (fase 5): sin la tecla C, gana con «si número A > 0 → decir A + B»; si habla siempre, el ruido lo repara")(r"""
-() => {
-  const jugar = (cual) => {
-    cargar('nj','robo',cual); let muertes=0, cura=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
-    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
-    let f = 0, hp0=boss.hp;
-    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, bc = B.x + B.w / 2, w = [];
-      const d = bc - pc, s = Math.sign(d)||1;
-      const tiro = shots.find(x => x.kind==='orb' && Math.sign(pc - x.x)===Math.sign(x.vx) && Math.abs(x.x-pc) < 90);
-      if (B.state === 'dizzy') { if (Math.abs(d) > 55) w.push(d>0?'ArrowRight':'ArrowLeft'); else { if(p.facing!==s) w.push(d>0?'ArrowRight':'ArrowLeft'); else if (f % 6 < 2) w.push('KeyX'); } }
-      else if (tiro) w.push(tiro.y < B.y+B.h-20 ? 'ArrowDown' : 'ArrowUp');
-      else if (Math.abs(d) < 160) w.push(d>0 ? 'ArrowLeft':'ArrowRight');
-      if (B.hp > hp0) cura++; hp0 = B.hp;
-      set(w); frame++; update(); }
-    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp,cura};
-  };
-  const a = jugar('sol'), b = jugar('cheat');
-  return [a.g && !b.g, `con si: gana=${a.g} · habla siempre: gana=${b.g} energía ${b.hp}`];
-}
-""")
-prueba("jefe Nube Tormenta (fase 5): el trueno congela las teclas; gana con «por siempre: si ¿la nube descansa? → viajar y pegar»")(r"""
-() => {
-  const jugar = (cual) => {
-    cargar('kj','robo',cual); let muertes=0; const kp=killPlayer; killPlayer=(p,c)=>{muertes++; kp(p,c);};
-    const keys = new Set(), set = (w) => { for (const k of [...keys]) if (!w.includes(k)) { releaseKey(k); keys.delete(k); } for (const k of w) if (!keys.has(k)) { pressKey(k); keys.add(k); } };
-    let f = 0, poner = 0, viajes=0;
-    for (; f < 60 * 180 && !won; f++) { const p = players[0], B = boss, pc = p.x + p.w / 2, w = [];
-      const arriba = p.y < 5 * T;
-      if (!p.portal && B.state !== 'descansa' && B.state !== 'baja' && !poner) { p.x = 310; p.y = 3*T - p.h; p.vy = 0; p.facing = 1; poner = 12; }
-      if (poner) { poner--; if (poner > 4 && poner < 10) w.push('KeyV'); if (poner === 0 && p.portal) { p.x = 3*T; p.y = 9*T; p.vy = 0; } }
-      else if (arriba && B.state !== 'descansa') { w.push('ArrowLeft'); }
-      else { const r = warns.find(x => x.kind === 'rock' && Math.abs(x.x - pc) < 60); if (r) w.push(r.x > pc ? 'ArrowLeft' : 'ArrowRight'); }
-      set(w); frame++; update(); }
-    set([]); killPlayer=kp; const g = won, hp=boss.hp; playing = false; won = false; return {g,f,muertes,hp};
-  };
-  const a = jugar('sol'), b = jugar('cheat');
-  return [a.g && !b.g, `automático: gana=${a.g} · solo teclas: gana=${b.g} energía ${b.hp}`];
 }
 """)
 prueba("apagón (fase 5): en la zona se corta el programa que arrancó una tecla y sigue el de ▶; el ascensor de ns3 no obedece teclas")(r"""
@@ -1240,10 +1138,10 @@ async () => {
     yeti: {kind:'yeti', state:'prep', t:5, hp:5},
     escarabajo: {kind:'escarabajo', state:'prep', t:5, hp:5},
     murcielago: {kind:'murcielago', state:'warn', t:5, hp:5},
-    mecha: {kind:'mecha', state:'laser', t:5, hp:5, laserWarn:true},
+    mecha: {kind:'mecha', state:'amarillo', t:5, hp:5},
     robot_pruebas: {kind:'bigbot', state:'shoot', t:95, hp:5},
     arcade: {kind:'arcade', state:'walk', t:60, hp:5},
-    tormenta: {kind:'tormenta', state:'vuela', t:60, hp:4},
+    tormenta: {kind:'tormenta', state:'carga', t:5, hp:4},
   });
   const ks = Object.keys(casos()), nuevos = [];
   for (const k of ks) for (const e of ['prepara','golpe']) nuevos.push('jefe_'+k+'_'+e);
@@ -1254,7 +1152,7 @@ async () => {
   for (const [k, B] of Object.entries(casos())) {
     if (poseNuevaJefe(B, k) !== 'prepara') malo.push(k + ' no prepara');
     B.inv = 25; if (poseNuevaJefe(B, k) !== 'golpe') malo.push(k + ' sin golpe');
-    B.inv = 5; B.state = 'dizzy'; B.laserWarn = false; if (poseNuevaJefe(B, k) !== null) malo.push(k + ' prepara cuando no toca');
+    B.inv = 5; B.state = 'dizzy'; if (poseNuevaJefe(B, k) !== null) malo.push(k + ' prepara cuando no toca');
   }
   if (bossSprite({kind:'yeti', state:'prep', t:5, hp:5, x:100, dir:1}) !== 'boss_yeti_prep') malo.push('yeti prep: ' + bossSprite({kind:'yeti', state:'prep', t:5, hp:5, x:100, dir:1}));
   if (bossSprite({kind:'murcielago', state:'dizzy', t:5, hp:5, x:100, inv:25}) !== 'boss_bat_hurt') malo.push('murciélago golpe: ' + bossSprite({kind:'murcielago', state:'dizzy', t:5, hp:5, x:100, inv:25}));

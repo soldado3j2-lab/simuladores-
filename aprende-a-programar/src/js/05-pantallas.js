@@ -30,9 +30,11 @@ $('teacherMode').onchange=e=>{store.teacher=e.target.checked;save();renderMap();
 
 // una misión completada siempre queda abierta (aunque se agreguen misiones nuevas antes de ella)
 // los Desafíos son opcionales: no hace falta ganarlos para seguir (el nivel que viene después mira el anterior al desafío)
+const opcional=lv=>!!(lv&&(lv.desafio||lv.revancha));   // Desafíos y revanchas: dan moneda y no bloquean a nadie
 function isUnlocked(i){
   const L=GL(); if(store.teacher||i===0||store.done[L[i].id]) return true;
-  let j=i-1; if(!L[i].desafio) while(j>0&&L[j].desafio) j--;
+  if(L[i].revancha) return !!store.done[L[i].jefeDe]&&!!store.done[L[i].requiere];   // 49-jefes.js
+  let j=i-1; if(!L[i].desafio) while(j>0&&opcional(L[j])) j--;
   // bifurcación (30-solo.js): el camino «Solo» sale del nivel de antes de los cooperativos,
   // y lo que viene después (el jefe) se abre ganando el último cooperativo O el último nivel Solo
   if(L[i].solo&&!L[j].solo) while(j>0&&L[j].players===2&&L[j].world===L[i].world) j--;
@@ -40,7 +42,7 @@ function isUnlocked(i){
   return !!store.done[L[j].id];
 }
 // el que sigue al ganar: del último cooperativo se salta el camino Solo (va al jefe)
-function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; return k; }
+function sigNivel(i){ const L=GL(); let k=i+1; if(L[i]&&!L[i].solo&&L[i].players===2) while(k<L.length&&L[k].solo) k++; while(k<L.length&&L[k].revancha) k++; return k; }   // la revancha se juega desde el mapa
 // mapa: primero los mundos (tarjetas con imagen); al hacer clic, los niveles de ese mundo
 const MAPA={mundo:null};
 const ICONO_JUEGO={robo:'🤖',robo2:'🤖',mina:'⛏️',huerto:'🌱',brawl:'⚡',futbol:'⚽',ciudad:'🏙️',cocina:'👩‍🍳'};
@@ -56,7 +58,7 @@ function mundosDe(){const LV=GL(), out=[]; LV.forEach((lv,i)=>{ if(!out.length||
 function etiquetaNivel(lv){
   if(!lv||lv.free) return '';
   if(lv.ejercicio) return '🧩 Ejercicio '+lv.ejercicio+(lv.dif?' · '+lv.dif:'');   // taller de Aprende (44-aprende-taller.js)
-  if(lv.boss) return GAME==='cocina'?'👑 Cliente exigente':'👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2&&GAME!=='cocina') return '👥 Cooperativo';
+  if(lv.revancha) return '👑👑 Revancha'; if(lv.boss) return GAME==='cocina'?'👑 Cliente exigente':'👑 Jefe'; if(lv.desafio) return '🪙 Desafío'; if(lv.editor) return '🛠️ Tu nivel'; if(lv.duel) return '⚔️ Duelo'; if(lv.players===2&&GAME!=='cocina') return '👥 Cooperativo';
   if(lv.solo) return '🧗 Solo '+(GL().filter(l=>l.world===lv.world&&l.solo).indexOf(lv)+1);
   const mis=GL().filter(l=>l.world===lv.world&&!l.boss&&!l.desafio&&!l.editor&&(l.players!==2||GAME==='cocina')&&!l.solo);
   return 'Nivel '+(mis.indexOf(lv)+1);
@@ -187,7 +189,7 @@ function renderTabs(){
   for(const p of quien){
     const b=document.createElement('button');
     b.className='tab'+(p===curPlayer?' on':'')+(p===2?' npc':'');
-    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>👾 Enemigos`:`<span class="dot" style="background:${GAME==='cocina'?CO_COL[p]:colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
+    b.innerHTML=p===2?`<span class="dot" style="background:${NPC_COL}"></span>${level.npcAmigo?'🤝 Ayudante':'👾 Enemigos'}`:`<span class="dot" style="background:${GAME==='cocina'?CO_COL[p]:colP(p)}"></span>${level.tabs?level.tabs[p]:level.players>1?'Jugador '+(p+1):'🎮 Tu robot'}`;
     b.onclick=()=>{curPlayer=p;renderTabs();renderWorkspace();};
     t.appendChild(b);
   }
