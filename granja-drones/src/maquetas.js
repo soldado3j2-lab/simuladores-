@@ -108,6 +108,23 @@ const MAQUETAS = {
     /* Cerrada, la puerta presiona el botón */
     anima(m, v, s, dt) { luces(m, v); m.encender("rojo", v.rojo); m.grupo("puerta", { rz: hacia(s, "a", v.boton1 || !v.corre ? 0 : 1.9, dt * 6) }); },
   },
+  musica: {
+    nombre: "Caja de música", mundo: { tam: [280, 210], camara: vistaM(400, 58, 0.4), grupos: { giro: [0, 6, 0], ...Object.fromEntries([0, 1, 2].map((i) => ["nota" + i, [0, 0, 0]])) }, objetos: [
+      caj([0, 0, -6], [280, 210, 6], "#D8C7A6", { sin: true }), caj([0, 0, 0], [150, 110, 40], "#8E3B4F"), caj([0, 0, 40], [158, 118, 5], "#E8C24A"), caj([0, -57, 45], [150, 6, 82], "#A94B62"), caj([0, -53.6, 51], [132, 1, 68], "#BFE0EE"), ...[-50, 0, 50].map((x) => caj([x, 55.4, 14], [26, 1, 12], "#E8C24A")),
+      cil([92, 0, 18], [6, 6, 30], "#C9A227", { eje: "x" }), cil([0, 6, 45], [58, 58, 5], "#F6F2E8"), cil([0, 6, 50], [5, 5, 14], "#F2C9A0", { g: "giro" }), cil([0, 6, 62], [42, 42, 14], "#F2A7C0", { r2: 6, g: "giro" }), cil([0, 6, 74], [13, 13, 16], "#D8537F", { g: "giro" }), caj([0, 6, 82], [46, 4, 4], "#F2C9A0", { g: "giro" }), esf([0, 6, 90], [16, 16, 16], "#F2C9A0", { g: "giro" }), esf([-2, 5, 98], [15, 15, 10], "#4A2F1E", { g: "giro" }),
+      ...["rojo", "amarillo", "verde"].map((k, i) => foco(k, [-52 + i * 52, 46, 45], 16, 60)), ...[0, 1, 2].flatMap((i) => [esf([-56 + i * 56, -8, 118], [11, 9, 9], "#5B2D8E", { g: "nota" + i, id: "son" + i, ce: "#B98BFF", luz: 24, sin: true }), caj([-51 + i * 56, -8, 122], [2, 2, 20], "#5B2D8E", { g: "nota" + i, sin: true })])] },
+    /* La bailarina gira solo mientras suena algo */
+    anima(m, v, s, dt, t) { luces(m, v); s.r = (s.r || 0) + hacia(s, "vel", v.son ? 3.4 : 0, dt * 6) * dt; m.grupo("giro", { rz: s.r }); for (let i = 0; i < 3; i++) { const f = (t * 0.8 + i / 3) % 1; m.encender("son" + i, v.son * (1 - f)); m.grupo("nota" + i, { z: v.son ? f * 26 : 0, esc: v.son ? 1 : 0.01 }); } },
+  },
+  feria: {
+    nombre: "Feria", mundo: { tam: [320, 220], camara: vistaM(450, 74, 0.32), grupos: { rueda: [-20, 0, 92] }, objetos: [
+      caj([0, 0, -6], [320, 220, 6], "#8DB678", { sin: true }), caj([-20, 0, 0], [130, 60, 6], "#C9C2B4"), ...[-1, 1].flatMap((k) => [caj([-20 + k * 26, -14, 6], [6, 6, 88], "#5B7382"), caj([-20, -14, 88], [58, 6, 6], "#5B7382")]), cil([-20, 0, 86], [14, 14, 26], "#3A3F47", { eje: "y", g: "rueda" }),
+      ...Array.from({ length: 4 }, (_, i) => { const a = i * Math.PI / 4; return [-1, 1].flatMap((k) => Array.from({ length: 6 }, (_, j) => caj([-20 + Math.cos(a) * k * (j + 1) * 10, 0, 90 + Math.sin(a) * k * (j + 1) * 10], [5, 4, 5], "#F6F2E8", { g: "rueda", sin: true }))); }).flat(),
+      ...Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, k = ["rojo", "amarillo", "verde"][i % 3], p = [-20 + Math.cos(a) * 66, 0, 88 + Math.sin(a) * 66]; return foco(k, p, 9, 22, { g: "rueda", si: undefined }); }),
+      ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4 + 0.2; return esf([-20 + Math.cos(a) * 52, 10, 82 + Math.sin(a) * 52], [18, 14, 16], ["#D9412F", "#2E6FCE", "#F2B632", "#2F8F6B"][i % 4], { g: "rueda" }); }),
+      caj([104, 20, 0], [54, 44, 48], "#F0DDBB"), techo([104, 20, 48], [62, 52, 20], "#D9412F"), caj([104, 42.4, 22], [34, 1, 16], "#3A3F47"), pared("boton1", [84, 43, 6]), pulsador("boton1", [84, 44.6, 10]), ...matita(-130, 60, 1.2), ...matita(130, -60, 1.3)] },
+    anima(m, v, s, dt) { m.ponerDia(0.3); luces(m, v); m.encender("boton1", v.boton1); s.r = (s.r || 0) + hacia(s, "vel", v.corre ? 0.6 : 0, dt * 2) * dt; m.grupo("rueda", { ry: s.r }); },
+  },
   lampara: {
     nombre: "Lámparas", mundo: sobre("lampara", [cil([-110, -60, 26], [3, 3, 6], "#555C66", { si: "verde" }), foco("verde", [6, -44, 62], 16, 60), cil([6, -44, 60], [14, 14, 3], "#3A3F47", { si: "verde" }), caj([26, 6, 60], [18, 12, 3], "#F4F4F0", { si: "boton1" }), cil([26, 6, 63], [8, 8, 3], "#D7262B", { id: "boton1", ce: "#FF9D92", luz: 14, si: "boton1" })], (o) => (o.g === "perilla" || (o.p[0] === 80 && o.p[1] === 2) ? { ...o, si: "perilla" } : o.p[0] === 16 && o.p[1] === -2 ? { ...o, si: "-" } : o)),
     anima(m, v) { const f = Math.min(1, v.amarillo * 1.1); m.ponerDia(0.24 + f * 0.46); m.encender("pantalla", f * 0.8); m.encender("bombilla", f); m.encender("mesa", f * 0.6); m.encender("cono", f); m.encender("verde", v.verde); m.encender("boton1", v.boton1); m.grupo("perilla", { rz: 2.35 - v.perilla * 4.7 }); },

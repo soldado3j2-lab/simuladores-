@@ -15,6 +15,7 @@ archivo, se abre con doble clic y no usa internet.
 | `src/biomas.js` | Selva, sabana y pantano: animales, robots, ejercicios, reglas y precios |
 | `motor/banco.js`, `motor/maquetas.js` | Del Banco: posiciones de los orificios del protoboard y del Arduino, y cinco mundos 3D (semáforo, pista, casa, caja fuerte y lámpara). No se editan aquí |
 | `src/protoboard.js`, `src/maquetas.js` | El dibujo del circuito de los talleres, y lo que hace cada maqueta 3D con la placa |
+| `src/memoria.js` | Bloques de los talleres 12 a 16: calcular, recordar, listas y relojes |
 | `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |
 | `src/fauna.js` | Los 36 animales, los robots de tierra y los tres paisajes en 3D |
 | `src/bloques.js` | Los bloques del dron y de la mascota |
@@ -74,14 +75,16 @@ Tanque: más de 600 = lleno; con más de 750 se derrama. Lluvia: más de 500. El
 **Dos drones (unidad 11):** el programa del ayudante va en `prog.dos`, dentro de bloques «al recibir», y en Arduino sale como un segundo programa para
 otra placa. El que envía espera la respuesta. Los cables de los pines 0 y 1 se desconectan para subir el programa. En «Mi granja» los dos trabajan a la vez.
 
-**Talleres (1 a 3 después de la unidad 3; 4 y 5 después de la unidad 4; 6 después de la 5; 7 a 11 después de la 6):** la pantalla muestra la placa, sus LED y el zumbador en lugar de la granja. Lo que se pide es una cinta de tiempo (`una`: al iniciar; `cada`: lo que se
+**Talleres (1 a 3 después de la unidad 3; 4 y 5 después de la unidad 4; 6 después de la 5; 7 a 11 después de la 6; 12 a 14 después de la 9; 15 y 16 después de la 10):** la pantalla muestra la placa, sus LED y el zumbador en lugar de la granja. Lo que se pide es una cinta de tiempo (`una`: al iniciar; `cada`: lo que se
 repite; `"rojo+la:0.5"` es LED rojo y nota la durante medio segundo). El juego la compara cada décima con lo que hizo el programa y dice el primer segundo distinto. En `TODAS` van al final
 para no cambiar el número de las otras unidades en los avances guardados; el orden de verdad está en `RUTA` (`src/biomas.js`). No suben el nivel de la granja. Quien ya iba en la unidad 4 no está obligado a hacerlos.
 Pines: 8, 9 y 10 LED (con 220 Ω), 12 zumbador, 4 y 5 botones a GND (`INPUT_PULLUP`: presionado es 0), A3 perilla. El brillo usa 9 y 10, que son PWM.
 
 El circuito se dibuja en un protoboard con un Arduino UNO, como en el Banco: cada cable llega al orificio y al pin de verdad, así que se puede copiar en la mesa. Al lado, una maqueta 3D reacciona a la placa. Cada taller dice la suya con `maqueta: "casa"`, y un ejercicio puede cambiarla. La maqueta no califica: solo cuenta la cinta. Sin gráficos 3D el taller funciona igual.
 
-Desde el taller 4, lo que entra también está escrito: `toca` (cuándo se presiona cada botón), `gira` (qué número da la perilla desde cada segundo) y `alumbra` (lo mismo para el LDR). `tabla: ["boton1", "perilla>500"]` dibuja la tabla de combinaciones, `une: ["y"]` deja solo esa palabra para unir preguntas y `noes: true` muestra el «no». Así todos los intentos se revisan igual.
+Desde el taller 4, lo que entra también está escrito: `toca` (cuándo se presiona cada botón), `gira` (qué número da la perilla desde cada segundo) y `alumbra` (lo mismo para el LDR). `tabla: ["boton1", "perilla>500"]` dibuja la tabla de combinaciones, `une: ["y"]` deja solo esa palabra para unir preguntas y `noes: true` muestra el «no».
+
+Para los talleres 12 a 16: `vars: ["brillo"]` dice qué variables hay, `fijos: [255]` agrega ese número como primer dato de «calcular», `lista: { tipo: "notas", n: 4 }` define la lista (`notas`, `leds` o `numeros`), `conDato: true` permite preguntar por el dato actual, `mio: "saludar"` le pone nombre a «mi bloque» y `holgura: 0.3` no califica los primeros 0,3 segundos después de cada cambio (al presionar o al soltar un botón). Así todos los intentos se revisan igual.
 Si el alumno toca un botón o la perilla mientras corre, manda su mano: el programa sigue hasta «Detener» y no se califica.
 
 **Biomas (después de la unidad 10):** la selva se abre al pasar la unidad 10; la sabana, al pasar la selva; el pantano, al pasar la sabana. Se cambia de

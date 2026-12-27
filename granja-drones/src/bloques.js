@@ -38,7 +38,8 @@ async function receta(x, nombre) {
   if (!prog.fun.length) throw new Error(`«${nombre}» todavía no sabe qué hacer. Pon bloques debajo de «mi bloque».`); x.hondo = (x.hondo || 0) + 1; if (x.hondo > 20) throw new Error(`«${nombre}» se usa a sí mismo y nunca termina. Saca «${nombre}» de «mi bloque».`);
   await x.correr(prog.fun); x.hondo--;
 }
-const analizarReceta = (b, info) => { if (info.receta) return; info.receta = true; const ver = (l) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); ver([...(q.body || []), ...(q.other || [])]); }); ver(prog.fun); };
+const analizarLista = (l, info) => l.forEach((q) => { const d = Codigo.bloques[q.type]; if (d.analizar) d.analizar(q, info); analizarLista(ramas(q).flat(), info); });
+const analizarReceta = (b, info) => { if (info.receta) return; info.receta = true; analizarLista(prog.fun, info); };
 Codigo.bloque({
   tipo: "explorar", clase: "fun", paleta: "explorar x, y", numeros: ["x", "y"], nuevo: () => ({ type: "explorar", x: 0, y: 0 }), html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>explorar</span>${eje(b, "x")}${eje(b, "y")}${u.x(b)}</div>`,
   analizar: analizarReceta, codigo: (b, g, n) => g.linea(`explorar(${b.x}, ${b.y});`, n, b.id),
@@ -119,7 +120,7 @@ Codigo.bloque({
   analizar(b, info) { info.escritos.add(10); info.func.add("// Un chorro de agua\nvoid bombear() {\n  digitalWrite(10, HIGH);\n  delay(500);\n  digitalWrite(10, LOW);\n}"); }, codigo: (b, g, n) => g.linea("bombear();", n, b.id), ejecutar: (b, x) => x.env.dron("bombear"),
 });
 /* Variables: siempre las mismas cajitas, para no pelear con nombres mal escritos */
-const variables = () => sensoresDe(M).filter((k) => VARIABLES.includes(k)).map((k) => [k, k]);
+const variables = () => sensoresDe(M).filter(guardada).map((k) => [k, k]);
 const DISPLAY = `// Display de 7 segmentos de cátodo común: a, b, c, d, e, f, g
 const int SEGMENTOS[] = {3, 4, 5, 6, 7, 11, 12};
 const byte DIGITOS[] = {B0111111, B0000110, B1011011, B1001111, B1100110, B1101101, B1111101, B0000111, B1111111, B1101111};
@@ -133,16 +134,20 @@ for (const [tipo, texto, une, n0] of [["poner", "poner", "en", 0], ["sumar", "su
   codigo: (b, g, n) => g.linea({ poner: `${b.op} = ${b.n};`, sumar: `${b.op} = ${b.op} + ${b.n};`, mostrar: `mostrar(${b.op});` }[tipo], n, b.id), ejecutar: (b, x) => x.env.dron(tipo, b.op, b.n),
 });
 /* El bloque del alumno: su receta vive en prog.fun y se escribe como función (ver «codigoDe» en juego.js). El número llega solo cuando ya existe «repetir número veces» */
+/* En los talleres cada ejercicio le pone nombre a la receta */
+const miNombre = () => M.mio || "trabajar";
 const conNumero = () => bloquesDe(M).includes("repn");
 Codigo.bloque({
-  tipo: "trabajar", clase: "fun", paleta: "trabajar", nuevo: () => ({ type: "trabajar", n: 3 }),
-  html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>trabajar</span>${conNumero() ? `<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">` : ""}${u.x(b)}</div>`,
+  tipo: "trabajar", clase: "fun", get paleta() { return miNombre(); }, nuevo: () => ({ type: "trabajar", n: 3 }),
+  html: (b, u) => `<div class="blk fun" data-b="${b.id}">${ICONO.trabajar}<span>${miNombre()}</span>${conNumero() ? `<input class="fld num" data-f="n" type="number" min="0" max="99" value="${b.n}" aria-label="Número">` : ""}${u.x(b)}</div>`,
   analizar: analizarReceta,
-  codigo: (b, g, n) => g.linea(`trabajar(${conNumero() ? b.n : ""});`, n, b.id),
+  codigo: (b, g, n) => g.linea(`${miNombre()}(${conNumero() ? b.n : ""});`, n, b.id),
   async ejecutar(b, x) {
-    const antes = x.numero; x.numero = b.n; await receta(x, "trabajar"); x.numero = antes; await x.env.paso();
+    const antes = x.numero; x.numero = b.n; await receta(x, miNombre()); x.numero = antes; await x.env.paso();
   },
 });
+/* No se ve ni hace nada: avisa al generador qué usa la receta, aunque nadie la llame todavía */
+Codigo.bloque({ tipo: "usaReceta", analizar: analizarReceta, codigo() {} });
 Codigo.bloque({
   tipo: "repn", clase: "fun", paleta: "repetir número", nuevo: () => ({ type: "repn", body: [] }),
   html: (b, u) => `<div class="cblk fun" data-b="${b.id}"><div class="chd"><span>repetir</span><b class="dato">número</b><span>veces</span>${u.x(b)}</div>${u.pila(b, "body")}<div class="cft"></div></div>`,

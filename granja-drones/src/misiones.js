@@ -187,7 +187,7 @@ const UNIDADES = [{
     { id: "u9e", nivel: "extrema", mezcla: "dos variables, dos decisiones, bucles anidados, carga y luz de aviso", titulo: "La alarma de sequía", alerta: true, vars: ["cuenta", "total"], mapa: ["BDDDF", "BDDDF", "BDDDF"], espera: (fs) => [fs.map(secasDe).reduce((a, b) => a + b)], carga: [0, 3], bloques: ["avanzar", "fila", "regar", "recargar", "encender", "apagar", "poner", "sumar", "mostrar", "rep", "si", "sino"], maximo: 16, meta: "Riega las secas (<b>más de 700</b>). Si en una fila hubo <b>más de 1</b> seca, su luz de aviso queda encendida; si no, apagada. Al final muestra el <b>total</b> de todas las filas. Agua para 3. Caben 16 bloques.", pista: "Son dos cajitas: una vuelve a cero en cada fila y la otra no. ¿Cuál es cuál?", logro: "Dos variables, cada una con su trabajo. ¡Impresionante!" },
   ],
 }, {
-  concepto: "Funciones: crea tu propio bloque", pregunta: "¿Qué es una función?",
+  concepto: "Mi bloque con número", pregunta: "¿Qué es una función?",
   explica: "Una <b>función</b> es un bloque que inventas tú. Aquí la armas en <b>mi bloque</b>. Le enseñas <b>una vez</b> qué hacer y después lo usas con una sola palabra. Como decir «haz arroz»: no repites toda la receta. Si le das un <b>número</b>, el mismo bloque sirve para trabajos de distinto tamaño.",
   aprende: [
     { mapa: ["BT.T"], bloques: [...SIEMBRA, "trabajar"], prog: ["trabajar", "avanzar", "trabajar"], fun: ["avanzar", "sembrar", "regar"], texto: "Abajo, en <b>mi bloque</b>, dice qué hace <b>trabajar</b>. Arriba se usa dos veces. Toca <b>Iniciar</b> y mira cómo salta de arriba hacia mi bloque y regresa." },
@@ -257,9 +257,12 @@ const AYUDANTE = { semillas: 12, agua: 12, mover: 1 };
 /* «!perilla>=300» o «boton1»: un botón no lleva número */
 const leerPregunta = (q) => { const [, no, s, c, v] = q.match(/^(!?)(\w+?)(?:([<>]=?|!?=)(\d+))?$/); return { no: no ? "no" : "es", s, c, v: +v }; };
 const armar = (l = []) => l.map((b) => {
-  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; if (type === "nota") return { type, op, s: +n }; if (type === "brillo") return { type, op, v: +n }; if (type === "luzBoton") return { type, op, boton: n }; return { type, op, ...(n && { n: +n }) }; }
+  if (typeof b === "string") { const [type, op, n] = b.split(":"); if (type === "xy" || type === "explorar") return { type, x: +op, y: +n }; if (type === "nota") return { type, op, s: +n }; if (type === "brillo") return { type, op, v: +n }; if (type === "luzBoton") return { type, op, boton: n }; if (type === "sonarDato") return { type, op, s: +n }; if (type === "brilloDato") return { type, op, led: n }; if (type === "brilloVar") return { type, op, de: n };
+    if (type === "lista") return { type, ...Object.fromEntries(op.split(",").map((d, i) => ["d" + i, /^\d/.test(d) ? +d : d])) }; if (type === "calc") { const [, v, a, m, c] = op.match(/^(\w+)=(\w+)([-+*/%])(\w+)$/), num = /^\d/.test(c); return { type, op: v, a, m, b: num ? "num" : c, v: num ? +c : 1 }; }
+    return { type, op, ...(n && { n: +n }) }; }
   if (b[0].startsWith && b[0].startsWith("recibir")) return { type: "recibir", op: b[0].split(":")[1], body: armar(b.slice(1)) };
-  if (b[0] === "repn") return { type: "repn", body: armar(b.slice(1)) };
+  if (b[0] === "repn" || b[0] === "paraCada") return { type: b[0], body: armar(b.slice(1)) };
+  if (/^(cadaRato|pasaron):/.test(b[0])) { const [type, s] = b[0].split(":"); return { type, s: +s, body: armar(b.slice(1)) }; }
   if (b[0] === "wait") return { type: "wait", s: b[1] };
   if (typeof b[0] === "number") return { type: "rep", n: b[0], body: armar(b.slice(1)) };
   const [type, texto] = b[0].split(":"), n = { type, j: texto.includes("|") ? "o" : "y" };

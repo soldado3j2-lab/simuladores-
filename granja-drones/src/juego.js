@@ -53,7 +53,7 @@ const contar = (l) => l.reduce((n, b) => n + 1 + ramas(b).reduce((s, q) => s + c
 const total = () => contar(prog.setup) + contar(prog.loop) + contar(prog.fun) + contar(prog.dos);
 /* El programa en Arduino. La receta se genera aparte como si fuera un programa y se copia como función antes de setup() */
 function codigoDe() {
-  const l = conReceta(Codigo.generar(prog).lineas); if (!prog.dos.length) return l;
+  const l = conReceta(Codigo.generar(prog.fun.length ? { ...prog, setup: [{ type: "usaReceta" }, ...prog.setup] } : prog).lineas); if (!prog.dos.length) return l;
   const d = Codigo.generar({ setup: [], loop: prog.dos }).lineas; d.splice(d.findIndex((q) => q.t === "void loop() {") + 1, 0, { t: "  if (!Serial.available()) return;" }, { t: "  char mensaje = Serial.read();" });
   return [{ t: "// ===== Arduino 1: primer dron =====" }, ...l, { t: "" }, { t: "// ===== Arduino 2: dron ayudante =====" }, ...(JSON.stringify(prog.dos).includes('"trabajar"') ? conReceta(d) : d)];
 }
@@ -61,18 +61,18 @@ const explora = () => bloquesDe(M).includes("explorar");
 function conReceta(l) {
   if (!prog.fun.length) return l;
   const f = Codigo.generar({ setup: prog.fun, loop: [] }).lineas, i = f.findIndex((q) => q.id), fin = f.findIndex((q) => q.t === "void loop() {"), en = l.findIndex((q) => q.t === "void setup() {");
-  l.splice(en, 0, { t: explora() ? "void explorar(int x, int y) {" : `void trabajar(${conNumero() ? "int numero" : ""}) {` }, ...f.slice(i, fin - 1), { t: "" }); return l;
+  l.splice(en, 0, { t: explora() ? "void explorar(int x, int y) {" : `void ${miNombre()}(${conNumero() ? "int numero" : ""}) {` }, ...f.slice(i, fin - 1), { t: "" }); return l;
 }
 /* Pila que recibe los bloques al tocarlos en la paleta: se cambia tocando su letrero */
 let destino = "setup";
 function pintar() {
   const w = $("#wsp"), alto = w.scrollTop, receta = explora() || bloquesDe(M).includes("trabajar"), equipo = bloquesDe(M).includes("recibir"), varias = M.libre || M.taller || receta || equipo, raiz = (k, t, c) => `<div class="hat${varias && k === destino ? " aqui" : ""}" data-raiz="${k}">${t}${c ? ` <code>${c}()</code>` : ""}</div><div class="stk raiz" data-stack="${k}">${prog[k].map(htmlBloque).join("")}</div>`;
-  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre || M.taller ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `trabajar</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
+  w.innerHTML = raiz("setup", equipo && !M.libre ? "primer dron: una vez al iniciar" : "una vez al iniciar", "setup") + (M.libre || M.taller ? raiz("loop", "por siempre ↻", "loop") : "") + (receta ? raiz("fun", `mi bloque: <b>${explora() ? "explorar</b> (x, y)" : `${miNombre()}</b>${conNumero() ? " (número)" : ""}`}`) : "") + (equipo ? raiz("dos", "dron ayudante") : ""); w.scrollTop = alto;
   if (!total()) $(".stk").innerHTML = `<p class="vacio">Arrastra o toca los bloques de arriba para armar tu programa.</p>`;
   const n = total(), c = $("#cuenta"); c.hidden = !M.maximo; c.textContent = `${n} de ${M.maximo}`; c.classList.toggle("pasado", n > M.maximo);
   $("#borrar").textContent = M.inicial || M.pagina !== undefined ? "Reiniciar" : "Borrar"; $("#codigo").innerHTML = codigoDe().map((l) => { const t = l.t.replace("Banco de Arduino", "Granja de drones").replace(/&/g, "&amp;").replace(/</g, "&lt;"); return `<span class="ln"${l.id ? ` data-l="${l.id}"` : ""}>${t.replace(/^(\s*)(\/\/.*)$|(#include|\bvoid\b|\bfor\b|\bint\b|\bconst\b|\bchar\b|\bbyte\b|\bwhile\b|\bif\b|\belse\b)|(\b\w+)(?=\()/g, (_, e, c, k, f) => c ? `${e}<i>${c}</i>` : k ? `<b>${k}</b>` : `<em>${f}</em>`) || " "}</span>`; }).join("");
   /* Primero se ve lo que armó el alumno; lo de más arriba (librerías, pines) sigue ahí */
-  const pre = $("#codigo"), de = [...pre.children].find((n) => /^void (setup|trabajar|explorar)/.test(n.textContent)); pre.scrollTop = total() && de ? de.offsetTop - pre.offsetTop : 0;
+  const pre = $("#codigo"), de = [...pre.children].find((n) => n.textContent.startsWith("void setup") || (prog.fun.length && n.textContent.startsWith(`void ${explora() ? "explorar" : miNombre()}(`))); pre.scrollTop = total() && de ? de.offsetTop - pre.offsetTop : 0;
 }
 function cambiar() { guardar(); pintar(); recordar(); }
 /* Al tocar: «al recibir» va siempre al ayudante, y con su letrero elegido los demás entran en su último «al recibir» */
@@ -488,7 +488,7 @@ const PIEZAS = {
   display: { nombre: "Display de 7 segmentos", color: "#3A3230", cables: [...["3", "4", "5", "6", "7", "11", "12"].map((n, i) => [n, VERDE, `220 Ω → ${"abcdefg"[i]}`, `segmento ${"abcdefg"[i]}`]), ["GND", NEGRO, "común", "cátodo común: cierra el circuito"]] },
   ventilador: { nombre: "Ventilador (simulado)", color: "#6E6A62", cables: [["9", AZUL, "señal", "no viene en tu kit: puedes poner un LED en su lugar"]] },
 };
-const piezasDe = () => M.kit ? piezasKit().map((k) => PIEZAS[k]) : [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display", M.bloques.includes("nota") && "pito", ...Object.keys(M.toca || {}), M.gira && "perilla"])].filter(Boolean).map((k) => PIEZAS[k]);
+const piezasDe = () => M.kit ? piezasKit().map((k) => PIEZAS[k]) : [...new Set([...sensoresDe(M).map((k) => SENSORES[k].pieza), ...aparatos().map(([k]) => k), M.bloques.includes("bombear") && "bomba", M.bloques.includes("cerrar") && "servo", M.bloques.includes("enviar") && "zumbador", M.bloques.includes("enviar") && "otro", M.bloques.includes("mostrar") && "display", suena(M) && "pito", ...Object.keys(M.toca || {}), M.gira && "perilla"])].filter(Boolean).map((k) => PIEZAS[k]);
 function verCircuito(arma) {
   const ps = piezasDe(), pines = ["5V", "GND", "A0", "A1", "A2", "A3", "A4", "A5", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13"].filter((q) => ps.some((p) => p.cables.some((c) => c[0] === q)));
   let y = 8; const yPin = (q) => 74 + pines.indexOf(q) * 34, dibujo = ps.map((p) => { const y0 = y, h = 34 + p.cables.length * 27; y += h + 16; return p.cables.map(([a, c, b], i) => `<path d="M212 ${yPin(a)}C300 ${yPin(a)} 310 ${y0 + 42 + i * 27} 392 ${y0 + 42 + i * 27}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`).join("") + `<rect x="384" y="${y0}" width="248" height="${h}" rx="9" fill="${p.color}"/><text x="396" y="${y0 + 21}" fill="#fff" font-size="17" font-weight="700">${p.nombre}</text>` + p.cables.map(([, c, b], i) => `<circle cx="394" cy="${y0 + 42 + i * 27}" r="7" fill="${c}" stroke="#fff" stroke-width="2"/><text x="410" y="${y0 + 48 + i * 27}" fill="#fff" font-size="16">${b}</text>`).join(""); }).join(""), alto = Math.max(y, 100 + pines.length * 34);
