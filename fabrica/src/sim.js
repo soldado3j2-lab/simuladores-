@@ -31,7 +31,7 @@ export class Sim {
   arrancar(m) {
     if (!MODULOS[m.t].acciones) return;
     Object.assign(m, { dentro: null, fuego: false, tueste: 0, giros: 0, moldes: 0, frio: 0, mano: null, caja: [], vars: { x: 0, y: 0, n: 0 }, hondo: 0, tarima: [], ang: { b: 90, a: 60 }, motor: false, escarcha: 0, mezcla: 0, sab: {}, tanques: {}, capas: [], dura: true, revuelta: false, temp: m.t === "congelador" ? 8 : 25, punta: { x: 0, y: 0 }, cortes: [], resist: 0, pot: 0, lat: null, pp: 0, resto: 0, regado: 0, cabeza: { abajo: false, tapa: false }, nt: m.nt || 0, estante: m.t === "almacen" ? Array(6).fill(null) : null, np: 0, enCinta: true, seco: 0, color: 0, tostado: 0, quema: 0, abierta: false, llenos: [0, 0, 0, 0], molde: 0, pos: null, abajo: false, saca: null, nivel: 0, cal: 1, jarra: 0, perdido: 0, mi: 0, md: 0, lleva: [], rob: m.t === "robot" ? { x: m.x, y: m.y, a: (m.d * Math.PI) / 2 } : null, act: null, bloque: null, falla: null, est: "espera" });
-    m.gen = this.siempre(m);
+    m.permiso = false; m.gen = m.mano2 ? this.aMano(m) : this.siempre(m);
   }
   /* Congelador: el motor enfría y junta escarcha; apagado, al revés */
   helar(m) {
@@ -122,10 +122,12 @@ export class Sim {
   correr(seg) { for (let i = vueltas(seg); i--;) this.paso(); return this; }
   vel(m) { return NIVELES[this.niveles[m.t] || 0]; }
 
+  /* Banco de pruebas, a mano: hace solo lo que se le pide con los botones, una cosa después de otra */
+  *aMano(m) { m.cola = []; for (;;) { const b = m.cola.shift(); if (b) yield* this.lista(m, [b]); else { m.est = "espera"; m.bloque = null; yield; } } }
   *siempre(m) { for (;;) { const antes = this.n, l = this.progs[m.t] || []; yield* this.lista(m, l); if (this.n === antes) { m.est = "espera"; m.bloque = null; yield; } } }
   *lista(m, l) {
     for (const b of l) {
-      m.bloque = b;
+      m.bloque = b; if (m.frena && b.a !== "mio") { /* de a un bloque: se queda en este hasta que le den permiso */ while (m.frena && !m.permiso) { m.est = "espera"; yield; } m.permiso = false; }
       if (b.a === "esperar") { m.est = "trabaja"; yield* this.pausa(Math.max(0, b.s)); }
       else if (b.a === "repetir") for (let i = 0; i < Math.min(99, b.n); i++) { yield* this.lista(m, b.c); if (!b.c.length) yield; }
       else if (b.a === "var") { m.vars[b.v] = this.valor(m, b.n); m.est = "trabaja"; }

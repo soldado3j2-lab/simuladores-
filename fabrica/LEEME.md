@@ -16,6 +16,8 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/modelos.js`, `src/mundo.js` | Los modelos 3D (hechos con formas) y cómo se dibujan |
 | `src/editor.js`, `src/juego.js` | Los bloques, y la pantalla con la tienda, los turnos y las lecciones |
 | `src/paisaje.js` | Lo que rodea a cada fábrica (jardín, playa, calle, chimeneas) y los adornos de las paredes. Solo se ve, no cambia el juego |
+| `src/tablero.js`, `src/banco.js` | El taller: qué sensores y motores tiene cada módulo y en qué pin de su Arduino van, la línea donde se prueba solo, y su panel |
+| `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
 | `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
@@ -118,6 +120,17 @@ competencia el kit vale siempre lo mismo (botones sueltos, perilla 512, luz 600,
 por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
 
 **Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
+
+## El taller
+
+Al elegir una máquina que se programa, «Probar en el taller» la muestra sola, con su placa Arduino, su protoboard y su controlador de motores. No cuenta tiempo ni dinero.
+
+- **Pines:** cada sensor y cada motor tiene su pin, con una luz y la historia de los últimos segundos.
+- **A mano:** un botón por cada orden, para ver qué hace antes de programarla.
+- **Con mi programa:** corre el mismo programa del ejercicio o de la fábrica. «Un bloque» avanza de a uno.
+- **Código:** empieza con los pines y el `setup()` de esa placa. Si el programa usa el kit no se muestran, para no confundir los pines de las dos placas.
+
+Los pines son del juego: la placa real que se conecta es la del kit.
 
 ## Cómo funciona
 

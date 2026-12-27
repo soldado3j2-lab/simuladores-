@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MODELOS, PRODUCTOS, LUGAR, ENANG, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
+import { MODELOS, PRODUCTOS, LUGAR, ENANG, TORRE, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
 import { MODULOS, T, TARIMA, FRUTAS } from "./datos.js";
 import { DIR, clave } from "./sim.js";
 import { paisaje, adornosPared, afiche } from "./paisaje.js";
@@ -132,7 +132,7 @@ export function crearMundo(lienzo) {
     for (const l of Object.values(prod)) for (const q of l) q.count = 0;
     for (const m of ms) {
       if (m.i >= TOPE) continue; const P = partes(m, dt, t);
-      for (const q of lotes[m.forma]) { const { mov, mat } = q.userData; if (mov && P[mov]) { q.setMatrixAt(m.i, P[mov]); q.instanceMatrix.needsUpdate = true; } if (mat === "estado") { q.setColorAt(m.i, col.set(corre ? ESTADO[m.est] : ESTADO.nada)); q.instanceColor.needsUpdate = true; } if (mat === "brasa") { m.calor = m.t === "hornop" ? Math.min(1, (m.resist || 0) / 70) : m.t === "hornoe" ? Math.min(1, Math.max(0, (m.temp - 25) / 150)) : (m.calor || 0) + ((m.fuego ? 1 : 0) - (m.calor || 0)) * Math.min(1, dt * 7); q.setColorAt(m.i, col.set("#3A1D12").lerp(new THREE.Color(m.tueste > T.tuesteMax || m.temp > (m.t === "hornop" ? 64 : 190) ? "#FF3B1A" : "#FFA02B"), m.calor * (0.86 + 0.14 * Math.sin(t * 17 + m.i)))); q.instanceColor.needsUpdate = true; } }
+      for (const q of lotes[m.forma]) { const { mov, mat } = q.userData; if (mov && P[mov]) { q.setMatrixAt(m.i, P[mov]); q.instanceMatrix.needsUpdate = true; } if (mat === "estado") { q.setMatrixAt(m.i, hijo(m.base, 0, (corre && TORRE[m.est]) || 0, 0, 0, 0, 0)); q.instanceMatrix.needsUpdate = true; q.setColorAt(m.i, col.set(corre ? ESTADO[m.est] : ESTADO.nada)); q.instanceColor.needsUpdate = true; } if (mat === "brasa") { m.calor = m.t === "hornop" ? Math.min(1, (m.resist || 0) / 70) : m.t === "hornoe" ? Math.min(1, Math.max(0, (m.temp - 25) / 150)) : (m.calor || 0) + ((m.fuego ? 1 : 0) - (m.calor || 0)) * Math.min(1, dt * 7); q.setColorAt(m.i, col.set("#3A1D12").lerp(new THREE.Color(m.tueste > T.tuesteMax || m.temp > (m.t === "hornop" ? 64 : 190) ? "#FF3B1A" : "#FFA02B"), m.calor * (0.86 + 0.14 * Math.sin(t * 17 + m.i)))); q.instanceColor.needsUpdate = true; } }
       if (m.item) { /* en la cinta: entra desde el lado de donde vino y sale por el frente */
         const p = m.p, d = m.t === "repartidor" && p > 0.5 && m.sale !== undefined ? m.d : m.d, a = DIR[m.de ?? m.d], b = DIR[d]; let x, z;
         if (m.t === "repartidor") { const k = Math.min(p, 0.5) * 2 - 1; x = a[0] * k; z = a[1] * k; }
@@ -227,9 +227,11 @@ export function crearMundo(lienzo) {
     for (; d < 60; d += 0.5) { cam.position.copy(ctl.target).addScaledVector(dir, d); cam.lookAt(ctl.target); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); const P = new THREE.PerspectiveCamera(cam.fov, cam.aspect, 0.5, 220); P.position.copy(cam.position); P.quaternion.copy(cam.quaternion); P.updateMatrixWorld(); let bien = true; for (const x of [x0 - 0.5, x1 + 0.5]) for (const y of [y0 - 0.5, y1 + 0.5]) for (const z of [0, 2.8]) { v3.set(px(x), z, pz(y)).project(P); if (Math.abs(v3.x) > lw * 0.97 || Math.abs(v3.y) > lh * 0.95) bien = false; } if (bien) break; }
     ctl.update(); sucio = 60;
   }
-  let cerca = false; function encuadrar(izq, abajo, soloMaquinas) { tapa = [izq, abajo]; cerca = soloMaquinas; ajustar(true); vista(); }
+  let cerca = false, alto = 0.6; function encuadrar(izq, abajo, soloMaquinas) { alto = 0.6; ctl.minDistance = 9; tapa = [izq, abajo]; cerca = soloMaquinas; ajustar(true); vista(); }
+  /* Banco de pruebas: un módulo de cerca, con su tablero a la vista. «izq» es lo que tapa la tarjeta */
+  function enfocar(m, izq = 0) { alto = 1.1; ctl.minDistance = 4.5; tapa = [izq, 0]; ajustar(true); const libre = Math.max(200, aw - izq), d = 8.3 * Math.max(1, 1.25 / (libre / Math.max(1, ah))), dir = new THREE.Vector3(0.3, 0.42, 0.9).normalize(); ctl.target.set(px(m.x), alto, pz(m.y)); cam.position.copy(ctl.target).addScaledVector(dir, d); ctl.update(); sucio = 60; }
   ctl.addEventListener("change", () => { sucio = Math.max(sucio, 2); });
-  const limite = () => { ctl.target.x = THREE.MathUtils.clamp(ctl.target.x, -tam.w, tam.w); ctl.target.z = THREE.MathUtils.clamp(ctl.target.z, -tam.h, tam.h); ctl.target.y = 0.6; };
+  const limite = () => { ctl.target.x = THREE.MathUtils.clamp(ctl.target.x, -tam.w, tam.w); ctl.target.z = THREE.MathUtils.clamp(ctl.target.z, -tam.h, tam.h); ctl.target.y = alto; };
 
   /* ---------- Fantasma para construir y marca de selección ---------- */
   const marca = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.26, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false })); marca.visible = false; E.add(marca);
@@ -263,5 +265,5 @@ export function crearMundo(lienzo) {
     R.shadowMap.enabled = antes; R.setPixelRatio(pr); R.setSize(tm.x, tm.y, false); aw = 0; if (ah) { ah = 0; ajustarSinVista(); } sucio = 30;
   }
   const ajustarSinVista = () => { aw = 1; ajustar(); };
-  return { encuadrar, fijarCalidad: (n) => { fija = true; aplicar(n); }, usar, ordenar, construir, pintar, cuadro, vista, fantasma, marcar, casilla, tocada, enPantalla, get fps() { return fps; }, get calidad() { return calidad; }, get fotos() { return fotos; }, info: R.info, cam, ctl, girar: (a) => { const o = cam.position.clone().sub(ctl.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), a); cam.position.copy(ctl.target).add(o); sucio = 30; }, zoom: (k) => { cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target); sucio = 30; }, despertar: () => { sucio = 30; } };
+  return { encuadrar, enfocar, fijarCalidad: (n) => { fija = true; aplicar(n); }, usar, ordenar, construir, pintar, cuadro, vista, fantasma, marcar, casilla, tocada, enPantalla, get fps() { return fps; }, get calidad() { return calidad; }, get fotos() { return fotos; }, info: R.info, cam, ctl, girar: (a) => { const o = cam.position.clone().sub(ctl.target).applyAxisAngle(new THREE.Vector3(0, 1, 0), a); cam.position.copy(ctl.target).add(o); sucio = 30; }, zoom: (k) => { cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target); sucio = 30; }, despertar: () => { sucio = 30; } };
 }

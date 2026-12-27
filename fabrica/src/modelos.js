@@ -1,7 +1,7 @@
 /* Los modelos 3D, hechos solo con formas. Frente = +x, arriba = +y, una casilla = 2 unidades.
    Cada pieza: [forma, color, material, posición, giro, parte móvil]. Se juntan por material y parte, así 100 máquinas iguales son pocas llamadas de dibujo. */
 import * as THREE from "three";
-import { FRUTAS, FIGURAS, PINTURAS, puntosDe } from "./datos.js";
+import { FRUTAS, FIGURAS, PINTURAS, MODULOS, programables, puntosDe } from "./datos.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 export const C = { crema: "#FFF3DC", tinta: "#3B2618", cacao: "#5A3320", choco: "#3E2013", cobre: "#D0783C", laton: "#E3B04B", acero: "#C9CDD2", oscuro: "#4A4440", goma: "#38322F", madera: "#B97A45", clara: "#DDA96B", rojo: "#C8425F", hoja: "#4E9A57", hoja2: "#6DB565", blanco: "#FFFDF7", grano: "#8A5230", vaina: "#E59A2F" };
@@ -14,8 +14,25 @@ const tubo = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.ma
 const perfil = (p, n = 32) => new THREE.LatheGeometry(p.map((q) => new THREE.Vector2(...q)), n);
 const X = Math.PI / 2;
 const patas = (w, d, h, c = C.oscuro) => [[-w, -d], [w, -d], [-w, d], [w, d]].map(([x, z]) => [caja(0.14, h, 0.14, 0.03), c, "metal", [x, h / 2, z]]);
-/* Faro de estado: verde trabaja, azul espera, ámbar atascado, rojo averiado */
-const faro = (x, y, z) => [[cil(0.035, 0.035, 0.34, 10), C.oscuro, "metal", [x, y + 0.17, z]], [cil(0.13, 0.15, 0.05, 20), C.oscuro, "metal", [x, y + 0.34, z]], [esf(0.13, 16, 12), "#fff", "estado", [x, y + 0.44, z]]];
+/* Torre de luces, como en una estación industrial: azul espera, verde trabaja, ámbar atascado, rojo averiado.
+   La luz prendida es una sola pieza que sube o baja a su lugar: así cuatro luces cuestan lo que una */
+export const TORRE = { espera: 0, trabaja: 0.1, atasco: 0.2, averia: 0.3 };
+const faro = (x, y, z) => [[cil(0.03, 0.03, 0.2, 8), C.acero, "metal", [x, y + 0.1, z]], [cil(0.1, 0.1, 0.03, 14), C.oscuro, "metal", [x, y + 0.2, z]], ...["#3D6E96", "#3F7D50", "#A97B2A", "#93392B"].map((c, i) => [cil(0.082, 0.082, 0.088, 14), c, "pintura", [x, y + 0.262 + i * 0.1, z]]), [cil(0.05, 0.09, 0.04, 14), C.oscuro, "metal", [x, y + 0.63, z]], [cil(0.097, 0.097, 0.09, 14), "#fff", "estado", [x, y + 0.262, z]]];
+/* La parte electrónica de cada módulo que se programa: su placa Arduino, el protoboard, el controlador de motores,
+   y los sensores de la entrada y la salida con su cable */
+const bq = (w, h, d) => new THREE.BoxGeometry(w, h, d), cable = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q))), 7, g, 4);
+const electronica = (entra) => [
+  [bq(1.7, 0.42, 0.035), C.clara, "mate", [0, 0.35, 0.935]], ...[-0.8, 0.8].flatMap((x) => [0.19, 0.51].map((y) => [cil(0.018, 0.018, 0.012, 8), C.acero, "metal", [x, y, 0.957], [X, 0, 0]])),
+  /* Arduino: placa azul verdosa, USB, conector, chip, tiras de pines y luces */
+  [bq(0.54, 0.34, 0.025), "#0B7F86", "pintura", [-0.42, 0.35, 0.968]], [bq(0.1, 0.1, 0.075), "#DDE2E5", "metal", [-0.66, 0.42, 0.998]], [bq(0.1, 0.075, 0.07), "#1E2224", "mate", [-0.66, 0.26, 0.995]], [bq(0.2, 0.055, 0.03), "#1E2224", "mate", [-0.32, 0.29, 0.99]], [bq(0.36, 0.035, 0.045), "#1E2224", "mate", [-0.36, 0.495, 0.995]], [bq(0.27, 0.035, 0.045), "#1E2224", "mate", [-0.31, 0.205, 0.995]],
+  [bq(0.03, 0.03, 0.012), "#59E07A", "luz", [-0.2, 0.41, 0.985]], [bq(0.03, 0.03, 0.012), "#FFB52E", "luz", [-0.5, 0.42, 0.985]], [bq(0.075, 0.035, 0.012), "#FFFFFF", "luz", [-0.37, 0.39, 0.984]],
+  /* Protoboard con sus rieles, y el controlador rojo de motores con su disipador */
+  [bq(0.42, 0.32, 0.04), "#F6F4EC", "mate", [0.12, 0.35, 0.972]], [bq(0.4, 0.02, 0.01), "#C9C4B4", "mate", [0.12, 0.35, 0.995]], [bq(0.4, 0.012, 0.01), "#D8463B", "mate", [0.12, 0.49, 0.995]], [bq(0.4, 0.012, 0.01), "#2B66A3", "mate", [0.12, 0.21, 0.995]], ...["#D8463B", "#59E07A", "#FFD24D"].map((c, i) => [cil(0.02, 0.02, 0.05, 8), c, "luz", [0.2 + i * 0.05, 0.42, 1.01], [X, 0, 0]]), [bq(0.12, 0.05, 0.03), "#26201D", "mate", [0.02, 0.35, 1.005]],
+  [bq(0.3, 0.32, 0.025), "#B5322A", "pintura", [0.57, 0.35, 0.968]], ...[0, 1, 2, 3].map((i) => [bq(0.02, 0.15, 0.09), "#1E2224", "metal", [0.51 + i * 0.04, 0.42, 1.01]]), [bq(0.24, 0.055, 0.06), "#2B66A3", "pintura", [0.57, 0.235, 1.0]],
+  ...[["#D8463B", -0.42, 0.0, 0.46], ["#FFD24D", -0.36, 0.06, 0.44], ["#4E9A57", -0.3, 0.1, 0.4]].map(([c, a, b, y]) => [cable(0.011, [a, 0.5, 1.01], [a + 0.05, 0.555, 1.035], [b - 0.06, 0.53, 1.035], [b, y, 1.0]), c, "mate"]), ...[["#E07B2C", 0.24], ["#2B66A3", 0.28]].map(([c, y]) => [cable(0.011, [0.26, y, 1.0], [0.34, y - 0.02, 1.035], [0.46, 0.27, 1.02]), c, "mate"]),
+  [cable(0.014, [-0.24, 0.2, 1.0], [-0.1, 0.165, 1.01], [0.6, 0.165, 1.0], [0.87, 0.22, 0.97], [0.88, 0.62, 0.86]), "#4E9A57", "mate"], ...(entra ? [[cable(0.014, [-0.38, 0.2, 1.0], [-0.45, 0.165, 1.01], [-0.78, 0.17, 0.99], [-0.88, 0.24, 0.96], [-0.88, 0.62, 0.86]), "#FFD24D", "mate"]] : []),
+  ...(entra ? [-0.88, 0.88] : [0.88]).flatMap((x) => [[bq(0.05, 0.62, 0.03), "#9AA2A8", "metal", [x, 0.5, 0.87]], [bq(0.13, 0.17, 0.05), "#2B66A3", "pintura", [x, 0.84, 0.84]], [cil(0.035, 0.035, 0.06, 10), "#26201D", "mate", [x - 0.032, 0.86, 0.79], [X, 0, 0]], [cil(0.035, 0.035, 0.06, 10), "#DCEBF0", "mate", [x + 0.032, 0.86, 0.79], [X, 0, 0]], [bq(0.03, 0.03, 0.01), "#59E07A", "luz", [x, 0.79, 0.87]]]),
+];
 const base = (P) => [[caja(1.86, 0.16, 1.86, 0.06), C.tinta, "mate", [0, 0.08, 0]], [caja(1.74, 0.1, 1.74, 0.05), P, "pintura", [0, 0.2, 0]]];
 const boca = (P) => [[caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [0.82, 0.64, 0]], [caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [-0.82, 0.64, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [0.78, 0.42, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [-0.78, 0.42, 0]]];
 
@@ -140,7 +157,7 @@ export const MODELOS = (P, fab = 1) => { const G = GRANO[fab]; const M = ({
     ...[-0.6, 0, 0.6].map((x) => [caja(0.07, 0.86, 0.09, 0.02), C.crema, "pintura", [0.1 + x, 1.14, 0.75]]), [caja(1.6, 0.14, 1.6, 0.05), P, "pintura", [0.1, 1.64, 0]], ...Array.from({ length: 7 }, (_, i) => [caja(0.225, 0.05, 0.56, 0.02), i % 2 ? C.crema : P, "pintura", [0.1 + (i - 3) * 0.225, 1.52, 0.98], [0.42, 0, 0]]), [caja(1.3, 0.5, 0.1, 0.05), "#FFF8E6", "pintura", [0.1, 1.98, 0.3]], ...Object.values(PINTURAS).flatMap((q, i) => [[cil(0.13, 0.13, 0.05, 24), q.c, "pintura", [0.1 + (i - 1) * 0.38, 1.98, 0.37], [X, 0, 0]]]),
     [esf(0.13, 16, 12), "#F2C39A", "mate", [0.1, 1.2, 0.5]], [cil(0.12, 0.17, 0.3, 18), P, "pintura", [0.1, 0.95, 0.5]], [cupula(0.14), "#4A2E1E", "mate", [0.1, 1.23, 0.48]]],
 }); if (fab === 4) M.molino = [...M.molino.filter((q) => q[2] !== "piedra" && !(q[5] === "rueda" && q[4])), ...[0, 1, 2, 3].map((i) => [toro(0.3, 0.035, Math.PI), C.acero, "metal", [Math.cos(i * X) * 0.3, 1.2, -Math.sin(i * X) * 0.3], [Math.PI, i * X, 0], "rueda", [1, 1.5, 1]])];
-  M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; return M; };
+  M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; for (const t of programables) if (M[t] && t !== "robot") M[t] = [...M[t], ...electronica(!MODULOS[t].fuente)]; return M; };
 const cajon = [[caja(0.62, 0.3, 0.62, 0.03), C.clara, "mate", [0, 0.15, 0]], [caja(0.66, 0.06, 0.66, 0.02), C.madera, "mate", [0, 0.27, 0]], [caja(0.66, 0.05, 0.66, 0.02), C.madera, "mate", [0, 0.06, 0]]];
 const granos = (c, c2, n = 9) => Array.from({ length: n }, (_, i) => [esf(0.13, 10, 7), i % 2 ? c : c2, "mate", [((i % 3) - 1) * 0.18, 0.31 + (i === 4 ? 0.07 : 0), (Math.floor(i / 3) - 1) * 0.18], [0, i * 1.3, 0.2], null, [1.15, 0.75, 0.75]]);
 const barrita = (y = 0) => [[caja(0.52, 0.09, 0.34, 0.02), C.choco, "choco", [0.02, y + 0.045, 0]], ...[0, 1].flatMap((i) => [-1, 1].map((z) => [caja(0.13, 0.05, 0.13, 0.02), C.cacao, "choco", [0.06 + i * 0.15, y + 0.1, z * 0.075]])), [caja(0.26, 0.11, 0.37, 0.02), C.rojo, "pintura", [-0.16, y + 0.05, 0]], [caja(0.05, 0.115, 0.375, 0.01), C.laton, "metal", [-0.03, y + 0.05, 0]]];

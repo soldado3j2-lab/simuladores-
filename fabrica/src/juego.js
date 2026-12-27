@@ -3,7 +3,7 @@ import { Sim, DT, DIR, informe, es, contar, contiene, limpiar, usaVar } from "./
 import { FABRICAS, MODULOS, PARES, TURNO, INICIO, NIVELES, PRECIO_NIVEL, GALPON, COLORES, KIT, KIT1, FRUTAS, FIGURAS, PINTURAS, TABLA, puntosDe, CAPAS, frutaN, sensoresDe, kitQuieto, fabDe, vale, etapas, texto, programables } from "./datos.js";
 import { hacerCodigo, correrCodigo } from "./curso.js";
 import { ZONAS, PASOS, DIF, OPCIONAL, zonaPasada, vieneDe } from "./lecciones.js";
-import { dibujarMapa } from "./mapa.js"; import { evaluar } from "./evaluar.js"; import { crearMundo } from "./mundo.js"; import { crearEditor } from "./editor.js"; import { crearCable, PUENTE } from "./cable.js";
+import { dibujarMapa } from "./mapa.js"; import { evaluar } from "./evaluar.js"; import { crearMundo } from "./mundo.js"; import { crearEditor } from "./editor.js"; import { crearSonido } from "./sonido.js"; import { crearBanco } from "./banco.js"; import { lineaDe, programaDe, pinesDe } from "./tablero.js"; import { crearCable, PUENTE } from "./cable.js";
 /* global SOLUCIONES */
 const PROFE = SOLUCIONES, $ = (s) => document.querySelector(s), esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const copia = (x) => JSON.parse(JSON.stringify(x)), pesos = (n) => (n < 0 ? "−$" : "$") + es(Math.abs(n), Number.isInteger(n) ? 0 : 1), CLAVE = PROFE ? "fabricaChocolate.profe" : "fabricaChocolate.v1";
@@ -25,64 +25,68 @@ let fab = av.actual; // la que se ve: la del ejercicio o la propia
 const tx = (t) => texto(t, fab), nom = (t) => tx(MODULOS[t].nombre), numZona = (n) => { const f = fabDe(n); return `Fábrica ${f} · Zona ${FABRICAS[f].zonas.indexOf(n) + 1}`; };
 
 /* ---------- Mundo ---------- */
+const son = crearSonido();
 const kit = kitQuieto(); // lo que marca el kit: controles de la pantalla o placa real
 let W; try { W = crearMundo($("#lienzo")); } catch (e) { console.error(e); $("#escena").innerHTML = '<p style="padding:40px;font-size:20px">Esta computadora no puede mostrar gráficos 3D (WebGL 2). Prueba con Chrome o Edge actualizado, o activa la aceleración por hardware en su configuración.</p>'; throw e; }
 let paso = null, sim, progs, corre = false, vel = 1, elegida = null, obra = null, vistos = 0, ultimaAlarma = 0; // paso = lección actual, o null en Mi fábrica
-const editor = crearEditor({ alCambiar(t) { if (paso) { if (corre) detener(); av.lec[paso.id] = copia(Object.fromEntries(paso.edita.map((k) => [k, progs[k] || []]))); } else delete av.auto[t]; sim.reprogramar(t); guardar(); verKit(); ficha(); W.despertar(); } });
-function reiniciar() { sim = new Sim({ mapa: paso ? paso.mapa || [] : F().mapa, progs, niveles: paso ? {} : F().niveles, fab, hoja: paso ? 0 : F().turnos }); sim.kit = kit; vistos = 0; ultimaAlarma = 0; W.usar(sim); if (elegida) elegida = sim.m.find((m) => m.id === elegida.id) || null; W.marcar(elegida); $("#globos").replaceChildren(); carteles.clear(); }
+const editor = crearEditor({ alCambiar(t) { son.suena("bloque"); if (paso) { if (corre) detener(); av.lec[paso.id] = copia(Object.fromEntries(paso.edita.map((k) => [k, progs[k] || []]))); } else delete av.auto[t]; sim.reprogramar(t); guardar(); verKit(); ficha(); W.despertar(); } });
+/* Taller: el mismo programa, en una línea pequeña con ese módulo solo. No cuenta tiempo ni dinero */
+let banco = null; const enBanco = () => { const t = banco.t, p = { get [t]() { return progs[t]; } }; if (!MODULOS[t].fuente) p.tolvas = programaDe(fab, t, progs[t]); return p; };
+function reiniciar() { if (banco) { sim = new Sim({ mapa: banco.mapa, progs: enBanco(), fab }); const m = sim.m.find((q) => q.id === banco.cual); if (banco.mano) { m.mano2 = true; sim.arrancar(m); } m.frena = banco.frena; } else sim = new Sim({ mapa: paso ? paso.mapa || [] : F().mapa, progs, niveles: paso ? {} : F().niveles, fab, hoja: paso ? 0 : F().turnos }); sim.kit = kit; vistos = 0; ultimaAlarma = 0; W.usar(sim); if (elegida) elegida = sim.m.find((m) => m.id === elegida.id) || null; W.marcar(elegida); $("#globos").replaceChildren(); carteles.clear(); }
 
 /* ---------- Avisos ---------- */
-let tAviso = 0; function aviso(t, mal) { const a = $("#aviso"); a.hidden = !t; a.textContent = tx(t || ""); a.classList.toggle("mal", !!mal); clearTimeout(tAviso); if (t) tAviso = setTimeout(() => { a.hidden = true; }, 5200); }
-const dinero = () => { $("#dinero").hidden = !!paso; $("#dinero").textContent = pesos(Math.floor(F().dinero)); };
-function pagar(n) { if (F().dinero < n) { aviso(`Te faltan ${pesos(Math.ceil(n - F().dinero))}. Trabaja otro turno para ganarlos.`, true); return false; } F().dinero -= n; dinero(); guardar(); return true; }
+let tAviso = 0; function aviso(t, mal) { if (t && mal) son.suena("aviso"); const a = $("#aviso"); a.hidden = !t; a.textContent = tx(t || ""); a.classList.toggle("mal", !!mal); clearTimeout(tAviso); if (t) tAviso = setTimeout(() => { a.hidden = true; }, 5200); }
+const dinero = () => { $("#dinero").hidden = !!paso || !!banco; $("#dinero").textContent = pesos(Math.floor(F().dinero)); };
+function pagar(n) { if (F().dinero < n) { aviso(`Te faltan ${pesos(Math.ceil(n - F().dinero))}. Trabaja otro turno para ganarlos.`, true); return false; } F().dinero -= n; son.suena("compra"); dinero(); guardar(); return true; }
 
 /* ---------- Cambiar de lugar ---------- */
-function abrirFabrica() { if (corre) detener(); paso = null; fab = av.actual; progs = av.progs; elegida = null; obra = null; document.body.className = "libre"; W.pintar(COLORES[F().color].c, fab); W.construir(GALPON[F().galpon], F().nombre, fab); reiniciar(); editor.cerrar(); const m = sim.m.find((q) => q.gen); if (m) elegir(m); pantalla(); }
+function abrirFabrica() { if (corre) detener(); banco = null; paso = null; fab = av.actual; progs = av.progs; elegida = null; obra = null; document.body.className = "libre"; W.pintar(COLORES[F().color].c, fab); W.construir(GALPON[F().galpon], F().nombre, fab); reiniciar(); editor.cerrar(); const m = sim.m.find((q) => q.gen); if (m) elegir(m); pantalla(); }
 /* Cada módulo programado antes llega con el programa del alumno: así la fábrica se arma uniendo sus partes */
 let traidos = []; function traer(g) { const l = []; if (paso.edita && !PROFE) for (const t of paso.edita) if (!g[t]) { const q = vieneDe(paso, t).find((k) => av.hechos[k.id] && av.lec[k.id] && (av.lec[k.id][t] || []).length); if (q) { progs[t] = limpiar(copia(av.lec[q.id][t]), t); l.push(t); } } return l; }
 function abrirPaso(id) {
-  if (corre) detener(); paso = PASOS.find((p) => p.id === id); fab = paso.fab; av.ult = id; guardar(); obra = null; elegida = null; document.body.className = "leccion"; progs = copia(paso.progs || {});
+  if (corre) detener(); banco = null; paso = PASOS.find((p) => p.id === id); fab = paso.fab; av.ult = id; guardar(); obra = null; elegida = null; document.body.className = "leccion"; progs = copia(paso.progs || {});
   const g = av.lec[id]; if (g && paso.edita) for (const t of paso.edita) if (g[t]) progs[t] = limpiar(g[t], t);
   traidos = traer(g || {});
   W.pintar(COLORES[FABRICAS[fab].color].c, fab); W.construir({ w: 10, h: 7 }, `Zona ${FABRICAS[fab].zonas.indexOf(paso.zona) + 1}`, fab); reiniciar(); editor.cerrar(); if (paso.edita) elegir(sim.m.find((m) => m.t === paso.edita[0])); pantalla();
 }
 function pantalla() {
-  document.body.dataset.fab = fab; $("#titulo").textContent = FABRICAS[fab].nombre; document.title = FABRICAS[fab].nombre + (PROFE ? " (profesor)" : "");  $("#bFabrica").toggleAttribute("aria-current", !paso); $("#bLecciones").toggleAttribute("aria-current", !!paso); $("#tienda").hidden = !!paso; $("#iniciar").hidden = !!paso && !paso.meta; W.fantasma(null); $("#obra").hidden = true; aviso(""); boton(); tarjeta(); tienda(); verKit(); ficha(); marcador(); dinero(); encuadrar();
+  document.body.dataset.fab = fab; $("#titulo").textContent = FABRICAS[fab].nombre; document.title = FABRICAS[fab].nombre + (PROFE ? " (profesor)" : "");  $("#banco").hidden = !banco; editor.pines(banco ? pinesDe(banco.t, fab) : []); panel.armar(); $("#bFabrica").toggleAttribute("aria-current", !paso); $("#bLecciones").toggleAttribute("aria-current", !!paso); $("#tienda").hidden = !!paso || !!banco; $("#iniciar").hidden = !!banco || (!!paso && !paso.meta); W.fantasma(null); $("#obra").hidden = true; aviso(""); boton(); tarjeta(); tienda(); verKit(); ficha(); marcador(); dinero(); encuadrar();
 }
-const encuadrar = () => { const v = $("#vista").clientWidth, T = $("#tarjeta"), chico = v < 620; W.encuadrar(T.hidden || chico ? 0 : T.offsetWidth + 14, 0, !!paso); };
+const encuadrar = () => { const v = $("#vista").clientWidth, T = $("#tarjeta"), chico = v < 620; if (banco) return W.enfocar(sim.m.find((m) => m.id === banco.cual), T.hidden || chico ? 0 : T.offsetWidth + 14); W.encuadrar(T.hidden || chico ? 0 : T.offsetWidth + 14, 0, !!paso); };
 const boton = () => { const b = $("#iniciar"); b.textContent = corre ? "■ Detener" : paso ? "▶ Iniciar" : "▶ Iniciar turno"; b.classList.toggle("alto", corre); };
 
 /* ---------- Correr ---------- */
-function iniciar() { if (corre) return detener(); obraFuera(); reiniciar(); corre = true; aviso(""); boton(); ficha(); marcador(); }
+function iniciar() { if (corre) return detener(); obraFuera(); reiniciar(); corre = true; son.suena("marcha"); aviso(""); boton(); ficha(); marcador(); }
 function detener() { corre = false; sim.leds = { r: 0, a: 0, v: 0 }; verLed(); boton(); editor.iluminar(null); W.despertar(); ficha(); }
 let acum = 0, tAnt = 0;
 function bucle(t) {
   requestAnimationFrame(bucle); const dt = Math.min(0.25, (t - tAnt) / 1000 || 0); tAnt = t;
   if (corre) {
-    acum += dt * vel; let n = 0; while (acum >= DT && corre && n++ < 60) { acum -= DT; sim.paso(); if (paso) { const r = evaluar(paso, sim); if (r.gano !== null) finLeccion(r); } else if (sim.t >= TURNO) finTurno(); }
+    acum += dt * vel; let n = 0; while (acum >= DT && corre && n++ < 60) { acum -= DT; sim.paso(); if (banco) panel.anotar(); else if (paso) { const r = evaluar(paso, sim); if (r.gano !== null) finLeccion(r); } else if (sim.t >= TURNO) finTurno(); }
     if (acum > 1) acum = 0; if (corre) { novedades(); marcador(); monitor(); verLed(); if (elegida) editor.iluminar(elegida.bloque); }
   }
+  son.oir(sim, corre, elegida, !!banco); if (banco) panel.pintar();
   W.cuadro(t, corre ? vel : 0); seguir(); if (prueba) medirPrueba(t);
 }
 const globos = [], carteles = new Map();
 function novedades() {
-  for (; vistos < sim.ventas.length; vistos++) { const v = sim.ventas[vistos], m = sim.m.find((q) => q.id === v.id); if (!m || globos.length > 14) continue; const n = document.createElement("span"); n.className = "venta"; n.textContent = v.v ? "+" + pesos(v.v) : "$0"; if (!v.v) n.style.color = "#8E2B17"; const p = W.enPantalla(m, 2.2); if (!p) continue; n.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`; $("#globos").append(n); globos.push(n); setTimeout(() => { n.remove(); globos.splice(globos.indexOf(n), 1); }, 1100); }
-  if (sim.avisos.length > ultimaAlarma) { const a = sim.avisos[sim.avisos.length - 1]; ultimaAlarma = sim.avisos.length; if (!(a.txt.startsWith("Caja incompleta") && paso && (paso.meta.min || 1) < 6) && !(a.txt.startsWith("Tarima incompleta") && paso && (paso.meta.min || 1) < 4)) aviso(a.txt, true); if (elegida && elegida.falla) ficha(); }
+  for (; vistos < sim.ventas.length; vistos++) { const v = sim.ventas[vistos], m = sim.m.find((q) => q.id === v.id); son.venta(v.v); if (!m || globos.length > 14) continue; const n = document.createElement("span"); n.className = "venta"; n.textContent = v.v ? "+" + pesos(v.v) : "$0"; if (!v.v) n.style.color = "#8E2B17"; const p = W.enPantalla(m, 2.2); if (!p) continue; n.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`; $("#globos").append(n); globos.push(n); setTimeout(() => { n.remove(); globos.splice(globos.indexOf(n), 1); }, 1100); }
+  if (sim.avisos.length > ultimaAlarma) { const a = sim.avisos[sim.avisos.length - 1]; ultimaAlarma = sim.avisos.length; const corta = (q, n) => a.txt.startsWith(q) && paso && !banco && (paso.meta.min || 1) < n; if (sim.m.some((m) => m.id === a.id && m.falla === a.txt)) son.suena("averia"); if (!corta("Caja incompleta", 6) && !corta("Tarima incompleta", 4)) aviso(a.txt, true); if (elegida && elegida.falla) ficha(); }
 }
 /* Carteles sobre las máquinas averiadas o sin programa */
 function seguir() {
-  for (const m of sim.m) { const tx = m.falla ? "Averiada" : m.gen && !(progs[m.t] || []).length ? "Sin programa" : ""; let c = carteles.get(m.id); if (!tx) { if (c) { c.remove(); carteles.delete(m.id); } continue; } if (!c) { c = document.createElement("span"); $("#globos").append(c); carteles.set(m.id, c); } if (c.textContent !== tx) { c.textContent = tx; c.className = "cartelito" + (m.falla ? "" : " sin"); } const p = W.enPantalla(m, 3); c.hidden = !p; if (p) c.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; }
+  for (const m of sim.m) { const tx = m.falla ? "Averiada" : m.gen && !m.mano2 && !(sim.progs[m.t] || []).length ? "Sin programa" : ""; let c = carteles.get(m.id); if (!tx) { if (c) { c.remove(); carteles.delete(m.id); } continue; } if (!c) { c = document.createElement("span"); $("#globos").append(c); carteles.set(m.id, c); } if (c.textContent !== tx) { c.textContent = tx; c.className = "cartelito" + (m.falla ? "" : " sin"); } const p = W.enPantalla(m, 3); c.hidden = !p; if (p) c.style.transform = `translate(${p[0].toFixed(1)}px,${p[1].toFixed(1)}px) translate(-50%,-100%)`; }
   for (const [id, c] of carteles) if (!sim.m.some((m) => m.id === id)) { c.remove(); carteles.delete(id); }
 }
 let marcU = ""; function marcador() {
-  let d; if (paso) { if (!paso.meta) d = []; else { const r = evaluar(paso, sim); d = [["Tiempo", Math.max(0, Math.ceil(paso.meta.s - sim.t)) + " s"], [tx({ tarima: "tarimas", caja: "cajas", barra: "barras", pasta: "pastas", pulpa: "frutas", pieza: "figuras", mojada: "figuras", llena: "latas" }[paso.meta.e] || "sacos"), `${r.n} de ${paso.meta.n}`, 1]]; if (sim.derrames) d.push(["Derrames", sim.derrames]); } }
+  let d; if (banco) d = []; else if (paso) { if (!paso.meta) d = []; else { const r = evaluar(paso, sim); d = [["Tiempo", Math.max(0, Math.ceil(paso.meta.s - sim.t)) + " s"], [tx({ tarima: "tarimas", caja: "cajas", barra: "barras", pasta: "pastas", pulpa: "frutas", pieza: "figuras", mojada: "figuras", llena: "latas" }[paso.meta.e] || "sacos"), `${r.n} de ${paso.meta.n}`, 1]]; if (sim.derrames) d.push(["Derrames", sim.derrames]); } }
   else { d = corre || sim.t ? [["Tiempo", Math.max(0, Math.ceil(TURNO - sim.t)) + " s"], ["Ganancia", pesos(Math.round(sim.ganancia)), 1]] : [["Mejor turno", pesos(Math.round(F().record)), 1]]; if (sim.derrames) d.push(["Derrames", sim.derrames]); }
   const h = d.map(([a, b, c]) => `<div${c ? ' class="oro"' : ""}><dt>${a}</dt><dd>${b}</dd></div>`).join(""); if (h !== marcU) $("#marcador").innerHTML = marcU = h;
 }
 
 /* ---------- Finales ---------- */
 function finTurno() {
-  detener(); const g = Math.round(sim.ganancia), q0 = F(), nuevo = g > q0.record, i = informe(sim); q0.dinero = Math.max(0, q0.dinero + g); q0.turnos++; if (g > 0) q0.total += g; if (nuevo) q0.record = g; guardar(); dinero(); marcador();
+  detener(); son.suena("gana"); const g = Math.round(sim.ganancia), q0 = F(), nuevo = g > q0.record, i = informe(sim); q0.dinero = Math.max(0, q0.dinero + g); q0.turnos++; if (g > 0) q0.total += g; if (nuevo) q0.record = g; guardar(); dinero(); marcador();
   const cu = {}; sim.ventas.forEach((v) => { const q = (cu[v.e] ||= { n: 0, v: 0, q: 0 }); q.n++; q.v += v.v; q.q += v.q; }); const col = { trabaja: "#4E9A57", espera: "#8DB8DD", atasco: "#F2B632", averia: "#B23A22" };
   $("#fTit").textContent = nuevo && q0.turnos > 1 ? "¡Nuevo récord de tu fábrica!" : "Fin del turno";
   $("#fCuerpo").innerHTML = `<p class="gran">${pesos(g)}</p><p>Vendiste ${pesos(Math.round(sim.ingresos))} y gastaste ${pesos(sim.gastos)} en ${fab === 4 ? "fruta" : fab === 6 ? "latas y atún" : tx("cacao")}${fab === 3 ? " y en lavar" : fab === 5 ? " y en limpiar colores" : ""}. Tu mejor turno: <b>${pesos(Math.round(q0.record))}</b>.</p><p class="cons">${esc(tx(i.consejo))}</p>${Object.keys(cu).length ? `<table><tr><th>Vendido</th><th>Cantidad</th><th>Calidad</th><th>Dinero</th></tr>${Object.entries(cu).map(([k, q]) => `<tr><td>${etapas(fab)[k].nombre}</td><td>${q.n}</td><td>${Math.round((q.q / q.n) * 100)} %</td><td>${pesos(Math.round(q.v))}</td></tr>`).join("")}</table>` : ""}${porSabor()}${Object.keys(i.tipos).length ? `<table><tr><th>Máquina</th><th>En qué pasó el tiempo</th></tr>${Object.entries(i.tipos).map(([t, q]) => `<tr><td>${nom(t)}${q.n > 1 ? " × " + q.n : ""}</td><td><span class="barrita">${Object.entries(col).map(([k, c]) => `<i style="width:${q[k]}%;background:${c}"></i>`).join("")}</span></td></tr>`).join("")}</table><p class="ley"><span><i style="background:${col.trabaja}"></i>trabaja</span><span><i style="background:${col.espera}"></i>espera</span><span><i style="background:${col.atasco}"></i>atascada</span><span><i style="background:${col.averia}"></i>averiada</span></p>` : ""}`;
@@ -101,9 +105,9 @@ function porFigura() {
 /* Enlatados: cuántas malas se botaron a tiempo y cuántas llegaron al cliente */
 function porLata() { const b = sim.m.reduce((a, m) => a + (m.botadas || 0), 0), v = sim.ventas.filter((q) => q.mal && q.e !== "grano" && q.e !== "llena").length; return b || v ? `<p class="cons">${b ? `La revisión botó ${b} ${b > 1 ? "latas" : "lata"}. ` : ""}${v ? `El cliente recibió ${v} ${v > 1 ? "productos malos" : "producto malo"}.` : "Ninguna lata mala llegó al cliente."}</p>` : ""; }
 function finLeccion(r) {
-  detener(); marcador(); if (!r.gano) { aviso(r.porque, true); ficha(); return; }
+  detener(); marcador(); if (!r.gano) { aviso(r.porque, true); son.suena("pierde"); ficha(); return; }
   const antes = zonaPasada(paso.zona, av.hechos), n = PASOS.indexOf(PASOS.find((p) => p.id === paso.id)), sig = PASOS[n + 1]; premiar();
-  const z = ZONAS.find((q) => q.n === paso.zona), abre = !antes && zonaPasada(paso.zona, av.hechos); $("#fTit").textContent = abre ? `¡Pasaste la zona ${FABRICAS[fab].zonas.indexOf(paso.zona) + 1} de ${FABRICAS[fab].corto.toLowerCase()}!` : "¡Lo lograste!";
+  const z = ZONAS.find((q) => q.n === paso.zona), abre = !antes && zonaPasada(paso.zona, av.hechos); son.suena(abre ? "zona" : "gana"); $("#fTit").textContent = abre ? `¡Pasaste la zona ${FABRICAS[fab].zonas.indexOf(paso.zona) + 1} de ${FABRICAS[fab].corto.toLowerCase()}!` : "¡Lo lograste!";
   const est = PASOS.filter((p) => p.zona === paso.zona && p.meta), hechos = est.filter((p) => av.hechos[p.id]).length; $("#fCuerpo").innerHTML = abre ? `<p class="cons">${z.abre.length ? `Ya puedes comprar en tu fábrica: <b>${z.abre.map(nom).join(", ")}</b>.` : z.gana} ${!fabs()[fab] ? `Primero compra la ${minus(fab)} en «Fábricas».` : !z.abre.length ? "" : "Tus programas de esta zona ya están allá."}</p>` : `<p>Llevas ${hechos} de ${est.length} ejercicios de esta zona.</p>`;
   botones([...(abre && paso.zona === 24 ? [["Ver mi diploma", "si", verDiploma]] : []), ...(sig && (sig.zona === paso.zona || zonaPasada(paso.zona, av.hechos)) ? [["Siguiente", "si", () => abrirPaso(sig.id)]] : []), ["Ir a mi fábrica", sig ? "no" : "si", irFabrica]]); $("#fin").showModal();
 }
@@ -117,6 +121,7 @@ $("#fin").addEventListener("cancel", (e) => { e.preventDefault(); $("#fBot").fir
 /* ---------- Tarjeta ---------- */
 function tarjeta() {
   const T = $("#tarjeta"); T.hidden = false;
+  if (banco) { T.innerHTML = `<p class="z">Taller</p><h2>${esc(nom(banco.t))}</h2><p>El módulo solo, con su placa Arduino. Abajo ves en qué pin va cada sensor y cada motor, y cuándo se activa.</p><p class="hacer"><b>Muévelo a mano para ver qué hace cada bloque, y después prueba tu programa.</b></p><button class="sig">Volver ${paso ? "al ejercicio" : "a mi fábrica"}</button>`; T.querySelector(".sig").onclick = cerrarBanco; return; }
   if (paso) {
     const i = PASOS.findIndex((p) => p.id === paso.id), sig = PASOS[i + 1];
     T.innerHTML = `<p class="z">${numZona(paso.zona)} · ${DIF[paso.tipo]}</p><h2>${esc(tx(paso.tit))}</h2><p>${tx(paso.texto)}</p>${paso.hacer ? `<p class="hacer"><b>${tx(paso.hacer)}</b></p>` : ""}${traidos.length ? `<p class="traido">Ya vienen con tus programas: <b>${traidos.map((t) => nom(t).toLowerCase()).join(", ")}</b>.</p>` : ""}${paso.pista ? `<details><summary>Pista</summary><p>${esc(tx(paso.pista))}</p></details>` : ""}${paso.ops ? `<div class="ops">${paso.ops.map((o, k) => `<button data-o="${k}">${esc(tx(o))}</button>`).join("")}</div><p id="porque" hidden></p><button class="sig" hidden>Siguiente</button>` : ""}`;
@@ -177,14 +182,13 @@ const ID = (k) => "k" + k[1].toUpperCase() + k.slice(2), K = (k) => $("#" + ID(k
 $("#kBots").innerHTML = Object.keys(KIT).filter(esLlave).map((k) => `<button id="${ID(k)}"${k.startsWith("kboton") ? "" : ' class="llave"'}>${{ kboton: "Botón", kboton2: "Botón 2", kcerca: "Obstáculo", kinclina: "Inclinar" }[k]}</button>`).join("");
 $("#kReglas").innerHTML = Object.keys(KIT).filter((k) => !esLlave(k)).map((k) => { const t = KIT[k][0].replace(" del kit", ""); return `<label>${t[0].toUpperCase() + t.slice(1)} <input type="range" id="${ID(k)}" min="0" max="${KIT[k][3]}"><b id="${"v" + ID(k).slice(1)}"></b></label>`; }).join("");
 /* Solo se muestran los controles que hacen falta: los del ejercicio o los que usan los programas de la fábrica */
-const enUso = (f) => sim.m.some((m) => m.gen && f(progs[m.t] || [])), kitUsado = () => { const l = Object.keys(KIT).filter((k) => (paso && (paso.kit || (paso.zona === 9 ? KIT1 : [])).includes(k)) || enUso((p) => usaVar(p, k) || JSON.stringify(p).includes(`"s":"${k}"`))); return l.length ? l : cable.conectada || enUso((p) => contiene(p, "led") || contiene(p, "pito")) ? KIT1 : []; };
+const enUso = (f) => sim.m.some((m) => m.gen && f(sim.progs[m.t] || [])), kitUsado = () => { const l = Object.keys(KIT).filter((k) => (paso && (paso.kit || (paso.zona === 9 ? KIT1 : [])).includes(k)) || enUso((p) => usaVar(p, k) || JSON.stringify(p).includes(`"s":"${k}"`))); return l.length ? l : cable.conectada || enUso((p) => contiene(p, "led") || contiene(p, "pito")) ? KIT1 : []; };
 function pintaKit() { for (const k of Object.keys(KIT)) if (esLlave(k)) K(k).classList.toggle("on", !!kit[k]); else { K(k).value = kit[k]; $("#v" + ID(k).slice(1)).textContent = kit[k] + KIT[k][1]; } }
 function verKit() { const l = kitUsado(), c = cable.datos; $("#kit").hidden = !l.length; for (const k of Object.keys(KIT)) { K(k).disabled = c; (esLlave(k) ? K(k) : K(k).parentElement).hidden = !l.includes(k); } const rojo = enUso((p) => /"l":"[ar]"/.test(JSON.stringify(p))); $("#kLeds").querySelectorAll("[data-l=a],[data-l=r]").forEach((q) => { q.hidden = !rojo; }); $("#kCable").textContent = cable.conectada ? "Desconectar" : "Conectar mi placa"; pintaKit(); }
-let ledU = "", pitoU = 0, audio = null; function verLed() {
+let ledU = "", pitoU = 0; function verLed() {
   cable.leds(sim.leds); const n = JSON.stringify(sim.leds); if (n !== ledU) { ledU = n; $("#kLeds").querySelectorAll("[data-l]").forEach((q) => q.classList.toggle("on", !!sim.leds[q.dataset.l])); }
-  if (sim.pitos !== pitoU) { if (sim.pitos > pitoU) { cable.pito(); if (!cable.conectada) sonar(); const p = $("#kPito"); p.classList.add("on"); setTimeout(() => p.classList.remove("on"), 200); } pitoU = sim.pitos; }
+  if (sim.pitos !== pitoU) { if (sim.pitos > pitoU) { cable.pito(); if (!cable.conectada) son.suena("buzzer"); const p = $("#kPito"); p.classList.add("on"); setTimeout(() => p.classList.remove("on"), 200); } pitoU = sim.pitos; }
 }
-function sonar() { try { audio ||= new AudioContext(); const o = audio.createOscillator(), g = audio.createGain(); o.type = "square"; o.frequency.value = 880; g.gain.value = 0.04; o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.2); } catch { /* sin sonido: queda la nota en la pantalla */ } }
 const cable = crearCable({ alLeer(q) { Object.assign(kit, q); pintaKit(); }, alCambiar(t) { if (!cable.datos) for (const k of Object.keys(KIT)) if (esLlave(k)) kit[k] = 0; $("#kMsj").textContent = t; verKit(); } });
 $("#kCable").onclick = () => cable.tocar();
 for (const k of Object.keys(KIT)) if (!esLlave(k)) K(k).oninput = (e) => { kit[k] = +e.target.value; pintaKit(); }; else if (!k.startsWith("kboton")) K(k).onclick = () => { kit[k] = kit[k] ? 0 : 1; pintaKit(); }; else {
@@ -194,19 +198,30 @@ for (const k of Object.keys(KIT)) if (!esLlave(k)) K(k).oninput = (e) => { kit[k
 $("#kPuente").onclick = () => { $("#puenteTxt").value = PUENTE; $("#puente").showModal(); $("#kCopia").focus(); $("#puenteTxt").scrollTop = 0; };
 $("#kCopia").onclick = async () => { try { await navigator.clipboard.writeText(PUENTE); } catch { $("#puenteTxt").select(); document.execCommand("copy"); } $("#kCopia").textContent = "¡Copiado!"; setTimeout(() => { $("#kCopia").textContent = "Copiar el programa"; }, 2000); };
 function ficha() {
-  monitor(); const F = $("#ficha"), m = elegida, tipos = programables.filter((t) => sim.m.some((q) => q.t === t)), pest = tipos.length > 1 || !m ? `<div class="pest" role="group" aria-label="Máquinas">${tipos.map((t) => `<button data-t="${t}" aria-pressed="${!!m && m.t === t}">${nom(t)}</button>`).join("")}</div>` : "";
+  monitor(); const F = $("#ficha"), m = elegida, tipos = banco ? [banco.t] : programables.filter((t) => sim.m.some((q) => q.t === t)), pest = tipos.length > 1 || !m ? `<div class="pest" role="group" aria-label="Máquinas">${tipos.map((t) => `<button data-t="${t}" aria-pressed="${!!m && m.t === t}">${nom(t)}</button>`).join("")}</div>` : "";
   $("#cuerpo").hidden = !m || !m.gen; $("#solucion").hidden = !(PROFE && paso && paso.edita);
   if (!m) F.innerHTML = `${pest}<h2>${paso && !paso.meta ? "Responde la pregunta" : "Elige una máquina"}</h2><p>${paso && !paso.meta ? "Está en la tarjeta de la izquierda." : "Toca una máquina de la fábrica para ver su programa."}</p>`;
   else {
     const M = MODULOS[m.t], cuantos = sim.m.filter((q) => q.t === m.t).length;
-    F.innerHTML = `${pest}${pest ? "" : `<h2>${nom(m.t)}</h2>`}${m.falla ? `<p class="falla">${esc(tx(m.falla))}</p>` : `<p>${tx(M.que)}</p>`}${m.gen && !puedeEditar(m.t) ? "<p><b>Aquí solo se mira:</b> esta máquina ya está programada.</p>" : ""}${m.gen && cuantos > 1 ? `<p>Las ${cuantos} usan este mismo programa.</p>` : ""}${paso ? (paso.meta && paso.meta.bloques && puedeEditar(m.t) ? `<p>Bloques: <b>${contar(progs[m.t] || [])}</b> de ${paso.meta.bloques}</p>` : "") : `<div class="linea"><button id="fGirar">Girar</button><button id="fMover">Mover</button><button id="fVender">Vender por ${pesos(venta(m.t))}</button></div>`}`;
-    if (!paso) { $("#fGirar").onclick = () => { const q = mapa().find((k) => k.id === m.id); q.d = (q.d + 1) % 4; cambioMapa(); }; $("#fVender").onclick = () => vender(m); $("#fMover").onclick = () => { empezarObra(m.t, m); }; }
+    F.innerHTML = `${pest}${pest ? "" : `<h2>${nom(m.t)}</h2>`}${m.falla ? `<p class="falla">${esc(tx(m.falla))}</p>` : `<p>${tx(M.que)}</p>`}${m.gen && !puedeEditar(m.t) ? "<p><b>Aquí solo se mira:</b> esta máquina ya está programada.</p>" : ""}${m.gen && !banco ? '<button id="fBanco">Probar en el taller</button>' : ""}${m.gen && cuantos > 1 ? `<p>Las ${cuantos} usan este mismo programa.</p>` : ""}${paso ? (paso.meta && paso.meta.bloques && puedeEditar(m.t) ? `<p>Bloques: <b>${contar(progs[m.t] || [])}</b> de ${paso.meta.bloques}</p>` : "") : banco ? "" : `<div class="linea"><button id="fGirar">Girar</button><button id="fMover">Mover</button><button id="fVender">Vender por ${pesos(venta(m.t))}</button></div>`}`;
+    if ($("#fBanco")) $("#fBanco").onclick = () => abrirBanco(m.t);
+    if (!paso && !banco) { $("#fGirar").onclick = () => { const q = mapa().find((k) => k.id === m.id); q.d = (q.d + 1) % 4; cambioMapa(); }; $("#fVender").onclick = () => vender(m); $("#fMover").onclick = () => { empezarObra(m.t, m); }; }
   }
   if (fab === 4 && (paso ? paso.zona > 13 : m && ["meson", "molino", "capas", "tolvas", "tolva"].includes(m.t))) { const b = document.createElement("button"); b.className = "receta"; b.textContent = "Ver las recetas de las frutas"; b.onclick = verFrutas; F.append(b); }
   if (fab === 5 && m && ["cortadora", "troqueladora"].includes(m.t)) { const b = document.createElement("button"); b.className = "receta"; b.textContent = "Ver los planos"; b.onclick = verPlanos; F.append(b); }
   F.querySelectorAll("[data-t]").forEach((b) => { b.onclick = () => elegir(sim.m.find((q) => q.t === b.dataset.t)); });
 }
 $("#solucion").onclick = () => { const s = PROFE[paso.id] || {}; for (const [t, p] of Object.entries(s)) { progs[t] = copia(p); sim.reprogramar(t); } const m = elegida; editor.cerrar(); elegir(m); aviso("Solución cargada en todas las máquinas de este ejercicio."); };
+
+/* ---------- Taller ---------- */
+const panel = crearBanco({ $, esc, tx, son, estado: () => ({ banco, sim, corre, fab, m: banco && sim.m.find((q) => q.id === banco.cual) }),
+  marcha() { if (corre && !banco.frena) return; banco.frena = false; const m = sim.m.find((q) => q.id === banco.cual); if (corre) m.frena = false; else iniciar(); },
+  paro() { if (corre) { detener(); son.suena("paro"); } },
+  unPaso() { const nuevo = !corre || sim.m.find((q) => q.id === banco.cual).falla; banco.frena = true; if (nuevo) { if (corre) detener(); iniciar(); } const m = sim.m.find((q) => q.id === banco.cual); if (nuevo) return; if (!m.frena) m.frena = true; else m.permiso = true; },
+  modo(mano) { if (corre) detener(); banco.mano = mano; banco.frena = false; reiniciar(); elegir(sim.m.find((q) => q.id === banco.cual)); aviso(""); },
+  orden(b) { let m = sim.m.find((q) => q.id === banco.cual); if (!corre || m.falla) { if (corre) detener(); iniciar(); m = sim.m.find((q) => q.id === banco.cual); m.gen.next(); } if (m.cola.length < 6) m.cola.push(b); } });
+function abrirBanco(t) { if (corre) detener(); obraFuera(); banco = { t, mano: false, frena: false, ...lineaDe(t, fab) }; document.body.className = "leccion"; W.construir({ w: 10, h: 7 }, "Taller", fab); elegida = null; reiniciar(); elegir(sim.m.find((m) => m.id === banco.cual)); pantalla(); }
+function cerrarBanco() { const t = banco.t; if (corre) detener(); banco = null; elegida = null; document.body.className = paso ? "leccion" : "libre"; if (paso) W.construir({ w: 10, h: 7 }, `Zona ${FABRICAS[fab].zonas.indexOf(paso.zona) + 1}`, fab); else W.construir(GALPON[F().galpon], F().nombre, fab); reiniciar(); elegir(sim.m.find((m) => m.t === t)); pantalla(); }
 
 /* ---------- Tienda y construcción ---------- */
 const mapa = () => F().mapa, venta = (t) => Math.floor(MODULOS[t].precio * 0.8);
@@ -250,12 +265,12 @@ L.addEventListener("pointermove", (e) => {
 addEventListener("pointerup", (e) => {
   W.ctl.enabled = true; if (!toque) return; const q = toque; toque = null; const quieto = Math.hypot(e.clientX - q.x, e.clientY - q.y) < 7;
   if (obra) { if (q.dibujo) { const o = q.c && ocupada(q.c.x, q.c.y); if (q.c && !o) poner(q.c.x, q.c.y, obra.d); } else if (quieto && q.c) poner(q.c.x, q.c.y, obra.d); else if (quieto) aviso("Ahí no hay espacio de la fábrica."); return; }
-  if (quieto && e.target === L) { const m = W.tocada(e.clientX, e.clientY); if (m && (!paso || m.gen)) elegir(m); else if (!paso) elegir(null); }
+  if (quieto && e.target === L && !banco) { const m = W.tocada(e.clientX, e.clientY); if (m && (!paso || m.gen)) elegir(m); else if (!paso) elegir(null); }
 });
 L.addEventListener("pointerleave", () => W.fantasma(null)); L.addEventListener("contextmenu", (e) => { e.preventDefault(); });
 const rotar = () => { if (obra) { obra.d = (obra.d + 1) % 4; aviso(`Ahora apunta ${["a la derecha", "hacia el frente", "a la izquierda", "hacia el fondo"][obra.d]}.`); } };
 $("#rotar").onclick = rotar; $("#noObra").onclick = obraFuera;
-addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" || document.querySelector("dialog[open]")) return; if (e.key === "r" || e.key === "R") { if (obra) rotar(); else if (!paso && elegida) $("#fGirar").click(); } else if (e.key === "Escape") obraFuera(); });
+addEventListener("keydown", (e) => { if (e.target.tagName === "INPUT" || document.querySelector("dialog[open]")) return; if (e.key === "r" || e.key === "R") { if (obra) rotar(); else if (!paso && !banco && elegida) $("#fGirar").click(); } else if (e.key === "Escape") obraFuera(); });
 
 /* ---------- Mejoras ---------- */
 function mejoras() {
@@ -279,7 +294,7 @@ function verMapa() {
   $("#mapaN").querySelectorAll("[data-f]").forEach((g) => { g.onclick = () => { const l = FABRICAS[g.dataset.f].zonas; zonaVista = l.find((n) => !zonaPasada(n, av.hechos)) || l[0]; verMapa(); }; });
   $("#mapaN").querySelectorAll("[data-z]").forEach((g) => { const ir = () => { zonaVista = +g.dataset.z; verMapa(); $(`#mapaN [data-z="${zonaVista}"]`).focus({ preventScroll: true }); }; g.onclick = ir; g.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ir(); } }; });
 }
-$("#bFabrica").onclick = () => { if (paso) irFabrica(); }; $("#bFabricas").onclick = verFabricas;
+$("#bFabrica").onclick = () => { if (paso || banco) irFabrica(); }; $("#bFabricas").onclick = verFabricas;
 /* ---------- El diploma ---------- */
 function verDiploma() {
   const hoja = () => { const Q = fabs(), l = PASOS.filter((p) => av.hechos[p.id]), n = (t) => l.filter((p) => p.tipo === t).length; $("#dHoja").innerHTML = `<h2>Diploma de automatización</h2><p>Este diploma es para</p><p class="nom" id="dNom">${esc(av.quien || "") || "&nbsp;"}</p><p>por programar seis fábricas: chocolate, café, jugos, helados, juguetes y enlatados.<br>Usó repeticiones, variables, sensores, decisiones, funciones, señales, listas y control con cuentas.</p><div>${["brazoxy", "robot", "brazoang", "cinta"].map((t) => `<img src="${W.fotos[t]}" alt="">`).join("")}</div><div class="logros"><span><b>${l.length} de ${PASOS.length}</b>pasos hechos</span>${[["dificil", "difíciles ★"], ["extremo", "extremos ★★"]].map(([t, q]) => (n(t) ? `<span><b>${n(t)}</b>${q}</span>` : "")).join("")}${Object.values(Q).some((q) => q && q.record) ? `<span><b>${pesos(Math.round(Math.max(...Object.values(Q).map((q) => (q ? q.record : 0)))))}</b>mejor turno</span>` : ""}</div><p>${new Date().toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" })}</p><div class="firmas"><span>Estudiante</span><span>Docente</span></div>`; };
@@ -301,6 +316,7 @@ $("#comparar").onclick = async () => {
   $("#puestos").innerHTML = (r.length ? `<table><tr><th>Puesto</th><th>Nombre</th>${Object.values(FABRICAS).map((f) => `<th>${f.corto}</th>`).join("")}<th>Total por turno</th><th>Invertido</th></tr>${r.map((q, i) => `<tr><td>${i + 1}</td><td>${esc(q.quien)}</td>${Object.keys(FABRICAS).map((k) => `<td>${q.fab[k] === undefined ? "–" : pesos(q.fab[k])}</td>`).join("")}<td><b>${pesos(q.total)}</b></td><td>${pesos(q.inversion)}</td></tr>`).join("")}</table>` : "") + (malos.length ? `<p class="cons">No se pudo leer el código ${malos.join(", ")}. Pide que lo copien otra vez completo.</p>` : l.length ? "" : `<p class="cons">Pega al menos un código.</p>`);
 };
 $("#iniciar").onclick = iniciar;
+const sonBoton = () => { const n = son.nivel, b = $("#son"), t = "Sonido: " + ["apagado", "suave", "fuerte"][n]; b.title = t; b.setAttribute("aria-label", t); b.innerHTML = `<svg viewBox="0 0 28 24" width="25" height="21" aria-hidden="true"><path d="M3 9h5l6-5v16l-6-5H3z" fill="#3B2618"/><g fill="none" stroke="#3B2618" stroke-width="2.4" stroke-linecap="round">${n ? '<path d="M18 9q2.500 3 0 6"/>' : '<path d="M18 9l6 6M24 9l-6 6"/>'}${n > 1 ? '<path d="M21.500 5.500q5.500 6.500 0 13"/>' : ""}</g></svg>`; }; sonBoton(); $("#son").onclick = () => { son.cambiar(); sonBoton(); };
 $("#vel").onclick = () => { vel = vel === 1 ? 2 : vel === 2 ? 4 : 1; $("#vel").textContent = "×" + vel; };
 $("#gIzq").onclick = () => W.girar(-0.4); $("#gDer").onclick = () => W.girar(0.4); $("#zMas").onclick = () => W.zoom(0.85); $("#zMen").onclick = () => W.zoom(1.18); $("#cIni").onclick = encuadrar;
 $("#verCod").onclick = () => { const c = $("#codigo"); c.hidden = !c.hidden; $("#verCod").setAttribute("aria-pressed", !c.hidden); };
@@ -316,4 +332,4 @@ function pruebaVelocidad() {
 function medirPrueba(t) { if (!prueba.t0) { prueba.t0 = t; prueba.n = 0; prueba.d0 = t; } prueba.n++; if (t - prueba.d0 > 20000) { const f = prueba.n / ((t - prueba.d0) / 1000), n = W.calidad; prueba = null; detener(); $("#fTit").textContent = "Resultado de esta computadora"; $("#fCuerpo").innerHTML = `<p class="gran">${Math.round(f)} cuadros por segundo</p><p class="cons">${f >= 40 ? "Va muy bien, incluso con la fábrica llena." : f >= 24 ? "Se puede jugar bien con la fábrica llena." : "Va lenta con la fábrica llena. Avísale al profesor este resultado."}</p><p>Calidad de imagen usada: ${["alta", "media", "sin sombras", "baja"][n]}. Se ajusta sola.</p>`; botones([["Ir a mi fábrica", "si", abrirFabrica]]); $("#fin").showModal(); } }
 
 document.fonts.load('800 40px "Baloo 2"').catch(() => {}).then(() => { if (location.hash === "#velocidad") { W.pintar(COLORES.menta.c); sim = new Sim({ mapa: [] }); pruebaVelocidad(); } else abrirFabrica(); requestAnimationFrame(bucle); });
-window.__fabrica = { evaluar: () => (paso && paso.meta ? evaluar(paso, sim).gano : null), get sim() { return sim; }, get paso() { return paso; }, get kit() { return kit; }, av, W, PASOS, abrirPaso, abrirFabrica, codigo: () => hacerCodigo(av.quien || "Yo", fabs(), av.progs) };
+window.__fabrica = { son, get banco() { return banco; }, abrirBanco, evaluar: () => (paso && paso.meta && !banco ? evaluar(paso, sim).gano : null), get sim() { return sim; }, get paso() { return paso; }, get kit() { return kit; }, av, W, PASOS, abrirPaso, abrirFabrica, codigo: () => hacerCodigo(av.quien || "Yo", fabs(), av.progs) };

@@ -6,7 +6,7 @@ const CONTROL = [["esperar", "esperar", "Se queda quieta los segundos que digas.
 const copia = (x) => JSON.parse(JSON.stringify(x));
 
 export function crearEditor({ alCambiar }) {
-  let tipo = null, prog = [], fijo = false, atras = [], adelante = [], conRepetir = true, conVars = false, conSi = false, conRHasta = false, conKit = false, conKit2 = false, conSenal = false, conYO = false, conMio = false, conFrutas = false, conHoja = false, conCuenta = false, sino = null, fab = 1, sel = [], verTodo = false, todos = () => ({});
+  let tipo = null, prog = [], fijo = false, atras = [], adelante = [], conRepetir = true, conVars = false, conSi = false, conRHasta = false, conKit = false, conKit2 = false, conSenal = false, conYO = false, conMio = false, conFrutas = false, conHoja = false, conCuenta = false, sino = null, fab = 1, sel = [], verTodo = false, pines = [], todos = () => ({});
   const zona = $("#programa"), paleta = $("#paleta"), linea = document.createElement("div"); linea.className = "aqui";
   const propios = () => prog.filter((b) => b.a === "mio"), libre = () => { for (let i = 1; ; i++) if (!propios().some((b) => b.f === "bloque" + i)) return "bloque" + i; };
   const todosB = (l, f) => l.forEach((b) => { f(b); for (const k of ["c", "d"]) if (Array.isArray(b[k])) todosB(b[k], f); });
@@ -53,6 +53,8 @@ export function crearEditor({ alCambiar }) {
   function codigo() {
     const P = todos(), ts = verTodo ? Object.keys(P) : [tipo], L = [];
     if (verTodo) { L.push("<i>// Código maestro: una parte por cada tipo de máquina</i>", "void loop() {", ...ts.map((t) => `  trabajar_${t}();`), "}", ""); }
+    /* Si el programa usa el kit no se ponen: esos pines son de la placa del alumno, y se confundirían con los del módulo */
+    if (!verTodo && pines.length && !/"(k[a-z]+\d?|led|pito|lee)"/.test(JSON.stringify(prog))) L.push(...pines.map((q) => esc(q).replace(/^(\/\/.*)$/, "<i>$1</i>").replace(/\b(const|void|int)\b/g, "<b>$1</b>").replace(/= (A?\d+);/, "= <u>$1</u>;")));
     for (const t of ts) L.push(...codigoDe(t, P[t] || []).map((q) => esc(q.t).replace(/\b(void|int|for|while|if|else)\b/g, "<b>$1</b>").replace(/(?<!&#?)\b(\d+)\b/g, "<u>$1</u>")), "");
     for (const t of ["senal = <u>0</u>;  //", "MORA = <u>1</u>,", "int hoja[<u>12</u>];"]) { const s1 = L.findIndex((q) => q.includes(t)); for (let i = L.length; i-- > s1 + 1;) if (s1 >= 0 && L[i] === L[s1]) L.splice(i, 1); } /* la señal se declara una sola vez */
     $("#cpp").innerHTML = L.join("\n"); $("#verTodo").setAttribute("aria-pressed", verTodo);
@@ -106,6 +108,8 @@ export function crearEditor({ alCambiar }) {
   let ilum = null;
   return {
     abrir(t, p, opc = {}) { tipo = t; prog = p; fijo = !!opc.fijo; conRepetir = opc.repetir !== false; conVars = !!opc.vars; conSi = !!opc.si; conRHasta = !!opc.rhasta; conKit = !!opc.kit; conKit2 = !!opc.kit2; conSenal = !!opc.senal; conYO = !!opc.yo; conMio = !!opc.mio; conFrutas = !!opc.frutas; conHoja = !!opc.hoja; conCuenta = !!opc.cuenta; sino = null; fab = opc.fab || 1; todos = opc.todos || (() => ({ [t]: prog })); atras = []; adelante = []; sel = []; pintar(); },
+    /* En el taller el código empieza con los pines de la placa del módulo */
+    pines(l) { pines = l; if (tipo) codigo(); },
     cerrar() { tipo = null; }, get tipo() { return tipo; },
     /* Ilumina el bloque que está corriendo la máquina elegida */
     iluminar(b) { if (b === ilum && (!b || zona.querySelector(".corre"))) return; ilum = b; zona.querySelectorAll(".corre").forEach((q) => q.classList.remove("corre")); if (!b) return; const busca = (l, cam) => { for (let i = 0; i < l.length; i++) { const id = cam === "" ? String(i) : cam + "." + i; if (l[i] === b) return id; for (const [l2, c2] of [[l[i].c, id], [l[i].d, id + "d"]]) if (Array.isArray(l2)) { const r = busca(l2, c2); if (r) return r; } } }; const id = busca(prog, ""), n = id && zona.querySelector(`[data-b="${id}"]`); if (n) n.classList.add("corre"); },
