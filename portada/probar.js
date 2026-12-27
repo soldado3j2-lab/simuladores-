@@ -37,12 +37,16 @@ srv.listen(0, async () => {
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* enlaces cortos y tamaños de pantalla */
-        const p = await nueva(); for (const u of ["octavo", "atenas", "intiyan"]) await llega(p, u, "/dist/web/"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html");
+        const p = await nueva(); for (const u of ["octavo", "atenas", "intiyan"]) await llega(p, u, "/dist/web/"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html"); await llega(p, "kipu", "kipu-ecuador.html");
         for (const [w, h] of [[390, 844], [1024, 640]]) { const q = await nueva(w, h); for (const u of ["", "profe/"]) { await q.goto(B + u); await q.waitForTimeout(200); ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `/${u} cabe en ${w} px`); if (FOTOS) await q.screenshot({ path: path.join(FOTOS, `${u ? "profe" : "portada"}-${w}.png`), fullPage: true }); }
           for (const [u, n] of [["octavo-", "aprende-a-programar/dist/web/"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
     ]);
+    /* Kipu por el Ecuador: va aparte porque su mapa 3D es pesado sin tarjeta gráfica. Los clics se dan desde la página para no esperar cada cuadro */
+    { const p = await nueva(700, 420); await p.goto(B); await p.click("text=Kipu por el Ecuador"); await p.waitForURL(/kipu-ecuador\.html/); await p.waitForTimeout(1000); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#bplay").isVisible(), "Kipu abre su mapa y tiene «← Juegos»"); await foto(p, "kipu");
+      ok(await p.evaluate(() => { document.getElementById("bplay").click(); return L.id === "c1"; }), "Kipu: «Jugar» abre el primer nivel"); await p.evaluate(() => document.getElementById("bhome").click()); ok(await p.locator("#aJuegos").isVisible(), "Kipu: con la provincia abierta también se puede volver");
+      await p.evaluate(() => document.getElementById("aJuegos").click()); await p.waitForURL(B); ok(true, "de Kipu se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas); }
   } catch (e) { ok(false, e.message); }
   await b.close(); srv.close(); console.log("Pruebas de la portada que fallan: " + mal); process.exit(mal ? 1 : 0);
 });
