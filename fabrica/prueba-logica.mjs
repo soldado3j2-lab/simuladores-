@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 import { Sim, informe, contar, limpiar, codigoDe, reconocer } from "./src/sim.js";
 import { manos } from "./prueba-kit.mjs";
-import { PASOS } from "./src/lecciones.js";
+import { PASOS, vieneDe } from "./src/lecciones.js";
 import { hacerCodigo, correrCodigo } from "./src/curso.js";
 import { evaluar } from "./src/evaluar.js";
 import { TURNO, FABRICAS, FIGURAS } from "./src/datos.js";
@@ -69,5 +69,12 @@ if (existsSync(f)) { const S = JSON.parse(readFileSync(f, "utf8")), pr = { ...P,
     let antes = 0; for (const k of Object.keys(FIGURAS)) { const a = H(v(["cortadora", ...Z]), { cortadora: corta(k) }).ganancia, b = H(v(["troqueladora", ...Z]), { troqueladora: [{ a: "troquelar", fg: k }] }).ganancia, c = H(["cortadora", ...Z], { cortadora: corta(k) }).ganancia; ok(a > antes && b < a && c < a, `Juguetes, ${k}: cortadora $${a.toFixed(0)}, troqueladora $${b.toFixed(0)}, sin ventanilla $${c.toFixed(0)}`); antes = a; }
     const a = H(v(["cortadora", "cinta", "pintadora", "cinta", "hornop"]), { cortadora: corta("cubo") }).ganancia, b = H(v(["cortadora", "cinta", "pintadora", "cinta", "ventilador"]), { cortadora: corta("cubo") }).ganancia; ok(a > b, `horno de pintura $${a.toFixed(0)}, ventilador $${b.toFixed(0)}`); }
 }
+/* Enlatados: cada estación deja más dinero, programarlas rinde más que la máquina fácil, y revisar vale la pena */
+if (existsSync(f)) { const S = JSON.parse(readFileSync(f, "utf8")), pr = { ...P, ...S["24e"], tolvas: S["5f1"].tolvas, enlatadora: [A("enlatar")], rayos: [A("revisar")], paletizador: [R(4, A("apilar")), A("entregar")] };
+  const H = (...l) => new Sim({ fab: 6, mapa: linea([...l.flatMap((t) => [t, "cinta"]), "camion"]), progs: pr }).correr(TURNO), T3 = ["almacen", "llenado", "tapado"], R4 = [...T3, "revision"], di = (n, q) => `Enlatados, ${n}: $${q.ganancia.toFixed(0)}`; let antes = 0;
+  for (const [n, l] of [["con tapado", T3], ["con revisión", R4], ["en cajas", [...R4, "brazoxy"]], ["en tarimas", [...R4, "brazoxy", "brazoang"]]]) { const q = H(...l); ok(q.ganancia > antes && !q.m.some((m) => m.falla), di(n, q)); antes = q.ganancia; }
+  const e = H("tolvas", "enlatadora", "rayos", "brazo", "paletizador"), s = H(...T3, "brazoxy"); ok(e.ganancia < antes, di("con las máquinas fáciles hasta la tarima", e)); ok(s.ganancia < H(...R4, "brazoxy").ganancia, di("en cajas sin revisar", s)); }
+/* El programa de cada módulo pasa al ejercicio donde se une */
+{ const de = (id, t) => vieneDe(PASOS.find((p) => p.id === id), t)[0]?.id; ok(de("21u", "almacen").startsWith("20") && de("21u", "llenado").startsWith("21") && de("24m", "revision") === "23u" && !vieneDe(PASOS.find((p) => p.id === "24e"), "revision").some((q) => q.id === "23m" || q.id === "23d"), "los módulos llegan con el programa más reciente que sirve"); ok(["2e", "5e", "13e"].every((i) => PASOS.find((p) => p.id === i).edita.every((t) => !de(i, t))) && de("19e", "cortadora") && !!de("24e", "brazoang"), "de la quinta fábrica en adelante, la última zona recibe los módulos"); }
 { const mapa = []; for (let y = 0; y < 11; y++) linea(["tolva", "cinta", "horno", "cinta", "molino", "cinta", "moldeadora", "cinta", "brazo", "cinta", "cinta", "cinta", "cinta", "cinta", "cinta", "camion"]).forEach((m) => mapa.push({ ...m, id: m.id + "_" + y, y })); const s = new Sim({ mapa, progs: { ...P, tolva: [A("soltar"), W(3)] } }), t = performance.now(); s.correr(TURNO); const ms = performance.now() - t; ok(ms / (TURNO * 20) < 0.5, `galpón lleno (${mapa.length} módulos): ${(ms / (TURNO * 20)).toFixed(3)} ms por turno del código maestro`); }
 console.log(mal ? `\n${mal} fallos` : "\n0 fallos"); process.exit(mal ? 1 : 0);

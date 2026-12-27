@@ -4,8 +4,10 @@ import { etapas, FRUTA, FIGURAS } from "./datos.js";
 /* Con «figs» se piden tantas de cada figura: las que sobran de una no completan a otra */
 const cuenta = (g, l) => (g.figs ? { length: Object.entries(g.figs).reduce((a, [k, n]) => a + Math.min(n, l.filter((v) => v.fr === k).length), 0) } : l);
 export function evaluar(paso, s) {
-  const g = paso.meta, bien = cuenta(g, s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.sab || 1) >= (g.sab || 1) && (v.n || 1) >= (g.min || 1) && (!g.fig || v.fr === g.fig) && (!g.ped || v.ped === 1) && (!g.par || v.fr === g.par[v.col]))).length, fin = s.t >= g.s - 1e-9;
+  const g = paso.meta, bien = cuenta(g, s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.sab || 1) >= (g.sab || 1) && (v.n || 1) >= (g.min || 1) && (!g.fig || v.fr === g.fig) && (!g.ped || v.ped === 1) && (!g.en || v.id === g.en) && (!g.par || v.fr === g.par[v.col]))).length, fin = s.t >= g.s - 1e-9;
   if (g.va) { const mal = s.ventas.find((v) => g.va[v.id] && v.c !== g.va[v.id]); if (mal) return { n: bien, gano: false, porque: `Llegó un mango ${FRUTA.nombre[mal.c]} al camión de los ${FRUTA.nombre[g.va[mal.id]]}s.` }; }
+  if (g.limpia && s.ventas.some((v) => v.mal)) return { n: bien, gano: false, porque: "Se escapó una lata mala: estaba golpeada, mal cerrada o casi vacía." };
+  if (g.pura) { const v = s.ventas.find((q) => q.id === g.en && q.q < 1); if (v) return { n: bien, gano: false, porque: "Al camión de adelante llegó una lata con un peso que no es." }; if (bien >= g.n && s.ventas.filter((q) => q.id !== g.en).length < g.aparte) return { n: g.n - 1, gano: s.t >= g.s - 1e-9 ? false : null, porque: "Falta mandar a la derecha las latas buenas que tienen otro peso." }; }
   const larga = g.bloques && paso.edita.find((t) => contar(s.progs[t] || []) > g.bloques);
   if (larga) return { n: bien, gano: false, porque: `Usaste ${contar(s.progs[larga])} bloques en una máquina y el máximo es ${g.bloques}. ¿Qué puedes repetir?` };
   if (g.derrames !== undefined && s.derrames > g.derrames) return { n: bien, gano: false, porque: s.derrames === 1 ? "Se derramó un producto. Espera un poco más entre saco y saco." : `Se derramaron ${s.derrames} productos. Espera un poco más entre saco y saco.` };

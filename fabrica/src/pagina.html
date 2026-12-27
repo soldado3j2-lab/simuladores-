@@ -4,7 +4,7 @@
 /*ESTILO*/</style></head><body>
 <header>
   <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 35V18l9 6v-6l9 6v-6l9 6V6h5v29z" fill="#C8425F" stroke="#3B2618" stroke-width="3" stroke-linejoin="round"/><path d="M11 30h4M20 30h4" stroke="#FFE7B8" stroke-width="3.5" stroke-linecap="round"/></svg><span id="titulo">Fábrica de chocolate</span></h1>
-  <nav aria-label="Lugares"><button id="bLecciones">Aprender</button><button id="bFabrica">Mi fábrica</button><button id="bFabricas">Fábricas</button></nav>
+  <nav aria-label="Lugares"><button id="bLecciones">Mapa</button><button id="bFabrica">Mi fábrica</button><button id="bFabricas">Fábricas</button></nav>
   <p id="dinero" title="Tu dinero"></p>
   <button id="iniciar"></button>
 </header>
@@ -36,7 +36,7 @@
     </div>
   </aside>
 </main>
-<dialog id="lecciones" aria-labelledby="lTit"><h2 id="lTit">Aprender</h2><p>Pasa una zona con sus ejercicios fáciles y el medio. Difícil ★ y extremo ★★ son opcionales. Aquí no se gasta dinero: las máquinas ya están listas para programarlas.</p><div id="zonas"></div><form method="dialog"><button class="si">Cerrar</button></form></dialog>
+<dialog id="lecciones" aria-labelledby="lTit"><div class="cabM"><h2 id="lTit">Mapa de niveles</h2><p>Toca una parada para ver sus ejercicios. Aquí no se gasta dinero: las máquinas ya están listas.</p><form method="dialog"><button class="si">Cerrar</button></form></div><div class="dosM"><div id="mapaN"></div><div id="zonas"></div></div></dialog>
 <dialog id="fin" aria-labelledby="fTit"><h2 id="fTit"></h2><div id="fCuerpo"></div><div class="botones" id="fBot"></div></dialog>
 <dialog id="mejoras" aria-labelledby="mTit"><h2 id="mTit">Mejorar la fábrica</h2><div id="mCuerpo"></div><form method="dialog"><button class="si">Listo</button></form></dialog>
 <dialog id="fabricas" aria-labelledby="gTit"><h2 id="gTit">Tus fábricas</h2><div id="gCuerpo"></div><h3>Competencia del curso</h3><p>Escribe tu nombre o el de tu grupo, copia el código y entrégaselo a tu profesor.</p><div class="fila"><input id="quien" maxlength="40" placeholder="Nombre o grupo" aria-label="Nombre o grupo" autocomplete="off"><button id="copiar">Copiar mi código</button></div><details id="tablaC"><summary>Comparar fábricas</summary><p><label for="codigos">Pega aquí los códigos, uno por línea. El juego corre un turno de cada uno.</label></p><textarea id="codigos" rows="4" spellcheck="false"></textarea><button id="comparar">Ver quién gana más</button><div id="puestos" role="status"></div></details><form method="dialog"><button class="si">Cerrar</button></form></dialog>

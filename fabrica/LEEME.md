@@ -1,4 +1,4 @@
-# Fábricas 3D: chocolate, café, jugos, helados y juguetes (3.º BGU)
+# Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -15,6 +15,7 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/lecciones.js`, `src/evaluar.js` | Las zonas con sus ejercicios, y si se cumplió la meta |
 | `src/modelos.js`, `src/mundo.js` | Los modelos 3D (hechos con formas) y cómo se dibujan |
 | `src/editor.js`, `src/juego.js` | Los bloques, y la pantalla con la tienda, los turnos y las lecciones |
+| `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
 | `src/curso.js` | La competencia: hace el código de una fábrica y, con ese código, corre su turno |
@@ -24,7 +25,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 
 ## Dos lugares distintos
 
-- **Aprender:** no hay dinero. Las máquinas de cada zona ya están puestas y se programan parte por parte.
+- **Mapa:** no hay dinero. Se toca una parada (una zona) y a la derecha salen sus ejercicios; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
 - **Mi fábrica:** aquí sí hay dinero. Empieza con una tolva, cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
 
 | Fábrica | Zonas | Qué cambia |
@@ -34,6 +35,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 3. Jugos ($4000, se paga con la caja de la 2) | Si… si no · Dos límites · Seguidor de línea · Kit | La fruta llega mezclada: hay que separarla. Un robot lleva los pedidos al supermercado, que paga 30 % más |
 | 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas |
 | 5. Juguetes ($16000, se paga con la caja de la 4) | Dibujar el corte (movimientos relativos) · La hoja de pedidos (listas) · La temperatura justa (control con cuentas) · La fábrica inteligente | El alumno dibuja la figura con números. Los clientes piden colores en orden. Termina con el proyecto final y un diploma para imprimir |
+| 6. Enlatados ($24000, se paga con la caja de la 5) | El almacén · El llenado · El tapado · La revisión · Toda la fábrica | Se programa **cada módulo solo** y luego se une a la fábrica, con sensores que avisan cuando la lata llega a la estación |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -50,6 +52,9 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | Cortar | Troqueladora $1500: se escoge la figura, pierde 10 % | Cortadora $520: se dibuja cada figura en una tabla de 8 × 6 |
 | Secar la pintura | Ventilador $260: un bloque, lento | Horno de pintura $720: casi tres veces más rápido, si se corrige la potencia |
 | Vender juguetes | Camión $30 | Ventanilla $650: de 0,8 a 1,6 veces, según cuántos colores son los de la hoja |
+| Traer latas | Tolva: cada lata cuesta $5 | Brazo del almacén $460: estante de 3 × 2, cada lata cuesta $2 |
+| Llenar y tapar latas | Enlatadora automática $2600: un bloque, pierde 10 % | Estación de llenado $540 y estación de tapado $620 |
+| Revisar latas | Túnel de rayos X $1300: un bloque | Estación de revisión $420: peso, golpe y fuga |
 | Apilar | Paletizador $1500: un bloque | Brazo por ángulos $690: base y altura en grados, 2 lugares y 2 pisos |
 
 **La fruta** llega siempre en el mismo orden (6 maduras, 2 verdes y 2 dañadas de cada 10). Una dañada en el exprimidor cuesta $12 de lavado; una verde deja
@@ -84,6 +89,20 @@ otro orden, al revés o en pedazos. Con 60 % de parecido sale una figura mala, y
 La hoja de pedidos (`HOJAS`) tiene 12 lugares y cambia en cada turno; en la competencia todos usan la misma. Al horno de pintura le entra aire frío o caliente cada
 18 segundos: en 40 segundos salen 11 buenas de 22 con potencia fija, 17 de 26 prendiendo y apagando, y 27 de 27 con la cuenta.
 
+**Los enlatados** (`LATA`, en `datos.js`). Una lata buena pesa de 150 a 170 g y su cierre está entre 95 y 125. Una mala que llega a la tienda no se paga y
+cuesta $30; una caja con latas malas vale 40 %. Por turno, con una sola línea y los programas de `soluciones.json`:
+
+| Línea | Ganancia por turno |
+|---|---|
+| Almacén, llenado y tapado | $5614 |
+| + revisión | $6154 |
+| + cajas de 6 | $7699 (sin revisión, $4459) |
+| + tarimas | $9399 |
+| Solo máquinas fáciles, hasta la tarima | $4051 |
+
+**De módulo a fábrica:** en los ejercicios «Únelo» y en la última zona, cada máquina llega con el último programa que el alumno ganó con ella (`vieneDe`, en
+`lecciones.js`). Pasa en las fábricas 5 y 6; en las cuatro primeras la última zona se programa desde cero, para practicar.
+
 **Bloques que se abren con la fábrica 5:** «poner x en la hoja, lugar n» (en Arduino, `hoja[n - 1]`) y «poner x en» una cuenta (+, −, ×, ÷).
 
 **Bloques que se abren con la fábrica 4:** «mi bloque» (una función con x, y), «y / o» en cualquier condición, y la **señal**: un número que ven todas las
@@ -103,7 +122,7 @@ por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de 
 
 - **Código maestro:** 20 turnos por segundo, sin electrónica y sin azar. Cada máquina corre el programa de su tipo como un generador: un `esperar` no
   detiene a las otras. Dos hornos usan el mismo programa. El mismo programa da siempre el mismo dinero.
-- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6).
+- **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6; enlatados, $5 o $2).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
 - **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.

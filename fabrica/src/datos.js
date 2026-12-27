@@ -9,6 +9,7 @@ export const FABRICAS = {
   3: { nombre: "Fábrica de jugos", corto: "Jugos", zonas: [6, 7, 8, 9], precio: 4000, costo: 3, color: "dorado", que: "Los mangos llegan mezclados. Tus máquinas tienen que decidir, y un robot lleva los pedidos al supermercado." },
   4: { nombre: "Fábrica de helados", corto: "Helados", zonas: [10, 11, 14, 12, 15, 13], precio: 9000, costo: 4, color: "cielo", que: "Tú escoges las frutas: cada una se pela, se bate y se paga distinto. Creas tus propios bloques y las máquinas se avisan entre ellas." },
   5: { nombre: "Fábrica de juguetes", corto: "Juguetes", zonas: [16, 17, 18, 19], precio: 16000, costo: 6, color: "mora", que: "Figuras de madera de balsa. Tú dibujas el corte, lees la hoja de pedidos y controlas el horno con cuentas." },
+  6: { nombre: "Fábrica de enlatados", corto: "Enlatados", zonas: [20, 21, 22, 23, 24], precio: 24000, costo: 5, color: "cielo", que: "Latas de atún. Programas cada módulo con sus sensores, y después los unes uno por uno hasta tener la fábrica entera." },
 };
 export const fabDe = (zona) => +Object.keys(FABRICAS).find((k) => FABRICAS[k].zonas.includes(zona)) || 1;
 /* La fruta no llega pareja: siempre en este mismo orden. luz = lo que marca el sensor de color (0 a 100) */
@@ -66,11 +67,18 @@ const ETAPAS_HELADO = {
   grano: { nombre: "coco", valor: 7 }, tostado: { nombre: "coco", valor: 7 }, quemado: { nombre: "coco", valor: 0 },
   fruta: { nombre: "fruta entera", valor: 5 }, pulpa: { nombre: "fruta preparada", valor: 13 }, pasta: { nombre: "mezcla de helado", valor: 34 }, barra: { nombre: "paleta", valor: 20 }, caja: { nombre: "caja de paletas", valor: 150 }, tarima: { nombre: "tarima de helados", valor: 800 },
 };
+/* Enlatados: gramos que debe llevar la lata, cuánto cae por segundo (cambia de una lata a otra), y qué latas llegan golpeadas o con la tapa floja */
+export const LATA = { peso: [150, 170], tope: 200, caudal: [200, 150, 230, 180, 120, 210], gota: 8, atun: 0.02, giro: [25, 20, 34, 25, 18], cierre: [95, 125], golpe: 7, fuga: 9, vacia: 2, falla: 4, devuelta: 30,
+  surtido: [[1, 1, 1, 1, 1, 1], [1, 0, 1, 1, 1, 1], [1, 1, 1, 0, 0, 1], [1, 1, 0, 1, 1, 0]] };
+const ETAPAS_LATA = {
+  grano: { nombre: "lata vacía", valor: 7 }, tostado: { nombre: "lata vacía", valor: 7 }, quemado: { nombre: "lata dañada", valor: 0 },
+  llena: { nombre: "lata sin tapa", valor: 34 }, barra: { nombre: "lata de atún", valor: 115 }, caja: { nombre: "caja de atún", valor: 900 }, tarima: { nombre: "tarima de atún", valor: 4900 },
+};
 const ETAPAS_JUGUETE = {
   grano: { nombre: "tablón de balsa", valor: 9 }, tostado: { nombre: "tablón de balsa", valor: 9 }, quemado: { nombre: "madera dañada", valor: 0 },
   pieza: { nombre: "figura sin pintar", valor: 20 }, mojada: { nombre: "figura con pintura fresca", valor: 25 }, barra: { nombre: "figura terminada", valor: 40 }, caja: { nombre: "caja de figuras", valor: 300 }, tarima: { nombre: "tarima de figuras", valor: 1600 },
 };
-export const etapas = (fab) => ({ 2: ETAPAS_CAFE, 3: ETAPAS_JUGO, 4: ETAPAS_HELADO, 5: ETAPAS_JUGUETE })[fab] || ETAPAS;
+export const etapas = (fab) => ({ 2: ETAPAS_CAFE, 3: ETAPAS_JUGO, 4: ETAPAS_HELADO, 5: ETAPAS_JUGUETE, 6: ETAPAS_LATA })[fab] || ETAPAS;
 /* Los textos se escriben una vez, para el chocolate; aquí se adaptan a la fábrica. {tostado} se cambia por su precio */
 const palabras = (l) => l.map(([a, b]) => [new RegExp(`(?<![\\wáéíóúñ])${a}(?![\\wáéíóúñ])`, "g"), b]);
 const CAMBIOS = {
@@ -78,6 +86,7 @@ const CAMBIOS = {
   3: palabras([["pasta de chocolate", "jarra de jugo"], ["cacao tostado", "mango"], ["cacao", "mango"], ["Cacao", "Mango"], ["Muele", "Exprime"], ["Molino", "Exprimidor"], ["molino", "exprimidor"], ["sin moler", "sin exprimir"], ["Las piedras dan", "Los rodillos dan"], ["las piedras", "los rodillos"], ["barras", "botellas"], ["Barras", "Botellas"], ["barra", "botella"], ["Barra", "Botella"], ["pasta", "jarra"], ["chocolate", "jugo"], ["moldes", "puestos"], ["molde", "puesto"], ["Moldeadora", "Embotelladora"], ["moldeadora", "embotelladora"], ["Moldear", "Embotellar"], ["se enfríen", "se tapen"], ["enfriarse", "taparse"], ["deformes", "mal tapadas"], ["sacos", "cajones"], ["saco", "cajón"]]),
   4: palabras([["Suelta el cacao", "Suelta la fruta"], ["Suelta cacao y", "Suelta fruta y"], ["Cada saco cuesta", "El balde de coco cuesta"], ["pasta de chocolate", "mezcla de coco"], ["cacao tostado", "coco"], ["cacao", "coco"], ["Cacao", "Coco"], ["Muele", "Bate"], ["Molino", "Mezclador"], ["molino", "mezclador"], ["sin moler", "sin batir"], ["Las piedras dan", "Las aspas dan"], ["las piedras", "las aspas"], ["barras", "paletas"], ["Barras", "Paletas"], ["barra", "paleta"], ["Barra", "Paleta"], ["pastas", "mezclas"], ["pasta", "mezcla"], ["chocolate", "helado"], ["Moldeadora", "Paletera"], ["moldeadora", "paletera"], ["Moldear", "Congelar"], ["se enfríen", "se congelen"], ["enfriarse", "congelarse"], ["sacos", "baldes"], ["saco", "balde"]]),
   5: palabras([["Suelta el cacao", "Suelta la balsa"], ["cacao tostado", "tablón"], ["cacao", "balsa"], ["Cacao", "Balsa"], ["barras", "figuras"], ["Barras", "Figuras"], ["barra", "figura"], ["Barra", "Figura"], ["chocolates", "figuras"], ["chocolate", "juguete"], ["sacos", "tablones"], ["saco", "tablón"]]),
+  6: palabras([["Suelta el cacao", "Suelta latas vacías"], ["Suelta cacao y", "Suelta latas y"], ["Suelta un saco de cacao", "Suelta una lata vacía"], ["Cada saco", "Cada lata"], ["un saco", "una lata"], ["cacao tostado", "lata"], ["cacao", "lata"], ["Cacao", "Lata"], ["barras", "latas"], ["Barras", "Latas"], ["barra", "lata"], ["Barra", "Lata"], ["chocolates", "latas"], ["chocolate", "atún"], ["sacos", "latas"], ["saco", "lata"]]),
 };
 export const texto = (t, fab) => { const e = etapas(fab); let q = String(t).replace(/\{(\w+)\}/g, (_, k) => (k === "costo" || e[k] ? "$" + (k === "costo" ? FABRICAS[fab].costo : e[k].valor.toLocaleString("es-EC")) : `{${k}}`)); for (const [a, b] of CAMBIOS[fab] || []) q = q.replace(a, b); return q; };
 
@@ -94,7 +103,7 @@ export const MODULOS = {
   },
   camion: { nombre: "Camión", precio: 30, zona: 0, que: "Vende todo lo que le llega." },
   repartidor: { nombre: "Repartidor", precio: 25, zona: 1, que: "Reparte por turnos hacia adelante y hacia los lados. Sirve para usar dos máquinas a la vez." },
-  horno: { no: [3, 4, 5],
+  horno: { no: [3, 4, 5, 6],
     nombre: "Horno", precio: 90, zona: 1, que: "Tuesta el cacao: pasa de valer {grano} a {tostado}.",
     acciones: [
       ["recibir", "recibir cacao", "Espera a que llegue un saco y lo mete en el horno."],
@@ -103,7 +112,7 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone el cacao en la cinta de adelante. El fuego debe estar apagado."],
     ],
   },
-  hornoe: { no: [3, 4, 5],
+  hornoe: { no: [3, 4, 5, 6],
     fab: 2, nombre: "Horno eléctrico", precio: 280, zona: 5, que: "Tuesta el cacao entre 140 y 190 °C. Guarda el calor de un saco para el siguiente.",
     acciones: [
       ["recibir", "recibir cacao", "Espera a que llegue un saco y lo mete."],
@@ -112,7 +121,7 @@ export const MODULOS = {
       ["entregar", "entregar", "Saca el cacao a la cinta. No hace falta que esté frío."],
     ], sensores: { temperatura: ["temperatura", " °C", "Tuesta entre 140 y 190. Con más de 190 quema."], tueste: ["tueste", " %", "Con 100 está perfecto."] },
   },
-  molino: { no: [5],
+  molino: { no: [5, 6],
     nombre: "Molino", precio: 220, zona: 2, que: "Muele el cacao tostado y hace una pasta, que vale {pasta}.",
     acciones: [
       ["recibir", "recibir cacao", "Espera a que llegue cacao tostado y lo pone entre las piedras."],
@@ -120,7 +129,7 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone la pasta en la cinta de adelante."],
     ], desde: 4, sensores: { fruta: ["fruta", "", "Qué fruta tiene adentro"] },
   },
-  moldeadora: { no: [5],
+  moldeadora: { no: [5, 6],
     nombre: "Moldeadora", precio: 420, zona: 2, que: "De una pasta saca hasta 4 barras de {barra}.",
     acciones: [
       ["recibir", "recibir pasta", "Espera a que llegue una pasta de chocolate."],
@@ -128,7 +137,7 @@ export const MODULOS = {
       ["entregar", "sacar las barras", "Saca las barras a la cinta. Si no esperaste a que se enfríen, salen deformes."],
     ],
   },
-  dosificadora: { no: [3, 4, 5],
+  dosificadora: { no: [3, 4, 5, 6],
     fab: 2, nombre: "Dosificadora", precio: 240, zona: 4, que: "Llena 4 moldes, uno por uno, con una válvula. Un molde se llena en 0,3 segundos.",
     acciones: [
       ["recibir", "recibir pasta", "Espera a que llegue una pasta de chocolate."],
@@ -158,11 +167,11 @@ export const MODULOS = {
       ["cerrar", "cerrar y entregar la caja", "Cierra la caja y la pone en la cinta. Llena lleva 6 barras."],
     ],
   },
-  camara: { no: [4, 5],
+  camara: { no: [4, 5, 6],
     fab: 3, nombre: "Cámara clasificadora", precio: 620, zona: 5, que: "Reconoce cada mango y lo separa sola: los maduros adelante, los verdes a la izquierda y los dañados a la derecha.",
     acciones: [["separar", "separar una fruta", "Espera una fruta, la reconoce y la manda por su lado."]],
   },
-  clasificadora: { no: [4, 5],
+  clasificadora: { no: [4, 5, 6],
     fab: 3, nombre: "Clasificadora", precio: 180, zona: 6, que: "Mide el color de cada mango y lo manda por donde tú digas.",
     acciones: [
       ["recibir", "recibir fruta", "Espera a que llegue un mango y lo pone frente al sensor."],
@@ -171,7 +180,7 @@ export const MODULOS = {
       ["derecha", "mandar a la derecha", "Empuja la fruta hacia la derecha."],
     ], sensores: { color: ["color", "", "Cerca de 70: maduro. Cerca de 45: verde. Menos de 25: dañado."] },
   },
-  tanque: { no: [4, 5],
+  tanque: { no: [4, 5, 6],
     fab: 3, nombre: "Tanque con sensor", precio: 780, zona: 7, que: "Guarda el jugo y llena botellas sin parar. Cada jarra sube el nivel 20 % y cada botella lo baja 5 %.",
     acciones: [
       ["abrir", "abrir la entrada", "Las jarras que llegan se vacían en el tanque. Sigue abierta hasta que la cierres."],
@@ -207,11 +216,11 @@ export const MODULOS = {
       ["entregar", "entregar la tarima", "Pone la tarima en la cinta de adelante. El brazo debe estar arriba."],
     ],
   },
-  peladora: { no: [5],
+  peladora: { no: [5, 6],
     fab: 4, nombre: "Peladora automática", precio: 1400, zona: 11, que: "Reconoce cualquier fruta y la deja lista: lavada, pelada y sin pepas. Tarda más y desperdicia un poco.",
     acciones: [["preparar", "preparar una fruta", "Espera una fruta entera, la prepara y la entrega."]],
   },
-  meson: { no: [5],
+  meson: { no: [5, 6],
     fab: 4, nombre: "Mesa de frutas", precio: 480, zona: 14, que: "Prepara la fruta paso a paso. Cada fruta se trata distinto: mira el recetario.",
     acciones: [
       ["recibir", "recibir fruta", "Espera a que llegue una fruta entera y la pone en la mesa."],
@@ -222,7 +231,7 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone la fruta preparada en la cinta de adelante."],
     ], sensores: { fruta: ["fruta", "", "Qué fruta está en la mesa"], sucio: ["sucio", " %", "Con 0 está limpia"], cascara: ["cáscara", " %", "Con 0 está pelada"], pepas: ["pepas", " %", "Con 0 ya no tiene"] },
   },
-  capas: { no: [5],
+  capas: { no: [5, 6],
     fab: 4, nombre: "Llenadora por capas", precio: 980, zona: 15, que: "Hace helados de Salcedo: 4 capas en cada paleta. Mientras más sabores distintos, más pagan. De cada mezcla salen 16 capas.",
     acciones: [
       ["recibir", "recibir mezcla", "Espera una mezcla y la guarda en el tanque de su sabor. Alcanza para 16 capas."],
@@ -231,7 +240,7 @@ export const MODULOS = {
       ["entregar", "sacar la paleta", "Saca la paleta a la cinta. Debe tener 4 capas congeladas."],
     ], sensores: { ...Object.fromEntries(Object.entries(FRUTAS).map(([k, q]) => ["s" + k, ["queda " + q.nombre, "", "Para cuántas capas alcanza"]])), hay: ["llegó mezcla", "", "1 = hay una mezcla esperando en la entrada"] },
   },
-  congelador: { no: [5],
+  congelador: { no: [5, 6],
     fab: 4, nombre: "Congelador", precio: 640, zona: 12, que: "Hace paletas sin parar. De cada mezcla salen 4. Con el motor prendido enfría, pero también junta escarcha.",
     acciones: [
       ["prender", "prender el motor", "La temperatura baja y la escarcha crece."],
@@ -239,11 +248,11 @@ export const MODULOS = {
       ["paleta", "hacer una paleta", "Congela una paleta y la saca. Con más de −8 °C sale aguada."],
     ], sensores: { temperatura: ["temperatura", " °C", "Las paletas salen bien entre −8 y −28."], escarcha: ["escarcha", " %", "Con 100 el motor se tapa de hielo."], mezcla: ["mezcla", "", "Para cuántas paletas alcanza"] },
   },
-  troqueladora: {
+  troqueladora: { no: [6],
     fab: 5, nombre: "Troqueladora", precio: 1500, zona: 13, que: "Corta de un golpe la figura que escojas. No hay que dibujarla, pero es más lenta y deja bordes ásperos.",
     acciones: [["troquelar", "troquelar", "Espera un tablón, corta la figura y la entrega.", [["fg", ""]]]],
   },
-  cortadora: {
+  cortadora: { no: [6],
     fab: 5, nombre: "Cortadora", precio: 520, zona: 16, que: "Una punta dibuja el corte en una tabla de 8 × 6. Lo que dibujes es el juguete que sale: mira los planos.",
     acciones: [
       ["recibir", "recibir tablón", "Espera un tablón y lo pone en la mesa. La punta empieza en 0, 0."],
@@ -252,7 +261,7 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone la figura en la cinta de adelante."],
     ],
   },
-  pintadora: {
+  pintadora: { no: [6],
     fab: 5, nombre: "Pintadora", precio: 360, zona: 16, que: "Pinta cada figura del color que digas. Cambiar de color toma tiempo y cuesta $1 en limpiar.",
     acciones: [
       ["recibir", "recibir figura", "Espera una figura sin pintar."],
@@ -260,11 +269,11 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone la figura en la cinta. La pintura sale fresca: falta secarla."],
     ],
   },
-  ventilador: {
+  ventilador: { no: [6],
     fab: 5, nombre: "Ventilador", precio: 260, zona: 16, que: "Seca la pintura con aire. Es fácil, pero lento.",
     acciones: [["secar", "secar una figura", "Espera una figura recién pintada, la seca y la entrega."]],
   },
-  hornop: {
+  hornop: { no: [6],
     fab: 5, nombre: "Horno de pintura", precio: 720, zona: 18, que: "Seca rápido entre 56 y 64 °C. Con menos demora, y con más la pintura hace burbujas. Por ratos entra aire frío o caliente: hay que corregir todo el tiempo.",
     acciones: [
       ["recibir", "recibir figura", "Espera una figura recién pintada y la mete."],
@@ -272,7 +281,42 @@ export const MODULOS = {
       ["entregar", "entregar", "Pone la figura en la cinta. Debe estar seca."],
     ], sensores: { temperatura: ["temperatura", " °C", "Lo mejor es entre 56 y 64"], seco: ["seco", " %", "Con 100 está lista"] },
   },
-  ventanilla: { fab: 5, nombre: "Ventanilla de pedidos", precio: 650, zona: 17, que: "Vende según la hoja de pedidos. Si los colores llegan en el orden de la hoja paga hasta 60 % más; si no, paga 20 % menos." },
+  ventanilla: { no: [6], fab: 5, nombre: "Ventanilla de pedidos", precio: 650, zona: 17, que: "Vende según la hoja de pedidos. Si los colores llegan en el orden de la hoja paga hasta 60 % más; si no, paga 20 % menos." },
+  almacen: {
+    fab: 6, nombre: "Brazo del almacén", precio: 460, zona: 20, fuente: true, que: "Saca latas vacías de un estante de 3 columnas y 2 pisos, y las pone en la cinta. Al por mayor, cada lata cuesta $2.",
+    acciones: [
+      ["ir", "ir a", "Lleva la pinza a un lugar del estante: columna de 1 a 3, piso de 1 a 2.", [["x", "col."], ["y", "piso"]]],
+      ["tomar", "tomar la lata", "Cierra la pinza. Si no hay lata en ese lugar, se cierra vacía y pierde tiempo."],
+      ["banda", "ir a la cinta", "Lleva la pinza sobre la cinta de adelante."],
+      ["soltar", "soltar", "Abre la pinza sobre la cinta. Si está ocupada, la lata se cae."],
+      ["pedir", "pedir más latas", "Llena los lugares vacíos del estante. A veces el pedido llega incompleto."],
+    ], sensores: { hay: ["hay lata", "", "1 = hay una lata frente a la pinza"], cinta: ["cinta ocupada", "", "1 = hay una lata, 0 = libre"], quedan: ["quedan", "", "Cuántas latas hay en el estante"] },
+  },
+  enlatadora: {
+    fab: 6, nombre: "Enlatadora automática", precio: 2600, zona: 19, que: "Llena y tapa sola. Es un solo bloque, pero es más lenta y pierde 10 % de calidad.",
+    acciones: [["enlatar", "enlatar una lata", "Espera una lata vacía, la llena, la tapa y la entrega."]],
+  },
+  llenado: {
+    fab: 6, nombre: "Estación de llenado", precio: 540, zona: 21, que: "La lata viaja por la banda de la estación. Un sensor avisa cuando llega debajo de la válvula y una balanza la pesa. Lo justo es de 150 a 170 gramos.",
+    acciones: [ ["avanza", "prender la banda", "La banda de la estación se mueve. Si hay una lata en la entrada, la mete."], ["para", "parar la banda", "La banda se detiene donde está."],
+      ["abrir", "abrir la válvula", "Cae atún hasta que la cierres. Si no hay lata debajo, se riega."], ["cerrar", "cerrar la válvula", "Deja de caer. Todavía gotean unos 8 gramos."],
+    ], sensores: { llego: ["lata en posición", "", "1 = hay una lata justo debajo"], peso: ["peso", " g", "Lo justo es de 150 a 170"] },
+  },
+  tapado: {
+    fab: 6, nombre: "Estación de tapado", precio: 620, zona: 22, que: "Un cabezal toma una tapa, baja y gira para sellarla. El cierre debe quedar entre 95 y 125 %.",
+    acciones: [ ["avanza", "prender la banda", "La banda de la estación se mueve. Si hay una lata en la entrada, la mete."], ["para", "parar la banda", "La banda se detiene donde está."],
+      ["tomar", "tomar una tapa", "El imán levanta una tapa. A veces no la agarra: mira el sensor."], ["bajar", "bajar el cabezal", "Baja y pone la tapa sobre la lata."], ["sellar", "dar un giro", "Aprieta la tapa. Unas necesitan más giros que otras."], ["subir", "subir el cabezal", "Hay que subirlo antes de mover la banda."],
+    ], sensores: { llego: ["lata en posición", "", "1 = hay una lata justo debajo"], tapa: ["tiene tapa", "", "1 = el cabezal tiene una tapa"], cierre: ["cierre", " %", "Bien sellada: de 95 a 125"] },
+  },
+  rayos: {
+    fab: 6, nombre: "Túnel de rayos X", precio: 1300, zona: 19, que: "Revisa cada lata y bota sola las malas. Es un solo bloque, pero es más lento.",
+    acciones: [["revisar", "revisar una lata", "Espera una lata, la revisa y la entrega solo si está buena."]],
+  },
+  revision: {
+    fab: 6, nombre: "Estación de revisión", precio: 420, zona: 23, que: "Mide cada lata y bota las malas antes de empacar. Una sola lata mala en la caja y el cliente paga menos de la mitad.",
+    acciones: [ ["avanza", "prender la banda", "La banda de la estación se mueve. Si hay una lata en la entrada, la mete."], ["para", "parar la banda", "La banda se detiene donde está."], ["botar", "botar la lata", "La empuja al tacho de reciclaje."], ["apartar", "mandar a la derecha", "La saca por el lado derecho. Ahí debe haber una cinta o un camión."] ],
+    sensores: { llego: ["lata en posición", "", "1 = hay una lata frente a los sensores"], peso: ["peso", " g", "Lo justo es de 150 a 170"], golpe: ["golpe", "", "1 = la lata está golpeada"], fuga: ["fuga", "", "1 = la tapa deja pasar aire"] },
+  },
   planta: { nombre: "Planta", precio: 15, zona: 0, adorno: true, que: "Una palmera para alegrar la fábrica." },
   lampara: { nombre: "Farol", precio: 25, zona: 0, adorno: true, que: "Da una luz cálida." },
   barriles: { nombre: "Barriles", precio: 20, zona: 0, adorno: true, que: "Barriles de cacao, como en las fábricas antiguas." },
@@ -291,6 +335,9 @@ export const PARES = [
   { que: "Cortar", a: "troqueladora", b: "cortadora", va: "Cara y fácil: escoges la figura y listo. Es más lenta y pierde 10 % de calidad.", vb: "Cuesta la tercera parte y el corte sale perfecto, pero tú dibujas cada figura." },
   { que: "Secar la pintura", a: "ventilador", b: "hornop", va: "Barato: un solo bloque. Tarda casi el triple.", vb: "Seca muy rápido, pero tú cuidas la temperatura con una cuenta." },
   { que: "Vender", a: "camion", b: "ventanilla", va: "Barato: paga lo mismo por cualquier color.", vb: "Paga hasta 60 % más, pero las figuras deben llegar con los colores de la hoja y en ese orden." },
+  { que: "Traer las latas", a: "tolva", b: "almacen", va: "Barata y fácil, pero compra las latas de una en una, a $5.", vb: "Más caro, pero compra al por mayor, a $2 la lata. Tú programas de qué lugar del estante saca cada una." },
+  { que: "Llenar y tapar", a: "enlatadora", b: "llenado", va: "Muy cara y fácil: un solo bloque hace los dos pasos. Es más lenta y pierde 10 % de calidad.", vb: "Con la estación de tapado cuesta menos de la mitad, y salen perfectas. Tú programas la banda, la válvula, la tapa y el sellado." },
+  { que: "Revisar", a: "rayos", b: "revision", va: "Caro y fácil: encuentra solo las latas malas, pero se demora.", vb: "Cuesta la tercera parte y es más rápida, pero tú decides qué lata es mala." },
   { que: "Congelar", a: "moldeadora", b: "congelador", va: "Más barata: llena 4 moldes, espera y vuelve a empezar.", vb: "Hace paletas sin parar, pero hay que cuidar la temperatura y la escarcha a la vez." },
   { que: "Apilar", a: "paletizador", b: "brazoang", va: "Cara y fácil: un bloque apila cada caja en su lugar.", vb: "Cuesta menos de la mitad, pero tú decides los ángulos de cada movimiento." },
 ];
@@ -310,13 +357,13 @@ export const LEDS = { v: ["verde", 10], a: ["amarillo", 9], r: ["rojo", 8] };
 export const VARIABLES = ["x", "y", "n"];
 /* Mejoras por tipo de máquina: todas las de ese tipo trabajan más rápido */
 export const NIVELES = [1, 1.25, 1.6];
-export const PRECIO_NIVEL = { tolva: [80, 200], tolvas: [100, 240], horno: [180, 450], hornoe: [260, 600], molino: [350, 800], moldeadora: [600, 1400], dosificadora: [360, 850], brazo: [900, 2000], brazoxy: [500, 1200], camara: [700, 1500], clasificadora: [220, 520], tanque: [900, 2000], robot: [500, 1200], paletizador: [1600, 3400], brazoang: [800, 1800], congelador: [800, 1800], peladora: [1500, 3200], meson: [500, 1200], capas: [900, 2000], troqueladora: [1600, 3400], cortadora: [700, 1600], pintadora: [500, 1200], ventilador: [400, 1000], hornop: [900, 2000] };
+export const PRECIO_NIVEL = { tolva: [80, 200], tolvas: [100, 240], horno: [180, 450], hornoe: [260, 600], molino: [350, 800], moldeadora: [600, 1400], dosificadora: [360, 850], brazo: [900, 2000], brazoxy: [500, 1200], camara: [700, 1500], clasificadora: [220, 520], tanque: [900, 2000], robot: [500, 1200], paletizador: [1600, 3400], brazoang: [800, 1800], congelador: [800, 1800], peladora: [1500, 3200], meson: [500, 1200], capas: [900, 2000], troqueladora: [1600, 3400], cortadora: [700, 1600], pintadora: [500, 1200], ventilador: [400, 1000], hornop: [900, 2000], almacen: [600, 1400], enlatadora: [2600, 5200], llenado: [700, 1600], tapado: [800, 1800], rayos: [1400, 3000], revision: [500, 1200] };
 /* Tamaños del galpón, en casillas */
 export const GALPON = [{ w: 10, h: 7, precio: 0 }, { w: 13, h: 9, precio: 500 }, { w: 16, h: 11, precio: 1800 }];
 export const COLORES = { menta: { nombre: "Menta", c: "#3FA796", precio: 0 }, frambuesa: { nombre: "Frambuesa", c: "#C8425F", precio: 60 }, cielo: { nombre: "Cielo", c: "#3C82C4", precio: 60 }, mora: { nombre: "Mora", c: "#7A55A8", precio: 120 }, dorado: { nombre: "Dorado", c: "#D9992B", precio: 250 } };
 
 /* Tiempos en segundos con la máquina de nivel 1 */
-export const T = { mano: 0.2, soltar: 0.4, tueste: 2.5, tuesteMin: 1.2, tuesteMax: 3.6, vuelta: 0.5, llenar: 0.4, enfriar: 1.2, barra: 0.25, brazo: 0.35, caja: 0.5, cinta: 1.5, eje: 0.06, pinza: 0.08, molde: 0.3, empuje: 0.25, foto: 0.5, botella: 0.4, giro: 0.6, subir: 0.2, bajar: 0.15, base: 0.3, altura: 0.12, apilar: 1.3, paleta: 0.4, preparar: 2.6, lavar: 0.2, pelar: 0.2, cortar: 0.3, pepas: 0.2, capa: 0.1, dura: 0.1, troquel: 1.6, corte: 0.05, viaje: 0.02, pintar: 0.45, limpiar: 0.6, secar: 2.6 };
+export const T = { mano: 0.2, soltar: 0.4, tueste: 2.5, tuesteMin: 1.2, tuesteMax: 3.6, vuelta: 0.5, llenar: 0.4, enfriar: 1.2, barra: 0.25, brazo: 0.35, caja: 0.5, cinta: 1.5, eje: 0.06, pinza: 0.08, molde: 0.3, empuje: 0.25, foto: 0.5, botella: 0.4, giro: 0.6, subir: 0.2, bajar: 0.15, base: 0.3, altura: 0.12, apilar: 1.3, paleta: 0.4, preparar: 2.6, lavar: 0.2, pelar: 0.2, cortar: 0.3, pepas: 0.2, capa: 0.1, dura: 0.1, troquel: 1.6, corte: 0.05, viaje: 0.02, pintar: 0.45, limpiar: 0.6, secar: 2.6, brazoa: 0.13, pinzaa: 0.1, pedido: 0.6, enlatar: 2.4, tapa: 0.12, cabezal: 0.1, sello: 0.1, botar: 0.2, rayos: 1.4, estacion: 0.55 };
 /* Brazo por ángulos: dónde está cada cosa, y cuántos grados se puede fallar */
 export const TARIMA = { bases: [100, 160], pisos: [10, 30], cinta: 20, segura: 50, margen: 8 };
 export const MOLIDO = [0, 0.4, 0.65, 0.85, 1, 1, 0.95, 0.85, 0.7]; // calidad según las vueltas
