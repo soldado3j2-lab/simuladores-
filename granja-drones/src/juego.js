@@ -80,7 +80,7 @@ const donde = (b) => (b.type === "recibir" ? prog.dos : destino === "dos" && pro
 function poner(b, lista = donde(b), i = lista.length) { lista.splice(i, 0, b); cambiar(); sonar("bloque"); $(`#wsp [data-b="${b.id}"]`).scrollIntoView({ block: "nearest" }); }
 function quitar(id) { const q = buscar(id); q.l.splice(q.i, 1); }
 /* En el celular, en los talleres se desliza la página entera: ir al bloque escondería la mesa */
-function resaltar(id) { const quieta = innerWidth < 800 && document.body.classList.contains("en-taller"); $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); if (!quieta) n.scrollIntoView({ block: "nearest" }); }); }
+function resaltar(id) { const quieta = innerWidth < 800 && !acostado() && document.body.classList.contains("en-taller"); $$(".act").forEach((n) => n.classList.remove("act")); if (id) $$(`[data-b="${id}"],[data-l="${id}"]`).forEach((n) => { n.classList.add("act"); if (!quieta) n.scrollIntoView({ block: "nearest" }); }); }
 
 let A = null; const hueco = document.createElement("div"); hueco.className = "ph";
 function agarrar(e, b, viejo) { if (corriendo || e.button) return; e.preventDefault(); A = { b, viejo, x: e.clientX, y: e.clientY, pid: e.pointerId, en: null }; }
@@ -116,6 +116,8 @@ $("#wsp").addEventListener("change", (e) => {
 /* ---------- Mundo y animaciones ---------- */
 /* V1 es el primer dron y V2 el ayudante; «ve» es el que está trabajando */
 const V1 = { giro: 0, gotas: 0, semilla: 0 }, V2 = { giro: 0, gotas: 0, semilla: 0 }; let ve = V1;
+/* Celular acostado: hay poco alto y la tarjeta de la misión tapa la granja, así que se abre y se cierra */
+const acostado = () => innerHeight <= 500, tarjeta = (ver) => document.body.classList.toggle("sin-mision", !ver);
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, suave = (k) => k * k * (3 - 2 * k), ALTO_PROGRAMA = {}, FIN_DIA = {}, FIN_AYUDA = {};
 let anim = null, crecer = false;
 /* paso(k) recibe de 0 a 1 en «ms» milisegundos; al detener el programa la espera se corta con ALTO_PROGRAMA */
@@ -323,7 +325,7 @@ function cartel() {
   if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Unidades».";
   $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
-function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
+function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); if (corriendo && !M.kit) tarjeta(false); /* en «Mi kit» los botones están en la tarjeta y se usan mientras corre */ $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#misiones button,#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (oye && !anim) callar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
 $("#otra").onclick = () => { $("#gano").hidden = true; montar(); resaltar(); pintar(); };
 $("#borrar").onclick = () => { if (corriendo || !confirm($("#borrar").textContent === "Borrar" ? "¿Borrar todos los bloques?" : "¿Volver al programa del comienzo?")) return; prog = deInicio(); cambiar(); };
@@ -339,7 +341,7 @@ function menu() {
   $("#bolsa").textContent = guardado.monedas; $("#nUnidad").textContent = M.bioma ? TODAS[deBioma(M.bioma)].lugar : M.libre ? "Unidades" : nombreDe(M.unidad);
   { const b = $("#bLibre"), r = M.bioma && TODAS[deBioma(M.bioma)].reserva, c = r && cierre(r) ? 1 : 0; b.dataset.m = r ? r.id : "libre"; b.textContent = r ? "Mi reserva" : "Mi granja"; b.dataset.cerrada = c; b.disabled = !!c; b.title = c ? cierre(r) : ""; b.toggleAttribute("aria-current", !!M.libre && !M.kit); $("#bKit").toggleAttribute("aria-current", !!M.kit); $("#bAlbum").hidden = !M.bioma; document.body.classList.toggle("bioma", !!M.bioma); }
   const p = $("#pasos"); p.hidden = !!M.libre; if (M.libre) return; const u = TODAS[M.unidad];
-  p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join("");
+  p.innerHTML = `<button data-m="u${M.unidad + 1}-0" class="${guardado.aprendidas.includes(M.unidad) ? "hecha" : ""}"${M.pagina !== undefined ? ' aria-current="page"' : ""}>Aprende</button>` + u.ejercicios.map((q) => boton1(q, true)).join(""); const b = p.querySelector("[aria-current]"); p.scrollLeft = b.offsetLeft - p.offsetLeft - 60;
 }
 /* Las unidades de un lugar: la granja o un bioma */
 let zona = "";
@@ -365,8 +367,8 @@ $("#zonas").onclick = (e) => { const b = e.target.closest("[data-zona]"); if (b)
 let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */
 function pagina() {
-  const p = $("#paginas"); p.hidden = M.pagina === undefined; if (p.hidden) return; const u = TODAS[M.unidad], fin = M.pagina === u.aprende.length - 1;
-  p.innerHTML = (M.dibujo ? `<div class="demo" aria-hidden="true"><i>avanzar</i><i>regar</i><b>sembrar</b></div>` : "") + (M.opciones ? `<div class="opciones">${M.opciones.map((t, i) => `<button data-op="${i}" class="${acabada && i === M.buena ? "bien" : i === eleccion ? "elegida" : ""}"${acabada ? " disabled" : ""}>${t}</button>`).join("")}</div>` : "") + `<div class="pie"><span>${M.pagina + 1} de ${u.aprende.length}</span><button id="pSig"${acabada ? "" : " disabled"}>${fin ? "A los ejercicios" : "Siguiente"}</button></div>`;
+  document.body.classList.toggle("acabo", acabada); $("#verMision").textContent = "Ver misión"; const p = $("#paginas"); p.hidden = M.pagina === undefined; if (p.hidden) return; const u = TODAS[M.unidad], fin = M.pagina === u.aprende.length - 1;
+  p.innerHTML = (M.dibujo ? `<div class="demo" aria-hidden="true"><i>avanzar</i><i>regar</i><b>sembrar</b></div>` : "") + (M.opciones ? `<div class="opciones">${M.opciones.map((t, i) => `<button data-op="${i}" class="${acabada && i === M.buena ? "bien" : i === eleccion ? "elegida" : ""}"${acabada ? " disabled" : ""}>${t}</button>`).join("")}</div>` : "") + `<div class="pie"><span>${M.pagina + 1} de ${u.aprende.length}</span><button id="pSig"${acabada ? "" : " disabled"}>${fin ? "A los ejercicios" : "Siguiente"}</button></div>`; if (acabada) $("#verMision").textContent = $("#pSig").textContent;
 }
 $("#paginas").onclick = (e) => {
   if (corriendo) return; const o = e.target.closest("[data-op]"); if (o) { eleccion = +o.dataset.op; prog = deInicio(); cambiar(); pagina(); iniciar(); return; }
@@ -381,10 +383,13 @@ function abrir(id) {
   $("#nums").innerHTML = monitores(M).map((k) => `<div><dt>${ICONO[{ casilla: "avanzar", fila: "fila", semillas: "sembrar", agua: "regar", turno: "wait" }[k] || k]}${{ temp: "grados" }[k] || k}</dt><dd id="n-${k}"${k === "display" ? ' class="siete"' : ""}></dd></div>`).join("");
   const muchos = bloquesDe(M).length > 16; $("#bpal").dataset.ve = muchos ? "dron" : "todo";
   $("#bpal").innerHTML = (muchos ? `<div class="grupos" role="group" aria-label="Grupos de bloques">${[["dron", "Dron"], ["control", "Control"], ["datos", ganadas() > 10 && !M.bioma ? "Datos y equipo" : "Datos y mi bloque"]].map(([k, t]) => `<button data-grupo="${k}" aria-pressed="${k === "dron"}">${t}</button>`).join("")}</div>` : "") + bloquesDe(M).map((t) => `<button class="blk ${Codigo.bloques[t].clase}" data-new="${t}">${ICONO[t]}${Codigo.bloques[t].paleta}</button>`).join("");
-  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); olvidar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
+  $("#bpal").classList.toggle("muchos", bloquesDe(M).length > 11); mira = "todo"; tarjeta(true); document.body.classList.toggle("en-kit", !!M.kit); $("#irGranja").textContent = M.taller ? "Ver la placa" : "Ver la granja"; $("#gano").hidden = true; decir(""); menu(); pagina(); pintar(); olvidar(); $("#wsp").scrollTop = 0; montar(); marcarVista(); if (!p && M.muestra) decir("Este programa es un ejemplo: cultiva un tomate. Córrelo y después hazlo crecer.");
 }
 /* Vistas de «Mi granja» */
 function marcarVista() { $$("#vistas button").forEach((b) => { b.setAttribute("aria-pressed", String(b.dataset.v === mira)); b.hidden = M.bioma ? "huerto,animales".includes(b.dataset.v) : b.dataset.v === "animales" && !estado.mapa.some(deCorral); }); }
+$("#verMision").onclick = () => acabada ? $("#pSig").click() : tarjeta(true); $("#irGranja").onclick = () => tarjeta(false);
+/* Al girar el celular cambia el espacio: la cámara se acomoda */
+matchMedia("(max-height:500px)").addEventListener("change", () => { if (mundo && !corriendo) { mundo.inicial(); if (mira !== "dron") Object.assign(mundo.cam, (({ dist, cx, cy }) => ({ dist, cx, cy }))(vista(estado.mapa, M.libre ? mira : "huerto"))); } else if (maqueta) encuadrar(); });
 $("#vistas").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b || !mundo) return; mira = b.dataset.v; marcarVista(); mundo.inicial(); Object.assign(mundo.cam, mira === "dron" ? { dist: 560 } : vista(estado.mapa, mira)); };
 const tablaB = () => "<table class='fichas'><tr><th>Animal<th>lugar<th>come<th>cuidado" + cosasDe(M).map(([k, x, y]) => { const a = FAUNA[k]; return `<tr><td>${sinArticulo(a.nombre)}${a.noche ? " (noche)" : ""}<td>(${x}, ${y})<td>${COMIDAS[a.come]}<td>${CUIDADOS[a.cuida].nombre}`; }).join("") + `</table><p><b>Monedas:</b> la primera foto de cada animal paga según la especie; darle comida o cuidarlo, la tercera parte. Cuando un animal tiene <b>todo</b> lo que necesita llegan visitantes, y cada uno paga ${PAGA}. Después de un rato vuelve a necesitar cosas. Viajar gasta turnos.</p>`;
 const dib = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;

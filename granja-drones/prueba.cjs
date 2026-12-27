@@ -32,6 +32,24 @@ const de = (t) => (Array.isArray(t) ? { setup: t } : t);
 const con = (n) => ({ aprendidas: [...Array(n).keys()], ganadas: [...Array(n).keys(), ...(n > 3 ? [15, 16, 17, 18, 19] : [])].flatMap((i) => [`u${i + 1}a`, `u${i + 1}b`, `m${i + 1}`]), monedas: 0 }), RUTA = [0, 1, 2, 15, 16, 17, 3, 18, 19, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]; /* los talleres van después de las unidades 3 y 4 */
 /* Partida con solo esas unidades pasadas */
 const solo = (...l) => ({ aprendidas: l, ganadas: l.flatMap((i) => [`u${i + 1}a`, `u${i + 1}b`, `m${i + 1}`]), monedas: 0 });
+/* Con el dedo: parado y acostado se puede leer, armar, correr y ver el resultado sin que nada tape */
+async function dedo() {
+  for (const [w, h] of [[390, 844], [360, 640], [844, 390], [667, 375]]) {
+    const p = await abrir(w, h, con(12), { isMobile: true, hasTouch: true, deviceScaleFactor: 1 }), n = `celular ${w}×${h}: `, acostado = h < 500, ve = (s) => p.locator(s).isVisible();
+    const espera = async () => { await p.waitForFunction(() => !corriendo, null, { timeout: 30000 }); await p.waitForTimeout(150); };
+    for (const id of ["m3", "u20e", "libre", "u16-0", "kit"]) {
+      await abrirEj(p, id); await p.waitForTimeout(200);
+      const chicos = await p.evaluate(() => [...document.querySelectorAll("button")].filter((b) => b.offsetParent && !b.matches(".bx")).filter((b) => { const r = b.getBoundingClientRect(); return r.height < 38 || r.width < 36; }).map((b) => b.id || b.textContent));
+      ok(n + id + " tiene botones para el dedo", !chicos.length, chicos.join(", ")); ok(n + id + " no se sale de la pantalla", await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await abrirEj(p, "m1"); const antes = await p.locator("#wsp .blk").count(); await p.locator("#bpal .blk").first().tap(); ok(n + "un toque agrega el bloque", await p.locator("#wsp .blk").count() === antes + 1);
+    if (acostado) { await p.tap("#irGranja"); ok(n + "la tarjeta se cierra", !await ve("#mision")); await p.tap("#verMision"); ok(n + "y se vuelve a abrir", await ve("#mision")); }
+    await p.tap("#run"); await espera(); ok(n + "al terminar se lee qué faltó", await ve("#msg") && await p.evaluate(() => { const r = document.querySelector("#msg").getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && e.id === "msg"; }));
+    if (acostado) { await abrirEj(p, "kit"); await p.tap("#run"); await p.waitForTimeout(300); const c = await p.locator("#mision").boundingBox(); ok(n + "en «Mi kit» se usan los botones y se ve la granja mientras corre", await ve("#mesa [data-k=sonido]") && c.width < w * 0.32, c.width); await foto(p, "celular-kit-" + w); await p.tap("#run"); await espera(); }
+    await abrirEj(p, "u16-0"); await p.tap("#run"); await espera(); const t = await p.locator("#verMision").innerText(); await p.tap("#verMision"); ok(n + "después de mirar el taller se sigue sin buscar el botón", t === "Siguiente" && await p.evaluate(() => M.id === "u16-1") && await ve("#mision") && !(await ve("#verMision")), t);
+    await p.context().browser().close();
+  }
+}
 async function unidades(desde, hasta, n = desde) { /* todo el camino: Aprende, fáciles, medio, difícil y extremo de cada unidad */
   const p = await abrir(1366, 768, n && (n.monedas === 0 ? n : con(n)), { deviceScaleFactor: 1 }), info = await p.evaluate(() => TODAS.map((u) => ({ paginas: u.aprende.map((q) => ({ id: q.id, buena: q.buena, n: q.opciones && q.opciones.length, reto: !!q.reto })), ejercicios: u.ejercicios.map((q) => ({ id: q.id, nivel: q.nivel, inicial: !!q.inicial, mezcla: q.mezcla, pista: q.pista })) })));
   const cerrada = (id) => p.evaluate((i) => cierre(TODAS.flatMap((u) => [...u.aprende, ...u.ejercicios]).find((q) => q.id === i)), id); let total = 0;
@@ -427,7 +445,7 @@ async function miKit() {
 (async () => {
   if (!PARTES) execFileSync(process.execPath, [path.join(__dirname, "build.mjs")], { stdio: "inherit" });
   /* De 3 en 3 ventanas: con más, una computadora de 4 núcleos se ahoga y las esperas fallan */
-  const cola = [maquetasAMano, libre, unidades12, unidades34, talleres, talleres2, tallerAMano, entradasAMano, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas, claridad, herramientas, miPlaca, miKit, celularHerramientas, profesor, botonA, botonB, botonC].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
+  const cola = [dedo, maquetasAMano, libre, unidades12, unidades34, talleres, talleres2, tallerAMano, entradasAMano, unidades5, unidades6, unidades7, unidades8, unidades9, unidades10, unidades11, unidades12b, libre8, libre11, libre13, equipoAMano, recetaAMano, decidirAMano, alumno, celular, economia, sensor, granjaFotos, selva, sabana, pantano, reservas, zoologico, tiendaBiomas, posicionesAMano, celularBiomas, claridad, herramientas, miPlaca, miKit, celularHerramientas, profesor, botonA, botonB, botonC].filter((f) => !PARTES || PARTES.split(",").includes(f.name)), una = async () => { for (let f; (f = cola.shift());) await f().catch((e) => ok(`la prueba «${f.name}» se cayó`, false, e.message)); };
   await Promise.all([una(), una(), una()]);
   ok("sin errores", !errores.length, errores.slice(0, 4).join(" | ")); ok("sin pedir nada a internet", !red.length, red.join(" "));
   console.log(fallas ? `\n${fallas} FALLA(S)` : "\n0 fallos"); process.exit(fallas ? 1 : 0);
