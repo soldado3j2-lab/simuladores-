@@ -11,7 +11,7 @@ export function crearPaginas(c) {
   const hecho = (p) => !!av.hechos[p.id], abierta = (n) => c.abierto(ZONAS[ZONAS.findIndex((z) => z.n === n) - 1]?.n || 0), pasada = (n) => zonaPasada(n, av.hechos), falta = () => PASOS.find((p) => !hecho(p) && !esOpcional(p));
   const cuenta = (l) => { const o = l.filter((p) => !esOpcional(p)); return { hechos: o.filter(hecho).length, total: o.length }; }, deFab = (f) => cuenta(PASOS.filter((p) => FABRICAS[f].zonas.includes(p.zona))), ganada = (f) => FABRICAS[f].zonas.every(pasada);
   const barra = (q, que) => `<div class="avance" role="progressbar" aria-label="${que}" aria-valuemin="0" aria-valuemax="${q.total}" aria-valuenow="${q.hechos}"><i style="width:${(100 * q.hechos) / Math.max(1, q.total)}%"></i></div>`;
-  const primero = (n) => zona(n).pasos.find((p) => !hecho(p) && !esOpcional(p)) || zona(n).pasos[0], porque = (n) => { const f = fabDe(n), k = FABRICAS[f].zonas.indexOf(n); return `Se abre al pasar ${k ? "la zona " + k : "la " + c.minus(f - 1)}.`; };
+  const deZona = (n) => PASOS.filter((p) => p.zona === n), primero = (n) => deZona(n).find((p) => !hecho(p) && !esOpcional(p)) || deZona(n)[0], porque = (n) => { const f = fabDe(n), k = FABRICAS[f].zonas.indexOf(n); return `Se abre al pasar ${k ? "la zona " + k : "la " + c.minus(f - 1)}.`; };
 
   /* ---------- La barra de arriba ---------- */
   function cabeza(t, chico, atras, ir) { $("#titulo").textContent = t; $("#donde").textContent = chico; $("#donde").hidden = !chico; document.title = (t === "Fábricas 3D" ? t : `${t} · Fábricas 3D`) + (c.profe ? " (profesor)" : ""); vuelta = ir; const b = $("#atras"); b.hidden = !atras; b.textContent = "← " + atras; $("#aJuegos").hidden = lugar !== "inicio" || !/^https?:/.test(location.protocol); }
