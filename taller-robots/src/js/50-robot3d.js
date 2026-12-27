@@ -138,6 +138,14 @@ function robot3d(r, k, fino = true, sep = 0) {
   placa(rectangulo(av, 0, 1.4, an, 0.5), [], "xy", [0, 0, zm - (av > xf - 1.4 ? 0.3 : 0)]); const zq = zm - (av > xf - 1.4 ? 0.3 : 0);
   for (const s of Sn) { const y = s.y * 100, alto = Math.max(0.45, zq - 0.45); M.caja([av, y, zq - alto], [0.18, 1.3, alto], { c: "#1D4C9E", br: 0.4 }); M.caja([av - 0.25, y - 0.3, zq - alto * 0.6], [0.35, 0.45, 0.4], { c: "#3F7BDB", br: 0.4 }); M.bola(0.24, [av + 0.15, y + 0.28, 0.42], { c: "#DDE7F2", br: 0.9 }); M.bola(0.24, [av + 0.15, y - 0.28, 0.42], { c: "#17191F", br: 0.8 }); M.suelto({ f: "caja", p: [av + 0.35, y, zq + 0.3], t: [0.55, 0.55, 0.4], c: "#5A1E1E", id: `s${k}_${s.pin}`, ce: "#FF3B30", luz: 2.4, sin: true }); }
 
+  /* Sensores IR de arriba: una plaquita al borde del segundo piso, su foco y el rayo hasta donde alcanza */
+  capa(0, 0, 13); const zp = zt; for (const o of ojosEn(r)) {
+    const zt = zp + (o.k ? 0 : 2.6), c = Math.cos(o.a), s = Math.sin(o.a), bx = o.x - c * 1.6, by = (Math.abs(o.y) > 0.1 ? Math.sign(o.y) * Math.min(Math.abs(o.y), Math.max(2.6, w(Math.max(xr + 1, Math.min(xU - 0.5, bx))) + 0.4)) : 0) - s * 0.4, en = (u, v) => [bx + c * u - s * v, by + s * u + c * v];
+    if (!o.k) M.placa([en(-0.12, -0.3), en(0.12, -0.3), en(0.12, 0.3), en(-0.12, 0.3)], [], "xy", [0, 0, zp], 2.6, { c: "#C9CED6" }); /* el de adelante va en un poste: la cara no lo tapa */ M.placa([en(-0.12, -0.95), en(0.12, -0.95), en(0.12, 0.95), en(-0.12, 0.95)], [], "xy", [0, 0, zt], 2.3, { c: "#1D4C9E", br: 0.4 }); espejo((q) => { const [u, v] = en(0.35, q * 0.42); M.bola(0.34, [u, v, zt + 1.75], { c: q > 0 ? "#DDE7F2" : "#17191F", br: 0.9 }); });
+    const [u, v] = en(-0.1, 0); M.suelto({ f: "caja", p: [u, v, zt + 2.3], t: [0.6, 0.6, 0.45], c: "#5A1E1E", id: `s${k}_${o.id}`, ce: "#FF3B30", luz: 2.4, sin: true });
+    if (!sep) M.suelto({ f: "caja", p: [o.x + c * r.alcance / 2, o.y + s * r.alcance / 2, zt + 1.6], t: [r.alcance, 0.35, 0.12], rz: (o.a * 180) / Math.PI, c: "#F0805A", id: `h${k}_${o.id}`, ce: "#FF3B30", luz: 1.6, sin: true });
+  }
+
   /* Herramienta de adelante: va pasando el brazo de los sensores si chocan */
   const xh = av > xf - 1 && av < xf + 1.4 ? av + 1 : xf + 0.1; capa(9, 0, 3);
   if (r.herramienta === "pala") { const A = via / 2 + aw / 2 - 0.2, b = 0.45, t = zb + 2.1, D = [[A, b, 0.3], [A, t - 0.4, 1], [2.6, t, 1]], puerta = av > xh ? [[-1.3, b], [-1.3, zb + 0.25, 0.3], [1.3, zb + 0.25, 0.3], [1.3, b]] : []; if (av > xh) puerta.splice(0, 4, [-an / 2 - 0.2, b], [-an / 2 - 0.2, zb + 0.35, 0.3], [an / 2 + 0.2, zb + 0.35, 0.3], [an / 2 + 0.2, b]); placa(redondear(puerta.concat(D, D.slice().reverse().map(([x, y, z]) => [-x, y, z]))), [], "yz", [xh, 0, 0], det); espejo((s) => placa([[xU - 1.4, zb + e], [xh, zb + e], [xh, zb + 1.7]], [], "xz", [0, s * 3 + 0.15, 0], det)); }
@@ -199,7 +207,7 @@ function escenaSumo(robots) {
 }
 function escenaPista(id, robots) {
   if (datosPista(id).sumo) return escenaSumo(robots);
-  const p = pistaLista(id), [W, H] = MESA, O = [{ f: "caja", p: [0, 0, -6], t: [W, H, 6], c: "#F4F3EE", sin: true }], grupos = { linea: [0, 0, 0] }, s = p.salida;
+  const p = pistaLista(id), [W, H] = p.mesa || MESA, O = [{ f: "caja", p: [0, 0, -6], t: [W, H, 6], c: "#F4F3EE", sin: true }], grupos = { linea: [0, 0, 0] }, s = p.salida;
   for (const [x, y, a, b] of [[0, H / 2 + 1.5, W + 6, 3], [0, -H / 2 - 1.5, W + 6, 3], [W / 2 + 1.5, 0, 3, H], [-W / 2 - 1.5, 0, 3, H]]) O.push({ f: "caja", p: [x, y, -6], t: [a, b, 9], c: "#C99B5F", tex: "madera" });
   /* Tierra: manchas con borde irregular y piedritas lejos de la línea (siempre en el mismo lugar) */
   const mt = new Modelo(false); (datosPista(id).tierra || []).forEach(([x, y, r], i) => {
@@ -210,10 +218,11 @@ function escenaPista(id, robots) {
   if (p.abierta) { /* campo de misión: rayas y un círculo de meta */
     const m = p.meta; if (!m.negro && !m.blanco && !p.pared) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
     for (const [x, y, r] of m.pasa || []) if (!m.negro) for (const [q, c, z] of [[r, "#E0A400", 0.03], [r - 1.6, "#FFF3CF", 0.07]]) O.push({ f: "cil", p: [x, y, z], t: [q * 2, q * 2, 0.04], c, sin: true });
-    if (p.pared) { grupos.pared = [0, 0, 0]; O.push({ f: "caja", p: [1.5, 0, 0], t: [3, 70, 16], c: "#C9553D", g: "pared", br: 0.2 }, { f: "caja", p: [1.5, 0, 16], t: [3.6, 71, 1.2], c: "#F4F3EE", g: "pared", br: 0.2 }); }
+    if (p.pared) { grupos.pared = [0, 0, 0]; O.push({ f: "caja", p: [1.5, 0, 0], t: [3, 70, 16], c: p.pared.negra ? "#15171B" : "#C9553D", g: "pared", br: 0.2 }, { f: "caja", p: [1.5, 0, 16], t: [3.6, 71, 1.2], c: "#F4F3EE", g: "pared", br: 0.2 }); }
     for (const [x1, y1, x2, y2, w] of p.cintas) O.push({ f: "caja", p: [(x1 + x2) / 2, (y1 + y2) / 2, 0], t: [Math.hypot(x2 - x1, y2 - y1), w, 0.08], c: "#15171B", br: 0, rz: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, sin: true });
+    if (p.muros) { const mu = new Modelo(false); for (const [x1, y1, x2, y2] of p.muros) { const t = [Math.abs(x2 - x1) + MURO, Math.abs(y2 - y1) + MURO], c = [(x1 + x2) / 2, (y1 + y2) / 2]; mu.caja([c[0], c[1], 0], [...t, 9], { c: "#E9B872", br: 0.12 }); mu.caja([c[0], c[1], 9], [t[0] + 0.3, t[1] + 0.3, 0.9], { c: "#23705D", br: 0.2 }); } O.push(...mu.objetos()); const s = p.salida; for (const [q, c, z] of [[20, "#F2B632", 0.02], [18, "#FFF3CF", 0.05]]) O.push({ f: "cil", p: [s.x, s.y, z], t: [q * 2, q * 2, 0.03], c, sin: true }); }
     robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
-    return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: 1.12, dist: 300, centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
+    return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: p.lab ? 1.25 : 1.12, dist: 300 * (W / MESA[0]), centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
   }
   O.push({ f: "cable", p: [0, 0, 0], t: [1, 1, 1], r: CINTA, c: "#15171B", g: "linea", sin: true, br: 0, pts: p.curva.concat([p.curva[0]]).map(([x, y]) => [x, y, 0]) });
   /* meta a cuadros, cruzada a la línea, y un arco */

@@ -62,8 +62,10 @@ const ESTILO = {
   },
   material: { mdf: { nombre: "MDF", masa: 0 }, pintado: { nombre: "MDF pintado", masa: 0.005 }, acrilico: { nombre: "Acrílico", masa: 0.035 } },
 };
-const CUESTA_SENSOR = 10, MASA_DIST = 0.012; /* el sensor de distancia cuesta lo mismo que un IR */
-const RANGOS = { sensores: [1, 3], dist: [0, 1], separacion: [2, 7], avance: [5, 15], recta: [60, 255], curva: [60, 255] };
+const CUESTA_SENSOR = 10, CUESTA_OJO = 2, MASA_DIST = 0.012, MASA_OJO = 0.005; /* el sensor de distancia cuesta lo mismo que uno de línea; los de arriba son baratos para que alcance a poner los ocho */
+/* Sensores IR de arriba: hasta ocho, cada 45 grados. «ojos» es un número de 8 bits: el bit k dice si hay uno en la posición k (0 = adelante y sigue hacia la izquierda) */
+const OJOS_R = ["adelante", "adelante izquierda", "izquierda", "atrás izquierda", "atrás", "atrás derecha", "derecha", "adelante derecha"];
+const RANGOS = { sensores: [0, 3], ojos: [0, 255], alcance: [5, 25], dist: [0, 1], separacion: [2, 7], avance: [5, 15], recta: [60, 255], curva: [60, 255] };
 const COLORES = ["#D7262B", "#2E6FCE", "#23A455", "#E08A00", "#7A3FC2", "#0E8C9B", "#E2559A", "#F5C518", "#2B2F3A", "#F2F2EE"];
 const G = 9.8, EJE4 = 0.056; /* EJE4: del centro del 4 × 4 a cada par de ruedas */
 
@@ -78,24 +80,27 @@ function limpiarRobot(r) {
     chasis: de(PIEZAS.chasis, r.chasis, "largo"), ruedas: de(PIEZAS.ruedas, r.ruedas, "medianas"), motores: de(PIEZAS.motores, r.motores, "rapidos"),
     bateria: de(PIEZAS.bateria, r.bateria, "pilas"), controlador: de(PIEZAS.controlador, r.controlador, "l298"), apoyo: de(PIEZAS.apoyo, r.apoyo, "bola"),
     cara: de(ESTILO.cara, r.cara, "feliz"), arriba: de(ESTILO.arriba, r.arriba, "nada"), herramienta: de(ESTILO.herramienta, r.herramienta, "nada"), material: de(ESTILO.material, r.material, "mdf"),
-    sensores: num("sensores", 2), dist: num("dist", 0), separacion: num("separacion", 4), avance: num("avance", 10),
+    sensores: num("sensores", 2), ojos: num("ojos", 0), alcance: num("alcance", 15), dist: num("dist", 0), separacion: num("separacion", 4), avance: num("avance", 10),
     programa: de(PROGRAMAS, r.programa, "basico"), giro: de(GIROS, r.giro, "cerrado"), recta: num("recta", 160), curva: num("curva", 130),
   };
-  q.sumo = r.sumo && typeof r.sumo === "object" ? limpiarProg(r.sumo) : null; /* programa aparte para el sumo */
+  q.sumo = r.sumo && typeof r.sumo === "object" ? limpiarProg(r.sumo) : null; q.lab = r.lab && typeof r.lab === "object" ? limpiarProg(r.lab) : null; /* programas aparte para el sumo y para el laberinto */
   /* Programa y cables propios; sin ellos (null) es un robot de ejemplo: usa «programa» y la conexión base */
   q.prog = r.prog && typeof r.prog === "object" ? limpiarProg(r.prog) : null; q.cables = Array.isArray(r.cables) ? limpiarCables(r.cables, q.sensores, q.controlador, q.dist) : null;
+  /* ench: en qué pin está enchufado cada sensor. Con esto el robot ya trae puestos la batería y los motores, y manda sobre «cables» */
+  q.ench = r.ench && typeof r.ench === "object" && !Array.isArray(r.ench) ? limpiarEnch(r.ench, q) : null;
+  if (q.ench) { q.cables = null; for (const p of [q.prog, q.sumo, q.lab]) if (p) { p.pm = [...PM]; p.us = usDeEnch(q.ench); } }
   return q;
 }
 const es4 = (r) => PIEZAS.chasis[r.chasis].motores === 4;
 /* El 4 × 4 se apoya en sus cuatro ruedas: no paga ni usa rueda de apoyo */
-const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + (r.sensores + r.dist) * CUESTA_SENSOR + ESTILO.herramienta[r.herramienta].cuesta;
+const costo = (r) => ["chasis", "ruedas", "motores", "bateria", "controlador"].reduce((s, k) => s + PIEZAS[k][r[k]].cuesta, 0) + (es4(r) ? 0 : PIEZAS.apoyo[r.apoyo].cuesta) + (r.sensores + r.dist) * CUESTA_SENSOR + ojosDe(r).length * CUESTA_OJO + ESTILO.herramienta[r.herramienta].cuesta;
 
 /* La masa del L298N ya está contada dentro de la del chasis: los demás controladores descuentan la diferencia */
 /* Lo que la física necesita, calculado una vez a partir de las piezas */
 function fichaDe(r) {
   const c = PIEZAS.chasis[r.chasis], w = PIEZAS.ruedas[r.ruedas], m = PIEZAS.motores[r.motores], b = PIEZAS.bateria[r.bateria], a = PIEZAS.apoyo[r.apoyo], d = PIEZAS.controlador[r.controlador], c4 = es4(r), nr = c4 ? 4 : 2;
   const adelante = ESTILO.cara[r.cara].masa + ESTILO.herramienta[r.herramienta].masa + r.dist * MASA_DIST, estilo = adelante + ESTILO.arriba[r.arriba].masa + ESTILO.material[r.material].masa;
-  const masa = c.masa + nr * w.masa + b.masa + (d.masa - PIEZAS.controlador.l298.masa) + (c4 ? 0 : a.masa) + r.sensores * 0.012 + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 * d.fuerza4 : d.fuerza), volt = b.volt * d.volt;
+  const masa = c.masa + nr * w.masa + b.masa + (d.masa - PIEZAS.controlador.l298.masa) + (c4 ? 0 : a.masa) + r.sensores * 0.012 + ojosDe(r).length * MASA_OJO + estilo, brazo = r.avance / 100, par = m.par * b.fuerza * (c4 ? 2 * d.fuerza4 : d.fuerza), volt = b.volt * d.volt;
   return {
     masa, via: c.via, radio: w.radio, giro: m.giro * volt, par, agarre: w.agarre + c.agarre, traccion: c4 ? 1 : 0.85,
     /* inercia: el cuerpo, más lo que va lejos del eje (sensores en su brazo, cara y herramienta adelante) */
@@ -107,9 +112,13 @@ function fichaDe(r) {
 }
 /* Dónde está cada sensor respecto al eje de las ruedas (x adelante, y a la izquierda, en metros), con su pin */
 function sensoresDe(r) {
-  const x = r.avance / 100, s = r.separacion / 100;
+  const x = r.avance / 100, s = r.separacion / 100; if (!r.sensores) return [];
   if (r.sensores === 1) return [{ pin: 2, x, y: 0 }];
   const L = [{ pin: 2, x, y: s / 2 }, { pin: 3, x, y: -s / 2 }];
   if (r.sensores === 3) L.push({ pin: 4, x, y: 0 });
   return L;
 }
+/* Los de arriba: hacia dónde mira cada uno (radianes, 0 = adelante) */
+const ojosDe = (r) => OJOS_R.map((n, k) => ({ id: "a" + k, k, n, a: (k * Math.PI) / 4 })).filter((o) => (r.ojos >> o.k) & 1);
+/* De qué borde del cuerpo sale su rayo, en centímetros desde el eje de las ruedas */
+function ojosEn(r) { const m = medidas(r), cx = (m.xf + m.xr) / 2, ex = (m.xf - m.xr) / 2, ey = m.via / 2 + m.aw / 2; return ojosDe(r).map((o) => ({ ...o, x: cx + Math.cos(o.a) * ex, y: Math.sin(o.a) * ey })); }

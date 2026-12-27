@@ -21,6 +21,7 @@ const ARENAS = {
    lejos: cm a los que hay que ir después de acercarse; sigue: segundos que hay que mantener la distancia */
 const rayaV = (x, w = 8) => [x, -45, x, 45, w], aFranja = (x) => ({ salida: [-90, 0, 0], cintas: [rayaV(x, 14)], meta: { x, y: 0, r: 14, quieto: true, negro: true } });
 const aCuenta = (L, k, mas = {}) => ({ salida: [-105, 0, 0], cintas: L.map(([x, w]) => rayaV(x, w)), meta: { x: L[k][0], y: 0, r: L[k][1] / 2 + 5, quieto: true, negro: true, zona: true, ...mas } });
+const CASILLA = 56, MURO = 2, SEMILLAS = 999, MESA_LAB = [336, 236];
 const aPared = (x, m, y0 = -100) => ({ salida: [y0, 0, 0], cintas: [], pared: { x, ...(m.mueve ? { mueve: m.mueve } : {}) }, meta: { x: 0, y: 0, r: 1, quieto: true, ...m, mueve: undefined } });
 Object.assign(ARENAS, {
   e_cerca: { salida: [-90, 0, 0], cintas: [], meta: { x: 20, y: 0, r: 13, quieto: true } },
@@ -32,6 +33,9 @@ Object.assign(ARENAS, {
   e_dos1: aCuenta([[-50, 8], [10, 8], [70, 8]], 1), e_dos2: aCuenta([[-60, 8], [50, 8], [95, 8]], 1), e_dos3: aCuenta([[0, 8], [40, 8], [90, 8]], 1),
   e_tres1: aCuenta([[-60, 6], [-15, 24], [30, 6], [80, 10]], 2), e_tres2: aCuenta([[-60, 26], [0, 6], [18, 6], [70, 12]], 2), e_tres3: aCuenta([[-70, 6], [-40, 10], [40, 20], [90, 6]], 2),
   e_regresa1: aCuenta([[-50, 8], [0, 8], [50, 8]], 0, { pasa: [[50, 0, 14]] }), e_regresa2: aCuenta([[-60, 8], [30, 8], [80, 8]], 0, { pasa: [[80, 0, 14]] }),
+  /* junto a una pared: derecha, y con un quiebre hacia afuera */
+  e_muro1: { salida: [-140, -30, 0.12], mesa: MESA_LAB, tiempo: 45, cintas: [], muros: [[-160, -52, 160, -52]], meta: { x: 128, y: -32, r: 18 } },
+  e_muro2: { salida: [-140, 0, -0.1], mesa: MESA_LAB, tiempo: 45, cintas: [], muros: [[-160, -22, -20, -22], [-20, -22, 30, -52], [30, -52, 160, -52]], meta: { x: 128, y: -32, r: 18 } },
   e_pared1: aPared(40, { cerca: [8, 30] }), e_pared2: aPared(95, { cerca: [8, 30] }), e_pared3: aPared(-20, { cerca: [8, 30] }),
   e_suave1: aPared(90, { cerca: [4, 12] }), e_suave2: aPared(20, { cerca: [4, 12] }),
   e_sigue1: aPared(-55, { sigue: 12, cerca: [8, 60], mueve: (t) => 12 * Math.max(0, Math.min(t - 1, 10)) }), e_sigue2: aPared(-15, { sigue: 12, cerca: [8, 60], mueve: (t) => 45 * Math.sin(t * 0.45) }, -50),
@@ -42,11 +46,44 @@ const SUMO_R = 54, SUMO_BORDE = 4;
 Object.assign(ARENAS, {
   s_borde: { nombre: "Sumo: solo", sumo: "solo" }, s_buscar: { nombre: "Sumo: buscar", sumo: "buscar" }, s_empujar: { nombre: "Sumo: empujar", sumo: "empujar" }, s_combate: { nombre: "Combate", sumo: "combate" },
 });
-const datosPista = (id) => (Object.prototype.hasOwnProperty.call(ARENAS, id) ? ARENAS[id] : PISTAS[id]);
+/* Laberintos: casillas de 56 cm, en una mesa más grande, con una sola salida, a la derecha. El número («semilla») siempre arma el mismo, así todo el curso puede correr el 27.
+   Todo camino está unido a las paredes de afuera: seguir una pared siempre saca. Con línea, el laberinto es más corto y la línea negra empieza antes de la salida. */
+
+function laberinto(sem, linea, max = 99) {
+  const C = linea ? 4 : 5, F = 4, X0 = -MESA_LAB[0] / 2 + 2, Y0 = -CASILLA * 2; let s = (sem * 2654435761) >>> 0; const az = (n) => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+  const D = [[1, 0], [0, 1], [-1, 0], [0, -1]], k = (c, f) => f * C + c, abre = new Set(), vista = new Set([0]), P = [[0, 0]], une = (a, b) => (a < b ? a + "-" + b : b + "-" + a);
+  while (P.length) { const [c, f] = P[P.length - 1], L = D.map(([x, y]) => [c + x, f + y]).filter(([x, y]) => x >= 0 && y >= 0 && x < C && y < F && !vista.has(k(x, y))); if (!L.length) { P.pop(); continue; } const [x, y] = L[az(L.length)]; vista.add(k(x, y)); abre.add(une(k(c, f), k(x, y))); P.push([x, y]); }
+  const lejos = (de) => { const R = Array(C * F).fill(-1), Q = [de]; R[de] = 0; for (const q of Q) { const c = q % C, f = (q - c) / C; for (const [x, y] of D) { const u = c + x, v = f + y; if (u >= 0 && v >= 0 && u < C && v < F && R[k(u, v)] < 0 && abre.has(une(q, k(u, v)))) { R[k(u, v)] = R[q] + 1; Q.push(k(u, v)); } } } return R; };
+  /* entrada y salida: las más lejanas entre sí, sin pasar de max casillas */
+  let mejor = null; for (let f = 0; f < F; f++) { const R = lejos(k(0, f)); for (let g = 0; g < F; g++) { const n = R[k(C - 1, g)]; if (!mejor || (n <= max && (mejor.n > max || n > mejor.n)) || (n > max && n < mejor.n)) mejor = { f, g, n }; } }
+  const fin = lejos(k(C - 1, mejor.g)), M = [], x = (c) => X0 + c * CASILLA, y = (f) => Y0 + f * CASILLA, ini = k(0, mejor.f);
+  for (let f = 0; f <= F; f++) for (let c = 0; c < C; c++) if (f === 0 || f === F || !abre.has(une(k(c, f - 1), k(c, f)))) M.push([x(c), y(f), x(c + 1), y(f)]);
+  for (let c = 0; c <= C; c++) for (let f = 0; f < F; f++) if (c === 0 || (c === C && f !== mejor.g) || (c > 0 && c < C && !abre.has(une(k(c - 1, f), k(c, f))))) M.push([x(c), y(f), x(c), y(f + 1)]);
+  /* tramos seguidos se juntan en una sola pared */
+  const J = []; for (const m of M) { const u = J.find((q) => (q[2] === m[0] && q[3] === m[1] && (q[0] === m[2] || q[1] === m[3]) && (q[0] === q[2]) === (m[0] === m[2]))); if (u) { u[2] = m[2]; u[3] = m[3]; } else J.push([...m]); }
+  const ys = y(mejor.g) + CASILLA / 2, xs = x(C), sig = D.findIndex(([a, b]) => { const u = a, v = mejor.f + b; return u >= 0 && v >= 0 && v < F && abre.has(une(ini, k(u, v))) && fin[k(u, v)] === fin[ini] - 1; });
+  let cintas = [], meta = { x: xs + 24, y: ys, r: 26 };
+  if (linea) { const d = ys > 0 ? -1 : 1, R = 26, xv = xs + 62, fy = d * 88, A = [[xs, ys]]; for (let i = 0; i <= 8; i++) { const a = (i / 8) * (Math.PI / 2); A.push([xv - R + Math.sin(a) * R, ys + d * (R - Math.cos(a) * R)]); } A.push([xv, fy]); cintas = A.slice(1).map((q, i) => { const p = A[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], q[0] + ((q[0] - p[0]) / l) * 0.6, q[1] + ((q[1] - p[1]) / l) * 0.6, CINTA]; }); for (const e of [1, -1]) cintas.push([xs - 50, ys + e * 26, xs + 1, ys, CINTA]); /* embudo: la encuentra el que sigue cualquiera de las dos paredes */ meta = { x: xv, y: fy, r: 16 }; }
+  const total = fin[ini] + (linea ? 3 : 1);
+  return { nombre: `Laberinto ${sem}${linea ? " con línea" : ""}`, lab: true, mesa: MESA_LAB, casillas: mejor.n + 1, tiempo: 120, muros: J, cintas, meta, salida: [x(0) + CASILLA / 2, y(mejor.f) + CASILLA / 2, sig < 0 ? 0 : (sig * Math.PI) / 2], total,
+    faltan: (u, v) => { const c = Math.floor((u - X0) / CASILLA), f = Math.floor((v - Y0) / CASILLA); return c < 0 || f < 0 || f >= F ? 0 : c >= C ? total - 1 : Math.max(0, fin[ini] - fin[k(c, f)]); } };
+}
+/* Los fijos de las misiones y de Competir; «lab:27» y «lin:27» se arman al pedirlos */
+Object.assign(ARENAS, {
+  lab1: { ...laberinto(4, false, 7), nombre: "Corto" }, lab2: { ...laberinto(11, false), nombre: "Largo" }, lab3: { ...laberinto(6, true), nombre: "Laberinto y línea" },
+  m_pared: { nombre: "Pared", salida: [-90, 0, 0], cintas: [], pared: { x: 45 }, meta: { x: 0, y: 0, r: 1, quieto: true, cerca: [3, 24] } },
+  m_negra: { nombre: "Pared negra", salida: [-90, 0, 0], cintas: [], pared: { x: 60, negra: true }, meta: { x: 0, y: 0, r: 1, quieto: true, cerca: [15, 25] } },
+  m_pasillo: { nombre: "Pasillo", lab: true, mesa: MESA_LAB, tiempo: 45, total: 7, muros: [[-150, -84, 18, -84], [-150, -28, -38, -28], [-150, -84, -150, -28], [18, -84, 18, 28], [-38, -28, -38, 84], [18, 28, 130, 28], [-38, 84, 130, 84]], cintas: [], salida: [-122, -56, 0], meta: { x: 148, y: 56, r: 24 }, faltan: (x, y) => (y < -28 ? Math.max(0, Math.min(2, Math.floor((x + 150) / 56))) : y < 28 && x < 18 ? 3 : x < 18 ? 4 : x < 74 ? 5 : 6) },
+});
+/* El mismo pasillo, al revés de lado: para los ejercicios de Aprende */
+{ const p = ARENAS.m_pasillo; ARENAS.e_pasillo = { ...p, muros: p.muros.map(([a, b, c, d]) => [a, -b, c, -d]), salida: [-122, 56, 0], meta: { ...p.meta, y: -56 }, faltan: (x, y) => p.faltan(x, -y) }; }
+const numLab = (id) => { const m = /^(lab|lin):(\d{1,3})$/.exec(id); return m && +m[2] >= 1 ? m : null; };
+const existeArena = (id) => { if (Object.prototype.hasOwnProperty.call(ARENAS, id)) return true; const m = numLab(id); if (!m) return false; ARENAS[id] = laberinto(+m[2], m[1] === "lin"); return true; };
+const datosPista = (id) => (existeArena(id) ? ARENAS[id] : PISTAS[id]);
 function arenaLista(id) {
   const p = ARENAS[id]; if (p.sumo) return { id, abierta: true, sumo: p.sumo, cintas: [], enTierra: () => false, ejes: [], largo: 1, negro: (u, v) => (u * u + v * v < (SUMO_R - SUMO_BORDE) ** 2 ? 1 : 0) };
   const [x, y, a] = p.salida;
-  return { id, abierta: true, meta: p.meta, pared: p.pared, cintas: p.cintas, enTierra: () => false, ejes: [], largo: 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
+  return { id, abierta: true, meta: p.meta, pared: p.pared, muros: p.muros, mesa: p.mesa || MESA, lab: p.lab, tiempo: p.tiempo, faltan: p.faltan, cintas: p.cintas, enTierra: () => false, ejes: [], largo: p.total || 1, salida: { x, y, a }, negro: (u, v) => { for (const [x1, y1, x2, y2, w] of p.cintas) { const l = Math.hypot(x2 - x1, y2 - y1), cx = (x2 - x1) / l, cy = (y2 - y1) / l, t = (u - x1) * cx + (v - y1) * cy, n = Math.abs((u - x1) * cy - (v - y1) * cx); if (t >= 0 && t <= l && n <= w / 2) return 1; } return 0; } };
 }
 function curvaCerrada(p) {
   const P = p.puntos, n = P.length, C = [];
@@ -65,7 +102,7 @@ function curvaCerrada(p) {
 /* Pista lista para simular: centros cada 1 cm y un mapa de la cinta cada 0,25 cm (leer un sensor es mirar una casilla) */
 const listas = {};
 function pistaLista(id) {
-  if (listas[id]) return listas[id]; if (Object.prototype.hasOwnProperty.call(ARENAS, id)) return (listas[id] = arenaLista(id));
+  if (listas[id]) return listas[id]; if (existeArena(id)) return (listas[id] = arenaLista(id));
   const C = curvaCerrada(PISTAS[id]), E = []; let resto = 0;
   for (let i = 0; i < C.length; i++) { const a = C[i], b = C[(i + 1) % C.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); let s = resto; for (; s < l; s += 1) E.push([a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l]); resto = s - l; }
   const R = 4, W = MESA[0] * R, H = MESA[1] * R, m = new Uint8Array(W * H), r = (CINTA / 2) * R;
