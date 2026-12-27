@@ -114,7 +114,7 @@ function diferencia() {
   return null;
 }
 async function correrTaller() {
-  corriendo = true; if (innerWidth < 800) $("#escena").scrollIntoView(); reiniciarTaller(); decir(""); boton(); pintarTaller(true); let prisa = false;
+  corriendo = true; if (innerWidth < 800 && !acostado()) $("#escena").scrollIntoView(); reiniciarTaller(); decir(""); boton(); pintarTaller(true); let prisa = false;
   try {
     try {
       const I = Codigo.interprete(prog, entornoTaller); await I.setup();
