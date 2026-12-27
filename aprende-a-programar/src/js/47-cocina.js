@@ -287,7 +287,7 @@ const kDuelo=()=>[S(B('inicio'),B('siempre',{},[
   kSi(kEs('jugo'),...kT(0,5),...kD(2,7),kU(),kG(),...kD(6,4)),
   kSi(kEs('choclo'),...kT(0,2),...kD(4,7),kG(),...kD(6,4)),
   kSi(kEs('bolon'),...kT(2,0),...kD(4,0),kRep(3,kU()),kG(),...kD(6,4))]))];
-for(const l of KLEVELS){ l.players=2; l.tabs=KTABS; l.newBlocks=l.nb; l.blocks=[...new Set(l.b)]; l.goal2={k:l.duel?'duelo':'servir'}; if(l.world!=='k_entrena') l.noKeys=true; if(l.duel) l.sol=[kDuelo(),kDuelo()]; }
+for(const l of KLEVELS){ l.players=2; l.tabs=KTABS; l.newBlocks=l.nb; l.blocks=[...new Set(l.b)]; l.goal2={k:l.duel?'duelo':'servir'}; if(l.world!=='k_entrena') l.noKeys=true; /*SOL*/if(l.duel) l.sol=[kDuelo(),kDuelo()];/*FIN-SOL*/ }
 const KFREE={world:'k_batalla',id:'cklibre',title:'Cocina libre',free:true,propio:true,players:2,tabs:KTABS,chips:['crea'],newBlocks:[],golpes:3,cola:3,blocks:[...new Set(KLEVELS.flatMap(l=>l.b))].filter(t=>!['co_anotar','co_cobrar','co_vuelto','co_comprar','co_cant','co_precio','co_propina','co_pago','co_alerg'].includes(t)),
   goal:'🧪 Cocina libre: hay de todo y los clientes no paran de llegar. Prueben teclas o programas automáticos.',
   explain:'Todas las estaciones en una sola cocina. Inventen su propia manera de repartirse el trabajo.',

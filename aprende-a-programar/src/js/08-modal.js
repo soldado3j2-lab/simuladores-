@@ -14,7 +14,8 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 
 $('btnHint').onclick=()=>{
   modal(`<h3>💡 Pista</h3><p>${level.hint}</p>${usesRobot(level)?'<p style="font-size:14px;color:#6e6e73">Los controles con teclas van en «Mi robot». Los programas automáticos («al hacer clic en ▶») de una sola misión van en «Este nivel».</p>':''}<div id="solBox"></div>`,[
-    ['👀 Ver solución','pill',()=>{
+    // la solución solo sale en la versión profe: el archivo del estudiante no la trae (ver build.py)
+    ...(typeof PROFE==='undefined'||!level.sol?[]:[['👀 Ver solución','pill',()=>{
       const box=$('solBox'); box.innerHTML='';
       level.sol.forEach((pl,pi)=>{
         const s=document.createElement('div'); s.className='sol';
@@ -22,7 +23,7 @@ $('btnHint').onclick=()=>{
         for(const stack of pl){ s.appendChild(stackEl({id:uid(),blocks:stack.map(buildSpec)},'ro')); }
         box.appendChild(s);
       });
-    }],
+    }]]),
     ['Entendido','big',closeModal]]);
 };
 

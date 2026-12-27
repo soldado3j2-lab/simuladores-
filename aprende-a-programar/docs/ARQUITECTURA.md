@@ -2,7 +2,7 @@
 
 `src/index.html` tiene el HTML de 3 pantallas (`#home`, `#map`, `#level`) y un modal. Carga `src/css/app.css` y los archivos `src/js/NN-*.js` con `<script src>` **clásicos** (sin módulos ES, para que funcione con `file://`). Todos comparten las mismas variables globales, así que **el orden de los `<script>` importa**: un archivo puede usar en su código de nivel superior solo lo que ya definieron los anteriores. Dentro de las funciones se puede usar lo de cualquier archivo. Cada archivo empieza con `"use strict";`.
 
-`python build.py` mete el CSS y todos los JS dentro de un solo `dist/aprende-a-programar.html`, que es lo que se entrega. Los `<script src>` tienen que ir juntos, justo antes de `</body>`, y ningún JS puede contener el texto `</script`. No usa librerías. También genera `dist/aprende-a-programar-profe.html`: el mismo archivo más `src/profe/profe.js` (versión profe con soluciones; está en `.gitignore`). El juego se dibuja en `<canvas id="game">` de 800×480 (escalado por `devicePixelRatio`), en una cuadrícula de `T = 40` px, es decir, 20×12 casillas.
+`python build.py` mete el CSS y todos los JS dentro de un solo `dist/aprende-a-programar.html`, que es lo que se entrega. Al unirlos quita las soluciones de las misiones (`sin_soluciones`); solo la versión profe las lleva. Los `<script src>` tienen que ir juntos, justo antes de `</body>`, y ningún JS puede contener el texto `</script`. No usa librerías. También genera `dist/aprende-a-programar-profe.html`: el mismo archivo más `src/profe/profe.js` (versión profe con soluciones; está en `.gitignore`). El juego se dibuja en `<canvas id="game">` de 800×480 (escalado por `devicePixelRatio`), en una cuadrícula de `T = 40` px, es decir, 20×12 casillas.
 
 ## Archivos de `src/js/`, en orden
 
