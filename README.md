@@ -11,6 +11,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `/segundo`, `/taller` | Taller de Robots 3D (2.º BGU) |
 | `/granja` | Granja de drones |
 | `/kipu` | Kipu por el Ecuador (10.º EGB, entre dos en una PC) |
+| `/fabrica` | Fábricas 3D (3.º BGU) |
 | `/profe` | zona del profe: panel, enlaces, torneo y juegos en prueba |
 
 ## Carpetas
@@ -21,6 +22,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `taller-robots/` | Taller de Robots 3D (empieza por `taller-robots/docs/PLAN.md`) |
 | `granja-drones/` | Granja de drones (empieza por `granja-drones/LEEME.md`) |
 | `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
+| `fabrica/` | Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (empieza por `fabrica/LEEME.md`) |
 | `comun/` | los bloques de programar de todos los juegos, iguales a los de Code Island (empieza por `comun/LEEME.md`) |
 | `portada/` | letra e imágenes de la portada, estilos de la zona del profe y la prueba de las dos: `node portada/probar.js` |
 | `profe/`, `octavo/`, `segundo/`, `granja/`, `kipu/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |

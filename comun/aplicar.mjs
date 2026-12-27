@@ -1,6 +1,6 @@
 /* Pone la letra y los bloques de Code Island en un juego ya armado, justo antes de </head>. Se puede correr varias veces.
    node comun/aplicar.mjs <juego.html> <kipu|fabrica|granja|taller>
-   La granja y el taller ya lo hacen en su build; Kipu y la fábrica se arman en otra rama y se corre después de armarlos. */
+   La granja, el taller y la fábrica ya lo hacen en su build; Kipu se arma en otra rama y se corre después de armarlo. */
 import { readFileSync, writeFileSync } from "node:fs";
 const [, , f, juego] = process.argv, leer = (x) => readFileSync(new URL(x, import.meta.url), "utf8");
 if (!f || !juego) { console.error("Uso: node comun/aplicar.mjs <juego.html> <juego>"); process.exit(1); }

@@ -6,9 +6,9 @@ Code Island es la referencia (pedido del profesor, diciembre 2026). Los demás j
 |---|---|
 | `bloques.css` | los colores y medidas. Un color se cambia aquí y cambia en todos |
 | `taller.css`, `granja.css`, `kipu.css`, `fabrica.css` | cómo los usa cada juego |
-| `aplicar.mjs` | los pone en un juego ya armado: `node comun/aplicar.mjs <juego.html> <kipu o fabrica>` |
+| `aplicar.mjs` | los pone en un juego ya armado: `node comun/aplicar.mjs kipu-ecuador/dist/kipu-ecuador.html kipu` |
 
-El Taller y la granja ya los incluyen al armarse. **Kipu y la fábrica se arman en otra rama:** después de armarlos hay que correr `aplicar.mjs`, o vuelven al aspecto anterior.
+El Taller, la granja y la fábrica ya los incluyen al armarse. **Kipu se arma en otra rama:** después de armarlo hay que correr `aplicar.mjs`, o vuelve al aspecto anterior.
 
 ## Colores
 

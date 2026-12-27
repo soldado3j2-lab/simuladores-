@@ -3,7 +3,7 @@
 const BAJA = 26; /* el Arduino va un poco más abajo que en el Banco: por ese espacio pasan los cables */
 const hoyo = (id) => { const h = Banco.holes.get(id); return h.kind === "pin" ? [h.x, h.y + BAJA] : [h.x, h.y]; }, delPin = (n) => hoyo(Banco.pinHole(n));
 /* El riel tiene huecos cada cinco: si justo ahí no hay, sirve el de al lado */
-const riel = (r, c) => `${r}:${(c - 1) % 6 === 5 ? c + 1 : c}`;
+const riel = (r, c) => `${r}:${(c - 1) % 6 === 5 ? (c < 30 ? c + 1 : c - 1) : c}`;
 const fig = (q, a) => `<${q}${Object.entries(a).map(([k, v]) => ` ${k}="${v}"`).join("")}/>`, letrita = (t, x, y, tam, color, mas = "") => `<text x="${x}" y="${y}" font-size="${tam}" font-weight="700" fill="${color}" ${mas}>${t}</text>`;
 const TABLA_UNO = (() => {
   const { BX: X, BY: Y, AX, AY, P, COLS } = Banco, W = COLS * P + 48, R = (x, y, width, height, rx, fill, stroke = "none") => fig("rect", { x, y, width, height, rx, fill, stroke }), medio = 'text-anchor="middle"', raya = (y, c) => `<path d="M${X + 18} ${Y + y}H${X + W - 18}" stroke="${c}" stroke-width="2"/>`, ROJO = "#D7262B", AZUL = "#2E6FCE";
@@ -32,8 +32,8 @@ function carriles(cs) {
 }
 const COLUMNAS = (k) => (k === "luz" || (k in COLOR && k !== "perilla") ? 6 : 5), CABLE = { luz: "#B08900", boton1: "#1F8A4C", boton2: "#0F9AA7", perilla: "#E8751A" };
 /* Cada pieza: dónde van sus patas, qué cable le llega del Arduino y cuál va al riel azul (GND) */
-function dibujarMesa(fs, es) {
-  const todas = [...fs, ...es]; let c = Math.max(2, 1 + Math.ceil((30 - todas.reduce((n, k) => n + COLUMNAS(k), 0)) / 2)); const cortos = [], cs = [], cuerpos = [], largos = [];
+function mitad(fs, es, placa = "") {
+  const todas = [...fs, ...es]; let c = Math.max(1, 1 + Math.ceil((30 - todas.reduce((n, k) => n + COLUMNAS(k), 0)) / 2)); const cortos = [], cs = [], cuerpos = [], largos = [];
   const X = Banco.colX, aRiel = (col, r = "rb-", color = "#26282C") => cortos.push([[hoyo("j" + col), hoyo(riel(r, col))], color]), /* Lo que se lee con número entra por abajo de la placa, y necesita 5V */ analogo = (k, pin, col) => { /* Con dos, cada una sube por su propio lado */ const n = largos.length, x = 506 - n * 11, y = 644 - n * 8; largos.push([[delPin(pin), [delPin(pin)[0], y], [x, y], [x, null], [X(col), null], hoyo("j" + col)], CABLE[k]]); }, de5V = () => [[delPin("5V"), [delPin("5V")[0], 652], [X(29), 652], hoyo("rb+:29")], "#D7262B"], pata = (id) => { const [x, y] = hoyo(id); return `<circle cx="${x}" cy="${y}" r="3.2" fill="#7D848D"/>`; };
   for (const k of todas) {
     const cx = X(c) + (COLUMNAS(k) - 2) * 9, esLed = k in COLOR && k !== PITO, pin = k === PITO ? 12 : esLed ? APARATOS[k].pin : k === "perilla" ? "A3" : k === "luz" ? "A1" : DIGITALES[k].pin;
@@ -66,6 +66,14 @@ function dibujarMesa(fs, es) {
   cs.push([gnd, hoyo(libre)[0], "GND", libre, "#26282C"]);
   largos.forEach(([l], n) => cs.push([l[2][0], l[5][0], null, n, null]));
   const orden = carriles(cs), hilos = [...cortos, ...orden.map(([, , pin, id, color], i) => { const y = 356 + i * 8; if (!color) { largos[id][0][3][1] = largos[id][0][4][1] = y; return null; } const a = delPin(pin), b = hoyo(id); return [Math.abs(a[0] - b[0]) < 4 ? [a, b] : [a, [a[0], y], [b[0], y], b], color]; }).filter(Boolean), ...largos, ...(largos.length ? [de5V()] : [])];
-  return `<svg viewBox="${largos.length ? "8 8 604 654" : "8 8 604 628"}" role="group" aria-label="Protoboard y Arduino con ${[...fs.map(quien), ...es.map((k) => NOMBRE[k])].join(", ")}">${M.leds.map((k) => `<radialGradient id="g-${k}"><stop offset=".25" stop-color="${COLOR[k]}" stop-opacity=".95"/><stop offset="1" stop-color="${COLOR[k]}" stop-opacity="0"/></radialGradient>`).join("")}${TABLA_UNO}
-    <g fill="none" stroke-linecap="round">${hilos.map(([ps, color]) => `<path d="${camino(ps)}" stroke="#0003" stroke-width="6.5" transform="translate(0 1.5)"/><path d="${camino(ps)}" stroke="${color}" stroke-width="4.6"/>`).join("")}</g>${hilos.map(([ps, color]) => [ps[0], ps[ps.length - 1]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#0006"/>`).join("")).join("")}${cuerpos.join("")}</svg>`;
+  const dibujo = `${fs.filter((k) => k in LEDS).map((k) => `<radialGradient id="g-${k}"><stop offset=".25" stop-color="${COLOR[k]}" stop-opacity=".95"/><stop offset="1" stop-color="${COLOR[k]}" stop-opacity="0"/></radialGradient>`).join("")}${placa ? TABLA_UNO.replace("ARDUINO UNO", "ARDUINO " + placa).replace('id="p-placa"', `id="p-placa${placa > 1 ? placa : ""}"`) : TABLA_UNO}
+    <g fill="none" stroke-linecap="round">${hilos.map(([ps, color]) => `<path d="${camino(ps)}" stroke="#0003" stroke-width="6.5" transform="translate(0 1.5)"/><path d="${camino(ps)}" stroke="${color}" stroke-width="4.6"/>`).join("")}</g>${hilos.map(([ps, color]) => [ps[0], ps[ps.length - 1]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="${color}" stroke="#0006"/>`).join("")).join("")}${cuerpos.join("")}`;
+  return { dibujo, largo: largos.length, libre: 356 + orden.length * 8 };
+}
+function dibujarMesa(fs, es) {
+  const nombre = `Protoboard y Arduino con ${[...fs.map(quien), ...es.map((k) => NOMBRE[k])].join(", ")}`; if (!M.equipo) { const m = mitad(fs, es); return `<svg viewBox="8 8 604 ${m.largo ? 654 : 628}" role="group" aria-label="${nombre}">${m.dibujo}</svg>`; }
+  /* Dos placas: una al lado de la otra o, en el celular parado, una debajo de la otra. TX va a RX, RX a TX, y los dos GND se unen */
+  const abajo = innerWidth < 800 && !acostado(), dx = abajo ? 0 : 608, dy = abajo ? 660 : 0, a = mitad([], es, 1), b = mitad(fs, [], 2), gnd = [...Banco.holes.values()].filter((h) => h.kind === "pin" && h.pin === "GND" && h.side === "b").pop(), tierra = [gnd.x, gnd.y + BAJA], lado = abajo ? 600 : 606;
+  const une = (p, q, ya, yb, x) => [p, [p[0], ya], [x, ya], [x, yb + dy], [q[0] + dx, yb + dy], [q[0] + dx, q[1] + dy]], cables = [[une(delPin(1), delPin(0), a.libre, b.libre, lado), "#E2792B"], [une(delPin(0), delPin(1), a.libre + 8, b.libre + 8, lado - 8), "#2E9E9A"], [une(tierra, tierra, 662, 662, lado + (abajo ? 8 : 0)), "#26282C"]], y = a.libre + (abajo ? 330 : 0), medio = abajo ? 575 : 606;
+  return `<svg viewBox="8 8 ${604 + dx} ${662 + dy}" role="group" aria-label="Dos Arduinos conectados. ${nombre}">${a.dibujo}<g transform="translate(${dx} ${dy})">${b.dibujo}</g><g id="p-cable" fill="none" stroke-linecap="round">${cables.map(([ps, c], i) => `<path d="${camino(ps)}" stroke="#0003" stroke-width="6.5" transform="translate(0 1.5)"/><path${i ? "" : ' class="habla"'} d="${camino(ps)}" stroke="${c}" stroke-width="4.6"/>`).join("")}<g class="sobre"><circle cx="${medio}" cy="${y}" r="27" fill="#FFF3C9" stroke="#3B2618" stroke-width="4"/><text id="letra" x="${medio}" y="${y + 12}" text-anchor="middle" font-size="34" font-weight="800" fill="#3B2618" stroke="none"></text></g></g></svg>`;
 }

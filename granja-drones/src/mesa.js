@@ -57,7 +57,7 @@ const suena = (m) => m.bloques.includes("nota") || m.bloques.includes("sonarDato
 /* Qué piezas hay en la mesa: las del ejercicio, siempre en el mismo sitio */
 const filasDe = (m) => [...m.leds, ...(suena(m) ? [PITO] : [])], quien = (k) => (k === PITO ? "el zumbador" : APARATOS[k].nombre);
 function montarTaller() {
-  $("#taller").hidden = false; $("#tablero").innerHTML = dibujarMesa(filasDe(M), entradasDe(M)); $("#run").disabled = false; reiniciarTaller(); montarMaqueta();
+  $("#taller").hidden = false; $("#taller").classList.toggle("par", !!M.equipo); $("#tablero").innerHTML = dibujarMesa(filasDe(M), entradasDe(M)); $("#run").disabled = false; reiniciarTaller(); montarMaqueta();
 }
 const NOMBRE = { boton1: "botón 1", boton2: "botón 2", perilla: "perilla", luz: "luz" };
 function pintarEntradas() {
@@ -84,11 +84,11 @@ $("#tablero").addEventListener("keydown", (e) => {
 });
 $("#tablero").addEventListener("keyup", (e) => { const g = e.target.closest("[data-ent]"); if (g && !mueve[g.dataset.ent] && estado.mano) mover(g.dataset.ent, 0); });
 /* estado.hechos: lo que ya pasó, [desde, hasta, pieza, nota]; estado.on: lo que está encendido ahora, desde cuándo */
-function reiniciarTaller() { estado = { tabla: {}, vars: {}, relojes: {}, marca: 0, lista: null, taller: true, mapa: [[]], celdas: [[]], dron: {}, t: 0, hechos: [], on: {}, cambio: false }; $("#preg").hidden = true; $("#lineas").innerHTML = ""; pintarTaller(); }
+function reiniciarTaller() { estado = { tabla: {}, vars: {}, relojes: {}, marca: 0, lista: null, taller: true, turno: 0, dos: false, otro: M.equipo && { vars: {}, relojes: {}, marca: 0, lista: null, turno: 0 }, mapa: [[]], celdas: [[]], dron: {}, t: 0, hechos: [], on: {}, cambio: false }; $("#preg").hidden = true; $("#lineas").innerHTML = ""; pintarTaller(); }
 const tramosDe = (e) => [...e.hechos, ...Object.entries(e.on).map(([k, [t, n]]) => [t, e.t, k, n])];
 function pintarTaller(prendida, falla) {
   const pide = cinta(M), fs = filasDe(M), W = 640, X = 92, esc = (W - X - 8) / pide.dura, y0 = 24 + (estado.mano ? 0 : entradasDe(M).length * 25), alto = pide.tramos.length ? 46 : 32, mios = tramosDe(estado);
-  $("#p-placa").setAttribute("class", prendida ? "on" : ""); for (const k of fs) { const g = $("#p-" + k), b = g.querySelector(".brillo"), v = estado.on[k] ? estado.on[k][1] : 0; g.classList.toggle("on", !!v); if (b) b.style.opacity = !v ? "" : v === true ? 1 : 0.15 + v / 300; g.style.setProperty("--n", v === true ? "100%" : `${35 + v / 4}%`); }
+  for (const n of $$("#p-placa,#p-placa2")) n.setAttribute("class", prendida ? "on" : ""); if (M.equipo) { $("#p-cable").classList.toggle("on", !!estado.dos); $("#letra").textContent = estado.dos ? estado.letra : ""; } for (const k of fs) { const g = $("#p-" + k), b = g.querySelector(".brillo"), v = estado.on[k] ? estado.on[k][1] : 0; g.classList.toggle("on", !!v); if (b) b.style.opacity = !v ? "" : v === true ? 1 : 0.15 + v / 300; g.style.setProperty("--n", v === true ? "100%" : `${35 + v / 4}%`); }
   pintarEntradas(); if (estado.mano) pide.tramos = [];
   if ($("#nota")) $("#nota").textContent = estado.on[PITO] ? "♪ " + NOTAS[estado.on[PITO][1]][0].split(" ")[0] : "pin 12";
   const barra = (a, b, y, h, k, n, c) => (b > a ? `<rect class="${c}" x="${X + a * esc}" y="${y}" width="${Math.max(1, (b - a) * esc)}" height="${h}" rx="3" fill="${COLOR[k]}" stroke="${COLOR[k]}"${typeof n === "number" && c === "mia" ? ` fill-opacity="${0.35 + n / 400}"` : ""}/>${n && n !== true && (b - a) * esc > 17 ? `<text x="${X + (a + b) / 2 * esc}" y="${y + h - 3}" text-anchor="middle" class="nn${typeof n === "number" ? " br" : ""}">${typeof n === "number" ? n : NOTAS[n][0].split(" ")[0]}</text>` : ""}` : "");
@@ -110,8 +110,16 @@ function dibujarTabla(y) {
 }
 /* Qué hace esa pieza en un tramo pedido: la nota, el brillo, true (encendida) o "" */
 const valorEn = (l, k) => { const q = l.find((n) => (k === PITO ? n in NOTAS : n.split("@")[0] === k)); return !q ? "" : k === PITO ? q : +q.split("@")[1] || true; }, igual = (a, b) => (a === true ? 255 : a || 0) === (b === true ? 255 : b || 0);
+/* Con dos Arduinos, cada pieza está en una sola placa */
+const ACTUA = ["encender", "apagar", "parpadear", "nota", "solo", "cambiarLuz", "brillo"];
+function suLado(b) {
+  if (!estado.dos && ACTUA.includes(b.type)) throw new Error("Los LED y el zumbador están en el Arduino 2. Desde el Arduino 1 avísale con «enviar».");
+  if (estado.dos && [b.s1, b.s2, b.op].some((k) => entradasDe(M).includes(k))) throw new Error("Los botones y los sensores están en el Arduino 1. Pregunta ahí y avisa con «enviar».");
+}
 const entornoTaller = {
-  bloque: (b) => { resaltar(b.id); return esperarPaso(b); }, paso: () => {},
+  bloque: (b) => { resaltar(b.id); if (M.equipo) suLado(b); return esperarPaso(b); }, paso: () => {}, turno: () => estado.turno,
+  /* La letra viaja por el cable. El que envía espera hasta que el otro termina, como en el programa de la placa */
+  async enviar(op, x) { estado.letra = op; if (!rapido) sonar("mensaje"); await enviar(estado, op, prog.dos, async (l) => { pintarTaller(true); await x.correr(l); }); if (!rapido) pintarTaller(true); },
   dron(que, k, s) {
     const e = estado; if (que === "poner" || que === "sumar") { e.vars[k] = entero16((que === "sumar" ? e.vars[k] || 0 : 0) + s); return e; }
     if (que === "sonar" || que === "callar") { k = que === "sonar" ? k : ""; if (k && s && guardado.sonido) { const f = NOTAS[k][1]; SONIDOS.nota = [["square", f, f, 0, Math.max(0.05, s / (veloz ? 4 : 1)), 0.06]]; sonar("nota"); } prende(PITO, k); }
@@ -149,7 +157,7 @@ function diferencia() {
   return null;
 }
 async function correrTaller() {
-  corriendo = true; if (innerWidth < 800 && !acostado()) $("#escena").scrollIntoView(); reiniciarTaller(); decir(""); boton(); pintarTaller(true); let prisa = false;
+  const quedo = M.mesa && Object.fromEntries(entradasDe(M).map((k) => [k, entrada(k)])); corriendo = true; if (innerWidth < 800 && !acostado()) $("#escena").scrollIntoView(); reiniciarTaller(); if (M.mesa) estado.mano = quedo; decir(""); boton(); pintarTaller(true); let prisa = false;
   try {
     try {
       const I = Codigo.interprete(prog, entornoTaller); await I.setup();
@@ -163,6 +171,6 @@ async function correrTaller() {
       if (M.opciones) { const bien = eleccion === M.buena; decir(`${bien ? "¡Bien!" : "No era esa."} ${M.porque}`, bien ? "" : "mal"); acabada = true; }
       else { const falta = !M.reto || acabada ? "" : sinId(prog) === sinId(deInicio()) ? COMO_ANTES : mal; decir(falta || "Así se hace. Prueba lo que quieras o toca «Siguiente».", falta ? "mal" : ""); acabada = acabada || !falta; }
     } else if (mal) decir(mal, "mal"); else { await animar(500, () => {}); cartel(); }
-  } catch (e) { if (e === ALTO_PROGRAMA) { resaltar(); if (estado.mano && M.pagina !== undefined && !M.reto && !M.opciones) acabada = true; reiniciarTaller(); decir(""); } else { pintarTaller(true); decir(e.message, "mal"); } }
+  } catch (e) { if (e === ALTO_PROGRAMA) { resaltar(); if (estado.mano && M.pagina !== undefined && !M.reto && !M.opciones) acabada = true; reiniciarTaller(); if (M.mesa) { estado.mano = quedo; pintarTaller(); } decir(""); } else { pintarTaller(true); decir(e.message, "mal"); } }
   mandar("rav"); corriendo = porPasos = false; espera = null; boton(); pagina();
 }
