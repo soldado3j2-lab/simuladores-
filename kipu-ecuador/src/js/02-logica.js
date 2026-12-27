@@ -5,9 +5,9 @@ function leerMapa(m){return m.split('/').map(r=>r.trim().split(/\s+/).map(t=>{co
 function nuevo(L,vi=0){const v=L.v[vi],G=leerMapa(v.m),S={L,v,vi,G,bots:[],open:[false,false],got:new Set,pila:{},num:{},nn:0,tec:[[],[]],ent:0,zona:{},pal:[false,false],roto:new Set,hoyo:new Set,visto:new Set,tot:0,turno:0,cap:!v.cap,msgs:[]};
  G.forEach((r,z)=>r.forEach((c,x)=>{if(!c)return;if(!c.o)return;const i='KSeiu'.indexOf(c.o)%2;if(i>=0)S.bots[i]={i,x,z,h:c.h,d:(L.d||[1,1])[i]};if(c.o===(L.meta||'b')||c.o==='V'||c.o==='P')S.tot++;
   if(c.o==='P')S.pila[x+','+z]=1;if(c.o==='d'&&v.num)S.num[x+','+z]=v.num[S.nn++]}));
- S.bots.forEach(b=>{b.va={};b.li=[];b.lleva=0});if(L.modo==='auto'&&!v.lim)v.lim=limite(L,vi);ponerBalsa(S);return S}
+ S.bots.forEach(b=>{b.va={};b.li=[];b.lleva=0});/*SOL*/if(L.modo==='auto'&&!v.lim)v.lim=limite(L,vi);/*FIN-SOL*/ponerBalsa(S);return S}
 // Turnos que se dan si el nivel no dice cuántos: los de la solución y un poco más
-function limite(L,vi){const v=L.v[vi];v.lim=600;const n=simular(L,L.sol,vi).S.turno;v.lim=0;return Math.ceil(n*1.3)+6}
+/*SOL*/function limite(L,vi){const v=L.v[vi];v.lim=600;const n=simular(L,L.sol,vi).S.turno;v.lim=0;return Math.ceil(n*1.3)+6}/*FIN-SOL*/
 const celda=(S,x,z)=>S.G[z]&&S.G[z][x]||null;
 const canal=o=>'hmpcneigu'.includes(o)?0:1,esReja=o=>!!o&&'mMnN'.includes(o),pasable=(S,o)=>'nN'.includes(o)?!S.open[canal(o)]:S.open[canal(o)],AGUA='oaA';
 const placa=c=>!!c&&(c.o==='p'||c.o==='q');

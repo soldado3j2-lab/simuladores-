@@ -2,7 +2,7 @@
 // Lo que ya saben viene listo. Regla: cada cosa nueva se programa de cero unas 2 o 3 veces y después aparece puesta.
 // Cada fila sale de la solución del nivel: s son los programas de Kipu y Sisa; se dejan solo las partes ya practicadas.
 // Los niveles que no están aquí empiezan vacíos porque todo lo que piden es nuevo o recién se practica por segunda vez.
-const LISTO=(()=>{const con=(h,...b)=>({...h,b}),mvs=p=>p.filter(h=>h.b[0].t==='mv'),de=(...t)=>s=>s.map(p=>p.filter(h=>h.t==='K'&&t.includes(h.b[0].t))),
+/*SOL*/const LISTO=(()=>{const con=(h,...b)=>({...h,b}),mvs=p=>p.filter(h=>h.b[0].t==='mv'),de=(...t)=>s=>s.map(p=>p.filter(h=>h.t==='K'&&t.includes(h.b[0].t))),
  // cuáles programas completos vienen listos, por su lugar en la solución
  enteros=(a,b)=>s=>[a.map(i=>s[0][i]),b.map(i=>s[1][i])],
  // los primeros n bloques de un programa
@@ -26,7 +26,11 @@ return{
  m1:enteros([1],[]),m2:enteros([],[1]),m3:enteros([1],[]),m4:enteros([0],[]),m5:enteros([],[1]),
  x2:enteros([2],[1]),x3:enteros([1],[1]),x4:enteros([1],[]),x5:s=>[[inicio(s[0][0],2),s[0][1]],[s[1][1],s[1][2]]]}})();
 // En difícil y experto (l.de) solo vienen puestas las teclas sencillas; lo demás se programa
-const listoDe=l=>l.de?(l.modo==='tecla'&&!l.cero?l.sol.map(p=>copiaP(p.filter(sencillo))):[[],[]]):LISTO[l.id]?JSON.parse(JSON.stringify(LISTO[l.id](l.sol))):[[],[]];
+const deSol=l=>l.de?(l.modo==='tecla'&&!l.cero?l.sol.map(p=>copiaP(p.filter(sencillo))):[[],[]]):LISTO[l.id]?copiaP(LISTO[l.id](l.sol)):[[],[]];
+// Lo único que el juego necesita saber de la solución: qué viene listo, si eso ya es todo el programa, cuántos «mover» lleva y cuántos bloques son lo ideal
+const resume=l=>{const listo=deSol(l);return{listo,todo:listo.map((r,i)=>JSON.stringify(r)===JSON.stringify(l.sol[i])),mv:l.sol.map(mueven),ideal:l.sol.map(contar)}};/*FIN-SOL*/
+// En el archivo de los estudiantes no hay soluciones: build.py deja ese resumen ya calculado en l.res
+const resDe=l=>l.res||resume(l),listoDe=l=>copiaP(resDe(l).listo),mueven=p=>p.filter(h=>sencillo(h)&&h.b[0].t==='mv').length;
 const copiaP=p=>JSON.parse(JSON.stringify(p));
 // Las teclas sencillas (mover, saltar, recoger) vienen como cada uno las programó: su tecla y su número
 const sencillo=h=>h.t==='K'&&h.b.length===1&&['mv','sa','re'].includes(h.b[0].t);
