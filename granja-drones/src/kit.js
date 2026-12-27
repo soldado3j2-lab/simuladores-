@@ -13,7 +13,7 @@ const DIGITALES = {
   boton1: { texto: "botón 1 presionado", boton: "Botón 1", pin: 4, si: "LOW" }, boton2: { texto: "botón 2 presionado", boton: "Botón 2", pin: 5, si: "LOW" },
   obstaculo: { texto: "hay algo cerca", boton: "Mano cerca", pin: 7, si: "LOW" }, inclina: { texto: "está inclinado", boton: "Inclinar", pin: 6, si: "HIGH" },
 };
-Object.assign(SENSORES, { perilla: { nombre: "perilla", expr: "analogRead(A3)", inicio: 500, desde: 99, pieza: "perilla" } });
+Object.assign(SENSORES, { perilla: { nombre: "perilla", expr: "analogRead(A3)", inicio: 500, desde: 99, pieza: "perilla" }, ...Object.fromEntries(["boton1", "boton2"].map((k) => [k, { nombre: k === "boton1" ? "botón 1" : "botón 2", digital: true, expr: `digitalRead(${DIGITALES[k].pin}) == LOW`, inicio: 0, desde: 99, pieza: k, analizar: (info) => info.ini.add(`pinMode(${DIGITALES[k].pin}, INPUT_PULLUP);`) }])) });
 const LEDS = { rojo: { nombre: "el LED rojo", pin: 8, letra: "R" }, amarillo: { nombre: "el LED amarillo", pin: 9, letra: "A" }, verde: { nombre: "el LED verde", pin: 10, letra: "V" } };
 Object.assign(APARATOS, LEDS); Object.assign(ICONO, { siKit: ICONO.si, pitar: ICONO.sonido });
 Codigo.bloque({

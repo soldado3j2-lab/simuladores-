@@ -156,6 +156,6 @@ Orden de construcción:
 2. **«Mi kit» y placa conectada: hecho, falta probarlo con un Arduino real.** La placa mueve el dron de la pantalla.
 3. **Módulo 2: hecho.** Son los talleres 1, 2 y 3 (lecciones 4, 5 y 6), entre las unidades 3 y 4, con la placa grande y una cinta de tiempo. Los números de lección cambiarán al final, cuando estén las 28.
 4. **Módulo 3: hecho.** La lección 7 es la unidad 4; las lecciones 8 (botón) y 9 (perilla) son los talleres 4 y 5, que van después de ella. El 26 de diciembre los cinco talleres pasaron al protoboard y al Arduino del Banco, con una maqueta 3D al lado que reacciona.
-5. Módulos 4 y 5.
-6. Módulos 6 y 7.
+5. **Módulos 4 y 5: hechos.** Módulo 4: la unidad 5 (si), el taller 6 (comparar, con `>=`, `<=`, `==` y `!=`), la unidad 6 (si… si no), el taller 7 (varios caminos, `else if`) y el taller 8 (un si dentro de otro). Módulo 5: talleres 9 (y), 10 (o) y 11 (no), con una tabla de combinaciones que se llena sola, y la unidad 7 con los tres juntos. Se agregó el LDR a la mesa: el sol se mueve con la mano.
+6. **Módulos 6 y 7: hechos.** Módulo 6: unidades 8 (repetir hasta) y 9 (contar), y talleres 12 (calcular) y 13 (recordar un estado). Módulo 7: taller 14 (mi bloque), unidad 10 (mi bloque con número), y talleres 15 (listas) y 16 (tiempo sin parar, `millis`). Lo que guarda el programa (variables y lista) se ve debajo de la cinta.
 7. Módulo 8, repasos y música.

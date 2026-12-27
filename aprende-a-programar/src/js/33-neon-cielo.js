@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · ISLAS NEÓN (n:7) y CIELO (n:8)
+   CODE ISLAND · ISLAS NEÓN (n:7) y CIELO (n:8)
    Misma estructura que el Desierto (29-islas.js): Nivel 1 largo con estaciones, Nivel 2 largo,
    3 cooperativos, 2 niveles Solo verticales (se insertan antes del jefe), jefe y Desafío.
    · Neón: ENERGÍA y ORBES (32-poderes.js). Cada orbe gasta 25; sin energía, sobrecarga.

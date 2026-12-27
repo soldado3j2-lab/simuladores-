@@ -1,4 +1,4 @@
-/* Zona del profe: el cuaderno sobre el pupitre de Robo Misiones. La portada lleva sus estilos adentro (index.html) */
+/* Zona del profe: el cuaderno sobre el pupitre de Code Island. La portada lleva sus estilos adentro (index.html) */
 @font-face { font-family: "Baloo 2"; font-weight: 400 800; font-display: swap; src: url(baloo2.woff2) format("woff2"); }
 :root { --tinta: #3b2618; --suave: #5a4330; --papel: #f6eed9; --hoja: #fffdf6; --tapa: #7a4e2d; --amarillo: #ffd23f; --raya: #cdb98f; --foco: #0a5fd0; }
 * { box-sizing: border-box; margin: 0; }

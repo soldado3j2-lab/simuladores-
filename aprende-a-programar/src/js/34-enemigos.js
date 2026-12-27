@@ -1,6 +1,6 @@
 "use strict";
 /* ============================================================
-   ENEMIGOS NUEVOS (8.º Robo Misiones): uno por mundo, cada uno con su habilidad.
+   ENEMIGOS NUEVOS (8.º Code Island): uno por mundo, cada uno con su habilidad.
    En el mapa van con la letra 'G' («enemigo del mundo»): el tipo sale del mundo del nivel.
      pradera  abeja       vuela en ondas de lado a lado
      cueva    murcielago  cuelga del techo y baja en picada cuando pasas debajo

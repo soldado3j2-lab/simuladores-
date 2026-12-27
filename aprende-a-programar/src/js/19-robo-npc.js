@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · MUNDO 5 «TALLER DE NPC» + EFECTOS
+   CODE ISLAND · MUNDO 5 «TALLER DE NPC» + EFECTOS
    Los alumnos siguen manejando su robot con el teclado y además
    programan a los enemigos (NPC) en la pestaña «👾 Enemigos».
    Cada NPC es un robot malvado que corre el programa de robotOf()[2]

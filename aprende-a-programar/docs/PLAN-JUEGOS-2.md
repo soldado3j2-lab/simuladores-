@@ -15,7 +15,7 @@
   - ⚔️ **Duelo:** cada uno arma su programa, se pulsa ▶ y gana el mejor programa, no los dedos más rápidos.
 - **Duelo entre PCs sin internet:** el programa se guarda como un **código de duelo** (un texto corto). Se copia en otra PC y ahí se enfrenta contra el programa de otro grupo. Si hay internet, también puede ir al ranking del curso.
 - **Si no hay pareja:** el jugador 2 puede ser un **robot de práctica** con un programa ya hecho.
-- **Lo mismo que Robo Misiones:**
+- **Lo mismo que Code Island:**
   - estilo de cuaderno y acuarela;
   - el mismo editor de bloques, con deshacer;
   - una isla o mundo por concepto, y las misiones no se ganan sin el concepto;
@@ -113,6 +113,6 @@ Ya existen la arena vista desde arriba, los orbes de energía, la curación, el 
 2. **Brawl Bots para 2**, porque ya está hecho en un 70 %. Así se prueba rápido la base de 2 jugadores.
 3. **Cocina Bot**, completo.
 4. **Misión Cóndor**, completo.
-5. **Arte:** un encargo por juego. Usted lo dibuja con IA, como en Robo Misiones.
+5. **Arte:** un encargo por juego. Usted lo dibuja con IA, como en Code Island.
 
 Cada juego tiene su archivo y su portada, y el profe elige cuál ve cada curso (como el código de curso).

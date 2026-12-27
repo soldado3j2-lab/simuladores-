@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ROBO MISIONES · ISLAS NUEVAS (después de los 5 mundos de aprender)
+   CODE ISLAND · ISLAS NUEVAS (después de los 5 mundos de aprender)
    Cada isla trae UNA mecánica que el alumno programa desde cero con sensores.
    · Desierto (n:6): trepar. 'T' = pared trepable, 'U' = arena movediza.
        sensor «¿toco pared?» (spared, en 10-motor.js tocaPared) · «subir» sin
