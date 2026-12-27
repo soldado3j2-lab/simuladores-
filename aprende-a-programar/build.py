@@ -17,6 +17,9 @@ navegador los pide a src/assets/ilustraciones/ cuando los usa y el juego se ve
 en segundos. Es la que abren los enlaces de GitHub Pages; sin internet se usa
 el archivo único de dist/.
 
+Soluciones: los archivos de los estudiantes salen SIN las soluciones de las
+misiones (ver sin_soluciones). Solo la versión profe las lleva.
+
 Cada archivo de src/js/ empieza con "use strict"; para que funcione igual
 al abrir src/index.html. En el archivo unido, esa línea va una sola vez.
 """
@@ -38,7 +41,94 @@ def leer(rel):
     return ruta.read_text(encoding="utf-8")
 
 
-def construir():
+CAMPOS_SOL = ("sol", "cheat", "demo", "demoHold")   # datos de una misión que muestran cómo se gana
+COMILLAS = "'\"`"
+
+
+def saltar_texto(js, i):
+    """i está en una comilla: devuelve la posición que sigue a la comilla de cierre."""
+    c, i = js[i], i + 1
+    while js[i] != c:
+        i += 2 if js[i] == "\\" else 1
+    return i + 1
+
+
+def saltar_comentario(js, i):
+    if js.startswith("//", i):
+        fin = js.find("\n", i)
+        return len(js) if fin < 0 else fin
+    if js.startswith("/*", i):
+        return js.index("*/", i) + 2
+    return i
+
+
+def fin_del_valor(js, i, cierres):
+    """Posición donde termina la expresión que empieza en i (en un carácter de `cierres`, fuera de paréntesis)."""
+    hondo = 0
+    while i < len(js):
+        j = saltar_comentario(js, i)
+        if j != i:
+            i = j
+            continue
+        c = js[i]
+        if c in COMILLAS:
+            i = saltar_texto(js, i)
+            continue
+        if not hondo and c in cierres:
+            return i
+        if c in "([{":
+            hondo += 1
+        elif c in ")]}":
+            hondo -= 1
+        i += 1
+    sys.exit("sin_soluciones: una solución no termina")
+
+
+def sin_soluciones(archivos):
+    """Quita del JS del estudiante las soluciones y las grabaciones de teclas de las misiones.
+
+    archivos: lista de (ruta, js). Tres pasos:
+    1. borra lo que está entre /*SOL*/ y /*FIN-SOL*/;
+    2. borra los campos CAMPOS_SOL de cada misión;
+    3. borra las ayudas (const X=… al inicio de una línea) que solo servían para escribir soluciones."""
+    campo = re.compile(r"(?<=[{,\s])(?:" + "|".join(CAMPOS_SOL) + r")\s*:(?!:)")
+    quitado, salida = [], []
+    for ruta, js in archivos:
+        js = re.sub(r"/\*SOL\*/.*?/\*FIN-SOL\*/", lambda m: quitado.append(m.group(0)) or "", js, flags=re.S)
+        out, desde = [], 0
+        for m in campo.finditer(js):
+            if m.start() < desde:
+                continue
+            fin = fin_del_valor(js, m.end(), ",}")
+            quitado.append(js[m.start():fin])
+            out.append(js[desde:m.start()])
+            desde = fin + 1 if js[fin] == "," else fin
+        js = "".join(out) + js[desde:]
+        salida.append([ruta, js])
+    ayuda = re.compile(r"^const ([\w$]+)\s*=", re.M)
+    while True:
+        todo, usado = "\n".join(js for _, js in salida), "\n".join(quitado)
+        cuenta = {}
+        for n in re.findall(r"[\w$]+", todo):
+            cuenta[n] = cuenta.get(n, 0) + 1
+        nombres = set(re.findall(r"[\w$]+", usado))
+        borro = False
+        for par in salida:
+            for m in reversed(list(ayuda.finditer(par[1]))):
+                if cuenta.get(m.group(1)) != 1 or m.group(1) not in nombres:
+                    continue
+                fin = fin_del_valor(par[1], m.end(), ",;")
+                if par[1][fin] != ";":       # «const A=…, B=…;»: se queda (B puede hacer falta)
+                    continue
+                quitado.append(par[1][m.start():fin + 1])
+                par[1] = par[1][:m.start()] + par[1][fin + 1:]
+                borro = True
+        if not borro:
+            return [(r, js) for r, js in salida]
+
+
+def construir(soluciones=False):
+    """Une todo en un HTML. Sin `soluciones` (estudiantes) salen las misiones sin su respuesta."""
     html = leer("index.html")
 
     def css(m):
@@ -47,12 +137,13 @@ def construir():
     html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', css, html)
 
     def bloque_js(m):
-        partes = []
+        archivos = []
         for ruta in re.findall(r'<script src="([^"]+)"></script>', m.group(0)):
             js = leer(ruta)
             if "</script" in js.lower():
                 sys.exit(f"{ruta} contiene '</script': rompería el HTML unido")
-            partes.append(js[len(STRICT):] if js.startswith(STRICT) else js)
+            archivos.append((ruta, js[len(STRICT):] if js.startswith(STRICT) else js))
+        partes = [js for _, js in (archivos if soluciones else sin_soluciones(archivos))]
         return "<script>\n" + STRICT + "".join(partes) + "</script>\n"
 
     html = re.sub(r'(?:<script src="[^"]+"></script>\n?)+(?=</body>)', bloque_js, html)
@@ -176,7 +267,7 @@ def main():
             escribir_servidor([(nombre, url)])
             html = construir()
             escribir(SALIDA.with_name(f"aprende-a-programar-{slug(nombre)}.html"), html, f" · {nombre}")
-            escribir(SALIDA.with_name(f"aprende-a-programar-profe-{slug(nombre)}.html"), con_profe(html), " (versión profe, no se sube a git)")
+            escribir(SALIDA.with_name(f"aprende-a-programar-profe-{slug(nombre)}.html"), con_profe(construir(True)), " (versión profe, no se sube a git)")
         principal = []                # el archivo general queda sin cuentas: cada colegio usa el suyo
     else:
         principal = colegios
@@ -186,7 +277,7 @@ def main():
     escribir_servidor(principal)
     html = construir()
     escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
-    escribir(SALIDA_PROFE, con_profe(html), " (versión profe, no se sube a git)")
+    escribir(SALIDA_PROFE, con_profe(construir(True)), " (versión profe, no se sube a git)")
 
 
 if __name__ == "__main__":
