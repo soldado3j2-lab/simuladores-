@@ -119,7 +119,7 @@ Sin placa, todo se gana igual con los controles de la pantalla. **Esa conexión 
 |---|---|
 | 1 ✅ | El código maestro, el dinero, la tienda de módulos, los turnos, la prueba de velocidad con la fábrica llena, el galpón 3D con todas las zonas a la vista (cerradas) y **las zonas 1 y 2 jugables**: cinta, semáforo y primer brazo |
 | 2 ✅ | **Fábrica de café**: coordenadas, variables y sensores; dos maneras de hacer cada proceso; competencia del curso |
-| 3 | Nave 2, con el seguidor de línea y la placa conectada |
+| 3 ✅ | **Fábrica de jugos**: clasificar con «si… si no», tanque con dos límites, robot seguidor de línea y el kit conectado |
 | 4 | Nave 3, con el brazo por ángulos |
 | 5 | Nave 4, proyecto final y diploma |
 
@@ -127,5 +127,6 @@ Después de cada entrega el profesor la juega y dice qué cambiar.
 
 ## 7. Por confirmar
 
+- Probar la conexión con un Arduino real.
 - Medir la velocidad en una PC del laboratorio (`index.html#velocidad`).
-- Que el profesor juegue las dos fábricas y diga si los precios y la dificultad están bien.
+- Que el profesor juegue las tres fábricas y diga si los precios y la dificultad están bien.

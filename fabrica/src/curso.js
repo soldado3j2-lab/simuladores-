@@ -1,7 +1,7 @@
 /* Competencia del curso: cada alumno copia el código de sus fábricas; el juego corre un turno de cada una y arma la tabla.
    Como la simulación no tiene azar, el resultado lo da el código maestro y no lo que el alumno diga. */
 import { Sim, limpiar } from "./sim.js";
-import { FABRICAS, MODULOS, GALPON, PRECIO_NIVEL, TURNO, programables } from "./datos.js";
+import { FABRICAS, MODULOS, GALPON, PRECIO_NIVEL, TURNO, vale, programables } from "./datos.js";
 const MARCA = "FAB1.", entero = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
 const pasar = async (datos, C) => new Uint8Array(await new Response(new Blob([datos]).stream().pipeThrough(C)).arrayBuffer());
 export async function hacerCodigo(quien, fabs, progs) {
@@ -14,7 +14,7 @@ export async function correrCodigo(txt) {
   const progs = Object.fromEntries(programables.map((t) => [t, limpiar(d.p && d.p[t], t)])), r = { quien: String(d.q || "Sin nombre").slice(0, 40), total: 0, inversion: 0, fab: {} };
   for (const k of Object.keys(FABRICAS)) {
     const q = d.f && d.f[k]; if (!q) continue; const G = GALPON[q.g], visto = new Set(); if (!G || !Array.isArray(q.m)) throw new Error("está dañado");
-    const mapa = q.m.map(([t, x, y, dir], i) => { if (!Object.hasOwn(MODULOS, t) || (MODULOS[t].fab || 1) > +k || !entero(x, 0, G.w - 1) || !entero(y, 0, G.h - 1) || !entero(dir, 0, 3) || visto.has(x + "," + y)) throw new Error("está dañado"); visto.add(x + "," + y); return { id: i, t, x, y, d: dir }; });
+    const mapa = q.m.map(([t, x, y, dir], i) => { if (!Object.hasOwn(MODULOS, t) || !vale(t, +k) || !entero(x, 0, G.w - 1) || !entero(y, 0, G.h - 1) || !entero(dir, 0, 3) || visto.has(x + "," + y)) throw new Error("está dañado"); visto.add(x + "," + y); return { id: i, t, x, y, d: dir }; });
     const niveles = {}; for (const t of Object.keys(PRECIO_NIVEL)) if (entero(q.n && q.n[t], 0, 2)) { niveles[t] = q.n[t]; for (let i = 0; i < q.n[t]; i++) r.inversion += PRECIO_NIVEL[t][i]; }
     r.inversion += mapa.reduce((s, m) => s + MODULOS[m.t].precio, 0) + GALPON.slice(0, q.g + 1).reduce((s, g) => s + g.precio, 0); const s = new Sim({ mapa, progs, niveles, fab: +k }).correr(TURNO); r.fab[k] = Math.round(s.ganancia); r.total += Math.max(0, r.fab[k]);
   }

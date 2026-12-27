@@ -23,6 +23,12 @@
   </section>
   <aside id="editor" aria-label="Programa">
     <div id="ficha"></div><div id="monitor" hidden></div>
+    <section id="kit" aria-label="Tu kit" hidden>
+      <div class="kf"><button id="kBoton">Botón</button><span id="kLed"><i></i>LED</span><button id="kCable">Conectar mi placa</button></div>
+      <label>Perilla <input type="range" id="kPerilla" min="0" max="1023"><b id="vPerilla"></b></label>
+      <label>Luz <input type="range" id="kLuz" min="0" max="1023"><b id="vLuz"></b></label>
+      <p><span id="kMsj" role="status">Sin placa: usa estos controles.</span> <button id="kPuente">Preparar mi placa</button></p>
+    </section>
     <div id="cuerpo">
       <div id="paleta" role="group" aria-label="Bloques"></div>
       <div id="barra"><button id="deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button><button id="rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button><button id="duplicar" title="Duplicar lo elegido (Ctrl+D). Con Shift eliges varios bloques" disabled>Duplicar</button><button id="solucion" hidden>Ver solución</button><button id="verCod" aria-pressed="false">Código</button></div>
@@ -35,5 +41,6 @@
 <dialog id="fin" aria-labelledby="fTit"><h2 id="fTit"></h2><div id="fCuerpo"></div><div class="botones" id="fBot"></div></dialog>
 <dialog id="mejoras" aria-labelledby="mTit"><h2 id="mTit">Mejorar la fábrica</h2><div id="mCuerpo"></div><form method="dialog"><button class="si">Listo</button></form></dialog>
 <dialog id="fabricas" aria-labelledby="gTit"><h2 id="gTit">Tus fábricas</h2><div id="gCuerpo"></div><h3>Competencia del curso</h3><p>Escribe tu nombre o el de tu grupo, copia el código y entrégaselo a tu profesor.</p><div class="fila"><input id="quien" maxlength="40" placeholder="Nombre o grupo" aria-label="Nombre o grupo" autocomplete="off"><button id="copiar">Copiar mi código</button></div><details id="tablaC"><summary>Comparar fábricas</summary><p><label for="codigos">Pega aquí los códigos, uno por línea. El juego corre un turno de cada uno.</label></p><textarea id="codigos" rows="4" spellcheck="false"></textarea><button id="comparar">Ver quién gana más</button><div id="puestos" role="status"></div></details><form method="dialog"><button class="si">Cerrar</button></form></dialog>
+<dialog id="puente" aria-labelledby="uTit"><h2 id="uTit">Preparar mi placa</h2><ol><li>Conecta el botón al pin 4 y a GND, la perilla al A3, el LDR al A1 y el LED verde al pin 10 con su resistencia.</li><li>Copia este programa en el Arduino IDE y súbelo a tu placa. Es el mismo de la granja de drones: si ya lo tiene, sigue al paso 4.</li><li>Cierra el Arduino IDE.</li><li>Aquí, toca «Conectar mi placa» y elige el puerto. Funciona en computadora, con Chrome o Edge.</li></ol><textarea id="puenteTxt" rows="9" readonly spellcheck="false" aria-label="Programa puente"></textarea><div class="botones"><button class="si" id="kCopia">Copiar el programa</button><form method="dialog"><button class="no">Cerrar</button></form></div></dialog>
 <dialog id="pares" aria-labelledby="pTit"><h2 id="pTit">Dos maneras de hacer cada proceso</h2><p>Las dos sirven y se pueden mezclar. Escoge según tu dinero y lo que sepas programar.</p><div id="pCuerpo"></div><form method="dialog"><button class="si">Cerrar</button></form></dialog>
 <script>/*JS*/</script></body></html>

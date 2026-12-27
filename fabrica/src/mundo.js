@@ -5,11 +5,12 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { MODELOS, PRODUCTOS, LUGAR, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
 import { MODULOS, T } from "./datos.js";
-import { DIR } from "./sim.js";
+import { DIR, clave } from "./sim.js";
 /* Decoración de cada fábrica: piso, ladrillo (r, g, b), zócalo, madera, pasto, copa y fruta de los árboles, letrero, cielo */
 const ESTILOS = {
   1: { piso: ["#F2DFC0", "#E7CDA6"], raya: "#D2B28766", muro: [188, 98, 78], junta: "#C9705A", zocalo: "#FFF1D8", madera: "#8F5631", base: ["#9A5F38", "#6E3F24"], pasto: "#A9C48A", copa: "#6FA35C", fruta: "#E59A2F", letrero: "#4A2716", cielo: "#F3D9BC" },
   2: { piso: ["#EFE6D6", "#C9B79C"], raya: "#A8957A55", muro: [70, 122, 104], junta: "#3C6C5B", zocalo: "#F6EBD6", madera: "#5B3A26", base: ["#6B4630", "#452B1C"], pasto: "#8FB57B", copa: "#4F8A56", fruta: "#C93A35", letrero: "#1F4A3A", cielo: "#D9E6DF" },
+  3: { piso: ["#F7F1E2", "#CFE3E6"], raya: "#8FB4BC55", muro: [74, 142, 176], junta: "#3F7E9C", zocalo: "#FFF7E4", madera: "#C98A3F", base: ["#D79A4A", "#9A6528"], pasto: "#A8CF7C", copa: "#5FA04C", fruta: "#F7A325", letrero: "#17506E", cielo: "#DDEFF2" },
 };
 const TOPE = 200, U = 2, Y = 0.71;
 const ESTADO = { trabaja: "#59E07A", espera: "#6FB8FF", atasco: "#FFB52E", averia: "#FF4632", nada: "#8C8780" };
@@ -27,7 +28,7 @@ export function crearMundo(lienzo) {
   /* Materiales: uno por acabado. El color va en los vértices */
   const cinta = (() => { const c = document.createElement("canvas"); c.width = 128; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#3C3532"; x.fillRect(0, 0, 128, 128); x.fillStyle = "#48403C"; for (let i = 0; i < 4; i++) x.fillRect(i * 32, 0, 3, 128); x.strokeStyle = "#E3B04B"; x.lineWidth = 9; x.lineCap = x.lineJoin = "round"; x.beginPath(); x.moveTo(52, 42); x.lineTo(76, 64); x.lineTo(52, 86); x.stroke(); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; })();
   const st = (r, m, extra = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: m, ...extra });
-  const MAT = { pintura: st(0.38, 0.05), mate: st(0.85, 0), metal: st(0.32, 0.75), piedra: st(0.6, 0.15), choco: st(0.22, 0.05), vidrio: st(0.08, 0.3), luz: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), estado: new THREE.MeshBasicMaterial({ toneMapped: false }), brasa: new THREE.MeshBasicMaterial({ toneMapped: false }), cinta: new THREE.MeshStandardMaterial({ map: cinta, roughness: 0.8, side: THREE.DoubleSide }) };
+  const MAT = { pintura: st(0.38, 0.05), mate: st(0.85, 0), metal: st(0.32, 0.75), piedra: st(0.6, 0.15), choco: st(0.22, 0.05), vidrio: st(0.08, 0.3), liquido: st(0.12, 0), luz: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), estado: new THREE.MeshBasicMaterial({ toneMapped: false }), brasa: new THREE.MeshBasicMaterial({ toneMapped: false }), cinta: new THREE.MeshStandardMaterial({ map: cinta, roughness: 0.8, side: THREE.DoubleSide }) };
   const maquinas = new THREE.Group(), galpon = new THREE.Group(), prod = {}; E.add(maquinas, galpon);
   let lotes = {}, tam = { w: 10, h: 7 }, ms = [], sucio = 60, calidad = 0, sim = null, tema = null;
   const malla = (g, mat, sombra = true, n = TOPE) => { const m = new THREE.InstancedMesh(g, mat, n); m.count = 0; m.castShadow = sombra; m.receiveShadow = true; m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); return m; };
@@ -49,14 +50,12 @@ export function crearMundo(lienzo) {
   }
   const px = (x) => (x - (tam.w - 1) / 2) * U, pz = (y) => (y - (tam.h - 1) / 2) * U;
   const O = new THREE.Object3D(), H = new THREE.Object3D(), M4 = new THREE.Matrix4(), col = new THREE.Color();
-  const deCurva = (m) => { /* una cinta sin nadie atrás y con una sola entrada por un lado se dibuja curva */
-    if (m.t !== "cinta") return m.t; const viene = (d) => { const n = sim.en(m.x - DIR[d][0], m.y - DIR[d][1]); return n && !MODULOS[n.t].adorno && n.t !== "camion" && (n.d === d || (n.t === "repartidor" && (n.d + 2) % 4 !== d)); };
-    if (viene(m.d)) return "cinta"; const a = viene((m.d + 1) % 4), b = viene((m.d + 3) % 4); return a && !b ? "curvaD" : b && !a ? "curvaI" : "cinta"; };
+  const deCurva = (m) => (m.t !== "cinta" && m.t !== "linea" ? m.t : (m.t === "cinta" ? ["curvaI", "cinta", "curvaD"] : ["lineaI", "linea", "lineaD"])[sim.forma(m) + 1]);
   function ordenar() {
     for (const l of Object.values(lotes)) for (const q of l) q.count = 0;
     const cuenta = {};
     for (const m of ms) { m.forma = deCurva(m); m.i = cuenta[m.forma] = (cuenta[m.forma] ?? -1) + 1; if (m.i >= TOPE) continue; O.position.set(px(m.x), 0, pz(m.y)); O.rotation.set(0, -m.d * Math.PI / 2, 0); O.scale.setScalar(1); O.updateMatrix(); m.base = O.matrix.clone(); for (const q of lotes[m.forma]) { q.count = m.i + 1; q.setMatrixAt(m.i, m.base); q.instanceMatrix.needsUpdate = true; } }
-    mancha.count = Math.min(ms.length, TOPE); ms.forEach((m, i) => { if (i < TOPE) { O.position.set(px(m.x), 0.02, pz(m.y)); O.rotation.set(0, 0, 0); O.scale.setScalar({ cinta: 0.85, lampara: 0.5, planta: 0.65 }[m.t] || 1); O.updateMatrix(); mancha.setMatrixAt(i, O.matrix); } }); mancha.instanceMatrix.needsUpdate = true;
+    mancha.count = Math.min(ms.length, TOPE); ms.forEach((m, i) => { if (i < TOPE) { O.position.set(px(m.x), 0.02, pz(m.y)); O.rotation.set(0, 0, 0); O.scale.setScalar({ linea: 0.001, cinta: 0.85, lampara: 0.5, planta: 0.65 }[m.t] || 1); O.updateMatrix(); mancha.setMatrixAt(i, O.matrix); } }); mancha.instanceMatrix.needsUpdate = true;
     sucio = 30;
   }
   function usar(s) { sim = s; ms = s.m; ordenar(); }
@@ -76,6 +75,9 @@ export function crearMundo(lienzo) {
       const k = suave(m.k || 0), L = (q) => LUGAR.caja(q.x, q.y), q = m.pos || { x: 0, y: 1.5 }; let [a, b] = L(q); if (m.act === "mover") { const u = L(m.de0), v = L(m.a0); a = mez(u[0], v[0], k); b = mez(u[1], v[1], k); }
       const y = mez(1.36, 0.78, m.act === "bajar" ? k : m.act === "subir" ? 1 - k : m.abajo ? 1 : 0), pinza = hijo(m.base, a, y, b, 0, 0, 0); puntas.set(m, pinza); return { puente: hijo(m.base, a, 0, 0, 0, 0, 0), carro: hijo(m.base, a, 0, b, 0, 0, 0), pinza };
     }
+    if (m.t === "clasificadora") { const g = m.act === "empujar" ? { 0: 0, 1: 1, 3: -1 }[m.hacia] : 0; m.giroP = mez(m.giroP || 0, g, Math.min(1, dt * 16)); m.emp = mez(m.emp || 0, m.act === "empujar" ? m.k : 0, Math.min(1, dt * 20)); return { paleta: hijo(m.base, 0, 0, 0, 0, -m.giroP * Math.PI / 2, 0).multiply(new THREE.Matrix4().makeTranslation(m.emp * 0.5, 0, 0)) }; }
+    if (m.t === "tanque") { m.chorro = mez(m.chorro || 0, m.act === "botella" ? 1 : 0, Math.min(1, dt * 22)); const h = Math.max(0.01, (m.nivel || 0) / 100) * 1.5; return { jugo: new THREE.Matrix4().multiplyMatrices(m.base, new THREE.Matrix4().makeScale(1, h, 1).setPosition(0, 0.62, 0)), chorro: hijo(m.base, 0, m.chorro > 0.5 ? 0 : -9, 0, 0, 0, 0) }; }
+    if (m.t === "robot") { const r = m.rob; if (!r) return {}; H.position.set(px(r.x), m.ent && sim.estacion(m) === 1 ? 0.1 : 0.02, pz(r.y)); H.rotation.set(0, -r.a, 0); H.scale.setScalar(1.3); H.updateMatrix(); const c = H.matrix.clone(); puntas.set(m, c); return { carro: c }; }
     if (m.t === "repartidor") { const obj = { 0: 0, 1: 1, 3: -1 }[((m.sale ?? m.d) - m.d + 4) % 4] * Math.PI / 2; m.ang = (m.ang || 0) + (-obj - (m.ang || 0)) * Math.min(1, dt * 9); return { disco: hijo(m.base, 0, 0, 0, 0, m.ang, 0) }; }
     if (m.t === "camion") { m.golpe = Math.max(0, (m.golpe || 0) - dt * 3.2); return { furgon: hijo(m.base, 0, -Math.sin(m.golpe * Math.PI) * 0.07, 0, 0, 0, Math.sin(m.golpe * Math.PI * 2) * 0.012) }; }
     if (m.t === "brazo") {
@@ -85,7 +87,7 @@ export function crearMundo(lienzo) {
     }
     return {};
   }
-  const el = (e) => (sim && sim.fab === 2 ? "c" + e : e);
+  const el = (e) => (!sim || sim.fab === 1 ? e : sim.fab === 2 ? "c" + e : "j" + (e === "grano" || e === "tostado" ? "madura" : e === "quemado" ? "mala" : e));
   const pone = (tipo, x, y, z, ry = 0, s = 1) => { for (const q of prod[el(tipo)]) { if (q.count >= TOPE * 2) return; O.position.set(x, y, z); O.rotation.set(0, ry, 0); O.scale.setScalar(s); O.updateMatrix(); q.setMatrixAt(q.count++, O.matrix); } };
   const poneM = (tipo, M) => { for (const q of prod[el(tipo)]) if (q.count < TOPE * 2) q.setMatrixAt(q.count++, M); };
   const local = (m, x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(m.base);
@@ -100,12 +102,18 @@ export function crearMundo(lienzo) {
         if (m.t === "repartidor") { const k = Math.min(p, 0.5) * 2 - 1; x = a[0] * k; z = a[1] * k; }
         else if (m.de === undefined || m.de === m.d) { x = b[0] * (p * 2 - 1); z = b[1] * (p * 2 - 1); }
         else { const w = p * Math.PI / 2, ce = [b[0] - a[0], b[1] - a[1]]; x = ce[0] - b[0] * Math.cos(w) + a[0] * Math.sin(w); z = ce[1] - b[1] * Math.cos(w) + a[1] * Math.sin(w); }
-        const giro = -Math.atan2(b[1], b[0]); pone(m.item.e, px(m.x) + x, Y, pz(m.y) + z, giro);
+        const giro = -Math.atan2(b[1], b[0]); pone(clave(m.item), px(m.x) + x, Y, pz(m.y) + z, giro);
       }
-      if (m.ent.length) { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : -0.86, 0.72, 0); pone(m.ent[0].e, v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : 0.86); }
+      if (m.ent.length && m.t !== "robot") { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : -0.86, 0.72, 0); pone(clave(m.ent[0]), v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : 0.86); }
       if (m.act === "entregar" && m.saca) { const v = local(m, 0.4 + m.k * 0.6, 0.76, 0), e = m.saca; pone(e, v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
-      if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.da || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
+      if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.saca || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
       if (m.t === "moldeadora") for (let i = 0; i < (m.moldes || 0); i++) { const v = local(m, i % 2 ? 0.3 : -0.3, 0.8, i > 1 ? 0.22 : -0.22); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.86); }
+      if ((m.t === "clasificadora" || m.t === "camara") && m.dentro && m.act !== "entregar") { const k = m.act === "empujar" ? m.k : 0, [a, b] = [[1, 0], [0, 1], [0, 0], [0, -1]][m.act === "empujar" ? m.hacia : 0], v = local(m, a * k * 0.95, 0.72, b * k * 0.95); pone(clave(m.dentro), v.x, v.y, v.z, -m.d * Math.PI / 2, 0.92); }
+      if (m.t === "tanque") { if (m.act === "botella") { const v = local(m, 0.9, 0.72, 0); pone("barra", v.x, v.y, v.z, 0, 0.5 + m.k * 0.45); } if (m.jarra > 0) { const v = local(m, -0.86, 0.72, 0); pone("pasta", v.x, v.y + 0.2, v.z, -m.d * Math.PI / 2 + 0.6, 0.86); } }
+      if (m.t === "robot") {
+        m.ent.forEach((o, i) => { const v = local(m, -0.62 + Math.floor(i / 2) * 0.12, 0.12 + Math.floor(i / 2) * 0.3, -0.62 + (i % 2) * 0.62); if (i < 4) pone(clave(o), v.x, v.y, v.z, -m.d * Math.PI / 2, 0.55); });
+        const c = puntas.get(m); if (c) m.lleva.forEach((o, i) => { H.position.set(-0.28 + (i % 2) * 0.42, 0.46 + Math.floor(i / 2) * 0.24, 0); H.rotation.set(0, Math.PI / 2, 0); H.scale.setScalar(0.52); H.updateMatrix(); poneM(clave(o), M4.multiplyMatrices(c, H.matrix)); });
+      }
       if (m.t === "dosificadora") for (let i = 0; i < 4; i++) if (m.llenos && m.llenos[i] > 0.02) { const v = local(m, LUGAR.molde(i + 1), 0.78, 0.1); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2 + Math.PI / 2, 0.3 + Math.min(1, m.llenos[i]) * 0.46); }
       if (m.t === "brazoxy") { (m.caja || []).forEach((c) => { const [a, b] = LUGAR.caja(c.x, c.y), v = local(m, a, 0.69, b); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.74); }); if (m.mano) { H.position.set(0, -0.09, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.74); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
       if (m.t === "brazo") { (m.caja || []).forEach((_, i) => { const v = local(m, 0.42 + (i % 2) * 0.32, 0.7 + Math.floor(i / 4) * 0.1, ((Math.floor(i / 2) % 2) - 0.5) * 0.42); pone("barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.62); }); if (m.mano) { H.position.set(0, -0.42, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.8); H.updateMatrix(); poneM("barra", M4.multiplyMatrices(puntas.get(m), H.matrix)); } }
@@ -171,13 +179,13 @@ export function crearMundo(lienzo) {
   /* ---------- Fantasma para construir y marca de selección ---------- */
   const marca = new THREE.Mesh(new THREE.RingGeometry(1.12, 1.26, 4, 1, Math.PI / 4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false })); marca.visible = false; E.add(marca);
   const fan = new THREE.Group(), fanMat = new THREE.MeshBasicMaterial({ color: "#59E07A", transparent: true, opacity: 0.55, depthWrite: false }), flecha = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[0.55, 0], [-0.1, 0.42], [-0.1, 0.16], [-0.55, 0.16], [-0.55, -0.16], [-0.1, -0.16], [-0.1, -0.42]].map((p) => new THREE.Vector2(...p)))).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFFFFF", toneMapped: false, depthTest: false, transparent: true })); flecha.renderOrder = 9; fan.visible = false; E.add(fan); let fanT = null;
-  function fantasma(q) { sucio = Math.max(sucio, 2); if (!q) { fan.visible = false; return; } if (fanT !== q.t) { fanT = q.t; fan.clear(); for (const l of lotes[q.t]) fan.add(new THREE.Mesh(l.geometry, fanMat)); fan.add(flecha); } flecha.visible = !MODULOS[q.t].adorno && q.t !== "camion"; flecha.position.y = q.t === "cinta" ? 0.95 : 3; fan.visible = true; fanMat.color.set(q.ok ? "#59E07A" : "#FF4632"); fan.position.set(px(q.x), 0.02, pz(q.y)); fan.rotation.y = -q.d * Math.PI / 2; }
+  function fantasma(q) { sucio = Math.max(sucio, 2); if (!q) { fan.visible = false; return; } if (fanT !== q.t) { fanT = q.t; fan.clear(); for (const l of lotes[q.t]) fan.add(new THREE.Mesh(l.geometry, fanMat)); fan.add(flecha); } flecha.visible = !MODULOS[q.t].adorno && q.t !== "camion" && q.t !== "muelle"; flecha.position.y = q.t === "cinta" || q.t === "linea" ? 0.95 : 3; fan.visible = true; fanMat.color.set(q.ok ? "#59E07A" : "#FF4632"); fan.position.set(px(q.x), 0.02, pz(q.y)); fan.rotation.y = -q.d * Math.PI / 2; }
   function marcar(m) { marca.visible = !!m; if (m) marca.position.set(px(m.x), 0.05, pz(m.y)); sucio = Math.max(sucio, 2); }
   const rayo = new THREE.Raycaster(), plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.0), v3 = new THREE.Vector3();
   const rayoEn = (ex, ey) => { const r = lienzo.getBoundingClientRect(); rayo.setFromCamera(new THREE.Vector2(((ex - r.left) / r.width) * 2 - 1, 1 - ((ey - r.top) / r.height) * 2), cam); };
   const casilla = (ex, ey) => { rayoEn(ex, ey); if (!rayo.ray.intersectPlane(plano, v3)) return null; const x = Math.round(v3.x / U + (tam.w - 1) / 2), y = Math.round(v3.z / U + (tam.h - 1) / 2); return x < 0 || y < 0 || x >= tam.w || y >= tam.h ? null : { x, y }; };
   /* Tocar una máquina: se prueba con una caja por máquina, no con sus miles de triángulos */
-  const bx3 = new THREE.Box3(), tocada = (ex, ey) => { rayoEn(ex, ey); let mejor = null, dm = 1e9; for (const m of ms) { const al = m.t === "cinta" ? 0.8 : 2.4, x = px(m.x), z = pz(m.y); bx3.min.set(x - 0.9, 0, z - 0.9); bx3.max.set(x + 0.9, al, z + 0.9); const p = rayo.ray.intersectBox(bx3, v3); if (p) { const d = p.distanceTo(cam.position); if (d < dm) { dm = d; mejor = m; } } } return mejor; };
+  const bx3 = new THREE.Box3(), tocada = (ex, ey) => { rayoEn(ex, ey); let mejor = null, dm = 1e9; for (const m of ms) { const al = m.t === "linea" ? 0.1 : m.t === "cinta" ? 0.8 : m.t === "robot" ? 1.2 : 2.4, x = px(m.x), z = pz(m.y); bx3.min.set(x - 0.9, 0, z - 0.9); bx3.max.set(x + 0.9, al, z + 0.9); const p = rayo.ray.intersectBox(bx3, v3); if (p) { const d = p.distanceTo(cam.position); if (d < dm) { dm = d; mejor = m; } } } return mejor; };
   const enPantalla = (m, y = 2.9) => { v3.set(px(m.x), y, pz(m.y)).project(cam); const r = lienzo.getBoundingClientRect(); return v3.z > 1 ? null : [(v3.x * 0.5 + 0.5) * r.width, (0.5 - v3.y * 0.5) * r.height]; };
 
   /* ---------- Cuadro y calidad automática ---------- */
@@ -195,7 +203,7 @@ export function crearMundo(lienzo) {
   function vagon() {
     const e = new THREE.Scene(), c = new THREE.PerspectiveCamera(26, 1.25, 0.1, 50), l = new THREE.DirectionalLight("#FFF0D8", 3); e.environment = amb; e.environmentIntensity = 0.8; l.position.set(4, 7, 5); e.add(l, new THREE.HemisphereLight("#FFF6E8", "#B98A68", 1)); const g = new THREE.Group(); e.add(g);
     const pr = R.getPixelRatio(), tm = R.getSize(new THREE.Vector2()); R.setPixelRatio(1); R.setSize(200, 160, false); R.setClearColor(0, 0); const antes = R.shadowMap.enabled; R.shadowMap.enabled = false; const bl = new THREE.MeshBasicMaterial({ color: "#59E07A", toneMapped: false }), br = new THREE.MeshBasicMaterial({ color: "#FFA02B", toneMapped: false });
-    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva")) continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora"].includes(t) ? partes({ t, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2 }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
+    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva") || t === "lineaD" || t === "lineaI") continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora", "tanque"].includes(t) ? partes({ t, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2, nivel: 70 }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" || t === "linea" || t === "robot" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" || t === "linea" || t === "robot" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor("#EAD3B2", 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
     R.shadowMap.enabled = antes; R.setPixelRatio(pr); R.setSize(tm.x, tm.y, false); aw = 0; if (ah) { ah = 0; ajustarSinVista(); } sucio = 30;
   }
   const ajustarSinVista = () => { aw = 1; ajustar(); };

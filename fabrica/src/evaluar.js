@@ -1,11 +1,16 @@
 /* ¿Se cumplió la meta? Devuelve { n, gano, porque }. La usan la pantalla y las pruebas */
 import { contar } from "./sim.js";
-import { etapas } from "./datos.js";
+import { etapas, FRUTA } from "./datos.js";
 export function evaluar(paso, s) {
-  const g = paso.meta, bien = s.ventas.filter((v) => v.e === g.e && v.q >= (g.q || 0) && (v.n || 1) >= (g.min || 1)).length, fin = s.t >= g.s - 1e-9;
+  const g = paso.meta, bien = s.ventas.filter((v) => v.e === g.e && (g.va ? g.va[v.id] === v.c : v.q >= (g.q || 0)) && (v.n || 1) >= (g.min || 1)).length, fin = s.t >= g.s - 1e-9;
+  if (g.va) { const mal = s.ventas.find((v) => g.va[v.id] && v.c !== g.va[v.id]); if (mal) return { n: bien, gano: false, porque: `Llegó un mango ${FRUTA.nombre[mal.c]} al camión de los ${FRUTA.nombre[g.va[mal.id]]}s.` }; }
   const larga = g.bloques && paso.edita.find((t) => contar(s.progs[t] || []) > g.bloques);
   if (larga) return { n: bien, gano: false, porque: `Usaste ${contar(s.progs[larga])} bloques en una máquina y el máximo es ${g.bloques}. ¿Qué puedes repetir?` };
   if (g.derrames !== undefined && s.derrames > g.derrames) return { n: bien, gano: false, porque: s.derrames === 1 ? "Se derramó un producto. Espera un poco más entre saco y saco." : `Se derramaron ${s.derrames} productos. Espera un poco más entre saco y saco.` };
+  const seca = g.tanque && s.avisos.find((a) => a.txt.startsWith("El tanque se derramó")); if (seca) return { n: bien, gano: false, porque: seca.txt };
+  const media = g.todas && s.ventas.find((v) => v.e === g.e && v.q < g.q); if (media) return { n: bien, gano: false, porque: (s.avisos.find((a) => !a.txt.startsWith("Se derramó")) || { txt: "Salió un producto que no está perfecto." }).txt };
+  if (g.partes) { const c = Object.entries(g.partes).map(([id, n]) => Math.min(n, s.ventas.filter((v) => v.id === id).length)); if (c.reduce((a, b) => a + b, 0) < g.n) return { n: c.reduce((a, b) => a + b, 0), gano: s.t >= g.s - 1e-9 ? false : null, porque: (s.m.find((m) => m.falla) || { falla: "Falta mandar mangos a uno de los dos lados." }).falla }; }
+  if (bien >= g.n && g.led && s.led) return { n: g.n, gano: s.t >= g.s - 1e-9 ? false : null, porque: "El LED se quedó prendido. Falta apagarlo." };
   if (bien >= g.n) return { n: bien, gano: true };
   if (!fin) return { n: bien, gano: null };
   const roto = s.m.find((m) => m.falla), malos = s.ventas.length - bien, aviso = [...s.avisos].reverse().find((a) => a.txt);
