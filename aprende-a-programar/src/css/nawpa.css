@@ -85,3 +85,5 @@
 /* --- con tarjeta gráfica: #nwGL dibuja el mundo y el lienzo de siempre queda encima, transparente --- */
 #nwMarco.gl canvas:not(#nwGL){position:absolute;inset:0;background:none}
 #nwMarco.final #nwBarra,#nwMarco.final #nwAtras,#nwMarco.final #nwAviso{display:none}
+.nw-med{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.nw-med span{border:2px dashed #b9a68a;border-radius:7px;padding:6px 12px;font-weight:700;opacity:.65}.nw-med span.si{border:2px solid #85540c;background:#e5a93b;color:#2a1420;opacity:1}.nw-med small{font-size:.85em;font-weight:500}
+.nw-teclas{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.nw-teclas b{color:#b23a26}

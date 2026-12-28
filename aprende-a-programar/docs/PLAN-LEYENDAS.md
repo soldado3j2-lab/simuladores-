@@ -135,6 +135,18 @@ Los dos juegan con teclado. En la revancha, además, uno puede programar al jefe
 - **Los jefes avisan.** En Cuphead casi todos los ataques se anuncian, y los más difíciles, con más tiempo. Cada jefe cambia de forma en fases.
 - **Cambiar solo números motiva menos.** Un estudio sobre modificar juegos en clase encontró más interés cuando los alumnos ponían ideas propias. Por eso el jefe se programa con bloques y no con botones de «más rápido» o «más vida».
 
+### Habilidades de Cantuña (`52-habilidades.js`)
+
+El profesor sintió el juego «muy básico» (2026-12-28). La causa: solo se caminaba, saltaba y golpeaba; cada mecánica salía una vez y sola; y programar iba aparte de jugar. Desde entonces:
+
+- **Impulso (C):** atraviesa el peligro; uno por salto, se recarga al pisar o al rebotar.
+- **Golpe hacia abajo (↓ + X en el aire):** rebota sobre todo, también sobre lo que no se puede pisar.
+- **Racha:** cada 4 golpes seguidos devuelven un corazón.
+- **Silbo (V):** arranca «cuando Cantuña silba» del ayudante; con «ir a donde está Cantuña» el alumno programa su propia habilidad y la usa mientras juega.
+- **Retos nuevos:** cortina de fuego, emboscada por oleadas, muro de fuego del diablo y 3 medallas por nivel (soles, sin heridas, rápido).
+
+Regla: ningún movimiento puede saltarse lo que se programa. `tests/probar_nawpa.py` lo revisa usando también el impulso y el golpe hacia abajo.
+
 ### Las que elegimos
 
 La búsqueda confirmó los ejemplos marcados con •. Los demás salen de lo que se conoce del género, porque desde aquí no se pudieron abrir las guías nivel por nivel.

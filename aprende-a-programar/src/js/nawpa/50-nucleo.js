@@ -68,7 +68,7 @@ loadWorld=function(lv){
   NAW.cosas=[]; NAW.puertas=[]; NAW.abre={}; NAW.fuegos=[]; NAW.caza=null; NAW.vidas=3; NAW.aviso=''; NAW.jefe=null; NAW.lento=0;
   nwLoad(lv); if(lv.world!=='cantuna') return;
   for(const [t,x,y,e] of lv.cosas) nwCosa(t,x,y,e?{...e}:{});
-  for(const p of players) Object.assign(p,{punto:-1,bufT:0,coy:0,marT:0,cuerda:null,carro:null,w:26,h:34});
+  for(const p of players) Object.assign(p,{punto:-1,bufT:0,coy:0,marT:0,cuerda:null,carro:null,w:26,h:34,impT:0,impE:0,impOk:true,sombra:[],abajo:false});
   const s=NAW.sigue; if(s&&s.id===lv.id&&lv.puntos[s.i]){ const p=nwYo(), [x,y]=lv.puntos[s.i]; p.punto=s.i; p.sx=nwX(x)-13; p.sy=nwPiso(y)-34; p.x=p.sx; p.y=p.sy; }
   updateCam(true);
 };
@@ -115,12 +115,13 @@ runPrograms=function(){
 
 /* ---------- martillo: rompe, empuja, devuelve ---------- */
 function nwMartillo(p){
+  if(p.abajo&&p.marT>0) return nwAbajo(p);   // 52-habilidades.js
   if(p.marT<=6||p.marT>14) return;
   const hb={x:p.facing>0?p.x+p.w-8:p.x-40,y:p.y-14,w:48,h:p.h+20};
-  for(const o of NAW.cosas) if(!o.fuera&&NWT[o.t].golpe&&!p.marD.has(o)&&overlap(hb,o)){ p.marD.add(o); if(NWT[o.t].golpe(o,p)!==false){ NAW.lento=3; shakeAmt=Math.max(shakeAmt,3); } }
+  for(const o of NAW.cosas) if(!o.fuera&&NWT[o.t].golpe&&!p.marD.has(o)&&overlap(hb,o)){ p.marD.add(o); if(NWT[o.t].golpe(o,p)!==false){ if(NWT[o.t].marea) nwCuenta(p); NAW.lento=3; shakeAmt=Math.max(shakeAmt,3); } }
   for(const f of NAW.fuegos) if(!f.mio&&f.dev!==false&&overlap(hb,{x:f.x-f.r-6,y:f.y-f.r-6,w:2*f.r+12,h:2*f.r+12})){
     f.mio=true; const j=NAW.jefe; if(j){ const a=Math.atan2(nwCy(j)-f.y,nwCx(j)-f.x); f.vx=Math.cos(a)*9; f.vy=Math.sin(a)*9; f.g=0; } else { f.vx=p.facing*8; f.vy=-3; f.g=.12; }
-    NAW.lento=5; shakeAmt=5; sfx('shield'); burst(f.x,f.y,'#ffd98a',14,4); }
+    nwCuenta(p); NAW.lento=5; shakeAmt=5; sfx('shield'); burst(f.x,f.y,'#ffd98a',14,4); }
   const c0=nwColX(hb.x), c1=nwColX(hb.x+hb.w), r0=nwColX(hb.y), r1=nwColX(hb.y+hb.h-1);
   for(let r=r0;r<=r1;r++) for(let c=c0;c<=c1;c++){
     if(at(c,r)==='▒'){ grid[r][c]='.'; burst(c*T+20,r*T+20,'#b8a78c',14,4); sfx('hit'); NAW.lento=3; shakeAmt=5; }
@@ -141,12 +142,12 @@ function nwFuegos(p){
 
 /* ---------- vida: 3 corazones; caerse o quedarse sin corazones devuelve al último punto ---------- */
 function nwDuele(p,desde){
-  if(p.inv>0||won) return; NAW.vidas--; p.inv=80; p.golpT=16; p.cuerda=null; sfx('hurt'); shakeAmt=6; NAW.lento=6; burst(nwCx(p),nwCy(p),'#ffd98a',12,3);
+  if(p.inv>0||won||p.impT>0||lt-(p.impF??-99)<4) return; NAW.vidas--; NAW.heridas++; NAW.racN=0; p.inv=80; p.golpT=16; p.cuerda=null; sfx('hurt'); shakeAmt=6; NAW.lento=6; burst(nwCx(p),nwCy(p),'#ffd98a',12,3);
   const d=Math.sign(nwCx(p)-desde)||-p.facing; p.vx=d*4.2; if(!p.carro){ p.vy=-6.5; p.onGround=false; p.onPlat=null; }
   if(NAW.vidas<=0) nwVuelve(p);
 }
 function nwVuelve(p){
-  if(p.vuelveT===lt) return; burst(nwCx(p),nwCy(p),'#e5a93b',20,4); caidaAnota(); sfx('lose');
+  if(p.vuelveT===lt) return; NAW.heridas++; NAW.racN=0; p.impT=0; p.sombra=[]; burst(nwCx(p),nwCy(p),'#e5a93b',20,4); caidaAnota(); sfx('lose');
   Object.assign(p,{x:p.sx,y:p.sy,vx:0,vy:0,dx:0,inv:70,cuerda:null,carro:null,onPlat:null,golpT:0,vuelveT:lt,facing:1,marT:0}); NAW.vidas=3; NAW.fuegos=[]; NAW.velo=1; NAW.caidas=(NAW.caidas||0)+1;
   for(const o of NAW.cosas) if(NWT[o.t].vuelve) NWT[o.t].vuelve(o,p);
   if(NAW.caza) NAW.caza.x=Math.max(NAW.caza.x0,p.sx-9*T); updateCam(true);

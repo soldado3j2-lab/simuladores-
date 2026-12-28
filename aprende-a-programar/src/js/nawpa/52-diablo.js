@@ -3,7 +3,7 @@
    ÑAWPA · EL DIABLO DEL PACTO
    Los mismos cuatro ataques sirven para la historia (los ordena nwHistoria) y para la revancha (los ordena el alumno con bloques).
    Cada ataque AVISA antes y deja una forma de responder:
-     bola de fuego → se devuelve con el martillo · embestir y pisotón → queda clavado y se lo golpea · llamar → cornudos
+     bola de fuego → se devuelve con el martillo · muro de fuego (52-habilidades.js) → se cruza con el impulso · embestir y pisotón → queda clavado y se lo golpea · llamar → cornudos
    En la revancha tiene energía (100): cada ataque gasta. Si no hace nada por 6 s, se duerme y baja.
    ========================================================= */
 const NW_GASTO={fuego:20,embestir:35,pisoton:30,llamar:40};
@@ -46,7 +46,7 @@ function nwHiere(o){
 const NW_FALTAN=24;   // piedras de la parte 3 (una cada 0,87 s)
 const NW_FASES=[null,
   {t:'1 de 3 · El cerro',d:'¡Tu alma es mía!',av:'Devuélvele el fuego con el martillo (X). ¡Tres veces!'},
-  {t:'2 de 3 · La furia',d:'¡Basta de juegos!',av:'Esquívalo. Cuando se quede clavado, ¡dale con el martillo!'},
+  {t:'2 de 3 · La furia',d:'¡Basta de juegos!',av:'Cuando se quede clavado, ¡dale! El muro de fuego se cruza con <b>C</b>'},
   {t:'3 de 3 · La última piedra',d:'¡Terminen la obra, mis diablillos!',av:'Aguanta. Tu diablillo debe esconder la última piedra antes de que acaben.'}];
 function nwFaseEmpieza(o,f){
   o.fase=f; o.vida=[6,6,3,0][f]; o.pose=''; o.clav=0; o.inv=f===3?1e9:60; o.pausaT=95; o.bubble=NW_FASES[f].d; o.bubbleT=110; o.gen=nwGuion[f](o); NAW.fuegos=[]; NAW.sigue={id:level.id,i:0,fase:f}; NAW.faseT=lt; NAW.vidas=3; sfx(f>1?'boss_down':'start');
@@ -57,8 +57,8 @@ function nwFaseEmpieza(o,f){
 }
 const nwGuion={
   1:function*(o){ let k=0; for(;;){ yield* nwIr(o,k%2?4:GW-5,k%3===1?3:5,4.2); yield* nwPausa(18); yield* NWA.fuego(o); yield* nwPausa(k>3?26:46); k++; } },
-  2:function*(o){ let k=0; for(;;){ yield* (k%2?NWA.embestir(o):NWA.pisoton(o)); yield* nwIr(o,GW/2-.5,5,4.2); if(k%3===2) yield* NWA.llamar(o); yield* nwPausa(24); k++; } },
-  3:function*(o){ let k=0; for(;;){ yield* nwIr(o,[10,4,16,8,13][k%5],6,4.6); yield* NWA.fuego(o); if(k%3===2) yield* NWA.pisoton(o); yield* nwPausa(16); k++; } },
+  2:function*(o){ let k=0; for(;;){ yield* (k%2?NWA.embestir(o):NWA.pisoton(o)); yield* nwIr(o,GW/2-.5,5,4.2); if(k%3===2) yield* NWA.llamar(o); if(k%3===1) yield* NWA.barrido(o); yield* nwPausa(24); k++; } },
+  3:function*(o){ let k=0; for(;;){ yield* nwIr(o,[10,4,16,8,13][k%5],6,4.6); yield* NWA.fuego(o); if(k%3===2) yield* NWA.pisoton(o); if(k%3===0) yield* NWA.barrido(o); yield* nwPausa(16); k++; } },
 };
 function nwHistoria(o,p){
   if(!o.fase){ const s=NAW.sigue; nwFaseEmpieza(o,s&&s.id===level.id&&s.fase||1); }
