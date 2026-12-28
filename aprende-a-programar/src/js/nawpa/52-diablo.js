@@ -38,7 +38,7 @@ NWT.diablo={ prog:true,w:76,h:92,vuela:4,
   vuelve(o){ if(o.historia){ if(o.fase) nwFaseEmpieza(o,o.fase); } else { o.vida=o.max; o.ener=100; o.pose=''; o.clav=o.duerme=o.ocio=0; o.off=0; o.x=o.x0; o.y=o.y0; threads=threads.filter(t=>t.p!==o); o.restart=true; for(const e of nwDe('cornudo')) e.borra=true; } },
 };
 function nwHiere(o){
-  if(o.inv>0||o.adios) return; o.vida--; o.inv=75; NAW.lento=8; shakeAmt=12; sfx('boss_hit'); burst(nwCx(o),nwCy(o),'#ffd98a',26,6);
+  if(o.inv>0||o.adios) return; o.vida--; o.inv=75; o.golT=lt; NAW.lento=8; shakeAmt=12; sfx('boss_hit'); burst(nwCx(o),nwCy(o),'#ffd98a',26,6);
   if(o.historia){ if(o.vida===3) nwFaseEmpieza(o,2); else if(o.vida===0) nwFaseEmpieza(o,3); }
   else if(o.vida<=0){ o.vida=0; o.adios=1; o.off=1e9; sfx('boss_down'); }
 }

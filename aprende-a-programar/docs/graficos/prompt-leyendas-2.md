@@ -11,3 +11,11 @@ El zip trae una carpeta por dibujo (`PROMPT.txt`, `guia.png`, `estilo_*.png`), e
 - Se piden con **luz neutra**: la noche, las antorchas y los brillos los pone el juego (`61-luces.js`).
 - Si el fondo no viene transparente, viene magenta liso (`#FF00FF`) y se quita al importar.
 - Los 3 fondos y Cantuña quieto (encargo 1) se quedan como están: son el estilo que se copia.
+
+## Al recibirlos
+
+    python tools/hojas_nawpa.py CARPETA_CON_LOS_RESULTADOS
+
+Recorta cada pose, arma `src/assets/nawpa/hoja_*.webp` y escribe `src/js/nawpa/49-hojas.js`. En el juego se pintan con `nwPose(hoja, pose)` (`54-dibujo.js`).
+
+- Recibidos y puestos: 01, 02 y 03 (2026-12-28). Faltan del 04 al 16.

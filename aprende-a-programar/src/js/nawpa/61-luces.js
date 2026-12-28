@@ -2,7 +2,8 @@
 /* =========================================================
    ÑAWPA · DIBUJO CON TARJETA GRÁFICA (PixiJS, src/vendor/pixi.min.js)
    Capas, de atrás hacia adelante: 3 fondos → neblina → [MUNDO: fachada, piso, personajes] → brillos → polvo.
-   Todo el MUNDO pasa por un filtro que lo multiplica por el mapa de luz: de noche es azul oscuro y las antorchas le devuelven el color.
+   El MUNDO pasa por un filtro que lo multiplica por el mapa de luz: de noche es azul oscuro y las antorchas le devuelven el color.
+   Los personajes van aparte, con el mismo filtro más suave, para que de noche se distingan del fondo.
    Los personajes se siguen pintando con las funciones de 54-dibujo.js en un lienzo (NGL.ent) que se sube como textura.
    Las luces salen solas: cada nwBrillo() que se pinta es también una luz.
    Sin tarjeta gráfica (o si PixiJS falla) NGL.ok queda en false y se usa el dibujo de 54-dibujo.js. Para probar: ?gl=0 / ?gl=1
@@ -29,12 +30,13 @@ async function glInicia(){
   NGL.ent=document.createElement('canvas'); NGL.ent.width=W*DPR; NGL.ent.height=H*DPR; NGL.ectx=NGL.ent.getContext('2d'); NGL.entT=PIXI.Texture.from(NGL.ent); NGL.entS=new PIXI.Sprite(NGL.entT); NGL.entS.width=W; NGL.entS.height=H;
   /* mapa de luz: a un cuarto de tamaño alcanza, porque la luz es suave */
   NGL.luzT=PIXI.RenderTexture.create({width:W/4,height:H/4}); NGL.luzC=C(); NGL.luzF=new PIXI.Sprite(PIXI.Texture.WHITE); NGL.luzF.width=W/4; NGL.luzF.height=H/4; NGL.luzP=C(); NGL.luzC.addChild(NGL.luzF,NGL.luzP);
-  NGL.filtro=new PIXI.Filter({glProgram:PIXI.GlProgram.from({
+  const filtro=claro=>new PIXI.Filter({   // claro: cuánto se libran de la noche (los personajes se tienen que ver siempre)
+   glProgram:PIXI.GlProgram.from({
     vertex:`in vec2 aPosition; out vec2 vTextureCoord; out vec2 vLuz; uniform vec4 uInputSize; uniform vec4 uOutputFrame; uniform vec4 uOutputTexture;
       void main(){ vec2 p=aPosition*uOutputFrame.zw+uOutputFrame.xy; p.x=p.x*(2.0/uOutputTexture.x)-1.0; p.y=p.y*(2.0*uOutputTexture.z/uOutputTexture.y)-uOutputTexture.z; gl_Position=vec4(p,0.0,1.0); vTextureCoord=aPosition*(uOutputFrame.zw*uInputSize.zw); vLuz=aPosition; }`,
     fragment:`in vec2 vTextureCoord; in vec2 vLuz; out vec4 finalColor; uniform sampler2D uTexture; uniform sampler2D uLuz;
-      void main(){ vec4 c=texture(uTexture,vTextureCoord); vec3 l=texture(uLuz,vLuz).rgb; finalColor=vec4(c.rgb*l,c.a); }`}),resources:{uLuz:NGL.luzT.source}});
-  NGL.mundo.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.mundo.addChild(NGL.fach,NGL.piso,NGL.entS);
+      void main(){ vec4 c=texture(uTexture,vTextureCoord); vec3 l=mix(texture(uLuz,vLuz).rgb,vec3(1.0),${claro}); finalColor=vec4(c.rgb*l,c.a); }`}),resources:{uLuz:NGL.luzT.source}}); NGL.filtro=filtro('0.0'); NGL.filtroP=filtro('0.6');
+  NGL.mundo.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.entS.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.mundo.addChild(NGL.fach,NGL.piso);
   NGL.estrellas=C(); for(let s=0;s<70;s++){ const e=new PIXI.Sprite(NGL.suave); e.anchor.set(.5); e.position.set(nwRnd(s,1,1)*W,nwRnd(s,2,2)*300); e.scale.set(.03+nwRnd(s,3,3)*.05); NGL.estrellas.addChild(e); }
   NGL.luna=C(); { const h=new PIXI.Sprite(NGL.suave); h.anchor.set(.5); h.scale.set(3.4); h.alpha=.5; h.tint=0xfff0c8; h.blendMode='add'; const l=new PIXI.Sprite(PIXI.Texture.from(glPinta(140,140,g=>{ g.scale(2,2); g.fillStyle='#fff3d2'; g.beginPath(); g.arc(35,35,33,0,7); g.fill(); g.fillStyle='rgba(214,190,140,.45)'; for(const [x,y,r] of [[25,27,7],[47,45,5],[40,23,3.5],[24,48,4]]){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } }))); l.anchor.set(.5); l.scale.set(.5); NGL.luna.addChild(h,l); NGL.luna.position.set(640,96); }
   NGL.sol=new PIXI.Sprite(NGL.suave); NGL.sol.anchor.set(.5); NGL.sol.scale.set(6); NGL.sol.tint=0xffb95a; NGL.sol.blendMode='add'; NGL.sol.position.set(600,330);
@@ -42,7 +44,7 @@ async function glInicia(){
   for(let k=0;k<6;k++){ const n=new PIXI.Sprite(NGL.nube); n.scale.set(1.5+nwRnd(k,4,4)); n.k=k; NGL.niebla.addChild(n); }
   for(let k=0;k<5;k++){ const r=new PIXI.Sprite(NGL.rayo); r.anchor.set(.5,0); r.rotation=.42; r.scale.set(1.2+nwRnd(k,6,6)*2,2.6); r.x=80+k*190; r.y=-60; r.blendMode='add'; r.tint=0xffe9b8; NGL.rayos.addChild(r); }
   for(let k=0;k<34;k++){ const q=new PIXI.Sprite(NGL.suave); q.anchor.set(.5); q.blendMode='add'; q.k=k; NGL.polvo.addChild(q); }
-  NGL.raiz.addChild(NGL.cielo,NGL.fondos[2],NGL.niebla,NGL.rayos,NGL.mundo,NGL.brillos,NGL.polvo);
+  NGL.raiz.addChild(NGL.cielo,NGL.fondos[2],NGL.niebla,NGL.rayos,NGL.mundo,NGL.entS,NGL.brillos,NGL.polvo);
   R.canvas.addEventListener('webglcontextlost',()=>glApaga('se perdió el contexto')); canvas.before(R.canvas); $('nwMarco').classList.add('gl'); NGL.ok=true;
 }
 function glPinta(w,h,f){ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d')); return c; }
@@ -120,7 +122,7 @@ function glCuadro(){
   /* luz */
   if(amb){ const p=nwYo(); NGL.luces.push({x:(nwCx(p)-camX)*z,y:(nwCy(p)-camY)*z,r:190*z,c:0xffe2b0,a:.34,solo:true});
     NGL.luzF.tint=(Math.round(amb[0]*255)<<16)|(Math.round(amb[1]*255)<<8)|Math.round(amb[2]*255); NGL.luces.forEach((l,i)=>glSuave(NGL.luzP,i,l.x/4,l.y/4,l.r*1.5/4,l.c,Math.min(1,l.a*1.35))); glSobran(NGL.luzP,NGL.luces.length); NGL.R.render({container:NGL.luzC,target:NGL.luzT,clear:true}); }
-  const f=!!amb; if(NGL.conF!==f){ NGL.conF=f; NGL.mundo.filters=f?[NGL.filtro]:null; }
+  const f=!!amb; if(NGL.conF!==f){ NGL.conF=f; NGL.mundo.filters=f?[NGL.filtro]:null; NGL.entS.filters=f?[NGL.filtroP]:null; }
   let n=0; for(const l of NGL.luces) if(!l.solo) glSuave(NGL.brillos,n++,l.x,l.y,l.r,l.c,l.a*(amb?.5:.4)); glSobran(NGL.brillos,n);
   NGL.R.render(NGL.raiz);
   /* encima, en el lienzo de siempre: regla, números y marcador */
