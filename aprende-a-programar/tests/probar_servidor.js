@@ -447,19 +447,60 @@ prueba('adaptador de Google: flujo completo por doPost con la hoja como texto', 
   si(/funcionando/i.test(ctx.doGet().t), 'doGet');
 });
 
-prueba('sin instalar nada: pestañas solas y la primera contraseña del panel queda como la del profe', () => {
+prueba('sin contraseña puesta en la hoja nadie se queda con el panel; al ponerla, las pestañas se crean solas', () => {
   const g = googleFalso();
   const ctx = vm.createContext(Object.assign({console}, g.globales));
   vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx);
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
-  si(!post({accion: 'profe.entrar', pass: 'corta'}).ok, 'contraseña corta no se acepta');
-  const tp = post({accion: 'profe.entrar', pass: 'profe12345'}).token;
-  si(tp, 'primera entrada fija la contraseña');
-  si(!post({accion: 'profe.entrar', pass: 'otra123456'}).ok, 'después ya no se puede cambiar desde la app');
-  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra otra vez');
+  const r = post({accion: 'profe.entrar', pass: 'intruso123'});
+  si(!r.ok && /hoja de cálculo/.test(r.error), 'la primera contraseña que llega de internet no se acepta');
+  ctx.fijarPassProfe(ctx.envGoogle(), 'profe12345');
+  si(!post({accion: 'profe.entrar', pass: 'intruso123'}).ok, 'la otra no entra');
+  const tp = post({accion: 'profe.entrar', pass: 'profe12345'}).token; si(tp, 'entra con la de la hoja');
   const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
   si(post({accion: 'registrar', codigo, grupo: 'G', nombre: 'Ana P', usuario: 'ana', pass: 'secreto1'}).ok, 'registrar sin instalar');
   for (const t of ['Cursos', 'Grupos', 'Alumnos']) si(g.hojas[t], 'se creó sola la pestaña ' + t);
+});
+
+prueba('contraseña de profesor: 10 fallos la bloquean 5 minutos', () => {
+  const {pedir, env, tp} = montar(), mala = () => pedir({accion: 'profe.entrar', pass: 'noeslamia'});
+  for (let i = 0; i < 9; i++) si(/incorrecta/.test(mala().error), 'fallo ' + i);
+  si(/5 minutos/.test(mala().error), 'al décimo se bloquea');
+  si(!pedir({accion: 'profe.entrar', pass: 'profe123'}).ok, 'bloqueada aunque sea la buena');
+  si(pedir({accion: 'profe.cursos', token: tp}).ok, 'el panel que ya estaba abierto sigue');
+  env.t += 5 * 60000 + 1; si(pedir({accion: 'profe.entrar', pass: 'profe123'}).ok, 'después de 5 minutos entra');
+  for (let i = 0; i < 9; i++) mala(); si(pedir({accion: 'profe.entrar', pass: 'profe123'}).ok, 'al entrar bien la cuenta empieza de cero');
+});
+
+prueba('sesión de alumno: dura 3 días y «salir» la cierra en todas partes', () => {
+  const {alta, pedir, env} = montar(), {token} = alta('ana'), otra = pedir({accion: 'entrar', usuario: 'ana', pass: 'secreto1'}).token;
+  si(pedir({accion: 'salir', token}).ok, 'salir'); igual(pedir({accion: 'bajar', token}).codigo, 'sesion', 'ese permiso ya no sirve');
+  si(pedir({accion: 'bajar', token: otra}).ok, 'la otra PC sigue'); si(pedir({accion: 'salir'}).ok && pedir({accion: 'bajar', token: otra}).ok, 'salir sin permiso no cierra nada');
+  env.t += 3 * 24 * 3600e3 + 1; igual(pedir({accion: 'bajar', token: otra}).codigo, 'sesion', 'a los 3 días vuelve a entrar');
+});
+
+prueba('otras apps: cada una guarda en su fila, con conflicto entre dos PC, y el profe ve el resumen', () => {
+  const {alta, sumar, pedir, env, tp, codigo} = montar(), {token} = alta('ana'); sumar(token, 'beto');
+  const tb = pedir({accion: 'entrar', usuario: 'beto', pass: 'temporal1'}).token, S = (t, juego, estado, base = 0, resumen = {hechas: ['e1']}) => pedir({accion: 'subirJuego', token: t, juego, estado, resumen, base});
+  igual([pedir({accion: 'bajarJuego', token, juego: 'granja'}).estado, pedir({accion: 'bajarJuego', token, juego: 'granja'}).actualizado], [null, 0], 'al comienzo no hay nada');
+  const a = S(token, 'granja', {x: 1}); si(a.ok && a.actualizado, a.error); si(S(token, 'kipu', {k: 1}).ok, 'kipu'); si(pedir({accion: 'subir', token, estado: {done: {p1: true}}, resumen: {puntos: 1}, base: 0}).ok, 'Code Island');
+  const c = S(tb, 'granja', {x: 2}); igual([c.codigo, c.estado, c.actualizado], ['conflicto', {x: 1}, a.actualizado], 'la otra PC recibe lo que hay');
+  si(S(tb, 'granja', {x: 3}, a.actualizado, {hechas: ['e1', 'e2']}).ok, 'con la base buena sube');
+  igual(pedir({accion: 'bajarJuego', token, juego: 'granja'}).estado, {x: 3}); igual(pedir({accion: 'bajarJuego', token, juego: 'kipu'}).estado, {k: 1}); igual(pedir({accion: 'bajar', token}).estado, {done: {p1: true}}, 'nada pisa a Code Island');
+  const g = pedir({accion: 'profe.grupos', token: tp, curso: codigo}).grupos[0]; igual([g.juegos.granja.resumen, g.juegos.kipu.resumen, g.puntos], [{hechas: ['e1', 'e2']}, {hechas: ['e1']}, 1]);
+  for (const j of ['', 'Granja', '../x', 'a', undefined]) si(!S(token, j, {}).ok, 'nombre malo: ' + j); si(!S(token, 'granja', null, 9e15).ok, 'estado vacío'); si(!S(token, 'granja', {}, 9e15, {t: 'x'.repeat(30000)}).ok, 'resumen enorme'); si(!S('nada', 'granja', {}).ok && !S(tp, 'granja', {}).ok, 'solo un alumno con sesión');
+  for (let i = 0; i < 10; i++) si(S(token, 'app' + 'abcdefghij'[i], {}).ok, 'app ' + i); si(!S(token, 'otra', {}).ok, 'tope de apps por grupo');
+  const d = alta('caro', 'secreto1', 'Otro'); igual(pedir({accion: 'bajarJuego', token: d.token, juego: 'granja'}).estado, null, 'otro grupo no ve lo de este'); S(d.token, 'granja', {x: 9});
+  si(pedir({accion: 'profe.borrarGrupo', token: tp, grupo: g.grupo}).ok); igual(tablas(env).Juegos.map(r => r.estado), ['{"x":9}'], 'al borrar el grupo se va lo suyo');
+});
+
+prueba('otras apps en la hoja de Google: un estado grande vuelve igual y borrar filas no mezcla grupos', () => {
+  const g = googleFalso(), ctx = vm.createContext(Object.assign({console}, g.globales)); vm.runInContext(fs.readFileSync(CODIGO, 'utf8'), ctx); ctx.fijarPassProfe(ctx.envGoogle(), 'profe123');
+  const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t), tp = post({accion: 'profe.entrar', pass: 'profe123'}).token, codigo = post({accion: 'profe.crearCurso', token: tp, nombre: 'A'}).codigo, L = {};
+  for (const u of ['ana', 'beto', 'caro']) { L[u] = post({accion: 'registrar', codigo, grupo: 'G ' + u, nombre: 'A', usuario: u, pass: 'secreto1'}); for (const j of ['granja', 'kipu']) si(post({accion: 'subirJuego', token: L[u].token, juego: j, estado: {u, j, x: '=1+' + 'ñ'.repeat(100000)}, resumen: {hechas: [u]}, base: 0}).ok, 'subir ' + u); }
+  si(post({accion: 'profe.borrarGrupo', token: tp, grupo: L.ana.perfil.grupo}).ok); igual(g.hojas.Juegos.filas.length, 5, 'encabezado + 4');
+  for (const u of ['beto', 'caro']) for (const j of ['granja', 'kipu']) igual(post({accion: 'bajarJuego', token: L[u].token, juego: j}).estado, {u, j, x: '=1+' + 'ñ'.repeat(100000)}, u + j);
+  si(g.hojas.Juegos._formato() === '@', 'texto: un «=» no se vuelve fórmula');
 });
 
 prueba('monedas: el profe marca entregada la moneda de un desafío; una hoja vieja gana la columna sola', () => {
@@ -469,6 +510,7 @@ prueba('monedas: el profe marca entregada la moneda de un desafío; una hoja vie
   // hoja de una versión anterior: Grupos sin la columna «monedas»
   const vieja = g.globales.SpreadsheetApp.getActiveSpreadsheet().insertSheet('Grupos');
   vieja.filas.push(['grupo', 'nombre', 'curso', 'creador', 'creado', 'ultimoAcceso']);
+  ctx.fijarPassProfe(ctx.envGoogle(), 'profe12345');
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
   const tp = post({accion: 'profe.entrar', pass: 'profe12345'}).token;
   const codigo = post({accion: 'profe.crearCurso', token: tp, nombre: '8.º A'}).codigo;
@@ -537,8 +579,9 @@ prueba('Registro con tope: al pasar de 5000 filas se borran las 1000 más viejas
   ctx.instalar(true);
   const R = g.hojas.Registro;
   for (let i = 0; i < 5000; i++) R.filas.push([String(i), 'u', 'viejo', '']);
+  ctx.fijarPassProfe(ctx.envGoogle(), 'profe12345');
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
-  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra (y anota 2 filas)');
+  si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra (y anota su fila)');
   const n = R.filas.length - 1;
   si(n <= 4002 && n >= 4000, 'quedan unas 4000 filas: ' + n);
   igual(R.borrados, 1, 'una sola llamada para borrar');
@@ -552,6 +595,7 @@ prueba('Sesiones vencidas se borran juntas al entrar', () => {
   ctx.instalar(true);
   const S = g.hojas.Sesiones;
   for (let i = 0; i < 300; i++) S.filas.push(['t' + i, 'u' + i, 'alumno', '1']);
+  ctx.fijarPassProfe(ctx.envGoogle(), 'profe12345');
   const post = p => JSON.parse(ctx.doPost({postData: {contents: JSON.stringify(p)}}).t);
   si(post({accion: 'profe.entrar', pass: 'profe12345'}).ok, 'entra');
   igual(S.filas.length, 2, 'encabezado + la sesión nueva');

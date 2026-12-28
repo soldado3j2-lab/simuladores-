@@ -1,17 +1,17 @@
 "use strict";
 const GAMES={
-  robo:{id:'robo',name:'Code Island',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
-  robo2:{id:'robo2',name:'Code Island 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
-  brawl:{id:'brawl',name:'Brawl Bots',grade:'10.º EGB',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
-  futbol:{id:'futbol',name:'Fútbol Bots',grade:'1.º BGU',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
-  ciudad:{id:'ciudad',name:'Ciudad Tycoon',grade:'3.º BGU',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
-  mina:{id:'mina',name:'Mina Bot',grade:'9.º EGB',tag:'Juego 1',color:'#a2845e',desc:'Mina en cuadrícula para 1 o 2 jugadores: pica, construye y fabrica con el teclado; variables y operadores.',levels:MLEVELS,worlds:MWORLDS,free:MFREE},
+  robo:{id:'robo',name:'Code Island',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
+  robo2:{id:'robo2',name:'Code Island 2 · Piloto automático',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
+  brawl:{id:'brawl',name:'Brawl Bots',color:'#bf5af2',desc:'Arena con orbes de energía: programa la inteligencia de tu robot y de tu equipo.',levels:BLEVELS,worlds:BWORLDS,free:BFREE},
+  futbol:{id:'futbol',name:'Fútbol Bots',color:'#ff9f0a',desc:'Robots futbolistas: coordenadas, ángulos, estados y bloques con parámetros.',levels:FLEVELS,worlds:FWORLDS,free:FFREE},
+  ciudad:{id:'ciudad',name:'Ciudad Tycoon',color:'#5e5ce6',desc:'Automatiza una ciudad con sensores reales y mira el código Arduino de tus bloques.',levels:CLEVELS,worlds:CWORLDS,free:CFREE},
+  mina:{id:'mina',name:'Mina Bot',color:'#a2845e',desc:'Mina en cuadrícula para 1 o 2 jugadores: pica, construye y fabrica con el teclado; variables y operadores.',levels:MLEVELS,worlds:MWORLDS,free:MFREE},
   // taller de Aprende (44-aprende-taller.js): no sale en la portada ni en GAME_ORDER; se abre desde cada lección
-  apr:{id:'apr',name:'Taller de Aprende',grade:'8.º EGB',color:'#2f7d6d',desc:'Ejercicios con bloques de cada lección.',levels:APLEVELS,worlds:APWORLDS,free:APFREE},
-  cocina:{id:'cocina',name:'Cocina Bot',grade:'9.º EGB',color:'#c9772b',desc:'Restaurante ecuatoriano para 2: programen a sus robots cocineros y sirvan los pedidos en equipo.',levels:KLEVELS,worlds:KWORLDS,free:KFREE},
-  huerto:{id:'huerto',name:'Huerto Bot',grade:'9.º EGB',tag:'Juego 2',color:'#30b94d',desc:'Automatiza una granja con un dron: bucles, variables y operadores.',levels:HLEVELS,worlds:HWORLDS,free:HFREE},
+  apr:{id:'apr',name:'Taller de Aprende',color:'#2f7d6d',desc:'Ejercicios con bloques de cada lección.',levels:APLEVELS,worlds:APWORLDS,free:APFREE},
+  cocina:{id:'cocina',name:'Cocina Bot',color:'#c9772b',desc:'Restaurante ecuatoriano para 2: programen a sus robots cocineros y sirvan los pedidos en equipo.',levels:KLEVELS,worlds:KWORLDS,free:KFREE},
+  huerto:{id:'huerto',name:'Huerto Bot',color:'#30b94d',desc:'Automatiza una granja con un dron: bucles, variables y operadores.',levels:HLEVELS,worlds:HWORLDS,free:HFREE},
 };
-const SOON=[['2.º BGU','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
+const SOON=[['','Robo Royale','Isla que se cierra: listas, caminos y estrategia.','#ff453a']];
 const GL=()=>GAMES[GAME].levels;
 /* Diciembre 2026 (pedido del profesor): la app es SOLO Code Island. Los demás juegos siguen en el código
    y en las pruebas, pero no salen en la portada (ver docs/JUEGOS-PAUSADOS.md). Para volver a mostrarlos,

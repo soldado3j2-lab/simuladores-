@@ -127,7 +127,7 @@ with sync_playwright() as p:
     ok(notas[0] == 6.7 and set(notas[1:]) == {5.6}, f'nota sobre 10 con 5 preguntas y 4 ejercicios: {notas}')
     apr = pg.evaluate("calcResumen().apr"); ok('kl_xy' in apr and 'kl_fun' in apr, f'las notas viajan con el progreso del grupo: {apr}')
     csv = pg.evaluate("r=>notasCSV([{nombre:'G',integrantes:[{nombre:'A',usuario:'a'}],resumen:{apr:r}}])", apr)
-    ok('Aprende 9.º Coordenadas' in csv and '10.º' not in csv, 'el CSV del profe trae las columnas de 9.º (y no las de 10.º si nadie las usa)')
+    ok('Aprende Cocina Bot Coordenadas' in csv and 'Aprende Brawl Bots' not in csv, 'el CSV del profe trae las columnas de Cocina Bot (y no las de Brawl Bots si nadie las usa)')
     pg.click('#aprBack'); pg.wait_for_timeout(200)
     ok(pg.evaluate("document.querySelector('.screen.active').id") == 'map' and pg.evaluate("GAME") == 'cocina', '«← Misiones» vuelve al mapa de Cocina Bot')
     # los otros Aprende siguen igual, y los niveles para 2 siguen con dos robots

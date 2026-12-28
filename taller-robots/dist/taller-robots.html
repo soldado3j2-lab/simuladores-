@@ -3382,7 +3382,7 @@ function notaDe(l, apr) {
   return { bien, resp, nt, prog, ne, nota: Math.round((100 * (bien + prog)) / (nt + ne)) / 10, empezada: resp + prog > 0, completa: resp === nt && prog === ne };
 }
 /* Lo que ve el profesor en su panel: misiones hechas y nota de cada lección empezada */
-function resumenTaller(hechas, apr) { const n = {}; for (const l of LECCIONES) { const q = notaDe(l, apr); if (q.empezada) n[l.id] = q.nota; } return { mis: hechas.length, de: MISIONES.length, apr: n }; }
+function resumenTaller(hechas, apr) { const n = {}; for (const l of LECCIONES) { const q = notaDe(l, apr); if (q.empezada) n[l.id] = q.nota; } return { mis: hechas.length, de: MISIONES.length, apr: n, hechas: [...hechas, ...Object.keys(apr.ej || {}).filter((k) => apr.ej[k])] }; }
 </script>
 <script>
 "use strict";
@@ -4331,7 +4331,8 @@ const SIMS = {
 /* Cuentas de grupo: las mismas de Code Island (../aprende-a-programar, servidor/Codigo.gs), con el mismo usuario y la misma contraseña. Es lo único que usa internet, y solo si alguien entra.
    El avance del grupo va en estado.taller, dentro del mismo progreso; el resto del estado es de Code Island y se devuelve tal como llegó. En el resumen va lo que ve el profesor en su panel.
    Sin internet se sigue con lo guardado en esta PC y se sube después. Las contraseñas nunca se guardan. */
-const CLAVE_CTAS = "robomisiones_cuentas", CLAVE_SES = "robomisiones_sesion", claveDe = (c) => "tallerRobots_g_" + c.grupo, MAX_GRUPO = 6;
+const CLAVE_CTAS = "robomisiones_cuentas", CLAVE_SES = "robomisiones_sesion", CLAVE_TOK = "robomisiones_token", claveDe = (c) => "tallerRobots_g_" + c.grupo, MAX_GRUPO = 6;
+let sinRedCon = null; /* entró sin internet: la contraseña escrita, solo en memoria, para pedir el permiso cuando vuelva la conexión */
 let cta = null; /* la cuenta que entró en esta pestaña */
 const red = { base: 0, ult: undefined, pend: false, va: false, baje: 0, estado: "ok", ver: 0, reloj: 0 }; /* ult: último estado que se vio en el servidor; estado: ok, sinred o reauth */
 
@@ -4352,7 +4353,7 @@ const verificador = (sal, pass) => { let h = sal + "|" + pass; for (let i = 0; i
 /* base, pendiente e importado son de Code Island: aquí ni se leen ni se cambian */
 const sinRobo = ({ base, pendiente, importado, ...c }) => c;
 const leeCtas = () => { const c = leeDatos(CLAVE_CTAS); return c && typeof c === "object" ? c : {}; };
-function guardaCta() { if (!cta) return; try { const c = leeCtas(); c[cta.usuario] = { ...c[cta.usuario], ...sinRobo(cta) }; localStorage.setItem(CLAVE_CTAS, JSON.stringify(c)); } catch (e) { /* bloqueado */ } }
+function guardaCta() { if (!cta) return; try { const c = leeCtas(), g = c[cta.usuario]; c[cta.usuario] = { ...(g && g.colegio === cta.colegio ? g : {}), ...sinRobo(cta) }; /* el permiso del servidor (token) vive solo en esta pestaña: en una PC del laboratorio, el que sigue no lo encuentra */ localStorage.setItem(CLAVE_CTAS, JSON.stringify(c, (k, v) => (k === "token" ? undefined : v))); if (cta.token) sessionStorage.setItem(CLAVE_TOK, cta.token); else sessionStorage.removeItem(CLAVE_TOK); } catch (e) { /* bloqueado */ } }
 const perfilDe = (p) => ({ nombre: String(p.nombre || ""), grupo: String(p.grupo || ""), grupoNombre: String(p.grupoNombre || ""), creador: !!p.creador, curso: String(p.curso || ""), cursoNombre: String(p.cursoNombre || ""), integrantes: (Array.isArray(p.integrantes) ? p.integrantes : []).filter((a) => a && typeof a === "object").map((a) => ({ usuario: String(a.usuario || ""), nombre: String(a.nombre || ""), creador: !!a.creador })) });
 const leePend = () => { try { return localStorage.getItem(claveDe(cta) + "_pend") === "1"; } catch (e) { return false; } };
 function ponPend(si) { red.pend = si; try { if (si) localStorage.setItem(claveDe(cta) + "_pend", "1"); else localStorage.removeItem(claveDe(cta) + "_pend"); } catch (e) { /* bloqueado */ } pintaCuenta(); }
@@ -4389,19 +4390,20 @@ function recibeNube(estado) {
   if (["inicio", "misiones", "aprende"].includes(pantalla)) { const y = $("#hoja").scrollTop; if (!(pantalla === "aprende" && ap.lec && ap.pest === "prueba")) lado(); $("#hoja").scrollTop = y; } else if (cambio && !(mis && mis.robot)) { ir(pantalla); aviso("Tu grupo cambió el robot en otra PC", "Aquí está la versión más nueva."); }
 }
 function resumenRobo(e) {
-  const o = (x) => (x && typeof x === "object" ? x : {}), hecho = o(e.done), prog = o(e.prog), ca = o(e.caidas), t = o(o(e.apr).t), r = { puntos: 0, desafios: [], prog: 0, caidas: 0 }, a = {};
-  for (const g in ROBO.juegos) { r[g] = 0; for (const id in ROBO.juegos[g]) { const p = ROBO.juegos[g][id]; r.caidas += Math.max(0, Number(ca[id]) || 0); if (!hecho[id]) continue; if (!ROBO.rev.includes(id)) r[g]++; r.puntos += p + (prog[id] ? 1 : 0); r.prog += prog[id] ? 1 : 0; if (p === 5) r.desafios.push(id); } }
+  const o = (x) => (x && typeof x === "object" ? x : {}), hecho = o(e.done), prog = o(e.prog), ca = o(e.caidas), t = o(o(e.apr).t), r = { puntos: 0, desafios: [], hechas: [], prog: 0, caidas: 0 }, a = {};
+  for (const g in ROBO.juegos) { r[g] = 0; for (const id in ROBO.juegos[g]) { const p = ROBO.juegos[g][id]; r.caidas += Math.max(0, Number(ca[id]) || 0); if (!hecho[id]) continue; r.hechas.push(id); if (!ROBO.rev.includes(id)) r[g]++; r.puntos += p + (prog[id] ? 1 : 0); r.prog += prog[id] ? 1 : 0; if (p === 5) r.desafios.push(id); } }
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
 /* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
   const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
-  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de } }, base: red.base };
+  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de, hechas: taller.res.hechas } }, base: red.base };
 }
 async function sincronizar() {
-  if (!cta || red.va) return; if (!cta.token) { red.estado = "reauth"; pintaCuenta(); return; } if (!red.pend && red.ult !== undefined) return; red.va = true; const yo = cta;
+  if (!cta || red.va) return; if (!cta.token && !sinRedCon) { red.estado = "reauth"; pintaCuenta(); return; } if (!red.pend && red.ult !== undefined) return; red.va = true; const yo = cta;
   try {
+    if (!yo.token) { const r = await llamar("entrar", { usuario: yo.usuario, pass: sinRedCon }); if (cta !== yo) return; if (r.codigo === "red") { red.estado = "sinred"; return; } sinRedCon = null; if (!r.ok || r.debeCambiar) { red.estado = "reauth"; return; } yo.token = r.token; guardaCta(); }
     for (let i = 0; i < 4; i++) {
       const trae = red.ult === undefined, ver = red.ver, env = trae ? {} : paquete(), r = await llamar(trae ? "bajar" : "subir", { token: yo.token, ...env }); if (cta !== yo) return;
       if (r.codigo === "sesion") { yo.token = null; red.estado = "reauth"; guardaCta(); return; }
@@ -4425,11 +4427,11 @@ function abreSesion(c, r) {
   sincronizar();
 }
 async function cierraSesion() {
-  if (red.pend) await sincronizar(); clearTimeout(red.reloj); try { sessionStorage.removeItem(CLAVE_SES); } catch (e) { /* bloqueado */ }
+  if (red.pend) await sincronizar(); clearTimeout(red.reloj); if (cta && cta.token) llamar("salir", { token: cta.token }); sinRedCon = null; try { sessionStorage.removeItem(CLAVE_SES); sessionStorage.removeItem(CLAVE_TOK); } catch (e) { /* bloqueado */ }
   cta = null; red.ult = undefined; red.pend = false; red.estado = "ok"; clave = CLAVE; ponDatos(leeDatos(CLAVE)); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; mis = null; ap.lec = null; ver = 0; pintaCuenta(); if ($("#dlg").open) $("#dlg").close(); ir("inicio");
 }
 function entroCon(usuario, pass, colegio, r) {
-  if (r.debeCambiar) return pideClave(usuario, colegio, r); const sal = sha256(Math.random() + "|" + Date.now()).slice(0, 16), g = leeCtas()[usuario], mismo = g && g.colegio === colegio ? g : {};
+  if (r.debeCambiar) return pideClave(usuario, colegio, r); const sal = sha256(Math.random() + "|" + Date.now()).slice(0, 16), g = leeCtas()[usuario], mismo = g && g.colegio === colegio ? g : {}; sinRedCon = null;
   abreSesion({ ...mismo, usuario, colegio, token: r.token, salLocal: sal, verificador: verificador(sal, pass), ...perfilDe(r.perfil || {}) }, r);
 }
 const campoC = (id, t, mas = "") => `<label class="cam">${t}<input id="${id}" class="nom" ${mas}></label>`, CLAVE_IN = 'type="password" maxlength="64"';
@@ -4443,7 +4445,7 @@ async function entra() {
   const u = valC("#cUsu").toLowerCase(), pass = $("#cCla").value, g = leeCtas()[u]; if (!u || !pass) return errC("Escribe tu usuario y tu contraseña."); errC(); ocupa(true); const { k, r } = await buscaColegio("entrar", { usuario: u, pass }, g && g.colegio); ocupa(false);
   if (r.ok) return entroCon(u, pass, k.nombre, r); if (r.codigo !== "red") return errC(r.error || "No se pudo entrar.");
   /* sin internet: solo quien ya entró en esta PC */
-  if (!g || !g.verificador || !g.grupo) return errC(errRed(r) + " Sin conexión solo entras en una PC donde ya entraste antes."); if (verificador(g.salLocal, pass) !== g.verificador) return errC("Usuario o contraseña incorrectos."); abreSesion(g, null);
+  if (!g || !g.verificador || !g.grupo) return errC(errRed(r) + " Sin conexión solo entras en una PC donde ya entraste antes."); if (verificador(g.salLocal, pass) !== g.verificador) return errC("Usuario o contraseña incorrectos."); sinRedCon = pass; abreSesion({ ...g, token: null }, null);
 }
 async function creaGrupo() {
   const d = { codigo: valC("#cCod"), grupo: valC("#cGru"), nombre: valC("#cNom"), usuario: valC("#cUsu").toLowerCase(), pass: $("#cCla").value }; if (Object.values(d).some((x) => !x)) return errC("Llena todos los campos."); if (d.pass !== $("#cCla2").value) return errC("Las contraseñas no son iguales.");
@@ -4467,7 +4469,7 @@ const avisoNota = (hay) => (cta ? `<p class="que">Las notas son del grupo <b>${e
 function clicCuenta(b, d) { if (b.id === "bCuenta") { if (cta && red.estado !== "reauth") dlgGrupo(); else dlgCuenta(); return true; } if (d.ctab) { dlgCuenta(d.ctab === "1"); return true; } if (d.csal) { cierraSesion(); return true; } return false; }
 
 /* Si ya entró en esta pestaña (aquí o en Code Island), sigue adentro */
-function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; pintaCuenta(); setTimeout(sincronizar, 800); }
+function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); try { c.token = sessionStorage.getItem(CLAVE_TOK) || c.token || null; } catch (e) { /* bloqueado */ } cta = sinRobo(c); guardaCta(); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; pintaCuenta(); setTimeout(sincronizar, 800); }
 restauraSesion();
 if (COLEGIOS.length) { setInterval(sincronizar, 30000); addEventListener("online", sincronizar); addEventListener("pagehide", () => { if (cta && cta.token && red.pend && red.ult !== undefined && navigator.sendBeacon) try { navigator.sendBeacon(urlDe(cta), JSON.stringify({ accion: "subir", token: cta.token, ...paquete() })); } catch (e) { /* se sube la próxima vez */ } }); }
 </script>

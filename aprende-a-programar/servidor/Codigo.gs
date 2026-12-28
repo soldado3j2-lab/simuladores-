@@ -2,8 +2,8 @@
    Aprende a programar · servidor de cuentas (Google Apps Script)
 
    Se pega en Extensiones → Apps Script de la hoja de cálculo del profesor.
-   No hay que ejecutar nada: las pestañas se crean solas y la primera
-   contraseña que se escribe en el Panel del profe queda como la del profesor.
+   Las pestañas se crean solas. La contraseña del profesor se pone desde la hoja:
+   menú «Aprende a programar» → 2.
    Guía de instalación: servidor/LEEME.md
 
    La lógica (crearAPI) no usa nada de Google: recibe un «entorno» con la
@@ -19,6 +19,9 @@ var COLUMNAS = {
   Alumnos: ['usuario', 'nombre', 'grupo', 'sal', 'hash', 'creado', 'ultimoAcceso', 'debeCambiar', 'fallos', 'bloqueoHasta'],
   Progreso: ['grupo', 'actualizado', 'puntos', 'resumen', 'estado'].concat(
     [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(function (n) { return 'estado' + n; })),
+  // lo de cada app nueva (granja, kipu, fabrica…) va en su propia fila: así ninguna escribe encima de otra. Code Island y el Taller siguen en Progreso
+  Juegos: ['clave', 'grupo', 'juego', 'actualizado', 'resumen', 'estado'].concat(
+    [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(function (n) { return 'estado' + n; })),
   Sesiones: ['token', 'usuario', 'rol', 'vence'],
   Registro: ['fecha', 'usuario', 'accion', 'detalle'],
 };
@@ -29,8 +32,10 @@ var LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';   // sin 0/O ni 1/I/L para que n
 var MAX_INTEGRANTES = 6;
 var MAX_REGISTRO = 5000;                 // filas que guarda la pestaña Registro (al pasarlas, se borran las 1000 más viejas)
 var RECORTE = 1000;
+var MAX_JUEGOS = 12;                     // apps distintas que puede guardar un grupo en la pestaña Juegos
+var DIAS_SESION = 3;                     // lo que dura la sesión de un alumno
 // acciones que solo leen: no esperan el candado (ScriptLock), así no hacen fila cuando todo el curso entra a la vez
-var SOLO_LEEN = {bajar: true, ranking: true, 'profe.cursos': true, 'profe.grupos': true, 'profe.ranking': true};
+var SOLO_LEEN = {bajar: true, bajarJuego: true, ranking: true, 'profe.cursos': true, 'profe.grupos': true, 'profe.ranking': true};
 
 function hashPassCon(env, sal, pass) {
   var h = sal + '|' + pass;
@@ -42,6 +47,7 @@ function fijarPassProfe(env, pass) {
   var sal = env.azar(16);
   env.fijarProp('profe_sal', sal);
   env.fijarProp('profe_hash', hashPassCon(env, sal, pass));
+  env.fijarProp('profe_fallos', '0'); env.fijarProp('profe_bloqueo', '0');
 }
 
 function crearAPI(env) {
@@ -91,7 +97,13 @@ function crearAPI(env) {
   // pr = resultado de buscar('Progreso', …). Si la base separa las columnas pesadas (Google), se leen solo para esta fila
   function estadoDe(pr) {
     if (!pr) return null;
-    return leerEstado(db.pesado ? Object.assign({}, pr.fila, db.pesado('Progreso', pr.i)) : pr.fila);
+    return estadoEn('Progreso', pr);
+  }
+  function estadoEn(tabla, pr) {
+    if (!db.pesado) return leerEstado(pr.fila);
+    var d = db.pesado(tabla, pr.i), id = COLUMNAS[tabla][0];
+    if (texto(d[id]) !== texto(pr.fila[id])) falla('reintentar', 'reintentar');   // borraron una fila mientras se leía: esta ya es de otro grupo
+    return leerEstado(d);
   }
   function trozos(estado) {
     var s = JSON.stringify(estado || {}), o = {};
@@ -117,6 +129,9 @@ function crearAPI(env) {
             creador: gr.creador === al.usuario,
             integrantes: miembros(gr.grupo).map(function (a) { return {usuario: a.usuario, nombre: texto(a.nombre), creador: a.usuario === gr.creador}; })};
   }
+  // lo que un grupo guardó en una app: una fila por grupo y app
+  function normJuego(j) { j = texto(j); if (!/^[a-z]{2,20}$/.test(j)) falla('App inválida.'); return j; }
+  function juegoDe(grupo, juego) { var k = grupo + '/' + juego; return buscar('Juegos', function (r) { return r.clave === k; }); }
   function progresoDe(grupo) { return buscar('Progreso', function (r) { return r.grupo === grupo; }); }
   function guardarProgreso(grupo, campos) {
     var p = progresoDe(grupo);
@@ -127,7 +142,8 @@ function crearAPI(env) {
 
   // todos los grupos de un curso, con sus integrantes y su progreso resumido (sin los programas)
   function gruposDe(curso) {
-    var prog = {}, als = {};
+    var prog = {}, als = {}, jue = {};
+    db.filas('Juegos').forEach(function (r) { (jue[r.grupo] = jue[r.grupo] || {})[r.juego] = {resumen: leerResumen(r), actualizado: num(r.actualizado)}; });
     db.filas('Progreso').forEach(function (r) { prog[r.grupo] = r; });
     db.filas('Alumnos').forEach(function (a) { (als[a.grupo] = als[a.grupo] || []).push(a); });
     return db.filas('Grupos').filter(function (g) { return g.curso === curso; }).map(function (g) {
@@ -135,7 +151,7 @@ function crearAPI(env) {
       return {grupo: g.grupo, nombre: texto(g.nombre), creador: texto(g.creador), creado: num(g.creado), ultimoAcceso: num(g.ultimoAcceso),
               integrantes: l.map(function (a) { return {usuario: a.usuario, nombre: texto(a.nombre), ultimoAcceso: num(a.ultimoAcceso), debeCambiar: verdad(a.debeCambiar), creador: a.usuario === g.creador}; }),
               puntos: pr ? num(pr.puntos) : 0, resumen: leerResumen(pr), actualizado: pr ? num(pr.actualizado) : 0,
-              entregadas: listaMonedas(g)};
+              entregadas: listaMonedas(g), juegos: jue[g.grupo] || {}};
     });
   }
   function ranking(curso) {
@@ -147,7 +163,7 @@ function crearAPI(env) {
   /* --- sesiones: cada alumno tiene la suya --- */
   function nuevaSesion(usuario, rol) {
     var token = env.azar(40);
-    db.agregar('Sesiones', {token: token, usuario: usuario, rol: rol, vence: env.ahora() + (rol === 'profe' ? DIA / 2 : 30 * DIA)});
+    db.agregar('Sesiones', {token: token, usuario: usuario, rol: rol, vence: env.ahora() + (rol === 'profe' ? DIA / 2 : DIAS_SESION * DIA)});
     return token;
   }
   function limpiarSesiones() {
@@ -198,6 +214,7 @@ function crearAPI(env) {
     for (var i = f.length - 1; i >= 0; i--) if (f[i].grupo === id) { db.borrar('Alumnos', i); cerrarSesionesDe(f[i].usuario); }
     var g = grupoDe(id); if (g) db.borrar('Grupos', g.i);
     var pr = progresoDe(id); if (pr) db.borrar('Progreso', pr.i);
+    borrarFilas('Juegos', function (r) { return r.grupo === id; });
   }
   function datosEntrada(al, gr) {
     var pr = progresoDe(gr.grupo);
@@ -205,6 +222,31 @@ function crearAPI(env) {
   }
 
   var ACCIONES = {
+    // cierra la sesión de verdad: ese permiso ya no sirve en ninguna PC
+    salir: function (p) {
+      var k = texto(p.token); if (k) borrarFilas('Sesiones', function (r) { return r.token === k; });
+      return {};
+    },
+
+    /* --- las demás apps: el mismo «subir y bajar» del progreso, pero cada una en su fila --- */
+    bajarJuego: function (p) {
+      var s = sesion(p, 'alumno'), pr = juegoDe(s.gr.fila.grupo, normJuego(p.juego)), estado = pr ? estadoEn('Juegos', pr) : null;
+      if (pr && !estado && p._sinCandado) falla('reintentar', 'reintentar');
+      return {estado: estado, actualizado: pr ? num(pr.fila.actualizado) : 0, perfil: perfil(s.al.fila, s.gr.fila)};
+    },
+    subirJuego: function (p) {
+      var s = sesion(p, 'alumno'), g = s.gr.fila.grupo, juego = normJuego(p.juego), pr = juegoDe(g, juego), t = env.ahora();
+      if (pr && num(pr.fila.actualizado) > num(p.base))
+        return {ok: false, codigo: 'conflicto', error: 'Hay progreso más nuevo de otra computadora del grupo.', estado: estadoEn('Juegos', pr), actualizado: num(pr.fila.actualizado)};
+      if (!p.estado || typeof p.estado !== 'object') falla('Progreso inválido.');
+      if (!pr && db.filas('Juegos').filter(function (r) { return r.grupo === g; }).length >= MAX_JUEGOS) falla('Este grupo ya guarda demasiadas apps.');
+      var res = JSON.stringify(p.resumen && typeof p.resumen === 'object' ? p.resumen : {}); if (res.length > 20000) falla('Resumen demasiado grande.');
+      var campos = Object.assign({actualizado: marcaNueva(pr), resumen: res}, trozos(p.estado));
+      if (pr) db.actualizar('Juegos', pr.i, campos); else { db.agregar('Juegos', Object.assign({clave: g + '/' + juego, grupo: g, juego: juego}, campos)); anotar(s.al.fila.usuario, 'subirJuego', juego); }
+      db.actualizar('Alumnos', s.al.i, {ultimoAcceso: t}); db.actualizar('Grupos', s.gr.i, {ultimoAcceso: t});
+      return {actualizado: campos.actualizado, perfil: perfil(s.al.fila, s.gr.fila)};
+    },
+
     // un alumno crea su grupo con el código del curso: nombre del grupo, su nombre, su usuario y su contraseña
     registrar: function (p) {
       var c = cursoAbierto(p.codigo);
@@ -284,8 +326,8 @@ function crearAPI(env) {
         return {ok: false, codigo: 'conflicto', error: 'Hay progreso más nuevo de otra computadora del grupo.', estado: estadoDe(pr), actualizado: num(pr.fila.actualizado)};
       var estado = p.estado && typeof p.estado === 'object' ? p.estado : {}, resumen = p.resumen && typeof p.resumen === 'object' ? p.resumen : {};
       var antes = (estadoDe(pr) || {}).done || {}, nuevas = Object.keys(estado.done || {}).filter(function (k) { return !antes[k]; });
-      var marca = marcaNueva(pr), t = env.ahora();
-      guardarProgreso(g, Object.assign({actualizado: marca, puntos: num(resumen.puntos), resumen: JSON.stringify(resumen)}, trozos(estado)));
+      var marca = marcaNueva(pr), t = env.ahora(), res = JSON.stringify(resumen); if (res.length > TROZO) falla('Resumen demasiado grande.');
+      guardarProgreso(g, Object.assign({actualizado: marca, puntos: num(resumen.puntos), resumen: res}, trozos(estado)));
       db.actualizar('Alumnos', s.al.i, {ultimoAcceso: t});
       db.actualizar('Grupos', s.gr.i, {ultimoAcceso: t});
       if (!pr || nuevas.length) anotar(s.al.fila.usuario, 'subir', nuevas.join(' '));
@@ -300,15 +342,17 @@ function crearAPI(env) {
     /* --- profesor --- */
     'profe.entrar': function (p) {
       var sal = env.prop('profe_sal'), hash = env.prop('profe_hash');
-      if (!sal || !hash) {
-        // primera vez: la contraseña que escribe el profesor queda como contraseña de profesor
-        var nueva = texto(p.pass);
-        if (nueva.length < 8) falla('Primera vez: elige una contraseña de profesor de al menos 8 caracteres.');
-        fijarPassProfe(env, nueva);
-        sal = env.prop('profe_sal'); hash = env.prop('profe_hash');
-        anotar('', 'profe.primera');
+      // la contraseña se pone solo desde la hoja: si se pusiera desde la página, el primero que llegara se quedaría con el panel
+      if (!sal || !hash) falla('Todavía no hay contraseña de profesor. Ponla en la hoja de cálculo: menú «Aprende a programar» → «2. Fijar o cambiar la contraseña de profesor».');
+      var t = env.ahora(), hasta = num(env.prop('profe_bloqueo'));
+      if (hasta > t) falla('Demasiados intentos. Espera ' + Math.ceil((hasta - t) / 60000) + ' minutos y vuelve a probar.');
+      if (hashPassCon(env, sal, texto(p.pass)) !== hash) {
+        var fallos = num(env.prop('profe_fallos')) + 1, tope = fallos >= 10;
+        env.fijarProp('profe_fallos', String(tope ? 0 : fallos)); if (tope) env.fijarProp('profe_bloqueo', String(t + 5 * 60000));
+        anotar('', 'profe-fallo', String(fallos));
+        falla(tope ? 'Demasiados intentos. Espera 5 minutos y vuelve a probar.' : 'Contraseña de profesor incorrecta.');
       }
-      if (hashPassCon(env, sal, texto(p.pass)) !== hash) { anotar('', 'profe-fallo'); falla('Contraseña de profesor incorrecta.'); }
+      env.fijarProp('profe_fallos', '0');
       limpiarSesiones();
       anotar('', 'profe.entrar');
       return {token: nuevaSesion('', 'profe')};
@@ -440,7 +484,7 @@ function crearAPI(env) {
       try {
         // las consultas que solo leen no hacen fila: así un curso entero puede abrir el mapa a la vez
         if (SOLO_LEEN[p.accion]) {
-          try { return correr(); } catch (e) { if (!(e instanceof Err) || e.codigo !== 'reintentar') throw e; }
+          try { return correr(); } catch (e) { if (!(e instanceof Err) || e.codigo !== 'reintentar') throw e; if (db.olvidar) db.olvidar(); }
         }
         p._sinCandado = false;
         return env.lock(correr);
@@ -498,8 +542,8 @@ function dbGoogle() {
     pesado: function (t, i) {
       var cols = COLUMNAS[t], L = ligeras(t).length, o = {};
       if (cols.length === L) return o;
-      var v = hojaDe(t).getRange(i + 2, L + 1, 1, cols.length - L).getValues()[0];
-      cols.slice(L).forEach(function (c, j) { o[c] = v[j]; });
+      var v = hojaDe(t).getRange(i + 2, 1, 1, cols.length).getValues()[0];
+      cols.forEach(function (c, j) { o[c] = v[j]; });
       return o;
     },
     agregar: function (t, o) {
@@ -521,6 +565,7 @@ function dbGoogle() {
     },
     borrar: function (t, i) { hojaDe(t).deleteRow(i + 2); leer(t).splice(i, 1); },
     cuantas: function (t) { return leer(t).length; },
+    olvidar: function () { cache = {}; },   // antes de repetir una lectura: las filas pudieron moverse
     // idx en orden creciente: borra de abajo hacia arriba, un deleteRows por tramo seguido
     borrarVarias: function (t, idx) {
       var h = hojaDe(t), L = leer(t);
@@ -590,7 +635,7 @@ function instalar(silencioso) {
   if (silencioso === true) return;
   var ui;
   try { ui = SpreadsheetApp.getUi(); } catch (e) { console.log('✔ Pestañas creadas.'); return; }
-  ui.alert('Listo: se crearon las pestañas Cursos, Grupos, Alumnos, Progreso, Sesiones y Registro.\n\n' +
+  ui.alert('Listo: se crearon las pestañas Cursos, Grupos, Alumnos, Progreso, Juegos, Sesiones y Registro.\n\n' +
     'Siguiente paso: menú «Aprende a programar» → «2. Fijar o cambiar la contraseña de profesor».');
 }
 

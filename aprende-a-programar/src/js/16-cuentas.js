@@ -37,13 +37,15 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 // robomisiones_cuentas = {usuario: {usuario, nombre, grupo, grupoNombre, creador, integrantes:[{usuario,nombre,creador}], curso, cursoNombre, token, salLocal, verificador, base, pendiente, importado}}
 // verificador = hashPass(salLocal, contraseña): permite entrar sin internet solo en una PC donde ya entraste. La contraseña nunca se guarda.
 // El progreso es del GRUPO: se guarda en robomisiones_g_<grupo>, así dos integrantes que entran en la misma PC ven lo mismo.
-const CKEY='robomisiones_cuentas', SESKEY='robomisiones_sesion';
+// token = el permiso del servidor. Vive solo en esta pestaña (sessionStorage): en una PC del laboratorio, el que sigue no lo encuentra guardado.
+const CKEY='robomisiones_cuentas', SESKEY='robomisiones_sesion', TOKKEY='robomisiones_token';
 const claveGrupo=c=>'robomisiones_g_'+c.grupo;
 let cuenta=null;            // la cuenta con la sesión abierta en esta pestaña (null = invitado)
+let sinRedCon=null;         // entró sin internet: la contraseña escrita, solo en memoria, para pedir el permiso cuando vuelva la conexión
 let estadoRed='ok';         // 'ok' | 'sinred' | 'reauth' (la sesión del servidor se venció)
 let sincEnCurso=false, verGuardado=0;
 function leerCuentas(){try{const c=JSON.parse(localStorage.getItem(CKEY)||'{}'); return c&&typeof c==='object'?c:{};}catch(e){return {};}}
-function guardarCuentas(){if(!cuenta) return; try{const c=leerCuentas(); c[cuenta.usuario]=cuenta; localStorage.setItem(CKEY,JSON.stringify(c));}catch(e){}}
+function guardarCuentas(){if(!cuenta) return; try{const c=leerCuentas(); c[cuenta.usuario]=cuenta; localStorage.setItem(CKEY,JSON.stringify(c,(k,v)=>k==='token'?undefined:v)); if(cuenta.token) sessionStorage.setItem(TOKKEY,cuenta.token); else sessionStorage.removeItem(TOKKEY);}catch(e){}}
 const perfilLocal=p=>({nombre:String(p.nombre||''),grupo:String(p.grupo||''),grupoNombre:String(p.grupoNombre||''),creador:!!p.creador,
   integrantes:Array.isArray(p.integrantes)?p.integrantes.filter(a=>a&&typeof a==='object').map(a=>({usuario:String(a.usuario||''),nombre:String(a.nombre||''),creador:!!a.creador})):[],
   curso:String(p.curso||''),cursoNombre:String(p.cursoNombre||'')});
@@ -106,8 +108,8 @@ function mezclar(local,otro){
 function paraSubir(){const s=JSON.parse(JSON.stringify(store)); delete s.teacher; s.resRobo=resumenJuegos(); return s;}   // resRobo: el Taller de Robots lo pone en el resumen cuando es él quien sube
 // misiones por juego y puntos (misión 1, jefe 3, Desafío y revancha 5, ⭐ de programador +1) para la tabla del profesor y el ranking
 function resumenJuegos(){
-  const r={puntos:0,desafios:[]};
-  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r[id]=L.filter(l=>!l.revancha).length; r.puntos+=L.reduce((s,l)=>s+(opcional(l)?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
+  const r={puntos:0,desafios:[],hechas:[]};
+  for(const id of GAME_ORDER){const L=GAMES[id].levels.filter(l=>store.done[l.id]); r.hechas.push(...L.map(l=>l.id)); r[id]=L.filter(l=>!l.revancha).length; r.puntos+=L.reduce((s,l)=>s+(opcional(l)?5:l.boss?3:1),0); r.puntos+=L.filter(l=>store.prog&&store.prog[l.id]).length;   // ⭐ de programador: 1 punto más (40-estrella.js)
     r.prog=(r.prog||0)+L.filter(l=>store.prog&&store.prog[l.id]).length;
     for(const l of L) if(opcional(l)) r.desafios.push(l.id);
     r.caidas=(r.caidas||0)+GAMES[id].levels.reduce((s,l)=>s+Math.max(0,Number(store.caidas&&store.caidas[l.id])||0),0);}   // total para la tabla del profe
@@ -118,7 +120,7 @@ function resumenJuegos(){
 // lo que ve el profesor: los juegos de aquí y lo del Taller de Robots (misiones y notas de sus lecciones), que ya viene calculado
 function calcResumen(){
   const r=resumenJuegos(), t=store.taller&&store.taller.res;
-  if(t&&typeof t==='object'){ r.taller={mis:Number(t.mis)||0,de:Number(t.de)||0}; if(t.apr&&typeof t.apr==='object') r.apr=Object.assign({},t.apr,r.apr); }
+  if(t&&typeof t==='object'){ r.taller={mis:Number(t.mis)||0,de:Number(t.de)||0}; if(Array.isArray(t.hechas)) r.taller.hechas=t.hechas; if(t.apr&&typeof t.apr==='object') r.apr=Object.assign({},t.apr,r.apr); }
   return r;
 }
 
@@ -150,15 +152,18 @@ function restaurarSesion(){
   let u=null; try{u=sessionStorage.getItem(SESKEY);}catch(e){}
   const c=u&&leerCuentas()[u];
   if(c&&c.grupo&&SERVIDOR){
+    try{c.token=sessionStorage.getItem(TOKKEY)||c.token||null;}catch(e){}   // c.token: guardado por una versión anterior
     cuenta=c; usarStore(claveGrupo(c));
     const k=colegioDe(c); if(k) usarColegio(k); else {c.token=null; estadoRed='reauth';}   // cuenta guardada antes de que existiera el colegio: vuelve a entrar una vez
+    guardarCuentas();
   }
 }
 async function cerrarSesion(){
   if(!cuenta) return;
   if(cuenta.pendiente&&cuenta.token) await sincronizar();
-  cuenta=null; estadoRed='ok'; if(COLEGIOS.length>1) COLEGIO='';
-  try{sessionStorage.removeItem(SESKEY);}catch(e){}
+  if(cuenta&&cuenta.token) llamar('salir',{token:cuenta.token});   // el permiso deja de servir también en el servidor
+  cuenta=null; sinRedCon=null; estadoRed='ok'; if(COLEGIOS.length>1) COLEGIO='';
+  try{sessionStorage.removeItem(SESKEY); sessionStorage.removeItem(TOKKEY);}catch(e){}
   usarStore(SKEY);
   pintarCuenta(); if(typeof renderCourses==='function') renderCourses(); show('home');
 }
@@ -177,9 +182,15 @@ function preguntarImportar(){
 /* --- sincronizar: sube el progreso si hay algo pendiente; si otra PC subió antes, mezcla y vuelve a subir --- */
 async function sincronizar(){
   if(!cuenta||!cuenta.pendiente||sincEnCurso) return;
-  if(!cuenta.token){estadoRed='reauth'; pintarCuenta(); return;}
+  if(!cuenta.token&&!sinRedCon){estadoRed='reauth'; pintarCuenta(); return;}
   sincEnCurso=true; const yo=cuenta;
   try{
+    if(!yo.token){
+      const r=await llamar('entrar',{usuario:yo.usuario,pass:sinRedCon}); if(cuenta!==yo) return;
+      if(r.codigo==='red'){estadoRed='sinred'; return;}
+      sinRedCon=null; if(!r.ok||r.debeCambiar){estadoRed='reauth'; return;}
+      yo.token=r.token; guardarCuentas();
+    }
     for(let intento=0;intento<3;intento++){
       const ver=verGuardado;
       const r=await llamar('subir',{token:yo.token,estado:paraSubir(),resumen:calcResumen(),base:yo.base||0});
@@ -294,7 +305,7 @@ async function enviarEntrar(){
   if(!c||!c.verificador||!c.grupo) return cErr('Sin internet solo puedes entrar en una computadora donde ya entraste antes. Conéctate a internet para entrar aquí.');
   if(hashPass(c.salLocal,pw)!==c.verificador) return cErr('Usuario o contraseña incorrectos.');
   const k=colegioDe(c); if(k) usarColegio(k);
-  closeModal(); estadoRed='sinred'; iniciarSesion(c,null,0); pintarCuenta();
+  closeModal(); estadoRed='sinred'; c.token=null; sinRedCon=pw; iniciarSesion(c,null,0); pintarCuenta();
 }
 async function enviarCrear(){
   const v=id=>$(id).value, u=v('cUsuarioN').trim().toLowerCase(), pw=v('cPassN');
@@ -335,7 +346,7 @@ function entrarCon(u,pw,r){
   // el mismo usuario puede existir en los dos colegios: de otra cuenta no se hereda nada
   const g=leerCuentas()[u], mismo=g&&(g.colegio?g.colegio===COLEGIO:g.grupo===(r.perfil||{}).grupo);
   const c=Object.assign({},mismo?g:{},{usuario:u,token:r.token,salLocal:sal,verificador:hashPass(sal,pw)},perfilLocal(r.perfil||{}));
-  closeModal(); estadoRed='ok';
+  closeModal(); estadoRed='ok'; sinRedCon=null;
   iniciarSesion(c,r.estado,r.actualizado);
 }
 function menuCuenta(){
@@ -397,6 +408,7 @@ function quitarCompanero(u){
 if($('salirChip')) $('salirChip').onclick=()=>{ if(!cuenta) return; modal(`<h3>🚪 Cerrar sesión</h3><p>¿Salir de la cuenta de <b>${esc(cuenta.nombre||cuenta.usuario)}</b>? El progreso del grupo queda guardado.</p>`,[['Cancelar','pill',()=>closeModal()],['🚪 Cerrar sesión','big',()=>{closeModal(); cerrarSesion();}]]); };
 if($('cuentaChip')) $('cuentaChip').onclick=()=>{if(!cuenta) abrirCuenta('entrar'); else if(estadoRed==='reauth') abrirCuenta('reauth'); else menuCuenta();};
 
+try{ const c=leerCuentas(); if(!sessionStorage.getItem(SESKEY)&&Object.values(c).some(x=>x&&x.token)) localStorage.setItem(CKEY,JSON.stringify(c,(k,v)=>k==='token'?undefined:v)); }catch(e){}   // borra los permisos que dejó guardados una versión anterior
 restaurarSesion();
 pintarCuenta();
 if(SERVIDOR){

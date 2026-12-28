@@ -1386,3 +1386,7 @@ body.apr-imprime #aprPrint{display:block}
 .kx-mesas{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:8px;max-width:680px}
 .kx-mesas i{font-style:normal;text-align:center;background:#f2dfba;border-radius:6px;padding:4px 0;font-size:20px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between}.kx-mesas .mesa{background:#e9c7b1}.kx-mesas small{font-size:12px}
 .kx-val{background:#bf5af2;color:#fff;border-radius:8px;padding:0 8px;font-weight:700}
+/* pestaña Cumplimiento del panel */
+.p-cumple-op{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:6px}.p-cumple-op label{display:grid;gap:3px;font-weight:700;font-size:14px;max-width:100%}.p-cumple-op .p-sel{max-width:340px}
+.p-cumple th{white-space:normal;min-width:84px;max-width:150px;vertical-align:bottom;line-height:1.2}.p-cumple th button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;text-decoration:underline;cursor:pointer;min-height:32px}
+.p-cumple th:first-child,.p-cumple td:first-child{position:sticky;left:0;background:#fffbf0;z-index:1;white-space:normal;min-width:130px}.p-cumple th+th,.p-cumple td+td{text-align:center}.p-cumple th button{text-align:center!important}.p-cumple td.p-si{color:#17603a;background:#dff3d4;font-weight:700;text-align:center}.p-cumple td.p-no{color:#9a3a1e;text-align:center}.p-cumple tfoot td{text-align:center}

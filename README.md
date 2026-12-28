@@ -7,11 +7,11 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | Dirección | Qué abre |
 |---|---|
 | `/` | portada con todos los juegos |
-| `/octavo`, `/atenas`, `/intiyan` | Code Island (8.º EGB); reconoce el colegio del alumno al entrar |
-| `/segundo`, `/taller` | Taller de Robots 3D (2.º BGU) |
+| `/octavo`, `/atenas`, `/intiyan` | Code Island; reconoce el colegio del alumno al entrar |
+| `/segundo`, `/taller` | Taller de Robots 3D |
 | `/granja` | Granja de drones |
-| `/kipu` | Kipu por el Ecuador (10.º EGB, entre dos en una PC) |
-| `/fabrica` | Fábricas 3D (3.º BGU) |
+| `/kipu` | Kipu por el Ecuador (entre dos en una PC) |
+| `/fabrica` | Fábricas 3D |
 | `/profe` | zona del profe: panel, enlaces, torneo y juegos en prueba |
 
 ## Carpetas

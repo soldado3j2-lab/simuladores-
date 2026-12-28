@@ -1,7 +1,7 @@
 # Granja de drones
 
 Juego 3D para aprender a programar con bloques, con el código Arduino al lado. Se entrega **`granja-drones.html`**: un solo
-archivo, se abre con doble clic y no usa internet.
+archivo que se abre con doble clic. Solo usa internet si un grupo entra con su cuenta (`../comun/cuentas.mjs`).
 
 - `node build.mjs`: arma `granja-drones.html` y `granja-profesor.html`.
 - `node prueba.cjs [carpeta] [partes]`: lo arma, recorre las unidades completas (cada ejercicio se gana con su solución y no sin el

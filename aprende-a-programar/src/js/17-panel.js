@@ -27,13 +27,13 @@ function confirmar(html,etiqueta,fn){
 /* --- entrar al panel --- */
 function abrirPanel(){
   if(pToken){show('panel'); pintarCursos(); return;}
-  modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe tu contraseña de profesor. <b>La primera vez</b> en este colegio, la que escribas aquí queda como tu contraseña (mínimo 8 caracteres).</p>
+  modal(`<h3>🧑‍🏫 Panel del profesor</h3><p>Escribe tu contraseña de profesor. Si todavía no tienes una, o la olvidaste, ponla en la hoja de cálculo de ese colegio: menú «Aprende a programar» → «2. Fijar o cambiar la contraseña de profesor».</p>
   <form id="ppForm" class="cform">${COLEGIOS.length>1?`<label>Colegio <select id="ppColegio">${COLEGIOS.map(k=>`<option${k===pColegio?' selected':''}>${esc(k.nombre)}</option>`).join('')}</select></label>`:''}<label>Contraseña de profesor <input id="ppPass" type="password" autocomplete="current-password" maxlength="64"></label>
   <button id="ppBtn" class="big" type="submit">Entrar al panel</button></form><p id="cErr" class="cerr" role="alert"></p>`,[['Cancelar','pill',()=>closeModal()]]);
   $('ppPass').focus();
   $('ppForm').onsubmit=async e=>{
     e.preventDefault(); const b=$('ppBtn'); b.disabled=true; b.textContent='Conectando…';
-    if($('ppColegio')) pColegio=COLEGIOS[$('ppColegio').selectedIndex];   // aquí sí se elige: en un colegio nuevo, la primera contraseña que llega queda como la del profesor
+    if($('ppColegio')) pColegio=COLEGIOS[$('ppColegio').selectedIndex];   // aquí sí se elige: el profesor abre el panel de un colegio a la vez
     const r=await llamar('profe.entrar',{pass:$('ppPass').value},pColegio.url);
     b.disabled=false; b.textContent='Entrar al panel';
     if(!r.ok) return cErr(r.codigo==='red'?'No se pudo conectar con el servidor del colegio. Revisa que haya internet. Si hay, el servidor no está publicado para «Cualquier persona» (Apps Script → Implementar → Administrar implementaciones).':(r.error||'No se pudo entrar.'));
@@ -65,9 +65,9 @@ $('pFormCurso').onsubmit=async e=>{
 };
 
 /* --- pestañas --- */
-function elegirTab(t){pTab=t; for(const [id,k] of [['pTabEquipos','equipos'],['pTabRanking','ranking'],['pTabMonedas','monedas']]) $(id).classList.toggle('on',k===t); pintarTab();}
-$('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabRanking').onclick=()=>elegirTab('ranking'); $('pTabMonedas').onclick=()=>elegirTab('monedas');
-function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,ranking:pintarRankingProfe,monedas:pintarMonedas})[pTab]();}
+function elegirTab(t){pTab=t; for(const [id,k] of [['pTabEquipos','equipos'],['pTabCumple','cumple'],['pTabRanking','ranking'],['pTabMonedas','monedas']]) $(id).classList.toggle('on',k===t); pintarTab();}
+$('pTabEquipos').onclick=()=>elegirTab('equipos'); $('pTabCumple').onclick=()=>elegirTab('cumple'); $('pTabRanking').onclick=()=>elegirTab('ranking'); $('pTabMonedas').onclick=()=>elegirTab('monedas');
+function pintarTab(){if(!pCurso) return; ({equipos:pintarEquipos,cumple:pintarCumple,ranking:pintarRankingProfe,monedas:pintarMonedas})[pTab]();}
 
 /* --- monedas: cada Desafío ganado da una moneda al grupo; el profe marca cuándo la entregó --- */
 const misJuego=j=>j.levels.filter(l=>!l.revancha).length;   // las revanchas son un extra: no cuentan en el total
@@ -82,7 +82,7 @@ async function pintarMonedas(){
     const ganadas=((g.resumen&&g.resumen.desafios)||[]).filter(id=>desafioPorId(id)), ent=g.entregadas||[];
     const pend=ganadas.filter(id=>!ent.includes(id)).length; pendTotal+=pend;
     const chips=ganadas.map(id=>{const d=desafioPorId(id), ok=ent.includes(id);
-      return `<button type="button" class="p-mon${ok?' ok':''}" data-g="${esc(g.grupo)}" data-d="${esc(id)}" data-ok="${ok?1:0}" title="${ok?'Entregada · toca para deshacer':'Toca cuando le entregues la moneda'}">${ok?'✓':'🪙'} ${esc(d.g.grade)} · ${esc(d.l.title)}</button>`;}).join('');
+      return `<button type="button" class="p-mon${ok?' ok':''}" data-g="${esc(g.grupo)}" data-d="${esc(id)}" data-ok="${ok?1:0}" title="${ok?'Entregada · toca para deshacer':'Toca cuando le entregues la moneda'}">${ok?'✓':'🪙'} ${esc(d.g.name)} · ${esc(d.l.title)}</button>`;}).join('');
     return `<tr><td><b>${esc(g.nombre)}</b><br><small>${(g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>
       <td>${ganadas.length}</td><td>${pend?`<span class="p-mon-pend">${pend}</span>`:'0'}</td>
       <td><div class="p-mon-lista">${chips||'<small>Todavía no gana ningún Desafío ni revancha.</small>'}</div></td></tr>`;
@@ -105,7 +105,7 @@ async function pintarEquipos(){
   const gs=r.grupos||[];
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
-  const cab=juegos.map(g=>`<th title="${esc(g.name)}">${esc(g.grade)}${g.tag?'<br><small>'+esc(g.tag)+'</small>':''}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">2.º BGU<br><small>Taller 3D</small></th>':'');
+  const cab=juegos.map(g=>`<th>${esc(g.name)}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">Taller 3D</th>':'');
   pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
@@ -157,11 +157,11 @@ async function pintarEquipos(){
   }
 }
 
-// Taller de Robots 3D (../taller-robots, 2.º BGU): usa las mismas cuentas. Sus lecciones están en ese juego (56-lecciones.js); aquí solo sus nombres para la tabla
-const LECS_TALLER=[['tr_ruedas','Movimiento'],['tr_ver','Infrarrojo abajo'],['tr_memoria','Variables'],['tr_pared','Infrarrojo arriba'],['tr_distancia','Distancia'],['tr_elegir','Cuál usar'],['tr_sumo','Estrategia'],['tr_energia','Circuito'],['tr_fallas','Fallas']].map(([id,corto])=>({id,corto,curso:'2.º BGU '}));
+// Taller de Robots 3D (../taller-robots): usa las mismas cuentas. Sus lecciones están en ese juego (56-lecciones.js); aquí solo sus nombres para la tabla
+const LECS_TALLER=[['tr_ruedas','Movimiento'],['tr_ver','Infrarrojo abajo'],['tr_memoria','Variables'],['tr_pared','Infrarrojo arriba'],['tr_distancia','Distancia'],['tr_elegir','Cuál usar'],['tr_sumo','Estrategia'],['tr_energia','Circuito'],['tr_fallas','Fallas']].map(([id,corto])=>({id,corto,curso:'Taller de Robots '}));
 const pTaller=g=>g&&g.resumen&&g.resumen.taller||null, usanTaller=gs=>(gs||[]).some(g=>pTaller(g)&&(Number(pTaller(g).mis)||LECS_TALLER.some(l=>g.resumen.apr&&l.id in g.resumen.apr)));
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
-// las lecciones de Cocina Bot (9.º) y Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
+// las lecciones de Cocina Bot y Brawl Bots solo salen si algún grupo ya tiene nota en ellas
 function pLecs(gs){ if(typeof LECCIONES==='undefined') return [];
   const usa=pre=>(gs||[]).some(g=>{ const a=g&&g.resumen&&g.resumen.apr; return a&&Object.keys(a).some(k=>k.startsWith(pre)); });
   return Object.values(APR_JUEGOS).filter(j=>!j.pre||usa(j.pre)).flatMap(j=>j.lecs()).concat(usa('tr_')?LECS_TALLER:[]); }
@@ -169,22 +169,75 @@ const pCorto=l=>l.corto||RM_CORTO[l.id]||l.isla;
 function pAprende(g){ const a=(g.resumen&&g.resumen.apr)||{}; if(typeof LECCIONES==='undefined') return '';
   return `<div class="p-apr">${pLecs([g]).map(l=>{ const v=a[l.id], n=typeof v==='number'&&isFinite(v)?v:null; return `<span class="${n==null?'p-cero':n>=7?'p-lleno':''}" title="${esc(pCorto(l))}${l.titulo?': '+esc(l.titulo):' (Taller de Robots 3D)'}"><small>${esc(pCorto(l).slice(0,3))}</small>${n==null?'—':String(n).replace('.',',')}</span>`; }).join('')}</div>`; }
 /* --- notas del curso en un archivo CSV (se abre en Excel o Google Sheets): una fila por alumno --- */
+const celCSV=v=>{let t=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return /[;"\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
+const aCSV=filas=>'\ufeff'+filas.map(f=>f.map(celCSV).join(';')).join('\r\n');
 function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
-  const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
   const lecs=pLecs(gs), tall=usanTaller(gs);
   const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 15)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
     for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
-  return '\ufeff'+filas.map(f=>f.map(cel).join(';')).join('\r\n');
+  return aCSV(filas);
 }
-function exportarNotas(gs){
+const exportarNotas=gs=>bajarCSV(notasCSV(gs),'notas');
+function bajarCSV(texto,nombre){
   try{
-    const url=URL.createObjectURL(new Blob([notasCSV(gs)],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
-    a.href=url; a.download=`notas-${String(nombreCurso(pCurso)||pCurso).replace(/[^\wáéíóúñº.-]+/gi,'-')}-${new Date().toISOString().slice(0,10)}.csv`;
+    const url=URL.createObjectURL(new Blob([texto],{type:'text/csv;charset=utf-8'})), a=document.createElement('a');
+    a.href=url; a.download=`${(nombre+'-'+String(nombreCurso(pCurso)||pCurso)).replace(/[^\wáéíóúñº.-]+/gi,'-')}-${new Date().toISOString().slice(0,10)}.csv`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),2000);
   }catch(e){ pError('No se pudo crear el archivo: '+e.message); }
+}
+
+/* --- cumplimiento: qué actividad cumplió cada grupo, en todas las apps --- */
+// apps: las de aquí (GAMES) y las de afuera (CATALOGO, 16-catalogo.js). Cada parte es [nombre, [[actividad, id, id más difícil…]]]
+let pCumple={app:'robo',parte:''};
+function pApps(){
+  const a=GAME_ORDER.map(id=>{const g=GAMES[id], m=new Map();
+    for(const l of g.levels){const w=g.worlds&&g.worlds[l.world], k=w?`${w.n?w.n+'. ':''}${w.name}`:'Misiones'; if(!m.has(k)) m.set(k,[]); m.get(k).push([l.title,l.id]);}
+    return {id,n:g.name,partes:[...m]};});
+  return a.concat(Object.keys(CATALOGO).map(id=>({id,n:CATALOGO[id].n,partes:CATALOGO[id].partes})));
+}
+// lista de lo que cumplió el grupo en esa app; null = nunca entró con su cuenta, o no la abre desde antes de que esto existiera
+function pHechas(g,app){
+  const r=g.resumen||{}, x=app==='taller'?r.taller&&r.taller.hechas:GAMES[app]?r.hechas:((g.juegos||{})[app]||{resumen:{}}).resumen.hechas;
+  return Array.isArray(x)?new Set(x.map(String)):null;
+}
+// 0 = no cumplió; 1 = cumplió; 2 y 3 = en su versión más difícil
+const pNivel=(h,a)=>{for(let i=a.length-1;i>0;i--) if(h.has(a[i])) return i; return 0;};
+function pTablaCumple(gs){
+  const apps=pApps(), app=apps.find(a=>a.id===pCumple.app)||apps[0], parte=app.partes.find(p=>p[0]===pCumple.parte)||null;
+  const cols=parte?parte[1].map(a=>a[0]):app.partes.map(p=>p[0]);
+  const filas=gs.map(g=>{const h=pHechas(g,app.id); const v=h&&(parte?parte[1].map(a=>pNivel(h,a)):app.partes.map(p=>p[1].filter(a=>pNivel(h,a)).length)); return {g,v,extra:((g.juegos||{})[app.id]||{resumen:{}}).resumen.extra};});
+  return {apps,app,parte,cols,filas};
+}
+const pDe=(t,i)=>t.app.partes[i][1].length, NIV_TXT=['no cumplió','cumplió','cumplió en difícil','cumplió en experto'];
+async function pintarCumple(){
+  pCargando();
+  const r=await pLlamar('profe.grupos',{curso:pCurso}); if(!r.ok) return pError(r.error);
+  const gs=r.grupos||[];
+  if(!gs.length){pCont().innerHTML='<p class="p-vacio">Ningún grupo se registró todavía.</p>'; return;}
+  const pinta=()=>{
+    const t=pTablaCumple(gs), ex=t.filas.some(f=>Array.isArray(f.extra)&&f.extra.length);
+    const celda=(f,i)=>{ if(!f.v) return '<td class="p-cero">—</td>'; const n=f.v[i];
+      return t.parte?`<td class="${n?'p-si':'p-no'}" title="${NIV_TXT[n]||''}">${n?'✓'+(n>1?'<small> '+['','','difícil','experto'][n]+'</small>':''):'✗'}</td>`:`<td class="${n>=pDe(t,i)?'p-si':n?'':'p-no'}">${n}/${pDe(t,i)}</td>`; };
+    const pie=t.parte?`<tfoot><tr><th>Cumplen</th>${t.cols.map((c,i)=>`<td><b>${t.filas.filter(f=>f.v&&f.v[i]).length}</b> de ${gs.length}</td>`).join('')}${ex?'<td></td>':''}</tr></tfoot>`:'';
+    pCont().innerHTML=`<div class="p-cumple-op"><label>Juego <select id="pcApp" class="p-sel">${t.apps.map(a=>`<option value="${esc(a.id)}"${a===t.app?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label>
+      <label>Qué revisar <select id="pcParte" class="p-sel"><option value="">Todo, por partes</option>${t.app.partes.map(p=>`<option${p===t.parte?' selected':''}>${esc(p[0])}</option>`).join('')}</select></label>
+      <button type="button" class="pill" id="pcBajar">📥 Descargar esta tabla (Excel)</button></div>
+      <p class="p-vacio">${t.parte?'✓ cumplió · ✗ no cumplió.':'Cuántas actividades cumplió en cada parte. Toca el nombre de una parte para ver una por una.'}${t.filas.some(f=>!f.v)?' Con raya (—): todavía no abre este juego con su cuenta.':''}</p>
+      <div class="scroll"><table class="p-tabla p-cumple"><thead><tr><th>Grupo</th>${t.cols.map((c,i)=>t.parte?`<th>${esc(c)}</th>`:`<th><button type="button" data-p="${i}">${esc(c)}</button></th>`).join('')}${ex?'<th>Además</th>':''}</tr></thead><tbody>${t.filas.map(f=>`<tr data-g="${esc(f.g.grupo)}"><td><b>${esc(f.g.nombre)}</b><br><small>${(f.g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>${t.cols.map((c,i)=>celda(f,i)).join('')}${ex?`<td><small>${pExtra(f)}</small></td>`:''}</tr>`).join('')}</tbody>${pie}</table></div>`;
+    $('pcApp').onchange=e=>{pCumple={app:e.target.value,parte:''}; pinta();}; $('pcParte').onchange=e=>{pCumple.parte=e.target.value; pinta();};
+    for(const b of pCont().querySelectorAll('[data-p]')) b.onclick=()=>{pCumple.parte=t.app.partes[+b.dataset.p][0]; pinta();};
+    $('pcBajar').onclick=()=>bajarCSV(cumpleCSV(gs),'cumplimiento-'+t.app.n);
+  };
+  pinta();
+}
+const pExtra=f=>(Array.isArray(f.extra)?f.extra:[]).filter(Array.isArray).slice(0,3).map(([n,v])=>`${esc(String(n).slice(0,30))}: ${Number(v)||0}`).join('<br>');
+function cumpleCSV(gs){
+  const t=pTablaCumple(gs), filas=[['Grupo','Alumno','Usuario',...t.cols.map((c,i)=>t.parte?c:`${c} (de ${pDe(t,i)})`)]];
+  for(const f of t.filas) for(const a of (f.g.integrantes||[])) filas.push([f.g.nombre,a.nombre,a.usuario,...t.cols.map((c,i)=>!f.v?'':t.parte?(f.v[i]?NIV_TXT[f.v[i]]:'no cumplió'):f.v[i])]);
+  return aCSV(filas);
 }
 
 /* --- ver los programas de un grupo (solo lectura) --- */
@@ -241,6 +294,6 @@ async function pintarRankingProfe(){
 }
 
 $('pVolver').onclick=()=>{renderCourses(); show('home');};
-$('pSalir').onclick=()=>{pToken=null; pCurso=null; try{sessionStorage.removeItem(PKEY);}catch(e){} $('pCursos').innerHTML=''; pCont().innerHTML='<p class="p-vacio">Elige un curso a la izquierda o crea uno nuevo.</p>'; renderCourses(); show('home');};
+$('pSalir').onclick=()=>{if(pToken) llamar('salir',{token:pToken},pColegio.url); pToken=null; pCurso=null; try{sessionStorage.removeItem(PKEY);}catch(e){} $('pCursos').innerHTML=''; pCont().innerHTML='<p class="p-vacio">Elige un curso a la izquierda o crea uno nuevo.</p>'; renderCourses(); show('home');};
 $('btnPanel').onclick=()=>abrirPanel();
 $('btnPanel').classList.toggle('oculto',!SERVIDOR);

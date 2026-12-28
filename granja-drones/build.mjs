@@ -1,4 +1,5 @@
 /* Une todo en granja-drones.html: un solo archivo, sin internet.   node build.mjs */
+import { conCuentas } from "../comun/cuentas.mjs";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const leer = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const partes = {
@@ -19,7 +20,7 @@ partes.JS = partes.JS.replace(forma, "const m = formaDe(o); if (o.oval) { const 
 /* Los bloques se ven igual que en Code Island y los demás juegos: ver ../comun/bloques.css */
 partes.ESTILO += leer("../comun/bloques.css") + leer("../comun/granja.css");
 const html = leer("src/pagina.html").replace(/\/\*(LETRA|ESTILO|JS)\*\//g, (_, k) => partes[k]);
-writeFileSync(new URL("granja-drones.html", import.meta.url), html);
+writeFileSync(new URL("granja-drones.html", import.meta.url), conCuentas(html, "granja")); /* la del profesor, más abajo, va sin cuentas */
 console.log("granja-drones.html:", (Buffer.byteLength(html) / 1000).toFixed(0), "KB");
 
 /* La versión del profesor: el mismo juego con todo abierto. Está en .gitignore: no se publica. Su clave es otra para no tocar el avance de un alumno en la misma computadora */

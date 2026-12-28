@@ -229,4 +229,4 @@ function notaDe(l, apr) {
   return { bien, resp, nt, prog, ne, nota: Math.round((100 * (bien + prog)) / (nt + ne)) / 10, empezada: resp + prog > 0, completa: resp === nt && prog === ne };
 }
 /* Lo que ve el profesor en su panel: misiones hechas y nota de cada lección empezada */
-function resumenTaller(hechas, apr) { const n = {}; for (const l of LECCIONES) { const q = notaDe(l, apr); if (q.empezada) n[l.id] = q.nota; } return { mis: hechas.length, de: MISIONES.length, apr: n }; }
+function resumenTaller(hechas, apr) { const n = {}; for (const l of LECCIONES) { const q = notaDe(l, apr); if (q.empezada) n[l.id] = q.nota; } return { mis: hechas.length, de: MISIONES.length, apr: n, hechas: [...hechas, ...Object.keys(apr.ej || {}).filter((k) => apr.ej[k])] }; }

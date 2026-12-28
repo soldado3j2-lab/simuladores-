@@ -48,14 +48,40 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
 
 ## 5. Primer uso (en cada colegio)
 
-1. Abre el archivo del colegio → **🧑‍🏫 Panel del profe**. **La primera vez, la contraseña que escribas (mínimo 8 caracteres) queda como tu contraseña de profesor** de ese colegio. Hazlo apenas publiques, antes de pasar el enlace a los alumnos.
+1. En la hoja de cálculo, menú **Aprende a programar → 2. Fijar o cambiar la contraseña de profesor** (mínimo 8 caracteres). Hasta que la pongas, nadie puede entrar al panel. Después abre **🧑‍🏫 Panel del profe** y entra con ella.
    - No hay que crear pestañas ni ejecutar nada: la hoja se llena sola.
-   - Para cambiarla después (o si la olvidas): en la hoja, menú **Aprende a programar → 2. Fijar o cambiar la contraseña de profesor**.
+   - Para cambiarla después (o si la olvidas, o se bloqueó por 10 intentos): el mismo menú.
 2. **Crea un curso**, por ejemplo `8.º A`. Te da un código como `8A-K7QM`.
 3. En cada grupo, **una persona** toca **👥 Entrar → Crear grupo** y escribe: el código del curso, el nombre del grupo, su nombre (nombre e inicial del apellido), su usuario y su contraseña.
 4. Esa persona registra a sus compañeros: **👥 → ＋ Agregar compañero** → nombre, usuario y una **contraseña temporal** (la app sugiere una). Les entrega en un papel su usuario y su contraseña temporal. Máximo 6 por grupo.
 5. Cada compañero entra en su computadora con **su usuario y la temporal**; la app le pide elegir **su propia contraseña**. Todos juegan el mismo progreso del grupo y se junta solo.
 6. Cuando todos los grupos estén registrados, puedes **cerrar el registro** del curso (🔓 Cerrar registro): nadie crea grupos nuevos ni agrega compañeros con ese código.
+
+## Actualización del 28 de diciembre de 2026: cuentas en todos los juegos
+
+Con este `Codigo.gs`, la Granja, Kipu y las Fábricas también guardan en la nube, con el mismo usuario. Hazlo **en la hoja de cada colegio**:
+
+1. Menú **Aprende a programar → 3. Hacer una copia de seguridad**.
+2. **Extensiones → Apps Script**, borra todo, pega el `Codigo.gs` nuevo y guarda (💾).
+3. **Implementar → Administrar implementaciones → ✏️ → Versión: Nueva versión → Implementar**. La URL no cambia.
+4. Entra a tu panel y abre la pestaña **✅ Cumplimiento**.
+
+Los grupos, usuarios y avances que ya existen se quedan igual. La pestaña **Juegos** se crea sola. Mientras no lo pegues, esos tres juegos dicen «solo en esta PC» y no pierden nada: suben su avance después.
+
+## Cumplimiento
+
+En **Panel del profe → ✅ Cumplimiento** escoges el juego y qué revisar: sale quién cumplió (✓) y quién no (✗) cada actividad, y se descarga para Excel. Una raya (—) es un grupo que todavía no abre ese juego con su cuenta; en Code Island y el Taller, los grupos que jugaron antes de esta versión salen con raya hasta que vuelvan a entrar una vez.
+
+Para quien programa: las actividades de los juegos de afuera están en `src/js/16-catalogo.js`; si cambia un juego, corre `node tools/catalogo.mjs` y `python build.py`.
+
+## Seguridad
+
+- **Contraseñas:** se guardan cifradas con sal; ni en la hoja se pueden leer. Con 10 intentos fallidos la cuenta se bloquea 5 minutos, también la del profesor.
+- **Contraseña del profesor:** solo se pone desde la hoja. Antes, en una hoja nueva, quedaba la primera que alguien escribiera en la página.
+- **Sesiones:** la del alumno dura 3 días y vive en la pestaña del navegador; «Salir» la cierra también en el servidor. La del profesor dura 12 horas.
+- **Entre grupos:** un alumno solo lee y guarda lo de su grupo. Del resto de su curso ve el ranking (nombres y puntos).
+- **Lo que no se puede evitar:** el juego corre en la PC del alumno, así que alguien que sepa programar podría mandar un avance falso **de su propio grupo**. Si algo te parece raro, pídele que lo muestre funcionando.
+- **Lo que depende de ti:** no compartas la hoja de cálculo; usa una contraseña de profesor larga y distinta en cada colegio; cierra el registro del curso cuando todos tengan grupo; pide solo el nombre y la inicial del apellido.
 
 ## Monedas de los Desafíos
 

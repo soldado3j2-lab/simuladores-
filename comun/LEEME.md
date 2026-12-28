@@ -1,4 +1,4 @@
-# Bloques iguales en todos los juegos
+# Lo que comparten todos los juegos: bloques y cuentas
 
 Code Island es la referencia (pedido del profesor, diciembre 2026). Los demás juegos copian de aquí el color, la letra y la forma de los bloques.
 
@@ -9,6 +9,18 @@ Code Island es la referencia (pedido del profesor, diciembre 2026). Los demás j
 | `aplicar.mjs` | los pone en un juego ya armado: `node comun/aplicar.mjs kipu-ecuador/dist/kipu-ecuador.html kipu` |
 
 El Taller, la granja y la fábrica ya los incluyen al armarse. **Kipu se arma en otra rama:** después de armarlo hay que correr `aplicar.mjs`, o vuelve al aspecto anterior.
+
+## Cuentas
+
+| Archivo | Qué hay |
+|---|---|
+| `cuentas.js`, `cuentas.css` | entrar, crear grupo, guardar en la nube y juntar lo de dos PC. El mismo usuario de Code Island y del Taller |
+| `cuentas.mjs` | la ficha de cada juego (granja, kipu, fabrica) y la función que pone las cuentas en el juego ya armado |
+| `prueba-cuentas.mjs` | `node comun/prueba-cuentas.mjs [juego]`: dos PC del mismo grupo contra la lógica real del servidor |
+
+El juego no sabe de cuentas: guarda como siempre en `localStorage`, y al armarlo su clave pasa por `CUENTAS.clave()`. Si un juego cambia **cómo guarda** (la clave o los nombres de los campos), hay que revisar su ficha. Si guarda un campo nuevo que se gana, súmalo en `mezcla`; si no, cuando dos PC lo cambian a la vez queda el de una.
+
+Kipu recibe las cuentas con `aplicar.mjs`, igual que los bloques. Code Island y el Taller tienen las suyas (`16-cuentas.js` y `66-cuentas.js`).
 
 ## Colores
 

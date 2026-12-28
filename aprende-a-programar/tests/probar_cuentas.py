@@ -709,6 +709,40 @@ def panel_descargar_notas(t):
 
 
 @prueba
+def panel_cumplimiento(t):
+    p, codigo, _, ga, gb = con_grupos(t)
+    ids = p.evaluate("(() => { const L = GAMES.robo.levels; return L.slice(0, 2).map(l => l.id); })()")
+    tk = srv(p, {"accion": "entrar", "usuario": "ana", "pass": "secreto1"})
+    srv(p, {"accion": "subir", "token": tk["token"], "estado": tk["estado"], "resumen": {"robo": 2, "hechas": ids, "taller": {"mis": 1, "de": 15, "hechas": ["parar"]}}, "base": tk["actualizado"]})
+    malo = "<img src=x onerror=window.__xss=1>"
+    r = srv(p, {"accion": "subirJuego", "token": tk["token"], "juego": "kipu", "estado": {"est": {}}, "base": 0,
+                "resumen": {"hechas": ["c1", "c2", "c2_3", malo], "extra": [["Estrellas" + malo, malo], None, 5]}})
+    si(r["ok"], "sube kipu: %r" % r)
+    abrir_curso(p, codigo, ga); p.click("#pTabCumple"); esperar(p, "!!document.querySelector('.p-cumple')", "tabla de cumplimiento")
+    fila = lambda g: p.eval_on_selector_all(f".p-cumple tr[data-g={g}] td", "l => l.slice(1).map(x => x.innerText.trim())")
+    si(fila(ga)[0].startswith("2/"), "Code Island por partes: %r" % fila(ga)); si(set(fila(gb)) == {"—"}, "quien no ha entrado sale con raya: %r" % fila(gb))
+    p.click(".p-cumple th [data-p='0']"); f = fila(ga); si(f[:3] == ["✓", "✓", "✗"], "una por una: %r" % f[:4]); si("1 de 2" in p.inner_text(".p-cumple tfoot"), "cuántos cumplen")
+    p.select_option("#pcApp", "kipu"); si(fila(ga)[0] == "2/7", "Kipu por provincias: %r" % fila(ga)); p.select_option("#pcParte", index=1)
+    f = fila(ga); si(f[1] == "✓" and f[2].split() == ["✓", "experto"] and f[3] == "✗", "Kipu dice en qué dificultad: %r" % f)
+    csv = p.evaluate("(async () => cumpleCSV((await pLlamar('profe.grupos', {curso: pCurso})).grupos))()")
+    si("Cohetes;Luis M.;luis;no cumplió;cumplió;cumplió en experto;no cumplió" in csv and "Rayos;Beto R.;beto;;" in csv, "Excel: %r" % csv[:400])
+    for app in ("granja", "fabrica", "taller"):
+        p.select_option("#pcApp", app); si(p.locator(".p-cumple th").count() > 9, app + " tiene sus partes")
+    si(fila(ga)[0] == "1/15", "misiones del Taller: %r" % fila(ga)[:2])
+    p.wait_for_timeout(100); si(not p.evaluate("window.__xss"), "lo que manda un alumno no corre en el panel")
+
+
+@prueba
+def permiso_solo_en_la_pestana(t):
+    ctx = t.pc(); p = t.pestana(ctx); codigo, _ = curso(p); registrar(p, codigo, "ana", "Cohetes")
+    p.click("#cuentaChip"); p.fill("#cUsuario", "ana"); p.fill("#cPass", "secreto1"); p.click("#cBtnEntrar"); esperar(p, "!!cuenta && !!cuenta.token", "entra")
+    tk = p.evaluate("cuenta.token"); si(tk not in p.evaluate("JSON.stringify(localStorage)"), "el permiso no queda en la PC")
+    p.reload(); esperar(p, "!!cuenta && !!cuenta.token", "al recargar sigue adentro")
+    p.evaluate("cerrarSesion()"); esperar(p, "!cuenta", "sale"); p.wait_for_timeout(200)
+    r = srv(p, {"accion": "bajar", "token": tk}); si(r.get("codigo") == "sesion", "al salir, el permiso deja de servir: %r" % r)
+
+
+@prueba
 def panel_reset_ver_quitar_mover_borrar(t):
     p, codigo, tp, ga, gb = con_grupos(t)
     otro = srv(p, {"accion": "profe.crearCurso", "token": tp, "nombre": "8.º B"})["codigo"]

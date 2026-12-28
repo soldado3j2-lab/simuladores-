@@ -1,0 +1,17 @@
+/* Lista de actividades de los juegos que están fuera de esta carpeta, para la pestaña «Cumplimiento» del panel del profe → src/js/16-catalogo.js
+   Correr cuando cambie algún juego, y después python build.py:   node aprende-a-programar/tools/catalogo.mjs [--revisa]   (--revisa solo dice si está al día) */
+import { createRequire } from "node:module"; import { execFileSync } from "node:child_process"; import { readFileSync, writeFileSync } from "node:fs";
+const req = createRequire(import.meta.url); let pw; try { pw = req("playwright"); } catch { pw = req(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim() + "/playwright"); }
+const { ZONAS } = await import("../../fabrica/src/lecciones.js");
+/* Cada parte: [nombre, [[actividad, id, …]]]. Con varios ids, el segundo y el tercero son la misma actividad más difícil. Los ids son los de «hechas» (../../comun/cuentas.mjs y taller-robots/src/js/56-lecciones.js) */
+const JUEGOS = {
+  granja: ["Granja de drones", "granja-drones/granja-drones.html", () => RUTA.map((i) => { const u = TODAS[i], n = { dificil: " (difícil)", extrema: " (extremo)" }; return [`${nombreDe(i)}. ${u.concepto}`, [["Aprende", "a" + i], ...u.ejercicios.map((q) => [q.titulo + (n[q.nivel] || ""), q.id])]]; })],
+  kipu: ["Kipu por el Ecuador", "kipu-ecuador/dist/kipu-ecuador.html", () => PROVS.map((p) => [`${p.n.split(",")[0]}. ${LECCION[p.id].t}`, [["Aprende", "a_" + p.id], ...NIVELES.filter((l) => l.pr === p.id).map((l) => [l.n, l.id, ...(OTRAS[l.id] || []).map((q) => q.id)])]])],
+  fabrica: ["Fábricas 3D", "fabrica/index.html", () => { const z = {}, n = { dificil: " (difícil)", extremo: " (extremo)" }; for (const p of __fabrica.PASOS) (z[p.zona] ||= []).push([p.tit + (p.pro ? " (avanzado)" : n[p.tipo] || ""), p.id]); return Object.entries(z).map(([k, l]) => [k, l]); }],
+  taller: ["Taller de Robots 3D", "taller-robots/dist/taller-robots.html", () => [["Misiones", MISIONES.map((m) => [m.nombre, m.id])], ...LECCIONES.map((l) => [l.titulo || l.corto || l.id, EJERCICIOS.filter((e) => e.lec === l.id).map((e) => [e.nombre, e.id])])]],
+};
+const b = await pw.chromium.launch(), C = {}; await Promise.all(Object.entries(JUEGOS).map(async ([k, [n, f, g]]) => { const p = await b.newPage({ viewport: { width: 320, height: 240 } }); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; window.COLEGIOS_PRUEBA = []; }); await p.goto(new URL("../../" + f, import.meta.url).href); C[k] = { n, partes: await p.evaluate(g) }; })); await b.close();
+for (const p of C.fabrica.partes) { const z = ZONAS.find((q) => q.n === +p[0]); p[0] = `Zona ${z.n}. ${z.nombre}`; }
+for (const k in C) { const ids = C[k].partes.flatMap((p) => p[1].flatMap((a) => a.slice(1))); if (new Set(ids).size !== ids.length || C[k].partes.some((p) => p[1].some((a) => !a[0] || !a[1]))) throw new Error("Actividades repetidas o sin nombre en " + k); console.log(k, C[k].partes.length, "partes", ids.length, "actividades"); }
+const js = `"use strict";\n/* GENERADO por tools/catalogo.mjs: no lo edites a mano */\nconst CATALOGO=${JSON.stringify(Object.fromEntries(Object.keys(JUEGOS).map((k) => [k, C[k]])))};\n`, sale = new URL("../src/js/16-catalogo.js", import.meta.url);
+if (process.argv[2] === "--revisa") { const bien = readFileSync(sale, "utf8") === js; console.log(bien ? "Al día" : "Hay que correr tools/catalogo.mjs y build.py"); process.exit(bien ? 0 : 1); } writeFileSync(sale, js);

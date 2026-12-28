@@ -16,8 +16,8 @@ const APR={lec:null,pag:0,t:[],tecla:null,juego:'robo'};
 // (LECCIONES_BR, 10.º, 46-aprende-brawl.js). pre: con qué empieza el id de sus lecciones (así viajan en store.apr)
 const APR_JUEGOS={
   robo:{pre:null,nombre:'Code Island',curso:'',lecs:()=>LECCIONES},
-  cocina:{pre:'kl_',nombre:'Cocina Bot',curso:'9.º ',lecs:()=>LECCIONES_CO},
-  brawl:{pre:'br_',nombre:'Brawl Bots',curso:'10.º ',lecs:()=>LECCIONES_BR},
+  cocina:{pre:'kl_',nombre:'Cocina Bot',curso:'Cocina Bot ',lecs:()=>LECCIONES_CO},
+  brawl:{pre:'br_',nombre:'Brawl Bots',curso:'Brawl Bots ',lecs:()=>LECCIONES_BR},
 };
 const aprJuegoDe=id=>Object.keys(APR_JUEGOS).find(j=>j===id||(APR_JUEGOS[j].pre&&String(id).startsWith(APR_JUEGOS[j].pre)))||'robo';
 const aprLecs=j=>APR_JUEGOS[j||APR.juego].lecs();

@@ -51,7 +51,7 @@ const S = { [URL1]: srv(), [URL1 + "2"]: srv() }, pedidos = [];
 
   /* Panel del profesor */
   const P = await pc({ acceptDownloads: true, viewport: { width: 1700, height: 900 } }), q = P.p; await q.goto(ROBO); await q.evaluate(() => abrirPanel()); await q.fill("#ppPass", "profe123"); await q.click("#ppBtn"); await q.click(".p-curso"); await q.waitForSelector(".p-tabla"); const t = (await q.textContent(".p-tabla")).replace(/\s+/g, " "); ok(/Taller 3D/.test(t) && /1\/15/.test(t) && /4,4/.test(t), "el panel muestra misiones y notas del Taller"); await foto(q, "panel");
-  const [d] = await Promise.all([q.waitForEvent("download"), q.click("#pExportar")]), L = fs.readFileSync(await d.path(), "utf8").split("\r\n").map((x) => x.split(";")), col = L[0].indexOf("Aprende 2.º BGU Movimiento (nota /10)"); ok(col > 0 && L[1][col] === "4,4" && L[1][L[0].indexOf("Taller de Robots 3D (misiones de 15)")] === "1", "y también el archivo de Excel"); ok(L.length === 4 && L[1].length === L[0].length, "una fila por estudiante");
+  const [d] = await Promise.all([q.waitForEvent("download"), q.click("#pExportar")]), L = fs.readFileSync(await d.path(), "utf8").split("\r\n").map((x) => x.split(";")), col = L[0].indexOf("Aprende Taller de Robots Movimiento (nota /10)"); ok(col > 0 && L[1][col] === "4,4" && L[1][L[0].indexOf("Taller de Robots 3D (misiones de 15)")] === "1", "y también el archivo de Excel"); ok(L.length === 4 && L[1].length === L[0].length, "una fila por estudiante");
   const T = require("./cargar.js").cargar(); ok(JSON.stringify(await q.evaluate(() => LECS_TALLER.map((l) => [l.id, l.corto]))) === JSON.stringify(T.LECCIONES.map((l) => [l.id, l.corto])), "el panel usa las mismas lecciones que el Taller");
 
   /* Celular */
