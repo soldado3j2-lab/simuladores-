@@ -4734,6 +4734,9 @@ fn mainFragment(
 .nw-med{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.nw-med span{border:2px dashed #b9a68a;border-radius:7px;padding:6px 12px;font-weight:700;opacity:.65}.nw-med span.si{border:2px solid #85540c;background:#e5a93b;color:#2a1420;opacity:1}.nw-med small{font-size:.85em;font-weight:500}
 .nw-teclas{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}.nw-teclas b{color:#b23a26}
 #nwLeyes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#nw .nw-ley{border:2px solid rgba(255,226,160,.5);border-radius:6px;background:rgba(29,23,51,.8);padding:9px 18px;font-size:19px}#nw .nw-ley:hover{border-color:var(--oro)}#nw .nw-ley.on{background:var(--almagre);border-color:var(--oro2)}
+#nwPbar button.tab{cursor:pointer;background:rgba(255,226,160,.12);font:800 17px 'Alegreya Sans',sans-serif}#nwPbar button.tab:hover{background:rgba(255,226,160,.25)}#nwPbar button.tab.on{background:var(--almagre)}
+#nw .ws-empty,#nwProg .ws-empty{white-space:normal;max-width:220px}
+#nw .ws-empty b,#nwProg .ws-empty b{color:var(--almagre)}
 </style>
 </head>
 <body>
@@ -17526,7 +17529,7 @@ NWT.caza={ tick(o,p){ if(!NAW.caza&&nwCx(p)/T>=o.cx) NAW.caza={x:nwCx(p)-10*T,x0
    En la revancha tiene energía (100): cada ataque gasta. Si no hace nada por 6 s, se duerme y baja.
    ========================================================= */
 const NW_GASTO={fuego:20,embestir:35,pisoton:30,llamar:40};
-function* nwPaga(o,q){ if(o.historia) return; while(o.ener<NW_GASTO[q]){ o.bubble='Me falta energía…'; o.bubbleT=20; yield; } o.ener-=NW_GASTO[q]; o.ocio=0; }
+function* nwPaga(o,q){ if(o.historia||o.cuento) return; while(o.ener<NW_GASTO[q]){ o.bubble='Me falta energía…'; o.bubbleT=20; yield; } o.ener-=NW_GASTO[q]; o.ocio=0; }
 function* nwPausa(n){ while(n-->0) yield; }
 function* nwClavado(o,n){ o.clav=n; o.golpeado=false; while(o.clav>0&&!o.golpeado){ o.clav--; yield; } o.clav=0; }
 const NWA={   // ataques
@@ -17909,7 +17912,8 @@ const NW_LUZ={
   alba:{capa:'#e8a08c',mundo:'#f0c2b0',},
   cerro:{capa:'#5a3f72',mundo:'#9a7fae',dy:96,luna:1,brasas:1},
 };
-const nwLuz=()=>NAW.amanece&&(level.luz==='cerro'||level.luz==='cupula')?{capa:'#f3b795',mundo:'#f3cdb4',dy:96,}:NW_LUZ[level.luz]||NW_LUZ.dia;
+const nwLuz=()=>NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?{capa:'#f3b795',mundo:'#f3cdb4',dy:96,}:NW_LUZ[level.luz]||NW_LUZ.dia;
+const NWF={};   // dibujos propios de lo que vuela (balas, granadas)
 const NW_ALTO=540, nwCache={};
 function nwCapa(k,luz){
   const id=k.n+(luz.capa||''); if(nwCache[id]) return nwCache[id].cv?nwCache[id]:null;
@@ -18109,7 +18113,7 @@ function nwCosas(L){
   for(const p of players) drawRobot(p);
   for(const p of players) if(p.carro) NWT.carro.draw(p.carro);
   nwLodo();
-  for(const f of NAW.fuegos){ if(f.k==='pluma'){ nwPlumaVuela(f); continue; } if(f.k==='piedra'){ ctx.fillStyle='#b8aa95'; circ(f.x,f.y,f.r); ctx.fill(); nwTrazo(2); continue; } nwBrillo(f.x,f.y,f.r*3.6,f.mio?'rgba(255,230,140,.8)':'rgba(255,110,40,.75)'); const a=Math.atan2(f.vy,f.vx); ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.k==='onda'?-Math.PI/2:a); ctx.fillStyle=f.mio?'#ffd04a':'#ff7a2e'; ctx.beginPath(); ctx.arc(0,0,f.r,-1.6,1.6); ctx.quadraticCurveTo(-f.r*1.2,f.r*.5,-f.r*2.3-Math.sin(frame*.5)*5,0); ctx.quadraticCurveTo(-f.r*1.2,-f.r*.5,0,-f.r); ctx.fill(); nwTrazo(2); ctx.fillStyle='#ffe9a8'; circ(1,0,f.r*.5); ctx.fill(); ctx.restore(); }
+  for(const f of NAW.fuegos){ if(NWF[f.k]){ NWF[f.k](f); continue; } if(f.k==='pluma'){ nwPlumaVuela(f); continue; } if(f.k==='piedra'){ ctx.fillStyle='#b8aa95'; circ(f.x,f.y,f.r); ctx.fill(); nwTrazo(2); continue; } nwBrillo(f.x,f.y,f.r*3.6,f.mio?'rgba(255,230,140,.8)':'rgba(255,110,40,.75)'); const a=Math.atan2(f.vy,f.vx); ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.k==='onda'?-Math.PI/2:a); ctx.fillStyle=f.mio?'#ffd04a':'#ff7a2e'; ctx.beginPath(); ctx.arc(0,0,f.r,-1.6,1.6); ctx.quadraticCurveTo(-f.r*1.2,f.r*.5,-f.r*2.3-Math.sin(frame*.5)*5,0); ctx.quadraticCurveTo(-f.r*1.2,-f.r*.5,0,-f.r); ctx.fill(); nwTrazo(2); ctx.fillStyle='#ffe9a8'; circ(1,0,f.r*.5); ctx.fill(); ctx.restore(); }
   for(const q of parts){ ctx.globalAlpha=Math.min(1,q.life/20); ctx.fillStyle=q.color; if(q.conf) ctx.fillRect(q.x,q.y,q.size,q.size*1.6); else { circ(q.x,q.y,q.size); ctx.fill(); } } ctx.globalAlpha=1;
   drawFxs(); for(const o of vis) if(NWT[o.t].frente) NWT[o.t].frente(o); for(const p of players) drawBubble(p);
 }
@@ -18475,6 +18479,362 @@ D.gallo.draw=o=>{ const x=nwCx(o), y=o.y+o.h, P=o.pose, cl=o.clav>0, av=P==='avi
   if(av||P==='lanza') nwExclama(x+f*34,y-138); if(cl){ dizzyStars(x+f*30,y-(P==='clavado'?52:108),20); ctx.fillStyle='#ffd98a'; ctx.strokeStyle='#1d1733'; ctx.lineWidth=4; ctx.font='800 17px '+NW_LETRA; ctx.textAlign='center'; if(Math.floor(lt/12)%2){ ctx.strokeText('¡AHORA!',x,y-140); ctx.fillText('¡AHORA!',x,y-140); } } };
 function nwPlumaVuela(f){ nwBrillo(f.x,f.y,44,f.mio?'rgba(255,240,170,.8)':'rgba(255,200,90,.6)'); ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(Math.atan2(f.vy,f.vx)); nwForma(f.mio?'#fff3c4':'#e5a93b',()=>{ ctx.moveTo(20,0); ctx.quadraticCurveTo(4,-10,-16,-6); ctx.lineTo(-11,0); ctx.lineTo(-16,6); ctx.quadraticCurveTo(4,10,20,0); }); ctx.strokeStyle='#8a5c16'; ctx.lineWidth=1.8; nwLin(-20,0,14,0); ctx.restore(); }
 /* =========================================================
+   ÑAWPA · HISTORIA 1: LA BATALLA DE PICHINCHA (24 de mayo de 1822) · MECÁNICAS
+   level.ley===2. Se juega con Abdón Calderón, el abanderado: se agarra de la roca y SALTA DE PARED EN PARED.
+     # = roca seca (se agarra) · ▓ = roca mojada (resbala) · ▒ = roca rajada (sable o barril de pólvora)
+   Lo que se aprende: MENSAJES. Uno manda la orden y otro la cumple («enviar mensaje», «al recibir»).
+   Nadie muere en pantalla: a quien se vence suelta el fusil y se va corriendo.
+   ========================================================= */
+Object.assign(DEFS,{
+  nw_disparar:{cat:'ac',parts:['¡disparar juntos!']},
+  nw_ruido:{cat:'ac',parts:['hacer ruido']},
+  nw_abrir:{cat:'ac',parts:['abrir el portón']},
+  nw_tramo:{cat:'mo',parts:['avanzar',{k:'n',type:'num',def:7},'casillas']},
+  nw_callaron:{cat:'se',bool:true,parts:['¿los cañones callaron?']},
+});
+ORDER.push('nw_disparar','nw_ruido','nw_abrir','nw_tramo','nw_callaron');
+MSGS_ROBO.length=0; MSGS_ROBO.push(...['subir','abrir','avanzar','fuego','turno A','turno B','turno C'].map(m=>[m,m]));
+
+/* ---------- los mensajes les llegan a todos los que se programan ---------- */
+const nwBloque3=execBlock;
+execBlock=function*(p,b){
+  if(b.type!=='msg_send') return yield* nwBloque3(p,b);
+  for(const o of npcs) (o.msgs||(o.msgs=new Set())).add(b.args.m);
+  p.envT=lt; p.bubble='♪ '+b.args.m; p.bubbleT=45; sfx('coin'); if(p.nw) fxOnda(nwCx(p),nwCy(p),90);
+};
+const nwCond3=cond;
+cond=function(p,c){ if(c&&c.type==='nw_callaron'){ const B=nwDe('bateria')[0]; return !!B&&B.k<30; } return nwCond3(p,c); };
+
+/* ---------- salto de pared ---------- */
+const nwRoca=(p,s)=>{ const c=nwColX(s>0?p.x+p.w+3:p.x-3); return [p.y+6,p.y+p.h-6].some(y=>at(c,nwColX(y))==='#'); };
+const nwCorre3=runPrograms;
+runPrograms=function(){
+  const p=nwYo(); if(!p||level.ley!==2) return nwCorre3();
+  const lado=p.onGround||p.cuerda?0:nwRoca(p,1)?1:nwRoca(p,-1)?-1:0; if(lado){ p.parL=lado; p.parT=lt; }
+  const salta=nwNueva(NW_SALTAR)&&!p.onGround&&!p.cuerda&&!(p.coy>0)&&lt-(p.parT??-99)<7;
+  nwCorre3();
+  if(salta&&p.jumpT!==lt){ nwSalta(p,12); p.corta=true; p.parB=9; p.parD=-p.parL; p.impOk=true; p.parT=-99; sfx('djump'); burst(p.parL>0?p.x+p.w:p.x,p.y+p.h-6,'#b8a78c',8,2.5); }
+  if(p.parB>0){ if(p.impT>0||p.onGround||p.golpT>0) p.parB=0; else { p.parB--; p.dx=p.parD*6; p.facing=p.parD; } }
+  p.pared=lado&&p.ax===lado&&p.vy>0&&!(p.impT>0)?lado:0; if(p.pared){ if(p.vy>1.2) p.vy=1.2; if(lt%6===0) parts.push({x:lado>0?p.x+p.w:p.x,y:p.y+p.h-4,vx:-lado,vy:-1,life:14,color:'#b8a78c',size:2.4}); }
+};
+const nwVuelve3=nwVuelve; nwVuelve=function(p){ p.parB=0; p.pared=0; nwVuelve3(p); };
+
+/* ---------- los que se van corriendo ---------- */
+function nwHuye(o){ o.fuera=true; nwCosa('huida',o.cx,o.cy,{ropa:o.t,px:o.x,py:o.y,dir:Math.sign(nwCx(o)-nwCx(nwYo()))||1}); fxHumo(nwCx(o),nwCy(o)); sfx('pop'); }
+NWT.huida={ w:30,h:44, crea(o){ o.x=o.px; o.y=o.py; o.vy=-6; o.k=0; }, tick(o){ o.k++; o.vy+=.6; o.y+=o.vy; const c=nwColX(nwCx(o)), r=nwColX(o.y+o.h); if(o.vy>0&&solidAt(c,r)&&!solidAt(c,r-1)){ o.y=r*T-o.h; o.vy=0; } o.x+=o.dir*4.6; if(o.k>80||o.y>WH+60) o.borra=true; }, vuelve(o){ o.borra=true; } };
+
+/* ---------- realistas ---------- */
+const nwEmpuja=o=>{ if(o.emp){ moveX(o,o.emp); o.emp*=.86; if(Math.abs(o.emp)<.3) o.emp=0; } };
+const nwDosGolpes=(o,p)=>{ o.golpes++; if(o.golpes>1) return nwHuye(o); o.mareo=130; o.emp=p.facing*8; sfx('hit'); burst(nwCx(o),nwCy(o),'#ffd98a',10,3); };
+/* soldado: bayoneta en alto, no se pisa. Dos sablazos */
+NWT.soldado={ w:30,h:44,marea:true, crea(o){ o.dir0=o.dir; o.golpes=0; },
+  tick(o,p){ nwEmpuja(o); if(o.mareo>0){ o.mareo--; if(!o.mareo) o.golpes=0; nwAnda(o,0); return; } const ce=nwCerca(o,p,5.5,1.2); if(ce&&lt%30===0) o.dir=Math.sign(nwCx(p)-nwCx(o))||o.dir; nwAnda(o,ce?2.2:1.1); },
+  pisa:o=>o.mareo>0?NW_CTL.rebote:0, toca(o,p){ if(!(o.mareo>0)) nwDuele(p,nwCx(o)); }, golpe:nwDosGolpes, fuego:nwHuye, vuelve:nwRenace };
+/* fusilero: apunta (se ve la línea), dispara recto y recarga. La bala se devuelve con el sable */
+const nwBala=(o,x,y,vx,vy=0,e)=>nwTira(o,x,y,vx,vy,{r:7,k:'bala',...e});
+NWT.fusilero={ w:30,h:44,marea:true, crea(o){ o.dir0=o.dir; o.k=o.f||0; }, tick(o,p){ nwAnda(o,0); if(o.mareo>0){ o.mareo--; o.k=0; return; } if(!nwCerca(o,p,12,2.4)){ o.k=Math.min(o.k,50); return; }
+    o.k++; if(o.k<70) o.dir=Math.sign(nwCx(p)-nwCx(o))||1; if(o.k===70) sfx('click'); if(o.k>=112){ o.k=0; nwBala(o,nwCx(o)+o.dir*30,o.y+17,o.dir*8); sfx('laser'); for(let k=0;k<6;k++) parts.push({x:nwCx(o)+o.dir*34,y:o.y+17,vx:o.dir*(1+k*.5),vy:-.4-Math.random(),life:30,color:'#e8e2d6',size:5}); } },
+  pisa(o){ o.mareo=170; return NW_CTL.rebote; }, toca(o,p){ if(!(o.mareo>0)) nwDuele(p,nwCx(o)); }, golpe:o=>nwHuye(o), fuego:nwHuye, vuelve(o){ nwRenace(o); o.k=0; } };
+/* mortero: marca dónde va a caer */
+NWT.mortero={ w:0,h:0, tick(o,p){ const x=nwCx(p)/T; if(x<o.cx||x>o.x2){ o.k=0; return; } if(++o.k0>=(o.cada||130)){ o.k0=0; nwGranada(Math.max(o.cx,Math.min(o.x2,x+p.vx*.45))*T,o.cy); } }, crea(o){ o.k0=0; } };
+function nwGranada(x,cy){ nwCosa('marca',0,cy,{mx:x}); }
+NWT.marca={ w:0,h:0, crea(o){ o.k=0; o.y=nwPiso(o.cy); }, tick(o){ if(++o.k===28){ nwTira(o,o.mx,o.y-11.5*T,0,8,{r:13,k:'granada'}); o.f=NAW.fuegos[NAW.fuegos.length-1]; sfx('drop'); } if(o.k>28&&(!NAW.fuegos.includes(o.f)||o.f.mio)) { o.borra=true; if(!o.f.mio){ shakeAmt=5; sfx('boom'); burst(o.f.x,o.f.y,'#ffcf6b',14,5); } } }, vuelve(o){ o.borra=true; } };
+/* barril de pólvora: el sable enciende la mecha; revienta la roca rajada */
+NWT.barril={ w:34,h:38,abajo:true, tick(o,p){ if(!o.mecha) return; if(lt%3===0) parts.push({x:nwCx(o),y:o.y-6,vx:(Math.random()-.5)*2,vy:-2,life:16,color:'#ffcf6b',size:3}); if(--o.mecha>0) return; o.fuera=true; shakeAmt=13; sfx('boom'); burst(nwCx(o),nwCy(o),'#ff9a3c',34,7); fxOnda(nwCx(o),nwCy(o),150);
+    const c=nwColX(nwCx(o)), r=nwColX(nwCy(o)); for(let y=r-4;y<=r+3;y++) for(let x=c-4;x<=c+4;x++) if(at(x,y)==='▒'){ grid[y][x]='.'; burst(x*T+20,y*T+20,'#a08663',6,4); }
+    for(const e of NAW.cosas) if(!e.fuera&&['soldado','fusilero','centinela'].includes(e.t)&&Math.hypot(nwCx(e)-nwCx(o),nwCy(e)-nwCy(o))<150) nwHuye(e); if(Math.hypot(nwCx(p)-nwCx(o),nwCy(p)-nwCy(o))<95) nwDuele(p,nwCx(o)); },
+  golpe(o){ if(o.mecha) return false; o.mecha=60; sfx('power'); }, vuelve(o){ o.fuera=false; o.mecha=0; } };
+
+/* ---------- sigilo ---------- */
+NWT.pajonal={ crea(o){ o.n=o.n||3; o.x=o.cx*T; o.w=o.n*T; o.h=52; o.y=nwPiso(o.cy)-o.h; } };
+const nwOculto=p=>p.onGround&&Math.abs(p.vx)<.7&&!(p.marT>0)&&nwDe('pajonal').some(o=>nwCx(p)>o.x+4&&nwCx(p)<o.x+o.w-4&&Math.abs(p.y+p.h-o.y-o.h)<8);
+function nwVeA(o,p,n){ const dx=nwCx(p)-nwCx(o); if(dx*o.dir<0||Math.abs(dx)>n*T||Math.abs(p.y+p.h-o.y-o.h)>1.4*T||nwOculto(p)||p.inv>0) return false; const r=nwColX(o.y+12); for(let c=nwColX(Math.min(nwCx(p),nwCx(o)));c<=nwColX(Math.max(nwCx(p),nwCx(o)));c++) if(solidAt(c,r)) return false; return true; }
+/* centinela: ronda con farol. Si no te ha visto, un solo sablazo */
+NWT.centinela={ w:30,h:44,marea:true,luz:()=>90, crea(o){ o.r=(o.r||3)*T; o.dir0=o.dir; o.golpes=0; o.vio=o.alerta=o.pau=0; o.ve=6; },
+  tick(o,p){ nwEmpuja(o); if(o.mareo>0){ o.mareo--; nwAnda(o,0); return; }
+    if(o.alerta>0){ o.alerta--; if(lt%20===0) o.dir=Math.sign(nwCx(p)-nwCx(o))||o.dir; nwAnda(o,2.5); return; }
+    if(nwVeA(o,p,o.ve)){ nwAnda(o,0); if(++o.vio>26){ o.vio=0; o.alerta=230; o.bubble=''; sfx('boss_hit'); nwBala(o,nwCx(o)+o.dir*28,o.y+17,o.dir*7.5); } return; }
+    if(o.vio>0) o.vio-=.5; if(o.pau>0){ o.pau--; nwAnda(o,0); if(!o.pau) o.dir*=-1; return; } nwAnda(o,1); if((o.x-o.x0)*o.dir>o.r) o.pau=55; },
+  pisa:o=>o.mareo>0?NW_CTL.rebote:0, toca(o,p){ if(!(o.mareo>0)) nwDuele(p,nwCx(o)); }, golpe(o,p){ if(!(o.alerta>0)) return nwHuye(o); nwDosGolpes(o,p); }, fuego:nwHuye, vuelve(o){ nwRenace(o); o.vio=o.alerta=o.pau=0; } };
+/* retén: guardias que cuidan el portón. Son demasiados: solo un ruido los mueve */
+NWT.reten={ w:64,h:44,luz:()=>120, crea(o){ o.vio=o.cd=0; o.dir=-1; o.esp=0; },
+  tick(o,p){ nwAnda(o,0); if(o.cd>0) o.cd--; const q=NAW.ruido; if(q){ NAW.ruido=null; if(Math.abs(q.x-o.x0)<20*T){ o.va=q.x; o.esp=230; } }
+    if(o.va!=null){ const d=o.va-nwCx(o); o.dir=Math.sign(d)||o.dir; if(Math.abs(d)>4){ o.anda=true; moveX(o,Math.sign(d)*2.3); } else { o.anda=false; if(--o.esp<=0){ if(o.vuelto) { o.va=null; o.vuelto=false; } else { o.va=o.x0+o.w/2; o.vuelto=true; o.esp=1; } } } return; }
+    o.mira=(lt%230)<130; o.dir=o.mira?-1:1; if(o.mira&&nwVeA(o,p,10)){ if(++o.vio>24&&!o.cd){ o.vio=0; o.cd=100; for(const y of [10,20,30]) nwBala(o,o.x-10,o.y+y,-8-y*.03); sfx('laser'); shakeAmt=5; } } else if(o.vio>0) o.vio-=.5; },
+  toca(o,p){ nwDuele(p,nwCx(o)); }, golpe(o,p){ p.bubble='¡Son demasiados!'; p.bubbleT=70; return false; }, vuelve(o){ o.x=o.x0; o.va=null; o.vio=0; o.vuelto=false; } };
+
+/* ---------- los que se programan ---------- */
+const nwQuieto=o=>{ nwPrograma(o); if(o.toqueT>0) o.toqueT--; };
+NWT.corneta={ prog:true,w:30,h:44, tick:nwQuieto };
+NWT.vigia={ prog:true,w:30,h:44, tick:nwQuieto };
+NWT.montacarga={ prog:true,w:92,h:34,vuela:3, crea:NWT.grua.crea, tick:NWT.grua.tick };
+NWT.companera={ prog:true,w:30,h:44,camina:2.6, tick:nwCaminaProg, *nw_ruido(o){ NAW.ruido={x:nwCx(o)}; o.ruT=lt; sfx('hit'); fxOnda(nwCx(o),nwCy(o),260); o.bubble='¡Clang, clang!'; o.bubbleT=60; yield* nwPausa(30); } };
+NWT.zapador={ prog:true,w:30,h:44, tick(o){ nwQuieto(o); if(o.ab>0){ o.ab--; NAW.abre[o.id]=true; } else NAW.abre[o.id]=false; },
+  *nw_abrir(o){ if(nwDe('reten').some(r=>Math.abs(nwCx(r)-nwCx(o))<9*T)){ o.bubble='¡Todavía hay guardias en el portón!'; o.bubbleT=110; yield* nwPausa(60); return; } o.ab=360; o.bubble='¡Pasa, rápido!'; o.bubbleT=80; yield* nwPausa(20); } };
+/* fila de soldados: disparan juntos y tardan en recargar */
+NWT.fila={ prog:true,w:92,h:44, crea(o){ o.lista=0; o.rec=o.rec||180; o.ap=0; }, tick(o){ nwPrograma(o); o.recarga=Math.max(0,(o.lista-lt)/o.rec); },
+  *nw_disparar(o){ while(lt<o.lista){ o.bubble='Recargando…'; o.bubbleT=8; yield; } o.ap=1; yield* nwPausa(14); o.ap=0; o.lista=lt+o.rec; o.disT=lt; sfx('boom'); shakeAmt=Math.max(shakeAmt,4);
+    for(const k of [-26,2,30]){ nwBala(o,nwCx(o)+k+26,o.y+17,14,0,{mio:true}); for(let q=0;q<4;q++) parts.push({x:nwCx(o)+k+28,y:o.y+17,vx:1.5+q,vy:-.4-Math.random(),life:44,color:'#ece6da',size:6}); } nwDescarga(o); yield* nwPausa(6); } };
+/* presión: si todos disparan a la vez, los de enfrente ya están agachados y no sirve */
+function nwDescarga(){ const j=NAW.jefe, l=nwDe('linea').find(q=>!q.ya)||(j&&j.escudo?j:null); if(!l) return; if(l.agach>0){ l.bubble='¡Ya estábamos agachados!'; l.bubbleT=70; return; } l.presion+=l.gana; l.agach=46; if(l.presion>=100){ l.presion=100; NWT[l.t].rompe(l); } }
+const nwPresion=o=>{ if(o.agach>0) o.agach--; if(o.bubbleT>0) o.bubbleT--; o.presion=Math.max(0,o.presion-o.baja); };
+NWT.linea={ w:110,h:44, crea(o){ o.presion=0; o.gana=38; o.baja=.2; o.agach=0; o.bubbleT=0; o.k=0; },
+  tick(o,p){ if(o.ya) return; nwPresion(o); const d=o.x-nwCx(p); if(d<12*T&&d>0&&++o.k>150&&!o.agach){ o.k=0; nwBala(o,o.x-90,o.y+17,-7); sfx('laser'); } },
+  rompe(o){ o.ya=true; NAW.abre[o.id]=true; shakeAmt=10; sfx('win'); for(const k of [-36,0,36]) nwCosa('huida',o.cx,o.cy,{ropa:'soldado',px:nwCx(o)+k-15,py:o.y,dir:1}); NAW.aviso2='¡Se retiran! El paso está libre'; NAW.aviso2T=200; o.fuera=true; } };
+/* la batería barre el camino; bajo techo no pega. Ciclo: silencio, aviso, lluvia */
+const NW_BAT={calla:158,aviso:112,fin:215};
+NWT.refugio={ crea(o){ o.x=o.cx*T-T; o.w=3*T; o.h=92; o.y=nwPiso(o.cy)-o.h; } };
+const nwCubierto=(x)=>nwDe('refugio').some(r=>x>r.x-4&&x<r.x+r.w+4);
+NWT.bateria={ w:0,h:0, crea(o){ o.k=60; o.m=[]; for(let x=o.cx;x<=o.x2;x+=1.7) if(!nwCubierto(x*T+20)) o.m.push(x*T+20); o.cae=new Set(); },
+  tick(o,p){ if(++o.k>=NW_BAT.fin){ o.k=0; o.cae.clear(); } o.y=nwPiso(o.cy); if(o.k<NW_BAT.calla) return; const u=o.k-NW_BAT.calla;
+    o.m.forEach((x,i)=>{ if(u>=(i*17)%46&&!o.cae.has(i)){ o.cae.add(i); burst(x,o.y-10,'#ff9a3c',12,5); burst(x,o.y-6,'#8a6a45',10,4); if(Math.abs(nwCx(p)-x)<16*T){ shakeAmt=Math.max(shakeAmt,5); if(i%2) sfx('boom'); } if(Math.abs(nwCx(p)-x)<38&&Math.abs(p.y+p.h-o.y)<2*T) nwDuele(p,x); } });
+    for(const q of nwDe('mula')) if(!q.llego&&!nwCubierto(nwCx(q))&&nwCx(q)>o.cx*T&&nwCx(q)<o.x2*T+T) NWT.mula.susto(q); } };
+/* mula del Albión: lleva la munición */
+NWT.mula={ prog:true,w:76,h:42, tick(o){ nwCaminaProg(o); if(!o.llego&&nwCx(o)>=nwX(o.meta)-6){ o.llego=true; NAW.abre[o.id]=true; sfx('win'); o.bubble='¡Llegó la munición!'; o.bubbleT=160; burst(nwCx(o),o.y,'#ffd98a',30,5); } },
+  susto(o){ threads=threads.filter(t=>t.p!==o); o.x=o.x0; o.y=o.y0; o.bubble='¡Uf! La mula se asustó y regresó'; o.bubbleT=130; fxHumo(nwCx(o),nwCy(o)); },
+  *nw_tramo(o,b){ if(o.llego) return; const m=nwCx(o)+num(evalArg(o,b,'n'),-20,20)*T; let q=0, x0=o.x; while(Math.abs(nwCx(o)-m)>1&&q<12){ const d=m-nwCx(o); o.facing=Math.sign(d); o.dx+=Math.sign(d)*Math.min(2.6,Math.abs(d)); yield; q=Math.abs(o.x-x0)<.1?q+1:0; x0=o.x; } } };
+NWT.clima={ w:0,h:0 };
+for(const t of ['clima','mortero','bateria','marca','linea','fila','reten']) NW_SIEMPREVE.add(t);
+/* =========================================================
+   ÑAWPA · LA BATERÍA REALISTA (jefe de Pichincha): un cañón enorme con su gente
+   Parte 1: sus granadas se devuelven con el sable. Parte 2: se cubre con cestones; tres filas que se turnan lo dejan sin defensa.
+   Las filas tardan 5,5 s en recargar: con una o dos no alcanza, la presión baja antes.
+   ========================================================= */
+Object.assign(DEFS,{
+  nw_granada:{cat:'ac',parts:['lanzar 3 granadas']}, nw_rasa:{cat:'ac',parts:['bala rodando por el piso']},
+  nw_metralla:{cat:'ac',parts:['disparar metralla']}, nw_lluvia:{cat:'ac',parts:['lluvia de granadas']},
+});
+ORDER.push('nw_granada','nw_rasa','nw_metralla','nw_lluvia');
+Object.assign(NW_GASTO,{granada:15,rasa:15,metralla:25,lluvia:35});
+const nwMira=o=>{ o.facing=Math.sign(nwCx(nwYo())-nwCx(o))||-1; };
+function* nwRecarga(o,n){ if(o.cuento){ yield* nwPausa(26); return; } o.pose='cansado'; o.bubble='¡Recarguen, rápido!'; o.bubbleT=60; yield* nwClavado(o,n); o.pose=''; }
+function* nwApunta(o,n){ nwMira(o); o.pose='avisa'; o.avT=n; sfx('click'); yield* nwPausa(n); o.pose='fuego'; o.disT=lt; sfx('boom'); shakeAmt=7; }
+const nwBoca=o=>[nwCx(o)+o.facing*62,o.y+12];
+const NWC={
+  *granada(o){ yield* nwPaga(o,'granada'); for(let k=0;k<3;k++){ yield* nwApunta(o,k?26:42); const p=nwYo(), [x,y]=nwBoca(o), n=62; nwTira(o,x,y-14,Math.max(-9,Math.min(9,(nwCx(p)-x)/n)),(nwCy(p)-y)/n-.2*n/2,{g:.2,r:13,k:'granada'}); yield* nwPausa(20); } o.pose=''; yield* nwPausa(24); },
+  *rasa(o){ yield* nwPaga(o,'rasa'); for(let k=0;k<2;k++){ yield* nwApunta(o,40); nwTira(o,nwBoca(o)[0],nwPiso(1)-15,o.facing*6.4,0,{r:14,k:'canon',dev:false}); yield* nwPausa(30); } o.pose=''; yield* nwRecarga(o,85); },
+  *metralla(o){ yield* nwPaga(o,'metralla'); yield* nwApunta(o,58); const [x,y]=nwBoca(o); for(const v of [-1.5,-.7,.05,.5]) nwBala(o,x,y+8,o.facing*7.4,v,{r:8,dev:false}); o.pose=''; yield* nwRecarga(o,95); },
+  *lluvia(o){ yield* nwPaga(o,'lluvia'); yield* nwApunta(o,48); const c=nwCx(nwYo()); for(const d of [0,-150,150,-300,300]){ const x=c+d; if(x>T&&x<(GW-1)*T) nwGranada(x,1); yield* nwPausa(9); } o.pose=''; yield* nwPausa(60); yield* nwRecarga(o,80); },
+};
+const NW_CFASES=[null,{t:'1 de 2 · El gran cañón',d:'¡Preparen las granadas!',av:'Devuelve las granadas con <b>X</b>. La bala que rueda se salta'},
+  {t:'2 de 2 · Los cestones',d:'¡Cúbranse! Nadie pasa de aquí',av:'Se cubrieron. Que tus <b>tres filas se turnen</b> hasta llenar la presión; ahí, ¡sablazo!'}];
+const nwCguion={
+  1:function*(o){ let k=0; for(;;){ yield* NWC.granada(o); yield* nwIr(o,k%2?19:16,1,2.4); yield* NWC.rasa(o); k++; } },
+  2:function*(o){ let k=0; for(;;){ yield* [NWC.rasa,NWC.lluvia,NWC.metralla][k%3](o); yield* nwIr(o,k%2?19:17,1,2.2); yield* nwPausa(30); k++; } },
+  3:function*(o){ o.pose='cansado'; o.bubble='¡No podemos asomarnos!'; o.bubbleT=80; yield* nwClavado(o,260); o.pose=''; o.presion=0; o.escudo=true; o.gen=nwCguion[2](o); },
+};
+function nwCanonFase(o,f){ o.fase=f; o.vida=f>1?3:6; o.pose=''; o.clav=0; o.inv=60; o.pausaT=95; o.escudo=f===2; o.presion=0; o.agach=0; o.titulo=NW_CFASES[f].t; o.bubble=NW_CFASES[f].d; o.bubbleT=110; o.gen=nwCguion[f](o); NAW.fuegos=[]; for(const a of nwDe('marca')) a.borra=true; NAW.sigue={id:level.id,i:0,fase:f}; NAW.vidas=3; NAW.aviso2=NW_CFASES[f].av; NAW.aviso2T=420; sfx(f>1?'boss_down':'start'); }
+NWT.canon={ prog:true,w:104,h:60,camina:2.4,abajo:true,
+  crea(o){ o.vida=o.max=o.vidas||6; o.ener=100; o.ocio=0; o.inv=0; o.pose=''; o.facing=-1; o.presion=0; o.gana=50; o.baja=.3; o.agach=0; NAW.jefe=o; o.titulo='El simulacro'; if(o.cuento){ o.i=9; o.fase=0; } },
+  nw_granada:o=>NWC.granada(o), nw_rasa:o=>NWC.rasa(o), nw_metralla:o=>NWC.metralla(o), nw_lluvia:o=>NWC.lluvia(o),
+  rompe(o){ o.escudo=false; o.gen=nwCguion[3](o); shakeAmt=10; sfx('boss_hit'); NAW.fuegos=NAW.fuegos.filter(f=>f.mio); },
+  tick(o,p){ nwPrograma(o); if(o.inv>0) o.inv--; if(o.avT>0) o.avT--; if(o.dx&&!o.clav) moveX(o,Math.max(-3,Math.min(3,o.dx)));
+    if(o.adios){ if(o.cuento){ NAW.amanece=1; if(o.adios===20){ o.bubble='Bandera blanca: ¡nos rendimos!'; o.bubbleT=130; } if(o.adios===150){ p.bubble='Nadie más saldrá herido.'; p.bubbleT=130; } } if(++o.adios===(o.cuento?320:110)) winLevel(); return; }
+    if(o.cuento){ if(!o.fase){ const s=NAW.sigue; nwCanonFase(o,s&&s.id===level.id&&s.fase||1); } if(o.escudo) nwPresion(o); if(o.pausaT>0){ o.pausaT--; return; } o.gen.next(); return; }
+    if(o.duerme>0){ o.duerme--; if(o.golpeado||!o.duerme){ o.duerme=0; o.off=0; o.restart=true; o.ocio=0; o.pose=''; o.clav=0; } return; }
+    o.ener=Math.min(100,o.ener+.24); if(o.ener>=100&&!o.clav&&!o.pose) o.ocio++; if(o.ocio>360){ o.duerme=130; o.off=1e9; o.pose='cansado'; o.clav=130; o.golpeado=false; o.bubble='Sin órdenes… nos dormimos'; o.bubbleT=110; } },
+  pisa:()=>0,
+  toca(o,p){ if(o.clav||o.adios||o.inv>0) return; nwDuele(p,nwCx(o)); },
+  golpe(o){ if(o.adios) return false; if(!o.clav){ o.bubble=o.escudo?'¡Los cestones aguantan!':'¡Ni un rasguño!'; o.bubbleT=60; return false; } o.golpeado=true; nwCanonHiere(o); },
+  fuego(o,f){ if(f.k==='bala') return; if(o.escudo){ sfx('shield'); o.bubble='¡Los cestones aguantan!'; o.bubbleT=50; return; } nwCanonHiere(o); },
+  vuelve(o){ if(o.adios) return; if(o.cuento){ if(o.fase) nwCanonFase(o,o.fase); } else { o.vida=o.max; o.ener=100; o.pose=''; o.clav=o.duerme=o.ocio=0; o.off=0; o.x=o.x0; threads=threads.filter(t=>t.p!==o); o.restart=true; } },
+};
+function nwCanonHiere(o){ if(o.inv>0||o.adios) return; o.vida--; o.inv=70; o.golT=lt; NAW.lento=8; shakeAmt=12; sfx('boss_hit'); burst(nwCx(o),nwCy(o),'#ffd98a',26,6);
+  if(o.cuento&&o.vida===3&&o.fase===1) return nwCanonFase(o,2); if(o.vida<=0){ o.vida=0; o.adios=1; o.clav=0; o.escudo=false; o.pose=''; o.off=1e9; NAW.fuegos=[]; for(const a of nwDe('marca')) a.borra=true; sfx('boss_down'); } }
+/* =========================================================
+   ÑAWPA · HISTORIA 1: LA BATALLA DE PICHINCHA (5 niveles y el simulacro)
+   Lo que pasó de verdad (fuentes en docs/PLAN-LEYENDAS.md): la subida de noche, la batalla en la ladera, el batallón Albión que llega
+   con la munición, las cuatro heridas de Abdón Calderón y la capitulación del 25 de mayo. Las mecánicas y los diálogos son del juego.
+   ========================================================= */
+const NW_BASE3=['inicio','nw_silbo','msg_hat','msg_send','siempre','repetir','esperar','si','decir'], NW_RX=(m,...b)=>S(B('msg_hat',{m}),...b), NW_TX=m=>B('msg_send',{m});
+LEVELS.push(...[
+
+nwNivel({ley:2,id:'pb1',title:'La subida de noche',alto:60,ancho:22,meta:110,luz:'tormenta',vertical:true,mec:'Saltar de pared en pared',
+  cuento:['Noche del 23 de mayo de 1822. Casi <b>tres mil soldados</b> del general Sucre suben en silencio por las faldas del Pichincha.','Entre ellos va <b>Abdón Calderón</b>, abanderado del batallón Yaguachi. Tiene 17 años.','Llueve. Las rocas resbalan. Y hay que llegar arriba antes del amanecer.'],
+  tabs:[[2,'Corneta','#e5a93b'],[3,'Canasta','#a9743f']], blocks:[...NW_BASE3,'n_volar'],
+  reto:'La canasta ya sabe qué hacer <b>al recibir «subir»</b>. Pero nadie le manda el mensaje. Programa al corneta.',
+  hint:'En la pestaña Corneta: «cuando el jugador silba (tecla V)» y debajo «enviar mensaje subir». Después súbete a la canasta y pulsa V.',
+  fabrica:[[],[],[S(B('inicio'),B('decir',{t:'Espero órdenes'}))],[NW_RX('subir',NW_IR(9,22),NW_ESP(2),NW_IR(9,11))]],
+  
+  avisos:[[0,6,'Pégate a la roca y salta: <b>de pared en pared</b>. La roca oscura está mojada y resbala'],[11,15,'La canasta sube con un mensaje. Pulsa <b>P</b> y programa al corneta; después silba con <b>V</b>'],[23,27,'Las piedras sueltas se caen: ¡no te detengas!'],[29,38,'Ruedan rocas. Mira arriba antes de saltar'],[39,48,'El viento cambia de lado. Espera tu momento']],
+  ruta:[[9,1],[10,5],[10,9],[13,11],[9,12],[9,21],[13,23],[8,26],[3,29],[5,34],[7,39],[10,39],[15,40],[18,42],[12,45],[6,48],[8,51],[10,53],[17,53]], cruza:1},
+ m=>{ m.suelo(0,21); m.bloque(0,0,1,58,'▓'); m.bloque(21,21,1,58,'▓'); m.c('1',3,1); m.pon('clima',0,0,{k:'lluvia'}); m.pon('deco',5,1,{k:'antorcha'});
+  m.bloque(8,8,4,12); m.bloque(12,12,1,10); m.bloque(13,20,10,10); m.estrellas([10,12],[4,6]); m.tabla(2,4,3); m.pon('corneta',15,11); m.pon('deco',18,11,{k:'antorcha'}); m.pon('montacarga',9,13,{i:3});
+  m.bloque(12,20,22,22,'▓'); m.pon('soldado',17,23); m.pon('deco',19,23,{k:'antorcha'}); m.bloque(7,9,25,25); m.bloque(2,4,28,28); m.estrellas([1,33]);
+  m.bloque(6,6,31,38); m.bloque(7,14,38,38); m.pon('rodador',13,39,{dir:-1,cada:170,v:2.6}); m.bloque(17,20,41,41); m.pon('teja',15,39,{n:2}); m.pon('rafaga',1,40,{n:20,alto:12}); m.bloque(11,13,44,44); m.pon('murcielago',14,47,{r:2.5}); m.estrellas([19,46]);
+  m.bloque(4,6,47,47); m.bloque(8,8,48,52); m.bloque(9,20,52,52); m.pon('soldado',13,53); m.c('F',17,53); m.puntos([14,11],[14,23],[9,39]); }),
+
+nwNivel({ley:2,id:'pb2',title:'Centinelas en la niebla',alto:18,ancho:132,meta:95,luz:'neblina',mec:'Sigilo y distracción',
+  cuento:['Si los realistas los descubren antes de tiempo, todo se acaba.','Contigo va <b>Nicolasa</b>. Las mujeres no podían ser soldados, así que varias pelearon con nombre y ropa de hombre.'],
+  tabs:[[2,'Nicolasa','#7a3b6d'],[3,'Zapador','#2D7D7B']], blocks:[...NW_BASE3,'n_irx','nw_ruido','nw_abrir'],
+  reto:'Nicolasa hace ruido lejos del portón y envía el mensaje <b>«abrir»</b>. El zapador espera <b>otro mensaje</b>. Arréglalo, y dales tiempo a los guardias para que se vayan.',
+  hint:'En la pestaña Zapador: «al recibir abrir», esperar 3, abrir el portón. Si abre enseguida, los guardias todavía están ahí. Escóndete en la paja cerca del portón y silba con V.',
+  fabrica:[[],[],[S(B('nw_silbo'),B('n_irx',{n:70}),B('nw_ruido'),NW_TX('abrir'))],[NW_RX('avanzar',B('nw_abrir'))]],
+  
+  avisos:[[0,26,'Quieto en la <b>paja alta</b> no te ven. Por la espalda, un solo sablazo'],[30,58,'Si ves un <b>!</b>, ya te vieron'],[62,92,'Son demasiados guardias. Nicolasa puede distraerlos. Pulsa <b>P</b>']],
+  ruta:[[9,1],[18,1],[27,1],[32,2],[36,3],[46,3],[52,6],[58,3],[63,1],[73,1],[84,1],[93,1],[99,1],[103,1],[125,1],[129,1]], cruza:1, arena:2},
+ m=>{ m.suelo(0,29); m.c('1',2,1); m.pon('clima',0,0,{k:'niebla'}); m.pon('pajonal',8,1); m.pon('centinela',14,1,{r:2.5}); m.pon('pajonal',18,1); m.pon('centinela',24,1,{r:2.5}); m.tabla(12,4,3); m.estrellas([13,7]);
+  m.suelo(34,60,2); m.pon('pajonal',37,3); m.pon('centinela',43,3,{r:3}); m.bloque(50,52,3,4); m.pon('centinela',56,3,{r:2.5}); m.estrellas([31,6],[51,9]);
+  m.suelo(61,131); m.bloque(64,82,8,8); m.pon('companera',78,9); m.bloque(64,64,9,11,'▓'); m.estrellas([66,3]); m.pon('pajonal',65,1); m.pon('pajonal',73,1); m.pon('pajonal',81,1,{n:4}); m.pon('reten',87,1); m.pon('puerta',91,1,{id:'_p',n:5}); m.bloque(91,91,6,16,'▓'); m.pon('zapador',94,1,{id:'_p',i:3});
+  m.pon('emboscada',102,1,{x2:123,aviso:'¡Nos descubrieron! Resiste',olas:[[['soldado',108,1],['soldado',117,1,{dir:1}]],[['fusilero',120,1],['soldado',106,1,{dir:1}]],[['soldado',119,1],['fusilero',107,1,{dir:1}],['soldado',114,1]]]}); m.tabla(107,3); m.tabla(115,3); m.estrellas([112,7]);
+  m.c('F',129,1); m.puntos([61,1],[96,1],[99,1],[126,1]); }),
+
+nwNivel({ley:2,id:'pb3',title:'Amanece en la ladera',alto:22,ancho:142,meta:120,luz:'manana',mec:'Dos filas que se turnan',
+  cuento:['Mañana del 24 de mayo, a más de tres mil metros de altura. Los realistas suben desde Quito a cortarles el paso.','Un fusil de esa época tarda muchísimo en recargar. El truco es viejo: <b>mientras una fila recarga, la otra dispara</b>.'],
+  tabs:[[2,'Fila A','#2f5fa8'],[3,'Fila B','#b23a26']], blocks:[...NW_BASE3,'nw_disparar'],
+  reto:'Solo dispara la fila A, y mientras recarga los de enfrente se recuperan. Haz que las filas <b>se turnen con mensajes</b> hasta llenar la barra de presión.',
+  hint:'Fila A: «al hacer clic» enviar turno A. Y «al recibir turno A»: disparar, esperar 1.5, enviar turno B. Fila B: «al recibir turno B»: disparar, esperar 1.5, enviar turno A.',
+  fabrica:[[],[],[NW_SIEMPRE(B('nw_disparar'))],[]],
+  
+  avisos:[[0,30,'Cuando la línea se pone roja, dispara. <b>X</b> devuelve la bala'],[31,60,'¡Granadas! La marca del piso avisa dónde caen'],[72,98,'Dos filas, una recarga lenta. Pulsa <b>P</b> y haz que se turnen'],[100,118,'Al barril, un sablazo… ¡y corre!'],[119,140,'Fuego: se cruza con <b>C</b>']],
+  ruta:[[9,1],[16,2],[21,5],[28,5],[35,3],[41,3],[45,8],[48,10],[53,10],[62,10],[70,1],[78,1],[92,1],[99,1],[108,1],[116,1],[122,3],[129,3],[139,3]], cruza:2},
+ m=>{ m.suelo(0,18); m.c('1',2,1); m.pon('fusilero',15,1); m.tabla(8,3); m.estrellas([9,6]); m.bloque(17,18,1,1); m.suelo(19,30,4); m.pon('fusilero',28,5); m.pon('soldado',24,5); m.pon('pajonal',20,5);
+  m.suelo(34,46,2); m.pon('mortero',34,3,{x2:62,cada:125}); m.pon('soldado',40,3); m.bloque(47,56,-1,9); m.bloque(43,43,6,12); m.estrellas([44,14]); m.pon('fusilero',54,10); m.suelo(57,64,9); m.estrellas([66,8]);
+  m.suelo(65,117); m.pon('fila',75,1,{ropa:'A'}); m.pon('fila',79,1,{ropa:'B',i:3}); m.pon('mortero',84,1,{x2:93,cada:150}); m.pon('puerta',95,1,{id:'_l',n:5}); m.bloque(95,95,6,20,'▓'); m.pon('linea',98,1,{id:'_l'}); m.estrellas([88,5]);
+  m.bloque(111,113,1,20,'▒'); m.pon('barril',109,1); m.pon('soldado',105,1);
+  m.suelo(118,141,2); m.pon('llama',124,3); m.pon('soldado',130,3); m.pon('fusilero',135,3); m.tabla(129,5); m.c('F',139,3); m.puntos([35,3],[70,1],[102,1],[119,3]); }),
+
+nwNivel({ley:2,id:'pb4',title:'¡Llega el Albión!',alto:18,ancho:140,meta:120,luz:'humo',mec:'La mula, el vigía y los cañones',
+  cuento:['La batalla se complica: a los patriotas se les acaba la <b>munición</b>.','El batallón <b>Albión</b> viene atrás con el parque, en mulas. Tiene que pasar justo por donde barren los cañones.'],
+  tabs:[[2,'Vigía','#e5a93b'],[3,'Mula','#8a6a4a']], blocks:[...NW_BASE3,'nw_callaron','nw_tramo'],
+  reto:'El vigía grita «avanzar» a cada rato, sin mirar. Haz que avise <b>solo si los cañones callaron</b>. La mula avanza 7 casillas: justo hasta el siguiente techo.',
+  hint:'En la pestaña Vigía, dentro de «por siempre»: «si ¿los cañones callaron? entonces» enviar mensaje avanzar. Quita el «esperar 1».',
+  fabrica:[[],[],[NW_SIEMPRE(NW_TX('avanzar'),NW_ESP(1))],[NW_RX('avanzar',B('nw_tramo',{n:7}))]],
+  
+  avisos:[[0,34,'¡Corre entre las piedras! De roca en roca'],[40,80,'Bajo techo no pega. La mula necesita <b>tu aviso</b>: pulsa <b>P</b>'],[84,104,'Con <b>↓ + X</b> rebotas sobre las rocas que ruedan'],[106,128,'¡A defender la munición!']],
+  ruta:[[9,1],[15,4],[21,7],[27,7],[33,4],[40,1],[47,1],[54,1],[61,1],[68,1],[75,1],[82,1],[90,3],[97,5],[103,5],[107,5],[127,5],[136,5]], cruza:1, arena:3},
+ m=>{ m.suelo(0,11); m.c('1',2,1); m.pon('soldado',8,1); m.bloque(14,16,-1,3); m.bloque(20,22,-1,6); m.pon('murcielago',18,7,{r:2}); m.bloque(26,28,-1,6); m.pon('fusilero',27,7); m.pon('teja',30,5,{n:2}); m.pon('teja',33,3,{n:2}); m.estrellas([18,9],[31,9]);
+  m.suelo(37,84); for(const x of [47,54,61,68,75]) m.pon('refugio',x,1); m.pon('bateria',44,1,{x2:77}); m.pon('mula',47,1,{i:3,id:'_m',meta:75}); m.bloque(40,42,4,4); m.pon('vigia',41,5); m.estrellas([58,6]); m.pon('puerta',80,1,{id:'_m',n:5}); m.bloque(80,80,6,16,'▓');
+  m.suelo(85,93,2); m.suelo(94,139,4); m.pon('rodador',100,5,{cada:120,v:3.4,xf:84}); m.tabla(89,5,2); m.estrellas([90,9]);
+  m.pon('emboscada',106,5,{x2:127,aviso:'¡Protege la munición! Vence a todos',olas:[[['soldado',112,5],['fusilero',123,5]],[['soldado',110,5,{dir:1}],['soldado',122,5],['murcielago',116,8,{r:3}]],[['fusilero',110,5,{dir:1}],['fusilero',124,5],['soldado',117,5]]]}); m.tabla(111,7); m.tabla(119,7); m.estrellas([116,11]);
+  m.c('F',136,5); m.puntos([38,1],[82,1],[95,5],[103,5],[130,5]); }),
+
+nwNivel({ley:2,id:'pb5',title:'El último cañón',alto:14,ancho:26,luz:'humo',jefeNw:true,mec:'La batería realista',
+  cuento:['Es casi mediodía. Solo falta callar el <b>gran cañón</b>.','A Abdón ya lo hirieron cuatro veces. No quiere retirarse.'],
+  fin:'<h3>¡Quito es libre!</h3><p>Los realistas se refugian en el Panecillo. Sucre les ofrece rendirse con honor, y el <b>25 de mayo de 1822</b> firman la capitulación.</p><p>Esto pasó de verdad: Sucre escribió que el teniente Calderón recibió <b>cuatro heridas</b> y nunca quiso retirarse. Murió dos semanas después, en Quito. Los fuegos, las canastas y los saltos los inventamos para el juego.</p>',
+  tabs:[[1,'Fila A','#2f5fa8'],[2,'Fila B','#b23a26'],[3,'Fila C','#e5a93b']], blocks:[...NW_BASE3,'nw_disparar'],
+  reto:'Estas filas tardan <b>casi 6 segundos</b> en recargar: dos no alcanzan. Haz una <b>cadena de tres</b>: A avisa a B, B avisa a C y C avisa a A.',
+  hint:'Cada fila: «al recibir» su turno: disparar, esperar 1.5, enviar el turno de la siguiente. Y la fila A empieza todo: «al hacer clic», enviar turno A.',
+  fabrica:[[],[NW_SIEMPRE(B('nw_disparar'))],[],[]],
+   avisos:[], ruta:[]},
+ m=>{ m.suelo(0,25); m.c('1',9,1); m.pon('clima',0,0,{k:'humo'}); m.pon('fila',1,1,{ropa:'A',i:1,rec:330}); m.pon('fila',3,1,{ropa:'B',i:2,rec:330}); m.pon('fila',5,1,{ropa:'C',i:3,rec:330}); m.tabla(9,3,3); m.pon('canon',19,1,{cuento:true,vidas:6}); m.puntos([9,1]); }),
+
+nwNivel({ley:2,id:'pbr',title:'El simulacro',alto:14,ancho:26,luz:'manana',jefeNw:true,revancha:true,mec:'Programa tú la batería',
+  cuento:['Un ejército también entrena. En este simulacro, el cañón obedece <b>tu programa</b>.','Hazlo difícil… y después intenta vencerlo.'],
+  tabs:[[2,'El cañón','#5b5562']], blocks:[...NW_BASE3,'n_irx','nw_granada','nw_rasa','nw_metralla','nw_lluvia','n_dist','nw_alto','nw_vida','nw_energia','sisino','op_lt','op_gt','op_and','op_or','op_rand'],
+  reto:'Así viene: dispara y descansa. <b>Mejóralo.</b> Cada ataque gasta energía (granadas 15, bala rodando 15, metralla 25, lluvia 35) y se recupera sola. Sin órdenes, se duerme.',
+  hint:'Una idea: «si distancia al jugador < 7», metralla; si no, granadas. El cañón también se mueve: caminar hasta x 14.',
+  fabrica:[[],[],[NW_SIEMPRE(B('nw_rasa'),NW_ESP(2))]],  avisos:[], ruta:[]},
+ m=>{ m.suelo(0,25); m.c('1',5,1); m.tabla(8,3,3); m.pon('canon',19,1,{vidas:4}); m.puntos([5,1]); }),
+]);
+/* =========================================================
+   ÑAWPA · BATALLA DE PICHINCHA: DIBUJO. PROVISIONAL, hecho con código, hasta tener el arte del profesor.
+   Los uniformes están inspirados en la época, no son una copia exacta: azul = patriotas, blanco y rojo = realistas (para distinguirlos rápido).
+   ========================================================= */
+{ const TI=(p,j,l)=>({piedra:p,junta:j,losa:l,cerro:1}), cafe=['#8f7350','#86694a','#9a7d58','#7f6446'];
+  Object.assign(NW_LUZ,{ tormenta:{capa:'#4a5a8c',mundo:'#7d8abf',dy:120,...TI(cafe,'#574430','#6f8a4a')}, neblina:{capa:'#b9cbd6',mundo:'#cddae0',dy:100,...TI(cafe,'#574430','#8a9c5c')},
+    manana:{capa:'#ffe3bd',dy:110,...TI(cafe,'#5f4a33','#93a653')}, humo:{capa:'#dba98a',mundo:'#ecc9ae',dy:116,...TI(cafe,'#574430','#8f9a50')} }); }
+
+/* ---------- la ladera: tierra, roca y pajonal ---------- */
+const nwCasilla3=nwCasilla;
+nwCasilla=function(ch,x,y,c,r){
+  if(level.ley!==2) return nwCasilla3(ch,x,y,c,r);
+  const L=NW_LUZ[level.luz], es=(a,b)=>'#▒▓'.includes(at(a,b)||'.')||a<0||a>=GW||b>=GH, libre=!es(c,r-1), moj=ch==='▓', raj=ch==='▒', R=k=>nwRnd(c,r,k);
+  let h=0; while(h<5&&es(c,r-1-h)) h++;
+  ctx.fillStyle=moj?['#4d5b6e','#465468'][(c+r)%2]:raj?'#a88a60':L.piedra[Math.floor(R(1)*4)]; ctx.fillRect(x,y,T+.6,T+.6);
+  ctx.fillStyle=moj?'rgba(20,28,48,.3)':'rgba(60,40,22,.26)'; ctx.beginPath(); ctx.moveTo(x,y+12+R(2)*9); ctx.quadraticCurveTo(x+20,y+8+R(3)*22,x+T,y+14+R(4)*9); ctx.lineTo(x+T,y+22+R(5)*10); ctx.quadraticCurveTo(x+20,y+18+R(6)*18,x,y+24+R(7)*8); ctx.fill();
+  if(moj){ ctx.strokeStyle='rgba(205,228,250,.55)'; ctx.lineWidth=2; for(let k=0;k<2;k++){ const q=x+7+R(k+8)*26, w=y+4+R(k+10)*14; nwLin(q,w,q-2,w+12+R(k+12)*8); } }
+  else for(let k=0;k<2;k++) if(R(k+8)<.6){ ctx.fillStyle=k?'rgba(255,236,200,.3)':'#a99c88'; ctx.beginPath(); ctx.ellipse(x+7+R(k+10)*26,y+9+R(k+12)*24,3+R(k+14)*4,2.4+R(k+15)*3,.3,0,7); ctx.fill(); }
+  if(h>0){ ctx.fillStyle=`rgba(40,26,32,${Math.min(.42,h*.085)})`; ctx.fillRect(x,y,T+.6,T+.6); }
+  ctx.strokeStyle=NW_TINTA; ctx.lineWidth=2.4; ctx.lineCap='round'; const q=k=>x+k;
+  for(const [s,a] of [[-1,1.4],[1,T-1.4]]) if(!es(c+s,r)){ ctx.beginPath(); ctx.moveTo(q(a),y); ctx.quadraticCurveTo(q(a)-s*(1+R(20)*5),y+20,q(a),y+T); ctx.stroke(); if(!moj&&!raj){ ctx.strokeStyle='rgba(255,236,200,.5)'; ctx.lineWidth=2.6; nwLin(q(a)-s*5,y+6,q(a)-s*5,y+15); nwLin(q(a)-s*5,y+25,q(a)-s*5,y+33); ctx.strokeStyle=NW_TINTA; ctx.lineWidth=2.4; } }   // muescas claras = se puede agarrar
+  if(!es(c,r+1)) nwLin(x,y+T-1,x+T,y+T-1);
+  if(raj){ ctx.lineWidth=2.6; ctx.beginPath(); ctx.moveTo(x+20,y); ctx.lineTo(x+12+R(1)*14,y+13); ctx.lineTo(x+23,y+22); ctx.lineTo(x+9+R(3)*18,y+T); ctx.moveTo(x+23,y+22); ctx.lineTo(x+37,y+28); ctx.moveTo(x+14,y+13); ctx.lineTo(x+2,y+18); ctx.stroke(); return; }
+  if(!libre) return;
+  if(moj){ ctx.fillStyle='#7f93ab'; ctx.fillRect(x,y-2,T+.6,7); ctx.strokeStyle=NW_TINTA; nwLin(x,y-2,x+T,y-2); return; }
+  const a=es(c-1,r)?0:-5, b=T+(es(c+1,r)?0:5); ctx.fillStyle=L.losa; ctx.beginPath(); ctx.moveTo(x+a,y-3); ctx.lineTo(x+b+.6,y-3); ctx.lineTo(x+b+.6,y+7); for(let k=4;k>=0;k--) ctx.quadraticCurveTo(x+a+(b-a)*(k+.5)/5,y+13+R(k+20)*7,x+a+(b-a)*k/5,y+7); ctx.closePath(); ctx.fill(); ctx.lineWidth=1.6; ctx.stroke();
+  ctx.fillStyle='rgba(255,250,200,.35)'; ctx.fillRect(x+a+1,y-2,b-a-2,3); ctx.lineWidth=2.4; nwLin(x+a,y-3,x+b,y-3);
+  if(R(9)<.55){ const g=6+R(5)*26; ctx.lineWidth=2.1; for(const [d,hh,co] of [[-8,10,'#a89a4a'],[-4,16,'#c9b65e'],[0,19,'#dcc97a'],[4,15,'#b8a650'],[8,9,'#a89a4a']]){ ctx.strokeStyle=co; ctx.beginPath(); ctx.moveTo(x+g,y-3); ctx.quadraticCurveTo(x+g+d*.3,y-3-hh*.6,x+g+d,y-3-hh); ctx.stroke(); } }
+};
+
+/* ---------- soldados ---------- */
+const NW_ROPA={ real:{c:'#efe7d6',s:'#c5392e',p:'#8d8f9c',g:'#2b2030',gs:'#c5392e'}, pat:{c:'#2f5fa8',s:'#e5a93b',p:'#efe7d6',g:'#2b2030',gs:'#e5a93b'}, albion:{c:'#b8322a',s:'#f7efe0',p:'#efe7d6',g:'#2b2030',gs:'#f7efe0'}, zap:{c:'#2D7D7B',s:'#e5a93b',p:'#8a6a4a',g:'#8a6a4a',gs:'#e5a93b'} };
+/* o: x, y (pies), f (lado), paso, r (ropa), arma, ang, mar, piel, trenza */
+function nwTropa(q){
+  const R=q.r, pa=q.paso?Math.sin(q.paso)*.6:0; ctx.fillStyle='rgba(40,24,30,.22)'; if(!q.aire){ ctx.beginPath(); ctx.ellipse(q.x,q.y,14,3,0,0,7); ctx.fill(); }
+  ctx.save(); ctx.translate(q.x,q.y); ctx.scale(q.f||1,1); if(q.incl) ctx.rotate(q.incl);
+  for(const s of [-1,1]){ ctx.save(); ctx.translate(s*3.4,-17); ctx.rotate(-pa*s); ctx.fillStyle=R.p; rr(-3.8,-1,7.6,12,2); ctx.fill(); nwTrazo(1.8); ctx.fillStyle='#2b2030'; rr(-4,9,10,8,2.4); ctx.fill(); nwTrazo(1.6); ctx.restore(); }
+  if(q.trenza){ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=7; ctx.beginPath(); ctx.moveTo(-7,-40); ctx.quadraticCurveTo(-15,-33,-11,-24); ctx.stroke(); ctx.strokeStyle='#33231c'; ctx.lineWidth=4; ctx.stroke(); }
+  nwForma(R.c,()=>{ ctx.moveTo(-9,-35); ctx.lineTo(9,-35); ctx.lineTo(10,-15); ctx.lineTo(-13,-12); },2.2); ctx.strokeStyle=R.s; ctx.lineWidth=3; nwLin(-8,-33,8,-18); ctx.fillStyle=R.s; ctx.fillRect(-9,-19,18,3.4); ctx.fillRect(-7,-37,14,4);
+  nwElip(q.piel||'#cf9465',1.5,-43,8.6,8.6); nwOjos([5.5],-43,2.6,q.mar); if(!q.trenza){ ctx.strokeStyle='#3a261c'; ctx.lineWidth=2; nwLin(4,-38.5,9,-38.5); }
+  nwForma(R.g,()=>{ ctx.moveTo(-8,-48); ctx.lineTo(-8.5,-62); ctx.lineTo(9.5,-62); ctx.lineTo(9,-48); },2.2); ctx.fillStyle=R.gs; ctx.fillRect(-7.5,-52,16,3); circ(1,-57,2.6); ctx.fill(); nwForma(R.gs,()=>{ ctx.moveTo(-1,-62); ctx.lineTo(1,-71); ctx.lineTo(4,-62); },1.6); ctx.strokeStyle=NW_TINTA; ctx.lineWidth=2.6; nwLin(7,-48,14,-47);
+  const a=q.ang??-.9; ctx.save(); ctx.translate(2,-29); ctx.rotate(a); if(q.arma==='fusil'){ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=7; nwLin(-8,2,20,0); ctx.strokeStyle='#8a5a2e'; ctx.lineWidth=4; nwLin(-8,2,20,0); ctx.strokeStyle=NW_TINTA; ctx.lineWidth=4; nwLin(18,0,36,0); ctx.strokeStyle='#c9ccd6'; ctx.lineWidth=2; nwLin(18,0,36,0); }
+  else if(q.arma==='corneta'){ ctx.strokeStyle='#e5a93b'; ctx.lineWidth=4; nwLin(6,0,20,0); nwForma('#e5a93b',()=>{ ctx.moveTo(18,-3); ctx.lineTo(30,-9); ctx.lineTo(30,9); ctx.lineTo(18,3); },1.8); }
+  else if(q.arma==='olla'){ nwElip('#8d8f9c',18,0,8,8); }
+  else if(q.arma==='pico'){ ctx.strokeStyle='#8a5a2e'; ctx.lineWidth=4; nwLin(-4,0,26,0); ctx.strokeStyle='#c9ccd6'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(14,0,14,-.8,.8); ctx.stroke(); }
+  else if(q.arma==='lente'){ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=8; nwLin(4,0,24,0); ctx.strokeStyle='#e5a93b'; ctx.lineWidth=5; nwLin(4,0,24,0); }
+  else if(q.arma==='farol'){ ctx.strokeStyle='#8a5a2e'; ctx.lineWidth=3; nwLin(0,0,18,0); }
+  ctx.strokeStyle=NW_TINTA; ctx.lineWidth=8; nwLin(-1,2,9,1); ctx.strokeStyle=R.c; ctx.lineWidth=5; nwLin(-1,2,8,1); nwElip(q.piel||'#cf9465',10,1,3.2,3.2,0,1.5); ctx.restore(); ctx.restore();
+}
+const nwT=(o,r,e)=>nwTropa({x:nwCx(o),y:o.y+o.h,f:o.nw?o.facing:o.dir,r:NW_ROPA[r],mar:o.mareo>0,...e}), nwPasito=o=>o.mareo>0?0:frame*.2+(o.x0||0);
+D.soldado.draw=o=>{ nwT(o,'real',{arma:'fusil',ang:-.12,paso:nwPasito(o)}); if(o.mareo>0) dizzyStars(nwCx(o),o.y-20,16); };
+D.fusilero.draw=o=>{ const ap=o.k>=70&&!(o.mareo>0), x=nwCx(o)+o.dir*38, y=o.y+17; if(ap){ ctx.strokeStyle=`rgba(226,68,58,${.35+.4*Math.abs(Math.sin(o.k*.3))})`; ctx.lineWidth=2.6; ctx.setLineDash([9,7]); nwLin(x,y,x+o.dir*330,y); ctx.setLineDash([]); nwExclama(nwCx(o),o.y-38); } nwT(o,'real',{arma:'fusil',ang:ap?.02:o.k?-1.1:-.7}); if(o.mareo>0) dizzyStars(nwCx(o),o.y-20,16); };
+D.centinela.atras=o=>{ if(o.mareo>0||o.alerta>0) return; const x=nwCx(o)+o.dir*18, y=o.y+18, l=o.ve*T, g=ctx.createLinearGradient(x,0,x+o.dir*l,0); g.addColorStop(0,`rgba(255,${o.vio?120:214},${o.vio?70:120},.5)`); g.addColorStop(1,'rgba(255,214,120,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x+o.dir*l,y-34); ctx.lineTo(x+o.dir*l,o.y+o.h); ctx.closePath(); ctx.fill(); };
+D.centinela.draw=o=>{ const c=o.alerta>0; nwT(o,'real',{arma:c?'fusil':'farol',ang:c?-.1:0,paso:o.vio||o.pau?0:nwPasito(o)}); if(!c){ const x=nwCx(o)+o.dir*21, y=o.y+20; nwElip('#ffd98a',x,y,5,7,0,2); nwBrillo(x,y,70,'rgba(255,200,100,.7)'); } if(o.mareo>0) dizzyStars(nwCx(o),o.y-20,16); else if(c) nwExclama(nwCx(o),o.y-38); else if(o.vio>0) nwLetreroN(nwCx(o),o.y-32,'?'); };
+D.reten.atras=o=>{ if(o.va!=null) return; if(!o.mira) return; const x=o.x-6, y=o.y+12, l=10*T, g=ctx.createLinearGradient(x,0,x-l,0); g.addColorStop(0,`rgba(255,${o.vio?110:214},${o.vio?60:120},.55)`); g.addColorStop(1,'rgba(255,214,120,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-l,y-46); ctx.lineTo(x-l,o.y+o.h); ctx.closePath(); ctx.fill(); };
+D.reten.draw=o=>{ const x=nwCx(o), y=o.y+o.h, p=o.anda?frame*.25:0; for(const [d,k] of [[24,2],[-2,1],[-26,0]]) nwTropa({x:x+d,y,f:o.dir,r:NW_ROPA.real,arma:k?'fusil':'farol',ang:k?-.15:0,paso:p?p+k:0}); const fx=x-26+o.dir*21; nwElip('#ffd98a',fx,o.y+20,6,8,0,2); nwBrillo(fx,o.y+20,100,'rgba(255,200,100,.75)'); if(o.va!=null&&!o.vuelto) nwLetreroN(x,o.y-32,'¿Qué fue eso?'); else if(o.vio>0) nwLetreroN(x,o.y-32,'?'); };
+D.huida.draw=o=>{ ctx.globalAlpha=Math.min(1,(80-o.k)/20); nwTropa({x:nwCx(o),y:o.y+o.h,f:o.dir,r:NW_ROPA.real,ang:-2.1,paso:o.k*.6,aire:o.vy!==0,incl:.12}); ctx.globalAlpha=1; };
+D.corneta.draw=o=>{ const t=o.envT!=null&&lt-o.envT<40; nwT(o,'pat',{arma:'corneta',ang:t?-.35:.5}); if(t) nwLetreroN(nwCx(o)+34,o.y-18-(lt-o.envT)*.5,'♪'); };
+D.vigia.draw=o=>nwT(o,'albion',{arma:'lente',ang:-.25,f:1}); D.zapador.draw=o=>nwT(o,'zap',{arma:'pico',ang:o.ab>0?-.2+Math.sin(frame*.3)*.4:-1,f:-1});
+D.companera.draw=o=>nwT(o,'pat',{arma:'olla',trenza:1,piel:'#d9a273',ang:o.ruT!=null&&lt-o.ruT<34?-.6+Math.sin(lt*.9)*.8:.6,paso:o.moving?o.walkT*.3:0});
+D.fila.draw=o=>{ const R={A:NW_ROPA.pat,B:{...NW_ROPA.pat,c:'#8e2f3f'},C:{...NW_ROPA.pat,c:'#b98527'}}[o.ropa]||NW_ROPA.pat, x=nwCx(o), y=o.y+o.h, re=lt<o.lista; for(const [k,d] of [[0,-28],[1,0],[2,28]]) nwTropa({x:x+d,y,f:1,r:R,arma:'fusil',ang:o.ap?0:re?-1.25+Math.sin(frame*.2+k)*.12:-.6});
+  ctx.fillStyle='#1d1733'; rr(x-34,y+7,68,9,4); ctx.fill(); ctx.fillStyle=re?'#e58a3b':'#79c267'; rr(x-32,y+9,64*(1-(o.recarga||0)),5,2); ctx.fill(); nwLetreroN(x,y+32,'Fila '+o.ropa); };
+D.linea.draw=o=>{ const x=nwCx(o), y=o.y+o.h, a=o.agach>0; for(const d of [-34,0,34]){ ctx.save(); if(a){ ctx.beginPath(); ctx.rect(x-90,y-90,180,92); ctx.clip(); ctx.translate(0,24); } nwTropa({x:x+d,y,f:-1,r:NW_ROPA.real,arma:'fusil',ang:a?-1.2:0}); ctx.restore(); } nwSacosT(x-54,y,3); nwBarraP(x,o.y-60,o); if(o.bubbleT>0&&o.bubble) nwLetreroN(x,o.y-78,o.bubble); };
+function nwSacosT(x,y,n){ for(let k=0;k<n;k++){ nwElip('#cdb283',x+16+k*34,y-9,20,10); if(k<n-1) nwElip('#d9c194',x+33+k*34,y-24,20,10); } }
+function nwBarraP(x,y,o){ ctx.fillStyle='#1d1733'; rr(x-64,y,128,16,5); ctx.fill(); ctx.strokeStyle='#e5a93b'; ctx.lineWidth=2; ctx.stroke(); ctx.fillStyle=o.presion>60?'#e2443a':'#e5a93b'; rr(x-61,y+3,Math.max(3,122*o.presion/100),10,3); ctx.fill(); }
+D.mula.draw=o=>{ D.burro.draw(o); const x=nwCx(o), y=o.y; for(const s of [-20,16]){ ctx.fillStyle='#a9743f'; rr(x+s-15,y-18,32,22,3); ctx.fill(); nwTrazo(2.2); ctx.fillStyle='#e5a93b'; ctx.fillRect(x+s-14,y-10,30,4); } };
+D.montacarga.draw=o=>{ const x=nwCx(o), y=Math.max(camY-20,o.y-420); nwSoga(x,y,x,o.y-44); nwSoga(x,o.y-44,o.x+4,o.y+4); nwSoga(x,o.y-44,o.x+o.w-4,o.y+4); ctx.fillStyle='#b98f55'; rr(o.x,o.y+2,o.w,28,8); ctx.fill(); nwTrazo(2.6); ctx.strokeStyle='#7d5a30'; ctx.lineWidth=2; for(let k=10;k<o.w;k+=12) nwLin(o.x+k,o.y+5,o.x+k-7,o.y+27); nwMadera(o.x-3,o.y,o.w+6,8); };
+D.refugio.atras=o=>{ const y=o.y+o.h; for(const s of [8,o.w-8]) nwPalo(o.x+s,o.y+12,y); ctx.fillStyle='rgba(40,26,32,.28)'; ctx.fillRect(o.x+10,o.y+18,o.w-20,o.h-18); };
+D.refugio.frente=o=>{ nwMadera(o.x-8,o.y+4,o.w+16,14); nwSacosT(o.x-2,o.y+6,3); };
+D.bateria.atras=o=>{ if(o.k<NW_BAT.aviso) return; const a=.35+.35*Math.abs(Math.sin(frame*.3)); for(const x of o.m){ if(x<camX-60||x>camX+W+60) continue; ctx.fillStyle=`rgba(226,68,58,${a})`; ctx.beginPath(); ctx.ellipse(x,nwPiso(o.cy),28,6,0,0,7); ctx.fill(); if(o.k>NW_BAT.calla-26&&!o.cae.has(o.m.indexOf(x))){ const u=(NW_BAT.calla+(o.m.indexOf(x)*17)%46-o.k)*8; nwElip('#33303c',x,nwPiso(o.cy)-12-u,10,10,0,2); } } };
+D.bateria.frente=o=>{ const p=nwYo(); if(nwCx(p)<(o.cx-3)*T||nwCx(p)>(o.x2+3)*T) return; const c=o.k<NW_BAT.aviso, n=o.k<NW_BAT.calla&&!c; nwLetreroN(camX+W/2,camY+92,c?'Los cañones callan':n?'¡Van a disparar!':'¡BUM! ¡A cubierto!'); };
+D.marca.atras=o=>{ const a=.4+.4*Math.abs(Math.sin(o.k*.3)); ctx.fillStyle=`rgba(226,68,58,${a})`; ctx.beginPath(); ctx.ellipse(o.mx,o.y,28,7,0,0,7); ctx.fill(); ctx.strokeStyle='#ffd98a'; ctx.lineWidth=2; ctx.stroke(); };
+D.barril.draw=o=>{ const x=nwCx(o), y=o.y+o.h, pr=o.mecha>0&&o.mecha%10<5; ctx.fillStyle=pr?'#ff9a6b':'#a9743f'; rr(o.x+1,o.y,o.w-2,o.h,8); ctx.fill(); nwTrazo(); ctx.fillStyle='#5b5562'; ctx.fillRect(o.x+1,o.y+8,o.w-2,4); ctx.fillRect(o.x+1,y-12,o.w-2,4); ctx.fillStyle='#ffd04a'; circ(x,y-19,6); ctx.fill(); nwTrazo(1.6); if(o.mecha) nwBrillo(x,o.y-6,70,'rgba(255,170,70,.9)'); };
+D.pajonal.frente=o=>{ const p=nwYo(), oc=nwOculto(p)&&nwCx(p)>o.x&&nwCx(p)<o.x+o.w, y=o.y+o.h; ctx.lineCap='round'; for(let k=0;k<o.n*13;k++){ const x=o.x+(k+.5)*T/13, h=38+nwRnd(k,o.cx,3)*24, d=Math.sin(frame*.03+k*.4+(oc?frame*.05:0))*4+(nwRnd(k,o.cx,4)-.5)*14; ctx.strokeStyle=oc?['#a6c46a','#c9dc8c','#8aa853'][k%3]:['#b8a650','#dcc97a','#94863f'][k%3]; ctx.lineWidth=3.4; ctx.beginPath(); ctx.moveTo(x,y); ctx.quadraticCurveTo(x+d*.2,y-h*.6,x+d,y-h); ctx.stroke(); } if(oc) nwLetreroN(o.x+o.w/2,o.y-20,'Escondido'); };
+D.clima.frente=o=>{ if(o.k==='lluvia'){ ctx.strokeStyle='rgba(200,222,250,.42)'; ctx.lineWidth=1.8; ctx.beginPath(); for(let k=0;k<90;k++){ const x=camX+((k*97-frame*3)%(W+80)+W+80)%(W+80)-40, y=camY+(k*61+frame*(13+k%4))%(H+60)-30; ctx.moveTo(x,y); ctx.lineTo(x-4,y+17); } ctx.stroke(); return; }
+  const hu=o.k==='humo'; for(let k=0;k<9;k++){ const x=camX+((k*173+frame*(.35+k%3*.2)-camX*.3)%(W+500)+W+500)%(W+500)-250, y=camY+(hu?300:170)+k%4*62, r=170+k%3*50, g=ctx.createRadialGradient(x,y,0,x,y,r), c=hu?'236,220,205':'214,226,232'; g.addColorStop(0,`rgba(${c},${hu?.2:.34})`); g.addColorStop(1,`rgba(${c},0)`); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r); } };
+NWF.bala=f=>{ ctx.strokeStyle=f.mio?'rgba(255,240,170,.8)':'rgba(255,150,90,.75)'; ctx.lineWidth=5; ctx.lineCap='round'; nwLin(f.x-f.vx*3,f.y-f.vy*3,f.x,f.y); nwElip('#4b4658',f.x,f.y,f.r-1,f.r-1,0,2); };
+NWF.granada=f=>{ nwBrillo(f.x,f.y,46,f.mio?'rgba(255,240,170,.8)':'rgba(255,130,50,.7)'); nwElip('#33303c',f.x,f.y,f.r,f.r,0,2.4); ctx.fillStyle='rgba(255,255,255,.35)'; circ(f.x-4,f.y-5,3); ctx.fill(); ctx.fillStyle=f.t%6<3?'#ffd04a':'#ff7a2e'; circ(f.x+5,f.y-f.r-3,4.5); ctx.fill(); };
+NWF.canon=f=>{ ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.x/14); nwElip('#33303c',0,0,f.r,f.r,0,2.6); ctx.fillStyle='rgba(255,255,255,.4)'; circ(-5,-5,3.4); ctx.fill(); ctx.restore(); if(f.t%3===0) parts.push({x:f.x,y:f.y+f.r,vx:-f.vx*.2,vy:-1.4,life:16,color:'#b8a78c',size:4}); };
+
+/* ---------- el gran cañón ---------- */
+D.canon.draw=o=>{ const x=nwCx(o), y=o.y+o.h, f=o.facing||-1, av=o.pose==='avisa', re=o.disT!=null&&lt-o.disT<16?(16-(lt-o.disT)):0, cl=o.clav>0, go=o.inv>0&&o.golT!=null&&lt-o.golT<80&&Math.floor(o.inv/4)%2; if(go) ctx.globalAlpha=.6;
+  if(!o.adios) for(const d of [34,58]) nwTropa({x:x-f*d,y,f,r:NW_ROPA.real,ang:cl?-2.2+Math.sin(frame*.3)*.2:av?-1.6:.4,mar:cl}); else { nwTropa({x:x-f*50,y,f,r:NW_ROPA.real,ang:-1.2}); ctx.save(); ctx.translate(x-f*36,y-62); ctx.strokeStyle='#8a5a2e'; ctx.lineWidth=4; nwLin(0,30,0,-46); const v=Math.sin(frame*.1)*5; nwForma('#fffdf5',()=>{ ctx.moveTo(0,-46); ctx.quadraticCurveTo(f*22,-52+v,f*46,-44); ctx.lineTo(f*46,-14); ctx.quadraticCurveTo(f*22,-22+v,0,-14); },2.2); ctx.restore(); }
+  ctx.save(); ctx.translate(x-f*re*.8+(av?Math.sin(lt*1.5)*2:0),y); ctx.scale(f,1); ctx.save(); ctx.translate(-4,-36); ctx.rotate(o.adios?.2:-.12); nwForma('#5b4a3a',()=>{ ctx.moveTo(-46,28); ctx.lineTo(-30,4); ctx.lineTo(24,6); ctx.lineTo(20,20); },2.6);
+  nwForma(cl?'#8a6a4a':'#a87b2e',()=>{ ctx.moveTo(-34,-13); ctx.quadraticCurveTo(-46,0,-34,14); ctx.lineTo(56,10); ctx.lineTo(56,-11); },3); ctx.fillStyle='#d9a94a'; ctx.fillRect(-20,-12,8,25); ctx.fillRect(18,-11,7,22); ctx.fillStyle='#e8c573'; ctx.fillRect(-30,-9,84,4); ctx.fillStyle='#c98f36'; rr(52,-15,12,30,4); ctx.fill(); nwTrazo(2.6); nwElip('#241a22',64,0,4,10,0,2); ctx.restore();
+  nwRueda(-22,-19,19,x*.05*f); nwRueda(20,-19,19,x*.05*f); ctx.restore(); if(re>6) nwBrillo(x+f*74,y-42,130,'rgba(255,180,80,.95)'); if(av) nwBrillo(x+f*66,y-42,60,'rgba(255,120,50,.8)');
+  if(o.escudo) for(let k=0;k<3;k++){ const q=x+f*(28+k*30)-14; ctx.fillStyle='#a5814c'; rr(q,y-42,30,42,5); ctx.fill(); nwTrazo(2.4); ctx.strokeStyle='#6f522c'; ctx.lineWidth=2; for(const h of [10,20,30]) nwLin(q+2,y-h,q+28,y-h); ctx.fillStyle='#7b5a38'; ctx.beginPath(); ctx.ellipse(q+15,y-42,14,6,0,0,7); ctx.fill(); nwTrazo(2); }
+  ctx.globalAlpha=1; if(o.escudo) nwBarraP(x,y-112,o); if(av) nwExclama(x,y-86); if(cl){ if(Math.floor(lt/12)%2) nwLetreroN(x,y-100,'¡AHORA!'); } };
+
+/* ---------- Abdón Calderón, con la bandera a la espalda ---------- */
+const nwRamon=drawRobot;
+drawRobot=function(p){
+  if(level.ley!==2) return nwRamon(p); if(p.inv>0&&Math.floor(p.inv/5)%2===0&&playing) ctx.globalAlpha=.45; const a0=ctx.globalAlpha;
+  const aire=!p.onGround, corre=!aire&&Math.abs(p.vx)>.4, t=p.marT>0?(18-p.marT)/18:-1, imp=p.impT>0, baja=t>=0&&p.abajo, f=p.walkT*.24, reb=aire&&p.rebT!=null&&lt-p.rebT<26, pa=p.pared, AZ='#2f5fa8', PI='#d9a273', oc=nwOculto(p);
+  if(!aire){ ctx.fillStyle='rgba(59,38,24,.24)'; ctx.beginPath(); ctx.ellipse(nwCx(p),p.y+p.h,15,3,0,0,7); ctx.fill(); }
+  (p.sombra||[]).forEach(([x,y],i,l)=>{ if(i%2) return; ctx.globalAlpha=.08+.2*i/l.length; nwElip('#5a86d6',x+p.w/2,y+p.h/2,18,26,.2,0); }); ctx.globalAlpha=a0;
+  if(p.silT!=null&&lt-p.silT<34){ const k=(lt-p.silT)/34; ctx.globalAlpha=1-k; ctx.fillStyle='#ffd98a'; ctx.font='800 24px '+NW_LETRA; ctx.textAlign='center'; ctx.fillText('♪',nwCx(p)+p.facing*(22+k*14),p.y-14-k*22); ctx.globalAlpha=a0; }
+  ctx.save(); ctx.translate(nwCx(p)+(pa?pa*2:0),p.y+p.h+1); ctx.scale((pa||p.facing)<0?-1:1,oc?.8:1); if(!aire&&!corre) ctx.scale(1,1+Math.sin(frame*.06)*.012); if(reb){ ctx.translate(0,-28); ctx.rotate((lt-p.rebT)/26*Math.PI*2); ctx.translate(0,28); } else if(imp) ctx.rotate(.3); else if(corre) ctx.rotate(.07); else if(baja){ ctx.translate(0,-26); ctx.rotate(.5); ctx.translate(0,26); }
+  /* bandera tricolor */
+  if(!oc){ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=4.6; nwLin(-5,-20,-14,-82); ctx.strokeStyle='#8a5a2e'; ctx.lineWidth=2.4; nwLin(-5,-20,-14,-82); const w=k=>Math.sin(frame*.16-k*1.1)*(2+k*1.6), l=30+Math.min(10,Math.abs(p.vx)*2); [['#f2c230',0,12],['#2f5fa8',12,6],['#d8362a',18,6]].forEach(([c,y,h])=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(-14+y*.14,-82+y); for(let k=1;k<=3;k++) ctx.lineTo(-14+y*.14-l*k/3,-82+y+w(k)); for(let k=3;k>=0;k--) ctx.lineTo(-14+y*.14-l*k/3,-82+y+h+w(k)*(k?1:0)); ctx.fill(); }); ctx.beginPath(); ctx.moveTo(-14,-82); for(let k=1;k<=3;k++) ctx.lineTo(-14-l*k/3,-82+w(k)); for(let k=3;k>=1;k--) ctx.lineTo(-11-l*k/3,-58+w(k)); ctx.lineTo(-11,-58); ctx.closePath(); nwTrazo(1.8); }
+  const g=corre?Math.sin(f)*.75:pa?.5:aire?(p.vy<1?.55:.3):0; for(const s of [-1,1]){ ctx.save(); ctx.translate(s*2.6,-20); ctx.rotate(-g*s); ctx.fillStyle=s<0?'#e4d6bd':'#f7efe0'; rr(-4,-1,8,13,3); ctx.fill(); nwTrazo(1.8); ctx.fillStyle='#2b2030'; rr(-4.2,9,10,11,2.4); ctx.fill(); nwTrazo(1.8); ctx.restore(); }
+  nwForma(AZ,()=>{ ctx.moveTo(-9,-42); ctx.lineTo(9,-42); ctx.lineTo(9.5,-19); ctx.lineTo(-13,-15); },2.2); ctx.strokeStyle='#f7efe0'; ctx.lineWidth=3; nwLin(-8,-40,8,-23); ctx.fillStyle='#d8362a'; ctx.fillRect(-7,-44,15,5); ctx.fillRect(-10,-23,19.5,4); ctx.fillStyle='#e5a93b'; for(const y of [-35,-29]){ circ(5,y,1.5); ctx.fill(); } nwElip('#e5a93b',-6,-41,5.5,3,.1,1.6);
+  nwElip(PI,2,-52,9.4,9.6); ctx.fillStyle='#2e1f19'; ctx.beginPath(); ctx.moveTo(-8,-57); ctx.lineTo(-2,-58); ctx.lineTo(-3,-49); ctx.lineTo(-7,-47); ctx.fill(); nwOjos([6.4],-53,2.9,false); ctx.strokeStyle='#2e1f19'; ctx.lineWidth=2; nwLin(3.6,-57.4,9.4,-57); ctx.strokeStyle='#7a4a34'; ctx.lineWidth=1.8; ctx.beginPath(); ctx.arc(7,-48.5,3,.2,2); ctx.stroke();
+  nwForma('#223b6e',()=>{ ctx.moveTo(-8,-58); ctx.lineTo(-9,-72); ctx.lineTo(11,-72); ctx.lineTo(10,-58); },2.2); ctx.fillStyle='#d8362a'; ctx.fillRect(-7.6,-62,17,3.6); nwElip('#e5a93b',2,-67,3,3,0,1.4); nwForma('#f7efe0',()=>{ ctx.moveTo(-1,-72); ctx.quadraticCurveTo(-3,-82,3,-85); ctx.quadraticCurveTo(6,-79,4,-72); },1.8); ctx.strokeStyle=NW_TINTA; ctx.lineWidth=3; nwLin(8,-58,16,-56.5);
+  const an=t>=0?(baja?1.5:t<.24?-2.3-t*2:-1.8+Math.min(1,(t-.24)/.3)*2.5):pa?-1.2:corre?.5+Math.sin(f)*.4:.8; if(t>.24&&t<.75){ ctx.strokeStyle='rgba(255,250,235,.8)'; ctx.lineWidth=9; ctx.lineCap='round'; ctx.beginPath(); if(baja) ctx.arc(2,-22,36,.7,2.3); else ctx.arc(4,-34,42,-1.6,an-.1); ctx.stroke(); }
+  ctx.save(); ctx.translate(3,-37); ctx.rotate(an); ctx.lineCap='round'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=8.5; nwLin(0,0,12,0); ctx.strokeStyle=AZ; ctx.lineWidth=5; nwLin(0,0,11,0); ctx.translate(14,0); if(t<0) ctx.rotate(pa?.4:-an-.5); if(!pa){ const S=(c,w)=>{ ctx.strokeStyle=c; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(2,0); ctx.quadraticCurveTo(16,-4,31,3); ctx.stroke(); }; S('#3B2618',6); S('#dfe4ee',3); nwElip('#e5a93b',2,0,3,5.5,0,1.8); } nwElip(PI,0,0,3.8,3.8,0,1.6); ctx.restore(); ctx.restore(); ctx.globalAlpha=1;
+};
+/* =========================================================
    ÑAWPA · PANTALLAS: la obra (elegir nivel) → la leyenda → jugar ⇄ programar
    Los elementos que usa el motor (escenario, paleta, hoja) se mudan a #nw; la pantalla de cuaderno de Code Island queda escondida.
    ========================================================= */
@@ -18496,7 +18856,9 @@ nwBoton('Pista','nw-osc',()=>nwPista(),'nwPie'); nwBoton('▶ Probar (P)','nw-or
 function nwVer(id){ for(const s of ['nwMapa','nwCuento','nwJuego']) $(s).classList.toggle('on',s===id); show(id==='nwJuego'?'level':'map'); }
 
 /* ---------- la obra: cada nivel ganado es una piedra; la última siempre falta ---------- */
-const NW_LEYES=[['Cantuña','📜 La revancha: programa tú al diablo'],['El gallo de la Catedral','🪶 La revancha: programa tú al gallo']];
+const NW_LEYES=[['Cantuña','📜 La revancha: programa tú al diablo'],['El gallo de la Catedral','🪶 La revancha: programa tú al gallo'],['Historia: la batalla de Pichincha','📯 El simulacro: programa tú el cañón']];
+/* lo que cambia con cada leyenda */
+const NW_DICE=[{jefe:'diablo',arma:'martillo',sigue:'Una piedra más para la obra.',salto:''},{jefe:'gallo',arma:'bastón',sigue:'El gallo te está mirando…',salto:'; otra vez en el aire, planear'},{jefe:'cañón',arma:'sable',sigue:'Un tramo menos para llegar a Quito.',salto:'; pegado a la roca seca, saltar de pared en pared'}], nwDice=()=>NW_DICE[level.ley||0];
 function nwMapa(cual){
   if(typeof cual==='number') NAW.ley=cual; const ley=NAW.ley||0; $('nwLeyes').innerHTML=''; NW_LEYES.forEach(([t],i)=>nwBoton(t,'nw-ley'+(i===ley?' on':''),()=>nwMapa(i),'nwLeyes')); let num=0;
   playing=false; NAW.modo='mapa'; keysDown.clear(); const S=store.nwSoles||{}, m=$('nwMuro'); m.innerHTML='';
@@ -18510,20 +18872,23 @@ document.querySelectorAll('#nwMapa .capa').forEach((c,i)=>{ c.style.backgroundIm
 
 /* ---------- abrir ---------- */
 function nwAbre(i){ const lv=LEVELS[i]; NAW.ley=lv.ley||0; NAW.sigue=null; NAW.amanece=0; NAW.deQuien=null; NAW.caidas=0; NAW.modo='cuento'; openLevel(lv,i);
-  const d=$('nwCuento').firstElementChild; d.innerHTML=`<h2>${lv.title}</h2>${lv.cuento.map(p=>`<p>${p}</p>`).join('')}<nav></nav>`; const n=d.querySelector('nav'); n.id='nwNav'; nwBoton(lv.revancha?(lv.ley?'Programar al gallo':'Programar al diablo'):'Empezar','nw-oro',nwEmpieza,'nwNav'); nwBoton('Volver','nw-osc',()=>nwMapa(),'nwNav'); nwVer('nwCuento'); }
+  const d=$('nwCuento').firstElementChild; d.innerHTML=`<h2>${lv.title}</h2>${lv.cuento.map(p=>`<p>${p}</p>`).join('')}<nav></nav>`; const n=d.querySelector('nav'); n.id='nwNav'; nwBoton(lv.revancha?'Programar al '+nwDice().jefe:'Empezar','nw-oro',nwEmpieza,'nwNav'); nwBoton('Volver','nw-osc',()=>nwMapa(),'nwNav'); nwVer('nwCuento'); }
 function nwEmpieza(){ $('nwJuego').classList.remove('prog'); nwVer('nwJuego'); NAW.modo='juego'; startGame(); if(level.revancha) nwProgramar(); }
 const nwOpen=openLevel;
 openLevel=function(lv,i){
   if(!store.code[lv.id]){ store.code[lv.id]=lv.fabrica.map(p=>p.map((st,k)=>({id:uid(),x:24,y:24+k*120,blocks:st.map(buildSpec)}))); save(); }
   const C=codeFor(lv); while(C.length<4) C.push([]); nwOpen(lv,i); curPlayer=lv.tabs[0][0]; renderTabs(); renderPalette(); renderWorkspace();
 };
-renderTabs=function(){ const t=$('tabs'); t.innerHTML=''; if(!level||!level.tabs) return; for(const [i,nom] of level.tabs){ const b=document.createElement('span'); b.className='tab on'; b.textContent=nom; t.append(b); } };
+renderTabs=function(){ const t=$('tabs'); t.innerHTML=''; if(!level||!level.tabs) return; const uno=level.tabs.length<2; for(const [i,nom] of level.tabs){ const b=document.createElement(uno?'span':'button'); b.className='tab'+(i===curPlayer?' on':''); b.textContent=nom; if(!uno) b.onclick=()=>{ b.blur(); curPlayer=i; renderTabs(); renderPalette(); renderWorkspace(); nwMiraA(); }; t.append(b); } };
+const nwEspacio0=renderWorkspace; renderWorkspace=function(){ nwEspacio0(); const e=wsInner.querySelector('.ws-empty'), t=level&&level.tabs&&level.tabs.find(q=>q[0]===curPlayer); if(e&&t) e.innerHTML=`<b>${t[1]}</b> todavía no tiene órdenes.<br>Arrastra bloques desde la izquierda.`; };
+/* la cámara va al que se está programando */
+function nwMiraA(){ const o=npcs.find(n=>n.i===curPlayer); if(o) NAW.mira=[Math.max(0,Math.min(GW*T-W,nwCx(o)-W/2)),Math.max(0,Math.min(WH-H,nwCy(o)-H/2))]; }
 
 /* ---------- programar: el juego se congela, la cámara va al personaje y se ven los números ---------- */
 function nwProgramar(){
   if(NAW.modo!=='juego'||won) return; NAW.modo='programar'; keysDown.clear(); $('nwJuego').classList.add('prog');
-  $('nwReto').innerHTML=`<h3>${level.tabs[0][1]}</h3><p>${level.reto}</p><small>Pasa el ratón por el escenario para ver su x, y. Arrástralo para moverte. Lo marcado en dorado es adónde mandas a tu personaje.</small>`;
-  const o=npcs.find(n=>n.i===curPlayer); if(o) NAW.mira=[Math.max(0,Math.min(GW*T-W,nwCx(o)-W/2)),Math.max(0,Math.min(WH-H,nwCy(o)-H/2))]; renderWorkspace();
+  $('nwReto').innerHTML=`<h3>${level.tabs.map(t=>t[1]).join(', ').replace(/, ([^,]*)$/,' y $1')}</h3><p>${level.reto}</p><small>Pasa el ratón por el escenario para ver su x, y. Arrástralo para moverte. Lo marcado en dorado es adónde mandas a tu personaje.</small>`;
+  nwMiraA(); renderWorkspace();
 }
 function nwProbar(){ if(NAW.modo!=='programar') return; if(document.activeElement) document.activeElement.blur(); NAW.modo='juego'; NAW.raton=null; $('nwJuego').classList.remove('prog'); startGame(); }
 const nwPinta=drawWorld; drawWorld=function(){
@@ -18535,7 +18900,7 @@ const nwPinta=drawWorld; drawWorld=function(){
   addEventListener('pointerup',()=>{ arr=null; });
   canvas.addEventListener('pointermove',e=>{ if(NAW.modo!=='programar') return; const [x,y]=donde(e); if(arr){ NAW.mira=[Math.max(0,Math.min(Math.max(0,GW*T-W),arr[2]+arr[0]-x)),Math.max(0,Math.min(Math.max(0,WH-H),arr[3]+arr[1]-y))]; camX=NAW.mira[0]; camY=NAW.mira[1]; } NAW.raton={c:nwColX(x+camX),r:nwColX(y+camY)}; });
   canvas.addEventListener('pointerleave',()=>{ NAW.raton=null; }); }
-const nwPista=()=>modal(`<h3>Pista</h3><p>${level.hint}</p><h3>Teclas</h3><ul class="nw-teclas"><li><b>← →</b> caminar</li><li><b>Espacio</b> saltar${level.ley?'; otra vez en el aire, planear':''}</li><li><b>X</b> ${level.ley?'bastón':'martillo'}</li><li><b>C</b> impulso: atraviesa el peligro</li><li><b>↓ + X</b> en el aire: rebota sobre todo</li><li><b>V</b> silbar a tu ayudante</li><li><b>P</b> programar</li></ul>`,[['Entendido','nw-oro',closeModal]]);
+const nwPista=()=>modal(`<h3>Pista</h3><p>${level.hint}</p><h3>Teclas</h3><ul class="nw-teclas"><li><b>← →</b> caminar</li><li><b>Espacio</b> saltar${nwDice().salto}</li><li><b>X</b> ${nwDice().arma}</li><li><b>C</b> impulso: atraviesa el peligro</li><li><b>↓ + X</b> en el aire: rebota sobre todo</li><li><b>V</b> silbar a tu ayudante</li><li><b>P</b> programar</li></ul>`,[['Entendido','nw-oro',closeModal]]);
 $('nwAtras').onclick=()=>nwMapa();
 addEventListener('keydown',e=>{ const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||e.repeat) return; const abierto=!$('modal').classList.contains('hidden');
   if(abierto){ if(e.code==='Enter'&&t!=='BUTTON'){ const b=document.querySelector('#modalCard .nw-oro'); if(b) b.click(); } return; }
@@ -18547,7 +18912,7 @@ finishLevel=function(){
   playing=false; setGlow(new Set()); const n=stars.filter(s=>s.got).length, lv=level, i=LEVELS.indexOf(lv); store.done[lv.id]=true; store.nwSoles=store.nwSoles||{}; store.nwSoles[lv.id]=Math.max(n,store.nwSoles[lv.id]||0); save();
   const med=nwMedallas(lv); save(); const soles=stars.length?`<div class="nw-soles">${stars.map(s=>`<i class="${s.got?'si':''}"></i>`).join('')}</div>`:'';
   const fin=lv.id==='lc6'?'<h3>Falta una piedra</h3><p>Canta el gallo y el atrio está <b>incompleto</b>. El diablo pierde su trato y se va hecho humo. Cantuña salvó su alma con astucia.</p><p>El contrato quedó en tus manos: ahora el diablo obedece <b>tu</b> programa.</p>'
-    :lv.fin?lv.fin:lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el '+(lv.ley?'gallo':'diablo')+' que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>${lv.ley?'El gallo te está mirando…':'Una piedra más para la obra.'}</p>`;
+    :lv.fin?lv.fin:lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el '+nwDice().jefe+' que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>${nwDice().sigue}</p>`;
   modal(fin+soles+med,[['Volver','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]);
 };
 if(typeof tpTeclas==='function') tpTeclas=()=>[];
@@ -18565,7 +18930,7 @@ nwMapa();
    ========================================================= */
 const NGL={ok:false,luces:[],trozos:new Map(),fino:true,lento:0,zoom:1};
 /* luz de ambiente por nivel (0 a 1 en rojo, verde y azul) y cuánto se tiñe la fachada para que las plataformas resalten */
-const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66],tarde:[1,.92,.82],fiesta:[.66,.52,.76],cupula:[.47,.50,.80]};
+const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66],tarde:[1,.92,.82],fiesta:[.66,.52,.76],cupula:[.47,.50,.80],tormenta:[.46,.52,.76],neblina:[.70,.76,.86],manana:[1,.95,.88],humo:[.92,.82,.74]};
 const NW_FACH={noche:0xb9b4cf}, nwHex=c=>parseInt(c.slice(1),16);
 
 async function glInicia(){
@@ -18659,7 +19024,7 @@ drawWorld=function(){
 };
 function glApaga(e){ if(!NGL.ok) return; console.warn('Sigue sin tarjeta gráfica:',e); NGL.ok=NGL.pinta=false; NGL.zoom=1; ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); $('nwMarco').classList.remove('gl'); NGL.R.canvas.remove(); }
 function glCuadro(){
-  const L=nwLuz(), amb=NAW.amanece&&(level.luz==='cerro'||level.luz==='cupula')?NW_AMB.alba:NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
+  const L=nwLuz(), amb=NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?NW_AMB.alba:NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
   let sx=0, sy=0; if(shakeAmt>.3){ sx=(Math.random()-.5)*shakeAmt; sy=(Math.random()-.5)*shakeAmt; shakeAmt*=.88; } else shakeAmt=0;
   /* fondos */
   const sube=Math.max(0,WH-H/z-camY), px=v=>Math.round(v*DPR)/DPR, bajo=level.vertical?330:170;

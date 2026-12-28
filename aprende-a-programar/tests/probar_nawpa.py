@@ -76,6 +76,23 @@ JS = r"""
     }
     Math.random = real; return {ok: E.ya && NAW.abre[E.id], seg: Math.round(lt / 60), caidas: NAW.caidas, ola: E.ola};
   };
+  // pelea contra el cañón: devuelve granadas, salta la bala que rueda, cruza la metralla con el impulso y golpea cuando queda sin defensa
+  window.peleaCanon = (id, prog, seg, semilla) => {
+    abre(id); programa(prog); Math.random = az0(semilla); const R = az0(semilla * 13); NAW.sigue = null; NAW.caidas = 0; NAW.modo = 'juego'; startGame(); keysDown.clear(); const fases = {}; let sal = 0;
+    for (let f = 0; f < seg * 60 && !won; f++) {
+      if (R() < .25) { sal--; update(); continue; }
+      const p = nwYo(), o = NAW.jefe, x = nwCx(p), y = nwCy(p), ox = nwCx(o), libre = !p.marT; let d = 0, s = false, m = false, c = false; fases[o.fase || 0] = f / 60 | 0;
+      const cerca = k => NAW.fuegos.filter(q => !q.mio && q.k === k).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+      const ra = NAW.fuegos.find(q => q.k === 'canon' && Math.abs(q.x - x) < 105 && (x - q.x) * q.vx > 0), me = NAW.fuegos.find(q => !q.mio && q.k === 'bala' && Math.abs(q.x - x) < 62 && Math.abs(q.y - y) < 50 && (x - q.x) * q.vx > 0), gr = cerca('granada');
+      if (me) { c = true; d = -Math.sign(me.vx); }
+      else if (ra) s = true;
+      else if (gr && Math.hypot(gr.x - x, gr.y - y) < 150) { const l = Math.sign(gr.x - x) || 1; if (p.facing !== l && Math.abs(gr.x - x) > 14) d = l; else if (Math.hypot(gr.x - x, gr.y - y) < 96 && libre) m = true; }
+      else if (o.clav > 0) { d = Math.abs(ox - x) > 74 ? Math.sign(ox - x) : 0; if (!d) { if (p.facing !== Math.sign(ox - x)) d = Math.sign(ox - x); else if (libre) m = true; } }
+      else { const l = Math.max(4 * T, ox - 8 * T); if (Math.abs(x - l) > 24) d = Math.sign(l - x); }
+      if (s) sal = 16; sal--; poner('ArrowRight', d > 0); poner('ArrowLeft', d < 0); poner('Space', sal > 0 && !(p.onGround && keysDown.has('Space') && sal < 12)); poner('KeyX', m); poner('KeyC', c); update();
+    }
+    Math.random = real; return {ok: won || NAW.jefe.adios > 0, seg: Math.round(lt / 60), caidas: NAW.caidas, vida: NAW.jefe.vida, fases, presion: Math.round(NAW.jefe.presion || 0)};
+  };
   // pelea contra el gallo: devuelve plumas, cruza los aros con el impulso, se aparta del picotazo y golpea cuando queda clavado
   window.peleaGallo = (id, prog, seg, semilla) => {
     abre(id); programa(prog); Math.random = az0(semilla); const R = az0(semilla * 13); NAW.sigue = null; NAW.caidas = 0; NAW.modo = 'juego'; startGame(); keysDown.clear(); const fases = {}; let sal = 0;
@@ -140,7 +157,7 @@ def tramo(tarea):
             nav.close()
             return tarea, {"ok": all(q["ok"] for q in r), "veces": r}, err
         if cual.startswith("pelea"):
-            r = [pag.evaluate(("a => peleaGallo(...a)" if lid.startswith("g") else "a => pelea(...a)"), [lid, prog, ms, k]) for k in (11, 77, 501)]
+            r = [pag.evaluate(("a => peleaCanon(...a)" if lid.startswith("p") else "a => peleaGallo(...a)" if lid.startswith("g") else "a => pelea(...a)"), [lid, prog, ms, k]) for k in (11, 77, 501)]
             r = {"ok": all(q["ok"] for q in r) if cual != "pelea sin programar" else any(q["ok"] for q in r), "veces": r}
             nav.close()
             return tarea, r, err
@@ -156,7 +173,7 @@ def soluciones():
     """Las soluciones no van en el archivo que se entrega: se leen de src/ con el mismo motor."""
     with sync_playwright() as pw:
         nav, pag, _ = pagina(pw)
-        js = (RAIZ / "src/js/nawpa/53-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).split("LEVELS.length=0")[0] + (RAIZ / "src/js/nawpa/57-gallo-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).replace("LEVELS.push(", "NWLEVELS.push(")
+        js = (RAIZ / "src/js/nawpa/53-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).split("LEVELS.length=0")[0] + (RAIZ / "src/js/nawpa/57-gallo-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).replace("LEVELS.push(", "NWLEVELS.push(") + (RAIZ / "src/js/nawpa/59-3-pichincha-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).replace("LEVELS.push(", "NWLEVELS.push(")
         d = pag.evaluate("js => (new Function(js + ';return NWLEVELS.map(l=>({id:l.id,puntos:l.puntos.length,sol:l.sol,fabrica:l.fabrica,jefe:!!l.jefeNw,cruza:l.cruza,arena:l.arena??-9}))'))()", js)
         nav.close()
     return d
@@ -231,7 +248,7 @@ if __name__ == "__main__":
     for lv in soluciones():
         if pide and lv["id"] not in pide:
             continue
-        if lv["id"] in ("lc6", "gc5"):
+        if lv["id"] in ("lc6", "gc5", "pb5"):
             tareas += [(lv["id"], -1, 0, "pelea", lv["sol"], 200), (lv["id"], -1, 0, "pelea sin programar", lv["fabrica"], 200)]
             continue
         if lv["id"] == "lcr":
@@ -244,6 +261,11 @@ if __name__ == "__main__":
             ini, plu, pic, can, ale = ["inicio"], ["nw_pluma", {}], ["nw_picar", {}], ["nw_canto", {}], ["nw_aletazo", {}]
             for nombre, cuerpo in (("como viene", None), ("el ejemplo", 0), ("todo a la vez", [plu, pic, can, ale]), ("solo canta", [can]), ("no hace nada", [["esperar", {"n": 1}]])):
                 tareas.append(("gcr", -1, 0, "pelea: " + nombre, lv["fabrica"] if cuerpo is None else lv["sol"] if cuerpo == 0 else [[], [], [[ini, ["siempre", {}, cuerpo]]]], 150))
+            continue
+        if lv["id"] == "pbr":
+            ini, gra, ras, met, llu = ["inicio"], ["nw_granada", {}], ["nw_rasa", {}], ["nw_metralla", {}], ["nw_lluvia", {}]
+            for nombre, cuerpo in (("como viene", None), ("el ejemplo", 0), ("todo a la vez", [gra, ras, met, llu]), ("solo lluvia", [llu]), ("no hace nada", [["esperar", {"n": 1}]])):
+                tareas.append(("pbr", -1, 0, "pelea: " + nombre, lv["fabrica"] if cuerpo is None else lv["sol"] if cuerpo == 0 else [[], [], [[ini, ["siempre", {}, cuerpo]]]], 150))
             continue
         for i in range(-1, lv["puntos"]):
             if i == lv["arena"]:   # el tramo de la emboscada se prueba peleando

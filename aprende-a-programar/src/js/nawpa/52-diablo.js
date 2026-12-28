@@ -7,7 +7,7 @@
    En la revancha tiene energía (100): cada ataque gasta. Si no hace nada por 6 s, se duerme y baja.
    ========================================================= */
 const NW_GASTO={fuego:20,embestir:35,pisoton:30,llamar:40};
-function* nwPaga(o,q){ if(o.historia) return; while(o.ener<NW_GASTO[q]){ o.bubble='Me falta energía…'; o.bubbleT=20; yield; } o.ener-=NW_GASTO[q]; o.ocio=0; }
+function* nwPaga(o,q){ if(o.historia||o.cuento) return; while(o.ener<NW_GASTO[q]){ o.bubble='Me falta energía…'; o.bubbleT=20; yield; } o.ener-=NW_GASTO[q]; o.ocio=0; }
 function* nwPausa(n){ while(n-->0) yield; }
 function* nwClavado(o,n){ o.clav=n; o.golpeado=false; while(o.clav>0&&!o.golpeado){ o.clav--; yield; } o.clav=0; }
 const NWA={   // ataques

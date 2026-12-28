@@ -274,6 +274,26 @@ Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una e
 - **Arte que falta:** `graficos/prompt-leyendas-2.md`.
 - **Cuidado al hacer mapas:** no usar signos que ya significan algo en el motor (`%` es viento, y el personaje flotaba).
 
+### Historia 1: la batalla de Pichincha (28 de diciembre de 2026)
+
+Grupo aparte de las leyendas (`ley:2`), porque **esto sí pasó**. Se juega con Abdón Calderón. Enseña **mensajes** (enviar y «al recibir»). Archivos `59-1` a `59-4-pichincha-*.js`.
+
+| Nivel | Se juega | Se programa |
+|---|---|---|
+| pb1 La subida de noche | Salto de pared en pared, lluvia, rocas | El corneta envía «subir» a la canasta |
+| pb2 Centinelas en la niebla | Sigilo: paja alta, golpe por la espalda | Nicolasa distrae; el zapador espera el mensaje correcto y abre con pausa |
+| pb3 Amanece en la ladera | Devolver balas, granadas con marca, barril | Dos filas que se turnan para disparar y recargar |
+| pb4 ¡Llega el Albión! | Correr de techo en techo | El vigía avisa a la mula solo si los cañones callaron |
+| pb5 El último cañón | Jefe en 2 partes | Cadena de tres filas |
+| pbr El simulacro | Vencer su propio cañón | El ataque del cañón |
+
+- **Verificado en fuentes:** la subida la noche del 23 al 24 de mayo de 1822, casi 3.000 patriotas, la capitulación del 25 de mayo, las cuatro heridas de Calderón y su muerte en Quito el 7 de junio (no en el campo, abrazado a la bandera: eso es mito), y las mujeres que pelearon vestidas de soldado.
+- **Por confirmar:** que el Albión llegó con la munición, y que Nicolasa Jurado se llamara así (hay fuentes que dicen Rosa Robalino).
+- **Inventado para el juego:** mecánicas, diálogos, la distracción de Nicolasa y los uniformes simplificados.
+- **Sin sangre:** el vencido suelta el fusil y se va corriendo.
+- **Fuentes:** [Wikipedia](https://en.wikipedia.org/wiki/Battle_of_Pichincha), [Primicias, la batalla](https://primicias.ec/noticias/sociedad/batalla-pichincha-24mayo-panecillo-templo-patria), [Primicias, Calderón](https://primicias.ec/noticias/firmas/abdon-calderon-heroe-mito-realidad), [El Universo, Calderón](https://www.eluniverso.com/noticias/politica/las-dos-muertes-de-abdon-calderon-nota), [El Diario, mujeres](https://www.eldiario.ec/ecuador/mujeres-independencia-batalla-pichincha-ecuador-22052025/)
+- **Ojo con la prueba:** no correr más de dos partes a la vez; el jugador automático tiene límite de tiempo y con la máquina cargada da fallos falsos.
+
 ## 8. Qué hace falta del profesor
 
 1. Jugar el borrador y decir qué nivel aburre, cuál es muy difícil y cómo se siente el salto.

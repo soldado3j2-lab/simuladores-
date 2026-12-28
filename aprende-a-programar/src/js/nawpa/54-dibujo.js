@@ -14,7 +14,8 @@ const NW_LUZ={
   alba:{capa:'#e8a08c',mundo:'#f0c2b0',sol:1},
   cerro:{capa:'#5a3f72',mundo:'#9a7fae',dy:96,luna:1,brasas:1},
 };
-const nwLuz=()=>NAW.amanece&&(level.luz==='cerro'||level.luz==='cupula')?{capa:'#f3b795',mundo:'#f3cdb4',dy:96,sol:1}:NW_LUZ[level.luz]||NW_LUZ.dia;
+const nwLuz=()=>NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?{capa:'#f3b795',mundo:'#f3cdb4',dy:96,sol:1}:NW_LUZ[level.luz]||NW_LUZ.dia;
+const NWF={};   // dibujos propios de lo que vuela (balas, granadas)
 const NW_ALTO=540, nwCache={};
 function nwCapa(k,luz){
   const id=k.n+(luz.capa||''); if(nwCache[id]) return nwCache[id].cv?nwCache[id]:null;
@@ -214,7 +215,7 @@ function nwCosas(L){
   for(const p of players) drawRobot(p);
   for(const p of players) if(p.carro) NWT.carro.draw(p.carro);
   nwLodo();
-  for(const f of NAW.fuegos){ if(f.k==='pluma'){ nwPlumaVuela(f); continue; } if(f.k==='piedra'){ ctx.fillStyle='#b8aa95'; circ(f.x,f.y,f.r); ctx.fill(); nwTrazo(2); continue; } nwBrillo(f.x,f.y,f.r*3.6,f.mio?'rgba(255,230,140,.8)':'rgba(255,110,40,.75)'); const a=Math.atan2(f.vy,f.vx); ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.k==='onda'?-Math.PI/2:a); ctx.fillStyle=f.mio?'#ffd04a':'#ff7a2e'; ctx.beginPath(); ctx.arc(0,0,f.r,-1.6,1.6); ctx.quadraticCurveTo(-f.r*1.2,f.r*.5,-f.r*2.3-Math.sin(frame*.5)*5,0); ctx.quadraticCurveTo(-f.r*1.2,-f.r*.5,0,-f.r); ctx.fill(); nwTrazo(2); ctx.fillStyle='#ffe9a8'; circ(1,0,f.r*.5); ctx.fill(); ctx.restore(); }
+  for(const f of NAW.fuegos){ if(NWF[f.k]){ NWF[f.k](f); continue; } if(f.k==='pluma'){ nwPlumaVuela(f); continue; } if(f.k==='piedra'){ ctx.fillStyle='#b8aa95'; circ(f.x,f.y,f.r); ctx.fill(); nwTrazo(2); continue; } nwBrillo(f.x,f.y,f.r*3.6,f.mio?'rgba(255,230,140,.8)':'rgba(255,110,40,.75)'); const a=Math.atan2(f.vy,f.vx); ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.k==='onda'?-Math.PI/2:a); ctx.fillStyle=f.mio?'#ffd04a':'#ff7a2e'; ctx.beginPath(); ctx.arc(0,0,f.r,-1.6,1.6); ctx.quadraticCurveTo(-f.r*1.2,f.r*.5,-f.r*2.3-Math.sin(frame*.5)*5,0); ctx.quadraticCurveTo(-f.r*1.2,-f.r*.5,0,-f.r); ctx.fill(); nwTrazo(2); ctx.fillStyle='#ffe9a8'; circ(1,0,f.r*.5); ctx.fill(); ctx.restore(); }
   for(const q of parts){ ctx.globalAlpha=Math.min(1,q.life/20); ctx.fillStyle=q.color; if(q.conf) ctx.fillRect(q.x,q.y,q.size,q.size*1.6); else { circ(q.x,q.y,q.size); ctx.fill(); } } ctx.globalAlpha=1;
   drawFxs(); for(const o of vis) if(NWT[o.t].frente) NWT[o.t].frente(o); for(const p of players) drawBubble(p);
 }
