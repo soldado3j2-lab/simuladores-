@@ -126,9 +126,9 @@ function checkGris(im){
 }
 function bossIlus(B,S,bcx){
   if(B.kind!=='slime') return false;
-  const sq=B.state==='jump'?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
+  const sq=/jump|sube/.test(B.state)?1.06:1+Math.sin(frame*0.12)*0.03, w=S*1.05/sq, h=S*1.05*sq;
   const nv=poseNuevaJefe(B,'slime_rey');
-  const n=nv?'jefe_slime_rey_'+nv:B.state==='jump'&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
+  const n=nv?'jefe_slime_rey_'+nv:/jump|sube/.test(B.state)&&listoIl('jefe_slime_rey_salto')?'jefe_slime_rey_salto':B.state==='dizzy'&&listoIl('jefe_slime_rey_mareado')?'jefe_slime_rey_mareado':'jefe_slime_rey';
   return dibIlus(n,bcx-w/2,B.y+B.h-h+6,w,h,players[0]&&players[0].x>bcx);
 }
 
@@ -148,7 +148,7 @@ const alterna=(a,b,cada,f=frame)=>listoIl(b)&&Math.floor(f/cada)%2?b:a;
 function accionJefe(B,k){
   const L=s=>listoIl(`jefe_${k}_${EST_JEFE[s]}`)?s:null, suelta=B.tiroLt!=null&&lt-B.tiroLt<12;
   if(B.kind==='yeti'&&B.state==='throw'){ if(suelta) return L('throw2'); if(B.throws>0&&B.t%30>=3) return L('throw1'); }
-  if(B.kind==='mecha'&&B.state==='bombs'&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
+  if(B.kind==='mecha'&&(B.state==='bombs'||B.state==='azul')&&B.tiroLt!=null&&lt-B.tiroLt<18) return L('bombs');
   if(B.kind==='bigbot'&&B.state==='shoot') return L('shoot');
   if(B.kind==='bigbot'&&B.state==='jump'&&!B.onGround) return L('jumpup');
   return null;
@@ -161,12 +161,12 @@ function poseNuevaJefe(B,k){
   if((B.inv||0)>12) return ok('golpe');
   let prep=false;
   if(B.kind==='slime') prep=B.state==='idle'&&t>(f?35:55)-20;
-  else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep';
-  else if(B.kind==='murcielago') prep=B.state==='warn';
-  else if(B.kind==='mecha') prep=B.state==='laser'&&!!B.laserWarn;
+  else if(B.kind==='yeti'||B.kind==='escarabajo') prep=B.state==='prep'||B.state==='ruge';
+  else if(B.kind==='murcielago') prep=B.state==='warn'||B.state==='grito';
+  else if(B.kind==='mecha') prep=B.state==='amarillo';
   else if(B.kind==='bigbot') prep=(B.state==='walk'&&t>(f?60:85)-16)||(B.state==='shoot'&&!(B.shots>0)&&t>(f?115:100)-18);   // ya disparó todo: se agacha para el gran salto
   else if(B.kind==='arcade') prep=B.state==='walk'&&t>(B.hp<=2?50:70)-18;
-  else if(B.kind==='tormenta') prep=B.state==='vuela'&&t%66>=52;
+  else if(B.kind==='tormenta') prep=B.state==='carga';
   return prep?ok('prepara'):null;
 }
 function bossPaso(B,n){

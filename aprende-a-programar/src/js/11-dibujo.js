@@ -437,18 +437,13 @@ function drawEnemy(e){
   ctx.strokeStyle='#1d1d1f'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-11,-23); ctx.lineTo(-2,-20); ctx.moveTo(11,-23); ctx.lineTo(2,-20); ctx.stroke();
   ctx.restore(); ctx.globalAlpha=1;
 }
-// barrido del Mecha X: aviso punteado y luego la pared de láser
-function drawMechaBeam(B){
-  if(B.laserWarn&&frame%6<3){ctx.strokeStyle='rgba(255,69,58,.8)';ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(B.x-20,0);ctx.lineTo(B.x-20,10*T);ctx.stroke();ctx.setLineDash([]);}
-  if(B.laserOn){const sx=B.sweepX; ctx.fillStyle='rgba(255,59,48,.3)';ctx.fillRect(sx-14,0,28,10*T);ctx.fillStyle='#ff453a';ctx.fillRect(sx-6,0,12,10*T);ctx.fillStyle='#fff';ctx.fillRect(sx-2,0,4,10*T);}
-}
 const bossSpriteBase=B=>({slime:'boss_slimeking',topo:'boss_mole',yeti:'boss_yeti',mecha:'boss_mecha',bigbot:'boss_bigbot',murcielago:'boss_bat'}[B.kind])+'_'+(
   B.kind==='murcielago'?(B.state==='dizzy'||B.state==='fall'?'dizzy':(B.state==='dive'||B.state==='warn')?'attack':'idle'):
   B.kind==='bigbot'?(B.state==='dizzy'?'dizzy':(B.state==='shoot'||B.state==='jump')?'attack':'idle'):
-  B.kind==='slime'?(B.state==='dizzy'?'dizzy':B.state==='jump'?'attack':'idle'):
+  B.kind==='slime'?(B.state==='jump'||B.state==='sube'?'attack':'idle'):
   B.kind==='topo'?(B.inv>0?'dizzy':'attack'):
-  B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='charge'||B.state==='prep')?'attack':'idle'):
-  (B.state==='open'?'dizzy':(B.laserOn||B.laserWarn)?'attack':'idle'));
+  B.kind==='yeti'?(B.state==='stunned'?'dizzy':(B.state==='ruge'||B.state==='salto')?'attack':'idle'):
+  (B.state==='azul'?'dizzy':B.state==='rojo'?'attack':'idle'));
 // con los dibujos de pasos del encargo 17 (si llegaron), los jefes que caminan o vuelan alternan dos dibujos
 const bossSprite=B=>{const n=bossSpriteBase(B); return typeof bossPaso==='function'?bossPaso(B,n):n;};
 function dizzyStars(cx,cy,rad){for(let k=0;k<3;k++){const a=frame*0.12+k*2.1; ctx.fillStyle='#ffd60a'; starPath(cx+Math.cos(a)*rad,cy+Math.sin(a)*rad*0.35,6,2.5); ctx.fill();}}
@@ -471,7 +466,6 @@ function drawBoss(){
     else drawSpr(bs,bcx-S/2,B.y+B.h-S,S,S,undefined,B.kind==='yeti'||B.kind==='bigbot'?B.dir<0:B.kind==='mecha'?true:(players[0]&&players[0].x<bcx));
     ctx.restore(); ctx.save();
     if(((B.kind==='slime'||B.kind==='bigbot'||B.kind==='murcielago')&&B.state==='dizzy')||(B.kind==='yeti'&&B.state==='stunned')) dizzyStars(bcx,B.y,36);
-    if(B.kind==='mecha') drawMechaBeam(B);
     ctx.restore(); ctx.globalAlpha=1; return;
   }
   if(B.kind==='slime'){
@@ -524,9 +518,8 @@ function drawBoss(){
     ctx.fillStyle='#ff453a'; ctx.globalAlpha=Math.min(ctx.globalAlpha,0.6+0.4*Math.sin(frame*0.2)); rr(x+36,y+12,B.w-72,8,4); ctx.fill(); ctx.globalAlpha=(B.inv>0&&B.inv%6<3)?0.45:1;
     ctx.fillStyle='#4a4f5a'; rr(x-14,y+B.h-46,30,16,6); ctx.fill(); ctx.fillStyle='#1c1c1e'; ctx.fillRect(x-18,y+B.h-42,8,8);
     const cx=x+B.w/2-10, cy=y+B.h-58;
-    if(B.state==='open'){ const g=ctx.createRadialGradient(cx,cy,2,cx,cy,30); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#64d2ff'); g.addColorStop(1,'rgba(100,210,255,0)'); ctx.fillStyle=g; circ(cx,cy,30); ctx.fill(); ctx.fillStyle='#5a5f6b'; ctx.fillRect(cx-34,cy-26,12,52); ctx.fillRect(cx+22,cy-26,12,52); }
+    if(B.state==='azul'){ const g=ctx.createRadialGradient(cx,cy,2,cx,cy,30); g.addColorStop(0,'#ffffff'); g.addColorStop(.35,'#64d2ff'); g.addColorStop(1,'rgba(100,210,255,0)'); ctx.fillStyle=g; circ(cx,cy,30); ctx.fill(); ctx.fillStyle='#5a5f6b'; ctx.fillRect(cx-34,cy-26,12,52); ctx.fillRect(cx+22,cy-26,12,52); }
     else { ctx.fillStyle='#3a3d45'; circ(cx,cy,16); ctx.fill(); ctx.strokeStyle='#7d8494'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(cx-16,cy); ctx.lineTo(cx+16,cy); ctx.stroke(); }
-    drawMechaBeam(B);
   }
   ctx.restore(); ctx.globalAlpha=1;
 }
@@ -535,11 +528,13 @@ function drawShotsWarns(){
   for(const s of shots){
     if(typeof proIlus==='function'&&proIlus(s)) continue;   // proyectil en acuarela (encargo 17)
     if(s.kind==='orb'){drawShotOrb(s);}
+    else if(s.kind==='jalea'){ctx.fillStyle='#9b45d6';circ(s.x,s.y,s.r);ctx.fill();ctx.strokeStyle='#3B2618';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';circ(s.x-4,s.y-4,3);ctx.fill();}
+    else if(s.kind==='hielo'){ctx.fillStyle='#d6f0fc';ctx.strokeStyle='#3b7ea6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(s.x-8,s.y-16);ctx.lineTo(s.x+8,s.y-16);ctx.lineTo(s.x,s.y+s.r+4);ctx.closePath();ctx.fill();ctx.stroke();}
+    else if(s.kind==='bloque'){ctx.fillStyle=['#5ce1e6','#ff5fa2','#ffd60a'][Math.floor(s.x)%3];ctx.strokeStyle='#3B2618';ctx.lineWidth=2.5;ctx.fillRect(s.x-12,s.y-12,24,24);ctx.strokeRect(s.x-12,s.y-12,24,24);ctx.fillStyle='rgba(255,255,255,.5)';ctx.fillRect(s.x-8,s.y-8,8,8);}
     else if(s.kind==='arena'){ctx.fillStyle='#d9a55a';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#f0cf8c';circ(s.x-3,s.y-3,s.r*0.5);ctx.fill();ctx.fillStyle='rgba(217,165,90,.35)';circ(s.x-s.vx*2,s.y-s.vy*2,s.r*0.7);ctx.fill();}
     else if(s.kind==='snow'){ctx.fillStyle='#fff';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#d6f0fc';circ(s.x+3,s.y+3,s.r*0.5);ctx.fill();}
     else if(s.kind==='bomb'){ctx.fillStyle='#1c1c1e';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#636366';circ(s.x-4,s.y-4,3);ctx.fill();ctx.fillStyle=frame%6<3?'#ffd60a':'#ff453a';circ(s.x+6,s.y-s.r-2,3);ctx.fill();}
     else if(s.kind==='clod'){ctx.fillStyle='#6b4a2f';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#8d6748';circ(s.x-3,s.y-3,s.r*0.45);ctx.fill();ctx.fillStyle='rgba(107,74,47,.4)';circ(s.x-Math.sign(s.vx)*12,s.y,s.r*0.6);ctx.fill();}
-    else if(s.kind==='rock'&&boss&&boss.kind==='tormenta'&&dibIlus('rayo_tormenta',s.x-14,s.y-40,28,56)){}   // el granizo de la Nube Tormenta es un rayo (encargo 14)
     else {ctx.fillStyle='#7c7c80';circ(s.x,s.y,s.r);ctx.fill();ctx.fillStyle='#a1a1a6';circ(s.x-3,s.y-3,s.r*0.4);ctx.fill();}
   }
 }
@@ -688,11 +683,11 @@ function drawHUD(){
     ctx.fillStyle='#3B2618'; ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText(`${got} / ${stars.length}`,45,32);
   }
   if(boss){
-    const bw=300, bx=W/2-bw/2;
-    cajaPapel(bx-10,8,bw+20,44,14);
-    ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,W/2,27);
-    ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34,bw,10,5); ctx.fill();
-    ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
+    const ab=jefeAbajo(), bw=ab?280:300, cx=ab?423:W/2, bx=cx-bw/2, dy=ab?396:0;   // dy: la barra va abajo si el jefe pelea en lo alto
+    cajaPapel(bx-10,8+dy,bw+20,44,14);
+    ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,cx,27+dy);
+    ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34+dy,bw,10,5); ctx.fill();
+    ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33+dy,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
     if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
   if(!playing&&!won&&!(level&&level.editor)){
@@ -726,7 +721,7 @@ function drawWorld(){
   for(const it of items) if(!it.heldBy) drawItem(it);
   for(const e of enemies) drawEnemy(e);
   for(const n of npcs) drawNpc(n);
-  drawRocks(); drawChaser(); drawBoss();
+  drawRocks(); drawChaser(); jefeDrawAtras(); drawBoss(); jefeDraw();
   for(const p of players){drawRobot(p,players.length>1?'J'+(p.i+1):null); if(p.held) drawItem(p.held);}
   drawShotsWarns(); if(typeof pwDrawFrente==='function') pwDrawFrente();
   for(const q of parts){ctx.globalAlpha=Math.min(1,q.life/20);ctx.fillStyle=q.color;if(q.conf){ctx.fillRect(q.x,q.y,q.size,q.size*1.6);}else if(q.star){starPath(q.x,q.y,q.size+3,q.size/1.5);ctx.fill();}else if(q.heart){ctx.font=(q.size*3)+'px system-ui';ctx.textAlign='center';ctx.fillText('💜',q.x,q.y);}else{circ(q.x,q.y,q.size);ctx.fill();}}
@@ -735,6 +730,6 @@ function drawWorld(){
   for(const p of players) drawBubble(p);
   ctx.restore();
   if(level&&level.dark){ drawDark(); drawBatEyes(); }
-  drawHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
+  jefeDrawPantalla(); drawHUD(); jefeHUD(); drawNpcHUD(); avHUD(); edOverlay(); estOverlay();
 }
 

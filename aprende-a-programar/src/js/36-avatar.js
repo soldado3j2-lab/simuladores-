@@ -152,6 +152,9 @@ function abrirAvatar(intro){
       <h4>Insignia</h4><div class="look-accs">${ins}</div>
       ${robot?`<h4>Accesorios del robot <small>(${ACCESORIOS.filter(ganado).length} de ${ACCESORIOS.length} ganados)</small></h4><div class="look-accs">${acc}</div>`:'<p class="cnota">Los accesorios son del robot: elige el personaje 🤖 Robo para ponértelos.</p>'}`,
       [['Listo','big',()=>{closeModal(); if(typeof renderMap==='function'&&$('map')&&$('map').classList.contains('active')) renderMap();}]]);
+    // la primera vez el dibujo del robot todavía se está cargando: se cambia el emoji en cuanto llega
+    const espera=n=>{ const r=$('modalCard').querySelector('.look>.av-retrato'); if(!r||!r.querySelector('.av-emoji')||n<1) return; if(avatarImg(L)) r.outerHTML=avatarHTML(L,150,'grande'); else setTimeout(()=>espera(n-1),150); };
+    espera(40);
     const card=$('modalCard'), no=(x,t)=>{aviso=`🔒 ${x.n}: ${x.como}.`; pinta();};
     card.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const c=COLORES_ROBOT.find(x=>x.id===b.dataset.c); if(!ganado(c)) return no(c);
       L.color=c.id; aviso=`Color: ${c.n}.`; marca(); pinta();});

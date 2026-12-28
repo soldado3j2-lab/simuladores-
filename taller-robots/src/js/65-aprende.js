@@ -1,18 +1,18 @@
 "use strict";
 /* Pantalla «Aprende»: la lista de lecciones y cada lección con Entiende, Pruébalo, Ejercicios, Test y Misiones. El contenido está en 56-lecciones.js. */
 const ap = { lec: null, pest: "entiende" };
-const PEST_A = [["entiende", "Entiende"], ["prueba", "Pruébalo"], ["ejercicios", "Ejercicios"], ["test", "Test"], ["misiones", "Misiones"]];
+const PEST_A = [["entiende", "Entiende"], ["prueba", "Pruébalo"], ["ejercicios", "Ejercicios"], ["test", "Test"], ["misiones", "Retos"]];
 const lecDe = (id) => LECCIONES.find((l) => l.id === id), nota1 = (n) => String(n).replace(".", ",");
 
 /* ---------- Bloques quietos, para leer ---------- */
-const COMPARA = { "==": "=", "!=": "≠", "<": "<", ">": ">" }, valorTxt = (v) => (v.k === "num" ? nota1(v.n) : v.k === "var" ? esc(v.name) : v.k === "us" ? "distancia" : "pin " + v.pin);
+const COMPARA = { "==": "=", "!=": "≠", "<": "<", ">": ">" }, valorTxt = (v) => (v.k === "num" ? nota1(v.n) : v.k === "var" ? esc(v.name) : v.k === "us" ? "distancia" : "pin " + nomPin(v.pin));
 function bloquesFijos(L) {
   const b1 = (t) => `<b>${t}</b>`, pila = (P) => `<div class="pila">${P.map(uno).join("")}</div>`;
   const uno = (b) => {
     const cl = b.type === "mover" ? "out" : TIPOS[b.type][1];
     if (b.type === "mover") return `<div class="bq out">${b.i.n === 0 && b.d.n === 0 ? "detener ruedas" : `mover ruedas: izquierda ${b1(valorTxt(b.i))} derecha ${b1(valorTxt(b.d))}`}</div>`;
     if (b.type === "rep") return `<div class="bq c ${cl}"><div class="cab2">repetir ${b1(b.n)} veces</div>${pila(b.body)}<div class="pie"></div></div>`;
-    if (b.type === "ifx") return `<div class="bq c ${cl}"><div class="cab2">si ${b1(valorTxt(b.cond.l))} ${b.cond.l.k === "dig" ? b1(b.cond.r.k === "alta" ? "ve negro" : "ve blanco") : COMPARA[b.cond.op] + " " + b1(valorTxt(b.cond.r))} entonces</div>${pila(b.then)}${b.other.length ? `<div class="cab2 m">si no</div>${pila(b.other)}` : ""}<div class="pie"></div></div>`;
+    if (b.type === "ifx") return `<div class="bq c ${cl}"><div class="cab2">si ${b1(valorTxt(b.cond.l))} ${b.cond.l.k === "dig" ? b1(b.cond.l.pin > 13 ? (b.cond.r.k === "baja" ? "ve pared" : "no ve nada") : b.cond.r.k === "alta" ? "ve negro" : "ve blanco") : COMPARA[b.cond.op] + " " + b1(valorTxt(b.cond.r))} entonces</div>${pila(b.then)}${b.other.length ? `<div class="cab2 m">si no</div>${pila(b.other)}` : ""}<div class="pie"></div></div>`;
     return `<div class="bq ${cl}">${b.type === "wait" ? `esperar ${b1(nota1(b.s))} segundos` : b.type === "set" ? `poner ${b1(esc(b.name))} en ${b1(valorTxt(b.v))}` : `sumar a ${b1(esc(b.name))} ${b1(b.n)}`}</div>`;
   };
   return L.map(uno).join("");
@@ -24,12 +24,12 @@ function arduinoDe(L) { const t = Codigo.generar(limpiarProg({ loop: L })).texto
 const medalla = (q) => `<span class="nota ${q.completa ? "lista" : ""}">${q.empezada ? `<b>${nota1(q.nota)}</b> / 10` : "sin nota"}</span>`;
 function hojaAprende() {
   const h = $("#hoja"); if (ap.lec) return hojaLeccion(h); const hay = LECCIONES.some((l) => notaDe(l, av.apr).empezada);
-  h.innerHTML = `<div class="intro"><h2>Aprende antes de competir</h2><p>Siete lecciones cortas. En cada una lees la idea, la pruebas en un simulador, la programas en cuatro ejercicios y respondes un test.</p>${avisoNota(hay)}</div>
+  h.innerHTML = `<div class="intro"><h2>Aprende cómo siente tu robot</h2><p>Nueve lecciones cortas. En cada una lees la idea, la pruebas en un simulador, la programas en cuatro ejercicios y respondes un test.</p>${avisoNota(hay)}</div>
     <ol class="mis lecs">${LECCIONES.map((l, i) => { const q = notaDe(l, av.apr); return `<li class="${q.completa ? "hecha" : ""}"><button data-lec="${l.id}"><i class="num">${q.completa ? "✓" : i + 1}</i><span><b>${l.titulo}</b><small>${l.pregunta}</small><small class="av2">Ejercicios ${q.prog} de ${q.ne} · test ${q.resp} de ${q.nt}</small></span>${medalla(q)}</button></li>`; }).join("")}</ol>`;
 }
 function hojaLeccion(h) {
   const l = ap.lec, q = notaDe(l, av.apr), i = LECCIONES.indexOf(l), P = { entiende: pEntiende, prueba: pPrueba, ejercicios: pEjercicios, test: pTest, misiones: pMisiones };
-  h.innerHTML = `<div class="lec"><div class="cabL"><button data-lec="" aria-label="Volver a las lecciones">← Lecciones</button><div><h2>${i + 1}. ${l.titulo}</h2><p>${l.pregunta}</p></div><div class="notaL">${medalla(q)}<small>test ${q.bien} de ${q.nt} · ejercicios ${q.prog} de ${q.ne}</small></div></div>
+  h.innerHTML = `<div class="lec"><div class="cabL"><div><h2>${i + 1}. ${l.titulo}</h2><p>${l.pregunta}</p></div><div class="notaL">${medalla(q)}<small>test ${q.bien} de ${q.nt} · ejercicios ${q.prog} de ${q.ne}</small></div></div>
     <div class="seg pesL" role="group" aria-label="Partes de la lección">${PEST_A.map(([k, t]) => `<button data-pl="${k}" class="${ap.pest === k ? "on" : ""}" aria-pressed="${ap.pest === k}">${t}</button>`).join("")}</div><div id="cuerpoL">${P[ap.pest](l)}</div></div>`;
   if (ap.pest === "prueba") { const el = $("#sim"); SIMS[l.sim].crear(el); }
 }
@@ -50,7 +50,7 @@ function pTest(l) {
 }
 function pMisiones(l) {
   const s = LECCIONES[LECCIONES.indexOf(l) + 1];
-  return `<p class="que">Aquí usas lo mismo, pero con tu propio robot.</p><ol class="mis">${l.mis.map((id) => { const m = MISIONES.find((x) => x.id === id), i = MISIONES.indexOf(m), a = abierta(i), h = av.hechas.includes(id); return `<li class="${h ? "hecha" : ""}"><button data-mis="${id}" ${a ? "" : "disabled"}><i class="num">${h ? "✓" : i + 1}</i><span><b>${m.nombre}</b><small>${a ? m.meta : "Se abre al terminar la misión anterior."}</small></span></button></li>`; }).join("")}</ol>${s ? `<button class="ir corto" data-lec="${s.id}">Siguiente lección: ${s.titulo}</button>` : ""}`;
+  return `<p class="que">${l.mis.length ? "Aquí usas lo mismo, pero con tu propio robot." : "Esta lección no tiene reto: tu robot ya viene con los motores conectados. Te sirve para entender cómo está hecho por dentro."}</p><ol class="mis">${l.mis.map((id) => { const m = MISIONES.find((x) => x.id === id), i = MISIONES.indexOf(m), a = abierta(i), h = av.hechas.includes(id); return `<li class="${h ? "hecha" : ""}"><button data-mis="${id}" ${a ? "" : "disabled"}><i class="num">${h ? "✓" : i + 1}</i><span><b>${m.nombre}</b><small>${a ? m.meta : "Se abre al terminar el reto anterior."}</small></span></button></li>`; }).join("")}</ol>${s ? `<button class="ir corto" data-lec="${s.id}">Siguiente lección: ${s.titulo}</button>` : ""}`;
 }
 
 /* ---------- Un ejercicio en marcha ---------- */
@@ -124,6 +124,17 @@ const SIMS = {
     simBase(el, { d: 70, u: 30 }, `<div class="simF"><div>${desliza("d", "Distancia real", 3, 120, 70)}${desliza("u", "Umbral del «si»", 5, 100, 30)}</div><svg viewBox="0 0 440 130" role="img" aria-label="Robot frente a una pared"></svg></div><p class="viv"><span>Tiempo del eco</span><b data-k="us"></b></p><p class="viv"><span>Cálculo</span><b data-k="cu"></b></p><p class="av" aria-live="polite"></p>`, (E, $s) => {
       for (const k of ["d", "u"]) $s(`[data-v="${k}"]`).textContent = E[k] + " cm"; const z = 3, x0 = 52, si = E.d < E.u, W = x0 + E.d * z; $s("svg").innerHTML = `<rect x="${x0}" y="22" width="${E.u * z}" height="78" fill="${si ? "#ddf5e4" : "#fff3cf"}"/><path d="M${x0 + E.u * z} 16V106" stroke="#b85a00" stroke-width="2.5" stroke-dasharray="6 5"/><text x="${x0 + E.u * z}" y="124" text-anchor="middle" font-size="14" fill="#b85a00">umbral</text>${robotSvg(33, 61, 0)}${[0.3, 0.55, 0.8].map((k) => { const r = E.d * z * k; return r > 8 ? `<path d="M${x0 + r * 0.95} ${61 - r * 0.22}Q${x0 + r * 1.05} 61 ${x0 + r * 0.95} ${61 + r * 0.22}" fill="none" stroke="#2e6fce" stroke-width="3"/>` : ""; }).join("")}<rect x="${W}" y="12" width="14" height="96" fill="#c9553d"/>`;
       $s('[data-k="us"]').textContent = E.d * 58 + " millonésimas de segundo"; $s('[data-k="cu"]').textContent = `${E.d * 58} ÷ 58 = ${E.d} cm`; dice($s(".av"), `¿${E.d} &lt; ${E.u}? <b>${si ? "Sí" : "No"}</b>. ${si ? "El robot se detiene." : "El robot sigue avanzando."}${E.d === E.u ? " Son iguales, y «menor que» no cuenta el empate." : ""}`, si ? true : undefined);
+    }); } },
+  pared: { titulo: "¿Regresa la luz?", que: "Mueve la pared y cambia el alcance. Después píntala de negro.", crear(el) {
+    simBase(el, { d: 40, al: 15, ne: false }, `<div class="simF"><div>${desliza("d", "Distancia a la pared", 3, 60, 40)}${desliza("al", "Alcance del sensor", 5, 25, 15)}${marcaS("ne", "Pared negra", false)}</div><svg viewBox="0 0 440 130" role="img" aria-label="Robot con un infrarrojo frente a una pared"></svg></div><p class="viv"><span>Pin A0</span><b data-k="pin"></b></p><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      for (const k of ["d", "al"]) $s(`[data-v="${k}"]`).textContent = E[k] + " cm"; const z = 6, x0 = 54, W = x0 + E.d * z, llega = E.d <= E.al, si = llega && !E.ne, F = x0 + Math.min(E.d, E.al) * z;
+      $s("svg").innerHTML = `<path d="M${x0} 61L${x0 + E.al * z} 40V82Z" fill="#ffd9c9"/><path d="M${x0} 55H${F}" stroke="#e2392c" stroke-width="4" stroke-dasharray="9 5"/>${si ? `<path d="M${F} 68H${x0 + 8}M${x0 + 18} 61L${x0 + 6} 68L${x0 + 18} 75" fill="none" stroke="#23705d" stroke-width="4"/>` : ""}${robotSvg(34, 61, 0)}<rect x="${W}" y="12" width="14" height="98" fill="${E.ne ? "#15171b" : "#c9553d"}"/>`;
+      $s('[data-k="pin"]').textContent = si ? "BAJA · ve pared" : "ALTA · no ve nada"; dice($s(".av"), si ? "La luz llegó a la pared y <b>regresó</b>: hay pared." : llega ? "La luz llega, pero el negro <b>se la traga</b>: el robot cree que no hay nada y choca. Aquí conviene el ultrasónico." : "La pared está fuera del alcance: la luz no regresa.", si ? true : llega ? false : undefined);
+    }); } },
+  elegir: { titulo: "Tres sensores, el mismo lugar", que: "Escoge una situación y mira qué dice cada sensor. ¿Cuál te sirve ahí?", crear(el) {
+    const C = [["Línea negra en el piso", 0, 1, 200, "abajo", "Solo el de abajo se entera: el dato está en el piso."], ["Pared blanca a 10 cm", 1, 0, 10, "arriba", "La ven los dos de arriba. El infrarrojo es más barato: usa un solo pin."], ["Pared negra a 10 cm", 0, 0, 10, "eco", "El infrarrojo no la ve. El sonido sí rebota en lo negro."], ["Rival a 60 cm", 0, 0, 60, "eco", "Está fuera del alcance del infrarrojo. El ultrasónico llega más lejos y dice cuánto falta."], ["Pasillo libre, piso blanco", 0, 0, 200, "", "Nadie avisa nada, y eso también es un dato: puedes seguir."]];
+    simBase(el, { c: "0" }, `<label>Situación<select class="sel1" data-s="c">${C.map(([t], i) => `<option value="${i}">${t}</option>`).join("")}</select></label><div class="tres"></div><p class="av" aria-live="polite"></p>`, (E, $s) => {
+      const [, a, b, cm, k, x] = C[+E.c]; $s(".tres").innerHTML = [["arriba", a ? "BAJA · ve pared" : "ALTA · no ve nada"], ["abajo", b ? "ALTA · ve negro" : "BAJA · ve blanco"], ["eco", cm > 199 ? "nada cerca" : cm + " cm"]].map(([q, t]) => `<div class="${q === k ? "si" : ""}">${iconoS(q)}<b>${SENSORES_T[q].n}</b><span>${t}</span></div>`).join(""); dice($s(".av"), x, k ? true : undefined);
     }); } },
   fuerza: { titulo: "¿Quién empuja a quién?", que: "Cambia el peso, las ruedas y el motor de los dos robots. Empuja de verdad la menor de las dos: la fuerza del motor o el agarre.", crear(el) {
     const op = (k, L, v) => `<select class="sel1" data-s="${k}">${L.map(([n, t]) => `<option value="${n}" ${n === v ? "selected" : ""}>${t}</option>`).join("")}</select>`, uno = (n, t, p, g, m) => `<div><h4>${t}</h4>${desliza("p" + n, "Peso", 400, 1000, p, 50)}<label>Ruedas${op("g" + n, [["0.4", "Finas: resbalan"], ["0.55", "Medianas"], ["0.7", "Anchas: agarran"]], g)}</label><label>Motor${op("m" + n, [["2", "Rápido, poca fuerza"], ["3.5", "Medio"], ["5.5", "Fuerte, lento"]], m)}</label><div class="fza" data-f="${n}"></div></div>`;

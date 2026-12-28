@@ -14,16 +14,17 @@ class Luchador {
     /* Lo que choca: un rectángulo con el chasis, las ruedas y la pieza de adelante */
     const m = medidas(r), h = r.avance > m.xf - 1 && r.avance < m.xf + 1.4 ? r.avance + 1 : m.xf, sale = { pala: 0.3, parachoques: 1.9, montacargas: 3, pinza: 5.4, nada: 0 }[r.herramienta];
     this.x0 = m.xr; this.x1 = r.herramienta === "nada" ? m.xf : h + sale; this.h = Math.max(m.via / 2 + m.aw / 2, ...m.H.map((q) => q[1])); this.ojo = m.xf - 0.5; this.F = FRENTE[r.herramienta]; this.rival = null;
-    this.leerSensores(); this.ard = new Arduino(programaDe(r), (pin) => this.lee(pin), (p) => this.mide(p));
+    this.ojos = ojosEn(r).map((o) => ({ ...o, ve: 0 })); this.leerSensores(); this.ard = new Arduino(programaDe(r), (pin) => this.lee(pin), (p) => this.mide(p));
   }
   get avance() { return 0; }
   get medio() { const k = (this.x0 + this.x1) / 2; return [this.x + Math.cos(this.a) * k, this.y + Math.sin(this.a) * k]; }
   /* Distancia al rival: cinco rayos en un cono de 26 grados, desde la cara */
-  ver() {
-    const o = this.rival; if (!o) return 200; const c = Math.cos(this.a), s = Math.sin(this.a), k = this.ojo, px = this.x + c * k, py = this.y + s * k, C = Math.cos(o.a), S = Math.sin(o.a), qx = (px - o.x) * C + (py - o.y) * S, qy = -(px - o.x) * S + (py - o.y) * C; let m = 200;
-    for (const g of [-0.22, -0.11, 0, 0.11, 0.22]) { const b = this.a + g - o.a, dx = Math.cos(b), dy = Math.sin(b); let t0 = 0, t1 = 200; for (const [q, d, lo, hi] of [[qx, dx, o.x0, o.x1], [qy, dy, -o.h, o.h]]) { if (Math.abs(d) < 1e-9) { if (q < lo || q > hi) t0 = 1e9; continue; } const u = (lo - q) / d, v = (hi - q) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } if (t0 <= t1) m = Math.min(m, t0); }
+  ver(k = this.ojo, y = 0, gira = 0, cono = [-0.22, -0.11, 0, 0.11, 0.22]) {
+    const o = this.rival; if (!o) return 200; const c = Math.cos(this.a), s = Math.sin(this.a), px = this.x + c * k - s * y, py = this.y + s * k + c * y, C = Math.cos(o.a), S = Math.sin(o.a), qx = (px - o.x) * C + (py - o.y) * S, qy = -(px - o.x) * S + (py - o.y) * C; let m = 200;
+    for (const g of cono) { const b = this.a + gira + g - o.a, dx = Math.cos(b), dy = Math.sin(b); let t0 = 0, t1 = 200; for (const [q, d, lo, hi] of [[qx, dx, o.x0, o.x1], [qy, dy, -o.h, o.h]]) { if (Math.abs(d) < 1e-9) { if (q < lo || q > hi) t0 = 1e9; continue; } const u = (lo - q) / d, v = (hi - q) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } if (t0 <= t1) m = Math.min(m, t0); }
     return Math.max(2, Math.floor(m));
   }
+  verOjos() { for (const o of this.ojos) o.ve = this.ver(o.x, o.y, o.a, CONO_IR) < this.r.alcance ? 1 : 0; }
   mide(p) { return this.cto.mide(p) ? this.ver() : 200; }
   /* Motores, roce con el piso y agarre de lado: todo limitado por el peso que apoyan las ruedas */
   mueve(h) {

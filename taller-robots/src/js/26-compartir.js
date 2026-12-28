@@ -1,9 +1,9 @@
 "use strict";
 /* Robots que pasan de un grupo a otro sin internet: un código de texto que se copia o se guarda en un archivo.
-   Lleva piezas, cables y sus dos programas (carrera y sumo), con el nombre del robot y nada del estudiante. Los programas van mezclados para que no se lea a simple vista:
+   Lleva piezas, cables y sus dos programas (línea, sumo y laberinto), con el nombre del robot y nada del estudiante. Los programas van mezclados para que no se lea a simple vista:
    eso evita que lo copien al abrir el archivo, pero no es un candado de verdad. Todo lo que entra pasa por limpiarRobot. */
 const MARCA_ROBOT = "TR1", TOPE_CODIGO = 60000;
-const CAMPOS_R = ["nombre", "color", "color2", "chasis", "ruedas", "motores", "bateria", "apoyo", "controlador", "cara", "arriba", "herramienta", "material", "sensores", "dist", "separacion", "avance"];
+const CAMPOS_R = ["nombre", "color", "color2", "chasis", "ruedas", "motores", "bateria", "apoyo", "controlador", "cara", "arriba", "herramienta", "material", "sensores", "dist", "separacion", "avance", "ojos", "alcance", "ench"]; /* los nuevos van al final: así se siguen abriendo los códigos de antes */
 const LETRA_B = { mover: "m", wait: "w", rep: "r", ifx: "i", set: "s", add: "a", print: "p" }, BLOQUE_L = Object.fromEntries(Object.entries(LETRA_B).map(([a, b]) => [b, a]));
 const corto = (v) => (v.k === "num" ? v.n : v.k === "var" ? "v" + v.name : v.k === "dig" ? "d" + v.pin : v.k === "us" ? "u" : v.k === "alta" ? "H" : "L");
 const largo = (v) => (typeof v === "number" ? { k: "num", n: v } : typeof v !== "string" ? {} : v === "H" ? { k: "alta" } : v === "L" ? { k: "baja" } : v === "u" ? { k: "us" } : v[0] === "d" ? { k: "dig", pin: +v.slice(1) } : { k: "var", name: v.slice(1) });
@@ -13,7 +13,7 @@ const alargaLista = (L, h = 0) => (Array.isArray(L) && h < 12 ? L.slice(0, 400).
 const sumaDe = (B) => { let h = 2166136261; for (const x of B) h = Math.imul(h ^ x, 16777619) >>> 0; return h; };
 const mezcla = (B, h) => { let s = h || 1; return B.map((x) => { s = (Math.imul(s, 1103515245) + 12345) >>> 0; return x ^ ((s >>> 16) & 255); }); };
 function empacar(r) {
-  const P = (p) => [p.pm, p.us, cortaLista(p.setup), cortaLista(p.loop)], d = [CAMPOS_R.map((c) => r[c]), [P(r.prog || limpiarProg({})), P(r.sumo || limpiarProg({}))], r.cables.map(([a, b, c]) => a + ">" + b + ">" + COL_CABLE.indexOf(c))];
+  const P = (p) => [p.pm, p.us, cortaLista(p.setup), cortaLista(p.loop)], d = [CAMPOS_R.map((c) => r[c]), [P(r.prog || limpiarProg({})), P(r.sumo || limpiarProg({})), P(r.lab || limpiarProg({}))], (r.cables || []).map(([a, b, c]) => a + ">" + b + ">" + COL_CABLE.indexOf(c))];
   const B = new TextEncoder().encode(JSON.stringify(d)), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
   return `${MARCA_ROBOT}.${btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}.${h.toString(36)}`;
 }
@@ -26,12 +26,12 @@ function desempacar(texto) {
   for (const m of M) try {
     const h = parseInt(m[3], 36), B = mezcla(Uint8Array.from(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
     const [C, P, W] = JSON.parse(new TextDecoder().decode(B)), r = {}; CAMPOS_R.forEach((c, i) => { r[c] = C[i]; });
-    [r.prog, r.sumo] = [P[0], P[1]].map((p) => ({ pm: p[0], us: p[1], setup: alargaLista(p[2]), loop: alargaLista(p[3]) })); r.cables = (Array.isArray(W) ? W : []).slice(0, 80).map((w) => { const [a, b, c] = String(w).split(">"); return [a, b, COL_CABLE[+c]]; }); return { r: limpiarRobot(r) };
+    [r.prog, r.sumo, r.lab] = [P[0], P[1], P[2] || [[], [], [], []]].map((p) => ({ pm: p[0], us: p[1], setup: alargaLista(p[2]), loop: alargaLista(p[3]) })); r.cables = (Array.isArray(W) ? W : []).slice(0, 80).map((w) => { const [a, b, c] = String(w).split(">"); return [a, b, COL_CABLE[+c]]; }); return { r: limpiarRobot(r) };
   } catch (e) { /* se prueba la otra forma */ }
   return { error: "El código está incompleto o tiene letras cambiadas. Pide que te lo pasen otra vez." };
 }
 /* El mismo robot con su programa de sumo */
-const deSumo = (r) => (r.sumo ? { ...r, prog: r.sumo } : r);
+const deSumo = (r) => (r.sumo ? { ...r, prog: r.sumo } : r), deLab = (r) => (r.lab ? { ...r, prog: r.lab } : r);
 /* Lo que le falta a un robot para competir: [texto, pantalla donde se arregla, botón]. Vale igual para el propio y para los que llegan */
 function porQueNo(r) {
   const L = []; if (costo(r) > PRESUPUESTO) L.push([`Se pasa del presupuesto por ${costo(r) - PRESUPUESTO} puntos.`, "armar", "Cambiar piezas"]);

@@ -88,12 +88,12 @@ const NLEVELS=[
   sol:[[...CTRL_ALL,FX_GOLPE],[],NPC_TORRE], cheat:[CTRL_ALL,[],[NP_INICIO(B('n_mirar'),B('esperar',{n:1.5}))]],
   demo:[['ArrowRight+KeyE+KeyX',420],['ArrowRight',120]],
   map:[E20,E20,E20,E20,E20,E20,E20,E20,E20,'.1.....E........N.F.',G20,G20]},
- {world:'npc',boss:'bigbot',id:'b5',title:'Jefe: Robot de pruebas',chips:['jefe','todo junto'],newBlocks:[],players:1,
-  goal:'👑 Vence al Robot de pruebas: pégale cuando quede mareado después de su gran salto.',
-  explain:'El Robot de pruebas hace todo lo que programaste en el Taller: <b>patrulla</b>, <b>dispara orbes</b> (unos altos y otros bajos) y da un <b>gran salto</b>. Agáchate bajo los orbes altos, salta los bajos o usa el <b>escudo</b>. Cuando aterriza queda mareado: ¡ese es el momento de pegarle!',
-  hint:'Mantente lejos mientras patrulla, usa el escudo (o agáchate y salta) cuando dispare y corre a pegarle apenas aterrice.',
-  sol:[CTRL_ALL],
-  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#.##............##.#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
+ {world:'npc',boss:'bigbot',npc:true,npcAmigo:true,antenas:[[4,3],[15,3]],id:'b5',title:'Jefe: Robot de pruebas',chips:['jefe','ayudante','¿borde delante?'],newBlocks:[],players:1,
+  goal:'👑 Vence al Robot de pruebas: programa un ayudante que apague su campo de energía y pégale 6 veces.',
+  explain:'Un <b>campo de energía</b> protege al Robot de pruebas: tus golpes rebotan. Arriba hay un <b>ayudante</b> 🤝 y dos <b>antenas</b>. Si el ayudante <b>toca las dos</b>, el campo se apaga unos segundos y le puedes pegar 2 veces. El ayudante no tiene teclas: prográmalo en la pestaña <b>🤝 Ayudante</b> para que camine de un lado al otro <b>sin caerse</b>. El jefe dispara orbes, salta y llama <b>copias pequeñas</b>.',
+  hint:'Ayudante: «al hacer clic en ▶» → «por siempre» → «avanzar 2 pasos» y «si ¿borde delante? entonces dar la vuelta». Tu robot: agáchate bajo los orbes altos, salta los bajos o usa el escudo, y corre a pegarle cuando el campo se apague.',
+  sol:[CTRL_ALL,[],NPC_BORDE], cheat:[CTRL_ALL,[],NPC_CAMINA],
+  map:['#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#........N.........#','#...############...#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#'+rp('.',18)+'#','#1'+rp('.',14)+'X..#',G20,G20]},
  {world:'npc',id:'crea',editor:true,title:'Tu propio nivel',chips:['diseñar','presentar'],newBlocks:[],players:1,npc:true,
   goal:'🛠️ <b>Crea tu propio nivel</b>, juégalo con tu robot y reta a tus compañeros.',
   explain:'Elige mundo, tamaño y jugadores; pon piezas con clic (inicio 🤖 y bandera 🚩). Gánalo con ▶ Jugar y compártelo con <b>🔗</b> para retar a tus compañeros.',
@@ -163,7 +163,7 @@ function updateNpcs(){
     const c0=Math.floor(n.x/T),c1=Math.floor((n.x+n.w)/T),r1=Math.floor((n.y+n.h)/T);
     for(let c=c0;c<=c1;c++){const ch=at(c,r1); if(ch==='^'||ch==='L'||ch==='~') fell=true;}
     if(fell){NPS.fell=true; n.off=60; burst(n.x+n.w/2,Math.min(n.y,WH-20),NPC_COL,12,3); sfx('drop'); continue;}
-    for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
+    if(!level.npcAmigo) for(const p of players) if(n.inv<=0&&overlap({x:p.x+3,y:p.y+4,w:p.w-6,h:p.h-4},{x:n.x+4,y:n.y+6,w:n.w-8,h:n.h-6})) killPlayer(p,'slime');
   }
 }
 function npGoalOk(){

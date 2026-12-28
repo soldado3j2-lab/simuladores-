@@ -1,7 +1,10 @@
 "use strict";
 /* Bloques propios del Taller (se registran en el Codigo del Banco, así tienen su código Arduino y su ejecución) y revisión de programas.
    Un programa es { pm: [adelante izq, atrás izq, adelante der, atrás der], us: [Trig, Echo], setup: [bloques], loop: [bloques] }. */
-const PM = [5, 6, 9, 10], PINES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], PINES_PWM = [3, 5, 6, 9, 10, 11];
+const PM = [5, 6, 9, 10], PINES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], PINES_PWM = [3, 5, 6, 9, 10, 11], PINES_A = [14, 15, 16, 17, 18, 19], PINES_T = [...PINES, ...PINES_A];
+/* A0 a A5 también leen ALTA y BAJA: por dentro son los pines 14 a 19 */
+const nomPin = (p) => (p > 13 ? "A" + (p - 14) : String(p));
+Codigo.valores.dig.expr = (v) => `digitalRead(${nomPin(v.pin)})`;
 Codigo.bloque({
   tipo: "mover",
   analizar(b, info) {
@@ -27,7 +30,7 @@ const limpiaNombre = (t) => String(t ?? "").replace(/[^\p{L}\p{N}_ ]/gu, "").tri
 function limpiarProg(p) {
   p = p && typeof p === "object" ? p : {}; let n = 0;
   const num = (v, a, b, x, dec = 0) => { const q = typeof v === "number" || typeof v === "string" ? Number(v) : NaN; return Number.isFinite(q) ? Math.max(a, Math.min(b, +q.toFixed(dec))) : x; };
-  const pin = (v, x) => (PINES.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && v.k === "us" ? { k: "us" } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
+  const pin = (v, x) => (PINES_T.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && v.k === "us" ? { k: "us" } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
   const HACER = {
     mover: (b) => ({ i: val(b.i, -255, 255), d: val(b.d, -255, 255) }),
     wait: (b) => ({ s: num(b.s, 0, 60, 1, 2) }),

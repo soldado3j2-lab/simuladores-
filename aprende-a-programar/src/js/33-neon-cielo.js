@@ -27,6 +27,9 @@ const ORBE_CUENTA=S(B('tecla',{key:'KeyZ'}),B('si',{},[B('pw_orbe'),B('v_chg',{v
 const DECIR=(rep)=>S(B('tecla',{key:'KeyC'}),B('decir',{t:''},null,null,null,{t:rep}));
 const CTRL_NEON_VAR=[...CTRL_TREPA,ORBE_CUENTA,DECIR(B('v_get',{v:'orbes'}))];
 const CTRL_NEON_CUENTA=[...CTRL_NEON,DECIR(B('op_mul',{a:'',b:2},null,null,null,{a:B('pw_gemas')}))];
+// jefe Arcade: dice el resultado del juego que esté en la pantalla (1 suma, 2 resta, 3 multiplicación)
+const DECIR_OP=(op)=>B('decir',{t:''},null,null,null,{t:B(op,{a:'',b:''},null,null,null,{a:B('pw_numa'),b:B('pw_numb')})});
+const MATE3=['op_add','op_sub','op_mul'].map((op,k)=>B('si',{},[DECIR_OP(op)],B('op_eq',{b:k+1},null,null,null,{a:B('pw_juego')})));
 const ORBE_CUENTA_K=(key)=>S(B('tecla',{key}),B('si',{},[B('pw_orbe'),B('v_chg',{v:'orbes',n:1})],B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})));
 const J1N=(salto)=>[...J1(salto),TK('KeyX','pegar'),ORBE_SI('KeyZ')];
 const J2N=(salto)=>[...J2(salto),TK('KeyE','pegar'),ORBE_SI('KeyR')];
@@ -37,28 +40,7 @@ const J2N=(salto)=>[...J2(salto),TK('KeyE','pegar'),ORBE_SI('KeyR')];
 JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
   // Fase 3: la pantalla muestra «A + B» (números al azar). Se marea solo si un robot DICE la suma:
   // como cambian cada vez, hay que usar «decir (A + B)» con los reporteros de la pantalla.
-  orbeGolpe(B){ if(B.vuln&&B.inv<=0) pwDanoJefe(B,B.x+B.w/2,B.y+30); },
   marear(B){ B.state='dizzy';B.t=0;shakeAmt=8;sfx('hit');burst(B.x+B.w/2,B.y+30,'#30d158',20,4); },
-  update(B,P,pcx,bcx){
-    const fast=B.hp<=2, suelo=B.y+B.h;
-    if(B.lastHp==null) B.lastHp=B.hp;
-    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='walk';B.t=0;B.vuln=false;}}
-    B.vy=Math.min(B.vy+0.6,14); moveY(B,B.vy);
-    if(B.state==='idle'){B.state='walk';B.t=0;}
-    // fase 5: «ruido». Si un robot habla con la pantalla apagada, la máquina se repara 1 (y muestra 🔊 +1)
-    if(B.ruidoT>0) B.ruidoT--;
-    if(level.ruido&&(B.state==='walk'||B.state==='shoot')&&players.some(q=>q.dijoLt!=null&&q.dijoLt>=lt-1)){ if(!(B.ruidoT>0)){ B.ruidoT=90; if(B.hp<B.max){B.hp++; B.lastHp=B.hp;} sfx('lose'); } }
-    if(B.state==='walk'){B.harm=true;B.vuln=false;B.dir=Math.sign(pcx-bcx)||1; if(Math.abs(pcx-bcx)>60) moveX(B,B.dir*(fast?1.6:1.1));
-      if(fast&&B.t===30&&enemies.filter(e=>e.alive).length<2) enemies.push({x:bcx-16,y:B.y+B.h-30,w:32,h:26,vy:-6,dir:B.dir,alive:true,deadT:0,onGround:false});
-      if(B.t>(fast?50:70)){B.state='shoot';B.t=0;B.shots=fast?4:3;}}
-    else if(B.state==='shoot'){ if(B.t%26===10&&B.shots>0){ const alto=B.shots%2===1; B.shots--; shots.push({x:bcx+B.dir*30,y:alto?suelo-31:suelo-11,vx:B.dir*(fast?6:5),vy:0,g:0,r:8,kind:'orb'}); sfx('laser');}
-      if(B.t>(fast?110:95)){B.state='pantalla';B.t=0;B.numA=2+Math.floor(Math.random()*8);B.numB=2+Math.floor(Math.random()*8);B.dijo={};sfx('coin');} }
-    else if(B.state==='pantalla'){ B.harm=true;
-      for(const q of players){ if(!(q.bubbleT>0&&q.bubble)||B.dijo[q.i]===q.bubble) continue; B.dijo[q.i]=q.bubble;
-        if(String(q.bubble).trim()===String(B.numA+B.numB)){ this.marear(B); break; } else { sfx('lose'); } }
-      if(B.state==='pantalla'&&B.t>(fast?110:140)){B.state='walk';B.t=0;} }
-    else if(B.state==='dizzy'){B.harm=false;B.vuln=true; if(B.t>(fast?100:130)){B.state='walk';B.t=0;B.vuln=false;}}
-  },
   draw(B,bcx){
     const suelo=B.y+B.h, S=132;
     ctx.fillStyle='rgba(59,38,24,.22)'; ctx.beginPath(); ctx.ellipse(bcx,suelo,B.w/2+6,6,0,0,Math.PI*2); ctx.fill();
@@ -71,7 +53,7 @@ JEFES_EXTRA.arcade={w:72,h:100,hp:5,name:'Máquina Arcade',
       ctx.fillStyle='#bfe9ff'; rr(B.x+10,B.y+12,B.w-20,34,6); ctx.fill(); ctx.stroke(); }
     if(B.state==='pantalla'){ const cx=bcx, cy=suelo-S+6+S*0.3, on=frame%20<14;   // la suma en la pantalla
       ctx.fillStyle=on?'#1d1b3a':'#2a2752'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(cx-34,cy-15,68,30,6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle='#5ce1e6'; ctx.font='800 19px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(B.numA+' + '+B.numB,cx,cy+7); }
+      ctx.fillStyle='#5ce1e6'; ctx.font='800 19px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText(B.numA+' '+['','+','−','×'][B.juego||1]+' '+B.numB,cx,cy+7); }
     if(B.state==='dizzy') dizzyStars(bcx,B.y-6,40);
   }};
 
@@ -132,11 +114,11 @@ const NEON_LV=[
   sol:[[...J1(12),DECIR(B('v_get',{v:'orbes'}))],[S(B('inicio'),B('siempre',{},[B('si',{},[B('pw_orbe'),B('v_chg',{v:'orbes',n:1})],B('op_and',{},null,null,null,{a:B('pw_delante'),b:B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})}))]))]], cheat:[[...J1(12),DECIR(B('v_get',{v:'orbes'}))],[S(B('inicio'),B('siempre',{},[B('si',{},[B('pw_orbe')],B('op_and',{},null,null,null,{a:B('pw_delante'),b:B('op_gt',{b:24},null,null,null,{a:B('pw_energia')})}))]))]],
   demo:[["",178],["ArrowRight+ArrowUp",17],["ArrowRight",7],["",18],["ArrowRight",60],["",3],["KeyC",2],["",40],["ArrowRight",40],["",3]],
   map:NEON_MAP.nc3},
- {world:'neon',boss:'arcade',energia:true,ruido:true,mando:['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyX','KeyZ','ShiftLeft','Space'],id:'nj',title:'Jefe: Máquina Arcade',chips:['jefe','sumar automático','si','orbes'],newBlocks:[],extra:['pw_numa','pw_numb','inicio','siempre','si','op_gt'],monitor:['pw_numa','pw_numb'],players:1,
-  goal:'👑 Vence a la Máquina Arcade: pégale 5 veces.',
-  explain:'La Máquina Arcade dispara bolitas altas y bajas. Cuando se queda quieta, su pantalla muestra una <b>suma</b> (por ejemplo «4 + 7») con números <b>distintos cada vez</b>. Si tu robot <b>dice el resultado</b>, la máquina queda mareada: ahí pégale o lánzale un orbe. Bloques nuevos: <b>«número A de la pantalla»</b> y <b>«número B de la pantalla»</b> (con la pantalla apagada valen 0). Tu mando no tiene la tecla C: el robot tiene que <b>sumar solo</b>. Y cuidado: si habla con la pantalla apagada, el <b>ruido 🔊 repara</b> a la máquina.',
-  hint:'Agrega: «al hacer clic en ▶» → «por siempre» → «si número A > 0 entonces decir ( número A + número B )». Bolita alta: agáchate. Bolita baja: salta. Cuando quede mareada, pégale con X o lánzale un orbe con Z.',
-  sol:[[...CTRL_NEON,S(B('inicio'),B('siempre',{},[B('si',{},[B('decir',{t:''},null,null,null,{t:B('op_add',{a:'',b:''},null,null,null,{a:B('pw_numa'),b:B('pw_numb')})})],B('op_gt',{b:0},null,null,null,{a:B('pw_numa')}))]))]], cheat:[[...CTRL_NEON,S(B('inicio'),B('siempre',{},[B('decir',{t:''},null,null,null,{t:B('op_add',{a:'',b:''},null,null,null,{a:B('pw_numa'),b:B('pw_numb')})})]))]],
+ {world:'neon',boss:'arcade',energia:true,ruido:true,mando:['ArrowRight','ArrowLeft','ArrowUp','ArrowDown','KeyX','KeyZ','ShiftLeft','Space'],id:'nj',title:'Jefe: Máquina Arcade',chips:['jefe','calcular solo','varios «si»','+ − ×'],newBlocks:[],extra:['pw_juego','pw_numa','pw_numb','inicio','siempre','si','op_gt','op_eq'],monitor:['pw_juego','pw_numa','pw_numb'],players:1,
+  goal:'👑 Vence a la Máquina Arcade: gana sus tres juegos y pégale 5 veces.',
+  explain:'La Máquina Arcade <b>cambia de juego</b>: <b>1</b> suma ➕, <b>2</b> resta ➖ y <b>3</b> multiplicación ✖️. Cuando se queda quieta, su pantalla muestra una cuenta con números <b>distintos cada vez</b>. Si tu robot <b>dice el resultado</b>, sale GAME OVER y le puedes pegar. Bloques nuevos: <b>«juego de la pantalla»</b> (1, 2 o 3), <b>«número A»</b> y <b>«número B»</b> (con la pantalla apagada valen 0). Tu mando no tiene la tecla C: el robot tiene que <b>calcular solo</b>. Si habla con la pantalla apagada, el <b>ruido 🔊 repara</b> a la máquina. Sus <b>drones</b> no te apagan, pero <b>te quitan energía</b> ⚡.',
+  hint:'«al hacer clic en ▶» → «por siempre» → tres «si»: «si juego = 1 entonces decir (A + B)», «si juego = 2 entonces decir (A − B)» y «si juego = 3 entonces decir (A × B)». Juego 1: agáchate o salta las bolitas. Juego 2: caen bloques, ¡muévete! Pégale con X o lánzale un orbe con Z.',
+  sol:[[...CTRL_NEON,S(B('inicio'),B('siempre',{},MATE3))]], cheat:[[...CTRL_NEON,S(B('inicio'),B('siempre',{},[B('si',{},[DECIR_OP('op_add')],B('op_gt',{b:0},null,null,null,{a:B('pw_numa')}))]))]],
   map:NEON_MAP.nj},
  {world:'neon',desafio:true,propio:true,noKeys:true,energia:true,quitar:['saltar','dsalto','planear'],extra:['inicio','siempre','si','op_and','pw_delante','v_set','v_chg','v_get'],cuenta:{valor:'orbes',etiqueta:'¿orbes?'},id:'nde',title:'Robot centinela',chips:['desafío','sensor','variable','y'],newBlocks:[],players:1,
   goal:'🪙 El teclado está apagado: tu robot debe cruzar solo la avenida, coger la estrella, decirle a la última puerta cuántos orbes lanzó y llegar a la bandera. Si lo logras, tu grupo gana una moneda.',
@@ -213,24 +195,9 @@ const CIELO_MAP=/*CMAPAS*/{
    alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: lo mejor es dejar un
    portal en la plataforma y viajar cuando ella baja. */
 JEFES_EXTRA.tormenta={w:96,h:60,hp:4,name:'Nube Tormenta',
-  update(B,P,pcx,bcx){
-    const fast=B.hp<=2, alto=26, cama={x:400-B.w/2,y:3*T-B.h};
-    if(B.lastHp==null) B.lastHp=B.hp;
-    if(B.hp!==B.lastHp){B.lastHp=B.hp; if(B.hp>0){B.state='sube';B.t=0;B.vuln=false;shakeAmt=6;}}
-    if(B.state==='idle'){B.state='sube';B.t=0;}
-    if(B.state==='vuela'){ B.harm=true;B.vuln=false;
-      const tx=Math.max(T,Math.min(GW*T-T-B.w,pcx-B.w/2)); B.x+=Math.max(-2.5,Math.min(2.5,tx-B.x)); B.y+=(alto+Math.sin(lt*0.07)*8-B.y)*0.1;
-      if(B.t%(fast?48:66)===20) warns.push({x:Math.max(30,Math.min(GW*T-30,pcx)),t:42,kind:'rock'});
-      if(B.t>(fast?250:300)){B.state='baja';B.t=0;} }
-    else if(B.state==='baja'){ B.harm=true; const dx=cama.x-B.x, dy=cama.y-B.y; B.x+=Math.max(-3,Math.min(3,dx)); B.y+=Math.max(-2,Math.min(2,dy));
-      if(Math.abs(dx)<1&&Math.abs(dy)<1){B.state='descansa';B.t=0;sfx('glide');} }
-    else if(B.state==='descansa'){ B.harm=false;B.vuln=true; if(B.t>(fast?160:200)){B.state='sube';B.t=0;B.vuln=false;} }
-    else if(B.state==='sube'){ B.harm=false;B.vuln=false; B.y-=2.5; if(B.y<=alto){B.y=alto;B.state='vuela';B.t=0;} }
-    if(level.trueno){ const c=B.state==='descansa'; for(const q of players){ if(c&&!q.congela){q.bubble='⚡ ¡Trueno! Mis teclas no arrancan nada';q.bubbleT=70;} q.congela=c; } }   // fase 5
-  },
   draw(B,bcx){
     {   // acuarela (encargo 14): mira a la izquierda; descansa = mareado, baja o vuela soltando rayos = ataque
-      let n=B.state==='descansa'?'mareado':(B.state==='vuela'&&B.t%66>0&&B.t%66<24)||B.state==='baja'?'ataque':'idle', S=150;
+      let n=B.state==='descansa'?'mareado':/rayo|furia|baja/.test(B.state)?'ataque':'idle', S=150;
       if(typeof poseNuevaJefe==='function'){ const nv=poseNuevaJefe(B,'tormenta'); if(nv) n=nv; }   // encargo 22
       const flip=!!(players[0]&&players[0].x>bcx);
       if(dibIlus('jefe_tormenta_'+n,bcx-S/2,B.y+B.h/2-S*0.53,S,S,flip)){ if(B.state==='descansa') dizzyStars(bcx,B.y-4,34); return; }
@@ -292,10 +259,10 @@ const CIELO_LV=[
   sol:[[...J1(12),TK('KeyH','msg_send',{m:'abrir'}),TK('KeyJ','msg_send',{m:'vamos'})],[S(B('inicio'),B('f_call',{name:'preparar'})),S(B('f_def',{name:'preparar'}),B('esperar',{n:1}),B('pw_portal')),S(B('msg_hat',{m:'abrir'}),B('f_call',{name:'bajar al botón'})),S(B('f_def',{name:'bajar al botón'}),B('repetir',{n:40},[B('mover',{n:4})])),S(B('msg_hat',{m:'vamos'}),B('pw_viajar'))]], cheat:[[...J1(12),TK('KeyH','msg_send',{m:'abrir'}),TK('KeyJ','msg_send',{m:'vamos'})],[S(B('inicio'),B('esperar',{n:1}),B('pw_portal')),S(B('msg_hat',{m:'abrir'}),B('repetir',{n:40},[B('mover',{n:4})])),S(B('msg_hat',{m:'vamos'}),B('pw_viajar'))]],
   demo:[["",70],["KeyH",2],["",53],["ArrowRight",80],["",3],["ArrowUp",12],["",30],["ArrowRight",8],["",3],["KeyJ",2],["",1],["ArrowRight",40],["",3]],
   map:CIELO_MAP.kc3},
- {world:'cielo',boss:'tormenta',energia:true,trueno:true,id:'kj',teclaCorta:true,title:'Jefe: Nube Tormenta',chips:['jefe','portal automático','control pequeño'],newBlocks:['pw_descansa'],extra:['inicio','siempre','si'],monitor:['pw_descansa'],players:1,
-  goal:'👑 Vence a la Nube Tormenta: pégale 4 veces.',
-  explain:'La Nube Tormenta deja caer <b>granizo</b> donde estás. Cada tanto baja a <b>descansar</b> en la plataforma alta: ahí se le pega (o se le lanza un orbe). Subir por las nubes toma tiempo: deja tu <b>portal</b> en la plataforma y viaja cuando ella baje. ¡Ojo! Al bajar a descansar suelta un <b>trueno ⚡</b>: mientras descansa, tus teclas no arrancan nada nuevo. Sensor nuevo: <b>«¿la nube descansa? 💤»</b>.',
-  hint:'🧩 Control pequeño: guarda en bloques propios el salto/trepar (↑), el orbe (Z) y el portal (V). Haz un bloque propio «vigilar»: «por siempre: si ¿la nube descansa? entonces viajar al portal y pegar», y llámalo desde «al hacer clic en ▶». Sube por las nubes, pon tu portal en la plataforma (V) y baja. Esquiva el granizo. Cuando la nube descanse, tu robot viaja y le pega solo. Después de cada golpe, vuelve a poner el portal arriba.',
+ {world:'cielo',boss:'tormenta',energia:true,trueno:true,jefeSuelo:10,pararrayos:[600],id:'kj',teclaCorta:true,title:'Jefe: Nube Tormenta',chips:['jefe','portal automático','pararrayos','control pequeño'],newBlocks:['pw_descansa'],extra:['inicio','siempre','si'],monitor:['pw_descansa'],players:1,
+  goal:'👑 Vence a la Nube Tormenta: haz que su rayo caiga en el pararrayos y pégale 4 veces cuando descanse.',
+  explain:'La Nube Tormenta se divide en <b>tres</b>: solo una es de verdad, la que <b>brilla</b> ✨. Ella te persigue y luego suelta un <b>rayo</b> hacia abajo. Muévete para dejarla <b>encima del pararrayos</b> y quítate: si el rayo cae ahí, se queda sin fuerza y baja a <b>descansar</b> en la plataforma alta. ¡Ojo! Al descansar suelta un <b>trueno</b> y <b>tus teclas no arrancan nada</b>: solo sigue lo que ya está corriendo. Deja tu <b>portal</b> arriba y programa que tu robot <b>viaje y pegue solo</b>. También llama <b>pájaros</b>.',
+  hint:'🧩 Control pequeño: guarda en bloques propios el salto/trepar (↑), el orbe (Z) y el portal (V). Haz un bloque propio «vigilar»: «por siempre: si ¿la nube descansa? entonces viajar al portal y pegar», y llámalo desde «al hacer clic en ▶». Sube por las nubes, pon tu portal en la plataforma mirando al centro (V) y baja. Lleva la nube que brilla sobre el pararrayos. Después de cada golpe, vuelve a poner el portal arriba.',
   sol:[CORTO([...CTRL_CIELO,S(B('inicio'),B('siempre',{},[B('si',{},[B('pw_viajar'),B('pegar')],B('pw_descansa'))]))])], cheat:[CORTO(CTRL_CIELO)],
   map:CIELO_MAP.kj},
  {world:'cielo',desafio:true,propio:true,noKeys:true,quitar:['saltar','dsalto','planear'],extra:['inicio','hasta','siempre','sobjeto','coger','pw_portal','pw_viajar'],id:'kde',title:'Ida y vuelta',chips:['desafío','portal','bloques propios'],newBlocks:[],players:1,
