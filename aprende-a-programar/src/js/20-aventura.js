@@ -181,23 +181,24 @@ function avWin(){
 }
 function avHUD(){
   if(!AV.on) return;
-  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText('Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
+  const cel=typeof celMonitorArriba==='function'&&celMonitorArriba(), px=cel?270:10, py=cel&&typeof jefeAbajo==='function'&&jefeAbajo()?H-92:H-44;   // celular: entre los botones
+  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText(cel?'Pulsa ▶ para seguir o ■ para salir':'Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
   const max=Math.max(DIFS[AV.dif].vidas,AV.lives), vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
   const conArte=sprReady(spr('heart_full'))&&sprReady(spr('heart_empty'));
   ctx.font='bold 15px system-ui';
   const pts=`${AV.score} pts · ⭐ ${AV.est%AV_EST_VIDA}/${AV_EST_VIDA}`, wPts=ctx.measureText(pts).width;
   if(conArte){
     const w=14+(badge?26:0)+max*22+10+wPts+14;
-    ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-    let x=22; if(badge&&drawSpr(badge,x,H-40,22,22)) x+=26;
-    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,H-39,20,20); x+=22; }
-    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,H-23);
+    ctx.fillStyle='rgba(20,20,40,.75)'; rr(px,py,w,32,16); ctx.fill();
+    let x=px+12; if(badge&&drawSpr(badge,x,py+4,22,22)) x+=26;
+    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,py+5,20,20); x+=22; }
+    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,py+21);
     return;
   }
   const t=`${'❤️'.repeat(vivas)}${'🖤'.repeat(Math.max(0,max-vivas))}   ${pts}`;
   const w=ctx.measureText(t).width+26;
-  ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(px,py,w,32,16); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,px+13,py+21);
 }
 function avBotonMision(){
   const b=$('btnAvSolo'); if(!b) return;

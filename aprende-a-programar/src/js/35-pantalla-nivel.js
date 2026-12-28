@@ -29,7 +29,7 @@ function pnPlegar(si){
   const rm=renderMission; renderMission=function(){ rm.apply(this,arguments); try{ $('mission').classList.remove('plegada'); pnAplicar(); }catch(e){} };
   const sg=startGame; startGame=function(){ const r=sg.apply(this,arguments); try{ if(GAME==='robo') pnPlegar(true);
     // en celular o tableta, al jugar se lleva el juego a la vista (la página del cuaderno es más alta que la pantalla)
-    if(typeof TACTIL!=='undefined'&&TACTIL) setTimeout(()=>{ try{ $('game').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
+    if(typeof TACTIL!=='undefined'&&TACTIL&&!document.body.classList.contains('cel')) setTimeout(()=>{ try{ $('game').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
   }catch(e){} return r; };
 })();
 /* --- arte del cuaderno (encargo 12): las imágenes cua_* van al CSS como variables --cua-* ---

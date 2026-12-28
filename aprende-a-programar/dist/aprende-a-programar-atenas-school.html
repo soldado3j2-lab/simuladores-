@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Code Island">
 <title>Code Island · Aprende a programar</title>
 <meta name="claude:search" content="Colección de juegos educativos para aprender a programar con bloques tipo Scratch, con un juego por curso (Code Island para 8.º, Huerto Bot para 9.º y Brawl Bots para 10.º y Fútbol Bots para 1.º BGU). Los alumnos arman programas con eventos de teclado para mover, saltar, coger objetos y pegar con un robot en un juego de plataformas. Tiene 4 mundos (pradera, cueva, hielo y fábrica volcán) con 21 misiones, jefes finales, cooperativo para dos jugadores y un modo libre; el programa del robot se guarda entre misiones.">
 
@@ -1399,6 +1402,117 @@ body.apr-imprime #aprPrint{display:block}
 .kx-mesas{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:8px;max-width:680px}
 .kx-mesas i{font-style:normal;text-align:center;background:#f2dfba;border-radius:6px;padding:4px 0;font-size:20px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between}.kx-mesas .mesa{background:#e9c7b1}.kx-mesas small{font-size:12px}
 .kx-val{background:#bf5af2;color:#fff;border-radius:8px;padding:0 8px;font-weight:700}
+</style>
+<style>
+/* CELULAR ACOSTADO (50-celular.js pone body.cel). «#level#level» gana a los estilos del cuaderno sin tocarlos. */
+.cel-crear,.cel-seg,.cel-pad,.cel-salir,.cel-gira,.cel-full{display:none}
+body.tactil{-webkit-tap-highlight-color:transparent}
+body.tactil :is(button,.pill,.ghost){touch-action:manipulation}
+body.tactil .palette :is(.blk,.rep){touch-action:pan-y}   /* deslizar hacia abajo recorre la lista; hacia el lado saca el bloque */
+body.cel{--sl:max(8px,env(safe-area-inset-left));--sr:max(8px,env(safe-area-inset-right));--sb:max(6px,env(safe-area-inset-bottom))}
+
+/* --- nivel --- */
+body.cel .screen{animation:none!important}
+body.cel #level#level{height:100dvh;overflow:hidden;display:none}
+body.cel #level#level.active{display:flex;flex-direction:column}
+body.cel #level#level .topbar{flex:none;flex-wrap:nowrap;height:46px;min-height:46px;gap:5px;padding:4px var(--sr) 0 var(--sl);align-items:stretch}
+body.cel #level#level .topbar::after{display:none}
+body.cel #level#level .topbar>*{margin:0;transform:none}
+body.cel #level#level .topbar :is(.pill,.play){height:42px;min-width:42px;padding:0 10px;font-size:14px;white-space:nowrap;border-radius:10px 10px 0 0;display:inline-flex;align-items:center;justify-content:center}
+body.cel #level#level .topbar .play{padding:0 14px;font-size:16px;order:9}
+body.cel #level#level #lvBack{font-size:0!important} body.cel #level#level #lvBack::before{content:"←";font-size:20px}
+body.cel #level#level #btnHint{font-size:0!important} body.cel #level#level #btnHint::before{content:"💡";font-size:18px}
+body.cel #level#level #btnAvSolo{font-size:0!important} body.cel #level#level #btnAvSolo::before{content:"❤️";font-size:18px}
+body.cel #level#level .tb-title{flex:1 1 0;min-width:0;order:0;font-size:14px;line-height:1.1;padding:0 6px;background:none;box-shadow:none;border:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;align-self:center}
+body.cel #level#level .tb-title :is(.chip,.wchip,.ico-ilus,img){display:none}
+body.cel #level#level .tb-title::before,body.cel #level#level .tb-title::after{display:none}
+body.cel .cel-seg{display:flex;gap:3px} body.cel .cel-seg .pill.on{background:#2f7d3a!important;color:#fff!important}
+body.cel .cel-full{display:inline-flex}
+body.cel #level#level .main{flex:1 1 auto;min-height:0;display:flex;flex-direction:row;gap:8px;margin:0;padding:6px var(--sr) var(--sb) var(--sl);overflow:hidden}
+body.cel #level#level .main::before,body.cel #level#level .main::after{display:none}
+body.cel #level#level:not(.aventura) #btnAvPausa{display:none!important}
+/* vista Misión: juego a la izquierda, texto a la derecha */
+body.cel #level#level .editor{display:none}
+body.cel #level#level .gamecol{flex:1 1 auto;min-width:0;min-height:0;height:100%;order:0;display:flex;flex-direction:row-reverse;gap:8px;padding:0;margin:0;overflow:hidden;background:none;border:0;box-shadow:none}
+body.cel #level#level .gamecol::before,body.cel #level#level .gamecol::after,body.cel #level#level .stage::before,body.cel #level#level .stage::after,body.cel #level#level .mission::before{display:none}
+body.cel #level#level .mission{flex:1 1 0;min-width:170px;height:100%;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;margin:0;padding:8px 12px;font-size:14px;line-height:1.4;background:#fffaf0!important;border:0!important;border-radius:10px!important;box-shadow:none!important}
+body.cel #level#level .mission #mFold{display:none}
+body.cel #level#level .mission.plegada>*{display:revert}
+body.cel #level#level .stage{flex:0 0 auto;height:100%;width:auto;margin:0;padding:0!important;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;position:relative}
+body.cel #level#level #game{height:min(calc(100dvh - 60px),calc((100vw - 210px)*.6))!important;width:auto!important;max-width:none!important;max-height:none!important;aspect-ratio:5/3;margin:0!important;flex:none!important;transform:none}
+body.cel #level#level :is(.legend,.st-cap,.touchpad){display:none!important}
+body.cel #level.ed-crear .cel-crear{display:flex;flex-direction:column;gap:7px;flex:1 1 0;min-width:110px;max-width:170px;padding:8px;background:#fffaf0;border-radius:10px;overflow:auto} body.cel #level.cel-jugando .cel-crear{display:none!important}
+.cel-crear small{font-size:12.5px;line-height:1.25;color:#5a4330} .cel-crear .pill{min-height:42px;padding:4px 8px;font-size:14px} .cel-crear .pill.on{background:#2f7d3a;color:#fff} .cel-vista{display:flex;gap:6px} .cel-vista .pill{flex:1}
+.cel-pieza{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border:2px solid #3B2618;border-radius:12px;background:#fff;color:#3B2618;font:700 13px/1.1 inherit;font-family:inherit} .cel-pieza img{width:52px;height:52px;object-fit:contain} .cel-pieza .ed-emoji{font-size:34px}
+/* vista Bloques: el editor a pantalla entera */
+body.cel #level#level.cel-bloques .gamecol{display:none}
+body.cel #level#level.cel-bloques .editor{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;height:100%!important;margin:0;padding:0;border-radius:10px!important;overflow:hidden}
+body.cel #level#level .ed-bar{flex:none;flex-wrap:nowrap;gap:5px;min-height:40px;padding:2px 6px;overflow-x:auto;scrollbar-width:none}
+body.cel #level#level .ed-bar>*{flex:none} body.cel #level#level .ed-bar .sp{flex:1 1 auto}
+body.cel #level#level .ed-bar :is(#btnHojaGrande,.ztip){display:none}
+body.cel #level#level .ed-bar button{min-height:36px;padding:4px 9px;font-size:13px;white-space:nowrap}
+body.cel #level#level .ed-body{flex:1 1 auto;min-height:0;height:auto}
+body.cel #level#level .palette{width:262px;padding:6px 6px 30px}
+/* jugando: solo el juego y los botones */
+body.cel #level#level.cel-jugando .topbar,body.cel #level#level.cel-jugando .mission,body.cel #level#level.cel-jugando .editor{display:none}
+body.cel #level#level.cel-jugando .gamecol{display:flex}
+body.cel #level#level.cel-jugando .main{position:fixed;inset:0;z-index:40;padding:0;border:0;border-radius:0;background:#2b2118}
+body.cel #level#level.cel-jugando .stage{flex:1 1 auto}
+body.cel #level#level.cel-jugando #game{height:min(100dvh,calc((100vw - 104px)*.6))!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
+body.cel #level.cel-jugando .cel-salir{display:flex;flex-direction:column;gap:6px;position:fixed;z-index:46;top:max(6px,env(safe-area-inset-top));left:var(--sl)}
+.cel-salir button{width:44px;height:44px;border:2px solid #fbf3dd;border-radius:12px;background:#b8433b;color:#fff;font:800 18px system-ui;opacity:.92}
+.cel-salir #celPausa{display:none;background:#5a4632} #level.aventura .cel-salir #celPausa{display:block} #level.aventura:not(.cel-av-pausa) .cel-salir #celStop{display:none}
+body.cel #level.active .cel-pad:not(.oculto){display:block}
+.cel-lado{position:fixed;z-index:45;bottom:max(5px,calc(env(safe-area-inset-bottom) - 8px));display:flex;gap:7px;pointer-events:none;user-select:none;-webkit-user-select:none}
+.cel-lado.izq{left:max(8px,env(safe-area-inset-left))}
+.cel-lado.der{right:max(10px,env(safe-area-inset-right));width:136px;flex-wrap:wrap-reverse;flex-direction:row-reverse}
+.cel-lado .cel-btn{pointer-events:auto;width:64px;min-width:0;height:54px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:17px;opacity:.78;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.75)}
+.cel-lado .cel-btn b{font-size:17px;line-height:1;white-space:nowrap} .cel-lado .cel-btn.flecha b{font-size:27px}
+.cel-lado .cel-btn small{font:700 10.5px/1 system-ui;max-width:100%;padding:0 2px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere}
+.cel-lado.der.muchos{width:176px;gap:6px} .cel-lado.der.muchos .cel-btn{width:54px;height:48px;border-radius:14px} .cel-lado.der.muchos b{font-size:14px} .cel-lado.der.muchos .flecha b{font-size:19px}
+.cel-lado .cel-btn.on{opacity:1}
+.cel-lado.dos{gap:6px;width:174px} .cel-lado.dos .cel-btn{width:54px;height:50px;border-radius:14px} .cel-lado.dos.izq{justify-content:flex-start;flex-wrap:wrap-reverse}
+.cel-lado.dos.der .cel-btn{background:#7a3fa0;box-shadow:0 3px 0 #47205f}
+
+/* --- celular parado: invita a girarlo --- */
+body.cel-parado:not(.cel-asi) #level.active .cel-gira{display:grid;place-items:center;position:fixed;inset:0;z-index:60;padding:24px;text-align:center;background:rgba(43,33,24,.92);color:#fbf3dd}
+.cel-gira span{display:inline-block;font-size:64px;animation:celGira 2.4s ease-in-out infinite} .cel-gira h3{margin:10px 0 4px;font-size:26px} .cel-gira p{margin:0 0 18px;font-size:16px} .cel-gira .pill{min-height:44px;padding:8px 20px;color:#3B2618}
+@keyframes celGira{0%,30%{transform:none}60%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.cel-gira span{animation:none;transform:rotate(-90deg)}}
+
+/* --- mapa --- */
+body.cel #map .map-head{position:relative;z-index:3;flex-wrap:nowrap;gap:5px;margin:0;padding:4px var(--sr) 4px var(--sl);width:100%;min-height:0}
+body.cel #map .map-head :is(.ghost,button){min-height:40px;padding:4px 10px;font-size:13px;white-space:nowrap;margin:0}
+body.cel #map .map-head h2{flex:1 1 0;min-width:0;margin:0;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cel #map{padding:0!important;gap:0!important;height:100dvh;overflow:hidden} body.cel #map>.grid{margin:0!important;padding:0}
+body.cel #map .ow-wrap{grid-template-columns:minmax(0,1fr) minmax(190px,30vw);gap:8px;margin:0;padding:0 var(--sr) var(--sb) var(--sl);width:100%;max-width:none;align-items:start}
+body.cel #map .ow-mapa{padding:4px;margin:0} body.cel #map .ow-mapa svg{display:block;width:100%;height:calc(100dvh - 60px);max-height:none}
+body.cel #map .ow-wrap.isla .ow-mapa svg{height:calc(100dvh - 104px)}
+body.cel #map .ow-ayuda{display:none} body.cel #map .ow-cabeza{min-height:36px;margin:0;padding:0 4px}
+body.cel #map .ow-ficha{max-height:calc(100dvh - 58px);overflow:auto;padding:8px 10px;margin:0;font-size:14px}
+body.cel #map .ow-ficha h3{font-size:18px;margin:2px 0;line-height:1.15} body.cel #map .ow-ficha p{margin:4px 0;font-size:13.5px;line-height:1.3}
+body.cel #map .ow-ficha .big{position:sticky;bottom:-8px;width:100%;min-height:44px;padding:6px;font-size:16px;margin:4px 0 0}
+
+/* --- ventanas --- */
+body.cel .modal{padding:6px} body.cel .modal-card{max-height:calc(100dvh - 12px);max-width:min(640px,calc(100vw - 24px));padding:14px 18px}
+body.cel .modal-card h3{font-size:20px;margin:4px 0} body.cel .modal-card>.modal-btns{bottom:-14px;margin:10px -18px -14px;padding:8px 18px 10px}
+
+/* --- bienvenida: todo en una pantalla --- */
+body.cel #home{padding:6px var(--sr) var(--sb) var(--sl)!important;gap:6px;min-height:100dvh;justify-content:center}
+body.cel .rm-libro{grid-template-columns:1fr 1fr;width:100%;min-height:0;height:calc(100dvh - 14px);padding:7px} body.cel .rm-libro::after{display:block;top:8px;bottom:8px}
+body.cel .rm-pag{padding:8px 26px;gap:7px;overflow:hidden} body.cel .rm-izq{order:0;border-radius:6px 0 0 6px;box-shadow:none} body.cel .rm-der{order:1;border-radius:0 6px 6px 0;box-shadow:none}
+body.cel .rm-foto{display:none} body.cel .rm-islas{gap:4px} body.cel .rm-isla img{max-width:78px} body.cel .rm-islas-t{margin:0;font-size:15px}
+body.cel .rm-antes{font-size:14px} body.cel #home .rm-titulo{font-size:38px} body.cel #home .rm-sub{font-size:14.5px;line-height:1.25}
+body.cel .rm-barra{height:12px} body.cel .rm-datos{font-size:13px} body.cel .rm-jugar{padding:8px 22px;font-size:20px;margin:2px 0 4px} body.cel .rm-mas{gap:6px} body.cel .rm-b{padding:6px 9px;font-size:13px;min-height:40px}
+.cel-nada{position:fixed;z-index:45;top:56px;width:max-content;max-width:70vw;left:50%;transform:translateX(-50%);margin:0;padding:6px 14px;border-radius:12px;background:#fffaf0;color:#3B2618;font-weight:700;font-size:14px}
+body.cel .gana-banda{width:min(46vw,210px);margin:-4px auto 0} body.cel .gana-banda span{font-size:12px}
+body.cel .modal-card p{font-size:15px;line-height:1.35;margin:0 0 8px}
+/* la cuenta y «← Juegos» van sobre la página izquierda: a la derecha taparían el título */
+body.cel #home .cuenta-barra{top:16px;left:24px;right:calc(50% + 22px);display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-start}
+body.cel #home .cuenta-barra .cuenta-chip{min-width:0;min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cel #home #salirChip{flex:none;font-size:12.5px;padding:8px 9px}
+body.cel #home #aJuegos{position:absolute;top:auto!important;right:auto!important;bottom:18px;left:24px!important;min-height:40px;padding:8px 12px;font-size:14px}
+@media (max-height:350px){body.cel .rm-antes{display:none} body.cel .rm-pag{gap:5px} body.cel .rm-jugar{padding:6px 20px}}
 </style>
 </head>
 <body>
@@ -3358,7 +3472,7 @@ function edZoom(z,guardar){
   $('edZoomMenos').onclick=()=>edZoom(EDZ-.1,true);
   $('edZoomMas').onclick=()=>edZoom(EDZ+.1,true);
   let z=null; try{z=parseFloat(localStorage.getItem('robomisiones_zoom_bloques'));}catch(e){}
-  edZoom(z>0?z:(innerWidth<=700?.7:1),false);
+  edZoom(z>0?z:(Math.min(innerWidth,innerHeight)<=540||innerWidth<=700?.7:1),false);
 })();
 
 palette.addEventListener('pointerdown',e=>{
@@ -3368,7 +3482,7 @@ palette.addEventListener('pointerdown',e=>{
   let tpl=palBlocks[be.dataset.id];
   if(!tpl){const top=e.target.closest('.pal-item'); const tb=top&&top.querySelector('.stack > .rep, .stack > .blk'); tpl=tb&&palBlocks[tb.dataset.id];}
   if(!tpl) return;
-  startDrag(e,[newBlock(tpl.type,JSON.parse(JSON.stringify(tpl.args)))],be.getBoundingClientRect());
+  startDrag(e,[newBlock(tpl.type,JSON.parse(JSON.stringify(tpl.args)))],be.getBoundingClientRect()); if(drag) drag.nuevo=true;
 });
 wsInner.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('input,select')) return;
@@ -3407,6 +3521,8 @@ window.addEventListener('pointermove',e=>{
   } else if(drag) moveDrag(e);
 });
 window.addEventListener('pointerup',e=>{pending=null; if(drag) endDrag(e);});
+// celular: deslizar la lista de bloques hace que el navegador cancele el toque; se suelta el bloque sin ponerlo
+window.addEventListener('pointercancel',()=>{pending=null; if(!drag) return; const st=drag.st, nuevo=drag.nuevo; dragLayer.innerHTML=''; drag=null; showSnap(null); palette.classList.remove('trash'); if(!nuevo) curStacks().push(st); renderWorkspace(); save();});
 
 function startDrag(e,blocks,rect,id){
   const st={id:id||uid(),x:0,y:0,blocks};   // una tecla entera que se mueve conserva su id (cajones y «📦 de antes»)
@@ -7413,10 +7529,10 @@ function hudIslas(){
   const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
   const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
   if(sens.every(t=>MON_CORTO[t])&&ps.length===1){   // varios números de la pantalla: en una sola fila, para no tapar al robot
-    cajaPapel(10,H-46,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
-    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,H-22); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,H-37,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,H-22); x+=44; }
+    const yb=typeof celMonitorArriba==='function'&&celMonitorArriba()?128:H-10; cajaPapel(10,yb-36,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
+    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,yb-12); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,yb-27,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,yb-12); x+=44; }
     ctx.textAlign='left'; return; }
-  const h=16+filas.length*22, y0=H-12-h, w=246;
+  const h=16+filas.length*22, cel=typeof celMonitorArriba==='function'&&celMonitorArriba(), y0=cel?92:H-12-h, w=246;
   cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([p,t],k)=>{const rep=!!DEFS[t].rep, si=rep?!!evalRep(p,{type:t,args:{}}):cond(p,{type:t}), y=y0+26+k*22;
@@ -8287,7 +8403,7 @@ function pwHUD(){
   for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
-  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
+  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()&&!(typeof celMonitorArriba==='function'&&celMonitorArriba())?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
   cajaPapel(x0,y0,w,h,12); ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([t,p],k)=>{ const y=y0+26+k*26; ctx.fillStyle='#3B2618';
     if(t==='en'){ ctx.fillText(J(p)+'⚡ '+Math.round(p.energia),x0+12,y); const bx=x0+92, bw=w-104;
@@ -9307,7 +9423,7 @@ function pnPlegar(si){
   const rm=renderMission; renderMission=function(){ rm.apply(this,arguments); try{ $('mission').classList.remove('plegada'); pnAplicar(); }catch(e){} };
   const sg=startGame; startGame=function(){ const r=sg.apply(this,arguments); try{ if(GAME==='robo') pnPlegar(true);
     // en celular o tableta, al jugar se lleva el juego a la vista (la página del cuaderno es más alta que la pantalla)
-    if(typeof TACTIL!=='undefined'&&TACTIL) setTimeout(()=>{ try{ $('game').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
+    if(typeof TACTIL!=='undefined'&&TACTIL&&!document.body.classList.contains('cel')) setTimeout(()=>{ try{ $('game').scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },60);
   }catch(e){} return r; };
 })();
 /* --- arte del cuaderno (encargo 12): las imágenes cua_* van al CSS como variables --cua-* ---
@@ -9508,23 +9624,24 @@ function avWin(){
 }
 function avHUD(){
   if(!AV.on) return;
-  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText('Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
+  const cel=typeof celMonitorArriba==='function'&&celMonitorArriba(), px=cel?270:10, py=cel&&typeof jefeAbajo==='function'&&jefeAbajo()?H-92:H-44;   // celular: entre los botones
+  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText(cel?'Pulsa ▶ para seguir o ■ para salir':'Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
   const max=Math.max(DIFS[AV.dif].vidas,AV.lives), vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
   const conArte=sprReady(spr('heart_full'))&&sprReady(spr('heart_empty'));
   ctx.font='bold 15px system-ui';
   const pts=`${AV.score} pts · ⭐ ${AV.est%AV_EST_VIDA}/${AV_EST_VIDA}`, wPts=ctx.measureText(pts).width;
   if(conArte){
     const w=14+(badge?26:0)+max*22+10+wPts+14;
-    ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-    let x=22; if(badge&&drawSpr(badge,x,H-40,22,22)) x+=26;
-    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,H-39,20,20); x+=22; }
-    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,H-23);
+    ctx.fillStyle='rgba(20,20,40,.75)'; rr(px,py,w,32,16); ctx.fill();
+    let x=px+12; if(badge&&drawSpr(badge,x,py+4,22,22)) x+=26;
+    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,py+5,20,20); x+=22; }
+    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,py+21);
     return;
   }
   const t=`${'❤️'.repeat(vivas)}${'🖤'.repeat(Math.max(0,max-vivas))}   ${pts}`;
   const w=ctx.measureText(t).width+26;
-  ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(px,py,w,32,16); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,px+13,py+21);
 }
 function avBotonMision(){
   const b=$('btnAvSolo'); if(!b) return;
@@ -15334,6 +15451,127 @@ function simCoFun(el){
   el.querySelector('#kxM').onclick=()=>{ st.x2=!st.x2; st.v=null; pinta(); aprMsg(res,st.x2?'Ahora el valor es el <b>número de mesa</b>: la 1, la 2, la 3…':'Ahora el valor es la <b>x</b> de la mesa.'); };
   pinta();
 }
+/* =========================================================
+   CELULAR ACOSTADO (diciembre 2026, pedido del profesor) · se carga después de 48 y antes de 99-app.js
+   body.cel = pantalla táctil, acostada y baja. En esa pantalla:
+     - el nivel tiene dos vistas a pantalla entera: 🎯 Misión (juego + texto) y 🧩 Bloques (el editor);
+     - al jugar, el juego ocupa todo el alto: ← → ↓ a la izquierda, ↑ y las acciones a la derecha
+       (con dos jugadores: el 1 a la izquierda y el 2 a la derecha). ■ sale;
+     - en una pausa de estación se vuelve solo a los bloques.
+   Los estilos están en css/celular.css. En la computadora no cambia nada.
+   ========================================================= */
+const CEL={on:false,vista:'mision',pidioPantalla:false,parado:false};
+const celMQ=q=>{try{return matchMedia(q).matches;}catch(e){return false;}};
+// los monitores del juego van arriba: abajo están los botones
+const celMonitorArriba=()=>CEL.on&&celJugando();
+const celJugando=()=>!!playing&&!(typeof EST!=='undefined'&&EST.pausa);
+function celAplicar(){
+  const f=document.activeElement, escribe=f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName||'');
+  if(TACTIL&&!escribe){   // con el teclado del celular abierto la pantalla se achica: no es que se haya girado
+    CEL.on=celMQ('(orientation:landscape) and (max-height:540px)');
+    CEL.parado=celMQ('(orientation:portrait) and (max-width:540px)');
+  }
+  const b=document.body.classList, L=$('level').classList;
+  b.toggle('cel',CEL.on); b.toggle('cel-parado',CEL.parado);
+  L.toggle('cel-bloques',CEL.vista==='bloques'); L.toggle('cel-jugando',celJugando());
+  const cp=$('celPausa'); if(cp){ const p=AV.on&&AV.pausa; cp.textContent=p?'▶':'⏸'; cp.setAttribute('aria-label',p?'Seguir':'Pausa'); L.toggle('cel-av-pausa',!!p); }
+  const m=$('celMision'), q=$('celBloques'); if(m){ m.classList.toggle('on',CEL.vista!=='bloques'); q.classList.toggle('on',CEL.vista==='bloques'); }
+}
+function celVista(v){ CEL.vista=v; celAplicar(); if(CEL.on&&v==='bloques') renderWorkspace(); }
+// pantalla completa (Android). En iPhone el navegador no lo permite: ahí sirve «Agregar a inicio».
+const celPuedePantalla=()=>!!document.documentElement.requestFullscreen;
+function celPantalla(si){
+  try{
+    if(!si){ if(document.fullscreenElement) document.exitFullscreen(); return; }
+    if(document.fullscreenElement||!celPuedePantalla()) return;
+    document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>{ try{ const r=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape'); if(r&&r.catch) r.catch(()=>{}); }catch(e){} }).catch(()=>{});
+  }catch(e){}
+}
+/* --- botones de juego --- */
+const CEL_ICO={saltar:'saltar',dsalto:'saltar 2',pegar:'pegar',agarrar:'coger',coger:'coger',agachar:'agachar',linterna:'linterna',escudo:'escudo',planear:'planear',dash:'impulso',decir:'decir',pw_orbe:'orbe',pw_portal:'portal',pw_viajar:'viajar',subir:'subir',bajar:'bajar'};
+// qué hace una tecla: la primera acción conocida de su programa (o el nombre del bloque propio)
+function celQueHace(pi,k){
+  let r='';
+  const ve=b=>{ if(!b||r) return; if(CEL_ICO[b.type]) r=CEL_ICO[b.type]; else if((b.type==='f_call'||b.type==='f_callp')&&b.args&&b.args.name) r=String(b.args.name); else if(b.type==='mover'&&!k.startsWith('Arrow')){ const n=Number(b.args&&b.args.n)||0; r=Math.abs(n)>5?'correr':n<0?'←':'→'; } (b.body||[]).forEach(ve); (b.body2||[]).forEach(ve); };
+  for(const st of stacksOf(pi)){ const t=st.blocks&&st.blocks[0]; if(t&&t.type==='tecla'&&t.args.key===k) st.blocks.slice(1).forEach(ve); if(r) break; }
+  return r.slice(0,22);
+}
+function celTeclas(pi){
+  const u=new Set(), ve=b=>{ if(!b) return; if(b.type==='stecla'&&b.args&&b.args.key) u.add(b.args.key); ve(b.cond); if(b.argBlocks) for(const k in b.argBlocks) ve(b.argBlocks[k]); (b.body||[]).forEach(ve); (b.body2||[]).forEach(ve); };
+  for(const st of stacksOf(pi)){ const t=st.blocks&&st.blocks[0]; if(!t) continue; if(t.type==='tecla'){ if(hatOff(t,pi)) continue; u.add(t.args.key); } st.blocks.forEach(ve); }
+  return KEYS.map(k=>k[0]).filter(k=>u.has(k)&&!(level.mando&&!level.mando.includes(k)));
+}
+function celBoton(k,pi){
+  const b=document.createElement('button'), f={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓'}[k], q=celQueHace(pi,k);
+  b.type='button'; b.className='tp-btn cel-btn'+(f?' flecha':''); b.dataset.k=k; b.dataset.j=pi;
+  const t=document.createElement('b'); t.textContent=f||{Space:'esp.',ShiftLeft:'⇧',ShiftRight:'⇧'}[k]||KEYNAME[k]||k; b.appendChild(t);
+  if(q&&!(k==='ArrowLeft'||k==='ArrowRight')){ const s=document.createElement('small'); s.textContent=q; b.appendChild(s); }
+  b.setAttribute('aria-label',(KEYNAME[k]||k)+(q?': '+q:''));
+  const suelta=()=>{ if(!b.classList.contains('on')) return; b.classList.remove('on'); releaseKey(k); };
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); try{b.setPointerCapture(e.pointerId);}catch(_){} if(!playing) return; b.classList.add('on'); pressKey(k); });
+  for(const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev,suelta);
+  b.addEventListener('contextmenu',e=>e.preventDefault());
+  return b;
+}
+/* --- Crear nivel: «🗺️ Nivel» y «🧰 Piezas» en vez de Misión y Bloques, y una columna con la pieza elegida --- */
+function celNombres(){ const c=$('level').classList.contains('ed-crear'), m=$('celMision'), q=$('celBloques'); if(!m) return; m.textContent=c?'🗺️ Nivel':'🎯 Misión'; q.textContent=c?'🧰 Piezas':'🧩 Bloques'; }
+function celCrear(){
+  const c=$('celCrear'); if(!c||!level||!level.editor) return;
+  const t=edDatos().t, el=document.querySelector(`#edCrear [data-p="${CSS.escape(edPieza)}"]`), arte=el&&el.querySelector('img,.ed-emoji');
+  const vis=t==='alto'?[['▲',0,-320],['▼',0,320]]:t==='corto'?[]:[['◀',-400,0],['▶',400,0]];
+  c.innerHTML='<button type="button" class="cel-pieza" id="celPieza"></button><button type="button" class="pill" id="celBorra">🧽 Borrar</button>'+(vis.length?`<div class="cel-vista">${vis.map(v=>`<button type="button" class="pill" data-v="${v[1]},${v[2]}" aria-label="Mover la vista">${v[0]}</button>`).join('')}</div>`:'')+'<small>Toca el nivel para poner la pieza</small>';
+  if(arte) $('celPieza').appendChild(arte.cloneNode(true)); const s=document.createElement('span'); s.textContent='Cambiar pieza'; $('celPieza').appendChild(s);
+  $('celPieza').onclick=()=>celVista('bloques'); $('celBorra').classList.toggle('on',edPieza==='.');
+  $('celBorra').onclick=()=>{ const b=document.querySelector('#edCrear [data-p="."]'); if(b) b.click(); };
+  c.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{ const [x,y]=b.dataset.v.split(',').map(Number); edMoverVista(x,y); });
+}
+let celFirma='';
+function celPad(){
+  const box=$('celPad'); if(!box||!level) return;
+  const hay=CEL.on&&celJugando()&&!(AV.on&&AV.pausa)&&$('level').classList.contains('active')&&!level.noKeys;
+  box.classList.toggle('oculto',!hay); if(!hay){ celFirma=''; box.innerHTML=''; return; }
+  const dos=(level.players||1)>1, K=dos?[celTeclas(0),celTeclas(1)]:[celTeclas(0)];
+  const firma=JSON.stringify([K,K.map((ks,pi)=>ks.map(k=>celQueHace(pi,k)))]); if(firma===celFirma) return; celFirma=firma;
+  box.innerHTML='';
+  if(!K.some(k=>k.length)){ if(!K.some((k,pi)=>stacksOf(pi).length)) box.innerHTML='<p class="cel-nada">🧩 Tu robot todavía no tiene teclas: toca ■ y prográmalo en Bloques</p>'; return; }
+  const lado=(cls,ks,pi)=>{ const d=document.createElement('div'); d.className='cel-lado '+cls; ks.forEach(k=>d.appendChild(celBoton(k,pi))); box.appendChild(d); };
+  const ord=(ks,o)=>ks.slice().sort((a,b)=>{const x=o.indexOf(a),y=o.indexOf(b); return (x<0?9:x)-(y<0?9:y);});
+  if(dos) K.forEach((ks,pi)=>lado((pi?'der':'izq')+' dos',pi?ord(ks,['KeyD','KeyA','KeyW','KeyS']):ord(ks,['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']),pi));   // la derecha se llena desde la esquina
+  else { const iz=['ArrowLeft','ArrowRight'];
+    lado('izq',ord(K[0].filter(k=>iz.includes(k)),iz),0);
+    const de=ord(K[0].filter(k=>!iz.includes(k)),['ArrowUp','KeyX','ArrowDown','Space','KeyC']); lado('der'+(de.length>6?' muchos':''),de,0); }
+}
+(function(){
+  if(!TACTIL) return;
+  const bar=$('btnPlay').parentNode, L=$('level');
+  const seg=document.createElement('div'); seg.className='cel-seg'; seg.innerHTML='<button type="button" class="pill" id="celMision">🎯 Misión</button><button type="button" class="pill" id="celBloques">🧩 Bloques</button>';
+  bar.insertBefore(seg,$('btnSound')); $('celMision').onclick=()=>celVista('mision'); $('celBloques').onclick=()=>celVista('bloques');
+  const pad=document.createElement('div'); pad.id='celPad'; pad.className='cel-pad oculto'; L.appendChild(pad);
+  const sal=document.createElement('div'); sal.className='cel-salir'; sal.innerHTML='<button type="button" id="celStop" aria-label="Detener">■</button><button type="button" id="celPausa" aria-label="Pausa">⏸</button>'; L.appendChild(sal);
+  $('celStop').onclick=()=>{ if(AV.on) $('lvBack').click(); else $('btnPlay').click(); }; $('celPausa').onclick=()=>{ const b=$('btnAvPausa'); if(b) b.click(); };
+  const pau=avPausa; avPausa=function(){ const r=pau.apply(this,arguments); celAplicar(); celPad(); return r; };
+  const cc=document.createElement('div'); cc.id='celCrear'; cc.className='cel-crear'; $('mission').parentNode.appendChild(cc);
+  const pn=edPanel; edPanel=function(){ const r=pn.apply(this,arguments); celCrear(); return r; };
+  const mo=edAplicarModo; edAplicarModo=function(){ const r=mo.apply(this,arguments); celNombres(); return r; };
+  // al elegir una pieza se pasa solo al nivel para ponerla
+  document.addEventListener('click',e=>{ if(CEL.on&&e.target.closest&&e.target.closest('#edCrear [data-p]')){ celVista('mision'); celCrear(); } });
+  const gira=document.createElement('div'); gira.id='celGira'; gira.className='cel-gira'; gira.innerHTML='<div><span aria-hidden="true">📱</span><h3>Gira tu celular</h3><p>Code Island se juega mejor con el celular acostado.</p><button type="button" class="pill">Seguir así</button></div>';
+  gira.querySelector('button').onclick=()=>document.body.classList.add('cel-asi'); L.appendChild(gira);
+  if(celPuedePantalla()) for(const id of ['btnSound','btnMiRobot']){ const b=document.createElement('button'); b.type='button'; b.className=(id==='btnSound'?'pill':'ghost')+' cel-full'; b.textContent='⛶'; b.title='Pantalla completa'; b.setAttribute('aria-label','Pantalla completa'); b.onclick=()=>celPantalla(!document.fullscreenElement); $(id).parentNode.insertBefore(b,$(id)); }
+  // al jugar por primera vez en el celular acostado se pide la pantalla completa (una sola vez: si la quitan, no insiste)
+  $('btnPlay').addEventListener('click',()=>{ if(CEL.on&&!CEL.pidioPantalla){ CEL.pidioPantalla=true; celPantalla(true); } });
+  let antes=false;
+  const up=updatePlayBtn; updatePlayBtn=function(){ const r=up.apply(this,arguments); try{
+    const pausa=playing&&typeof EST!=='undefined'&&EST.pausa; if(pausa&&!antes) CEL.vista='bloques'; antes=pausa;   // estación: a programar
+    celAplicar(); celPad(); }catch(e){} return r; };
+  const ol=openLevel; openLevel=function(){ CEL.vista='mision'; const r=ol.apply(this,arguments); celAplicar(); return r; };
+  for(const ev of ['resize','orientationchange']) window.addEventListener(ev,()=>{ celAplicar(); celPad(); });
+  document.addEventListener('focusout',()=>setTimeout(celAplicar,350));
+  setInterval(()=>{ if(CEL.on) celPad(); },400);
+  // si llega una llamada o se cambia de app, ninguna tecla queda apretada
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) for(const k of [...keysDown]) releaseKey(k); });
+  celAplicar();
+})();
 const GAMES={
   robo:{id:'robo',name:'Code Island',grade:'8.º EGB',tag:'Juego 1',color:'#0a84ff',desc:'Plataformas con 4 mundos y jefes: programa cada habilidad de tu robot y juega con el teclado.',levels:LEVELS,worlds:WORLDS,free:FREE},
   robo2:{id:'robo2',name:'Code Island 2 · Piloto automático',grade:'8.º EGB',tag:'Juego 2',color:'#0062cc',desc:'Tu robot se mueve solo: bucles, tiempos, sensores y decisiones.',levels:LEVELS2,worlds:WORLDS,free:FREE2},
