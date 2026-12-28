@@ -237,6 +237,8 @@ def construir_nawpa():
     if html.count(marca) != 1:
         sys.exit("Ñawpa: no encontré el final del script")
     html = html.replace(marca, "".join(js for _, js in sin_soluciones([("", js) for js in propios])) + marca)
+    pixi = (SRC / "vendor" / "pixi.min.js").read_text(encoding="utf-8")   # motor gráfico, licencia MIT (src/vendor/LICENCIA-PixiJS.txt)
+    html = html.replace("</head>", "<script>/* PixiJS 8.24.0, MIT */\n" + pixi + "</script>\n</head>", 1)
     letras = "".join("@font-face{font-family:'%s';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (
         fam, peso, base64.b64encode((RAIZ / "src" / "assets" / "nawpa" / "fuentes" / arch).read_bytes()).decode())
         for fam, peso, arch in (("Rakkas", 400, "rakkas-400.woff2"), ("Alegreya Sans", 500, "alegreya-sans-500.woff2"), ("Alegreya Sans", 800, "alegreya-sans-800.woff2")))

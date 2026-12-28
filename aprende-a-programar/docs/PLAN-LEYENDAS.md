@@ -78,7 +78,7 @@ Todos se juegan con teclado: flechas, espacio para saltar y **X para el martillo
 | 1. **El encargo** | Día en la plaza | Toro que embiste (se lo hace chocar contra el muro), barriles, polea | El burro: va y viene sobre el lodo, y te lleva encima |
 | 2. **La cantera** | Faldas del Pichincha | Martillo que rompe y empuja, piedras que ruedan, murciélagos, **carreta sobre rieles** | La grúa: a qué x, y lleva la piedra |
 | 3. **El pacto** | Cae la noche | Plataformas que **se turnan con las antorchas**, cornudos que no se pisan | El peón: pisa dos botones, y tú pasas dos rejas |
-| 4. **Mil diablillos** | La obra, hacia arriba (**nivel vertical**) | Rebotar en diablillos y campanas, cuerda | El albañil: en qué x, y pone cada escalón |
+| 4. **Mil diablillos** | **La iglesia se construye mientras subes** (nivel vertical, 5 pantallas) | Piedras que llegan volando y son tu camino, piso que crece por hiladas con piedras que caen, humo que sube entre las torres. Al final la cámara se aleja y se ve la iglesia entera, sin una piedra | El albañil: **repetir** «poner piedra aquí» y «moverme x + 2, y + 2» |
 | 5. **Antes del gallo** | Amanece, por los tejados | **El humo te persigue**, tejas que caen, cuerdas | Las gárgolas: cuánto soplan y cuánto descansan |
 | 6. **Jefe: La última piedra** | El cerro | Las tres partes del jefe | Tu diablillo, y después el diablo |
 
@@ -239,9 +239,11 @@ Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una e
 
 `dist/nawpa.html` se juega entero. No está publicado, no lleva cuentas y guarda aparte (`nawpa_borrador_v1`).
 
-- **Código:** `src/js/nawpa/`: `50-nucleo` (controles, martillo, vidas, bloques propios), `51-cosas` (mecánicas y enemigos), `52-diablo`, `53-niveles`, `54-dibujo`, `60-pantallas`. Estilos en `src/css/nawpa.css`. Letras libres (licencia OFL) en `src/assets/nawpa/fuentes/`.
+- **Código:** `src/js/nawpa/`: `50-nucleo` (controles, martillo, vidas, bloques propios), `51-cosas` (mecánicas y enemigos), `52-diablo`, `53-iglesia` (nivel 4), `53-niveles`, `54-dibujo`, `60-pantallas`, `61-luces` (PixiJS). Estilos en `src/css/nawpa.css`. Letras libres (licencia OFL) en `src/assets/nawpa/fuentes/`.
 - **Prueba:** `tests/probar_nawpa.py`. Un jugador automático busca cómo pasar cada tramo con el teclado: con el programa correcto pasa, y con el de fábrica no. También pelea contra el diablo, contra varias revanchas, y revisa la pantalla.
 - **Provisional:** casi todos los dibujos se hacen con código. Cantuña tiene una sola pose. El mismo Quito sirve de fondo en los 6 niveles, con otra luz.
+- **Motor gráfico (aprobado por el profesor, «vamos a probar»):** PixiJS 8.24.0, licencia MIT, en `src/vendor/`. Dibuja fondos, piso, fachada, luces, neblina y polvo. Los personajes se siguen pintando con `54-dibujo.js` y se suben como textura. Sin tarjeta gráfica, o si va lento, vuelve solo al dibujo anterior. Para comparar: `nawpa.html?gl=0` y `?gl=1`.
+- **Falta probar** en computadoras reales del laboratorio, y armar el instalador de Windows y la app de Android.
 - **Arte que falta:** `graficos/prompt-leyendas-2.md`.
 - **Cuidado al hacer mapas:** no usar signos que ya significan algo en el motor (`%` es viento, y el personaje flotaba).
 

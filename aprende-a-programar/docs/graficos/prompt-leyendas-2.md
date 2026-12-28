@@ -42,6 +42,19 @@ Watercolor game art for a kids' coding platformer, . Match the attached referenc
 | `ley_jefe_diablo_golpe.png` | `hurt, surprised face, contract flying away` |
 | `ley_jefe_diablo_pierde.png` | `furious, turning into smoke, broken contract` |
 
+## B2. La iglesia que se construye (nivel 4)
+
+`Pieces of a colonial stone church facade in Quito, all at the same scale, exact front view, so they stack like building blocks.` Cada pieza transparente alrededor. Reemplazan a `nwFachada()` en `53-iglesia.js`.
+
+| Archivo | Tamaño | Prompt |
+|---|---|---|
+| `ley_igl_base.png` | 1600×600 | `Wide stone base with stairs and a large carved door.` |
+| `ley_igl_cuerpo.png` | 1600×600 | `Middle section with columns, niches and one round window.` |
+| `ley_igl_torre.png` | 700×900 | `Bell tower section with an open arch.` |
+| `ley_igl_cupula.png` | 700×600 | `White dome with a small stone lantern on top.` |
+| `ley_igl_arco.png` | 700×500 | `Half-built stone arch held by wooden supports.` |
+| `ley_igl_andamio.png` | 700×500 | `Wooden scaffold with ropes and planks.` |
+
 ## C. Enemigos y personajes que se programan (512×512)
 
 | Archivo | Prompt |

@@ -70,9 +70,10 @@ finishLevel=function(){
   playing=false; setGlow(new Set()); const n=stars.filter(s=>s.got).length, lv=level, i=LEVELS.indexOf(lv); store.done[lv.id]=true; store.nwSoles=store.nwSoles||{}; store.nwSoles[lv.id]=Math.max(n,store.nwSoles[lv.id]||0); save();
   const soles=stars.length?`<div class="nw-soles">${stars.map(s=>`<i class="${s.got?'si':''}"></i>`).join('')}</div>`:'';
   const fin=lv.id==='lc6'?'<h3>Falta una piedra</h3><p>Canta el gallo y el atrio está <b>incompleto</b>. El diablo pierde su trato y se va hecho humo. Cantuña salvó su alma con astucia.</p><p>El contrato quedó en tus manos: ahora el diablo obedece <b>tu</b> programa.</p>'
-    :lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el diablo que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':`<h3>${lv.title}: ¡listo!</h3><p>Una piedra más para la obra.</p>`;
+    :lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el diablo que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>Una piedra más para la obra.</p>`;
   modal(fin+soles,[['Volver a la obra','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]);
 };
 if(typeof tpTeclas==='function') tpTeclas=()=>[];
 document.title='Ñawpa: Ecuadorian Legends (borrador)';
+setTimeout(()=>glInicia().catch(e=>console.warn('Dibujo sin tarjeta gráfica:',e)));
 nwMapa();

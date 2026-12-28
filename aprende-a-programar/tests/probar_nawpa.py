@@ -31,7 +31,7 @@ JS = r"""
     const mira = () => { const p = nwYo(), x = nwCx(p) / T, y = GH - 1 - (p.y + p.h) / T;   // y con decimales: de pie en la calle = 1
       if (NAW.caidas > caidas) { caidas = NAW.caidas; idx = idx0; }
       if (NAW.vidas < v) golpes++; v = NAW.vidas;
-      while (idx < ruta.length && Math.abs(x - .5 - ruta[idx][0]) < 1.3 && Math.abs(y - ruta[idx][1]) < 1.2) idx++;
+      while (idx < ruta.length && Math.abs(x - .5 - ruta[idx][0]) < 1.3 && Math.abs(y - ruta[idx][1] - .35) < .85) idx++;
       E.x = x; E.y = y; };
     for (const t of trozos) { const [d, s, m, n, k] = t;
       releaseKey('Space'); releaseKey('KeyX'); poner('ArrowRight', d > 0); poner('ArrowLeft', d < 0); if (s) pressKey('Space'); if (m) pressKey('KeyX');
@@ -160,6 +160,24 @@ def pantalla():
         ve("String(codeFor(level)[2][0].blocks[1].args.n)==='20'", "el programa queda guardado")
         ms = g.evaluate("(()=>{drawWorld();const t=performance.now();for(let i=0;i<120;i++){drawWorld();if(i%10===9)gctx.getImageData(0,0,1,1);}return (performance.now()-t)/120})()")
         print(f"OK    dibujar un cuadro: {ms:.2f} ms" if ms < 6 else f"FALLO dibujar un cuadro: {ms:.2f} ms")
+        nav.close()
+        # con la tarjeta gráfica imitada por software: que PixiJS arranque, pinte los 7 niveles y haga el final de la iglesia
+        nav = pw.chromium.launch(executable_path=CHROMIUM if pathlib.Path(CHROMIUM).exists() else None, args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        g = nav.new_page(viewport={"width": 800, "height": 480})
+        g.on("pageerror", lambda e: mal.append("luces: " + str(e)))
+        g.on("console", lambda m: mal.append("luces: " + m.text) if "tarjeta gráfica" in m.text and "prueba" not in m.text else None)
+        g.goto((RAIZ / "dist" / "nawpa.html").as_uri() + "?gl=1")
+        g.wait_for_function("NGL.ok", timeout=15000)
+        for i in range(7):
+            g.evaluate("i => { nwAbre(i); nwEmpieza(); }", i); g.wait_for_timeout(500)
+            ve("NGL.ok", f"el nivel {i + 1} se pinta con PixiJS")
+        g.evaluate("()=>{ nwAbre(3); NAW.sigue={id:'lc4',i:2}; nwEmpieza(); const p=nwYo(); p.x=nwX(11); p.y=nwPiso(55)-34; updateCam(true); }")
+        try:
+            g.wait_for_function("NAW.modo==='final' && NGL.zoom<.6", timeout=15000)
+            g.wait_for_function("!$('modal').classList.contains('hidden') && store.done.lc4", timeout=20000)
+        except Exception:
+            mal.append("al ganar la iglesia, la cámara se aleja y sale la ventana")
+        g.evaluate("glApaga('prueba')"); g.wait_for_timeout(200); ve("!NGL.ok && !$('nwGL')", "si la gráfica falla, sigue sin ella")
         nav.close()
     print("OK    pantalla" if not mal else "FALLO pantalla: " + " · ".join(mal), flush=True)
     return len(mal) + (ms >= 6)

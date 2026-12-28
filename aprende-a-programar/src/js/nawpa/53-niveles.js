@@ -65,21 +65,28 @@ nwNivel({id:'lc3',title:'El pacto',alto:18,ancho:128,luz:'noche',mec:'Antorchas 
   m.pon('ritmo',98,1,{f:0}); m.pon('ritmo',102,2,{f:1}); m.pon('ritmo',106,3,{f:0}); m.estrellas([103,6]); m.pon('murcielago',122,8,{r:3}); m.suelo(110,127,4); m.pon('cornudo',117,5); m.pon('deco',112,5,{k:'antorcha'});
   m.c('F',125,5); m.puntos([39,1],[57,1],[90,1]); }),
 
-nwNivel({id:'lc4',title:'Mil diablillos',alto:48,ancho:24,luz:'noche',vertical:true,mec:'Construir y rebotar',
-  cuento:['Mil diablillos levantan muros, arcos y torres. Trabajan rápido y <b>obedecen al pie de la letra</b>.','Eso le da una idea a Cantuña: sube a la obra y le habla a uno de ellos.'],
-  tabs:[[2,'Albañil','#b8322a']], blocks:[...NW_BASE,'nw_piedra'],
-  reto:'De aquí no se pasa: falta la escalera. Dile a tu albañil <b>en qué x, y</b> poner cada piedra. Puede tener 4 a la vez y duran 12 segundos.',
-  hint:'Saltas hasta 3 casillas de alto; con 2 es más cómodo. Prueba dentro de «por siempre»: piedra en x 8, y 14 · x 11, y 16 · x 13, y 18.',
-  fabrica:[[],[],[S(B('inicio'),B('nw_piedra',{x:8,y:14}))]], sol:[[],[],[NW_SIEMPRE(B('nw_piedra',{x:8,y:14}),B('nw_piedra',{x:11,y:16}),B('nw_piedra',{x:13,y:18}))]],
-  avisos:[[0,6,'A los diablillos sin casco <b>sí</b> los puedes pisar: rebotas'],[13,17,'Falta la escalera. Pulsa <b>P</b> y programa al albañil'],[21,29,'La campana te lanza muy alto'],[32,38,'Salta a la cuerda, impúlsate con ← → y suéltate con <b>espacio</b>']],
-  ruta:[[6,1],[12,4],[17,7],[11,10],[4,13],[8,15],[11,17],[13,19],[18,21],[12,23],[7,27],[12,29],[4,32],[11,33],[18,36],[13,39],[8,42],[4,42]], cruza:1,
+nwNivel({id:'lc4',title:'Mil diablillos',alto:62,ancho:24,luz:'noche',vertical:true,iglesia:true,mec:'La iglesia crece contigo',
+  cuento:['Mil diablillos levantan muros, arcos y torres en una sola noche. Trabajan rápido y <b>obedecen al pie de la letra</b>.','Eso le da una idea a Cantuña: sube a la obra mientras crece y le habla a uno de ellos.'],
+  tabs:[[2,'Albañil','#b8322a']], blocks:[...NW_BASE,'nw_mover','nw_aqui','nw_piedra'],
+  reto:'Falta la escalera hasta la torre. Tu albañil pone <b>una</b> piedra en x 4, y 30. Haz que <b>repita</b>: poner piedra y moverse a la derecha y arriba, hasta llegar a y 40. Puede tener 6 a la vez.',
+  hint:'Saltas hasta 3 casillas de alto; con 2 es más cómodo. Dentro de «repetir 6»: «poner piedra aquí» y «moverme x + 2, y + 2». Y todo eso dentro de «por siempre», porque las piedras duran 20 segundos.',
+  fabrica:[[],[],[S(B('inicio'),NW_IR(4,30),B('nw_aqui'))]], sol:[[],[],[NW_SIEMPRE(NW_IR(4,30),B('repetir',{n:6},[B('nw_aqui'),B('nw_mover',{x:2,y:2})]))]],
+  avisos:[[0,3,'Los diablillos traen las piedras: <b>su obra es tu camino</b>'],[13,17,'¡El piso sube! Cuidado con las piedras que caen'],[29,33,'Falta la escalera. Pulsa <b>P</b> y programa al albañil'],[41,44,'¡Sube el humo del diablo! <b>No te detengas</b>']],
+  ruta:[[6,1],[9,3],[12,5],[16,6],[19,8],[15,9],[11,10],[7,11],[4,13],[12,17],[12,22],[12,29],[5,31],[7,33],[9,35],[11,37],[13,39],[15,41],[19,41],[14,43],[10,45],[13,47],[9,50],[13,52],[16,53],[12,55]], cruza:2,
   },
- m=>{ m.suelo(0,23); for(const x of [0,23]) m.bloque(x,x,1,46); m.c('1',2,1);
-  m.pon('diablillo',9,1); m.tabla(10,3,4); m.tabla(16,6,4); m.pon('diablillo',18,7,{v:.8}); m.tabla(9,9,4); m.pon('lanzador',20,10,{f:40}); m.tabla(19,9,3); m.estrellas([21,3]);
-  m.bloque(1,17,12,12); m.bloque(5,8,12,12,'.'); m.pon('cornudo',14,13); m.puntos([3,13],[18,21],[3,32]);
-  m.pon('albanil',20,18); m.estrellas([3,17]); m.bloque(16,22,20,20); m.pon('deco',21,21,{k:'antorcha'}); m.pon('deco',16,13,{k:'antorcha'});
-  m.pon('campana',12,22,{amp:1}); m.tabla(5,26,4); m.pon('murcielago',17,27,{r:3}); m.pon('campana',12,28); m.estrellas([18,30]); m.bloque(1,5,31,31);
-  m.pon('cuerda',11,38,{l:5}); m.bloque(17,22,35,35); m.pon('cornudo',20,36); m.tabla(12,38,3); m.tabla(7,41,3); m.bloque(1,5,41,41); m.c('F',3,42); }),
+ m=>{ const pi=(sec,desde,l)=>l.forEach(([x,y,en,n])=>m.pon('sillar',x,y,{sec,desde,en,n})); m.pon('iglesia',0,0);
+  m.suelo(0,23); m.c('1',2,1); m.puntos([3,13],[12,29],[19,41]);
+  /* 1 · la base: las piedras llegan una tras otra */
+  pi(0,0,[[8,2,50],[11,4,100],[14,7,210],[10,9,265],[6,10,320]]); m.tabla(15,5,3); m.tabla(18,7,4); m.pon('diablillo',14,1); m.pon('cornudo',19,1); m.pon('diablillo',20,8,{v:.7}); m.estrellas([21,3]);
+  m.bloque(0,23,12,12); m.bloque(5,8,12,12,'.'); m.pon('deco',2,13,{k:'antorcha'}); m.pon('deco',21,13,{k:'antorcha'});
+  /* 2 · las columnas: el piso crece contigo encima */
+  m.pon('subida',0,12,{n:24,hasta:28,sec:1,trae:[[1,8],[2,15],[3.5,5],[4,12],[5,19],[6.5,9],[7,16],[8.5,4],[9,13],[10,20],[11,7],[11.5,12],[12.5,17],[13.5,10]]});
+  m.pon('murcielago',12,20,{r:6}); m.pon('murcielago',12,26,{r:7,f:2}); m.estrellas([5,24]);
+  /* 3 · el arco: la escalera la programa el alumno */
+  m.pon('albanil',8,31,{max:6,dura:1200}); m.bloque(17,23,40,40); m.pon('deco',21,41,{k:'antorcha'}); m.estrellas([12,41]);
+  /* 4 · entre las torres: rápido, que sube el humo */
+  m.pon('humo',0,35,{desde:41,v:.019}); pi(3,41,[[13,42,20],[9,44,60],[13,46,110],[8,49,170],[12,51,230],[16,52,270]]); m.pon('lanzador',2,46,{f:70}); m.tabla(1,45,3); m.pon('campana',18,46); m.estrellas([18,51]);
+  m.tabla(9,54,6); m.c('F',11,55); }),
 
 nwNivel({id:'lc5',title:'Antes del gallo',alto:18,ancho:172,luz:'alba',techo:true,mec:'Persecución',
   cuento:['La obra está casi lista y el diablo quiere cobrar. Su <b>humo</b> corre por los tejados detrás de Cantuña.','Las gárgolas de la iglesia pueden ayudar, si alguien les dice cuándo soplar.'],
@@ -88,7 +95,7 @@ nwNivel({id:'lc5',title:'Antes del gallo',alto:18,ancho:172,luz:'alba',techo:tru
   hint:'Dentro de «por siempre»: soplar 2, esperar 1.',
   fabrica:[[],[],[S(B('inicio'),B('nw_soplar',{n:1}))]], sol:[[],[],[NW_SIEMPRE(B('nw_soplar',{n:2}),NW_ESP(1))]],
   avisos:[[0,14,'El chorro de la gárgola te sube. Pulsa <b>P</b> para programarlas'],[18,34,'¡El humo del diablo! <b>¡Corre!</b>'],[44,60,'Agárrate de la cuerda y suéltate con <b>espacio</b>']],
-  ruta:[[6,1],[10,3],[14,8],[20,8],[30,6],[37,6],[44,5],[50,5],[58,5],[66,4],[72,3],[80,2],[86,1],[90,4],[95,9],[104,9],[112,9],[120,8],[126,7],[134,6],[144,6],[156,6],[168,6]], cruza:0},
+  ruta:[[6,1],[10,3],[14,8],[20,8],[30,6],[37,6],[44,5],[50,5],[58,5],[66,4],[72,3],[80,2],[86,1],[90,4],[95,9],[104,9],[112,9],[120,8],[128,6],[134,6],[144,6],[156,6],[168,6]], cruza:0},
  m=>{ m.suelo(0,11); m.c('1',1,1); m.pon('gargola',10,1,{alto:8}); m.suelo(12,23,7); m.estrellas([5,4]); m.tabla(4,3,2);
   m.pon('caza',22,8,{v:2.9,fin:158}); m.suelo(26,33,5); m.pon('diablillo',30,6); m.suelo(36,42,5); m.pon('cornudo',40,6); 
   m.pon('cuerda',47,11,{l:5}); m.estrellas([51,8]); m.suelo(52,60,4); m.pon('diablillo',57,5); m.pon('teja',63,4); m.pon('teja',66,3); m.pon('teja',69,2); m.suelo(72,79,2); m.pon('murcielago',76,5,{r:3});

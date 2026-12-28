@@ -104,7 +104,7 @@ NWT.albanil={ prog:true,w:44,h:32,vuela:5, crea(o){ o.max=o.max||4; }, tick(o){ 
   *nw_piedra(o,b){ const x=Math.round(num(evalArg(o,b,'x'),0,GW-1)), y=Math.round(num(evalArg(o,b,'y'),0,GH-2)); yield* nwIr(o,x,y+1,5);
     if(solidAt(x,GH-2-y)||solidAt(x+1,GH-2-y)){ o.bubble='Ahí ya hay pared'; o.bubbleT=90; return; }
     const mias=nwDe('losa'); if(mias.length>=o.max) mias[0].k=1e6; nwCosa('losa',x,y); sfx('hit'); for(let i=0;i<18;i++) yield; } };
-NWT.losa={ crea(o){ o.x=o.cx*T; o.y=nwPiso(o.cy)-T; o.w=2*T; o.h=26; o.k=0; o.pl=nwPlat(o,o.x,o.y,o.w); }, tick(o){ if(++o.k>720){ o.borra=true; plats=plats.filter(q=>q!==o.pl); burst(nwCx(o),nwCy(o),'#b8a78c',10,3); } } };
+NWT.losa={ crea(o){ o.x=o.cx*T; o.y=nwPiso(o.cy)-T; o.w=2*T; o.h=26; o.k=0; o.pl=nwPlat(o,o.x,o.y,o.w); }, tick(o){ if(++o.k>(o.dura||720)){ o.borra=true; plats=plats.filter(q=>q!==o.pl); burst(nwCx(o),nwCy(o),'#b8a78c',10,3); } } };
 /* gárgola: mientras sopla, su chorro te lleva hacia arriba */
 NWT.gargola={ prog:true,w:46,h:40, crea(o){ o.alto=(o.alto||7)*T; o.sopla=0; }, tick(o,p){ nwPrograma(o); if(o.sopla>0){ o.sopla--; const z={x:o.x-8,y:o.y-o.alto,w:o.w+16,h:o.alto+o.h}; if(overlap(z,p)&&!p.cuerda){ p.vy=Math.max(p.vy-1.35,-7); p.onGround=false; p.onPlat=null; p.corta=false; } } },
   *nw_soplar(o,b){ const n=Math.round(num(evalArg(o,b,'n'),0,4)*60); sfx('glide'); for(let i=0;i<n;i++){ o.sopla=2; yield; } } };
