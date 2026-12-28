@@ -11,7 +11,7 @@ Lista corta de lo que falta (diciembre 2026). Lo más urgente va primero. Al ter
 5. **Desierto completo**, sobre todo el jefe Escarabajo (`b6`).
 6. **Los 8 cooperativos con mecánicas** y el Murciélago Gigante (jefe de la Cueva).
 7. **Mundo 5 · Taller de NPC** y las fichas de «Tu propio nivel» de los alumnos.
-8. **Los 8 jefes** de Code Island (solo se probaron con un bot), los **7 Solo 3** y los **4 Desafíos viejos** con su mecánica programable.
+8. **Los 8 jefes nuevos y sus 8 revanchas 👑👑** de Code Island (`49-jefes.js`; solo se probaron con un bot): ver si cada uno se entiende sin ayuda y si la revancha es difícil pero justa, los **7 Solo 3** y los **4 Desafíos viejos** con su mecánica programable.
 9. **Mina Bot (9.º):** los 3 jefes.
 10. **Ciudad Tycoon (3.º BGU):** las misiones 1 y 2 (con teclado) y los textos.
 11. **Avatar de cada alumno (nuevo):** que cada alumno arme el suyo, elegir el jugador 2 en el menú de la cuenta y ver si los premios (marcos e insignias) motivan.

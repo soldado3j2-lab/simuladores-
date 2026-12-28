@@ -607,7 +607,7 @@ def panel_tabla_de_grupos(t):
     p.click(f".p-curso[data-codigo='{codigo}']")
     esperar(p, f"!!document.querySelector('tr[data-g={ga}]')", "tabla de grupos")
     fila = p.inner_text(f"tr[data-g={ga}]")
-    total = p.evaluate("GAMES.robo.levels.length")
+    total = p.evaluate("GAMES.robo.levels.filter(l=>!l.revancha).length")
     si("Cohetes" in fila and "Ana P." in fila and "Luis M." in fila and "luis" in fila, "grupo, integrantes y usuarios: %r" % fila)
     si("clave temporal" in fila, "marca a luis con clave temporal: %r" % fila)
     si(f"3/{total}" in fila and "\t5\t" in fila, "misiones por juego y puntos: %r" % fila)

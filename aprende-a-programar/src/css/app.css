@@ -510,6 +510,7 @@ button,input,select,textarea{font-family:inherit}
 .ow-ficha{background:var(--papel-2);border:3px solid var(--lapiz);border-radius:22px;box-shadow:var(--sombra-tarjeta);padding:20px 20px 22px;display:flex;flex-direction:column;gap:8px;position:sticky;top:16px}
 .ow-ficha h3{margin:0;font-size:30px;line-height:1.05;color:var(--lapiz-osc)}
 .ow-ficha .ow-desc{margin:0;font-size:16.5px;line-height:1.4;color:var(--tinta)}
+.ow-ficha .ow-falta{margin:6px 0;padding:8px 12px;border:2px solid #7a3fa0;border-radius:12px;background:#f3e8fa;font-size:15px}
 .ow-ficha .ow-tipo{margin:0;font-size:14.5px;font-weight:700;color:var(--verde-osc)}
 .ow-ficha .ow-sub{margin:4px 0 0;font-weight:800;font-size:14px;color:var(--tinta-suave)}
 .ow-hecho{align-self:flex-start;font-size:13px;font-weight:800;color:#fff;background:var(--verde);border-radius:999px;padding:1px 10px}

@@ -74,7 +74,8 @@ def armar_html(d):
         return f'<span class="blk c-{c}{" nuevo" if nuevo else ""}">{e(nomb(t))}</span>'
     # primera aparición
     visto=set(); primera={}
-    for l in d['lv']:
+    orden=sorted(d['lv'],key=lambda l:'👑👑' in l['label'])   # las revanchas se juegan al final: no cuentan como «primera vez»
+    for l in orden:
         l['nuevo']=[t for t in l['tipos'] if t in D and t not in visto]
         for t in l['tipos']:
             if t not in visto: visto.add(t)
@@ -108,7 +109,7 @@ def armar_html(d):
     # portada
     out.append('''<div class="portada"><h1>🤖 Code Island<br>Qué enseña cada nivel</h1>
     <p>Guía para el profesor: los conceptos de programación (eventos, bucles, «si», «si… si no», lógica, variables, funciones…) y los bloques que aparecen en cada isla y en cada nivel.</p>
-    <p class="peq">Generado desde el juego el 17 de diciembre de 2026 · 8 islas · 79 niveles. Los bloques de cada nivel salen de su <b>solución de ejemplo</b>: es lo que el nivel pide usar.</p></div>''')
+    <p class="peq">Generado desde el juego el 27 de diciembre de 2026 · 8 islas · 79 niveles y 8 revanchas. Los bloques de cada nivel salen de su <b>solución de ejemplo</b>: es lo que el nivel pide usar.</p></div>''')
     # resumen escalera
     out.append('<div class="pag"><h2>1. La escalera: una isla = un concepto</h2><table><tr><th>Isla</th><th>Concepto principal</th><th>Pregunta que responde el alumno</th><th>Estrella de programador ⭐ (se gana si…)</th></tr>')
     EST={'pradera':'programa y usa al menos 3 teclas distintas','cueva':'usa «esperar», «al hacer clic en ▶» o un mensaje','hielo':'usa «repetir» o «por siempre»','fabrica':'usa «si» o «si… si no»','npc':'usa «y», «o», «no», «<», «>» o «=»','desierto':'usa «repetir hasta que»','neon':'usa su propia variable o una operación (+ − ×)','cielo':'usa un bloque propio (función)'}
@@ -119,10 +120,10 @@ def armar_html(d):
     # donde aparece cada concepto
     out.append('<div class="pag"><h2>2. ¿Dónde aparece cada concepto?</h2><p class="peq">«Primera vez» = el primer nivel cuya solución lo usa. «También en» = los otros niveles que lo piden.</p><table><tr><th style="width:52mm">Concepto</th><th style="width:58mm">Bloques</th><th style="width:55mm">Primera vez</th><th>También en</th></tr>')
     for c in CON:
-        usa=[l for l in d['lv'] if c in conceptos(l['tipos'])]
+        usa=[l for l in orden if c in conceptos(l['tipos'])]
         if not usa: out.append(f'<tr><td>{tag(c)}</td><td>{e(c[2])}</td><td colspan=2><i>no aparece</i></td></tr>'); continue
         p=usa[0]; resto=usa[1:]
-        def corto(l): return l['label'].replace('👥 Cooperativo','Coop').replace('🧗 ','').replace('👑 ','').replace('🪙 ','').replace('🛠️ ','')
+        def corto(l): return l['label'].replace('👥 Cooperativo','Coop').replace('🧗 ','').replace('👑👑 ','').replace('👑 ','').replace('🪙 ','').replace('🛠️ ','')
         partes=[]
         for mm in d['mundos']:
             dela=[l for l in resto if l['world']==mm['id']]

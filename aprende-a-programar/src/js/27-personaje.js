@@ -29,11 +29,12 @@ const ACCESORIOS=[
   {id:'bufanda',n:'Bufanda',ico:'🧣',lugar:'cuello',premio:()=>lookMundo('hielo'),como:'Termina el Hielo'},
   {id:'gafas_soldador',n:'Gafas de soldador',ico:'🥽',lugar:'cara',premio:()=>lookMundo('fabrica'),como:'Termina la Fábrica volcán'},
   {id:'corona',n:'Corona',ico:'👑',lugar:'cabeza',premio:()=>lookJefes()>=1,como:'Vence a un jefe'},
+  {id:'corona_oro',n:'Corona dorada',ico:'👑',lugar:'cabeza',premio:()=>LEVELS.some(lv=>lv.revancha&&store.done[lv.id]),como:'Gana una revancha 👑👑'},
   {id:'mochila_cohete',n:'Mochila cohete',ico:'🚀',lugar:'espalda',premio:()=>lookDesafios()>=1,como:'Gana 1 Desafío'},
   {id:'sombrero_copa',n:'Sombrero de copa',ico:'🎩',lugar:'cabeza',premio:()=>lookDesafios()>=2,como:'Gana 2 Desafíos'},
   {id:'corbatin',n:'Corbatín',ico:'🎗️',lugar:'cuello',premio:()=>lookDesafios()>=3,como:'Gana 3 Desafíos'},
   {id:'capa',n:'Capa',ico:'🦸',lugar:'espalda',premio:()=>['pradera','cueva','hielo','fabrica'].every(lookMundo),como:'Termina los 4 mundos'},
-  {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
+  {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||lv.revancha||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
   // paquete 3 de arte: uno nuevo cada 2 misiones ganadas (el profe puede cambiar «gana»)
   ...[['sombrero_paja','Sombrero de paja','👒','cabeza'],['orejas_gato','Orejas de gato','🐱','cabeza'],['lentes_estrella','Lentes de estrella','⭐','cara'],
     ['cinta_roja','Cinta roja','🎽','cabeza'],['boina_artista','Boina de artista','🎨','cabeza'],['bandana_pirata','Pañuelo pirata','🏴‍☠️','cabeza'],
@@ -62,8 +63,8 @@ const pjListo=p=>p.id==='robot'||(typeof ILUS!=='undefined'&&!!ILUS['pj_'+p.id+'
 const LUGARES=['espalda','cuello','cabeza','cara'];   // orden de dibujo (la espalda va primero)
 
 // --- qué tiene ganado el grupo ---
-const lookMundo=w=>LEVELS.filter(lv=>lv.world===w&&!lv.desafio&&!lv.editor&&!lv.free).every(lv=>store.done[lv.id]);
-const lookJefes=()=>LEVELS.filter(lv=>lv.boss&&WORLDS[lv.world]&&store.done[lv.id]).length;
+const lookMundo=w=>LEVELS.filter(lv=>lv.world===w&&!lv.desafio&&!lv.revancha&&!lv.editor&&!lv.free).every(lv=>store.done[lv.id]);
+const lookJefes=()=>LEVELS.filter(lv=>lv.boss&&!lv.revancha&&WORLDS[lv.world]&&store.done[lv.id]).length;
 const lookDesafios=()=>LEVELS.filter(lv=>lv.desafio&&store.done[lv.id]).length;
 const lookGanadas=()=>LEVELS.filter(lv=>!lv.editor&&!lv.free&&store.done[lv.id]).length;
 const ganado=x=>!x.premio||!!store.teacher||!!x.premio();

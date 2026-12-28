@@ -34,6 +34,7 @@ const DEFS={
   pw_codigo:{cat:'se',rep:true,parts:['código encontrado 🔢']},
   pw_numa:{cat:'se',rep:true,parts:['número A de la pantalla 🅰️']},
   pw_numb:{cat:'se',rep:true,parts:['número B de la pantalla 🅱️']},
+  pw_juego:{cat:'se',rep:true,parts:['juego de la pantalla 🎮 (1 suma · 2 resta · 3 por)']},
   pw_poder:{cat:'se',bool:true,parts:['¿tengo poder? ⭐']},
   pw_delante:{cat:'se',bool:true,parts:['¿diana o slime delante?']},
   pw_hayportal:{cat:'se',bool:true,parts:['¿hay portal? 🌀']},

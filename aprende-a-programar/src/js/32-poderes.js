@@ -113,7 +113,7 @@ function pwTick(){
       if(o.dead) break;
       const B=boss;
       if(B&&B.state!=='dead'&&overlap(hb,B)){ o.dead=true; burst(o.x,o.y,'#64d2ff',12,3);
-        if(B.orbeGolpe) B.orbeGolpe(B);   // el jefe decide qué le hace un orbe (Arcade: su pantalla)
+        const N=JEFES_N[B.kind]; if(N&&N.orbe) N.orbe(B,o);   // el jefe decide qué le hace un orbe (49-jefes.js)
         else if(B.vuln&&B.inv<=0) pwDanoJefe(B,o.x,o.y);
         break; }
     }
@@ -121,9 +121,11 @@ function pwTick(){
   }
   PW.orbes=PW.orbes.filter(o=>!o.dead);
 }
+// un golpe al jefe (de «pegar», de un orbe o de caerle encima)
 function pwDanoJefe(B,x,y){
-  B.hp--; B.inv=25; shakeAmt=6; burst(x,y,'#ffd60a',18,5); sfx('boss_hit');
-  if(B.hp<=0){sfx('boss_down');B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
+  B.hp--; B.inv=25; shakeAmt=6; burst(x,y,'#ffd60a',18,5); sfx('boss_hit'); fxChispa(x,y);
+  if(B.hp>0){ if(JEFES_N[B.kind]) JEFES_N[B.kind].golpe(B); return; }
+  {sfx('boss_down');fxOnda(B.x+B.w/2,B.y+B.h/2,200);B.state='dead';B.t=0;B.harm=false;B.vuln=false;shots=[];warns=[];enemies.forEach(e=>{if(e.alive){e.alive=false;e.deadT=24;}});}
 }
 
 /* --- bloques --- */
@@ -136,6 +138,7 @@ function* pwAct(p,b){
       pl.target=level.pisos[k-1]*T; pl.piso=k; p.bubble='🛗 Piso '+k; p.bubbleT=50; break;
     }
     case 'pw_orbe': {
+      if(p.shield&&level.escudoSinPegar){ p.bubble='¡Con el escudo no puedo lanzar!'; p.bubbleT=50; break; }
       PW.lanzados++;   // cuenta cada vez que se ejecuta el bloque (la puerta «¿cuántos orbes lanzaste?»)
       if(p.cdO>0||p.aturdido>0||PW.orbes.some(o=>o.p===p)) break;   // un orbe a la vez por robot
       if(p.energia!=null){
@@ -149,11 +152,11 @@ function* pwAct(p,b){
       if(p.cdV>0) break;
       if(!p.onGround&&!rectSolid(p.x+2,p.y+p.h,p.w-4,3)){ if(!(p.bubbleT>0)){p.bubble='El portal va en el suelo 🌀'; p.bubbleT=60;} break; }
       if(p.portal&&Math.abs(p.portal.x-p.x)<4&&Math.abs(p.portal.y-p.y)<4) break;
-      p.portal={x:p.x,y:p.y}; p.cdV=30; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;
+      p.portal={x:p.x,y:p.y,f:p.facing}; p.cdV=30; sfx('shield'); burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); break;   // recuerda el lugar y hacia dónde miraba
     case 'pw_viajar':
       if(p.cdV>0) break;
       if(!p.portal){ p.cdV=30; p.bubble='Todavía no hay portal 🌀'; p.bubbleT=60; break; }
-      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.portal=null; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);   // el portal se usa una vez
+      burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',16,3); p.x=p.portal.x; p.y=p.portal.y; p.facing=p.portal.f||p.facing; p.portal=null; p.vy=0; p.vx=0; p.cdV=30; p.inv=Math.max(p.inv,20);   // el portal se usa una vez
       if(p.held){p.held.x=p.x+p.w/2-p.held.w/2; p.held.y=p.y-p.held.h+2;}
       burst(p.x+p.w/2,p.y+p.h/2,'#bf5af2',20,4); sfx('dash'); break;
   }
@@ -166,6 +169,7 @@ function pwRep(p,r){
     case 'pw_codigo': return pwCodigo();
     case 'pw_numa': return boss&&boss.state==='pantalla'?boss.numA:0;   // jefe Arcade: la suma de su pantalla
     case 'pw_numb': return boss&&boss.state==='pantalla'?boss.numB:0;
+    case 'pw_juego': return boss&&boss.state==='pantalla'?boss.juego||0:0;   // 1 suma, 2 resta, 3 multiplicación
   }
   return 0;
 }
@@ -312,7 +316,7 @@ function pwHUD(){
   for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
-  const w=200, h=12+filas.length*26, x0=W-w-10, y0=level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
+  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
   cajaPapel(x0,y0,w,h,12); ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([t,p],k)=>{ const y=y0+26+k*26; ctx.fillStyle='#3B2618';
     if(t==='en'){ ctx.fillText(J(p)+'⚡ '+Math.round(p.energia),x0+12,y); const bx=x0+92, bw=w-104;

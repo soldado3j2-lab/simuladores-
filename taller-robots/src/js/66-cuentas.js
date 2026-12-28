@@ -61,7 +61,7 @@ function recibeNube(estado) {
 }
 function resumenRobo(e) {
   const o = (x) => (x && typeof x === "object" ? x : {}), hecho = o(e.done), prog = o(e.prog), ca = o(e.caidas), t = o(o(e.apr).t), r = { puntos: 0, desafios: [], prog: 0, caidas: 0 }, a = {};
-  for (const g in ROBO.juegos) { r[g] = 0; for (const id in ROBO.juegos[g]) { const p = ROBO.juegos[g][id]; r.caidas += Math.max(0, Number(ca[id]) || 0); if (!hecho[id]) continue; r[g]++; r.puntos += p + (prog[id] ? 1 : 0); r.prog += prog[id] ? 1 : 0; if (p === 5) r.desafios.push(id); } }
+  for (const g in ROBO.juegos) { r[g] = 0; for (const id in ROBO.juegos[g]) { const p = ROBO.juegos[g][id]; r.caidas += Math.max(0, Number(ca[id]) || 0); if (!hecho[id]) continue; if (!ROBO.rev.includes(id)) r[g]++; r.puntos += p + (prog[id] ? 1 : 0); r.prog += prog[id] ? 1 : 0; if (p === 5) r.desafios.push(id); } }
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
