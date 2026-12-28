@@ -10,7 +10,7 @@
    ========================================================= */
 const NGL={ok:false,luces:[],trozos:new Map(),fino:true,lento:0,zoom:1};
 /* luz de ambiente por nivel (0 a 1 en rojo, verde y azul) y cuánto se tiñe la fachada para que las plataformas resalten */
-const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66]};
+const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66],tarde:[1,.92,.82],fiesta:[.66,.52,.76],cupula:[.47,.50,.80]};
 const NW_FACH={noche:0xb9b4cf}, nwHex=c=>parseInt(c.slice(1),16);
 
 async function glInicia(){
@@ -104,7 +104,7 @@ drawWorld=function(){
 };
 function glApaga(e){ if(!NGL.ok) return; console.warn('Sigue sin tarjeta gráfica:',e); NGL.ok=NGL.pinta=false; NGL.zoom=1; ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); $('nwMarco').classList.remove('gl'); NGL.R.canvas.remove(); }
 function glCuadro(){
-  const L=nwLuz(), amb=NAW.amanece&&level.luz==='cerro'?NW_AMB.alba:NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
+  const L=nwLuz(), amb=NAW.amanece&&(level.luz==='cerro'||level.luz==='cupula')?NW_AMB.alba:NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
   let sx=0, sy=0; if(shakeAmt>.3){ sx=(Math.random()-.5)*shakeAmt; sy=(Math.random()-.5)*shakeAmt; shakeAmt*=.88; } else shakeAmt=0;
   /* fondos */
   const sube=Math.max(0,WH-H/z-camY), px=v=>Math.round(v*DPR)/DPR, bajo=level.vertical?330:170;

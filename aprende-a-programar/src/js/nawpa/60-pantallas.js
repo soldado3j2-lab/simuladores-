@@ -7,7 +7,7 @@ CAJ.on=false;   // sin cajones: aquí no hay teclas que ordenar, solo el program
 hojaPoner=hojaGrande=()=>{};
 const nwEl=document.createElement('div'); nwEl.id='nw';
 nwEl.innerHTML=`<section class="nw-pant" id="nwMapa"><div class="capa"></div><div class="capa"></div><div class="capa"></div><div class="velo"></div>
- <header><h1>Ñawpa<small>Ecuadorian Legends · La leyenda de Cantuña</small></h1></header><button class="nw-osc" id="nwRev"></button><div class="muro" id="nwMuro"></div></section>
+ <header><h1>Ñawpa<small>Ecuadorian Legends</small></h1><nav id="nwLeyes"></nav></header><button class="nw-osc" id="nwRev"></button><div class="muro" id="nwMuro"></div></section>
 <section class="nw-pant" id="nwCuento"><div></div></section>
 <section id="nwJuego"><div id="nwIzq"><div id="nwMarco"><button class="nw-osc" id="nwAtras" aria-label="Volver a la obra" title="Volver a la obra">‹</button><div id="nwBarra"></div><div id="nwAviso"></div></div><div id="nwReto"></div></div>
  <aside id="nwProg"><div id="nwPbar"></div><div id="nwCuerpo"></div><div id="nwPie"></div></aside></section>`;
@@ -21,19 +21,21 @@ nwBoton('Pista','nw-osc',()=>nwPista(),'nwPie'); nwBoton('▶ Probar (P)','nw-or
 function nwVer(id){ for(const s of ['nwMapa','nwCuento','nwJuego']) $(s).classList.toggle('on',s===id); show(id==='nwJuego'?'level':'map'); }
 
 /* ---------- la obra: cada nivel ganado es una piedra; la última siempre falta ---------- */
-function nwMapa(){
+const NW_LEYES=[['Cantuña','📜 La revancha: programa tú al diablo'],['El gallo de la Catedral','🪶 La revancha: programa tú al gallo']];
+function nwMapa(cual){
+  if(typeof cual==='number') NAW.ley=cual; const ley=NAW.ley||0; $('nwLeyes').innerHTML=''; NW_LEYES.forEach(([t],i)=>nwBoton(t,'nw-ley'+(i===ley?' on':''),()=>nwMapa(i),'nwLeyes')); let num=0;
   playing=false; NAW.modo='mapa'; keysDown.clear(); const S=store.nwSoles||{}, m=$('nwMuro'); m.innerHTML='';
-  LEVELS.forEach((lv,i)=>{ const ok=store.done[lv.id], n=stars=>lv.map.join('').split('*').length-1, t=n(), dato=lv.jefeNw?(ok?'¡Vencido!':'Jefe'):`${ok?'✓ ':''}${S[lv.id]||0} de ${t} soles${ok?` · ${nwCuantas(lv)} de ${nwTotal(lv)} medallas`:''}`;
-    if(lv.revancha){ const b=$('nwRev'); b.innerHTML='📜 La revancha: programa tú al diablo'; b.onclick=()=>nwAbre(i); return; }
-    const b=document.createElement('button'); b.className='piedra'+(lv.jefeNw?' hueco':''); b.innerHTML=`<i>${i+1}</i><span>${lv.title}</span><em>${lv.mec}</em><u>${dato}</u>`; b.onclick=()=>nwAbre(i); m.append(b); });
+  LEVELS.forEach((lv,i)=>{ if((lv.ley||0)!==ley) return; num++; const ok=store.done[lv.id], n=stars=>lv.map.join('').split('*').length-1, t=n(), dato=lv.jefeNw?(ok?'¡Vencido!':'Jefe'):`${ok?'✓ ':''}${S[lv.id]||0} de ${t} soles${ok?` · ${nwCuantas(lv)} de ${nwTotal(lv)} medallas`:''}`;
+    if(lv.revancha){ const b=$('nwRev'); b.innerHTML=NW_LEYES[ley][1]; b.onclick=()=>nwAbre(i); return; }
+    const b=document.createElement('button'); b.className='piedra'+(lv.jefeNw?' hueco':''); b.innerHTML=`<i>${num}</i><span>${lv.title}</span><em>${lv.mec}</em><u>${dato}</u>`; b.onclick=()=>nwAbre(i); m.append(b); });
   nwVer('nwMapa');
 }
 document.querySelectorAll('#nwMapa .capa').forEach((c,i)=>{ c.style.backgroundImage=`url(${ILUS['ley_cantuna_plaza_'+NW_CAPAS[i].n]})`; });
 { let x=0; setInterval(()=>{ if(NAW.modo!=='mapa'||matchMedia('(prefers-reduced-motion:reduce)').matches) return; x+=.5; document.querySelectorAll('#nwMapa .capa').forEach((c,i)=>{ c.style.backgroundPositionX=-x*[.15,.4,1][i]+'px'; }); },33); }
 
 /* ---------- abrir ---------- */
-function nwAbre(i){ const lv=LEVELS[i]; NAW.sigue=null; NAW.amanece=0; NAW.deQuien=null; NAW.caidas=0; NAW.modo='cuento'; openLevel(lv,i);
-  const d=$('nwCuento').firstElementChild; d.innerHTML=`<h2>${lv.title}</h2>${lv.cuento.map(p=>`<p>${p}</p>`).join('')}<nav></nav>`; const n=d.querySelector('nav'); n.id='nwNav'; nwBoton(lv.revancha?'Programar al diablo':'Empezar','nw-oro',nwEmpieza,'nwNav'); nwBoton('Volver a la obra','nw-osc',nwMapa,'nwNav'); nwVer('nwCuento'); }
+function nwAbre(i){ const lv=LEVELS[i]; NAW.ley=lv.ley||0; NAW.sigue=null; NAW.amanece=0; NAW.deQuien=null; NAW.caidas=0; NAW.modo='cuento'; openLevel(lv,i);
+  const d=$('nwCuento').firstElementChild; d.innerHTML=`<h2>${lv.title}</h2>${lv.cuento.map(p=>`<p>${p}</p>`).join('')}<nav></nav>`; const n=d.querySelector('nav'); n.id='nwNav'; nwBoton(lv.revancha?(lv.ley?'Programar al gallo':'Programar al diablo'):'Empezar','nw-oro',nwEmpieza,'nwNav'); nwBoton('Volver','nw-osc',()=>nwMapa(),'nwNav'); nwVer('nwCuento'); }
 function nwEmpieza(){ $('nwJuego').classList.remove('prog'); nwVer('nwJuego'); NAW.modo='juego'; startGame(); if(level.revancha) nwProgramar(); }
 const nwOpen=openLevel;
 openLevel=function(lv,i){
@@ -58,8 +60,8 @@ const nwPinta=drawWorld; drawWorld=function(){
   addEventListener('pointerup',()=>{ arr=null; });
   canvas.addEventListener('pointermove',e=>{ if(NAW.modo!=='programar') return; const [x,y]=donde(e); if(arr){ NAW.mira=[Math.max(0,Math.min(Math.max(0,GW*T-W),arr[2]+arr[0]-x)),Math.max(0,Math.min(Math.max(0,WH-H),arr[3]+arr[1]-y))]; camX=NAW.mira[0]; camY=NAW.mira[1]; } NAW.raton={c:nwColX(x+camX),r:nwColX(y+camY)}; });
   canvas.addEventListener('pointerleave',()=>{ NAW.raton=null; }); }
-const nwPista=()=>modal(`<h3>Pista</h3><p>${level.hint}</p><h3>Teclas</h3><ul class="nw-teclas"><li><b>← →</b> caminar</li><li><b>Espacio</b> saltar</li><li><b>X</b> martillo</li><li><b>C</b> impulso: atraviesa el peligro</li><li><b>↓ + X</b> en el aire: rebota sobre todo</li><li><b>V</b> silbar a tu ayudante</li><li><b>P</b> programar</li></ul>`,[['Entendido','nw-oro',closeModal]]);
-$('nwAtras').onclick=nwMapa;
+const nwPista=()=>modal(`<h3>Pista</h3><p>${level.hint}</p><h3>Teclas</h3><ul class="nw-teclas"><li><b>← →</b> caminar</li><li><b>Espacio</b> saltar${level.ley?'; otra vez en el aire, planear':''}</li><li><b>X</b> ${level.ley?'bastón':'martillo'}</li><li><b>C</b> impulso: atraviesa el peligro</li><li><b>↓ + X</b> en el aire: rebota sobre todo</li><li><b>V</b> silbar a tu ayudante</li><li><b>P</b> programar</li></ul>`,[['Entendido','nw-oro',closeModal]]);
+$('nwAtras').onclick=()=>nwMapa();
 addEventListener('keydown',e=>{ const t=e.target&&e.target.tagName; if(t==='INPUT'||t==='SELECT'||e.repeat) return; const abierto=!$('modal').classList.contains('hidden');
   if(abierto){ if(e.code==='Enter'&&t!=='BUTTON'){ const b=document.querySelector('#modalCard .nw-oro'); if(b) b.click(); } return; }
   if(e.code==='KeyP'){ if(NAW.modo==='juego') nwProgramar(); else if(NAW.modo==='programar') nwProbar(); }
@@ -70,8 +72,8 @@ finishLevel=function(){
   playing=false; setGlow(new Set()); const n=stars.filter(s=>s.got).length, lv=level, i=LEVELS.indexOf(lv); store.done[lv.id]=true; store.nwSoles=store.nwSoles||{}; store.nwSoles[lv.id]=Math.max(n,store.nwSoles[lv.id]||0); save();
   const med=nwMedallas(lv); save(); const soles=stars.length?`<div class="nw-soles">${stars.map(s=>`<i class="${s.got?'si':''}"></i>`).join('')}</div>`:'';
   const fin=lv.id==='lc6'?'<h3>Falta una piedra</h3><p>Canta el gallo y el atrio está <b>incompleto</b>. El diablo pierde su trato y se va hecho humo. Cantuña salvó su alma con astucia.</p><p>El contrato quedó en tus manos: ahora el diablo obedece <b>tu</b> programa.</p>'
-    :lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el diablo que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>Una piedra más para la obra.</p>`;
-  modal(fin+soles+med,[['Volver a la obra','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]);
+    :lv.fin?lv.fin:lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el '+(lv.ley?'gallo':'diablo')+' que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>${lv.ley?'El gallo te está mirando…':'Una piedra más para la obra.'}</p>`;
+  modal(fin+soles+med,[['Volver','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]);
 };
 if(typeof tpTeclas==='function') tpTeclas=()=>[];
 document.title='Ñawpa: Ecuadorian Legends (borrador)';

@@ -11,8 +11,8 @@ const NW_IMPULSO=['KeyC','KeyK'], NW_SILBAR=['KeyV','KeyL'], NW_ABAJO=['ArrowDow
 const NW_IMP={dura:10,vel:11,espera:26}, NW_RACHA=160;
 
 Object.assign(DEFS,{
-  nw_silbo:{cat:'ev',hat:true,parts:['cuando Cantuña silba (tecla V)']},
-  nw_conmigo:{cat:'mo',parts:['ir a donde está Cantuña, x +',{k:'x',type:'num',def:0},'y +',{k:'y',type:'num',def:0}]},
+  nw_silbo:{cat:'ev',hat:true,parts:['cuando el jugador silba (tecla V)']},
+  nw_conmigo:{cat:'mo',parts:['ir a donde está el jugador, x +',{k:'x',type:'num',def:0},'y +',{k:'y',type:'num',def:0}]},
   nw_barrido:{cat:'ac',parts:['lanzar muro de fuego']},
 });
 ORDER.push('nw_silbo','nw_conmigo','nw_barrido');
@@ -39,6 +39,7 @@ function nwAbajo(p){
   if(p.marT>16||p.marT<=2) return; const hb={x:p.x-9,y:p.y+p.h-10,w:p.w+18,h:36}; let da=false;
   for(const o of NAW.cosas){ const K=NWT[o.t]; if(o.fuera||!(K.marea||K.abajo)||!overlap(hb,o)) continue; if(K.golpe&&K.golpe(o,p)!==false||K.marea) nwCuenta(p); o.aplT=lt; da=true; break; }
   if(!da) for(const f of NAW.fuegos) if(!f.mio&&overlap(hb,{x:f.x-f.r-4,y:f.y-f.r-4,w:2*f.r+8,h:2*f.r+8})){ da=true; nwCuenta(p); if(f.dev===false) break; f.mio=true; f.vy=6; f.vx=0; const j=NAW.jefe; if(j){ const a=Math.atan2(nwCy(j)-f.y,nwCx(j)-f.x); f.vx=Math.cos(a)*9; f.vy=Math.sin(a)*9; } f.g=0; break; }
+  if(da&&level.ley===1&&p.plan) p.plan=false;
   if(!da){ const r=nwColX(p.y+p.h+14); for(let c=nwColX(p.x);c<=nwColX(p.x+p.w-1);c++) if(at(c,r)==='▒'){ grid[r][c]='.'; burst(nwX(c),r*T+20,'#b8a78c',14,4); da=true; } }
   if(da){ p.vy=-NW_CTL.rebote; p.corta=false; p.impOk=true; p.impE=0; p.marT=0; p.rebT=lt; p.abajo=false; NAW.lento=4; shakeAmt=Math.max(shakeAmt,4); burst(nwCx(p),p.y+p.h+8,'#ffd98a',12,4); sfx('djump'); }
 }
@@ -52,7 +53,7 @@ function nwCuenta(p){ NAW.racN=(NAW.racN||0)+1; NAW.racT=lt; if(NAW.racN%4===0&&
 function nwSilba(p){
   p.silT=lt; sfx('glide'); fxOnda(nwCx(p),nwCy(p),120); let oye=false;
   for(const o of npcs) if(o.off<=0&&!o.fuera) for(const st of stacksOf(o.i)){ const b=st.blocks[0]; if(!b||b.type!=='nw_silbo') continue; oye=true; threads=threads.filter(t=>!(t.p===o&&t.silbo)); threads.push({p:o,st,gen:execStack(o,st),silbo:true}); o.bubble='¡Voy!'; o.bubbleT=36; }
-  if(!oye&&npcs.length){ p.bubble='Nadie me hace caso: falta «cuando Cantuña silba»'; p.bubbleT=110; }
+  if(!oye&&npcs.length){ p.bubble='Nadie me hace caso: falta «cuando el jugador silba»'; p.bubbleT=110; }
 }
 const nwAct1=npAct;
 npAct=function*(p,b){

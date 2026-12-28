@@ -142,10 +142,25 @@ El profesor sintió el juego «muy básico» (2026-12-28). La causa: solo se cam
 - **Impulso (C):** atraviesa el peligro; uno por salto, se recarga al pisar o al rebotar.
 - **Golpe hacia abajo (↓ + X en el aire):** rebota sobre todo, también sobre lo que no se puede pisar.
 - **Racha:** cada 4 golpes seguidos devuelven un corazón.
-- **Silbo (V):** arranca «cuando Cantuña silba» del ayudante; con «ir a donde está Cantuña» el alumno programa su propia habilidad y la usa mientras juega.
+- **Silbo (V):** arranca «cuando el jugador silba» del ayudante; con «ir a donde está el jugador» el alumno programa su propia habilidad y la usa mientras juega.
 - **Retos nuevos:** cortina de fuego, emboscada por oleadas, muro de fuego del diablo y 3 medallas por nivel (soles, sin heridas, rápido).
 
 Regla: ningún movimiento puede saltarse lo que se programa. `tests/probar_nawpa.py` lo revisa usando también el impulso y el golpe hacia abajo.
+
+### El gallo de la Catedral, ya armado (`55-gallo-cosas.js` a `58-gallo-dibujo.js`)
+
+Segundo mundo (2026-12-28). Se elige en el mapa. Se juega con don Ramón: tiene el impulso y el golpe hacia abajo, y además **su capa planea** (espacio otra vez en el aire). Se aprende a **repetir dentro de repetir**.
+
+| Nivel | Lo divertido | Qué se programa |
+|---|---|---|
+| 1. El fanfarrón | Planear, viento que sube, vaca loca, gallo de pelea | La rueda moscovita: girar, esperar, por siempre |
+| 2. Noche de castillos | Cohetes que te disparan, buscapiés, castillo que gira, emboscada | El ángulo del último cohete |
+| 3. La banda del pueblo | Tarimas y bombos que se mueven con el pasacalle | El ritmo secreto: 2 veces 3 toques |
+| 4. La torre del viento | Engranajes, campanas, ráfagas | La bandada llena la vidriera: 3 filas de 4 |
+| 5. El gallo despierta | Jefe en 2 partes: picotazo, plumas, canto y aletazo | La campana: 3 toques y descansar |
+| La revancha | Pelear contra tu propio gallo | El ritmo de sus ataques |
+
+Falta: los dibujos propios (don Ramón, el gallo, los animales y la fiesta están hechos con código, provisionales) y los niveles cooperativos.
 
 ### Las que elegimos
 

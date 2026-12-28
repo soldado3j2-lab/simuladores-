@@ -33,10 +33,10 @@ Object.assign(DEFS,{
   nw_llamar:{cat:'ac',parts:['llamar a un cornudo']},
   nw_vida:{cat:'se',rep:true,parts:['mi vida']},
   nw_energia:{cat:'se',rep:true,parts:['mi energía']},
-  nw_alto:{cat:'se',rep:true,parts:['y de Cantuña']},
+  nw_alto:{cat:'se',rep:true,parts:['y del jugador']},
 });
-DEFS.n_dist.parts=['distancia a Cantuña'];
-DEFS.n_mirar.parts=['mirar a Cantuña'];
+DEFS.n_dist.parts=['distancia al jugador'];
+DEFS.n_mirar.parts=['mirar al jugador'];
 ORDER.push('n_irx','n_volar','nw_piedra','nw_soplar','nw_coger','nw_soltar','nw_fuego','nw_embestir','nw_pisoton','nw_llamar','nw_vida','nw_energia','nw_alto');
 const nwRep0=evalRep;
 evalRep=function(p,r){

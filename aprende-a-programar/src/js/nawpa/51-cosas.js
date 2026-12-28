@@ -28,7 +28,7 @@ NWT.polea={ crea(o){ o.d=0; o.v=0; o.lejos=o.lejos||5; const y=nwPiso(o.cy)-T; o
   tick(o){ const k=(nwEncima(o.a)?1:0)-(nwEncima(o.b)?1:0); o.v+=k?k*.0016:-o.d*.0009; o.v*=.93; o.d=Math.max(-1,Math.min(1,o.d+o.v)); if(Math.abs(o.d)===1) o.v=0;
     nwLleva(o.a,o.a.x,o.yb+o.d*NW_AMP); nwLleva(o.b,o.b.x,o.yb-o.d*NW_AMP); } };
 /* plataformas de antorcha: las rojas y las azules se turnan */
-const NW_RITMO=115, nwFase=()=>Math.floor(lt/NW_RITMO)%2, nwAvisa=()=>lt%NW_RITMO>NW_RITMO-32;
+const nwRitmo=()=>level.ritmo||115, nwFase=()=>Math.floor(lt/nwRitmo())%2, nwAvisa=()=>lt%nwRitmo()>nwRitmo()-32;
 NWT.ritmo={ crea(o){ o.n=o.n||3; o.x=o.cx*T; o.y=nwPiso(o.cy)-T; o.w=o.n*T; o.h=14; o.pl=nwPlat(o,o.x,o.y,o.w); }, tick(o){ o.on=nwFase()===(o.f||0); o.pl.y=o.on?o.y:-9999; } };
 /* teja suelta: aguanta un momento y se cae */
 NWT.teja={ crea(o){ o.n=o.n||2; o.x=o.cx*T; o.y=nwPiso(o.cy)-T; o.w=o.n*T; o.h=14; o.pl=nwPlat(o,o.x,o.y,o.w); o.k=0; },
