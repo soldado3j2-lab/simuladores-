@@ -231,13 +231,17 @@ def construir_nawpa():
     clave = "const SKEY='robomisiones_v1';"
     if html.count(clave) != 1:
         sys.exit("Ñawpa: no encontré la clave de guardado (03-almacenamiento.js)")
-    html = html.replace(clave, "const SKEY='nawpa_prueba_v1';")
+    html = html.replace(clave, "const SKEY='nawpa_borrador_v1';")
     propios = [leer(f"js/nawpa/{f.name}")[len(STRICT):] for f in sorted((SRC / "js" / "nawpa").glob("*.js"))]
     marca = "</script>\n</body>"
     if html.count(marca) != 1:
         sys.exit("Ñawpa: no encontré el final del script")
     html = html.replace(marca, "".join(js for _, js in sin_soluciones([("", js) for js in propios])) + marca)
-    return re.sub(r"<title>.*?</title>", "<title>Ñawpa: Ecuadorian Legends (prueba)</title>", html, count=1)
+    letras = "".join("@font-face{font-family:'%s';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (
+        fam, peso, base64.b64encode((RAIZ / "src" / "assets" / "nawpa" / "fuentes" / arch).read_bytes()).decode())
+        for fam, peso, arch in (("Rakkas", 400, "rakkas-400.woff2"), ("Alegreya Sans", 500, "alegreya-sans-500.woff2"), ("Alegreya Sans", 800, "alegreya-sans-800.woff2")))
+    html = html.replace("</head>", "<style>\n" + letras + leer("css/nawpa.css") + "</style>\n</head>", 1)
+    return re.sub(r"<title>.*?</title>", "<title>Ñawpa: Ecuadorian Legends (borrador)</title>", html, count=1)
 
 
 PRECARGA = """
@@ -301,7 +305,7 @@ def main():
     escribir_servidor(principal)
     html = construir()
     escribir_servidor([])
-    escribir(RAIZ / "dist" / "nawpa.html", construir_nawpa(), " (Ñawpa, nivel de prueba)")
+    escribir(RAIZ / "dist" / "nawpa.html", construir_nawpa(), " (Ñawpa, borrador de la leyenda 1)")
     escribir_servidor(principal)
     escribir(SALIDA, html, " (sin cuentas: cada colegio usa su archivo)" if len(colegios) > 1 else "")
     escribir(SALIDA_PROFE, con_profe(construir(True)), " (versión profe, no se sube a git)")

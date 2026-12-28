@@ -8,6 +8,8 @@ from PIL import Image
 SALIDA = pathlib.Path(__file__).resolve().parent.parent / "src" / "assets" / "nawpa"
 SALIDA.mkdir(parents=True, exist_ok=True)
 for f in sorted(pathlib.Path(sys.argv[1]).glob("ley_*.png")):
+    if f.stem.endswith("_4_cerca"):           # ya no se usa: delante solo va el piso
+        continue
     im = Image.open(f)
     im = im.convert("RGBA") if im.mode in ("RGBA", "LA", "P") else im.convert("RGB")
     if "_pj_" in f.stem:                      # personaje: 256 px de alto (en pantalla mide 62)

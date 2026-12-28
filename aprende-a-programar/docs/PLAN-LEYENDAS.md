@@ -1,4 +1,4 @@
-# Plan: «Ñawpa: Ecuadorian Legends» (9.º EGB) · propuesta, segunda versión, 27 de diciembre de 2026
+# Plan: «Ñawpa: Ecuadorian Legends» (9.º EGB) · tercera versión, 28 de diciembre de 2026
 
 Juego de plataformas entre **Code Island** (8.º) y **Kipu y Sisa por el Ecuador** (10.º). Cada mundo es **una leyenda ecuatoriana**, y sus niveles cuentan esa historia. Reemplaza a Cocina Bot.
 
@@ -15,7 +15,9 @@ Juego de plataformas entre **Code Island** (8.º) y **Kipu y Sisa por el Ecuador
 - El nombre mezcla inglés o español con kichwa u otro idioma del Ecuador.
 - Cada leyenda tiene unos 5 o 6 niveles individuales y 2 o 3 cooperativos extras.
 - Los personajes cambian según la leyenda.
-- El fondo son **4 dibujos que se mueven a distinta velocidad**.
+- El fondo son **3 dibujos que se mueven a distinta velocidad**, y lo más cercano al jugador es **el piso donde pisa el personaje**.
+- **No es el tema de Robo Misiones** ni tiene que ver con libros o cuadernos. Debe ser **al menos 3 veces mejor**.
+- Lo más importante son **las mecánicas**. También hay enemigos **que no se pueden pisar**.
 - Los niveles aprovechan **toda la pantalla**, con muchas mecánicas (cosas que suben, bajan, giran).
 - La primera leyenda es **Cantuña**, y al final se pelea contra el diablo.
 
@@ -67,30 +69,42 @@ El motor ya tiene la base: en el Taller de NPC de Code Island los enemigos corre
 
 **Por qué sirve para programar:** los diablillos **obedecen al pie de la letra**. Hacen lo que dice el programa, no lo que uno quiso decir.
 
-### Niveles individuales
+### Niveles individuales (hechos en borrador)
 
-Todos se juegan con teclado.
+Todos se juegan con teclado: flechas, espacio para saltar y **X para el martillo**. Cada nivel tiene un punto que no se pasa sin programar.
 
-| Nivel | Qué pasa | Mecánica principal | Qué programa |
+| Nivel | Qué pasa | Mecánicas | Qué programa |
 |---|---|---|---|
-| 1. **El encargo** | Día en la plaza. Subir por los andamios | **Poleas**: un lado baja y el otro sube | El burro de carga: va y viene entre dos x, y te lleva encima |
-| 2. **La cantera** | A buscar piedra en las faldas del Pichincha | **Carreta sobre rieles** y piso que se rompe | La grúa: «ir a x, y» para poner la piedra que falta en el puente |
-| 3. **El pacto** | Cae la noche y aparece el diablo | Plataformas que **aparecen con el ritmo** de las antorchas | Su primer diablillo: patrulla sin caerse y pisa el botón |
-| 4. **Mil diablillos** | La obra crece mientras subes. Nivel **vertical**, de 3 pantallas | **Rebotar en los enemigos** y campana que se balancea | Los diablillos construyen tu escalera: una x y una y por escalón |
-| 5. **Antes del gallo** | Amanece. Carrera por los tejados | **Algo te persigue**, tejas que caen y cuerdas | Las gárgolas: cada cuánto escupen. Su chorro te empuja hacia arriba |
-| 6. **Jefe: La última piedra** | Contra el diablo | Ver abajo | Tu diablillo, y después el diablo |
+| 1. **El encargo** | Día en la plaza | Toro que embiste (se lo hace chocar contra el muro), barriles, polea | El burro: va y viene sobre el lodo, y te lleva encima |
+| 2. **La cantera** | Faldas del Pichincha | Martillo que rompe y empuja, piedras que ruedan, murciélagos, **carreta sobre rieles** | La grúa: a qué x, y lleva la piedra |
+| 3. **El pacto** | Cae la noche | Plataformas que **se turnan con las antorchas**, cornudos que no se pisan | El peón: pisa dos botones, y tú pasas dos rejas |
+| 4. **Mil diablillos** | La obra, hacia arriba (**nivel vertical**) | Rebotar en diablillos y campanas, cuerda | El albañil: en qué x, y pone cada escalón |
+| 5. **Antes del gallo** | Amanece, por los tejados | **El humo te persigue**, tejas que caen, cuerdas | Las gárgolas: cuánto soplan y cuánto descansan |
+| 6. **Jefe: La última piedra** | El cerro | Las tres partes del jefe | Tu diablillo, y después el diablo |
+
+### Los enemigos y cómo se vencen
+
+| Enemigo | ¿Se puede pisar? | Cómo se vence |
+|---|---|---|
+| Diablillo | Sí, y rebotas | Pisarlo o un martillazo |
+| Cornudo (casco con púas) | **No** | Dos martillazos |
+| Toro | **No** | Que choque contra un muro |
+| Barriles y piedras que ruedan | **No** | Saltarlos o romperlos con el martillo |
+| Murciélago | **No** | Esquivarlo o un martillazo |
+| Humo del diablo | **No** | Correr |
+| El diablo | **No** | Devolverle el fuego, y golpearlo cuando queda clavado |
 
 ### El jefe: «El Diablo del Pacto»
 
-El nivel se llama **«La última piedra»** y ocupa toda la pantalla, en tres partes:
+El nivel se llama **«La última piedra»** y tiene tres partes. Si te vencen, sigues en la parte donde ibas.
 
-1. **En el cerro.** El diablo vuela y lanza bolas de fuego. Hay que devolverle una de un golpe o llevarlo debajo de la campana. Tres veces y queda mareado.
-2. **La bajada.** Cae hacia la ciudad y lo persigues saltando entre bloques que caen.
-3. **En el atrio.** Los diablillos ponen piedra tras piedra, y un contador muestra cuántas faltan. Mientras lo esquivas, el diablillo que programaste esconde la última en un lugar (x, y) que cambia en cada intento. Canta el gallo, falta una piedra y el diablo se va en una nube de humo.
+1. **El cerro.** El diablo vuela y lanza fuego. Hay que devolvérselo con el martillo, tres veces.
+2. **La furia.** Embiste y cae con un pisotón. Se esquiva, y cuando queda clavado se lo golpea, tres veces.
+3. **La última piedra.** Un contador muestra cuántas piedras faltan. Mientras tú esquivas, **el diablillo que programaste** debe coger la última y esconderla en el nicho. Si llega a completarse la obra, pierdes. Canta el gallo, falta una piedra y el diablo se va.
 
-Se gana **con astucia**, igual que en la leyenda. El cerro puede ser el Panecillo, dibujado **sin la Virgen**, que se construyó siglos después.
+Se gana **con astucia**, igual que en la leyenda.
 
-**La revancha.** Se abre su programa: «por siempre: volar arriba, lanzar, esperar 2». El alumno lo mejora, por ejemplo: «si la distancia es menor que 5, embestir; si no, lanzar». Después lo vence y lo comparte.
+**La revancha.** Se abre su programa y el alumno lo cambia con bloques: ir a x, y; lanzar fuego; embestir; pisotón; llamar diablillos; y sensores de distancia, vida y energía. Cada ataque avisa antes y gasta energía, así nunca es imposible. Después lo tiene que vencer.
 
 ### Cooperativos (extras)
 
@@ -177,21 +191,18 @@ Hoy la pantalla mide 20 × 12 casillas y muchos niveles usan las de abajo. Aquí
 - hay un camino fácil y otro más alto, con premios;
 - la cámara también sube y baja: los niveles miden 2 pantallas de alto y el vertical, 3.
 
-## 5. El fondo: 4 dibujos
-
-Hoy Code Island mueve **un solo** dibujo, al 15 % de la cámara. Aquí van cuatro, uno delante de otro:
+## 5. El fondo: 3 dibujos y el piso
 
 | Capa | En Cantuña | Velocidad |
 |---|---|---|
-| 1. **Cielo** | Cielo, nubes o luna | 5 % |
+| 1. **Cielo** | Cielo y nubes | 5 % |
 | 2. **Lejos** | El Pichincha y los cerros | 20 % |
 | 3. **Medio** | Quito colonial: tejados y cúpulas | 45 % |
-| 4. **Cerca** | Muros, andamios, faroles | 70 % |
+| **El piso** | Donde pisa el personaje: piedra, andamios, tejados | 100 % |
 
-- Las capas 2, 3 y 4 llevan **fondo transparente**, y las cuatro se repiten hacia los lados **sin que se note la unión**.
-- Lo lejano va claro y borroso; lo cercano, con más color. Nada del fondo debe parecer una plataforma.
-- Vida extra por código: nubes que avanzan solas, humo, chispas y ventanas que se prenden.
-- Hay que medirlo en una PC del laboratorio. Si va lento, se apaga la capa 4.
+- No hay nada delante del piso. La cuarta capa (muros y faroles) se quitó porque se veía mal.
+- Las capas 2 y 3 llevan fondo transparente, y las tres se repiten hacia los lados sin que se note la unión.
+- Por código se cambia la luz (día, cantera, noche, amanecer, cerro) y se agregan luna, estrellas, brillo de antorchas y chispas.
 
 ## 6. Personajes y arte
 
@@ -199,13 +210,13 @@ Cada personaje lleva las 18 poses de Code Island: quieto, caminar 1 y 2, saltar,
 
 | Arte de Cantuña | Dibujos |
 |---|---|
-| Fondos: plaza de día, cantera, obra de noche y cerro (4 capas cada uno) | 16 |
+| Fondos: plaza (lista), cantera, tejados y cerro (3 capas cada uno) | 12 |
 | Cantuña y su compañera (20 poses cada uno) | 40 |
 | Burro, diablillo cargador, diablillo con alas, murciélago y gárgola (4 poses cada uno) | 20 |
 | El Diablo del Pacto | 10 |
 | Pisos y rellenos (piedra, madera, tejas) | 15 |
 | Objetos: polea, grúa, campana, carreta, rieles, antorcha, piedra, contrato… | 20 |
-| **Total aproximado** | **unos 120** |
+| **Total aproximado** | **unos 115** |
 
 Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una en una**. El primer encargo es pequeño: `graficos/prompt-leyendas-1.md`.
 
@@ -217,31 +228,30 @@ Las demás leyendas necesitan una cantidad parecida, por eso se hacen **de una e
 
 | Fase | Qué se entrega |
 |---|---|
-| 1 | **Nivel de prueba** de Cantuña, con dibujos provisionales: controles nuevos, 4 capas de fondo, polea, burro programable y rebote en los enemigos. Aquí se decide si se siente bien |
-| 2 | **Prueba del jefe:** el diablo con una fase y su revancha programable. Es la idea más importante y hay que probarla pronto |
-| 3 | Los 6 niveles de Cantuña con el arte definitivo |
+| 1 ✅ | Nivel de prueba: controles, fondo y burro programable |
+| 2 ✅ | **La leyenda completa en borrador:** 6 niveles, el diablo y su revancha, con dibujos provisionales |
+| 3 | El arte definitivo y los ajustes que pida el profesor |
 | 4 | Los 3 cooperativos, compartir jefes con código y el Aprende |
 | 5 | Se prueba con un curso y se corrige |
 | 6 en adelante | Las otras cinco leyendas, una por fase |
 
-### Estado de la fase 1 (27 de diciembre de 2026)
+### Estado (28 de diciembre de 2026)
 
-El nivel de prueba ya se juega: `dist/nawpa.html` (código en `src/js/nawpa/`, arte en `src/assets/nawpa/`, prueba en `tests/probar_nawpa.py`). Se arma con `python build.py`, no lleva cuentas y guarda aparte (`nawpa_prueba_v1`). No está publicado ni sale en la portada.
+`dist/nawpa.html` se juega entero. No está publicado, no lleva cuentas y guarda aparte (`nawpa_borrador_v1`).
 
-- **Tiene:** los controles nuevos, 4 capas de fondo, cámara que sube, burro y diablillo programables, rebote, polea, andamios, puntos de control y reglas de x, y.
-- **Provisional:** burro, diablillos, piedra, madera y polea (dibujados con código). Cantuña tiene una sola pose; las piernas se mueven recortando ese dibujo.
+- **Código:** `src/js/nawpa/`: `50-nucleo` (controles, martillo, vidas, bloques propios), `51-cosas` (mecánicas y enemigos), `52-diablo`, `53-niveles`, `54-dibujo`, `60-pantallas`. Estilos en `src/css/nawpa.css`. Letras libres (licencia OFL) en `src/assets/nawpa/fuentes/`.
+- **Prueba:** `tests/probar_nawpa.py`. Un jugador automático busca cómo pasar cada tramo con el teclado: con el programa correcto pasa, y con el de fábrica no. También pelea contra el diablo, contra varias revanchas, y revisa la pantalla.
+- **Provisional:** casi todos los dibujos se hacen con código. Cantuña tiene una sola pose. El mismo Quito sirve de fondo en los 6 niveles, con otra luz.
 - **Arte que falta:** `graficos/prompt-leyendas-2.md`.
-- **Cuidado al hacer mapas:** no usar signos que ya significan algo en el motor. `%` es viento, y el personaje flotaba.
+- **Cuidado al hacer mapas:** no usar signos que ya significan algo en el motor (`%` es viento, y el personaje flotaba).
 
-## 8. Qué hace falta para empezar
+## 8. Qué hace falta del profesor
 
-**Para la fase 1 solo hace falta que el profesor apruebe este plan.** Los dibujos provisionales se hacen con código.
-
-Mientras tanto, y sin apuro:
-1. Confirmar el nombre.
-2. Los 5 dibujos del encargo `graficos/prompt-leyendas-1.md`.
-3. Saber qué computadora tiene el laboratorio (procesador y memoria), o abrir ahí el nivel de prueba, para ver si las 4 capas van fluidas.
-4. El nombre de la compañera de Cantuña.
+1. Jugar el borrador y decir qué nivel aburre, cuál es muy difícil y cómo se siente el salto.
+2. Los dibujos de `graficos/prompt-leyendas-2.md`.
+3. Confirmar el nombre.
+4. Saber qué computadora tiene el laboratorio, o abrir ahí el borrador, para ver si va fluido.
+5. El nombre de la compañera de Cantuña (para los cooperativos).
 
 ## Fuentes
 

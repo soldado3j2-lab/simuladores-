@@ -1,126 +1,194 @@
-"""Ñawpa, nivel de prueba: un jugador automático lo recorre con el teclado.
+"""Ñawpa: un jugador automático busca cómo pasar cada tramo con el teclado.
 
-    python tests/probar_nawpa.py [carpeta_para_capturas]
+    python tests/probar_nawpa.py                 # todo, en paralelo
+    python tests/probar_nawpa.py lc1 lc3         # solo esos niveles
+    python tests/probar_nawpa.py pantalla      # solo la pantalla, con teclado y ratón
 
-- con la solución gana; con los programas de fábrica, o con uno solo de los dos arreglado, no puede ganar
-- controles: salto corto y largo, salto al salir del borde, salto recordado
+Cada nivel se parte en tramos (de un punto de control al siguiente, como cuando el alumno pulsa «Probar»).
+- con el programa que resuelve (sol), cada tramo se pasa
+- con el programa de fábrica, el tramo que se programa NO se pasa, aunque el jugador pruebe miles de caminos
+El azar del juego usa una semilla, así una lista de teclas da siempre el mismo resultado: la búsqueda
+prueba muchas continuaciones, se queda con las mejores y sigue.
 """
-import pathlib, sys
+import concurrent.futures as cf, json, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-FOTOS = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else None
+CHROMIUM = "/opt/pw-browsers/chromium"
 
-BOT = r"""
-const sol = [[], [], [[['inicio'],['siempre',{},[['n_irx',{n:11}],['esperar',{n:1}],['n_irx',{n:22}],['esperar',{n:1}]]]]], [[['inicio'],['n_volar',{x:33,y:3}]]]];
-const pon = spec => { store.code[level.id] = spec.map(p => p.map(st => ({id: uid(), x: 20, y: 20, blocks: st.map(buildSpec)}))); };
-finishLevel = () => {};   // sin ventana de victoria
-const tecla = (k, on) => on ? pressKey(k) : releaseKey(k);
-// el jugador automático decide las teclas según dónde está (como lo haría una persona)
-function piensa(E) {
-  const p = players[0], x = (p.x + p.w / 2) / 40, pie = (p.y + p.h) / 40, b = npcs.find(n => n.nw === 'burro'), d = npcs.find(n => n.nw === 'diablillo'), P = NW.polea;
-  let der = 0, izq = 0, salta = p.vy < 0 && !p.onGround;
-  const va = m => { if (x < m - .12) der = 1; else if (x > m + .12) izq = 1; };
-  const e = enemies.find(e => e.alive && !(e.frozen > 0) && Math.abs(e.y + e.h - p.y - p.h) < 30 && e.x > p.x && e.x - p.x < 95);
-  if (pie > 9.5 && x < 24.2) {                                   // zanja: espera al burro y va encima
-    const enB = p.onPlat && p.onPlat.nw === 'burro';
-    if (enB) { const bx = (b.x + 40) / 40; if (b.facing > 0 && bx > 21.7) der = 1; else va(bx); if (bx > 21.7) der = 1; }
-    else if (x < 9.4) der = 1;
-    else if (x < 10.2 && p.onGround) { if (b.x < 11 * 40) der = 1; }
-    else der = 1;
-  } else if (pie > 9.5 && x < 36) {                              // muro: rebota en el diablillo si está a mano
-    const dx = (d.x + 22) / 40, alto = (640 - d.y) / 40;
-    if (dx < 35.8 && dx > 30 && alto < 3.2) { if (p.onGround) { va(dx - 1.6); if (Math.abs(x - dx + 1.6) < .3) salta = 1; } else if (p.rebT > 0 && lt - p.rebT < 70) der = 1; else va(dx); }
-    else { der = 1; if (p.onGround && x > 34.5) salta = 1; }
-  } else if (x < 45) { der = 1; if (x > 44.7 && p.onGround) { salta = 1; } }
-  else {                                                         // polea
-    if (p.onPlat === P.a) { if (P.d > .97 || E.ya) { E.ya = 1; der = 1; if (x > 49.6) salta = 1; } else va(48.6); }
-    else if (p.onPlat === P.b) { der = 1; if (x > 53.4) salta = 1; }
-    else if (!E.ya) { va(48.5); } else der = 1;
+JS = r"""
+(() => {
+  store.sound = false; finishLevel = () => {}; setGlow = () => {}; save = () => {}; toast = () => {}; fxConfeti = () => {}; caidaAnota = () => {};
+  const az0 = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const abre = id => { const i = LEVELS.findIndex(l => l.id === id); nwAbre(i); return LEVELS[i]; };
+  const programa = spec => { store.code[level.id] = spec.map(p => p.map(st => ({id: uid(), x: 20, y: 20, blocks: st.map(buildSpec)}))); while (store.code[level.id].length < 4) store.code[level.id].push([]); };
+  const poner = (k, on) => on ? pressKey(k) : releaseKey(k);
+  const real = Math.random;
+  // juega una lista de trozos [dirección, salto, martillo, cuadros, cuadros que mantiene el salto] desde el punto i
+  function juega(i, trozos, ruta, idx0, fin, cada) {
+    Math.random = az0(4711); NAW.sigue = i < 0 ? null : {id: level.id, i}; NAW.caidas = 0; NAW.amanece = 0; NAW.modo = 'juego'; startGame(); keysDown.clear();
+    let idx = idx0, caidas = 0, golpes = 0, v = 3; const E = {};
+    const mira = () => { const p = nwYo(), x = nwCx(p) / T, y = GH - 1 - (p.y + p.h) / T;   // y con decimales: de pie en la calle = 1
+      if (NAW.caidas > caidas) { caidas = NAW.caidas; idx = idx0; }
+      if (NAW.vidas < v) golpes++; v = NAW.vidas;
+      while (idx < ruta.length && Math.abs(x - .5 - ruta[idx][0]) < 1.3 && Math.abs(y - ruta[idx][1]) < 1.2) idx++;
+      E.x = x; E.y = y; };
+    for (const t of trozos) { const [d, s, m, n, k] = t;
+      releaseKey('Space'); releaseKey('KeyX'); poner('ArrowRight', d > 0); poner('ArrowLeft', d < 0); if (s) pressKey('Space'); if (m) pressKey('KeyX');
+      for (let f = 0; f < n; f++) { if (f === k) releaseKey('Space'); if (f === 3) releaseKey('KeyX'); update(); if (f % 3 === 0) mira(); if (cada) cada(); if (won) break; }
+      if (won) break; }
+    mira(); Math.random = real;
+    const q = ruta[Math.min(idx, ruta.length - 1)], dist = Math.hypot(E.x - .5 - q[0], (E.y - q[1]) * 1.3);
+    return {idx, caidas, golpes, x: E.x, y: E.y, won, punto: nwYo().punto, llego: won || nwYo().punto >= fin, nota: idx + 1 - Math.min(1, dist / 14) - golpes * .12 - caidas * .6};
   }
-  if (e && p.onGround) salta = 1;
-  tecla('ArrowRight', der); tecla('ArrowLeft', izq);
-  if (salta && p.onGround) releaseKey('Space');
-  return salta;
-}
-function corre(spec, max, foto) {
-  pon(spec); store.sound = false; startGame(); const E = {}, hitos = []; let salta = 0, xm = 0;
-  for (let f = 0; f < max && !won; f++) {
-    const s = piensa(E); if (s && !keysDown.has('Space')) pressKey('Space'); else if (!s) releaseKey('Space');
-    frame++; update(); xm = Math.max(xm, players[0].x / 40);
-    if (foto && xm > foto) break;
-  }
-  return {gano: won, x: Math.round(xm * 10) / 10, seg: Math.round(lt / 60), caidas: 0, estrellas: stars.filter(s => s.got).length};
-}
+  // busca un camino del punto i al punto fin. ms = tiempo máximo
+  window.busca = (id, i, fin, prog, ms, semilla) => {
+    const lv = abre(id); programa(prog); const R = az0(semilla), ruta = lv.ruta.length ? lv.ruta : [[10, 1]]; let idx0 = 0;
+    if (i >= 0) { const [px, py] = lv.puntos[i]; let mejor = 1e9; ruta.forEach(([x, y], k) => { const d = Math.hypot(x - px, y - py); if (d < mejor) { mejor = d; idx0 = k; } }); }
+    const t0 = performance.now(), ANCHO = 5, HIJOS = 7; let haz = [{t: [], r: juega(i, [], ruta, idx0, fin)}], n = 0, lejos = {nota: -1}, xm = 0, ym = 0;
+    while (performance.now() - t0 < ms) {
+      const hijos = [];
+      for (const h of haz) for (let k = 0; k < HIJOS; k++) {
+        const q = ruta[Math.min(h.r.idx, ruta.length - 1)], hacia = Math.sign(q[0] + .5 - h.r.x) || 1, z = R(), d = z < .66 ? hacia : z < .8 ? -hacia : 0, nn = 8 + Math.floor(R() * (d ? 34 : 50)), s = R() < .5;
+        const t = [...h.t, [d, s ? 1 : 0, R() < .28 ? 1 : 0, nn, s ? 3 + Math.floor(R() * nn) : 0]], r = juega(i, t, ruta, idx0, fin); n++;
+        xm = Math.max(xm, r.x); ym = Math.max(ym, r.y); if (r.nota > lejos.nota) lejos = {...r, t};
+        if (r.llego) return {ok: true, seg: Math.round(lt / 60), n, golpes: r.golpes, caidas: r.caidas, t};
+        hijos.push({t, r});
+      }
+      hijos.sort((a, b) => b.r.nota - a.r.nota); const nuevo = [], vistos = new Set();
+      for (const h of hijos) { const c = Math.round(h.r.x * 2) + ',' + Math.round(h.r.y * 2) + ',' + h.r.idx; if (vistos.has(c)) continue; vistos.add(c); nuevo.push(h); if (nuevo.length >= ANCHO) break; }
+      // si se quedó atascado mucho rato, empieza de nuevo con otra suerte
+      haz = nuevo; if (haz[0].t.length > 170) haz = [{t: [], r: juega(i, [], ruta, idx0, fin)}];
+    }
+    return {ok: false, n, idx: lejos.idx, prox: ruta[Math.min(lejos.idx, ruta.length - 1)], x: Math.round(lejos.x * 10) / 10, y: Math.round(lejos.y * 10) / 10, xm: Math.round(xm * 10) / 10, ym: Math.round(ym * 10) / 10};
+  };
+  // pelea contra el diablo con reglas simples: devuelve el fuego, salta las ondas y la embestida, golpea cuando queda clavado
+  window.pelea = (id, prog, seg, semilla) => {
+    abre(id); programa(prog); Math.random = az0(semilla); const R = az0(semilla * 13); NAW.sigue = null; NAW.caidas = 0; NAW.modo = 'juego'; startGame(); keysDown.clear(); const fases = {}; let sal = 0;
+    for (let f = 0; f < seg * 60 && !won; f++) {
+      if (R() < .25) { sal--; update(); continue; }   // reacciona tarde a veces, como una persona
+      const p = nwYo(), o = NAW.jefe, x = nwCx(p), ox = nwCx(o), libre = !p.marT; let d = 0, s = false, m = false; if (o.historia) fases[o.fase] = f / 60 | 0;
+      const fu = NAW.fuegos.filter(q => !q.mio && q.k === 'fuego').sort((a, b) => Math.hypot(a.x - x, a.y - p.y) - Math.hypot(b.x - x, b.y - p.y))[0];
+      const on = NAW.fuegos.find(q => q.k === 'onda' && Math.abs(q.x - x) < 95 && (x - q.x) * q.vx > 0), co = nwDe('cornudo').find(e => !(e.mareo > 0) && Math.abs(nwCx(e) - x) < 75 && Math.abs(e.y - p.y) < 40);
+      if (on) s = true;
+      else if (fu && Math.hypot(fu.x - x, fu.y - p.y) < 150) { const l = Math.sign(fu.x - x) || 1; if (p.facing !== l) d = l; else if (Math.hypot(fu.x - x, fu.y - nwCy(p)) < 92 && libre) m = true; }
+      else if (o.clav > 0) { d = Math.abs(ox - x) > 52 ? Math.sign(ox - x) : 0; if (!d) { if (p.facing !== Math.sign(ox - x)) d = Math.sign(ox - x); else if (libre) m = true; } }
+      else if (o.pose === 'corre') { if ((ox - x) * o.facing < 0 && Math.abs(ox - x) < 185) s = true; }
+      else if (o.pose === 'avisa' && o.y < WH - 5 * T) d = x < GW * T / 2 ? 1 : -1;
+      else if (co) { const l = Math.sign(nwCx(co) - x) || 1; if (p.facing !== l) d = l; else if (libre) m = true; }
+      else if (Math.abs(x - GW * T / 2) > 60) d = Math.sign(GW * T / 2 - x);
+      if (s) sal = 16; sal--; poner('ArrowRight', d > 0); poner('ArrowLeft', d < 0); poner('Space', sal > 0 && !(p.onGround && keysDown.has('Space') && sal < 12)); poner('KeyX', m); update();
+    }
+    Math.random = real; const r = {ok: won || NAW.jefe.adios > 0, seg: Math.round(lt / 60), caidas: NAW.caidas, vida: NAW.jefe.vida, fases, faltan: NAW.faltan}; return r;
+  };
+})()
 """
 
-with sync_playwright() as pw:
-    nav = pw.chromium.launch(executable_path="/opt/pw-browsers/chromium" if pathlib.Path("/opt/pw-browsers/chromium").exists() else None)
-    pag = nav.new_page(viewport={"width": 1366, "height": 768})
-    errores = []
-    pag.on("pageerror", lambda e: errores.append(str(e)))
-    pag.on("console", lambda m: errores.append(m.text) if m.type == "error" else None)
+
+def pagina(pw):
+    nav = pw.chromium.launch(executable_path=CHROMIUM if pathlib.Path(CHROMIUM).exists() else None)
+    pag = nav.new_page(viewport={"width": 1000, "height": 640})
+    err = []
+    pag.on("pageerror", lambda e: err.append(str(e)))
     pag.goto((RAIZ / "dist" / "nawpa.html").as_uri())
-    pag.wait_for_timeout(900)
-    if FOTOS:
-        pag.screenshot(path=str(FOTOS / "pantalla.png"))
-    pag.add_script_tag(content=BOT)
-    r = pag.evaluate(r"""() => {
-      const F = level.fabrica, R = {};
-      R.solucion = corre(sol, 5400);
-      R.fabrica = corre(F, 3600);
-      R.soloBurro = corre([[], [], sol[2], F[3]], 3600);
-      R.soloDiablillo = corre([[], [], F[2], sol[3]], 3600);
-      R.vacio = corre([[], [], [], []], 2400);
-      // jugador atropellado: corre y salta a cada rato, con distintos ritmos y retrocesos (busca trampas)
-      R.trampa = [];
-      for (const [nom, prog] of [['fabrica', F], ['soloBurro', [[], [], sol[2], F[3]]], ['soloDiablillo', [[], [], F[2], sol[3]]], ['muro', [[], [], sol[2], F[3]]]]) {
-        let xm = 0, gano = false;
-        for (let s = 1; s <= 16; s++) {
-          let z = s * 7919; const az = () => (z = (z * 16807) % 2147483647) / 2147483647;
-          pon(prog); startGame(); keysDown.clear(); let hasta = 0, dir = 1, sal = 0; if (nom === 'muro') { const p = players[0]; p.x = p.sx = 26 * 40; p.punto = 0; }   // empieza ya frente al muro
-           
-          for (let f = 0; f < 2400 && !won; f++) {
-            if (f >= hasta) { dir = az() < .78 ? 1 : az() < .5 ? -1 : 0; hasta = f + 10 + az() * 70; }
-            if (sal-- <= 0) { releaseKey('Space'); if (players[0].onGround ? az() < .12 : az() < .03) { pressKey('Space'); sal = 4 + az() * 40; } } else if (players[0].rebT === lt - 1) pressKey('Space');
-            tecla('ArrowRight', dir > 0); tecla('ArrowLeft', dir < 0); update(); xm = Math.max(xm, players[0].x / 40);
-          }
-          gano = gano || won;
-        }
-        R.trampa.push([nom, Math.round(xm * 10) / 10, gano]);
-      }
-      // controles
-      const alto = f => { pon([[], [], [], []]); startGame(); keysDown.clear(); for (let i = 0; i < 20; i++) update(); const p = players[0], y0 = p.y; let m = y0; pressKey('Space'); for (let i = 0; i < 60; i++) { if (i === f) releaseKey('Space'); update(); m = Math.min(m, p.y); } releaseKey('Space'); return Math.round(y0 - m); };
-      R.corto = alto(3); R.largo = alto(60);
-      const borde = espera => { pon([[], [], [], []]); startGame(); keysDown.clear(); const p = players[0]; p.x = 8 * 40; p.y = 13 * 40 - p.h - .01; for (let i = 0; i < 5; i++) update(); pressKey('ArrowRight'); let g = 0; while (p.onGround && g++ < 90) update(); for (let i = 0; i < espera; i++) update(); pressKey('Space'); update(); update(); const ok = p.vy < -5; keysDown.clear(); return ok; };
-      R.borde = [borde(3), borde(14)];
-      const antes = n => { pon([[], [], [], []]); startGame(); keysDown.clear(); const p = players[0]; for (let i = 0; i < 10; i++) update(); p.y -= 60; p.vy = 0; p.onGround = false; p.coy = 0; let falta = 0; const y = p.y; while (!p.onGround) { update(); falta++; } const total = falta; p.y = y; p.vy = 0; p.onGround = false; p.coy = 0; for (let i = 0; i < total - n; i++) update(); pressKey('Space'); for (let i = 0; i < n + 3; i++) update(); const ok = p.vy < -5; keysDown.clear(); return ok; };
-      R.recuerda = [antes(4), antes(12)];
-      stopGame(); return R; }""")
-    for k, v in r.items():
-        print(k, v)
+    pag.wait_for_timeout(700)
+    pag.add_script_tag(content=JS)
+    return nav, pag, err
+
+
+def tramo(tarea):
+    """(nivel, desde, hasta, 'sol'|'fabrica'|'pelea…', programa, milisegundos; en las peleas, segundos de juego)"""
+    lid, i, fin, cual, prog, ms = tarea
+    with sync_playwright() as pw:
+        nav, pag, err = pagina(pw)
+        r = {"ok": False}
+        if cual.startswith("pelea"):
+            r = [pag.evaluate("a => pelea(...a)", [lid, prog, ms, k]) for k in (11, 77, 501)]
+            r = {"ok": all(q["ok"] for q in r) if cual != "pelea sin programar" else any(q["ok"] for q in r), "veces": r}
+            nav.close()
+            return tarea, r, err
+        for semilla in ((11, 77, 501) if cual == "sol" else (5, 31)):
+            r = pag.evaluate("a => busca(...a)", [lid, i, fin, prog, ms, semilla])
+            if r["ok"]:
+                break
+        nav.close()
+    return tarea, r, err
+
+
+def soluciones():
+    """Las soluciones no van en el archivo que se entrega: se leen de src/ con el mismo motor."""
+    with sync_playwright() as pw:
+        nav, pag, _ = pagina(pw)
+        js = (RAIZ / "src/js/nawpa/53-niveles.js").read_text(encoding="utf-8").replace('"use strict";', "", 1).split("LEVELS.length=0")[0]
+        d = pag.evaluate("js => (new Function(js + ';return NWLEVELS.map(l=>({id:l.id,puntos:l.puntos.length,sol:l.sol,fabrica:l.fabrica,jefe:!!l.jefeNw,cruza:l.cruza}))'))()", js)
+        nav.close()
+    return d
+
+
+def pantalla():
+    """La pantalla con teclado y ratón de verdad: elegir nivel, leer, jugar, programar y probar."""
     mal = []
-    def pide(ok, texto):
-        print("OK   " if ok else "FALLO", texto)
-        if not ok:
-            mal.append(texto)
-    pide(r["solucion"]["gano"], "con la solución se gana")
-    for k in ("fabrica", "soloBurro", "soloDiablillo", "vacio"):
-        pide(not r[k]["gano"], f"«{k}» no gana")
-    limite = {"fabrica": 24, "soloBurro": 36, "soloDiablillo": 24, "muro": 36}
-    for nom, x, gano in r["trampa"]:
-        pide(not gano and x < limite[nom], f"corriendo y saltando a lo loco con «{nom}» no se pasa de x {limite[nom]} (llegó a {x})")
-    pide(r["soloBurro"]["x"] > 30, "con el burro programado se cruza la zanja")
-    pide(r["corto"] < 75 < 120 < r["largo"], "salto corto y salto largo")
-    pide(r["borde"] == [True, False], "salta un instante después del borde, pero no mucho después")
-    pide(r["recuerda"] == [True, False], "recuerda el salto apretado un poco antes de caer")
-    if FOTOS:
-        for i, x in enumerate((4, 16, 29, 33.5, 38, 49, 53, 60)):
-            pag.evaluate("x => { window.upd0 = window.upd0 || update; update = upd0; corre(sol, 5400, x); update = () => {}; }", x)
-            pag.wait_for_timeout(120)
-            pag.locator("#game").screenshot(path=str(FOTOS / f"juego{i}.png"))
-            pag.evaluate("update = upd0; stopGame()")
-    pide(not errores, "sin errores en la consola " + "; ".join(errores[:3]))
-    nav.close()
-print(f"\n{len(mal)} fallos")
-sys.exit(bool(mal))
+    with sync_playwright() as pw:
+        nav = pw.chromium.launch(executable_path=CHROMIUM if pathlib.Path(CHROMIUM).exists() else None)
+        g = nav.new_page(viewport={"width": 1366, "height": 768})
+        g.on("pageerror", lambda e: mal.append(str(e)))
+        g.on("console", lambda m: mal.append(m.text) if m.type == "error" else None)
+        g.goto((RAIZ / "dist" / "nawpa.html").as_uri())
+        ve = lambda js, que: None if g.evaluate(js) else mal.append(que)
+        g.click(".piedra >> nth=0"); g.wait_for_timeout(300)
+        g.keyboard.press("Enter"); g.wait_for_timeout(400)
+        ve("playing && NAW.modo==='juego'", "Enter empieza el nivel")
+        x = g.evaluate("nwYo().x")
+        g.keyboard.down("ArrowRight"); g.wait_for_timeout(350); g.keyboard.down("Space"); g.wait_for_timeout(220)
+        ve("!nwYo().onGround", "espacio salta"); g.keyboard.up("Space"); g.keyboard.up("ArrowRight")
+        ve(f"nwYo().x > {x} + 40", "→ camina")
+        g.keyboard.press("KeyX", delay=80); ve("nwYo().marT > 0", "X da un martillazo")
+        g.keyboard.press("KeyP"); g.wait_for_timeout(900)
+        ve("NAW.modo==='programar' && document.querySelector('#nwProg').offsetWidth>300", "P abre el editor")
+        ve("(()=>{const q=$('nwBtnProbar').getBoundingClientRect();return q.top>0&&q.bottom<=innerHeight&&q.right<=innerWidth})()", "el botón Probar se ve")
+        q = g.evaluate("lt"); g.wait_for_timeout(200); ve(f"lt === {q}", "el juego se congela al programar")
+        g.mouse.move(400, 250); g.wait_for_timeout(100); ve("NAW.raton && NAW.raton.c>0", "el ratón marca x, y")
+        c = g.locator("#wsInner input").first; c.fill("20"); g.keyboard.press("Tab")
+        n = g.evaluate("codeFor(level)[2][0].blocks.length")
+        a = g.locator("#palette .blk", has_text="esperar").first.bounding_box(); b = g.locator("#wsInner .blk", has_text="caminar").first.bounding_box()
+        g.mouse.move(a["x"] + 14, a["y"] + a["height"] / 2); g.mouse.down(); g.mouse.move(b["x"] + 20, b["y"] + b["height"] + 24, steps=8); g.mouse.up()
+        ve(f"codeFor(level)[2][0].blocks.length === {n + 1} && String(codeFor(level)[2][0].blocks[1].args.n)==='20'", "se arrastra un bloque y se cambia un número")
+        g.click("#nwBtnProbar"); g.wait_for_timeout(2500)
+        ve("playing && NAW.modo==='juego' && Math.abs(nwColX(nwCx(npcs[0]))-20)<=1", "Probar corre el programa nuevo (el burro va a x 20)")
+        g.click("#nwAtras"); g.wait_for_timeout(200); ve("!document.querySelector('#nwMapa').hidden && NAW.modo==='mapa'", "‹ vuelve a la obra")
+        g.reload(); g.wait_for_timeout(500); g.click(".piedra >> nth=0"); g.keyboard.press("Enter"); g.wait_for_timeout(200)
+        ve("String(codeFor(level)[2][0].blocks[1].args.n)==='20'", "el programa queda guardado")
+        ms = g.evaluate("(()=>{drawWorld();const t=performance.now();for(let i=0;i<120;i++){drawWorld();if(i%10===9)gctx.getImageData(0,0,1,1);}return (performance.now()-t)/120})()")
+        print(f"OK    dibujar un cuadro: {ms:.2f} ms" if ms < 6 else f"FALLO dibujar un cuadro: {ms:.2f} ms")
+        nav.close()
+    print("OK    pantalla" if not mal else "FALLO pantalla: " + " · ".join(mal), flush=True)
+    return len(mal) + (ms >= 6)
+
+
+if __name__ == "__main__":
+    pide = [a for a in sys.argv[1:] if not a.startswith("--")]
+    tareas = []
+    for lv in soluciones():
+        if pide and lv["id"] not in pide:
+            continue
+        if lv["id"] == "lc6":
+            tareas += [("lc6", -1, 0, "pelea", lv["sol"], 200), ("lc6", -1, 0, "pelea sin programar", lv["fabrica"], 200)]
+            continue
+        if lv["id"] == "lcr":
+            ini, fuego, emb, pis, llama = ["inicio"], ["nw_fuego", {}], ["nw_embestir", {}], ["nw_pisoton", {}], ["nw_llamar", {}]
+            for nombre, cuerpo in (("como viene", None), ("el ejemplo", 0), ("todo a la vez", [fuego, emb, pis, llama]), ("solo embiste", [emb]), ("no hace nada", [["esperar", {"n": 1}]])):
+                prog = lv["fabrica"] if cuerpo is None else lv["sol"] if cuerpo == 0 else [[], [], [[ini, ["siempre", {}, cuerpo]]]]
+                tareas.append(("lcr", -1, 0, "pelea: " + nombre, prog, 150))
+            continue
+        for i in range(-1, lv["puntos"]):
+            tareas.append((lv["id"], i, i + 1, "sol", lv["sol"], 22000))
+        tareas.append((lv["id"], lv["cruza"] - 1, lv["cruza"], "fabrica", lv["fabrica"], 16000))
+    mal = pantalla() if not pide or "pantalla" in pide else 0
+    with cf.ThreadPoolExecutor(4) as ex:
+        for (lid, i, fin, cual, *_), r, err in ex.map(tramo, tareas):
+            bien = r["ok"] == (cual not in ("fabrica", "pelea sin programar")) and not err
+            mal += not bien
+            r.pop("t", None)
+            print("OK   " if bien else "FALLO", lid, f"tramo {i + 1}→{fin + 1}", {"sol": "resuelto", "fabrica": "sin programar"}.get(cual, cual), json.dumps(r, ensure_ascii=False), err[:1] or "", flush=True)
+    print(f"\n{mal} fallos")
+    sys.exit(bool(mal))
