@@ -1408,6 +1408,13 @@ body.apr-imprime #aprPrint{display:block}
 body.iconos,body.iconos .ow-mapa svg{font-family:'Iconos CI','Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 /* los bloques de programar se quedan como estaban */
 body.iconos .blk,body.iconos .rep{font-family:'Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* botones chicos más fáciles de ver y de tocar (computadora y tableta; el celular tiene los suyos en celular.css) */
+#level[data-juego=robo] .ed-bar .mini{min-height:38px;min-width:38px}
+#level[data-juego=robo] .ed-zoom .mini{font-size:21px}
+#level[data-juego=robo] .caj-b{min-width:36px;height:36px;margin:-5px -3px;padding:0;font-size:20px;line-height:1;flex:none}
+.rm-isla em{width:32px;height:32px;top:-4px;right:3px;font-size:19px}
+/* inicio: los cuatro botones en dos filas parejas */
+body:not(.cel) .rm-mas{display:grid;grid-template-columns:1fr 1fr;width:min(420px,100%)}
 </style>
 <style>
 /* CELULAR ACOSTADO (50-celular.js pone body.cel). «#level#level» gana a los estilos del cuaderno sin tocarlos. */

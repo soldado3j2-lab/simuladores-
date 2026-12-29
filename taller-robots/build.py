@@ -37,7 +37,8 @@ def css(m):
         if not f.is_file():
             sys.exit(f"Falta {f}")
         return "url(data:image/webp;base64," + base64.b64encode(f.read_bytes()).decode() + ")"
-    return "<style>\n" + re.sub(r"url\(([^)\"':]+\.webp)\)", dibujo, leer(m.group(1))) + "</style>"
+    hoja = re.sub(r"@font-face\{font-family:'Iconos CI'[^}]*\}\n?", "", leer(m.group(1)))  # los íconos de Code Island no se usan aquí
+    return "<style>\n" + re.sub(r"url\(([^)\"':]+\.webp)\)", dibujo, hoja) + "</style>"
 
 
 html = leer("index.html")
