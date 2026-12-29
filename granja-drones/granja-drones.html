@@ -140,6 +140,23 @@ header{background:var(--surcos);border-bottom:3px solid var(--tinta);color:#FFF6
 @media (prefers-reduced-motion:reduce){.puesto em,#gano>.escarapela{animation:none}}
 /* En pantallas pequeñas el premio sale encima de todo, completo */
 @media (max-width:799px),(max-height:500px){#escena #gano{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:15;max-height:calc(100dvh - 12px);overflow-y:auto}#gano>.escarapela{width:56px;height:70px}}@media (max-height:500px){#escena #gano{width:min(620px,96%)}#gano>.escarapela{position:absolute;left:14px;top:20px;width:38px;height:47px}}
+/* Ventanas: cada una es un puesto con su toldo. El toldo no se mueve al bajar */
+dialog[open]{--t:#B3392F;border:3px solid var(--tinta)!important;border-radius:10px!important;padding-top:0!important}dialog::backdrop{background:#1F3A2699!important}dialog[open]::before{content:"";display:block;position:sticky;top:0;z-index:3;height:26px;margin:0 -22px 10px;background:radial-gradient(circle at 50% 0,var(--t) 0 13px,#0000 13.5px) 0 13px/52px 13px repeat-x,radial-gradient(circle at 50% 0,#FFF6E0 0 13px,#0000 13.5px) 26px 13px/52px 13px repeat-x,repeating-linear-gradient(90deg,#FFF6E0 0 13px,var(--t) 13px 39px,#FFF6E0 39px 52px) 0 0/52px 14px repeat-x;filter:drop-shadow(0 2px 0 #33231A66)}
+#equipo[open]{--t:#C98A12}#album[open]{--t:#2F6B3C}#placa[open],#circuito[open]{--t:#1B7F78}#diploma[open]{--t:#2E86C1}#repaso[open]{--t:#8A5BB8}
+/* Cartel de madera para cada estante */
+#estantes h3{justify-self:start;display:inline-block;margin:8px 0 2px;padding:2px 16px 4px;font-family:var(--feria);font-weight:400;color:#FFF6E0;background:var(--madera);border:2px solid var(--tinta);border-radius:6px}
+/* Lo que se vende: paquete con su etiqueta de precio, con ojal */
+#estantes .cartas button{border:2px solid var(--tinta);border-radius:6px;background:linear-gradient(#DDEBC8 0 58px,var(--hoja) 58px);box-shadow:0 3px 0 #0003}#estantes .cartas [aria-pressed=true]{background:linear-gradient(var(--maiz) 0 58px,#FFE9B0 58px)}#estantes .cartas .duda{border-color:var(--gra);background:#CFE5B4}
+#estantes .cartas .est{position:relative;margin-top:auto;align-self:end;padding:2px 10px 2px 22px;background:#FFF1C9;border:2px solid var(--tinta);border-radius:13px 4px 4px 13px;line-height:1.2}#estantes .cartas dl+.est,#estantes .cartas .est{margin-top:auto}#estantes .cartas .est::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:var(--hoja);border:1.5px solid var(--tinta)}#estantes .cartas [aria-pressed=true] .est{background:var(--gra);color:#fff}
+#estantes .cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:1;background:#E9DABB;box-shadow:none;color:#5A4634}#estantes .cartas :disabled:not([aria-pressed=true]):not(.mia) svg{opacity:.45}
+/* Álbum: fotos pegadas */
+#especies figure{background:#fff;border:2px solid var(--tinta);border-radius:3px;box-shadow:0 3px 0 #0003}#especies .falta{background:#E9DABB;border-style:dashed;box-shadow:none}
+.pestanas button{border-radius:8px 8px 3px 3px}
+/* Expediciones: un boleto por lugar */
+.lugares.tres .lugar{border-width:3px;border-radius:10px;background-size:cover;background-position:center;box-shadow:0 5px 0 #0003}.lugares.tres .pie-l{border-top:3px dashed var(--tinta)}
+#mapa[data-p=lugar] .cinta-m{min-height:210px}
+@media (max-width:799px){dialog[open]::before{margin-bottom:6px}.lugares.tres .pie-l{border-top:0;border-left:3px dashed var(--tinta)}#mapa[data-p=lugar] .cinta-m{min-height:150px}}
+#estantes .cartas{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}#estantes .cartas .est{font-size:14px;padding:2px 8px 2px 20px}
 /* Bloques de todos los juegos: colores, letra y medidas de Code Island (aprende-a-programar/src/css/app.css), que es la referencia.
    Cada juego los usa en su archivo de esta carpeta. Un color se cambia aquí y cambia en todos. */
 :root{
@@ -2991,13 +3008,17 @@ function menu() {
 $("#pasos").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) abrir(b.dataset.m); };
 /* Diploma: se dibuja aquí mismo. El nombre no se guarda en ninguna parte */
 function diploma() {
-  const c = $("#papel"), g = c.getContext("2d"), letra = getComputedStyle(document.body).fontFamily, t = (s, y, px, color = "#3B2618", peso = 700) => { g.font = `${peso} ${px}px ${letra}`; g.fillStyle = color; g.fillText(s, 600, y, 1040); }, opc = EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional && hecho(q)).length;
-  g.fillStyle = "#FFFAEE"; g.fillRect(0, 0, 1200, 820); g.lineWidth = 14; g.strokeStyle = "#2F7A45"; g.strokeRect(24, 24, 1152, 772); g.lineWidth = 3; g.strokeStyle = "#E2792B"; g.strokeRect(44, 44, 1112, 732); g.textAlign = "center";
-  t("Granja de drones", 130, 40, "#75502F"); t("Diploma de programación", 215, 76, "#2F7A45", 800); t("Este diploma es para", 290, 32, "#75502F", 500); t($("#dNombre").value.trim() || "…", 385, 68, "#3B2618", 800); g.fillStyle = "#E2792B"; g.fillRect(260, 410, 680, 4);
+  const c = $("#papel"), g = c.getContext("2d"), letra = getComputedStyle(document.body).fontFamily, t = (s, y, px, color = "#3B2618", peso = 700) => { g.font = peso === 800 ? `400 ${px}px Caprasimo,${letra}` : `${peso} ${px}px ${letra}`; g.fillStyle = color; g.fillText(s, 600, y, 1040); }, opc = EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional && hecho(q)).length;
+  g.fillStyle = "#FFF8E6"; g.fillRect(0, 0, 1200, 820); g.lineWidth = 14; g.strokeStyle = "#2F6B3C"; g.strokeRect(24, 24, 1152, 772);
+  /* El toldo de la feria, y la escarapela abajo a la derecha */
+  for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? "#FFF6E0" : "#B3392F"; g.beginPath(); g.rect(i * 60, 0, 60, 52); g.arc(i * 60 + 30, 52, 30, 0, Math.PI); g.fill(); g.lineWidth = 2; g.strokeStyle = "#33231A55"; g.beginPath(); g.arc(i * 60 + 30, 52, 30, 0, Math.PI); g.stroke(); }
+  const sello = (x, y, k) => { g.fillStyle = "#1D5E9E"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * 4 * k, y); g.lineTo(x + s * 20 * k, y + 44 * k); g.lineTo(x + s * 11 * k, y + 39 * k); g.lineTo(x + s * 5 * k, y + 47 * k); g.fill(); } g.beginPath(); for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, q = (i % 2 ? 24 : 20) * k; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = "#2E86C1"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#17466F"; g.stroke(); g.beginPath(); g.arc(x, y, 13 * k, 0, 7); g.fillStyle = "#FFF6E0"; g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 6 * k, y); g.lineTo(x - k, y + 5 * k); g.lineTo(x + 7 * k, y - 5 * k); g.lineWidth = 4 * k; g.strokeStyle = "#2F6B3C"; g.lineCap = g.lineJoin = "round"; g.stroke(); };
+  sello(1060, 690, 1.9); g.textAlign = "center";
+  t("Granja de drones", 142, 40, "#75502F"); t("Diploma de programación", 222, 74, "#2F6B3C", 800); t("Este diploma es para", 290, 32, "#75502F", 500); t($("#dNombre").value.trim() || "…", 385, 68, "#3B2618", 800); g.fillStyle = "#E2792B"; g.fillRect(260, 410, 680, 4);
   t("por programar una granja automática y pasar las 12 unidades:", 475, 32, "#3B2618", 500); t("secuencia, bucles, sensores, decisiones, variables, funciones y mensajes", 525, 32, "#3B2618", 600); t(`Retos opcionales ganados: ${opc} de ${EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional).length}     Récord de cosecha: ${guardado.record}`, 600, 32, "#A8480F");
   g.fillRect(420, 700, 360, 3); t("Profesor de robótica", 740, 26, "#75502F", 500); t(new Date().toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" }), 655, 26, "#75502F", 500);
 }
-$("#dNombre").oninput = diploma;
+$("#dNombre").oninput = diploma; document.fonts.load("20px Caprasimo").then(() => $("#diploma").open && diploma());
 $("#dGuardar").onclick = () => { const a = document.createElement("a"); a.download = "diploma-granja-de-drones.png"; a.href = $("#papel").toDataURL("image/png"); a.click(); };
 let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */

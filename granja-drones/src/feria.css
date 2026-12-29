@@ -35,3 +35,20 @@ header{background:var(--surcos);border-bottom:3px solid var(--tinta);color:#FFF6
 @media (prefers-reduced-motion:reduce){.puesto em,#gano>.escarapela{animation:none}}
 /* En pantallas pequeñas el premio sale encima de todo, completo */
 @media (max-width:799px),(max-height:500px){#escena #gano{position:fixed;left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);z-index:15;max-height:calc(100dvh - 12px);overflow-y:auto}#gano>.escarapela{width:56px;height:70px}}@media (max-height:500px){#escena #gano{width:min(620px,96%)}#gano>.escarapela{position:absolute;left:14px;top:20px;width:38px;height:47px}}
+/* Ventanas: cada una es un puesto con su toldo. El toldo no se mueve al bajar */
+dialog[open]{--t:#B3392F;border:3px solid var(--tinta)!important;border-radius:10px!important;padding-top:0!important}dialog::backdrop{background:#1F3A2699!important}dialog[open]::before{content:"";display:block;position:sticky;top:0;z-index:3;height:26px;margin:0 -22px 10px;background:radial-gradient(circle at 50% 0,var(--t) 0 13px,#0000 13.5px) 0 13px/52px 13px repeat-x,radial-gradient(circle at 50% 0,#FFF6E0 0 13px,#0000 13.5px) 26px 13px/52px 13px repeat-x,repeating-linear-gradient(90deg,#FFF6E0 0 13px,var(--t) 13px 39px,#FFF6E0 39px 52px) 0 0/52px 14px repeat-x;filter:drop-shadow(0 2px 0 #33231A66)}
+#equipo[open]{--t:#C98A12}#album[open]{--t:#2F6B3C}#placa[open],#circuito[open]{--t:#1B7F78}#diploma[open]{--t:#2E86C1}#repaso[open]{--t:#8A5BB8}
+/* Cartel de madera para cada estante */
+#estantes h3{justify-self:start;display:inline-block;margin:8px 0 2px;padding:2px 16px 4px;font-family:var(--feria);font-weight:400;color:#FFF6E0;background:var(--madera);border:2px solid var(--tinta);border-radius:6px}
+/* Lo que se vende: paquete con su etiqueta de precio, con ojal */
+#estantes .cartas button{border:2px solid var(--tinta);border-radius:6px;background:linear-gradient(#DDEBC8 0 58px,var(--hoja) 58px);box-shadow:0 3px 0 #0003}#estantes .cartas [aria-pressed=true]{background:linear-gradient(var(--maiz) 0 58px,#FFE9B0 58px)}#estantes .cartas .duda{border-color:var(--gra);background:#CFE5B4}
+#estantes .cartas .est{position:relative;margin-top:auto;align-self:end;padding:2px 10px 2px 22px;background:#FFF1C9;border:2px solid var(--tinta);border-radius:13px 4px 4px 13px;line-height:1.2}#estantes .cartas dl+.est,#estantes .cartas .est{margin-top:auto}#estantes .cartas .est::before{content:"";position:absolute;left:7px;top:50%;width:7px;height:7px;margin-top:-4px;border-radius:50%;background:var(--hoja);border:1.5px solid var(--tinta)}#estantes .cartas [aria-pressed=true] .est{background:var(--gra);color:#fff}
+#estantes .cartas :disabled:not([aria-pressed=true]):not(.mia){opacity:1;background:#E9DABB;box-shadow:none;color:#5A4634}#estantes .cartas :disabled:not([aria-pressed=true]):not(.mia) svg{opacity:.45}
+/* Álbum: fotos pegadas */
+#especies figure{background:#fff;border:2px solid var(--tinta);border-radius:3px;box-shadow:0 3px 0 #0003}#especies .falta{background:#E9DABB;border-style:dashed;box-shadow:none}
+.pestanas button{border-radius:8px 8px 3px 3px}
+/* Expediciones: un boleto por lugar */
+.lugares.tres .lugar{border-width:3px;border-radius:10px;background-size:cover;background-position:center;box-shadow:0 5px 0 #0003}.lugares.tres .pie-l{border-top:3px dashed var(--tinta)}
+#mapa[data-p=lugar] .cinta-m{min-height:210px}
+@media (max-width:799px){dialog[open]::before{margin-bottom:6px}.lugares.tres .pie-l{border-top:0;border-left:3px dashed var(--tinta)}#mapa[data-p=lugar] .cinta-m{min-height:150px}}
+#estantes .cartas{grid-template-columns:repeat(auto-fill,minmax(138px,1fr))}#estantes .cartas .est{font-size:14px;padding:2px 8px 2px 20px}
