@@ -5,7 +5,7 @@
    ========================================================= */
 { const TI=(p,j,l)=>({piedra:p,junta:j,losa:l,cerro:1}), cafe=['#8f7350','#86694a','#9a7d58','#7f6446'];
   Object.assign(NW_LUZ,{ tormenta:{capa:'#4a5a8c',mundo:'#7d8abf',dy:120,...TI(cafe,'#574430','#6f8a4a')}, neblina:{capa:'#b9cbd6',mundo:'#cddae0',dy:100,...TI(cafe,'#574430','#8a9c5c')},
-    manana:{capa:'#ffe3bd',dy:110,sol:1,...TI(cafe,'#5f4a33','#93a653')}, humo:{capa:'#dba98a',mundo:'#ecc9ae',dy:116,sol:1,...TI(cafe,'#574430','#8f9a50')} }); }
+    manana:{capa:'#ffe3bd',dy:110,sol:1,...TI(cafe,'#5f4a33','#93a653')}, mediodia:{capa:'#fff6e2',dy:104,sol:1,...TI(cafe,'#5f4a33','#8fae52')}, humo:{capa:'#dba98a',mundo:'#ecc9ae',dy:116,sol:1,...TI(cafe,'#574430','#8f9a50')} }); }
 
 /* ---------- la ladera: tierra, roca y pajonal ---------- */
 const nwCasilla3=nwCasilla;

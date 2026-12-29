@@ -1,6 +1,6 @@
 "use strict";
 /* =========================================================
-   ÑAWPA · HISTORIA 1: LA BATALLA DE PICHINCHA (5 niveles y el simulacro)
+   ÑAWPA · HISTORIA 1: LA BATALLA DE PICHINCHA (8 niveles y el simulacro)
    Lo que pasó de verdad (fuentes en docs/PLAN-LEYENDAS.md): la subida de noche, la batalla en la ladera, el batallón Albión que llega
    con la munición, las cuatro heridas de Abdón Calderón y la capitulación del 25 de mayo. Las mecánicas y los diálogos son del juego.
    ========================================================= */
@@ -66,6 +66,53 @@ nwNivel({ley:2,id:'pb4',title:'¡Llega el Albión!',alto:18,ancho:140,meta:120,l
   m.suelo(85,93,2); m.suelo(94,139,4); m.pon('rodador',100,5,{cada:120,v:3.4,xf:84}); m.tabla(89,5,2); m.estrellas([90,9]);
   m.pon('emboscada',106,5,{x2:127,aviso:'¡Protege la munición! Vence a todos',olas:[[['soldado',112,5],['fusilero',123,5]],[['soldado',110,5,{dir:1}],['soldado',122,5],['murcielago',116,8,{r:3}]],[['fusilero',110,5,{dir:1}],['fusilero',124,5],['soldado',117,5]]]}); m.tabla(111,7); m.tabla(119,7); m.estrellas([116,11]);
   m.c('F',136,5); m.puntos([38,1],[82,1],[95,5],[103,5],[130,5]); }),
+
+/* ---- tres niveles que juntan lo ya aprendido, camino al jefe: relevo → un mensaje para dos → cadena de tres ---- */
+nwNivel({ley:2,id:'pb4a',title:'La quebrada',alto:22,ancho:150,meta:110,luz:'manana',mec:'Cuerda, paredes y relevo de canastas',
+  cuento:['Con munición otra vez, los patriotas avanzan. Pero una <b>quebrada</b> corta el camino.','Hay dos canastas. Ninguna alcanza a cruzar sola.'],
+  tabs:[[2,'Canasta 1','#a9743f'],[3,'Canasta 2','#2D7D7B']], blocks:[...NW_BASE3,'n_volar'],
+  reto:'La canasta 1 te lleva <b>hasta la mitad</b> (x 53) y regresa. La canasta 2 no tiene órdenes. Haz un <b>relevo</b>: cuando la 1 llegue a la mitad, que le avise a la 2 para que venga a recogerte.',
+  hint:'Canasta 1: después de ir a x 53, enviar mensaje «avanzar». Canasta 2: «al recibir avanzar»: ir a x 57, y 10 · esperar 2 · ir a x 68, y 10.',
+  fabrica:[[],[],[NW_SIEMPRE(NW_IR(48,10),NW_ESP(2),NW_IR(53,10),NW_ESP(5))],[]],
+  sol:[[],[],[NW_SIEMPRE(NW_IR(48,10),NW_ESP(2),NW_IR(53,10),NW_TX('avanzar'),NW_ESP(5))],[NW_RX('avanzar',NW_IR(57,10),NW_ESP(2),NW_IR(68,10))]],
+  avisos:[[0,20,'Agárrate de la cuerda, impúlsate con ← → y suéltate con <b>espacio</b>'],[23,33,'Roca seca: <b>de pared en pared</b>, como en la primera noche'],[35,56,'Una canasta sola no alcanza. Pulsa <b>P</b>: necesitan <b>pasarse la orden</b>'],[78,90,'Piedras sueltas: ¡no te detengas!'],[91,106,'Rebota en los murciélagos: en el aire, <b>↓ + X</b>'],[107,122,'Las rocas que ruedan no se pisan']],
+  ruta:[[9,1],[17,2],[24,1],[30,1],[31,5],[31,9],[35,11],[45,11],[48,11],[53,11],[57,11],[68,11],[74,11],[83,11],[86,11],[89,11],[94,11],[99,14],[103,14],[108,11],[118,11],[128,5],[146,5]], cruza:2},
+ m=>{ m.suelo(0,12); m.c('1',2,1); m.pon('soldado',8,1); m.pon('cuerda',17,6,{l:5}); m.estrellas([19,5]);
+  m.suelo(22,32); m.pon('pajonal',22,1,{n:2}); m.bloque(29,29,4,12); m.bloque(33,46,-1,10); m.estrellas([29,14]); m.pon('soldado',27,1); m.pon('deco',45,11,{k:'antorcha'});
+  m.pon('montacarga',48,13); m.pon('montacarga',68,13,{i:3}); m.estrellas([57,14]);
+  m.suelo(70,79,10); m.pon('fusilero',77,11); for(const x of [81,84,87]) m.pon('teja',x,10,{n:2}); m.suelo(90,95,10); m.pon('murcielago',99,12,{r:.4}); m.pon('murcielago',103,12,{r:.4,f:2}); m.estrellas([101,16]);
+  m.suelo(107,124,10); m.pon('rodador',122,11,{cada:135,v:3.2,xf:108}); m.tabla(113,13); m.estrellas([114,16]); m.suelo(125,149,4); m.pon('soldado',132,5); m.pon('fusilero',139,5); m.tabla(134,7); m.c('F',146,5); m.puntos([24,1],[36,11],[72,11],[92,11],[108,11],[127,5]); }),
+
+nwNivel({ley:2,id:'pb4b',title:'Un grito para dos',alto:18,ancho:142,meta:120,luz:'humo',mec:'Mula, cañones y portón a la vez',
+  cuento:['Más adelante hay otro tramo barrido por los cañones. Y en la mitad, un <b>portón</b>.','Si el vigía grita una sola vez, ¿pueden obedecer dos al mismo tiempo?'],
+  tabs:[[1,'Vigía','#e5a93b'],[2,'Mula','#8a6a4a'],[3,'Zapador','#2D7D7B']], blocks:[...NW_BASE3,'nw_callaron','nw_tramo','nw_abrir'],
+  reto:'El vigía ya avisa bien. Pero los techos están <b>cada 5 casillas</b>, y el zapador no hace nada. Corrige a la mula y haz que <b>el mismo mensaje</b> también abra el portón.',
+  hint:'Mula: «al recibir avanzar», avanzar 5 casillas. Zapador: también «al recibir avanzar», abrir el portón. Un mensaje le llega a todos.',
+  fabrica:[[],[NW_SIEMPRE(B('si',{},[NW_TX('avanzar')],B('nw_callaron')))],[NW_RX('avanzar',B('nw_tramo',{n:7}))],[]],
+  sol:[[],[NW_SIEMPRE(B('si',{},[NW_TX('avanzar')],B('nw_callaron')))],[NW_RX('avanzar',B('nw_tramo',{n:5}))],[NW_RX('avanzar',B('nw_abrir'))]],
+  avisos:[[0,14,'Escóndete en la <b>paja</b> y ataca por la espalda'],[15,24,'Un sablazo al barril… ¡y corre!'],[38,79,'Bajo techo no pega. Mira cada cuántas casillas hay uno y pulsa <b>P</b>'],[92,116,'Las tablas rojas y azules <b>se turnan</b>'],[117,132,'¡Granadas! Mira las marcas del piso']],
+  ruta:[[7,1],[14,1],[19,1],[25,1],[33,1],[41,1],[47,1],[52,1],[57,1],[62,1],[67,1],[72,1],[80,1],[90,1],[98,1],[102,2],[106,3],[110,4],[114,3],[119,1],[128,1],[138,1]], cruza:1},
+ m=>{ m.suelo(0,99); m.c('1',2,1); m.pon('pajonal',6,1); m.pon('centinela',12,1,{r:2.5}); m.pon('barril',19,1); m.bloque(21,23,1,16,'▒'); m.tabla(8,4); m.estrellas([9,7]); m.pon('soldado',28,1); m.pon('fusilero',35,1); m.tabla(30,3); m.estrellas([31,6]);
+  m.bloque(40,42,4,4); m.pon('vigia',41,5,{i:1}); for(const x of [47,52,57,62,67,72]) m.pon('refugio',x,1); m.pon('bateria',44,1,{x2:75}); m.pon('mula',47,1,{i:2,id:'_m',meta:72}); m.pon('puerta',59,1,{id:'_p',n:5}); m.bloque(59,59,6,16,'▓'); m.pon('zapador',64,1,{id:'_p',i:3}); m.pon('puerta',78,1,{id:'_m',n:5}); m.bloque(78,78,6,16,'▓'); m.estrellas([54,6]);
+  m.pon('soldado',86,1); m.pon('soldado',92,1); m.tabla(88,3); m.estrellas([89,7]);
+  m.pon('ritmo',101,1,{f:0}); m.pon('ritmo',105,2,{f:1}); m.pon('ritmo',109,3,{f:0}); m.pon('ritmo',113,2,{f:1}); m.pon('murcielago',107,8,{r:3}); m.estrellas([110,7]);
+  m.suelo(117,141); m.pon('mortero',120,1,{x2:133,cada:120}); m.pon('soldado',125,1); m.pon('soldado',131,1); m.c('F',138,1); m.puntos([38,1],[81,1],[97,1],[119,1]); }),
+
+nwNivel({ley:2,id:'pb4c',title:'Ladera abajo',alto:22,ancho:168,meta:130,luz:'mediodia',mec:'Carreta, toro y cadena de órdenes',
+  cuento:['Los realistas retroceden. Abdón está herido, pero agarra la bandera y sigue.','Queda un último retén antes del gran cañón. Esta vez <b>todos</b> tienen que hacer su parte, y en orden.'],
+  tabs:[[1,'Nicolasa','#7a3b6d'],[2,'Canasta','#a9743f'],[3,'Zapador','#2D7D7B']], blocks:[...NW_BASE3,'n_irx','n_volar','nw_ruido','nw_abrir'],
+  reto:'Es una <b>cadena</b>: Nicolasa hace ruido y avisa a la canasta; la canasta te sube y avisa al zapador; el zapador abre. La canasta <b>no te espera</b> y <b>no avisa a nadie</b>. Arréglala.',
+  hint:'Canasta, «al recibir subir»: ir a x 120, y 3 · esperar 4 · ir a x 120, y 11 · enviar mensaje «abrir». Escóndete en la paja, silba con V y espera a que los guardias pasen.',
+  fabrica:[[],[S(B('nw_silbo'),B('n_irx',{n:97}),B('nw_ruido'),NW_ESP(4),NW_TX('subir'))],[NW_RX('subir',NW_IR(120,3),NW_IR(120,11))],[NW_RX('abrir',B('nw_abrir'))]],
+  sol:[[],[NW_SIEMPRE(B('n_irx',{n:97}),B('nw_ruido'),NW_ESP(4),NW_TX('subir'),NW_ESP(10))],[NW_RX('subir',NW_IR(120,3),NW_ESP(4),NW_IR(120,11),NW_TX('abrir'))],[NW_RX('abrir',B('nw_abrir'))]],
+  avisos:[[0,14,'¡A la carreta! <b>Espacio</b> la hace saltar'],[75,92,'¡Un toro suelto! No se pisa. Haz que <b>rompa el muro</b>'],[94,121,'Nicolasa → canasta → zapador. Pulsa <b>P</b>; después escóndete y silba con <b>V</b>'],[122,133,'El zapador abre cuando le llega <b>su</b> mensaje'],[136,160,'Fuego: se cruza con <b>C</b>']],
+  ruta:[[7,9],[14,10],[32,7],[56,5],[76,3],[79,3],[87,3],[94,3],[97,3],[105,3],[113,3],[120,4],[120,12],[124,12],[130,12],[134,12],[146,12],[152,12],[164,12]], cruza:2},
+ m=>{ m.suelo(0,12,8); m.c('1',2,9); m.pon('soldado',8,9); m.estrellas([6,12]);
+  m.pon('riel',12,8,{x2:24}); m.pon('riel',24,8,{x2:33,y2:5}); m.pon('riel',37,5,{x2:47}); m.pon('riel',51,5,{x2:60,y2:3}); m.pon('riel',60,3,{x2:72}); m.pon('carro',14,9,{fin:72}); m.pon('viga',21,9); m.pon('viga',43,6); m.pon('viga',66,4); m.estrellas([35,9],[49,9]);
+  m.suelo(75,121,2); m.tabla(78,5); m.pon('toro',85,3); m.bloque(91,92,3,10,'▓');
+  m.bloque(95,110,9,9); m.pon('companera',106,10,{i:1}); m.pon('pajonal',97,3); m.pon('pajonal',104,3); m.pon('pajonal',111,3,{n:4}); m.pon('reten',117,3); m.estrellas([102,6]);
+  m.pon('montacarga',120,14,{i:2}); m.bloque(122,122,-1,11,'▓'); m.bloque(123,167,-1,11); m.pon('puerta',132,12,{id:'_z',n:5}); m.bloque(132,132,17,20,'▓'); m.pon('zapador',135,12,{id:'_z',i:3}); m.pon('deco',125,12,{k:'antorcha'});
+  m.pon('llama',142,12); m.pon('soldado',148,12); m.pon('mortero',145,12,{x2:158,cada:140}); m.pon('fusilero',156,12); m.tabla(150,14); m.estrellas([151,17]); m.c('F',164,12); m.puntos([76,3],[95,3],[135,12]); }),
 
 nwNivel({ley:2,id:'pb5',title:'El último cañón',alto:14,ancho:26,luz:'humo',jefeNw:true,mec:'La batería realista',
   cuento:['Es casi mediodía. Solo falta callar el <b>gran cañón</b>.','A Abdón ya lo hirieron cuatro veces. No quiere retirarse.'],

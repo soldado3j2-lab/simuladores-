@@ -10,7 +10,7 @@
    ========================================================= */
 const NGL={ok:false,luces:[],trozos:new Map(),fino:true,lento:0,zoom:1};
 /* luz de ambiente por nivel (0 a 1 en rojo, verde y azul) y cuánto se tiñe la fachada para que las plataformas resalten */
-const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66],tarde:[1,.92,.82],fiesta:[.66,.52,.76],cupula:[.47,.50,.80],tormenta:[.46,.52,.76],neblina:[.70,.76,.86],manana:[1,.95,.88],humo:[.92,.82,.74]};
+const NW_AMB={dia:null,cantera:null,noche:[.47,.50,.80],alba:[.93,.76,.70],cerro:[.52,.41,.66],tarde:[1,.92,.82],fiesta:[.66,.52,.76],cupula:[.47,.50,.80],tormenta:[.46,.52,.76],neblina:[.70,.76,.86],manana:[1,.95,.88],mediodia:[1,.99,.95],humo:[.92,.82,.74]};
 const NW_FACH={noche:0xb9b4cf}, nwHex=c=>parseInt(c.slice(1),16);
 
 async function glInicia(){

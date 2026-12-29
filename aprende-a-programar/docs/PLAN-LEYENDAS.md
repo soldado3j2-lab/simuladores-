@@ -284,6 +284,9 @@ Grupo aparte de las leyendas (`ley:2`), porque **esto sí pasó**. Se juega con 
 | pb2 Centinelas en la niebla | Sigilo: paja alta, golpe por la espalda | Nicolasa distrae; el zapador espera el mensaje correcto y abre con pausa |
 | pb3 Amanece en la ladera | Devolver balas, granadas con marca, barril | Dos filas que se turnan para disparar y recargar |
 | pb4 ¡Llega el Albión! | Correr de techo en techo | El vigía avisa a la mula solo si los cañones callaron |
+| pb4a La quebrada | Repasa cuerda, paredes, tejas, murciélagos | Relevo: la canasta 1 avisa a la 2 |
+| pb4b Un grito para dos | Repasa paja, barril, techos, tablas que se turnan | Un mensaje lo reciben la mula y el zapador |
+| pb4c Ladera abajo | Repasa carreta, toro, retén, fuego | Cadena: Nicolasa → canasta → zapador |
 | pb5 El último cañón | Jefe en 2 partes | Cadena de tres filas |
 | pbr El simulacro | Vencer su propio cañón | El ataque del cañón |
 

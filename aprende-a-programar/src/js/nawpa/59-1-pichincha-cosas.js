@@ -82,7 +82,7 @@ NWT.reten={ w:64,h:44,luz:()=>120, crea(o){ o.vio=o.cd=0; o.dir=-1; o.esp=0; },
   tick(o,p){ nwAnda(o,0); if(o.cd>0) o.cd--; const q=NAW.ruido; if(q){ NAW.ruido=null; if(Math.abs(q.x-o.x0)<20*T){ o.va=q.x; o.esp=230; } }
     if(o.va!=null){ const d=o.va-nwCx(o); o.dir=Math.sign(d)||o.dir; if(Math.abs(d)>4){ o.anda=true; moveX(o,Math.sign(d)*2.3); } else { o.anda=false; if(--o.esp<=0){ if(o.vuelto) { o.va=null; o.vuelto=false; } else { o.va=o.x0+o.w/2; o.vuelto=true; o.esp=1; } } } return; }
     o.mira=(lt%230)<130; o.dir=o.mira?-1:1; if(o.mira&&nwVeA(o,p,10)){ if(++o.vio>24&&!o.cd){ o.vio=0; o.cd=100; for(const y of [10,20,30]) nwBala(o,o.x-10,o.y+y,-8-y*.03); sfx('laser'); shakeAmt=5; } } else if(o.vio>0) o.vio-=.5; },
-  toca(o,p){ nwDuele(p,nwCx(o)); }, golpe(o,p){ p.bubble='¡Son demasiados!'; p.bubbleT=70; return false; }, vuelve(o){ o.x=o.x0; o.va=null; o.vio=0; o.vuelto=false; } };
+  toca(o,p){ if(!nwOculto(p)) nwDuele(p,nwCx(o)); }, golpe(o,p){ p.bubble='¡Son demasiados!'; p.bubbleT=70; return false; }, vuelve(o){ o.x=o.x0; o.va=null; o.vio=0; o.vuelto=false; } };
 
 /* ---------- los que se programan ---------- */
 const nwQuieto=o=>{ nwPrograma(o); if(o.toqueT>0) o.toqueT--; };
