@@ -5,7 +5,8 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, mkdtempSync } from "node:fs";
 import { execFileSync } from "node:child_process"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { createRequire } from "node:module";
 const R = new URL("..", import.meta.url).pathname, AQUI = join(R, "soluciones"), D = join(R, "probar"), lee = (f) => readFileSync(join(R, f), "utf8"), corre = (c, a, cwd = R) => execFileSync(c, a, { cwd, stdio: ["ignore", "ignore", "inherit"], maxBuffer: 1e9 });
-for (const f of ["taller-robots/tests/soluciones.js", "taller-robots/tests/soluciones-aprende.js", "granja-drones/soluciones.json", "fabrica/soluciones.json"]) if (!existsSync(join(R, f))) { console.error("Falta " + f + ". Es privado: cópialo antes de armar."); process.exit(1); }
+const SOLO_CODE = process.argv[2] === "code";   // node soluciones/build.mjs code: solo Code Island; no toca los demás juegos ni pide sus archivos privados
+if (!SOLO_CODE) for (const f of ["taller-robots/tests/soluciones.js", "taller-robots/tests/soluciones-aprende.js", "granja-drones/soluciones.json", "fabrica/soluciones.json"]) if (!existsSync(join(R, f))) { console.error("Falta " + f + ". Es privado: cópialo antes de armar."); process.exit(1); }
 mkdirSync(D, { recursive: true });
 const js = (t) => "<script>\n" + t.replace(/<\/script/gi, "<\\/script") + "\n</script>\n", dato = (n, v) => `const ${n} = ${JSON.stringify(v)};\n`;
 const cambia = (t, a, b) => { if (t.split(a).length !== 2) throw new Error("No encuentro una sola vez: " + a); return t.replace(a, () => b); };
@@ -14,17 +15,18 @@ const de = (n) => lee(`soluciones/juegos/${n}.js`);
 
 /* Las respuestas de Code Island y de Kipu se leen de sus versiones del profesor */
 corre("python3", ["build.py"], join(R, "aprende-a-programar"));
-let K = process.env.KIPU; if (!K) { K = mkdtempSync(join(tmpdir(), "kipu-")); execFileSync("sh", ["-c", `git archive origin/claude/intelligent-ptolemy-20n859 kipu-ecuador | tar -x -C "${K}"`], { cwd: R }); K = join(K, "kipu-ecuador"); }
-corre("python3", ["build.py"], K); corre("node", ["comun/aplicar.mjs", join(K, "dist/kipu-ecuador.html"), "kipu"]);
+let K = process.env.KIPU; if (!K && !SOLO_CODE) { K = mkdtempSync(join(tmpdir(), "kipu-")); execFileSync("sh", ["-c", `git archive origin/claude/intelligent-ptolemy-20n859 kipu-ecuador | tar -x -C "${K}"`], { cwd: R }); K = join(K, "kipu-ecuador"); }
+if (!SOLO_CODE) { corre("python3", ["build.py"], K); corre("node", ["comun/aplicar.mjs", join(K, "dist/kipu-ecuador.html"), "kipu"]); }
 const req = createRequire(import.meta.url); let pw; try { pw = req("playwright"); } catch { pw = req(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim() + "/playwright"); }
 const b = await pw.chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), saca = async (f, g) => { const p = await b.newPage(); await p.goto("file://" + f); await p.waitForTimeout(500); const r = await p.evaluate(g); await p.close(); return r; };
 const code = await saca(join(R, "aprende-a-programar/dist/aprende-a-programar-profe.html"), () => Object.fromEntries(Object.keys(GAMES).flatMap((g) => GAMES[g].levels.filter((l) => l.sol).map((l) => [g + "/" + l.id, l.sol]))));
-const kipu = await saca(join(K, "dist/kipu-ecuador-profe.html"), () => Object.fromEntries(NIVELES.flatMap((l) => todasDe(l).filter(Boolean)).map((l) => [l.id, l.sol]))); await b.close();
+const kipu = SOLO_CODE ? null : await saca(join(K, "dist/kipu-ecuador-profe.html"), () => Object.fromEntries(NIVELES.flatMap((l) => todasDe(l).filter(Boolean)).map((l) => [l.id, l.sol]))); await b.close();
 /* El archivo sin cuentas, con los dibujos aparte como en la web. Todas las claves son otras: no toca el avance ni las cuentas de los alumnos */
 const sinCuentas = (t) => { let n = 0; t = t.replace(/const COLEGIOS ?=.*?\|\| ?\[.*?\];/, () => (n++, "const COLEGIOS = [];")); if (!n || t.includes("script.google.com/macros/s/")) throw new Error("Ese archivo entra a las cuentas de los alumnos"); return t.replaceAll("robomisiones_", "soluciones_"); };
 const web = lee("aprende-a-programar/dist/web/index.html"), rutas = web.slice(web.indexOf("const ILUS="), web.indexOf("};", web.indexOf("const ILUS=")) + 2).replaceAll("../../src/", "../aprende-a-programar/src/");
 let A = lee("aprende-a-programar/dist/aprende-a-programar.html"); { const i = A.indexOf("const ILUS="), f = A.indexOf("};", i) + 2; A = A.slice(0, i) + rutas + A.slice(f); }
 pone(sinCuentas(A), "code", dato("SOLS", code) + de("code"));
+if (SOLO_CODE) process.exit(0);
 pone(readFileSync(join(K, "dist/kipu-ecuador.html"), "utf8").replaceAll("kipuecuador_v1", "kipuecuador_soluciones"), "kipu", dato("SOLS", kipu) + de("kipu"));
 
 corre("node", ["granja-drones/build.mjs"]); const g = JSON.parse(lee("granja-drones/soluciones.json"));
