@@ -10,10 +10,11 @@ Cada nivel se parte en tramos (de un punto de control al siguiente, como cuando 
 El azar del juego usa una semilla, así una lista de teclas da siempre el mismo resultado: la búsqueda
 prueba muchas continuaciones, se queda con las mejores y sigue.
 """
-import concurrent.futures as cf, json, pathlib, sys
+import concurrent.futures as cf, json, os, pathlib, sys
 from playwright.sync_api import sync_playwright
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
+ARCHIVO = pathlib.Path(os.environ.get("NAWPA") or RAIZ / "dist" / "nawpa.html").resolve()   # NAWPA=otro archivo, por ejemplo la copia con soluciones
 CHROMIUM = "/opt/pw-browsers/chromium"
 
 JS = r"""
@@ -140,7 +141,7 @@ def pagina(pw):
     pag = nav.new_page(viewport={"width": 1000, "height": 640})
     err = []
     pag.on("pageerror", lambda e: err.append(str(e)))
-    pag.goto((RAIZ / "dist" / "nawpa.html").as_uri())
+    pag.goto(ARCHIVO.as_uri())
     pag.wait_for_timeout(700)
     pag.add_script_tag(content=JS)
     return nav, pag, err
@@ -187,7 +188,7 @@ def pantalla():
         g = nav.new_page(viewport={"width": 1366, "height": 768})
         g.on("pageerror", lambda e: mal.append(str(e)))
         g.on("console", lambda m: mal.append(m.text) if m.type == "error" else None)
-        g.goto((RAIZ / "dist" / "nawpa.html").as_uri())
+        g.goto(ARCHIVO.as_uri())
         ve = lambda js, que: None if g.evaluate(js) else mal.append(que)
         g.click(".piedra >> nth=0"); g.wait_for_timeout(300)
         g.keyboard.press("Enter"); g.wait_for_timeout(400)
@@ -225,7 +226,7 @@ def pantalla():
         g = nav.new_page(viewport={"width": 800, "height": 480})
         g.on("pageerror", lambda e: mal.append("luces: " + str(e)))
         g.on("console", lambda m: mal.append("luces: " + m.text) if "tarjeta gráfica" in m.text and "prueba" not in m.text else None)
-        g.goto((RAIZ / "dist" / "nawpa.html").as_uri() + "?gl=1")
+        g.goto(ARCHIVO.as_uri() + "?gl=1")
         g.wait_for_function("NGL.ok", timeout=15000)
         for i in range(g.evaluate("LEVELS.length")):
             g.evaluate("i => { nwAbre(i); nwEmpieza(); }", i); g.wait_for_timeout(500)
