@@ -28,12 +28,12 @@ const REMOTO=[['ArrowRight','derecha','der'],['ArrowLeft','izquierda','izq'],['A
 const MUNDOS=[
  {id:'mando',n:'Con mando',d:'Programa las teclas de tu personaje y juega con tu pareja.'},
  {id:'solo',n:'Automático',d:'Arma los dos programas, pulsa ▶ y mira cómo trabajan solos.'}];
-const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#3c8a4b',aprende:1},
- {id:'esmeraldas',w:0,n:'Esmeraldas, los manglares',con:'esperar y mensajes',col:'#0f8391',aprende:1},
+const PROVS=[{id:'carchi',w:0,n:'Carchi, páramo de El Ángel',con:'eventos, secuencia y números',col:'#35803f',aprende:1},
+ {id:'esmeraldas',w:0,n:'Esmeraldas, los manglares',con:'esperar y mensajes',col:'#0f7f8d',aprende:1},
  {id:'pichincha',w:0,n:'Pichincha, Quito y el teleférico',con:'repetir',col:'#b5562a',aprende:1},
- {id:'chimborazo',w:0,n:'Chimborazo, el volcán más alto',con:'sensores, si y si no',col:'#3f7fc0',aprende:1},
+ {id:'chimborazo',w:0,n:'Chimborazo, el volcán más alto',con:'sensores, si y si no',col:'#3676b6',aprende:1},
  {id:'tungurahua',w:0,n:'Tungurahua, Baños y las cascadas',con:'y, o, no',col:'#b5304a',aprende:1},
- {id:'sucumbios',w:1,n:'Sucumbíos, ríos del Cuyabeno',con:'mensajes y repetir hasta que',col:'#5f8a1c'}];
+ {id:'sucumbios',w:1,n:'Sucumbíos, ríos del Cuyabeno',con:'mensajes y repetir hasta que',col:'#557d18'}];
 // Dos carriles, uno por personaje, con una fila vacía en medio. Cada texto es lo que hay entre el inicio y la base: . piso, x grieta, z hielo…
 const carriles=(k,s,h=2,fin='')=>[[k,'K','k'],['','',''],[s,'S','s']].map(([c,a,b])=>c?[h+a,...[...c].map(q=>q==='.'?h:h+q),...(fin?fin.split(' '):[]),(fin?h+fin.split(' ').length+1:h)+b,(fin?h+fin.split(' ').length+1:h)+'r'].join(' '):'.').join('/');
 const EXPLORA=()=>SN('grieta','der',[sl('der')],[Si('hielo','der',pi('der')),pa('der')]);

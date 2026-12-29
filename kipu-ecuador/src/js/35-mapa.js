@@ -180,7 +180,7 @@ const CORTO={santodomingo:'Santo Domingo'};
 function rotulos(){const o=[];const pon=(q,t,p,cl)=>o.push({p:q,t,pr:p,cl}); pon([W.isla[0],.25,W.isla[1]],'Isla de la Plata',9,'lug');for(const id in SITIO)for(const l of SITIO[id].lug)pon([l.c.x,l.c.y+(l.t==='v'?1.15:l.t==='c'?.42:.6),l.c.z],l.n,l.t==='c'?6:l.t==='v'?5:7,'lug '+l.t+' '+id);
  $('rot').innerHTML=o.map(r=>`<span class="${r.cl}">${r.t}</span>`).join('');const e=[...$('rot').children];o.forEach((r,i)=>{r.e=e[i];r.prov=r.cl.split(' ')[2]});W.rot=o}
 // ---------- cámara y selección
-const portrait=()=>cv.clientWidth<=860||cv.clientWidth<cv.clientHeight;
+const portrait=()=>innerWidth<innerHeight||cv.clientWidth<cv.clientHeight;
 function acotar(){const f=W.foco;f[0]=Math.max(-32,Math.min(17,f[0]));f[2]=Math.max(-16,Math.min(17,f[2]))}
 function mirar(){// general o de cerca sobre la provincia elegida
  const as=cv.clientWidth/Math.max(1,cv.clientHeight),p=portrait(),s=DON==='prov'&&SITIO[W.sel],ini=DON==='inicio';W.gen=ini?p?62:52:Math.max(p?46:55,(p?14:27.5)/(.342*as));W.pit=s?.8:.98;W.foco=s?[s.mx,s.c.y,s.mz]:ini?[3,0,p?4:1]:p?[2.5,0,1.5]:[-6,0,2.4];cam.base=s?Math.max(9.5,Math.min(27,s.r*2.55*Math.max(1,1.25/as)+4)):W.gen;cam.zm=1;W.sx=ini&&!p?-.42:0;W.sy=ini&&p?.55:s?-.04:0;if(calm||!W.lista)saltarCam()}
@@ -197,7 +197,7 @@ function cuadroMapa(dt,time){fotoProv(time);DB.clear();const g=(x,y,z,s,c,a,h=s)
  for(const[x,y,z]of W.humo)for(let i=0;i<4;i++){const u=calm?i/4:(time*.16+i/4)%1;DB.put('ball',M.t(x+u*.35,y+u*.8,z,0,0,0,(.12+u*.3)*Math.min(1,(1-u)*2.5)),C.w,.35)}
  const Q=W.rob;
  // en el inicio saludan de cerca, delante de la cámara
- if(DON==='inicio'){const v=cam.v,q=portrait();for(const i of[0,1]){const t=time+i*1.7,a=(i?.95:-.55)*(q?.75:1)+(q?-.05:0),b=q?-.12:-2.15,w=Math.max(0,Math.sin(t*.8)),e=cam.eye,o=[0,1,2].map(k=>e[k]-v[k*4+2]*9+v[k*4]*a+v[k*4+1]*b),R3=new Float32Array([v[0],v[4],v[8],0,v[1],v[5],v[9],0,v[2],v[6],v[10],0,...o,1]);jugador(DB,g,M.mul(R3,M.t(0,calm?0:Math.max(0,Math.sin(t*2.2))**8*.06,0,i?-.25:.25,.12,0,q?.9:1.35)),{blink:!calm&&t%3.4<.13?.12:1,arm:.1,wave:i&&!calm&&w>.2?2.3+Math.sin(t*9)*.35:0,sinAro:1},i)}}
+ if(DON==='inicio'){const v=cam.v,q=portrait();for(const i of[0,1]){const t=time+i*1.7,a=(i?.95:-.55)*(q?.75:1)+(q?-.05:cv.clientHeight<500?-1:0),b=q?-.12:-2.15,w=Math.max(0,Math.sin(t*.8)),e=cam.eye,o=[0,1,2].map(k=>e[k]-v[k*4+2]*9+v[k*4]*a+v[k*4+1]*b),R3=new Float32Array([v[0],v[4],v[8],0,v[1],v[5],v[9],0,v[2],v[6],v[10],0,...o,1]);jugador(DB,g,M.mul(R3,M.t(0,calm?0:Math.max(0,Math.sin(t*2.2))**8*.06,0,i?-.25:.25,.12,0,q?.9:1.35)),{blink:!calm&&t%3.4<.13?.12:1,arm:.1,wave:i&&!calm&&w>.2?2.3+Math.sin(t*9)*.35:0,sinAro:1},i)}}
  else if(Q){const kn=1+.7*Math.max(0,Math.min(1,(cam.dist-20)/22));Q.u=Math.min(1,Q.u+dt/Math.max(.5,Q.d*.22));const e=ease(Q.u),lift=Math.sin(Q.u*Math.PI)*(.4+Q.d*.16),x=Q.a[0]+(Q.b[0]-Q.a[0])*e,y=Q.a[1]+(Q.b[1]-Q.a[1])*e+lift,z=Q.a[2]+(Q.b[2]-Q.a[2])*e,va=Q.u<1;for(let i=0;i<2;i++){const t=time+i*1.7,w=Math.max(0,Math.sin(t*.8));jugador(DB,g,M.t(x+(i?.36:-.36)*kn,y+(va||calm?0:Math.max(0,Math.sin(t*2.2))**8*.08),z+.05,va?Math.atan2(Q.b[0]-Q.a[0],Q.b[2]-Q.a[2])*.7:i?-.15:.15,0,0,kn),{blink:!calm&&t%3.4<.13?.12:1,arm:va?1.3:0,wave:!calm&&w>.3?2.3+Math.sin(t*9)*.35:0,happy:va,look:calm?0:Math.sin(t*.7)*.16,sinAro:1},i)}}
  if(DON==='mapa'&&cam.dist>32)W.ruta.forEach(([x,y,z,ok],i)=>DB.put('bolita',M.t(x,y,z,0,0,0,.27),ok?C.yel:i%2?[1,.93,.8]:[.75,.06,.12],.6));
  if(DON==='prov')for(const[x,y,z,h]of W.senda)DB.put('ball',M.t(x,y,z,0,0,0,.1),h?C.yel:C.w,.5);
