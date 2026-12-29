@@ -69,7 +69,7 @@ function robot3(x, y, a, k, usa, c1 = "#e2392c", c2 = "#a3201a") {
   if (usa.includes("eco")) for (const r of [20, 28, 36]) luz += `<path class="luz" d="M${[-0.35, -0.17, 0, 0.17, 0.35].map((t) => en(r * Math.cos(t), r * Math.sin(t), 6)).join("L")}" fill="none" stroke="#1f7a4d" stroke-width="${2.4 * k}" stroke-linecap="round"/>`;
   if (usa.includes("abajo")) luz += cara3(giraP(disco3(12, 0, 7, 20), a).map(([u, v]) => P3(x + u * k, y + v * k)), "#2e6fce", 'class="luz" opacity=".75"');
   const ruedas = [1, -1].map((s) => [s, prisma(g(rect3(-4, s * 10.5, 13, 4)), 0, 12 * k, "#3a3f49", "#1d2026")]).sort(([s], [t]) => Math.cos(a) * (t - s)); /* primero la de atrás */
-  d += ruedas[0][1] + prisma(g(rect3(0, 0, 27, 16)), 4 * k, 6 * k, "#e9c48d", "#b98a50") + prisma(g(rect3(0, 0, 25, 14)), 10 * k, 5 * k, c1, c2) + prisma(g(rect3(9, 0, 4, 9)), 15 * k, 6 * k, "#dce6f0", "#24508f", "#24508f") + ruedas[1][1];
+  d += ruedas[0][1] + prisma(g(rect3(0, 0, 27, 16)), 4 * k, 6 * k, "#e9c48d", "#b98a50") + prisma(g(rect3(0, 0, 25, 14)), 10 * k, 5 * k, c1, c2) + prisma(g(rect3(9, 0, 4, 9)), 15 * k, 6 * k, "#dce6f0", "#24508f", "#24508f") + ruedas[1][1] + [[-7, 4, "#35d06d"], [-7, -4, "#ffd23f"]].map(([u, v, c], i) => { const [q] = g([[u, v]]), [X, Y] = P3(q[0], q[1], 16 * k).split(" "); return `<circle class="led l${i}" cx="${X}" cy="${Y}" r="${2.2 * k}" fill="${c}"/>`; }).join("");
   return [luz, d];
 }
 const bandera3 = (x, y, k) => { const p = (u, z) => P3(x + u, y, z); return `<path class="linea" d="M${p(0, 0)}L${p(0, 40 * k)}" stroke="#14263f" stroke-width="${2.6 * k}" fill="none"/>` + cara3([p(0, 40 * k), p(24 * k, 33 * k), p(0, 25 * k)], "#ff9130"); };
@@ -88,6 +88,9 @@ function miniArena(m) {
   if (p.abierta) piso += p.cintas.map(([x1, y1, x2, y2, w]) => { const l = Math.hypot(x2 - x1, y2 - y1), q = Math.max(w, 6) / 2, u = (-(y2 - y1) / l) * q, v = ((x2 - x1) / l) * q; return cara3([[x1 + u, y1 + v], [x2 + u, y2 + v], [x2 - u, y2 - v], [x1 - u, y1 - v]].map(([x, y]) => P3(x, y)), "#15171b"); }).join(""); else piso += raya(p.curva, 7, "Z");
   return hoja(W, H, p.muros ? 16 : p.pared ? 12 : 6, piso + luz + T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join(""));
 }
+/* Al ganar: cae el sello, parpadean las luces del robot y saltan tuercas y tornillos. Dura segundo y medio y no se repite */
+const PIEZAS_G = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * PI2 + (i % 3) * 0.2, d = 34 + ((i * 37) % 22), x = Math.cos(a) * d, y = Math.sin(a) * d * 0.8 - 8; return `<i style="--x:${x.toFixed(0)}cqw;--y:${y.toFixed(0)}cqh;--g:${(i % 2 ? -1 : 1) * (200 + ((i * 53) % 300))}deg;--r:${(i % 4) * 0.04}s"><svg viewBox="-12 -12 24 24">${i % 2 ? '<path d="M-10 0L-5 -9H5L10 0L5 9H-5Z" fill="#dfe5ea" stroke="#14263f" stroke-width="1.6"/><circle r="4.2" fill="#2a72b8" stroke="#14263f" stroke-width="1.6"/>' : '<path d="M-2.5 -4V11H2.5V-4Z" fill="#cfd6dd" stroke="#14263f" stroke-width="1.4"/><path d="M-2.500 1h5M-2.500 5h5" stroke="#14263f"/><path d="M-8 -4C-8 -12 8 -12 8 -4Z" fill="#ff9130" stroke="#14263f" stroke-width="1.6"/>'}</svg></i>`; }).join("");
+const celebra = (dibujo, t) => `<div class="aprobado">${dibujo}<div class="saltan" aria-hidden="true">${PIEZAS_G}</div><b>${t}</b></div>`;
 let retoVe = null;
 function hojaMapa() {
   const Z = Object.keys(ZONAS), s = siguienteReto(), v = MISIONES.find((m) => m.id === retoVe) || s || MISIONES[0], iv = MISIONES.indexOf(v), n = av.hechas.length, hecho = av.hechas.includes(v.id);
@@ -105,7 +108,7 @@ function planoSvg(r, vivo) {
   for (const o of ojosEn(r)) { const q = r.alcance, k = 0.2, c = on(o.id); d += `<path d="M${P(o.x, o.y)}L${P(o.x + Math.cos(o.a - k) * q, o.y + Math.sin(o.a - k) * q)}L${P(o.x + Math.cos(o.a + k) * q, o.y + Math.sin(o.a + k) * q)}Z" fill="${c ? "#e2392c" : "#f2a65a"}" opacity="${c ? 0.75 : 0.5}"/>`; }
   if (r.dist) d += `<path d="M${P(m.xf, 0)}L${P(m.xf + 30, -8)}L${P(m.xf + 30, 8)}Z" fill="#23705d" opacity=".25"/>`;
   for (const s of [1, -1]) for (const e of ejesDe(r)) d += `<rect x="${s * (m.via / 2) - m.aw / 2}" y="${-e - m.R}" width="${m.aw}" height="${m.R * 2}" rx=".8" fill="#2a2d33"/>`;
-  d += `<path d="M${H.map(([x, y]) => P(x, y)).join("L")}Z" fill="${r.color}" stroke="#3b2618" stroke-width=".7"/>`;
+  d += `<path d="M${H.map(([x, y]) => P(x, y)).join("L")}Z" fill="${r.color}" stroke="#14263f" stroke-width=".7"/>`;
   if (r.dist) d += [1, -1].map((s) => `<circle cx="${s * 1.7}" cy="${-m.xf + 1}" r="1.4" fill="#fff" stroke="#23705d" stroke-width=".7"/>`).join("");
   for (const o of ojosEn(r)) d += `<circle cx="${-o.y * 0.86}" cy="${-(cx + (o.x - cx) * 0.86)}" r="1.5" fill="${on(o.id) ? "#ff3b30" : "#fff"}" stroke="#7a2417" stroke-width=".7"/>`;
   for (const s of sensoresDe(r)) d += `<circle cx="${-s.y * 100}" cy="${-s.x * 100}" r="1.5" fill="${on("s" + s.pin) ? "#15171b" : "#cfe1fb"}" stroke="#1d4c9e" stroke-width=".7"/>`;

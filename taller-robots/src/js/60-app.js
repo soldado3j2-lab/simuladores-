@@ -69,7 +69,7 @@ function salirMision(a) { if (mis && mis.lec) return ir(a || "aprende"); if (mis
 function cumplida() {
   if (mis.lec) return ejercicioGanado();
   const m = mis, i = MISIONES.indexOf(m), s = MISIONES[i + 1]; if (!av.hechas.includes(m.id)) av.hechas.push(m.id); guardar();
-  $("#dlgC").innerHTML = `<div class="aprobado">${miniArena(m)}<b>Aprobado</b></div><h2>¡Reto cumplido!</h2><p class="logro">${m.nombre}</p><p><b>Lo que aprendiste:</b> ${m.aprende}</p>${s ? `<button class="ir" data-mis="${s.id}">Siguiente: ${s.nombre}</button>` : '<button class="ir" data-sal="correr">Seguir compitiendo</button>'}<button class="sec" data-sal="misiones">Ver el mapa de retos</button>`; abreDlg();
+  $("#dlgC").innerHTML = `${celebra(miniArena(m), "Aprobado")}<h2>¡Reto cumplido!</h2><p class="logro">${m.nombre}</p><p><b>Lo que aprendiste:</b> ${m.aprende}</p>${s ? `<button class="ir" data-mis="${s.id}">Siguiente: ${s.nombre}</button>` : '<button class="ir" data-sal="correr">Seguir compitiendo</button>'}<button class="sec" data-sal="misiones">Ver el mapa de retos</button>`; abreDlg();
 }
 function revisaMision() { if (mis && mis.gana && !$("#dlg").open && mis.gana(estadoMis())) cumplida(); }
 /* ¿Qué le falta al robot del estudiante para competir? */
