@@ -18,7 +18,7 @@ function vuelve() {
 }
 function pintaNav() {
   const v = vuelve(), dentro = !!mis; $("#volver").innerHTML = v ? `<button id="bVolver" ${v[1]}>← ${v[0]}</button>` : ""; $("#aJuegos").hidden = !!v || !enLinea();
-  $("#tabs").hidden = pantalla === "inicio" || dentro || !!enT; $("#bPc").hidden = !["armar", "programar", "correr"].includes(pantalla);
+  $("#tabs").hidden = pantalla === "inicio" || dentro || !!enT; $("#bPc").hidden = location.hash !== "#pc" || !["armar", "programar", "correr"].includes(pantalla); /* el medidor es para el profesor: se abre con #pc al final de la dirección */
   for (const [id, on] of [["tMisiones", pantalla === "misiones"], ["tRobot", enRobot()], ["tCorrer", enComp()], ["tAprende", pantalla === "aprende"]]) { const b = $("#" + id); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   const S = $("#sub"), pasos = enRobot() || (dentro && !["carrera", "sumo"].includes(mis.modo || "")); S.hidden = !pasos && !(enComp() && !enT && !dentro); if (S.hidden) return;
   if (pasos) { const P = [["armar", "Diseñar", "tArmar"], ["conectar", "Conectar", "tConectar"], ["programar", "Programar", "tProgramar"]].filter(([k]) => !(mis && mis.robot && (k === "armar" || (k === "conectar" && (mis.cabFijo || mis.robot.ench))))); S.className = "pasosN"; S.innerHTML = P.map(([k, t, id], i) => `${i ? '<i aria-hidden="true">→</i>' : ""}<button id="${id}" data-ir="${k}" class="${pantalla === k ? "on" : ""}" ${pantalla === k ? 'aria-current="step"' : ""}><b>${i + 1}</b>${t}</button>`).join(""); if (P.length < 2) S.hidden = true; }
@@ -33,32 +33,68 @@ function cuidaAtras() {
 }
 
 /* ---------- Inicio ---------- */
+const ico = (k) => `<svg class="ic" aria-hidden="true"><use href="#i-${k}"/></svg>`;
 const siguienteReto = () => MISIONES.find((m, i) => abierta(i) && !av.hechas.includes(m.id));
+/* Herramientas y sombra dibujadas sobre la base de corte: 1000 × 740 */
+const REGLA = Array.from({ length: 41 }, (_, i) => `<path d="M${20 + i * 14} 0v${i % 10 ? (i % 5 ? 12 : 19) : 27}"/>`).join(""), NUM_R = [0, 10, 20, 30, 40].map((n) => `<text x="${20 + n * 14}" y="46">${n}</text>`).join("");
+const DIBUJO_INI = `<svg viewBox="0 0 1000 740" aria-hidden="true">
+  <g transform="translate(390 728) rotate(-2)" opacity=".98"><rect x="4" y="7" width="600" height="58" rx="4" fill="#0a254855"/><rect width="600" height="58" rx="4" fill="#dfe5ea"/><rect width="600" height="5" fill="#fff"/><g stroke="#14263f" stroke-width="2.4">${REGLA}</g><g font-family="Baloo 2, sans-serif" font-weight="700" font-size="19" fill="#14263f" text-anchor="middle">${NUM_R}</g></g>
+  <g transform="translate(60 40) rotate(38)"><rect x="6" y="10" width="126" height="44" rx="20" fill="#0a254850"/><path d="M124 17h150l16 5v4l-16 5H124Z" fill="#0a254850" transform="translate(6 8)"/><path d="M122 17h150l18 4v6l-18 4H122Z" fill="#cfd6dd"/><path d="M122 17h150l18 4H122Z" fill="#f4f7fa"/><rect width="126" height="48" rx="21" fill="#ff8a1f"/><path d="M14 9h92M14 24h98M14 38h92" stroke="#c85c05" stroke-width="5" stroke-linecap="round"/><path d="M18 6h84" stroke="#ffc48a" stroke-width="4" stroke-linecap="round"/><rect x="112" y="6" width="17" height="36" rx="4" fill="#14263f"/></g>
+  <g transform="translate(885 118)"><ellipse cx="7" cy="12" rx="78" ry="74" fill="#0a254850"/><circle r="74" fill="#e9cf83"/><circle r="74" fill="none" stroke="#c9a94f" stroke-width="3"/><circle r="62" fill="none" stroke="#d8ba62" stroke-width="2"/><circle r="52" fill="none" stroke="#d8ba62" stroke-width="2"/><circle r="42" fill="#fdf6e0"/><circle r="35" fill="#1d5c9e"/><path d="M-35 0a35 35 0 0 1 60-25" fill="none" stroke="#0a254880" stroke-width="7"/></g>
+  <path d="M0 655H1000" stroke="#15171b" stroke-width="0"/><path d="M335 600Q520 690 780 610L955 500Q985 455 905 415L500 430Z" fill="#0a2548" opacity=".42"/>
+</svg>`;
+/* Rayitas que van de cada rótulo a su sensor */
+const LLAMADAS = `<svg viewBox="0 0 1000 740" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4"><path d="M480 74L574 232"/><path d="M215 608L486 508"/><path d="M590 625L556 560"/></g><g fill="#ff9130" stroke="#fff" stroke-width="4"><circle cx="578" cy="238" r="9"/><circle cx="494" cy="505" r="9"/><circle cx="553" cy="553" r="9"/></g></svg>`;
 function hojaInicio() {
   const n = av.hechas.length, s = siguienteReto();
-  $("#hoja").innerHTML = `<div class="ini"><div class="iniF"><div class="foto"></div><h3>Los sensores de tu robot</h3><div class="sens3">${Object.entries(SENSORES_T).map(([k, q]) => `<button data-lec="${q.lec}">${iconoS(k)}<b>${q.n}</b><small>${q.corto}</small></button>`).join("")}</div></div>
-    <div class="iniT"><p class="sobre">Diseña, programa y compite</p><h2>Taller de Robots 3D</h2><p class="lema">Escoge los sensores, dile a tu robot qué hacer con lo que sienten y sácalo del laberinto.</p>
+  $("#hoja").innerHTML = `<div class="ini"><div class="pieza">${DIBUJO_INI}<div class="robotG" role="img" aria-label="Robot con tres infrarrojos arriba, dos abajo y un ultrasónico adelante"></div>${LLAMADAS}${Object.entries(SENSORES_T).map(([k, q]) => `<button class="rot ${k}" data-lec="${q.lec}">${iconoS(k)}<b>${q.n}</b><small>${q.corto}</small></button>`).join("")}</div>
+    <div class="iniT cinta"><h2>Taller de Robots 3D</h2><p class="lema">Escoge los sensores, dile a tu robot qué hacer con lo que sienten y sácalo del laberinto.</p>
       <div class="barra"><i style="width:${(n / MISIONES.length) * 100}%"></i></div><p class="cuentaR"><b>${n}</b> de ${MISIONES.length} retos</p>
-      ${s ? `<button class="grande" data-mis="${s.id}">▶ ${n ? "Seguir" : "Empezar"}<small>${s.nombre}</small></button>` : '<button class="grande" data-ir="correr">▶ Competir</button>'}
-      <div class="atajos"><button data-ir="misiones">🗺️ Retos</button><button data-ir="armar">🤖 Mi robot</button><button data-ir="correr">🏁 Competir</button><button data-ir="aprende">📘 Aprende</button></div></div></div>`;
+      ${s ? `<button class="grande" data-mis="${s.id}">${n ? "Seguir" : "Empezar"}<small>${s.nombre}</small></button>` : '<button class="grande" data-ir="correr">Competir</button>'}
+      <div class="atajos"><button data-ir="misiones">${ico("retos")}Retos</button><button data-ir="armar">${ico("robot")}Mi robot</button><button data-ir="correr">${ico("meta")}Competir</button><button data-ir="aprende">${ico("libro")}Aprende</button></div></div></div>`;
 }
 
 /* ---------- Mapa de retos ---------- */
-/* Vista desde arriba de un campo, dibujada con los mismos datos que usa la simulación */
+/* Maqueta de un campo, dibujada con los mismos datos que usa la simulación. Se mira desde el frente y un poco desde arriba:
+   P pasa de centímetros a la hoja; prisma dibuja un cuerpo con base B, desde z hasta z + h, solo con las caras que se ven */
+const PZ = 0.72, P3 = (x, y, z = 0) => `${(x + 0.26 * y).toFixed(1)} ${(-0.66 * y - PZ * z).toFixed(1)}`, cara3 = (L, c, m = "") => `<path d="M${L.join("L")}Z" fill="${c}" ${m}/>`;
+function prisma(B, z, h, arriba, lado, der = lado) {
+  let d = ""; B.forEach(([x, y], i) => { const [u, v] = B[(i + 1) % B.length], nx = v - y, ny = x - u; if (nx * 0.26 - ny <= 0) return; d += cara3([P3(x, y, z), P3(u, v, z), P3(u, v, z + h), P3(x, y, z + h)], Math.abs(nx) > Math.abs(ny) ? der : lado); });
+  return d + cara3(B.map(([x, y]) => P3(x, y, z + h)), arriba);
+}
+const rect3 = (x, y, w, h) => [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], disco3 = (x, y, r, n = 36) => Array.from({ length: n }, (_, i) => [x + r * Math.cos((i / n) * PI2), y + r * Math.sin((i / n) * PI2)]);
+function robot3(x, y, a, k, usa, c1 = "#e2392c", c2 = "#a3201a") {
+  const g = (B) => giraP(B, a).map(([u, v]) => [x + u * k, y + v * k]), en = (u, v, z) => { const [q] = g([[u, v]]); return P3(q[0], q[1], z * k); }; let luz = "", d = "";
+  if (usa.includes("arriba")) for (const t of [0, -Math.PI / 2]) luz += cara3([en(9 * Math.cos(t), 9 * Math.sin(t), 0), en(38 * Math.cos(t - 0.22), 38 * Math.sin(t - 0.22), 0), en(38 * Math.cos(t + 0.22), 38 * Math.sin(t + 0.22), 0)], "#ff7a1a", 'class="luz" opacity=".6"');
+  if (usa.includes("eco")) for (const r of [20, 28, 36]) luz += `<path class="luz" d="M${[-0.35, -0.17, 0, 0.17, 0.35].map((t) => en(r * Math.cos(t), r * Math.sin(t), 6)).join("L")}" fill="none" stroke="#1f7a4d" stroke-width="${2.4 * k}" stroke-linecap="round"/>`;
+  if (usa.includes("abajo")) luz += cara3(giraP(disco3(12, 0, 7, 20), a).map(([u, v]) => P3(x + u * k, y + v * k)), "#2e6fce", 'class="luz" opacity=".75"');
+  const ruedas = [1, -1].map((s) => [s, prisma(g(rect3(-4, s * 10.5, 13, 4)), 0, 12 * k, "#3a3f49", "#1d2026")]).sort(([s], [t]) => Math.cos(a) * (t - s)); /* primero la de atrás */
+  d += ruedas[0][1] + prisma(g(rect3(0, 0, 27, 16)), 4 * k, 6 * k, "#e9c48d", "#b98a50") + prisma(g(rect3(0, 0, 25, 14)), 10 * k, 5 * k, c1, c2) + prisma(g(rect3(9, 0, 4, 9)), 15 * k, 6 * k, "#dce6f0", "#24508f", "#24508f") + ruedas[1][1];
+  return [luz, d];
+}
+const bandera3 = (x, y, k) => { const p = (u, z) => P3(x + u, y, z); return `<path class="linea" d="M${p(0, 0)}L${p(0, 40 * k)}" stroke="#14263f" stroke-width="${2.6 * k}" fill="none"/>` + cara3([p(0, 40 * k), p(24 * k, 33 * k), p(0, 25 * k)], "#ff9130"); };
 function miniArena(m) {
-  const id = m.campo || (m.modo === "sumo" ? "s_combate" : "ovalo"), p = pistaLista(id), [W, H] = p.mesa || MESA, svg = (d, w = W, h = H) => `<svg viewBox="${-w / 2} ${-h / 2} ${w} ${h}" aria-hidden="true"><rect x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" fill="#fbf8ee"/>${d}</svg>`;
-  if (p.sumo) return svg(`<circle r="54" fill="#fff" stroke="#8a5a2e" stroke-width="3"/><circle r="50" fill="#1b1d22"/><circle cx="-18" cy="6" r="9" fill="#e08a00"/>${p.sumo === "solo" ? "" : '<circle cx="20" cy="-10" r="9" fill="#2e6fce"/>'}`, 180, 128);
-  if (!p.abierta) return svg(`<path d="M${p.curva.map(([x, y]) => x.toFixed(0) + " " + (-y).toFixed(0)).join("L")}Z" fill="none" stroke="#15171b" stroke-width="7"/>`);
-  const l = (q, c, w) => `<path d="M${q[0]} ${-q[1]}L${q[2]} ${-q[3]}" stroke="${c}" stroke-width="${w}" stroke-linecap="square"/>`, s = p.salida;
-  return svg(`${p.meta && !p.meta.negro && !p.pared ? `<circle cx="${p.meta.x}" cy="${-p.meta.y}" r="${p.meta.r}" fill="#7fce9a"/>` : ""}${p.cintas.map((q) => l(q, "#15171b", Math.max(q[4], 5))).join("")}${(p.muros || []).map((q) => l(q, "#b9772f", 7)).join("")}${p.pared ? l([p.pared.x, -40, p.pared.x, 40], p.pared.negra ? "#15171b" : "#c9553d", 10) : ""}<g transform="translate(${s.x} ${-s.y}) rotate(${(-s.a * 180) / Math.PI})"><rect x="-13" y="-10" width="28" height="20" rx="6" fill="#e08a00"/><path d="M4 -5L11 0L4 5Z" fill="#fff"/></g>`);
+  const id = m.campo || (m.modo === "sumo" ? "s_combate" : "ovalo"), p = pistaLista(id), usa = m.usa || [], hoja = (W, H, alto, d) => { const w = W + 0.26 * H + 26, h = 0.66 * H + alto + 30; return `<svg class="are" viewBox="${-w / 2} ${-0.33 * H - alto - 10} ${w} ${h}" aria-hidden="true">${d}</svg>`; };
+  if (p.sumo) {
+    const solo = p.sumo === "solo", a = robot3(solo ? 14 : -24, solo ? -6 : -4, solo ? 0.5 : 0, 1.25, usa), b = solo ? ["", ""] : robot3(26, 6, Math.PI, 1.25, [], "#2e6fce", "#1c4a92");
+    return hoja(150, 118, 14, `<g transform="translate(0 6)">${cara3(disco3(5, -7, 57).map(([x, y]) => P3(x, y, -9)), "#0a2548", 'class="luz" opacity=".4"')}${prisma(disco3(0, 0, 55), -8, 8, "#fff", "#c08a4a")}${cara3(disco3(0, 0, 50).map(([x, y]) => P3(x, y)), "#1b1f27")}${a[0]}${b[1]}${a[1]}</g>`);
+  }
+  const [W, H] = p.mesa || MESA, k = W > 300 ? 1.35 : 1.15, s = p.salida, x0 = p.abierta ? s.x : s.x, y0 = s.y, raya = (L, w, fin = "") => `<path class="linea" d="M${L.map(([x, y]) => P3(x, y)).join("L")}${fin}" fill="none" stroke="#15171b" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const T = []; /* cuerpos con altura: del fondo hacia adelante */
+  const [luz, rob] = robot3(x0, y0, s.a, k, usa); T.push([y0 - 8, rob]);
+  for (const [x1, y1, x2, y2] of p.muros || []) { const n = Math.max(1, Math.round(Math.hypot(x2 - x1, y2 - y1) / CASILLA)); for (let i = 0; i < n; i++) { const a = [x1 + ((x2 - x1) * i) / n, y1 + ((y2 - y1) * i) / n], b = [x1 + ((x2 - x1) * (i + 1)) / n, y1 + ((y2 - y1) * (i + 1)) / n], w = Math.abs(b[0] - a[0]) + 5, h = Math.abs(b[1] - a[1]) + 5; T.push([Math.min(a[1], b[1]), prisma(rect3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, w, h), 0, 20, "#ffb469", "#cf6d16", "#e98a33")]); } }
+  if (p.pared) T.push([-40, prisma(rect3(p.pared.x, 0, 10, 86), 0, 38, p.pared.negra ? "#3a3f49" : "#ffb469", p.pared.negra ? "#15171b" : "#cf6d16", p.pared.negra ? "#22262e" : "#e98a33")]);
+  let piso = prisma(rect3(0, 0, W + 8, H + 8), -9, 9, "#fff", "#b9c8d8", "#9fb2c6"); if (p.abierta && p.meta && !p.meta.negro && !p.pared) { piso += cara3(disco3(p.meta.x, p.meta.y, p.meta.r).map(([x, y]) => P3(x, y)), "#8fdcae"); T.push([p.meta.y - 1, bandera3(p.meta.x, p.meta.y, k)]); }
+  if (p.abierta) piso += p.cintas.map(([x1, y1, x2, y2, w]) => { const l = Math.hypot(x2 - x1, y2 - y1), q = Math.max(w, 6) / 2, u = (-(y2 - y1) / l) * q, v = ((x2 - x1) / l) * q; return cara3([[x1 + u, y1 + v], [x2 + u, y2 + v], [x2 - u, y2 - v], [x1 - u, y1 - v]].map(([x, y]) => P3(x, y)), "#15171b"); }).join(""); else piso += raya(p.curva, 7, "Z");
+  return hoja(W, H, p.muros ? 16 : p.pared ? 12 : 6, piso + luz + T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join(""));
 }
 let retoVe = null;
 function hojaMapa() {
   const Z = Object.keys(ZONAS), s = siguienteReto(), v = MISIONES.find((m) => m.id === retoVe) || s || MISIONES[0], iv = MISIONES.indexOf(v), n = av.hechas.length, hecho = av.hechas.includes(v.id);
-  $("#hoja").innerHTML = `<div class="mapa"><div class="tapete">${Z.map((z, f) => { const L = MISIONES.filter((m) => m.zona === z); return `<section class="zona ${f % 2 ? "vuelta" : ""}"><h3>${ZONAS[z][0]}<small>${ZONAS[z][1]}</small></h3><ol>${L.map((m) => { const i = MISIONES.indexOf(m), h = av.hechas.includes(m.id), a = abierta(i); return `<li class="${h ? "hecha" : ""} ${a ? "" : "cerrada"} ${m === v ? "ve" : ""}"><button data-reto="${m.id}" aria-pressed="${m === v}" aria-label="Reto ${i + 1}: ${m.nombre}${h ? ", cumplido" : a ? "" : ", cerrado"}">${miniArena(m)}<b>${i + 1} · ${m.nombre}</b>${h ? '<i class="sello">✓</i>' : a ? "" : '<i class="sello">🔒</i>'}${m === s ? '<i class="roboM" aria-hidden="true">🤖</i>' : ""}</button></li>`; }).join("")}</ol></section>`; }).join("")}</div>
-    <aside class="fichaR"><small>RETO ${iv + 1} DE ${MISIONES.length}</small><h2>${v.nombre}</h2><p>${v.meta}</p>${v.usa.length ? `<h3>Sensores que ayudan</h3><ul class="usaS">${v.usa.map((k) => `<li>${iconoS(k)}<span><b>${SENSORES_T[k].n}</b>${SENSORES_T[k].corto}</span></li>`).join("")}</ul>` : ""}
-      ${abierta(iv) ? `<button class="ir" data-mis="${v.id}">${hecho ? "Repetir el reto" : "Ir al reto"} →</button>` : `<p class="av">🔒 Se abre al terminar «${v.id === "carrera" ? "Sigue la línea" : MISIONES[iv - 1].nombre}».</p>`}
-      <div class="barra"><i style="width:${(n / MISIONES.length) * 100}%"></i></div><p class="que">${n} de ${MISIONES.length} retos cumplidos</p></aside></div>`;
+  $("#hoja").innerHTML = `<div class="mapa"><div class="tapete cinta">${Z.map((z) => `<section class="zona"><h3>${ZONAS[z][0]}<small>${ZONAS[z][1]}</small></h3><ol>${MISIONES.filter((m) => m.zona === z).map((m) => { const i = MISIONES.indexOf(m), h = av.hechas.includes(m.id), a = abierta(i); return `<li class="${h ? "hecha" : ""} ${a ? "" : "cerrada"} ${m === v ? "ve" : ""} ${m === s ? "sigue" : ""}"><button data-reto="${m.id}" aria-pressed="${m === v}" aria-label="Reto ${i + 1}: ${m.nombre}${h ? ", cumplido" : a ? "" : ", cerrado"}">${miniArena(m)}<span><i>${i + 1}</i><b>${m.nombre}</b>${a ? "" : ico("candado")}</span></button>${h ? '<em class="sello">Hecho</em>' : ""}${m === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; }).join("")}</ol></section>`).join("")}</div>
+    <aside class="cajetin fichaR">${miniArena(v)}<div><p class="n">Reto ${iv + 1} de ${MISIONES.length}</p><h2>${v.nombre}</h2><p>${v.meta}</p>${v.usa.length ? `<h3>Sensores que ayudan</h3><ul class="usaS">${v.usa.map((k) => `<li>${iconoS(k)}<span><b>${SENSORES_T[k].n}</b>${SENSORES_T[k].corto}</span></li>`).join("")}</ul>` : ""}
+      ${abierta(iv) ? `<button class="ir" data-mis="${v.id}">${hecho ? "Repetir el reto" : "Ir al reto"}</button>` : `<p class="av">${ico("candado")}Se abre al terminar «${v.id === "carrera" ? "Sigue la línea" : MISIONES[iv - 1].nombre}».</p>`}
+      <div class="barra"><i style="width:${(n / MISIONES.length) * 100}%"></i></div><p class="que">${n} de ${MISIONES.length} retos cumplidos</p></div></aside></div>`;
 }
 
 /* ---------- Diseñar: los sensores ---------- */
