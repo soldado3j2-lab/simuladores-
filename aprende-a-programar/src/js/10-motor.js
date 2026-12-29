@@ -415,7 +415,7 @@ function updateBoss(){
 }
 
 function update(){
-  if(EST.pausa||AV.pausa) return;
+  if(EST.pausa||AV.pausa||(typeof CEL!=='undefined'&&CEL.ajuste)) return;
   lt++;
   for(const b of buttons){
     const zone={x:b.c*T+4,y:b.r*T+T-14,w:T-8,h:16};

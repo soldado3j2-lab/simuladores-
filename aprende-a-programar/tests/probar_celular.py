@@ -16,6 +16,8 @@ PON = r"""()=>{ GAME='robo'; LEVELS.forEach(l=>store.done[l.id]=true);
   openLevel(lv,i); closeModal(); if(jugar) $('btnPlay').click(); };
  window.caja=e=>{ const r=(typeof e==='string'?document.querySelector(e):e).getBoundingClientRect(); return {x:r.x,y:r.y,w:r.width,h:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2}; };
  window.dentro=e=>{ const r=caja(e); return r.w>0&&r.x>=-1&&r.y>=-1&&r.x+r.w<=innerWidth+1&&r.y+r.h<=innerHeight+1; };
+ // los botones son redondos (o alargados): se comparan por su forma
+ window.encima=(a,b)=>{ const dx=Math.max(0,Math.abs(a.cx-b.cx)-(a.w-a.h)/2-(b.w-b.h)/2); return Math.hypot(dx,a.cy-b.cy)<(a.h+b.h)/2-2; };
  // lo que de verdad recibe el toque en el centro del elemento
  window.tocable=e=>{ e=typeof e==='string'?document.querySelector(e):e; const r=caja(e), t=document.elementFromPoint(r.cx,r.cy); return !!t&&(t===e||e.contains(t)); }; }"""
 
@@ -83,23 +85,50 @@ def prueba(tam):
         ok(g.evaluate("players[0].x") > x0 + 20 and g.evaluate("players[0].y") < y0 - 5, 'jugando: caminar y saltar a la vez no funciona')
         toque('touchEnd', []); g.wait_for_timeout(120)
         ok(g.evaluate("keysDown.size===0"), 'jugando: una tecla queda pegada')
+        # el pulgar izquierdo: vale toda la esquina y se desliza de → a ← sin levantar el dedo
+        toque('touchStart', [(W * .34, H * .5, 0)]); g.wait_for_timeout(60)
+        ok(g.evaluate("[...keysDown].join()") == 'ArrowRight', 'pulgar izquierdo: hay que atinarle al botón')
+        iz = g.evaluate("caja('.cel-btn[data-k=ArrowLeft]')")
+        for k in range(1, 9):
+            toque('touchMove', [(W * .34 + (iz['cx'] - W * .34) * k / 8, H * .5 + (iz['cy'] - H * .5) * k / 8, 0)]); g.wait_for_timeout(16)
+        ok(g.evaluate("[...keysDown].join()") == 'ArrowLeft', 'pulgar izquierdo: no se puede deslizar a ←')
+        toque('touchMove', [(iz['cx'], iz['cy'] - 70, 0)]); g.wait_for_timeout(40)
+        ok(g.evaluate("[...keysDown].join()") == 'ArrowLeft', 'pulgar izquierdo: si el dedo se corre, se suelta')
+        toque('touchEnd', []); g.wait_for_timeout(60); ok(g.evaluate("keysDown.size===0"), 'pulgar izquierdo: tecla pegada')
+        toque('touchStart', [(W * .6, H * .35, 0)]); g.wait_for_timeout(40); ok(g.evaluate("keysDown.size===0"), 'tocar el juego aprieta un botón'); toque('touchEnd', [])
+        # ⚙ acomodar: el juego espera, el botón se mueve, se guarda y sigue sirviendo
+        c = g.evaluate("caja('#celAjuste')"); g.touchscreen.tap(c['cx'], c['cy']); g.wait_for_timeout(80)
+        t0 = g.evaluate("frame"); a = g.evaluate("caja('.cel-btn[data-k=ArrowUp]')"); g.wait_for_timeout(120)
+        ok(g.evaluate("CEL.ajuste&&['#celMenos','#celMas','#celAntes','#celListo'].every(q=>dentro(q)&&tocable(q))"), '⚙: no se puede tocar algún botón de acomodar')
+        desliza(a['cx'], a['cy'], a['cx'] - 90, a['cy'] - 110)
+        n2 = g.evaluate("caja('.cel-btn[data-k=ArrowUp]')")
+        ok(abs(n2['cx'] - a['cx'] + 90) < 6 and abs(n2['cy'] - a['cy'] + 110) < 6 and g.evaluate("keysDown.size===0"), '⚙: el botón no se queda donde lo dejan')
+        g.evaluate("$('celMas').click()"); ok(g.evaluate("caja('.cel-btn[data-k=ArrowUp]').w") >= n2['w'], '⚙: + no agranda')
+        g.evaluate("$('celListo').click()"); n2 = g.evaluate("caja('.cel-btn[data-k=ArrowUp]')")
+        toque('touchStart', [(n2['cx'], n2['cy'], 0)]); g.wait_for_timeout(60)
+        ok(g.evaluate("!CEL.ajuste&&keysDown.has('ArrowUp')&&!!localStorage.getItem('robomisiones_celular')"), '⚙: el botón movido no sirve o no se guarda'); toque('touchEnd', [])
+        g.evaluate("()=>{ $('celAjuste').click(); $('celAntes').click(); $('celListo').click(); }"); g.wait_for_timeout(60)
+        ok(abs(g.evaluate("caja('.cel-btn[data-k=ArrowUp]').cx") - a['cx']) < 3, '⚙: «Como venían» no los regresa')
         c = g.evaluate("caja('#celStop')"); g.touchscreen.tap(c['cx'], c['cy']); g.wait_for_timeout(250)
         ok(g.evaluate("!playing&&dentro('#btnPlay')"), '■ no detiene el juego')
 
         # --- todas las misiones: juego entero, botones dentro y sin taparse ---
-        ids = g.evaluate("LEVELS.filter(l=>!l.free&&!l.editor&&l.sol).map(l=>l.id)")
-        for i in ids:
-            g.evaluate("i=>pon(i,true)", i); g.wait_for_timeout(60)
-            r = g.evaluate(r"""()=>{ celPad(); const B=[...document.querySelectorAll('.cel-btn')], R=B.map(caja), f=[];
-              if(!dentro('#game')) f.push('juego cortado');
-              if(!B.every(dentro)) f.push('botón fuera de la pantalla'); if(!B.every(tocable)) f.push('botón tapado');
-              if(R.some(r=>r.w<44||r.h<44)) f.push('botón muy chico');
-              for(let a=0;a<R.length;a++) for(let b=a+1;b<R.length;b++) if(R[a].x<R[b].x+R[b].w-1&&R[b].x<R[a].x+R[a].w-1&&R[a].y<R[b].y+R[b].h-1&&R[b].y<R[a].y+R[a].h-1) f.push('botones encimados');
-              const st=caja('#celStop'); if(R.some(r=>r.x<st.x+st.w&&st.x<r.x+r.w&&r.y<st.y+st.h)) f.push('tapa el ■');
-              const hay=new Set(B.map(b=>b.dataset.k)); for(let p=0;p<(level.players||1);p++) for(const k of celTeclas(p)) if(!hay.has(k)) f.push('falta '+k);
-              return [...new Set(f)]; }""")
-            ok(not r, f'misión {i}: ' + ', '.join(r))
-            g.evaluate("()=>{ closeModal(); stopGame(); }")
+        for tam_b in ([1, 1.3] if tam in (TAM[0], TAM[-1]) else [1]):
+          g.evaluate("t=>{celGusto={t,p:{}}}", tam_b)
+          ids = g.evaluate("LEVELS.filter(l=>!l.free&&!l.editor&&l.sol).map(l=>l.id)")
+          for i in ids:
+              g.evaluate("i=>pon(i,true)", i); g.wait_for_timeout(60)
+              r = g.evaluate(r"""()=>{ celPad(); const B=[...document.querySelectorAll('.cel-btn')], R=B.map(caja), f=[];
+                if(!dentro('#game')) f.push('juego cortado');
+                if(!B.every(dentro)) f.push('botón fuera de la pantalla'); if(!B.every(tocable)) f.push('botón tapado');
+                if(R.some(r=>r.w<44||r.h<44)) f.push('botón muy chico');
+                for(let a=0;a<R.length;a++) for(let b=a+1;b<R.length;b++) if(encima(R[a],R[b])) f.push('botones encimados');
+                const st=caja('#celStop'); if(R.some(r=>r.x<st.x+st.w&&st.x<r.x+r.w&&r.y<st.y+st.h)) f.push('tapa el ■');
+                const hay=new Set(B.map(b=>b.dataset.k)); for(let p=0;p<(level.players||1);p++) for(const k of celTeclas(p)) if(!hay.has(k)) f.push('falta '+k);
+                return [...new Set(f)]; }""")
+              ok(not r, f'misión {i} (tamaño {tam_b}): ' + ', '.join(r))
+              g.evaluate("()=>{ closeModal(); stopGame(); }")
+          g.evaluate("()=>{celGusto={t:1,p:{}}}")
 
         # --- aventura, giro del celular y crear nivel ---
         g.evaluate("()=>{ rmAlMapa(null); $('btnAventura').click(); }"); g.wait_for_timeout(150)
