@@ -132,6 +132,13 @@ Es el mismo orden de Code Island: **Inicio → Mapa → Fábrica (sus ejercicios
 - En Inicio, el mapa y la lista: Esc regresa, las flechas cambian de parada o de ejercicio y Enter entra.
 - Cada lugar tiene su dirección (`#mapa`, `#fabrica-2`, `#ejercicio-3a`, `#mi-fabrica`): sirven «atrás» del navegador, recargar y pasar el enlace de un ejercicio. Si ese ejercicio sigue cerrado, se muestra su fábrica.
 
+## Cómo se ve: feria industrial antigua
+
+Rótulos de letra gruesa (Alfa Slab One), latón, focos y toldos a rayas; cada fábrica conserva su color. Los bloques, el lugar de los botones y la forma de regresar son los de todos los juegos.
+
+- El mapa es una foto de una maqueta 3D: se ve con volumen y no pesa al jugar. La maqueta está en `arte/escena.js`; si se cambia, `node arte/mapa.mjs` la vuelve a fotografiar en `src/arteMapa.js`.
+- En el salón, la baranda y los adornos de pared se esconden si la computadora va lenta.
+
 ## El taller
 
 Al elegir una máquina que se programa, «Probar en el taller» la muestra sola, con su placa Arduino, su protoboard y su controlador de motores. No cuenta tiempo ni dinero.
