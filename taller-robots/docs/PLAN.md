@@ -86,7 +86,10 @@ funciona y cuándo usarlo. Idea final: él pone un reto («el tuyo tiene que sal
    - **9 lecciones:** se suman «Ver paredes» (`tr_pared`) y «Escoger el sensor» (`tr_elegir`); circuitos y fallas pasan al final. Las notas anteriores se conservan.
    - **Navegación como Code Island** (`67-mapa.js`): inicio, mapa de retos y un solo botón «← …» arriba a la izquierda que dice a dónde lleva (la flecha «atrás» del navegador hace lo mismo). Pestañas: Retos,
      Mi robot, Competir y Aprende. Dentro de un reto solo se ven sus pasos: Diseñar → Conectar → Programar.
-   - **Aspecto** (`estilo2.css`): madera y papel de la portada, botones con sombra dura. `src/foto.webp` es una captura del propio juego. No se pidió arte nuevo.
+   - **Aspecto propio (29-dic-2026; el profesor pidió seguir con este estilo en todas las pantallas):** mesa de taller. Base de corte azul, hojas de plano con cinta de papel, naranja de herramienta y letra de plantilla
+     en los títulos (`letra-titulos.css`, Saira Stencil One, licencia OFL). No cambian los bloques (`comun/`) ni la navegación. `robot.webp` es una captura del propio juego.
+     `miniArena` dibuja la maqueta de cada reto con los datos de la simulación: cerrado es un plano de líneas, abierto toma color.
+   - **Contador de cuadros:** el estudiante no lo ve. El profesor lo abre con `#pc` al final de la dirección, en Mi robot, Programar o Competir.
 
 ## Aspecto (pedido del 25-dic-2026)
 
