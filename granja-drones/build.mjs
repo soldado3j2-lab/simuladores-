@@ -7,7 +7,7 @@ const partes = {
 };
 /* Los dibujos y la letra de los títulos van adentro del archivo, una sola vez */
 const dentro = (f, tipo) => `url(data:${tipo};base64,${readFileSync(new URL("src/img/" + f, import.meta.url)).toString("base64")})`;
-partes.ESTILO = partes.ESTILO.replace(/\/\*(PORTADA|MAPA|MAPA_ALTO|LETRA_FERIA)\*\//g, (_, k) => ({ PORTADA: () => dentro("portada.webp", "image/webp"), MAPA: () => dentro("mapa.webp", "image/webp"), MAPA_ALTO: () => dentro("mapaAlto.webp", "image/webp"), LETRA_FERIA: () => dentro("caprasimo.woff2", "font/woff2") })[k]());
+partes.ESTILO = partes.ESTILO.replace(/\/\*(PORTADA|MAPA|MAPA_ALTO|SIEMBRA|SIEMBRA_ALTA|LETRA_FERIA)\*\//g, (_, k) => ({ SIEMBRA: () => dentro("siembra.webp", "image/webp"), SIEMBRA_ALTA: () => dentro("siembraAlto.webp", "image/webp"), PORTADA: () => dentro("portada.webp", "image/webp"), MAPA: () => dentro("mapa.webp", "image/webp"), MAPA_ALTO: () => dentro("mapaAlto.webp", "image/webp"), LETRA_FERIA: () => dentro("caprasimo.woff2", "font/woff2") })[k]());
 /* Las fotos de las tarjetas van adentro del archivo */
 partes.JS = `const FOTOS_P = ${JSON.stringify(Object.fromEntries(["m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "selva", "sabana", "pantano"].map((k) => [k, "data:image/webp;base64," + readFileSync(new URL(`src/img/${k}.webp`, import.meta.url)).toString("base64")])))};\n` + partes.JS;
 /* El Banco apaga las sombras con más de 300 objetos; aquí el límite sube. Si la PC es lenta, el medidor del motor las apaga igual. */

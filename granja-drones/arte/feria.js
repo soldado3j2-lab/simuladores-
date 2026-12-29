@@ -44,18 +44,22 @@ function camino(ps, ancho) {
 const suelo = (w, h) => [caj([0, 0, -7], [w, h, 7], "#86BE5C", { sin: true, tex: "pasto", br: 0.05 })];
 const lejosDe = (l, x, y, d) => l.every(([a, b]) => Math.abs(a - x) > d || Math.abs(b - y) > d * 0.8);
 const arco = () => [...[-92, 92].flatMap((x) => [caj([x, 0, 0], [16, 16, 156], PALO), caj([x, 0, 156], [24, 24, 8], PALO2), ...pacaF().map((o) => ({ ...o, p: [o.p[0] + x * 1.32, 18, o.p[2]] }))]), caj([0, 0, 128], [220, 8, 40], PALO2), caj([0, 5, 132], [208, 4, 32], "#F2B632"), ...[-80, -40, 0, 40, 80].map((x, i) => esf([x, 9, 141], [14, 6, 14], COL[(i * 2) % 8]))];
-function mapaFeria(alto) {
-  AZAR = 11; const L = alto ? [[-155, -880], [125, -640], [-165, -400], [120, -160], [-165, 80], [125, 320], [-160, 560], [120, 800]] : [[-580, 330], [-200, 375], [175, 330], [545, 365], [545, -110], [175, -80], [-200, -120], [-580, -90]];
+/* La parcela de cada puesto: 0 tierra vacía, 1 brotes, 2 cosecha */
+const PLANTA = ["#D9412F", "#F2B632", "#FF8A3D", "#8A5BB8", "#E2792B", "#F2852F", "#D8537F", "#F2A23A"];
+const parcela = (e, i) => [caj([0, 0, 0], [92, 104, 9], PALO), caj([0, 0, 9], [82, 94, 3], "#5B3E28"), ...[-26, 0, 26].flatMap((x) => [caj([x, 0, 12], [13, 88, 3], "#74512F"), ...(e ? [-33, -11, 11, 33] : []).flatMap((y) => e === 1 ? [cil([x, y, 14], [3, 3, 9], "#4B8B3B"), esf([x - 4, y, 20], [10, 7, 6], "#7CCB5A"), esf([x + 4, y, 20], [10, 7, 6], "#7CCB5A")] : [esf([x, y, 13], [23, 21, 21], "#4FA85F"), esf([x + 3, y + 7, 24], [12, 12, 12], PLANTA[i]), esf([x - 6, y + 3, 28], [10, 10, 10], PLANTA[i])])])];
+function mapaFeria(alto, estado = 0) {
+  AZAR = 11; const L = alto ? [[-160, -880], [85, -640], [-165, -400], [80, -160], [-165, 80], [85, 320], [-160, 560], [80, 800]] : [[-580, 330], [-200, 375], [175, 330], [545, 365], [545, -110], [175, -80], [-200, -120], [-580, -90]];
   const k = alto ? 1.12 : 1.15, w = alto ? 1100 : 2300, h = alto ? 3400 : 1500, frente = L.map(([x, y]) => [x + (alto ? 30 : 35), y + 86 * k]);
   const o = [...suelo(w, h), ...camino(alto ? [[-40, -1400], [60, -1020], ...frente, [40, 1080], [-40, 1400]] : [[-1000, 420], ...frente.slice(0, 4), [800, 230], ...frente.slice(4), [-820, -60], [-1100, -160]], alto ? 54 : 58)];
   L.forEach(([x, y], i) => o.push(...en(x, y, k, PUESTOS[i]())));
-  const cosas = [...L.map(([x, y]) => [x + 40, y + 20])];
+  const PAR = L.map(([x, y], i) => alto && i % 2 ? [x + 232, y + 12] : [x - 138, y + 12]); PAR.forEach(([x, y], i) => o.push(...en(x, y, 1, parcela(estado, i))));
+  const cosas = [...L.map(([x, y]) => [x + 40, y + 20]), ...PAR];
   if (!alto) { o.push(...en(60, -420, 1.25, granero()), ...en(210, -430, 1.2, silo()), ...en(-480, -420, 1.3, molino()), ...en(0, 0, 1, cerca(320, 760, -330)), ...en(420, -390, 1.3, vacaF()), ...en(540, -420, 1.3, ovejaF()), ...en(640, -380, 1.3, ovejaF())); cosas.push([60, -400], [210, -430], [-480, -420], [540, -400], [420, -400], [650, -400]); }
-  else { o.push(...en(-330, 120, 1, molino()), ...en(190, -1010, 1.1, granero()), ...en(330, 330, 1.2, vacaF()), ...en(340, -60, 1.2, ovejaF())); cosas.push([-330, 120], [190, -1010], [330, 330], [340, -60]); }
-  L.forEach(([x, y], i) => { o.push(...en(x, y, k, [...persona(-70 - (i % 2) * 14, 74, COL[(i + 2) % 8], ["#3A2418", "#23201E", "#6B3F22"][i % 3]), ...persona(12 + (i % 3) * 16, 80, COL[(i + 5) % 8], ["#23201E", "#6B3F22", "#3A2418"][i % 3], ["#E0AC7E", "#A9714B", "#C98D62"][i % 3])]), ...en(x - 95 * k, y + 20, 1, i % 2 ? pacaF() : saco(0, 0))); });
+  else { o.push(...en(-330, 215, 1, molino()), ...en(190, -1010, 1.1, granero()), ...en(-300, 700, 1.2, vacaF()), ...en(300, -30, 1.2, ovejaF())); cosas.push([-330, 215], [190, -1010], [-300, 700], [300, -30]); }
+  L.forEach(([x, y], i) => { o.push(...en(x, y, k, [...persona(-62 + (i % 2) * 10, 80, COL[(i + 2) % 8], ["#3A2418", "#23201E", "#6B3F22"][i % 3]), ...persona(12 + (i % 3) * 16, 80, COL[(i + 5) % 8], ["#23201E", "#6B3F22", "#3A2418"][i % 3], ["#E0AC7E", "#A9714B", "#C98D62"][i % 3])])); });
   const caminos = o.filter((q) => q.c === "#EBCF98").map((q) => [-q.p[0], q.p[1]]); for (let n = 0; n < 620; n++) { const x = (azar() - 0.5) * w * 0.98, y = (azar() - 0.5) * h * 0.98; if (!lejosDe(cosas, x, y, alto ? 118 : 150) || caminos.some(([a, b]) => Math.hypot(a - x, b - y) < 66)) continue; const r = azar(); if (r < 0.32) { o.push(...en(x, y, 1, r < 0.14 ? pino(0.9 + azar() * 0.5) : arbolF(0.8 + azar() * 0.5, r < 0.23 ? "#4FA85F" : "#5DB36A"))); cosas.push([x, y - 60]); } else o.push(...en(x, y, 1, [esf([0, 0, 0], [9, 9, 9], COL[n % 8], { sin: true }), esf([9, 5, 0], [7, 7, 7], CREMA, { sin: true })])); }
   const p0 = L[2]; o.push(...en(p0[0] + 150, p0[1] - 20, 1.3, alza(drone(), 150)));
-  return { objetos: o, tam: [w, h], letreros: L.map(([x, y]) => [-(x + (alto ? 20 : 20)), y + 118 * k, 0]), camara: { yaw: Math.PI / 2, pitch: alto ? 1.12 : 0.83, dist: alto ? 3250 : 1700, centro: [alto ? 0 : 20, alto ? -20 : 80, 0] } };
+  return { objetos: o, tam: [w, h], parcelas: PAR.map(([x, y]) => [-x, y, 14]), letreros: L.map(([x, y]) => [-(x + (alto ? 20 : 20)), y + 118 * k, 0]), camara: { yaw: Math.PI / 2, pitch: alto ? 1.12 : 0.83, dist: alto ? 3250 : 1700, centro: [alto ? 0 : 20, alto ? -20 : 80, 0] } };
 }
 function portadaFeria() {
   AZAR = 5; const w = 2600, h = 2400, o = [...suelo(w, h), ...camino([[260, 700], [270, 300], [270, 0], [230, -260], [60, -480]], 120)];
