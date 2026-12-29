@@ -1,7 +1,7 @@
 # Crea tu avatar
 
 El alumno arma su personaje en 3D: especie, cuerpo, cara, pelo, sombrero, ropa, extras, pose y fondo. Se entrega `index.html`: un solo archivo, sin internet.
-**En pruebas:** todavía no está en la portada y se guarda solo en esa PC (`avatar.v1`).
+**En pruebas:** todavía no está en la portada.
 
     npm install          una sola vez (three.js y esbuild)
     node build.mjs       arma index.html
@@ -17,6 +17,9 @@ El alumno arma su personaje en 3D: especie, cuerpo, cara, pelo, sombrero, ropa, 
 | `src/piezas.js` | Peinados, sombreros y lentes |
 | `src/extras.js` | Espalda, objetos de la mano y mascotas |
 | `src/escena.js`, `src/iconos.js` | Luces y fondos; íconos |
+| `src/cuenta.js` | Dónde se guarda: en la PC o en la cuenta |
+| `src/retrato.js` | Miniaturas y fotos |
+| `foto.js` | La foto del avatar en el botón de la cuenta de los otros juegos |
 | `src/app.js` | La pantalla: panel, miniaturas, deshacer, foto y guardado |
 
 **Agregar una pieza:** una línea en `catalogo.js` y su dibujo, con el mismo id, en el archivo que toca. La prueba la arma con todas las especies.
@@ -25,3 +28,14 @@ El alumno arma su personaje en 3D: especie, cuerpo, cara, pelo, sombrero, ropa, 
 La receta son solo ids y colores: no guarda nombres, textos ni fotos del alumno. `limpia(receta)` la deja siempre usable.
 
 Si la PC va lenta, el juego quita primero las sombras y después baja la nitidez.
+
+## Con las cuentas
+
+El avatar es de cada estudiante, no del grupo. En el servidor va como una app más (`bajarJuego` y `subirJuego` con juego `avatar`): `{av: {usuario: receta}}`. No hay que cambiar `Codigo.gs`. No tiene `hechas`, así que no cuenta en Cumplimiento.
+
+Al juntar la rama de las cuentas (`comun/cuentas.mjs`):
+1. `node avatar/build.mjs`: detecta las cuentas y arma el creador con el botón «Entrar».
+2. Poner `avatar/foto.js` en cada juego, una vez y después de su código de cuentas. En la Granja, Kipu y las Fábricas basta `conCuentas` de `comun/cuentas.mjs`: después de `CUENTAS.empieza();` agregar `${leer("../avatar/foto.js")}`. En Code Island y el Taller, al final de su propio código.
+3. `node avatar/prueba-cuentas.mjs`: dos PC contra la lógica real del servidor, menos de un minuto. Sin las cuentas en la carpeta avisa que no probó nada.
+
+`foto.js` toma la foto de la PC y, una vez por sesión, mira si cambió abriendo `avatar/?foto` escondido, entre 15 y 45 segundos después de entrar para que la clase no llame al servidor a la vez. Las fotos solo quedan en la PC: al servidor van ids y colores.

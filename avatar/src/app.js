@@ -1,9 +1,9 @@
-/* La pantalla del creador: escenario a la izquierda, piezas a la derecha. Se guarda solo, en esta PC */
+/* La pantalla del creador: escenario a la izquierda, piezas a la derecha. Se guarda solo (cuenta.js) */
 import * as THREE from "three";
-import { Muneco } from "./muneco.js"; import { iluminar, FONDOS, pintaFondo } from "./escena.js"; import { ICONOS } from "./iconos.js";
+import { Muneco } from "./muneco.js"; import { iluminar, FONDOS, pintaFondo } from "./escena.js"; import { ICONOS } from "./iconos.js"; import { T, LADO, mini, retrato } from "./retrato.js"; import * as cta from "./cuenta.js";
 import { PESTANAS, SECCIONES, LISTOS, COLOR, NOTAS, BASE, ESPECIES, paletaDe, limpia, alAzar } from "./catalogo.js";
-const $ = (q) => document.querySelector(q), CLAVE = "avatar.v1", igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const guardada = (() => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch { return null; } })();
+const $ = (q) => document.querySelector(q), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const guardada = cta.carga();
 let r = limpia(guardada || LISTOS[0].r), tab = guardada ? "cara" : "listos", sec = 0, antes = [], despues = [];
 const quieto = matchMedia("(prefers-reduced-motion:reduce)");
 
@@ -35,16 +35,15 @@ const esc = $("#lienzo"); let ax = null; esc.addEventListener("pointerdown", (e)
 const girar = (a) => { meta += a; sucio = true; }; $("#gIzq").onclick = () => girar(-Math.PI / 4); $("#gDer").onclick = () => girar(Math.PI / 4); esc.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") girar(-0.4); else if (e.key === "ArrowRight") girar(0.4); else return; e.preventDefault(); });
 
 /* ---------- miniaturas: cada pieza se ve puesta en el avatar del alumno ---------- */
-const LADO = 148; let RM, SM, KM, cola = [], andando = false;
-const mini = () => { if (RM) return; RM = new THREE.WebGLRenderer({ antialias: true, alpha: true }); RM.setSize(LADO, LADO); SM = new THREE.Scene(); KM = new THREE.PerspectiveCamera(26, 1, 0.1, 60); iluminar(SM, RM); };
+let cola = [], andando = false;
 const memoria = new Map();
-function miniatura(receta, modo, k, lienzo) { cola.push([receta, modo, k, lienzo]); if (!andando) { andando = true; setTimeout(sigue, 30); } }
+function miniatura(receta, modo, k, lienzo) { if (window.AVATAR_SIN_MINIATURAS) return; /* prueba-cuentas.mjs */ cola.push([receta, modo, k, lienzo]); if (!andando) { andando = true; setTimeout(sigue, 30); } }
 function sigue() {
   const x = cola.shift(); if (!x) { andando = false; return; } const [receta, modo, k, lienzo] = x, clave = JSON.stringify([receta, modo]); let img = memoria.get(clave);
   if (!img) { mini(); img = document.createElement("canvas"); img.width = img.height = LADO; const c = img.getContext("2d"); if (k === "fondo") c.drawImage(pintaFondo(receta.fondo, LADO, LADO), 0, 0); else {
-      const m = new Muneco(receta, { tela: 192, borde: 0.022 }); m.anima(0.6, true); const atras = k === "espalda" || ["trenza", "cola"].includes(receta.pelo) && k === "pelo"; m.grupo.rotation.y = atras ? 2.55 : -0.2; SM.add(m.grupo); const h = m.altoTotal, V = { cara: [h - m.f.d[1] * (k === "pelo" || k === "sombrero" ? 0.95 : 1), k === "pelo" || k === "sombrero" ? 6.9 : 4.7], cuerpo: [m.pl + m.tt * 0.5, 4.2], piernas: [m.pl * 0.62, k === "zapatos" ? 3 : 3.9], todo: [h / 2 + (m.enAire ? 0.35 : 0.05), h * 3.05] }[modo]; let [y, d] = V, cx = 0;
+      const m = new Muneco(receta, { tela: 192, borde: 0.022 }); m.anima(0.6, true); const atras = k === "espalda" || ["trenza", "cola"].includes(receta.pelo) && k === "pelo"; m.grupo.rotation.y = atras ? 2.55 : -0.2; T.S.add(m.grupo); const h = m.altoTotal, V = { cara: [h - m.f.d[1] * (k === "pelo" || k === "sombrero" ? 0.95 : 1), k === "pelo" || k === "sombrero" ? 6.9 : 4.7], cuerpo: [m.pl + m.tt * 0.5, 4.2], piernas: [m.pl * 0.62, k === "zapatos" ? 3 : 3.9], todo: [h / 2 + (m.enAire ? 0.35 : 0.05), h * 3.05] }[modo]; let [y, d] = V, cx = 0;
       if (k === "mascota" && receta.mascota !== "no") { cx = -1.35; y = ["colibri", "dron"].includes(receta.mascota) ? 1.95 : 0.5; d = 3.4; m.grupo.rotation.y = 0; } if (k === "mano" && receta.mano !== "no") { cx = 0.75; y = m.pl + m.tt * 0.9 + (m.enAire ? 0.3 : 0); d = 6; } if (modo !== "todo" && m.enAire) y += m.enAire;
-      KM.position.set(cx, y + d * 0.06, d); KM.lookAt(cx, y, 0); RM.render(SM, KM); c.drawImage(RM.domElement, 0, 0); m.suelta(); }
+      T.K.position.set(cx, y + d * 0.06, d); T.K.lookAt(cx, y, 0); T.R.render(T.S, T.K); c.drawImage(T.R.domElement, 0, 0); m.suelta(); }
     if (memoria.size > 260) memoria.delete(memoria.keys().next().value); memoria.set(clave, img); }
   lienzo.getContext("2d").clearRect(0, 0, LADO, LADO); lienzo.getContext("2d").drawImage(img, 0, 0); lienzo.dataset.ok = "1"; setTimeout(sigue, 0);
 }
@@ -53,7 +52,7 @@ function sigue() {
 const pest = () => PESTANAS.find((p) => p.id === tab), seccion = () => pest().s[sec] || pest().s[0];
 const con = (k, v) => { const n = { ...r, [k]: v }; if (k === "especie") { const viejo = ESPECIES.find((e) => e.id === r.especie), nuevo = ESPECIES.find((e) => e.id === v); if (viejo !== nuevo) n.c = { ...r.c, ...nuevo.c }; } return n; };
 function cambia(n, nuevoColor) { n = limpia(n); if (igual(n, r)) return; if (!nuevoColor || nuevoColor === "fin") { antes.push(r); if (antes.length > 60) antes.shift(); despues = []; } r = n; aplica(); }
-function aplica() { salto = 1; rearma(); try { localStorage.setItem(CLAVE, JSON.stringify(r)); } catch {} pinta(); }
+function aplica() { salto = 1; rearma(); cta.guarda(r); pinta(); }
 $("#pestanas").innerHTML = PESTANAS.map((p) => `<button role="tab" data-tab="${p.id}">${ICONOS[p.id]}<span>${p.n}</span></button>`).join("");
 $("#pestanas").onclick = (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; sec = 0; $("#opciones").scrollTop = 0; camM = encuadre(seccion().cam); if (seccion().k === "espalda") meta = Math.PI * 0.86; else if (Math.abs(meta) > 1.2) meta = -0.2; sucio = true; pinta(); };
 $("#partes").onclick = (e) => { const b = e.target.closest("[data-sec]"); if (!b) return; const era = seccion().k; sec = +b.dataset.sec; $("#opciones").scrollTop = 0; camM = encuadre(seccion().cam); if (seccion().k === "espalda") meta = Math.PI * 0.86; else if (era === "espalda") meta = -0.2; sucio = true; pinta(); };
@@ -79,8 +78,14 @@ $("#azar").onclick = () => { cambia(alAzar()); meta += Math.PI * 2; };
 addEventListener("keydown", (e) => { if (!(e.ctrlKey || e.metaKey)) return; const k = e.key.toLowerCase(); if (k === "z") { e.preventDefault(); (e.shiftKey ? $("#rehacer") : $("#deshacer")).click(); } if (k === "y") { e.preventDefault(); $("#rehacer").click(); } });
 
 /* ---------- foto ---------- */
-function retrato(lado = 640) { const c = document.createElement("canvas"); c.width = c.height = lado; const x = c.getContext("2d"); x.drawImage(pintaFondo(r.fondo, lado, lado), 0, 0); mini(); RM.setSize(lado, lado); const m = new Muneco(r); m.anima(0.6, true); m.grupo.rotation.y = -0.18; SM.add(m.grupo); const e = encuadre("todo"), alto = r.sombrero === "no" ? 0 : 0.2; KM.position.set(0, m.altoTotal - 0.85 + alto + (m.enAire ? 0.35 : 0) + 0.35, 7.6); KM.lookAt(0, m.altoTotal - 1.05 + alto + (m.enAire ? 0.35 : 0), 0); RM.render(SM, KM); x.drawImage(RM.domElement, 0, 0); m.suelta(); RM.setSize(LADO, LADO); return c; }
-$("#listo").onclick = () => { cola = []; $("#foto").src = retrato().toDataURL("image/png"); $("#final").showModal(); }; $("#final").addEventListener("close", () => pinta());
+const chica = (x) => retrato(x, 96, true).toDataURL("image/webp", 0.85);
+const alDia = () => { cta.ponFoto(r, chica(r)); window.dispatchEvent(new Event("avatar-foto")); }; if (guardada && cta.cuenta() && !cta.fotoAlDia(r)) setTimeout(alDia, 1500);
+$("#listo").onclick = async () => {
+  cola = []; $("#foto").src = retrato(r).toDataURL("image/png"); const c = cta.cuenta(), G = cta.grupo(); if (c) { cta.guarda(r); alDia(); }
+  $("#mio").textContent = c ? "Guardando en tu cuenta…" : "Quedó guardado solo en esta PC." + (typeof CUENTAS === "undefined" ? "" : " Entra con tu usuario para tenerlo en todos los juegos.");
+  $("#grupo").replaceChildren(...G.map((a) => { const f = document.createElement("figure"), i = new Image(), n = document.createElement("figcaption"); i.src = chica(limpia(a.r)); i.alt = ""; n.textContent = a.nombre; f.append(i, n); return f; })); $("#miGrupo").hidden = !G.length; if (!$("#final").open) $("#final").showModal();
+  if (c) { await cta.sube(); $("#mio").textContent = cta.estado() === "ok" ? "Quedó guardado en tu cuenta. Tu foto sale en los juegos." : "Por ahora quedó en esta PC. Se sube a tu cuenta cuando haya conexión."; }
+}; $("#final").addEventListener("close", () => pinta());
 $("#bajar").onclick = () => { const a = document.createElement("a"); a.href = $("#foto").src; a.download = "mi-avatar.png"; a.click(); }; $("#sigue").onclick = () => $("#final").close();
 if (!/^https?:$/.test(location.protocol) || !location.pathname.includes("/avatar")) $("#aJuegos").hidden = true;
 for (const [id, i] of [["#azar", "dado"], ["#deshacer", "atras"], ["#rehacer", "adelante"], ["#gIzq", "izq"], ["#gDer", "der"], ["#bajar", "foto"]]) $(id).insertAdjacentHTML("afterbegin", ICONOS[i]);
