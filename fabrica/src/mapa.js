@@ -2,7 +2,7 @@
 import { FABRICAS } from "./datos.js";
 import FOTO from "./arteMapa.js";
 export const TONO = { 1: "#C9604A", 2: "#3F8F70", 3: "#2F86B5", 4: "#E0748F", 5: "#7F5DB3", 6: "#2A93AC" }; // el mismo color de las paredes de cada fábrica
-export const ANCHO = 1000, ALTO = 712, FILA = [194, 416, 638];
+export const ANCHO = 1000, ALTO = 740, FILA = [196, 431, 666];
 /* Cada región: fila, de x a x (en la segunda fila el camino vuelve hacia la izquierda) */
 export const REGION = { 1: [0, 70, 400], 2: [0, 480, 930], 3: [1, 930, 590], 4: [1, 510, 70], 5: [2, 70, 420], 6: [2, 500, 890] };
 export const paradas = (f) => { const [fila, a, b] = REGION[f], z = FABRICAS[f].zonas; return z.map((n, i) => ({ n, x: a + ((b - a) * (i + 0.5)) / z.length, y: FILA[fila] })); };
@@ -19,13 +19,13 @@ export const PRODUCTO = {
 let foto = ""; const maqueta = () => { if (!foto) { const b = atob(FOTO.split(",")[1]), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); foto = URL.createObjectURL(new Blob([u], { type: "image/webp" })); } return `<image href="${foto}" width="${ANCHO}" height="${ALTO}" preserveAspectRatio="none"/>`; };
 const centro = (f) => (REGION[f][1] + REGION[f][2]) / 2, medallon = (f) => `<g transform="translate(${centro(f)} ${FILA[REGION[f][0]] - 86}) scale(.74)">${PRODUCTO[f]}</g>`;
 /* Una sola fábrica, para la página de inicio: el mismo pabellón del mapa */
-export const dibujoFabrica = (f, abierta) => { const cx = centro(f), y = FILA[REGION[f][0]]; return `<svg viewBox="${cx - 112} ${y - 188} 224 164" aria-hidden="true"${abierta ? "" : ' class="gris"'}>${maqueta()}${medallon(f)}</svg>`; };
+export const dibujoFabrica = (f, abierta) => { const cx = centro(f), y = FILA[REGION[f][0]]; return `<svg viewBox="${cx - 112} ${y - 204} 224 170" aria-hidden="true"${abierta ? "" : ' class="gris"'}>${maqueta()}${medallon(f)}</svg>`; };
 /* estado(n) → { abierta, pasada, ahora, hechos, total } */
 export function dibujarMapa({ estado, elegida, nombreZona }) {
   let h = `<svg class="mapaN" viewBox="0 0 ${ANCHO} ${ALTO}" role="group" aria-label="Mapa de niveles"><defs>${Object.keys(REGION).map((f) => { const [fila, a, b] = REGION[f], x0 = Math.min(a, b) - 30, w = Math.abs(b - a) + 60; return `<mask id="reg${f}" maskUnits="userSpaceOnUse" x="${x0 - 20}" y="${FILA[fila] - 200}" width="${w + 40}" height="200"><rect x="${x0 + 6}" y="${FILA[fila] - 180}" width="${w - 12}" height="158" rx="24" fill="#fff" filter="url(#suave)"/></mask>`; }).join("")}<filter id="suave"><feGaussianBlur stdDeviation="7"/></filter></defs>${maqueta()}`;
   for (const f of Object.keys(REGION)) if (!estado(FABRICAS[f].zonas[0]).abierta) h += `<g mask="url(#reg${f})"><g class="gris">${maqueta()}</g></g>`;
   for (const f of Object.keys(REGION)) {
-    const [fila, a, b] = REGION[f], cx = centro(f), l = paradas(f), hechas = l.filter((p) => estado(p.n).pasada).length, ab = estado(l[0].n).abierta, t = `${f}. ${FABRICAS[f].corto}`, w = t.length * 10.5 + (hechas === l.length ? 50 : 84), y = FILA[fila] + 46;
+    const [fila, a, b] = REGION[f], cx = centro(f), l = paradas(f), hechas = l.filter((p) => estado(p.n).pasada).length, ab = estado(l[0].n).abierta, t = `${f}. ${FABRICAS[f].corto}`, w = t.length * 10.5 + (hechas === l.length ? 50 : 84), y = FILA[fila] + 43;
     h += `<g class="casa" data-f="${f}"><rect x="${cx - 88}" y="${FILA[fila] - 188}" width="176" height="164" fill="#0000"/>${medallon(f)}<g class="placa"><rect x="${cx - w / 2}" y="${y - 14}" width="${w}" height="30" rx="6" fill="${ab ? TONO[f] : "#857E72"}"/><rect class="filo" x="${cx - w / 2 + 3.5}" y="${y - 10.5}" width="${w - 7}" height="23" rx="3.500"/><text x="${cx}" y="${y + 7}" text-anchor="middle" fill="#FFF6E4">${t} · ${hechas === l.length ? "✓" : `${hechas} de ${l.length}`}</text></g><title>${FABRICAS[f].nombre}</title></g>`;
   }
   for (const f of Object.keys(REGION)) paradas(f).forEach((p, i) => { const e = estado(p.n), cl = e.pasada ? "lista" : !e.abierta ? "cerrada" : e.ahora ? "ahora" : "libre";
