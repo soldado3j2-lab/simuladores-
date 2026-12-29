@@ -20,10 +20,12 @@ export function crearSonido() {
   };
   /* Nivel avanzado: suena al prender cada pin */
   const PIN = { der: "mover", izq: "mover", sube: "mover", baja: "mover", xmas: "ir", xmen: "ir", ymas: "ir", ymen: "ir", pinza: "pinza", piston: "bajar", botar: "botar", apartar: "apartar", iman: "pinza", giro: "sellar", tapadora: "cerrar", pedir: "pedir" };
+  /* El silbato de vapor de la fábrica: tres notas juntas que suben un poquito, con su soplo */
+  const silbato = () => { [587, 740, 880].forEach((f) => tono(f * 0.94, 0.42, 0.075, "triangle", f)); soplo(2400, 0.42, 0.09, "bandpass", 3000); };
   const JUEGO = {
     toque: () => clic(0.12, 1300), bloque: () => { tono(420, 0.05, 0.2, "triangle", 620); }, quita: () => tono(520, 0.07, 0.16, "triangle", 300), compra: () => { golpe(0.25, 180); tono(990, 0.08, 0.14, "triangle", 990, 0.06); tono(1320, 0.18, 0.14, "triangle", 1320, 0.13); }, marcha: () => { motor(0.4, 70, 190, 0.5); tono(523, 0.1, 0.12, "triangle"); tono(784, 0.16, 0.12, "triangle", 784, 0.1); }, paro: () => motor(0.35, 180, 60, 0.45),
     venta: () => { tono(1180, 0.07, 0.13, "triangle"); tono(1570, 0.2, 0.13, "triangle", 1570, 0.06); }, sinpaga: () => tono(210, 0.2, 0.14, "triangle", 140), aviso: () => { tono(330, 0.12, 0.14, "triangle"); tono(262, 0.18, 0.14, "triangle", 262, 0.12); }, averia: () => [0, 0.22, 0.44].forEach((t) => { tono(700, 0.1, 0.1, "square", 700, t); tono(520, 0.1, 0.1, "square", 520, t + 0.1); }),
-    gana: () => [523, 659, 784, 1047].forEach((f, i) => { tono(f, i === 3 ? 0.6 : 0.16, 0.17, "triangle", f, i * 0.12); tono(f / 2, i === 3 ? 0.6 : 0.16, 0.09, "sine", f / 2, i * 0.12); }), zona: () => { [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tono(f, i === 6 ? 0.8 : 0.14, 0.16, "triangle", f, i * 0.11)); [262, 330, 392].forEach((f) => tono(f, 0.9, 0.07, "sine", f, 0.66)); }, pierde: () => [392, 349, 294].forEach((f, i) => tono(f, i === 2 ? 0.4 : 0.16, 0.14, "triangle", f, i * 0.16)), buzzer: () => tono(880, 0.2, 0.08, "square"),
+    gana: () => { silbato(); [523, 659, 784, 1047].forEach((f, i) => { tono(f, i === 3 ? 0.6 : 0.16, 0.17, "triangle", f, 0.42 + i * 0.12); tono(f / 2, i === 3 ? 0.6 : 0.16, 0.09, "sine", f / 2, 0.42 + i * 0.12); }); }, zona: () => { [523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tono(f, i === 6 ? 0.8 : 0.14, 0.16, "triangle", f, i * 0.11)); [262, 330, 392].forEach((f) => tono(f, 0.9, 0.07, "sine", f, 0.66)); }, pierde: () => [392, 349, 294].forEach((f, i) => tono(f, i === 2 ? 0.4 : 0.16, 0.14, "triangle", f, i * 0.16)), buzzer: () => tono(880, 0.2, 0.08, "square"),
   };
   const suena = (k) => { if (!listo()) return; JUEGO[k](); };
   /* El fondo: la banda que rueda y, si hay, una válvula abierta o un fuego */
