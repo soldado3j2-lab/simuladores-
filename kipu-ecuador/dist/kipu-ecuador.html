@@ -186,7 +186,7 @@ html:root{--ink:#3a1c22;--mut:#75504a;--pan:#fffaf0;--soft:#f3e4c9;--line:#d9b98
 @media(max-aspect-ratio:1/1){#apt{gap:5px}#apt button{padding:0 9px;gap:5px}#apt .ico{height:15px}#aprc .tit{font-size:32px}}
 /* mapa de lejos: solo la provincia elegida lleva nombre; los desafíos son puntos pequeños que crecen al pasar encima */
 #home #pines button:not([aria-pressed=true],:hover,:focus-visible) span{display:none}#home #pines .des:not([aria-pressed=true],:hover,:focus-visible){min-height:0;padding:0;border-width:2px;box-shadow:0 0 0 1.5px var(--ink)}#pines .des:not([aria-pressed=true],:hover,:focus-visible) b{min-width:12px;width:12px;height:12px;font-size:0;padding:0}#pines .des{position:absolute}#pines .des::after{content:"";position:absolute;inset:-9px;border-radius:50%}
-#apr{overflow-x:hidden}#aprc>header{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}#win .row{gap:9px;justify-content:center}#win>div{max-width:470px!important}
+#apr{overflow-x:hidden}#aprc>header{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}#win .row{display:flex;flex-wrap:wrap;gap:11px;justify-content:center}#win>div{width:min(500px,100%)}#win .row{margin-top:4px}
 #home #pines button[aria-pressed=true] b{color:var(--ink)}
 </style><style id="comun">
 /* GENERADO por build.py: letra Baloo 2 (SIL Open Font License 1.1, ver src/assets/fuentes/OFL-Baloo2.txt) */
