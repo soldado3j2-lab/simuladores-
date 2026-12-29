@@ -55,18 +55,22 @@ body.cel #level#level.cel-jugando .stage{flex:1 1 auto}
 body.cel #level#level.cel-jugando #game{height:min(100dvh,calc((100vw - 104px)*.6))!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
 body.cel #level.cel-jugando .cel-salir{display:flex;flex-direction:column;gap:6px;position:fixed;z-index:46;top:max(6px,env(safe-area-inset-top));left:var(--sl)}
 .cel-salir button{width:44px;height:44px;border:2px solid #fbf3dd;border-radius:12px;background:#b8433b;color:#fff;font:800 18px system-ui;opacity:.92}
+body.iconos .cel-salir button{font-family:'Iconos CI',system-ui}
 .cel-salir #celPausa{display:none;background:#5a4632} #level.aventura .cel-salir #celPausa{display:block} #level.aventura:not(.cel-av-pausa) .cel-salir #celStop{display:none}
 body.cel #level.active .cel-pad:not(.oculto){display:block}
-.cel-lado{position:fixed;z-index:45;bottom:max(5px,calc(env(safe-area-inset-bottom) - 8px));display:flex;gap:7px;pointer-events:none;user-select:none;-webkit-user-select:none}
-.cel-lado.izq{left:max(8px,env(safe-area-inset-left))}
-.cel-lado.der{right:max(10px,env(safe-area-inset-right));width:136px;flex-wrap:wrap-reverse;flex-direction:row-reverse}
-.cel-lado .cel-btn{pointer-events:auto;width:64px;min-width:0;height:54px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:17px;opacity:.78;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.75)}
-.cel-lado .cel-btn b{font-size:17px;line-height:1;white-space:nowrap} .cel-lado .cel-btn.flecha b{font-size:27px}
-.cel-lado .cel-btn small{font:700 10.5px/1 system-ui;max-width:100%;padding:0 2px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere}
-.cel-lado.der.muchos{width:176px;gap:6px} .cel-lado.der.muchos .cel-btn{width:54px;height:48px;border-radius:14px} .cel-lado.der.muchos b{font-size:14px} .cel-lado.der.muchos .flecha b{font-size:19px}
-.cel-lado .cel-btn.on{opacity:1}
-.cel-lado.dos{gap:6px;width:174px} .cel-lado.dos .cel-btn{width:54px;height:50px;border-radius:14px} .cel-lado.dos.izq{justify-content:flex-start;flex-wrap:wrap-reverse}
-.cel-lado.dos.der .cel-btn{background:#7a3fa0;box-shadow:0 3px 0 #47205f}
+.cel-pad{position:fixed;inset:0;z-index:45;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#celMide{display:none} body.cel #celMide{display:block;position:fixed;visibility:hidden;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.cel-pad .cel-btn{position:absolute;min-width:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(43,33,24,.62);box-shadow:none;color:#fff;font-family:inherit;opacity:1;transform:none;pointer-events:auto;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.cel-pad .cel-btn b{font-size:21px;line-height:1;white-space:nowrap} .cel-pad .cel-btn small{font:700 10.5px/1 system-ui;max-width:92%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;text-align:center;overflow-wrap:anywhere}
+.cel-pad .cel-btn i{position:absolute;top:-5px;right:-3px;min-width:18px;padding:2px 4px;border-radius:8px;background:#fffaf0;color:#3B2618;font:800 10px/1.1 system-ui;text-shadow:none}
+.cel-pad .cel-btn.mueve{border-radius:24px;background:rgba(43,33,24,.5)} .cel-pad .cel-btn.mueve b{font-size:34px}
+.cel-pad .cel-btn.salta{background:rgba(47,125,58,.78)} .cel-pad .cel-btn.pega{background:rgba(184,84,38,.78)} .cel-pad .cel-btn:is(.salta,.pega) b{font-size:28px} .cel-pad .cel-btn:is(.salta,.pega) small{font-size:12px}
+.cel-pad .cel-btn.j2{border-color:#d9b3f5} .cel-pad .cel-btn.j2.mueve{background:rgba(90,45,120,.6)}
+.cel-pad .cel-btn.on{background:#ffd23f;color:#3B2618;text-shadow:none;border-color:#fff;filter:none}
+.cel-salir #celAjuste{background:rgba(43,33,24,.7);font-size:20px} #level:is(.cel-sin-teclas,.cel-av-pausa) .cel-salir #celAjuste{display:none}
+.cel-acomoda{display:none} body.cel #level.cel-ajuste .cel-acomoda{display:block;position:fixed;z-index:47;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 20px);padding:8px 12px;border-radius:14px;background:#fffaf0;color:#3B2618;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.cel-acomoda>div{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:5px} .cel-acomoda .pill{min-height:42px;min-width:42px;padding:4px 10px;font-size:15px;white-space:nowrap} .cel-acomoda .pill.on{background:#2f7d3a;color:#fff}
+body.cel #level.cel-ajuste .cel-salir{display:none!important} #level.cel-ajuste .cel-pad{background:rgba(20,14,8,.4)} #level.cel-ajuste .cel-pad .cel-btn{border-style:dashed}
 
 /* --- celular parado: invita a girarlo --- */
 body.cel-parado:not(.cel-asi) #level.active .cel-gira{display:grid;place-items:center;position:fixed;inset:0;z-index:60;padding:24px;text-align:center;background:rgba(43,33,24,.92);color:#fbf3dd}
