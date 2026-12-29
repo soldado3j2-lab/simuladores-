@@ -186,3 +186,7 @@ html:root{--ink:#3a1c22;--mut:#75504a;--pan:#fffaf0;--soft:#f3e4c9;--line:#d9b98
 #home #pines button:not([aria-pressed=true],:hover,:focus-visible) span{display:none}#home #pines .des:not([aria-pressed=true],:hover,:focus-visible){min-height:0;padding:0;border-width:2px;box-shadow:0 0 0 1.5px var(--ink)}#pines .des:not([aria-pressed=true],:hover,:focus-visible) b{min-width:12px;width:12px;height:12px;font-size:0;padding:0}#pines .des{position:absolute}#pines .des::after{content:"";position:absolute;inset:-9px;border-radius:50%}
 #apr{overflow-x:hidden}#aprc>header{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 50%);padding-right:calc(50vw - 50%)}#win .row{display:flex;flex-wrap:wrap;gap:11px;justify-content:center}#win>div{width:min(500px,100%)}#win .row{margin-top:4px}
 #home #pines button[aria-pressed=true] b{color:var(--ink)}
+/* con el dedo: zona de toque de 44 px, y en pantallas chicas la elegida no tapa a las vecinas (su nombre está en la ficha) */
+#pines button{position:absolute}#pines button:not(.des)::after{content:"";position:absolute;inset:-6px;border-radius:99px}
+@media(max-height:500px) and (min-aspect-ratio:1/1),(max-aspect-ratio:1/1){#pines button:not(.des)::after{inset:-9px}#home #pines button[aria-pressed=true]:not(.otra,.des) span{display:none}#home #pines button[aria-pressed=true]{box-shadow:0 0 0 5px rgba(255,250,240,.85)}}
+@media(max-height:500px) and (min-aspect-ratio:1/1){#say{opacity:.94;max-width:58%}#ctl{right:6px;left:auto;transform:none}#ctl button{min-height:44px}}

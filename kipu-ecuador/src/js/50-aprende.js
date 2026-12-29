@@ -202,4 +202,4 @@ function probarEspera(t){const vistos=AP.hist.map(h=>h.t),libres=[2,3,4,5,6].fil
 function preguntas(){const t=LECCION[AP.id].preg;if(t.every((p,i)=>AP.resp[i]===p.b)){(DBS.apr=DBS.apr||{})[AP.id]=1;guardar();const n=$('apl').querySelector('[aria-current=true]');if(!n.querySelector('em'))n.insertAdjacentHTML('beforeend','<em>✓</em>')}
  $('apq').innerHTML=nom(t.map((p,i)=>{const r=AP.resp[i];return`<p style="font-weight:650;margin-top:${i?18:0}px">${i+1}. ${p.q}</p><div class="op">${p.o.map((o,j)=>`<button data-q="${i}" data-o="${j}" class="${r===j?(j===p.b?'bien':'mal'):''}">${o}</button>`).join('')}</div>${r===undefined?'':`<p class="res" style="margin-top:8px">${r===p.b?'Correcto. '+p.r:'Todavía no. Piénsalo otra vez.'}</p>`}`}).join(''));
  $('apq').onclick=e=>{const b=e.target.closest('[data-q]');if(b){AP.resp[+b.dataset.q]=+b.dataset.o;preguntas();$('apq').querySelector(`[data-q="${b.dataset.q}"][data-o="${b.dataset.o}"]`).focus()}}}
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('apr').hidden)$('apr').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('apr').hidden){$('apr').hidden=true;vestir()}});
