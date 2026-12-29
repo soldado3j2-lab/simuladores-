@@ -126,14 +126,14 @@ function pintarMar(T,time,sd,lp){const s=R.mar;if(!s)return;gl.useProgram(s.p);g
 // Mar de nubes debajo, nubes pegadas al borde del país y otras alrededor del agua
 function nublar(){NUB=[];const F=campoAgua();let k=0;for(let z=-40;z<32;z+=5)for(let x=-52;x<46;x+=5.8){k++;const X=x+(rnd(k,1)-.5)*3,Z=z+(rnd(k,2)-.5)*3,[d]=F.en(X,Z);if(d<.05&&CASILLAS.filter(c=>Math.hypot(c.x-X,c.z-Z)<2.4).length>45)continue;if(rnd(k,9)<.86)nube(X,-3.6-rnd(k,3)*1.8,Z,1.5+rnd(k,4)*1.3,7,k)}
  for(let z=-26;z<29;z+=1.5)for(let x=-42;x<29;x+=1.6){k++;const X=x+(rnd(k,1)-.5)*1.2,Z=z+(rnd(k,2)-.5)*1.2,[d,w]=F.en(X,Z),r=rnd(k,3);if(d<.35||w>.45)continue;if(w>.02||d<1.3){if(r<.5)nube(X,-.66-rnd(k,4)*.35,Z,.5+rnd(k,5)*.34,6,k)}else if(d<5&&r<.2)nube(X,-1.5-rnd(k,4)*.9,Z,.8+rnd(k,5)*.7,7,k)}
- for(const[x,z,s]of[[-34,-12,1.2],[-20,-13,1],[-31,4,1],[-13,-20,1.1],[-14,17,1.2],[12,-17,1.1],[19,-12,1.3],[25,0,1.2],[20,13,1.3],[11,16,1],[-24,18,1.2]])nube(x,.5,z,s,8,x*3+z);for(const c of CASILLAS)if(reg0(c)==='oriente'&&!c.an&&!c.u&&rnd(c.cx*5,c.f*9)<.05)nube(c.x,c.y+.62,c.z,.2+rnd(c.f,c.cx)*.12,5,c.cx+c.f);subirNubes()}
+ for(const[x,z,s]of[[-34,-12,1.2],[-20,-13,1],[-31,4,1],[-13,-20,1.1],[-14,17,1.2],[12,-17,1.1],[19,-12,1.3],[25,0,1.2],[20,13,1.3],[11,16,1],[-24,18,1.2]])nube(x,.5,z,s,8,x*3+z);for(const c of CASILLAS)if(reg0(c)==='oriente'&&!c.an&&!c.u&&rnd(c.cx*5,c.f*9)<.02)nube(c.x,c.y+.62,c.z,.2+rnd(c.f,c.cx)*.12,5,c.cx+c.f);subirNubes()}
 const reg0=c=>TIERRA[c.k][2];
 function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:'mapa'},lights:[],R:18,ani:[],humo:[],parts:[],brinco:{},sel:null,rob:null,movil:[],ruta:[]};
  gl.bindTexture(gl.TEXTURE_2D,R.hm);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,24,24,0,gl.RED,gl.UNSIGNED_BYTE,new Uint8Array(576));const paramo=col('#8a8f4a'),monte=col('#4f9a48');
  for(const id in SITIO){const S=SITIO[id],pc=provDe(id),base=pc?col(S.tin).map((q,i)=>q*.18+(col(pc.col)[i]*1.25+.035)*.82):col('#e2d3ae').map((q,i)=>q*.72+col(S.tin)[i]*.28),su=S.reg==='costa'||S.reg==='islas'?TH.costa:TH.paramo;
   for(const c of S.t){const r=rnd(c.cx+3,c.f+7),agua=c.u==='rio';c.ty=agua?c.y-.05:c.y;c.lado=(c.playa?col('#d9b878'):su.soil).map(q=>q*(.9+r*.15));
-   if(agua)c.col=(c.cx+c.f)%2?C.agua2:C.agua;else if(c.playa||c.palmar)c.col=col(c.playa?'#f7e3ae':'#dccf86').map(q=>q*(.95+r*.07));else if(c.mar&&c.golfo)c.col=col('#7f9a55');
-   else{const p=!pc&&S.reg!=='sierra'?0:pc?0:S.reg==='sierra'?Math.max(0,Math.min(.8,(c.y-1.05)*3)):0,m=pc||S.reg==='oriente'?0:S.reg==='costa'?Math.min(.7,Math.max(0,(c.y-.42)*2.4)):0;c.col=base.map((q,i)=>((q*(1-p)+paramo[i]*p)*(1-m)+monte[i]*m)*((c.cx+c.f)%2?1:.91)*(.95+r*.1))}
+   if(agua)c.col=((c.cx+c.f)%2?C.agua2:C.agua).map((q,i)=>pc?q:q*.45+base[i]*.55);else if((c.playa||c.palmar)&&(pc||S.reg==='islas'))c.col=col(c.playa?'#f7e3ae':'#dccf86').map(q=>q*(.95+r*.07));else if(pc&&c.mar&&c.golfo)c.col=col('#7f9a55');
+   else{const p=!pc&&S.reg!=='sierra'?0:pc?0:S.reg==='sierra'?Math.max(0,Math.min(.8,(c.y-1.05)*3)):0,m=pc||S.reg==='oriente'?0:S.reg==='costa'?Math.min(.7,Math.max(0,(c.y-.42)*2.4)):0;c.col=base.map((q,i)=>((q*(1-p)+paramo[i]*p)*(1-m)+monte[i]*m)*((c.cx+c.f)%2?1:.965)*(.98+r*.04))}
    if(agua&&r>.6)px('cubo',c.x,c.ty+.012,c.z+(r-.8)*.5,.14,.008,.02,C.w,.5)}
   for(const[x,y,z,a,b]of S.bor)px('cubo',x,y-.035,z,a===.07?.05:a+.05,.04,b===.07?.05:b+.05,'#fff6dc',.35);
   // animales: en casillas libres y lejos entre sí
@@ -145,7 +145,7 @@ function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:
  // la piedra que cuelga debajo de cada isla
  for(const c of CASILLAS){const d=c.V.filter(q=>q&&q.k===c.k).length,r=rnd(c.cx+3,c.f+7);if(d<4)SB.put('under',M.t(c.x,-.42-.12*d-r*.25,c.z,r*6,0,0,c.s*1.5,.55+d*.24+r*.5,c.s*1.5),(c.playa?TH.costa:TH.paramo).und.map(q=>q*(.9+r*.2)))}
  // la selva sigue más allá del borde: copas que se asoman entre las nubes
- for(const c of CASILLAS)if(reg0(c)==='oriente')c.V.forEach((q,i)=>{if(q)return;const[a,b]=VEC[i];for(let j=0;j<2;j++){const u=rnd(c.cx+j,c.f*3+i),d=.42+j*.6+u*.25;copon(c.x+a*d+(b?(u-.5)*.6:0),-.5-j*.4-u*.2,c.z+b*d+(a?(u-.5)*.6:0),.52+j*.16+u*.2,c.cx+c.f+j)}});
+ for(const c of CASILLAS)if(reg0(c)==='oriente')c.V.forEach((q,i)=>{if(q)return;const[a,b]=VEC[i];for(let j=0;j<1;j++){const u=rnd(c.cx+j,c.f*3+i),d=.42+j*.6+u*.25;copon(c.x+a*d+(b?(u-.5)*.6:0),-.5-j*.4-u*.2,c.z+b*d+(a?(u-.5)*.6:0),.52+j*.16+u*.2,c.cx+c.f+j)}});
  for(const id in SITIO){const S=SITIO[id];
   // vegetación y cultivos
   for(const c of S.t){if(c.u||c.an||c.claro)continue;const r=rnd(c.cx*3+1,c.f*5+2),q=rnd(c.f*7,c.cx*3),n=c.s,X=(a,b)=>[c.x+a*n,c.y,c.z+b*n];
@@ -170,7 +170,8 @@ function armarMapa(){LIG=LIGERO;trazar();SB.clear();W={mapa:true,ho:[0,0],L:{th:
  // camino: puntos dorados hasta donde ya ganaron
  const ru=[...ORDEN].map(k=>SITIO[TIERRA[k][0]]);for(let i=0;i<ru.length-1;i++){const a=ru[i].c,b=ru[i+1].c,d=Math.hypot(a.x-b.x,a.z-b.z),n=Math.max(3,Math.round(d/.5)),ok=hecha(ru[i].id);for(let j=1;j<n*2;j++){const u=j/n/2;W.ruta.push([a.x+(b.x-a.x)*u,Math.max(a.y,b.y)+.4+Math.sin(u*Math.PI)*(.4+d*.08),a.z+(b.z-a.z)*u,ok])}for(let j=1;j<n;j++){const u=j/n;px('bolita',a.x+(b.x-a.x)*u,Math.max(a.y,b.y)+.4+Math.sin(u*Math.PI)*(.4+d*.08),a.z+(b.z-a.z)*u,.15,.15,.15,ok?C.yel:'#ff9a4a',ok?.6:.35)}}
  nublar();SB.congelar();W.vis='';rotulos()}
-function moviles(time){const p=(m,n,x,y,z,sx,sy,sz,c,e=0,rx=0,rz=0)=>DB.put(n,M.mul(m,M.t(x,y,z,0,rx,rz,sx,sy,sz)),c,e);
+function moviles(time){if(cam.dist>32&&DON!=='prov')return;// de lejos no hay buses ni barcos
+ const p=(m,n,x,y,z,sx,sy,sz,c,e=0,rx=0,rz=0)=>DB.put(n,M.mul(m,M.t(x,y,z,0,rx,rz,sx,sy,sz)),c,e);
  for(const o of W.movil){if(!o.L){o.L=[0];for(let i=1;i<o.p.length;i++)o.L[i]=o.L[i-1]+Math.hypot(...[0,1,2].map(k=>o.p[i][k]-o.p[i-1][k]))}const T=o.L[o.L.length-1];let s=((calm?0:time*o.v/T)+(o.d||0))%2,d=1;if(s>1){s=2-s;d=-1}s*=T;let i=1;while(i<o.L.length-1&&o.L[i]<s)i++;const a=o.p[i-1],b=o.p[i],u=(s-o.L[i-1])/(o.L[i]-o.L[i-1]),y=u<.5?a[1]:b[1],m=M.t(a[0]+(b[0]-a[0])*u,o.y=o.y===undefined?y:o.y+(y-o.y)*.25,a[2]+(b[2]-a[2])*u,Math.atan2((b[0]-a[0])*d,(b[2]-a[2])*d),0,0,1.25);
   if(o.q==='bus'){p(m,'losa',0,.07,0,.1,.09,.22,o.k);p(m,'cubo',0,.085,.003,.104,.032,.19,col('#33506e'),.15);p(m,'cubo',0,.122,0,.085,.012,.2,C.w);for(const x of[-.045,.045])for(const z of[-.065,.065])p(m,'bolita',x,.022,z,.03,.05,.05,C.dk)}
   else{p(m,'bola',0,-.01,0,.09,.07,.36,C.wood);p(m,'bola',0,.015,0,.06,.05,.28,C.ll2);p(m,'cubo',0,.05,-.05,.05,.08,.04,C.red);p(m,'bolita',0,.115,-.05,.05,.05,.05,C.ll2)}}
@@ -190,9 +191,9 @@ function provinciaEn(px,py){if(!cam.v)return null;const v=cam.v,nx=px/cv.clientW
  for(let y=1.5;y>.05;y-=.06){const k=(y-cam.eye[1])/d[1],x=cam.eye[0]+d[0]*k,z=cam.eye[2]+d[2]*k;let m=.36;for(const c of CASILLAS)if(Math.abs(c.y-y)<.035){const q=Math.max(Math.abs(c.x-x),Math.abs(c.z-z));if(q<m&&q<c.s*.52){m=q;o=c}}if(o)break}return o&&TIERRA[o.k][0]}
 function cuadroMapa(dt,time){fotoProv(time);DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t(x,y,z,0,0,0,s,h,s),c,a),k=1-Math.exp(-dt*5);
  for(let i=0;i<3;i++)cam.t[i]+=(W.foco[i]-cam.t[i])*k;cam.dist+=(cam.base*cam.zm-cam.dist)*k;cam.sx+=(W.sx-cam.sx)*k;cam.sy+=(W.sy-cam.sy)*k;cam.pit+=(W.pit-cam.pit)*k;W.R=Math.max(9,Math.min(29,cam.dist*.56));LIG=cam.dist>32?LEJOS:LIGERO;camara();const ve=(x,y,z,r)=>{const m=cam.vp,w=m[3]*x+m[7]*y+m[11]*z+m[15],q=r*3/w;return w>0&&Math.abs(m[0]*x+m[4]*y+m[8]*z+m[12])/w<1.05+q/cam.as&&Math.abs(m[1]*x+m[5]*y+m[9]*z+m[13])/w<1.05+q};
- const vis=[...cam.eye,cam.sx,cam.sy,cam.as].map(v=>v.toFixed(3)).join();if(vis!==W.vis){W.vis=vis;SB.recortar(R.st,cam.vp,cam.as,cv.clientHeight/2/cam.fy,DON==='prov'||cam.dist<32?sinSombra?3:1.5:7)}
+ const vis=[...cam.eye,cam.sx,cam.sy,cam.as].map(v=>v.toFixed(3)).join();if(vis!==W.vis){W.vis=vis;SB.recortar(R.st,cam.vp,cam.as,cv.clientHeight/2/cam.fy,DON==='prov'||cam.dist<32?sinSombra?3:1.5:W.corte||13)}
  for(const[id,e]of DON==='inicio'?[]:[[W.sel,1],[W.sobre!==W.sel?W.sobre:null,0]])if(id)for(const[x,y,z,a,b]of SITIO[id].bor)DB.put('cubo',M.t(x,y+.02,z,0,0,0,a*(e?1.3:1),.06,b*(e?1.3:1)),e?[1,.62,.06]:C.w,.75);moviles(time);const gr=1+.55*Math.max(0,Math.min(1,(cam.dist-24)/22));// de lejos, los animales se ven más grandes
- W.ani.forEach((a,i)=>{if(cam.dist>32&&DON!=='prov'&&a.id!==W.sel&&a.id!==W.sobre&&a.f!=='ballena')return;let y=a.y,t=time+i*1.37+(a.d||0);const b=W.brinco[a.id];if(b!==undefined&&!calm)y+=Math.abs(Math.sin(b*9))*.4*Math.max(0,1-b/1.1);else if(!calm&&a.f!=='ballena')y+=Math.max(0,Math.sin(t*.9))**24*.13;if(ve(a.x,y,a.z,1.3*a.s))FAUNA[a.f](DB,M.t(a.x,y,a.z,a.g,0,0,a.s*gr),t)});
+ W.ani.forEach((a,i)=>{if(cam.dist>32&&DON!=='prov'&&(DON==='inicio'||a.f==='ballena'||a.id!==W.sel&&a.id!==W.sobre))return;let y=a.y,t=time+i*1.37+(a.d||0);const b=W.brinco[a.id];if(b!==undefined&&!calm)y+=Math.abs(Math.sin(b*9))*.4*Math.max(0,1-b/1.1);else if(!calm&&a.f!=='ballena')y+=Math.max(0,Math.sin(t*.9))**24*.13;if(ve(a.x,y,a.z,1.3*a.s))FAUNA[a.f](DB,M.t(a.x,y,a.z,a.g,0,0,a.s*gr),t)});
  for(const id in W.brinco)if((W.brinco[id]+=dt)>1.1)delete W.brinco[id];
  for(const[x,y,z]of W.humo)for(let i=0;i<4;i++){const u=calm?i/4:(time*.16+i/4)%1;DB.put('ball',M.t(x+u*.35,y+u*.8,z,0,0,0,(.12+u*.3)*Math.min(1,(1-u)*2.5)),C.w,.35)}
  const Q=W.rob;

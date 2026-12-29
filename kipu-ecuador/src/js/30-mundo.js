@@ -50,7 +50,7 @@ function armar(S,decor){LIG=null;const L=S.L,G0=S.G,nz=G0.length,nx=Math.max(...
 // Se abrió una grieta: se vuelve a armar el terreno sin esa casilla y todo lo demás sigue igual
 function reabrir(){const o=W;armar(o.S);for(const k of['bots','parts','br','taken','med','gm'])W[k]=o[k]}
 // Coloca a los dos donde dicen las reglas
-function poner(S){W.S=S;W.taken={};W.parts=[];if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
+function poner(S){W.S=S;W.taken={};W.parts=[];W.fie=undefined;if(W.capi)W.capi.k=S.cap?1:0;W.bots=S.bots.map(b=>({x:W.X(b.x),z:W.Z(b.z),y:b.y??YH(b.h),a:b.a??(2-(b.d??1))*Math.PI/2,sc:1,walk:0,arm:0,mood:'',an:null}))}
 function encuadrar(){if(!W)return;const as=cv.clientWidth/Math.max(1,cv.clientHeight),w=W.nx*.46+W.nz*.22+.6,h=W.nz*.36+W.nx*.14+W.top*.4+1;cam.base=Math.max(w/(.34*as),h/.34,7)*(cv.clientWidth<600?1.3:1.08);if(W.decor)cam.base=as>1?9.5:17;cam.base*=W.L.lejos||1;cam.dist=cam.base*(cam.zm||1);cam.t=[0,W.top*.3+(W.decor?.4:-.1),0];if(!W.decor)ajustar()}
 // Se acerca o aleja hasta que todo quepa entre el mensaje y la línea de tiempo
 function ajustar(){const c0=W.L.at?1.25:.7,w=cv.clientWidth,h=cv.clientHeight,au=W.L.modo==='auto',ch=w<600,a=ch?44:60,b=h-(au?(ch?112:172):ch?54:66),P=[];cam.sx=cam.sy=0;W.S.G.forEach((r,z)=>r.forEach((c,x)=>c&&P.push([W.X(x),YH(c.h),W.Z(z)])));if(b-a<80||!P.length)return;
@@ -58,7 +58,7 @@ function ajustar(){const c0=W.L.at?1.25:.7,w=cv.clientWidth,h=cv.clientHeight,au
   cam.sx=((w-x0-x1)/w);cam.sy=-(a+b-y0-y1)/h;const f=Math.max((x1-x0)/(w-36),(y1-y0)/(b-a),6/cam.base);if(Math.abs(f-1)<.01)break;cam.base*=f;cam.dist=cam.base*(cam.zm||1)}camara()}
 function polvo(x,y,z){if(!calm)for(let i=0;i<6;i++){const a=i/6*6.28;W.parts.push({m:'ball',p:[x,y+.05,z],v:[Math.sin(a)*.9,.6,Math.cos(a)*.9],l:.45,L:.45,c:C.w,s:.14,g:1})}}
 function astillas(x,y,z){if(!calm)for(let i=0;i<14;i++){const a=i*2.4;W.parts.push({m:'box',p:[x,y+rnd(i,3)*.5,z],v:[Math.sin(a)*1.6,1.5+rnd(i,5)*1.6,Math.cos(a)*1.6],l:.7,L:.7,c:i%2?[.6,.88,1]:C.w,s:.17,g:7,r:i+1})}}
-function confeti(){if(calm)return;const c=[C.red,C.yel,C.sis,C.B,C.w];for(const b of W.bots)for(let i=0;i<60;i++)W.parts.push({m:'box',p:[b.x,b.y+.8,b.z],v:[(Math.random()-.5)*5,3.5+Math.random()*4,(Math.random()-.5)*5],l:2.4,L:2.4,c:c[i%5],s:.11,g:7,r:Math.random()*9})}
+function confeti(){if(calm)return;const c=[C.red,C.yel,hex(colorDe(L.en||L.pr)),C.B,C.w];for(const b of W.bots)for(let i=0;i<30;i++)W.parts.push({m:'box',h:.34+Math.random()*.3,p:[b.x,b.y+.8,b.z],v:[(Math.random()-.5)*5,3.5+Math.random()*4,(Math.random()-.5)*5],l:1.5,L:1.5,c:c[i%5],s:.05,g:7,r:Math.random()*9})}
 // Anima lo que hizo un personaje en un turno
 function animarTurno(e,dur){const B=W.bots[e.i],a0=(2-e.d)*Math.PI/2,y0=YH(e.h),x0=W.X(e.x),z0=W.Z(e.z),x1=W.X(e.tx),z1=W.Z(e.tz),y1=YH(e.th),J=e.k==='sj',A={t:0,dur};B.a=a0;B.x=x0;B.z=z0;B.y=y0;
  if(e.k==='gi'||e.k==='gd'){const s=e.k==='gi'?1:-1;A.f=t=>{B.a=a0+s*ease(t)*Math.PI/2;B.walk=Math.sin(t*12)*.5}}
@@ -127,8 +127,9 @@ function cuadro(dt,time){DB.clear();const g=(x,y,z,s,c,a,h=s)=>DB.put('quad',M.t
  for(const[X,y,Z,i]of W.goals){const b=calm?.3:time*.45%1,c=i?C.cy:C.am;for(let j=0;j<2;j++){const q=(b+j*.5)%1;DB.put('ring',M.t(X,y+.1+q*.8,Z,0,0,0,.8-q*.3,.5,.8-q*.3),i?C.sis:C.red,.9)}g(X,y+.55,Z,.8,c,.25,1.4)}
  for(const l of W.llam)llama(DB,M.t(l[0],l[1],l[2],l[3]),time+l[0]);
  if(W.capi){const c=W.capi;if(S.cap&&c.k<1)c.k=Math.min(1,c.k+dt*2.2);if(c.k<1)capibara(DB,M.t(c.x,c.y+Math.sin(c.k*Math.PI)*.5-c.k*c.k*2,c.z-c.k*1.3,c.k>0?Math.PI:-Math.PI/2,0,0,1-c.k*.5),time)}
- W.bots.forEach((B,i)=>{const t=time+i*1.7,bl=!calm&&t%3.4<.13?.12:1,o={walk:B.walk,arm:B.arm,nod:B.nod||0,blink:bl,bob:calm?0:Math.sin(t*2.6)*.012,look:!B.walk&&!calm?Math.sin(t*.7)*.16:0,sad:B.mood==='sad',happy:B.mood==='happy'};let y=B.y;
-  if(W.decor&&!calm){const w=Math.max(0,Math.sin(t*.8));o.wave=w>.2?2.3+Math.sin(t*9)*.35:0}if(B.mood==='happy'&&!calm){y+=Math.abs(Math.sin(t*7))*.2;o.arm=1.2}
-  if(S.bots[i].lleva)carga(DB,M.t(B.x,y+1.02,B.z,B.a,0,0,.8),i+1,time);if(B.sc>.66)jugador(DB,g,M.t(B.x,y,B.z,B.a,0,0,B.sc*.84),o,i);if(B.globoT>0)B.globoT-=dt;if(B.globo||B.globoT>0)for(let j=0;j<3;j++)DB.put('ring',M.t(B.x,y+1.15,B.z,0,0,0,.4+j*.35+Math.sin(time*9)*.1,.4,.4+j*.35),C.cy,.9)});
- W.parts=W.parts.filter(p=>(p.l-=dt)>0);for(const p of W.parts){p.v[1]-=p.g*dt;for(let i=0;i<3;i++)p.p[i]+=p.v[i]*dt;const k=p.l/p.L;DB.put(p.m,M.t(...p.p,p.r?p.r+time*5:0,p.r?time*7:0,0,p.s*(p.r?1:.4+k),p.r?p.s*.25:p.s*k),p.c,.2)}
+ W.bots.forEach((B,i)=>{const t=time+i*1.7,bl=!calm&&t%3.4<.13?.12:1,o={walk:B.walk,arm:B.arm,nod:B.nod||0,blink:bl,bob:calm?0:Math.sin(t*2.6)*.012,look:!B.walk&&!calm?Math.sin(t*.7)*.16:0,sad:B.mood==='sad',happy:B.mood==='happy'};let y=B.y,ox=0,oz=0,a=B.a;
+  if(W.decor&&!calm){const w=Math.max(0,Math.sin(t*.8));o.wave=w>.2?2.3+Math.sin(t*9)*.35:0}if(B.mood==='happy'&&!calm){const O=W.bots[1-i],dx=O.x-B.x,dz=O.z-B.z,d=Math.hypot(dx,dz)||1,u=W.fie===undefined?9:time-W.fie;// al ganar se acercan, chocan las manos y celebran
+   if(!i&&W.fie===undefined)W.fie=time;if(u<1.25){const k=Math.sin(Math.min(1,u/1.25)*Math.PI),c=d<3?Math.max(0,(d-.62)/2)*k:0;ox=dx/d*c;oz=dz/d*c;a+=Math.atan2(Math.sin(Math.atan2(dx,dz)-a),Math.cos(Math.atan2(dx,dz)-a))*Math.min(1,k*2);o.arm=2.2*k;y+=k*.12}else{y+=Math.abs(Math.sin(t*7))*.2;o.arm=1.2}}
+  if(S.bots[i].lleva)carga(DB,M.t(B.x,y+1.02,B.z,B.a,0,0,.8),i+1,time);if(B.sc>.66)jugador(DB,g,M.t(B.x+ox,y,B.z+oz,a,0,0,B.sc*.84),o,i);if(B.globoT>0)B.globoT-=dt;if(B.globo||B.globoT>0)for(let j=0;j<3;j++)DB.put('ring',M.t(B.x,y+1.15,B.z,0,0,0,.4+j*.35+Math.sin(time*9)*.1,.4,.4+j*.35),C.cy,.9)});
+ W.parts=W.parts.filter(p=>(p.l-=dt)>0);for(const p of W.parts){p.v[1]-=p.g*dt;for(let i=0;i<3;i++)p.p[i]+=p.v[i]*dt;const k=p.l/p.L;DB.put(p.m,M.t(...p.p,p.r?p.r+time*5:0,p.r?time*7:0,0,p.s*(p.r?1:.4+k),p.r?p.s*(p.h?1:.25):p.s*k,p.h||undefined),p.c,.2)}
  DB.up(R.dy);render(W.L.th,W.lights,W.R+3.2,time)}

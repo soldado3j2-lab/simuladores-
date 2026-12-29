@@ -29,7 +29,7 @@ function pines(){const pin=id=>{const l=nivelesDe(id),i=numP(id),r=i>=0,P=provDe
  // primero la ruta: sus nombres tienen prioridad cuando no caben todos
  const o=[...PROVS.map(p=>p.id),...PASEO.filter(id=>numP(id)<0)];$('pines').innerHTML=o.map(pin).join('');W.pines=[...$('pines').children]}
 // ---------- tarjeta del lado derecho
-function ficha(){const id=W.sel,w=$('wl');w.hidden=false;for(const e of $('pines').children)e.setAttribute('aria-pressed',DON==='mapa'&&e.dataset.p===id);
+function ficha(){vestir();const id=W.sel,w=$('wl');w.hidden=false;for(const e of $('pines').children)e.setAttribute('aria-pressed',DON==='mapa'&&e.dataset.p===id);
  if(DON==='inicio'){const t=RUTAL(),h=t.filter(pasado).length,pr=PROVS.filter(p=>hecha(p.id)).length;
   w.innerHTML=`<small class="sup">Aprende a programar en pareja con</small><h1>Kipu y Sisa por el Ecuador</h1><p>Programen a sus personajes con bloques y crucen juntos ${PROVS.length} provincias, del páramo a Galápagos.</p><p class="datos"><b>${h}</b> de ${t.length} misiones · <b>${pr}</b> de ${PROVS.length} provincias</p><button id="bplay">▶ ${Object.keys(DBS.est).length?'Seguir jugando':'Empezar a jugar'}</button><div class="mas"><button data-v="mapa">${ico('mapa')} Mapa</button><button data-v="per">${ico('gente')} Mis personajes</button><button data-v="apr">${ico('libro')} Aprende</button></div><h3>Nuestro kipu</h3>${kipuTotal()}<p class="pie">Cada cuerda es una provincia. Cada misión que ganan ata un nudo.</p>`;return}
  if(!id){w.innerHTML='<h2>Elige una provincia</h2><p>Toca una en el mapa o usa las flechas.</p>';return}
