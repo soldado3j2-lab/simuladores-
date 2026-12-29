@@ -96,7 +96,7 @@ function drawSet(s,skip){for(const n in s){const g=s[n];if(!g.n||n===skip)contin
 // Matriz de la cámara
 function camara(){const as=cv.width/cv.height,fy=Math.tan(.33),n=.5,f=190,cp=Math.cos(cam.pit),e=[cam.t[0]+Math.sin(cam.yaw)*cp*cam.dist,cam.t[1]+Math.sin(cam.pit)*cam.dist,cam.t[2]+Math.cos(cam.yaw)*cp*cam.dist],v=M.look(e,cam.t);cam.eye=e;cam.v=v;cam.fy=fy;cam.as=as;
  cam.vp=M.mul(new Float32Array([1/(fy*as),0,0,0,0,1/fy,0,0,-cam.sx,-cam.sy,-(f+n)/(f-n),-1,0,0,-2*f*n/(f-n),0]),v)}
-function render(th,lights,rad,time){const T=TH[th],w=cv.width,h=cv.height;camara();const{as,fy,v,vp,eye:e}=cam;
+function render(th,lights,rad,time){const T=conCielo(th),w=cv.width,h=cv.height;camara();const{as,fy,v,vp,eye:e}=cam;
  const l=Math.hypot(...T.dir),sd=T.dir.map(x=>x/l),lv=M.look([cam.t[0]+sd[0]*30,sd[1]*30,cam.t[2]+sd[2]*30],[cam.t[0],0,cam.t[2]]),lp=M.mul(new Float32Array([1/rad,0,0,0,0,1/rad,0,0,0,0,-2/59,0,0,0,-61/59,1]),lv);
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.depthMask(true);
  gl.bindFramebuffer(gl.FRAMEBUFFER,R.fb);gl.viewport(0,0,R.ss,R.ss);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(R.dep.p);gl.uniformMatrix4fv(R.dep.u.lp,false,lp);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(2,3);if(!sinSombra){drawSet(R.st,'ball');drawSet(R.dy,'quad');if(W.mapa)pintarSuelo()}gl.disable(gl.POLYGON_OFFSET_FILL);

@@ -5,11 +5,11 @@
 // max: bloques que tiene cada personaje en total. todo: hay que completar todas las piezas, huecos y cargas. mar: lo vacío es agua.
 // vars: variables del nivel · at: números con nombre que ofrece · oper: cuentas que ofrece · cond: preguntas que ofrece · fun: nombres de funciones · par: la función recibe n
 PROVS[PROVS.length-1].aprende=1;
-PROVS.push({id:'pastaza',w:1,n:'Pastaza, las copas de la selva',con:'repetir dentro de repetir',col:'#4f7a26',aprende:1},
- {id:'morona',w:1,n:'Morona Santiago, la Cueva de los Tayos',con:'variables y cuentas',col:'#6f55b5',aprende:1},
- {id:'eloro',w:1,n:'El Oro, el puerto del banano',con:'funciones',col:'#2f6fb0',aprende:1},
- {id:'manabi',w:1,n:'Manabí, Montecristi y las ballenas',con:'listas',col:'#c07a1e',aprende:1},
- {id:'galapagos',w:1,n:'Galápagos, el gran rescate',con:'todo junto: el proyecto final',col:'#2d8a6b',aprende:1});
+PROVS.push({id:'pastaza',w:1,n:'Pastaza, las copas de la selva',con:'repetir dentro de repetir',col:'#a97c08',aprende:1},
+ {id:'morona',w:1,n:'Morona Santiago, la Cueva de los Tayos',con:'variables y cuentas',col:'#6c4fb8',aprende:1},
+ {id:'eloro',w:1,n:'El Oro, el puerto del banano',con:'funciones',col:'#c9661a',aprende:1},
+ {id:'manabi',w:1,n:'Manabí, Montecristi y las ballenas',con:'listas',col:'#c94a78',aprende:1},
+ {id:'galapagos',w:1,n:'Galápagos, el gran rescate',con:'todo junto: el proyecto final',col:'#1d4a8f',aprende:1});
 const PV=(v,n)=>({t:'va',v,n}),SU=(v,n)=>({t:'su',v,n}),EX=(m,n)=>({t:'ex',m,n}),EL=m=>({t:'el',m}),TC=n=>({t:'tc',n}),PO=()=>({t:'po'}),TO=()=>({t:'to'}),DE=()=>({t:'de'}),
  FU=(f,...b)=>({t:'F',f,b}),FN=(f,n)=>({t:'fn',f,...(n!==undefined&&{n})}),AG=n=>({t:'ag',n}),VL=()=>({t:'vl'}),PC=(...b)=>({t:'P',b}),SA=(s,no,...b)=>({t:'I',c:{s,no},b}),SE=(c,b,e)=>({t:'E',c,b,e}),CM=(a,q,b,no=0)=>({s:'cmp',no,a,q,b}),HC=(c,...b)=>({t:'H',c,b}),op=(a,o,b)=>({a,op:o,b});
 // Terreno: junta caminos. Cada uno es [x,z,dirección,'casillas'] («1*4» = cuatro iguales, «.» no toca) o una lista de [x,z,casilla]. Donde se cruzan gana la casilla con objeto
