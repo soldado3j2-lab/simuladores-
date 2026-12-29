@@ -1386,3 +1386,8 @@ body.apr-imprime #aprPrint{display:block}
 .kx-mesas{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-bottom:8px;max-width:680px}
 .kx-mesas i{font-style:normal;text-align:center;background:#f2dfba;border-radius:6px;padding:4px 0;font-size:20px;min-height:52px;display:flex;flex-direction:column;justify-content:space-between}.kx-mesas .mesa{background:#e9c7b1}.kx-mesas small{font-size:12px}
 .kx-val{background:#bf5af2;color:#fff;border-radius:8px;padding:0 8px;font-weight:700}
+
+/* --- íconos dibujados (51-iconos.js): la letra «Iconos CI» solo tiene los íconos; el texto sigue en Baloo 2 --- */
+body.iconos,body.iconos .ow-mapa svg{font-family:'Iconos CI','Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* los bloques de programar se quedan como estaban */
+body.iconos .blk,body.iconos .rep{font-family:'Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}

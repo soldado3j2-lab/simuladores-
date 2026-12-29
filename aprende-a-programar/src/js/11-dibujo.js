@@ -688,7 +688,7 @@ function drawHUD(){
     ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,cx,27+dy);
     ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34+dy,bw,10,5); ctx.fill();
     ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33+dy,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
-    if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
+    if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; ctx.font='800 28px '+LETRA_HUD; const bw=Math.max(400,ctx.measureText('¡'+boss.name+'!').width+48); rr(W/2-bw/2,H/2-90,bw,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
   if(!playing&&!won&&!(level&&level.editor)){
     cajaPapel(W/2-215,H/2-32,430,62,18,.94);
