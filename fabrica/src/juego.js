@@ -59,7 +59,7 @@ function pantalla() {
   document.body.dataset.fab = fab; $("#banco").hidden = !banco; verPines(); panel.armar(); $("#tienda").hidden = !!paso || !!banco; $("#iniciar").hidden = !!banco || (!!paso && !paso.meta); W.fantasma(null); $("#obra").hidden = true; pag.juego({ banco, paso, fab }); aviso(""); boton(); tarjeta(); tienda(); verKit(); ficha(); marcador(); dinero(); encuadrar();
 }
 function verPines() { const t = banco ? banco.t : editor.tipo; editor.pines(t && (banco || esPro(t)) ? pinesDe(t, fab, esPro(t)) : []); }
-const encuadrar = () => { const v = $("#vista").clientWidth, T = $("#tarjeta"), chico = v < 620; if (banco) return W.enfocar(sim.m.find((m) => m.id === banco.cual), T.hidden || chico ? 0 : T.offsetWidth + 14); W.encuadrar(T.hidden || chico ? 0 : T.offsetWidth + 14, 0, !!paso); };
+const encuadrar = () => { const v = $("#vista").clientWidth, T = $("#tarjeta"), chico = v < 620; if (banco) return W.enfocar(sim.m.find((m) => m.id === banco.cual), T.hidden || chico ? 0 : T.offsetWidth + 14); W.encuadrar(T.hidden || chico ? 0 : T.offsetWidth + 14, 0, paso ? 1 : 2); };
 const boton = () => { const b = $("#iniciar"); b.textContent = corre ? "■ Detener" : paso ? "▶ Iniciar" : "▶ Iniciar turno"; b.classList.toggle("alto", corre); };
 
 /* ---------- Correr ---------- */
