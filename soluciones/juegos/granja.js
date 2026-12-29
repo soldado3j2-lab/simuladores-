@@ -8,5 +8,5 @@ cierre = () => "";
     await corre(); if (M.id !== "u4e" || parte) return; const l = $$("#lineas li").map((n) => +n.textContent), { paso, seca, fin } = SOLS.u4e; if (l.length !== 8) return;
     parte = 1; pon({ setup: [0, 4].flatMap((f) => [...l.slice(f, f + 4).flatMap((n) => [paso, ...(n > 700 ? seca : [])]), ...fin]) });
   };
-  abrir(M.id);
+  if (fuera()) pintaP(); else abrir(M.id);
 }

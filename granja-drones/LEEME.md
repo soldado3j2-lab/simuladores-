@@ -16,6 +16,8 @@ archivo, se abre con doble clic y no usa internet.
 | `motor/banco.js`, `motor/maquetas.js` | Del Banco: posiciones de los orificios del protoboard y del Arduino, y cinco mundos 3D (semáforo, pista, casa, caja fuerte y lámpara). No se editan aquí |
 | `src/protoboard.js`, `src/maquetas.js` | El dibujo del circuito de los talleres, y lo que hace cada maqueta 3D con la placa |
 | `src/mimesa.js` | «Mi mesa»: el alumno escoge piezas y maqueta e inventa su proyecto |
+| `src/paginas.js` | Las pantallas: Inicio → Lecciones → módulo → ejercicio, y el botón «←» |
+| `src/img/` | Fotos de las tarjetas (400×250, WebP). `build.mjs` las mete en el HTML |
 | `src/repasos.js` | Los 8 módulos y sus repasos |
 | `src/memoria.js` | Bloques de los talleres 12 a 16: calcular, recordar, listas y relojes |
 | `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |
@@ -89,6 +91,9 @@ Desde el taller 4, lo que entra también está escrito: `toca` (cuándo se presi
 Para el taller 17, `equipo: true` dibuja dos Arduinos: el 1 lleva los botones y sensores, y el 2 los LED y el zumbador. `dos` es el programa del segundo y las letras son A, B y C. Quien envía espera la
 respuesta «K» del otro, en el juego y en la placa. Una maqueta con `ancho` pide un recuadro largo.
 
+**Moverse:** el recorrido es el de Code Island. Se abre en «Inicio» y siempre hay un «←» arriba a la izquierda que dice a dónde regresa. La dirección lleva el lugar (`#lecciones`, `#modulo-3` es el módulo 4, `#u21-0`), así sirve el
+botón de atrás del celular. `#seguir` se salta la portada: lo usan las pruebas.
+
 **Repasos:** en `src/repasos.js`, cada módulo tiene 6 preguntas. En `o`, la primera respuesta es la buena (al mostrarlas se mezclan); `c` son bloques de lectura, `p` explica y `u` es la unidad que se puede volver a ver.
 La que falla vuelve al final. Se abren al pasar el módulo, no son obligatorios y pagan 20 monedas una sola vez.
 
@@ -96,7 +101,7 @@ Para los talleres 12 a 16: `vars: ["brillo"]` dice qué variables hay, `fijos: [
 Si el alumno toca un botón o la perilla mientras corre, manda su mano: el programa sigue hasta «Detener» y no se califica.
 
 **Biomas (después de la unidad 10):** la selva se abre al pasar la unidad 10; la sabana, al pasar la selva; el pantano, al pasar la sabana. Se cambia de
-lugar en el menú «Unidades». Enseñan coordenadas (`ir a x, y`), coordenadas con variables y una función con dos números (`explorar x, y`). El mapa va de
+lugar en «Lecciones». Enseñan coordenadas (`ir a x, y`), coordenadas con variables y una función con dos números (`explorar x, y`). El mapa va de
 x 0 a 7 y de y 0 a 5; el campamento está en (0, 0). Cada bioma tiene 12 animales sueltos y su reserva libre, que se abre al terminar su «Aprende» y lleva su propio
 récord. Las fotos llenan el álbum de especies. Sensores: sonido en A5 (kit) y humo en A3 (simulado); más de 500 = hay sonido o hay humo.
 
@@ -106,4 +111,4 @@ marcan lo que siente el animal que está ahí. `SANO` son los turnos que dura un
 
 **Animales delgados:** el motor dibuja redondas las esferas y los cilindros. `build.mjs` le agrega la opción `oval`, que usan solo los animales y robots de los biomas.
 
-**Diploma:** sale en «Unidades» al pasar las 12. El nombre se escribe ahí mismo y no se guarda.
+**Diploma:** sale en «Inicio» al pasar las 12. El nombre se escribe ahí mismo y no se guarda.

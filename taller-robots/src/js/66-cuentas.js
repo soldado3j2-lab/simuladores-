@@ -51,13 +51,13 @@ function mezclaT(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {}; const nuevo = (b.t || 0) > (a.t || 0) ? b : a, viejo = nuevo === a ? b : a, A = limpiarAvance(a.av), B = limpiarAvance(b.av), N = nuevo === a ? A : B, V = nuevo === a ? B : A, t = { ...A.apr.t };
   for (const k in B.apr.t) t[k] = k in t ? Math.min(t[k], B.apr.t[k]) : B.apr.t[k]; const mejores = {}; for (const q of [a, b]) if (q.v === VERSION && q.mejores) for (const k in PISTAS) { const x = Number(q.mejores[k]); if (x > 0 && !(mejores[k] <= x)) mejores[k] = x; }
   const R = (b.tr || 0) > (a.tr || 0) ? b : a;
-  return { v: VERSION, robot: limpiarMio(R.robot), mejores, t: Math.max(a.t || 0, b.t || 0), tr: R.tr || 0, n: Math.max(a.n || 0, b.n || 0), av: limpiarAvance({ hechas: [...A.hechas, ...B.hechas], sumo: [...A.sumo, ...B.sumo], prog: { ...V.prog, ...N.prog }, cabs: { ...V.cabs, ...N.cabs }, cab: N.cab || V.cab, apr: { t, ok: { ...A.apr.ok, ...B.apr.ok }, ej: { ...A.apr.ej, ...B.apr.ej } } }) };
+  return { v: VERSION, robot: limpiarPropio(R.robot), mejores, t: Math.max(a.t || 0, b.t || 0), tr: R.tr || 0, n: Math.max(a.n || 0, b.n || 0), av: limpiarAvance({ hechas: [...A.hechas, ...B.hechas], sumo: [...A.sumo, ...B.sumo], prog: { ...V.prog, ...N.prog }, cabs: { ...V.cabs, ...N.cabs }, ench: N.ench || V.ench, apr: { t, ok: { ...A.apr.ok, ...B.apr.ok }, ej: { ...A.apr.ej, ...B.apr.ej } } }) };
 }
 /* Lo que llegó del servidor entra a esta PC sin perder lo de aquí */
 function recibeNube(estado) {
   red.ult = estado && typeof estado === "object" ? estado : {}; const T = red.ult.taller; if (!T) return; const m = mezclaT(datosAct(), T), cambio = JSON.stringify(m.robot) !== JSON.stringify(mio), otro = JSON.stringify(limpiarAvance(m.av)) !== JSON.stringify(av), lista = otros;
   if (!cambio && !otro) return; ponDatos({ ...m, otros: lista }); escribe(); if (enT || corriendo || $("#dlg").open) return;
-  if (["misiones", "aprende"].includes(pantalla)) { const y = $("#hoja").scrollTop; if (!(pantalla === "aprende" && ap.lec && ap.pest === "prueba")) lado(); $("#hoja").scrollTop = y; } else if (cambio && !(mis && mis.robot)) { ir(pantalla); aviso("Tu grupo cambió el robot en otra PC", "Aquí está la versión más nueva."); }
+  if (["inicio", "misiones", "aprende"].includes(pantalla)) { const y = $("#hoja").scrollTop; if (!(pantalla === "aprende" && ap.lec && ap.pest === "prueba")) lado(); $("#hoja").scrollTop = y; } else if (cambio && !(mis && mis.robot)) { ir(pantalla); aviso("Tu grupo cambió el robot en otra PC", "Aquí está la versión más nueva."); }
 }
 function resumenRobo(e) {
   const o = (x) => (x && typeof x === "object" ? x : {}), hecho = o(e.done), prog = o(e.prog), ca = o(e.caidas), t = o(o(e.apr).t), r = { puntos: 0, desafios: [], prog: 0, caidas: 0 }, a = {};
@@ -90,14 +90,14 @@ function subePronto() { if (!cta) return; clearTimeout(red.reloj); red.reloj = s
 /* ---------- Entrar y salir ---------- */
 function abreSesion(c, r) {
   const inv = clave === CLAVE ? { ...datosAct(), otros } : leeDatos(CLAVE) || {}; if (r) { red.base = r.actualizado || 0; } cta = sinRobo(c); red.ult = undefined; red.baje = Date.now(); red.estado = r ? "ok" : "sinred"; red.ver = 0; try { sessionStorage.setItem(CLAVE_SES, c.usuario); } catch (e) { /* bloqueado */ }
-  clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); if (r) recibeNube(r.estado); quienes = todos().map((_, i) => i < 5); guardaCta(); pintaCuenta(); mis = null; ap.lec = null; ver = 0; ir(pantalla === "aprende" ? "aprende" : "misiones"); if ($("#dlg").open) $("#dlg").close();
+  clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); if (r) recibeNube(r.estado); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; guardaCta(); pintaCuenta(); mis = null; ap.lec = null; ver = 0; ir(pantalla === "aprende" ? "aprende" : "inicio"); if ($("#dlg").open) $("#dlg").close();
   const a = limpiarAvance(inv.av), n = a.hechas.length + Object.keys(a.apr.ej).length + Object.keys(a.apr.t).length, vacio = !av.hechas.length && !Object.keys(av.apr.t).length && !Object.keys(av.apr.ej).length;
   if (n && vacio) { $("#dlgC").innerHTML = `<h2>Hay avance en esta PC</h2><p>Alguien jugó aquí sin entrar (misiones: ${a.hechas.length}, ejercicios: ${Object.keys(a.apr.ej).length}, preguntas: ${Object.keys(a.apr.t).length}). ¿Lo hizo tu grupo?</p><button class="ir" id="bPasa">Sí, pasarlo a ${esc(c.grupoNombre)}</button><button class="sec" id="bNoPasa">No, empezar de cero</button>`; $("#bPasa").onclick = () => { ponDatos({ ...inv, t: Date.now(), tr: Date.now() }); guardar(); $("#dlg").close(); lado(); sincronizar(); }; $("#bNoPasa").onclick = () => $("#dlg").close(); abreDlg(); }
   sincronizar();
 }
 async function cierraSesion() {
   if (red.pend) await sincronizar(); clearTimeout(red.reloj); try { sessionStorage.removeItem(CLAVE_SES); } catch (e) { /* bloqueado */ }
-  cta = null; red.ult = undefined; red.pend = false; red.estado = "ok"; clave = CLAVE; ponDatos(leeDatos(CLAVE)); quienes = todos().map((_, i) => i < 5); mis = null; ap.lec = null; ver = 0; pintaCuenta(); if ($("#dlg").open) $("#dlg").close(); ir("misiones");
+  cta = null; red.ult = undefined; red.pend = false; red.estado = "ok"; clave = CLAVE; ponDatos(leeDatos(CLAVE)); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; mis = null; ap.lec = null; ver = 0; pintaCuenta(); if ($("#dlg").open) $("#dlg").close(); ir("inicio");
 }
 function entroCon(usuario, pass, colegio, r) {
   if (r.debeCambiar) return pideClave(usuario, colegio, r); const sal = sha256(Math.random() + "|" + Date.now()).slice(0, 16), g = leeCtas()[usuario], mismo = g && g.colegio === colegio ? g : {};
@@ -138,6 +138,6 @@ const avisoNota = (hay) => (cta ? `<p class="que">Las notas son del grupo <b>${e
 function clicCuenta(b, d) { if (b.id === "bCuenta") { if (cta && red.estado !== "reauth") dlgGrupo(); else dlgCuenta(); return true; } if (d.ctab) { dlgCuenta(d.ctab === "1"); return true; } if (d.csal) { cierraSesion(); return true; } return false; }
 
 /* Si ya entró en esta pestaña (aquí o en Code Island), sigue adentro */
-function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); pintaCuenta(); setTimeout(sincronizar, 800); }
+function restauraSesion() { let u = null; try { u = sessionStorage.getItem(CLAVE_SES); } catch (e) { /* bloqueado */ } const c = u && leeCtas()[u]; if (!c || !c.grupo || !urlDe(c)) return pintaCuenta(); cta = sinRobo(c); clave = claveDe(c); ponDatos(leeDatos(clave)); red.pend = leePend(); quienes = todos().map((_, i) => i < 5); quienesL = [true, true, true, ...otros.map(() => false)]; pintaCuenta(); setTimeout(sincronizar, 800); }
 restauraSesion();
 if (COLEGIOS.length) { setInterval(sincronizar, 30000); addEventListener("online", sincronizar); addEventListener("pagehide", () => { if (cta && cta.token && red.pend && red.ult !== undefined && navigator.sendBeacon) try { navigator.sendBeacon(urlDe(cta), JSON.stringify({ accion: "subir", token: cta.token, ...paquete() })); } catch (e) { /* se sube la próxima vez */ } }); }

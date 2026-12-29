@@ -24,7 +24,7 @@ function edZoom(z,guardar){
   $('edZoomMenos').onclick=()=>edZoom(EDZ-.1,true);
   $('edZoomMas').onclick=()=>edZoom(EDZ+.1,true);
   let z=null; try{z=parseFloat(localStorage.getItem('robomisiones_zoom_bloques'));}catch(e){}
-  edZoom(z>0?z:(innerWidth<=700?.7:1),false);
+  edZoom(z>0?z:(Math.min(innerWidth,innerHeight)<=540||innerWidth<=700?.7:1),false);
 })();
 
 palette.addEventListener('pointerdown',e=>{
@@ -34,7 +34,7 @@ palette.addEventListener('pointerdown',e=>{
   let tpl=palBlocks[be.dataset.id];
   if(!tpl){const top=e.target.closest('.pal-item'); const tb=top&&top.querySelector('.stack > .rep, .stack > .blk'); tpl=tb&&palBlocks[tb.dataset.id];}
   if(!tpl) return;
-  startDrag(e,[newBlock(tpl.type,JSON.parse(JSON.stringify(tpl.args)))],be.getBoundingClientRect());
+  startDrag(e,[newBlock(tpl.type,JSON.parse(JSON.stringify(tpl.args)))],be.getBoundingClientRect()); if(drag) drag.nuevo=true;
 });
 wsInner.addEventListener('pointerdown',e=>{
   if(e.button!==0||e.target.closest('input,select')) return;
@@ -73,6 +73,8 @@ window.addEventListener('pointermove',e=>{
   } else if(drag) moveDrag(e);
 });
 window.addEventListener('pointerup',e=>{pending=null; if(drag) endDrag(e);});
+// celular: deslizar la lista de bloques hace que el navegador cancele el toque; se suelta el bloque sin ponerlo
+window.addEventListener('pointercancel',()=>{pending=null; if(!drag) return; const st=drag.st, nuevo=drag.nuevo; dragLayer.innerHTML=''; drag=null; showSnap(null); palette.classList.remove('trash'); if(!nuevo) curStacks().push(st); renderWorkspace(); save();});
 
 function startDrag(e,blocks,rect,id){
   const st={id:id||uid(),x:0,y:0,blocks};   // una tecla entera que se mueve conserva su id (cajones y «📦 de antes»)

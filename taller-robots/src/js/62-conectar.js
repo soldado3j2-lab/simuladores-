@@ -4,6 +4,7 @@ const cx = { sel: null, cable: -1, guia: [], raton: null };
 const TAB = [1000, 640];
 /* Dónde queda cada punto: x, y, y hacia dónde sale el cable */
 function puntosTablero(r) {
+  if (r.ench) return puntosEnch(r);
   const P = new Map(), e = (b) => etDrv(b, r.controlador), pon = (id, x, y, nx, ny, t) => P.set(id, { id, x, y, nx, ny, t });
   ["s2", "s3", "s4"].filter((s) => haySensor(s, r.sensores)).forEach((s) => { const x0 = (r.dist ? { s2: 36, s4: 150, s3: 264 } : { s2: 46, s4: 206, s3: 366 })[s]; ["+", "−", "OUT"].forEach((n, j) => pon(s + ":" + n, x0 + (r.dist ? 20 + j * 34 : 28 + j * 38), 104, 0, 1, n)); });
   if (r.dist) ["+", "Trig", "Echo", "−"].forEach((n, j) => pon("us:" + n, 399 + j * 36, 104, 0, 1, n)); /* con el sensor de distancia los demás se juntan para que quepa */
@@ -30,7 +31,7 @@ function dibujoTablero(r, P, c) {
   return s;
 }
 function pintaTablero() {
-  const r = robotAct(), P = puntosTablero(r), c = cableado(r), W = r.cables, uso = new Set(W.flatMap((w) => [w[0], w[1]]));
+  const r = robotAct(); if (r.ench) return pintaEnch(r); const P = puntosTablero(r), c = cableado(r), W = r.cables, uso = new Set(W.flatMap((w) => [w[0], w[1]]));
   const cab = W.map((w, i) => { const a = P.get(w[0]), b = P.get(w[1]); if (!a || !b) return ""; const d = curvaCable(a, b); return `<g class="cab ${i === cx.cable ? "on" : ""}" data-cable="${i}"><path d="${d}" stroke="#fff" stroke-width="7"/><path d="${d}" stroke="${w[2]}" stroke-width="4.5"/><path d="${d}" stroke="transparent" stroke-width="14"/></g>`; }).join("");
   const pts = [...P.values()].map((p) => { const col = /^(r\+|bat:\+|drv:\+)|:5V|:VIN|:\+$/.test(p.id) ? "#F2645C" : /^r-|:−$|GND/.test(p.id) ? "#8FA0C4" : "#E9C46A", riel = /^[rc]\d*[+-]?:/.test(p.id) && !p.id.startsWith("drv"), ty = p.ny > 0 ? -13 : p.ny < 0 ? 21 : 4.5, tx = p.nx ? -p.nx * 17 : 0;
     return `<g class="pt ${uso.has(p.id) ? "uso" : ""} ${cx.sel === p.id ? "sel" : ""} ${cx.guia.includes(p.id) || cx.guia.some((g) => /^r[+-]/.test(g) && redDe(g) === redDe(p.id)) ? "guia" : ""}" data-pt="${p.id}" tabindex="${riel ? -1 : 0}" role="button" aria-label="${nombrePunto(p.id, r.sensores, r.controlador)}"><circle class="t" cx="${p.x}" cy="${p.y}" r="${riel ? 12 : 17}"/><circle class="c" cx="${p.x}" cy="${p.y}" r="${riel ? 5.5 : 8}" fill="${riel ? (p.id[0] === "r" ? col : "#5d6475") : col}"/>${riel ? "" : `<text x="${p.x + tx}" y="${p.y + ty}" ${p.nx ? `style="text-anchor:${p.nx > 0 ? "end" : "start"}"` : ""}>${p.t}${p.id.startsWith("uno:") && PINES_PWM.includes(+p.t) ? "~" : ""}</text>`}</g>`; }).join("");
@@ -42,7 +43,7 @@ function pintaTablero() {
 /* Color según lo que une: rojo para +, negro para −, y los demás van rotando */
 const colorCable = (a, b, n) => { const mas = (p) => /^r\+|:\+$|\+12V|:5V|VIN/.test(p), menos = (p) => /^r-|:−$|GND/.test(p), motor = (p) => /^m[id]:|OUT\d/.test(p); if (motor(a) || motor(b)) return /:\+$/.test(a + "") || /:\+$/.test(b) ? COL_CABLE[0] : COL_CABLE[1]; return mas(a) || mas(b) ? COL_CABLE[0] : menos(a) || menos(b) ? COL_CABLE[1] : COL_CABLE[2 + (n % 6)]; };
 function unir(a, b) {
-  const r = robotAct(), W = r.cables; cx.sel = null; cx.cable = -1; cx.msg = "";
+  const r = robotAct(); cx.sel = null; cx.cable = -1; cx.msg = ""; if (r.ench) return unirEnch(r, a, b); const W = r.cables;
   if (a === b) return pintaTablero();
   if (redDe(a) === redDe(b)) { cx.msg = "Esos dos puntos ya están unidos por dentro: no hace falta un cable."; return pintaTablero(); }
   const lleno = [a, b].find((p) => W.filter((w) => w[0] === p || w[1] === p).length >= (DOBLES.has(p) ? 2 : 1));
@@ -52,11 +53,10 @@ function unir(a, b) {
 /* ---------- Panel de la izquierda: guía de la misión y revisión ---------- */
 const ICO = { ok: "✓", falta: "○", mal: "⚠", ojo: "👁" };
 function ladoConectar(el) {
-  const r = robotAct(), q = revisar(r), guia = mis && mis.pasos, L = guia ? q.L.filter((x) => x.e === "mal") : mis && mis.sinRevision ? [] : q.L;
+  const r = robotAct(); if (r.ench) return ladoEnch(el, r); const q = revisar(r), guia = mis && mis.pasos, L = guia ? q.L.filter((x) => x.e === "mal") : mis && mis.sinRevision ? [] : q.L;
   cx.guia = guia ? siguientePaso().p || [] : cx.guia;
-  const cual = mis && mis.robot ? "" : `<h2>Controlador</h2><div class="ctls">${Object.entries(PIEZAS.controlador).map(([k, v]) => `<button data-ctl="${k}" class="${k === r.controlador ? "on" : ""}" aria-pressed="${k === r.controlador}">${v.nombre}<small>${v.cuesta} puntos</small></button>`).join("")}</div>${guia ? "" : `<p class="que">${ctlDe(r.controlador).que}.</p>`}`;
-  el.innerHTML = `${guia ? "" : cual}${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
-    ${(mis && mis.lec) || (!guia && q.listo && !(mis && mis.sinRevision)) ? '<button class="ir" data-ir="programar">Ir a ' + (mis && mis.lec ? "probar" : "programar") + "</button>" : ""}${guia ? cual : ""}`;
+  el.innerHTML = `${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí la revisión automática está apagada: te toca encontrarlas. Mira el tablero, prueba el robot en Programar y compara.</p>' : ""}${L.length ? `<h2>${guia ? "Cuidado" : q.listo ? "Todo conectado" : "Revisión"}</h2>${L.map((x, i) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}
+    ${(mis && mis.lec) || (!guia && q.listo && !(mis && mis.sinRevision)) ? '<button class="ir" data-ir="programar">Ir a ' + (mis && mis.lec ? "probar" : "programar") + "</button>" : ""}`;
 }
 function entraConectar() { cx.sel = null; cx.cable = -1; cx.msg = ""; cx.guia = []; ladoConectar($("#lado")); pintaTablero(); }
 const puntoEn = (e) => { const q = document.elementFromPoint(e.clientX, e.clientY), g = q && q.closest && q.closest("[data-pt]"); return g ? g.dataset.pt : null; };
@@ -71,3 +71,33 @@ document.addEventListener("pointermove", (e) => {
 });
 document.addEventListener("pointerup", (e) => { if (pantalla !== "conectar" || !cx.raton) return; const a = cx.raton, b = puntoEn(e); cx.raton = null; if (b && b !== a) unir(a, b); else if (b === a && cx.toca) { cx.sel = null; pintaTablero(); } });
 $("#hoja").addEventListener("keydown", (e) => { const g = e.target.closest && e.target.closest("[data-pt]"); if (pantalla !== "conectar" || !g || (e.key !== "Enter" && e.key !== " ")) return; e.preventDefault(); const id = g.dataset.pt; if (cx.sel && cx.sel !== id) unir(cx.sel, id); else { cx.sel = cx.sel ? null : id; pintaTablero(); } const q = document.querySelector(`[data-pt="${CSS.escape(id)}"]`); if (q) q.focus(); });
+
+/* ---------- El robot del estudiante: un cable por sensor, a la placa de sensores ---------- */
+/* Los puntos: cada sensor en el lugar del robot donde está, y los pines que los motores dejan libres */
+function puntosEnch(r) {
+  const P = new Map(), m = medidas(r), cm = (m.xf + m.xr) / 2, Z = 7.4, X = 250, Y = 318, pon = (id, x, y, nx, ny, t) => P.set(id, { id, x, y, nx, ny, t });
+  for (const o of ojosDe(r)) pon(o.id, X - Math.sin(o.a) * 178, Y - Math.cos(o.a) * 205, o.k === 0 || o.k === 4 ? 1 : -Math.sin(o.a) > 0 ? 1 : -1, 0, OJOS_R[o.k]);
+  for (const s of sensoresDe(r)) pon("s" + s.pin, X - s.y * 1500, Y - 66, 0, 1, { 2: r.sensores === 1 ? "abajo" : "izq.", 3: "der.", 4: "centro" }[s.pin]);
+  if (r.dist) { pon("trig", X - 26, Y + 40, 0, 1, "Trig"); pon("echo", X + 26, Y + 40, 0, 1, "Echo"); }
+  [...PINES, ...PINES_A].forEach((p, i) => { const f = i % 9, c = Math.floor(i / 9); pon("p" + p, 585 + c * 205, 128 + f * 52, -1, 0, nomPin(p)); }); return P;
+}
+const cortoS = (t) => t.replace("adelante", "adel.").replace(/izquierd[ao]/, "izq.").replace(/derech[ao]/, "der.").replace(" (distancia)", "").replace(/ del? (sensor de )?distancia/, "");
+function pintaEnch(r) {
+  const P = puntosEnch(r), E = r.ench, de = Object.fromEntries(Object.entries(E).map(([s, p]) => [p, s])), dis = (p) => PM.includes(p), col = (s) => COL_CABLE[[...enchufables(r)].indexOf(s) % COL_CABLE.length], X = 250, Y = 318, m = medidas(r), z = 12.5, cm = (m.xf + m.xr) / 2;
+  const cuerpo = `<g transform="translate(${X} ${Y})">${[1, -1].map((s) => ejesDe(r).map((e) => `<rect x="${s * (m.via / 2) * z - (m.aw * z) / 2}" y="${(cm - e - m.R) * z}" width="${m.aw * z}" height="${m.R * 2 * z}" rx="8" fill="#2a2d33"/>`).join("")).join("")}<path d="M${cerrar(m.H).map(([x, y]) => `${(-y * z).toFixed(1)} ${((cm - x) * z).toFixed(1)}`).join("L")}Z" fill="${r.color}" stroke="#14263f" stroke-width="4"/></g><text x="${X}" y="34" class="d">ADELANTE ↑</text>`;
+  const placa = `<rect x="552" y="60" width="430" height="548" rx="16" fill="#0b7f8e" stroke="#14263f" stroke-width="3"/><text x="767" y="96" class="n" style="font-size:19px">Placa de sensores</text>`;
+  const hilos = Object.entries(E).map(([s, p]) => { const a = P.get(s), b = P.get("p" + p); if (!a || !b) return ""; const d = `M${a.x} ${a.y}C${a.x + (a.nx || 0.4) * 110} ${a.y + a.ny * 90} ${b.x - 150} ${b.y} ${b.x} ${b.y}`; return `<g class="cab" data-saca="${s}"><path d="${d}" stroke="#fff" stroke-width="9"/><path d="${d}" stroke="${col(s)}" stroke-width="6"/></g>`; }).join("");
+  const pts = [...P.values()].map((q) => { const pin = q.id[0] === "p" ? +q.id.slice(1) : null, usa = pin != null ? de[pin] : E[q.id], no = pin != null && dis(pin), bajo = q.id[0] === "s", etq = pin != null ? (no ? "motores" : usa ? nomSensor(usa, r) : "libre") : "", lx = q.nx > 0 ? 24 : q.nx < 0 ? -24 : 0, c = bajo ? "#cfe1fb" : q.id[0] === "a" ? "#ffd9c9" : "#d3f0e2";
+    return `<g class="pt ench ${usa ? "uso" : ""} ${no ? "no" : ""} ${cx.sel === q.id ? "sel" : ""} ${cx.guia.includes(q.id) ? "guia" : ""}" data-pt="${q.id}" tabindex="${no ? -1 : 0}" role="button" aria-label="${pin != null ? `Pin ${q.t}: ${etq}` : mayus(nomSensor(q.id, r)) + (usa ? `, en el pin ${nomPin(usa)}` : ", sin enchufar")}"><circle class="t" cx="${q.x}" cy="${q.y}" r="24"/><circle class="c" cx="${q.x}" cy="${q.y}" r="${pin != null ? 12 : 15}" fill="${pin != null ? (no ? "#7b8f93" : usa ? col(usa) : "#ffe9a8") : usa ? col(q.id) : c}" stroke="#14263f" stroke-width="3"/>${pin != null ? `<text x="${q.x + 22}" y="${q.y + 6}" class="pin">${q.t}</text><text x="${q.x + 56}" y="${q.y + 5}" class="etq">${cortoS(etq)}</text>` : `<text x="${q.x + (q.ny ? 0 : lx)}" y="${q.y + (q.ny ? (bajo ? -22 : 34) : -20)}" class="sen" style="text-anchor:middle">${q.t}</text>`}</g>`; }).join("");
+  const F = enchufables(r).filter((s) => !E[s]).length, barra = cx.sel ? `<b>${cx.sel[0] === "p" ? "Pin " + nomPin(+cx.sel.slice(1)) : mayus(nomSensor(cx.sel, r))}</b>: ahora toca ${cx.sel[0] === "p" ? "un sensor" : "un pin libre"}.` : cx.msg ? `<span class="malo">${esc(cx.msg)}</span>` : !enchufables(r).length ? "Tu robot todavía no tiene sensores. Agrégalos en Diseñar." : F ? "Toca un sensor y luego un pin libre. Un solo cable le lleva energía y trae su aviso." : "Todos los sensores están enchufados. Toca uno para cambiarlo de pin.";
+  const h = $("#hoja"); h.innerHTML = `<div class="barraC"><p aria-live="polite">${barra}</p><span class="der">${F && !(mis && mis.sinRevision) ? `<button data-enchufa="1">Enchufar los que faltan (${F})</button>` : ""}<button data-deshacer="c" ${hist.c.length ? "" : "disabled"}>Deshacer</button><button data-vaciar="c" ${Object.keys(E).length ? "" : "disabled"}>Quitar todos</button></span></div><div class="tab3"><svg id="tablero" viewBox="0 0 ${TAB[0]} ${TAB[1]}" aria-label="Sensores y pines">${cuerpo}${placa}${hilos}<path id="hilo" fill="none"/>${pts}</svg></div>`;
+}
+function unirEnch(r, a, b) {
+  if (a[0] === "p" && b[0] !== "p") [a, b] = [b, a]; const e = { ...r.ench };
+  if (a === b) return pintaTablero(); if (a[0] === "p") cx.msg = "Esos son dos pines. Une un sensor con un pin."; else if (b[0] !== "p") { cx.sel = b; return pintaTablero(); } else if (PM.includes(+b.slice(1))) cx.msg = "Ese pin ya lo usan los motores. Escoge uno que diga «libre»."; else { const p = +b.slice(1), otro = Object.keys(e).find((s) => e[s] === p && s !== a); if (otro) { if (e[a]) e[otro] = e[a]; else delete e[otro]; } e[a] = p; return ponEnch(e); }
+  pintaTablero();
+}
+function ladoEnch(el, r) {
+  const q = revisar(r), sin = enchufables(r).some((s) => !r.ench[s]), guia = mis && mis.pasos, L = guia || (mis && mis.sinRevision) ? [] : q.listo ? [q.L[0], { e: "ok", t: enchufables(r).length ? "Todos los sensores están enchufados." : "Tu robot no lleva sensores.", p: [] }].slice(0, sin ? 1 : 2).concat(q.L.filter((x) => x.e !== "ok")) : q.L.filter((x) => x.e !== "ok"); cx.guia = guia ? siguientePaso().p || [] : cx.guia;
+  el.innerHTML = `${panelPasos("conectar")}${mis && mis.sinRevision ? '<h2>Busca las fallas</h2><p class="que">Aquí no hay revisión automática: te toca encontrarlas. Prueba el robot en Programar, mira qué sensor avisa en vivo y compara.</p>' : ""}${L.length ? `<h2>${q.listo && !sin ? "Listo para programar" : "Revisión"}</h2>${L.map((x) => `<button class="rev ${x.e}" data-rev="${x.p.join("|")}"><i>${ICO[x.e]}</i><span>${esc(x.t)}</span></button>`).join("")}` : ""}${guia ? "" : `<button class="ir" data-ir="programar">Ir a programar</button>`}`;
+}

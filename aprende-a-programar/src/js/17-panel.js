@@ -158,7 +158,7 @@ async function pintarEquipos(){
 }
 
 // Taller de Robots 3D (../taller-robots, 2.º BGU): usa las mismas cuentas. Sus lecciones están en ese juego (56-lecciones.js); aquí solo sus nombres para la tabla
-const LECS_TALLER=[['tr_energia','Circuito'],['tr_ruedas','Movimiento'],['tr_ver','Sensor IR'],['tr_memoria','Variables'],['tr_fallas','Fallas'],['tr_distancia','Distancia'],['tr_sumo','Estrategia']].map(([id,corto])=>({id,corto,curso:'2.º BGU '}));
+const LECS_TALLER=[['tr_ruedas','Movimiento'],['tr_ver','Infrarrojo abajo'],['tr_memoria','Variables'],['tr_pared','Infrarrojo arriba'],['tr_distancia','Distancia'],['tr_elegir','Cuál usar'],['tr_sumo','Estrategia'],['tr_energia','Circuito'],['tr_fallas','Fallas']].map(([id,corto])=>({id,corto,curso:'2.º BGU '}));
 const pTaller=g=>g&&g.resumen&&g.resumen.taller||null, usanTaller=gs=>(gs||[]).some(g=>pTaller(g)&&(Number(pTaller(g).mis)||LECS_TALLER.some(l=>g.resumen.apr&&l.id in g.resumen.apr)));
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
 // las lecciones de Cocina Bot (9.º) y Brawl Bots (10.º) solo salen si algún grupo ya tiene nota en ellas
@@ -173,7 +173,7 @@ function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cel=v=>{let t=String(v==null?'':v); if(/^[=+\-@]/.test(t)) t="'"+t; return /[;"\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t;};   // sin fórmulas: los nombres los escriben alumnos
   const lecs=pLecs(gs), tall=usanTaller(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 12)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 15)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
     for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }

@@ -4,6 +4,10 @@
 (no va dentro de «Aprende a programar»). Decidido por el profesor el 22-dic-2026: 2.º BGU, chasis listos con puntos donde encajan las
 piezas, conexiones y código para armarlo de verdad, archivo aparte con las mismas cuentas de grupo.
 
+**Rumbo desde el 27-dic-2026: los sensores.** El profesor pidió dejar de centrarse en el controlador y los motores. Lo que se aprende es para qué sirve cada sensor, cómo
+funciona y cuándo usarlo. Idea final: él pone un reto («el tuyo tiene que salir de un laberinto y seguir una línea») y cada grupo decide qué sensores lleva su robot, por ejemplo
+8 infrarrojos arriba y 2 abajo. Lo que diga distinto más abajo (cables guiados, 12 misiones, 7 lecciones) es de antes; vale la parte 7.
+
 **Regla principal del profesor: que haya diferencias.** Armado y código distintos tienen que dar resultados distintos y visibles.
 
 ## De dónde salen las diferencias
@@ -69,6 +73,23 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
    - **Dos juegos, una cuenta:** Code Island devuelve `estado.taller` sin tocarlo y deja su resumen en `estado.resRobo`; el Taller lo vuelve a subir. Si el grupo jugó antes de que
      existiera ese campo, el Taller lo calcula con `06-robo.js`. Si cambian las misiones o las lecciones de Code Island: `node tests/tabla_robo.js escribe` y `python build.py`.
    - Si se cambia el `id` o el `corto` de una lección, hay que cambiarlo también en `LECS_TALLER` (`../aprende-a-programar/src/js/17-panel.js`); `probar_cuentas.js` avisa.
+7. **Sensores, laberintos y navegación (27-dic-2026).**
+   - **Sensores:** hasta 8 infrarrojos arriba (2 puntos cada uno, uno cada 45°, con alcance de 5 a 25 cm), de 0 a 3 abajo y el ultrasónico. Arriba y abajo valen la misma regla: si la luz
+     regresa, el pin da BAJA. El infrarrojo no ve paredes negras; el ultrasónico sí.
+   - **Conectar el robot propio** es un cable por sensor hacia una placa de sensores (`ench` en el robot: sensor → pin); motores, controlador y batería ya vienen conectados. El tablero completo queda
+     en las lecciones «Energía y órdenes» y «Encontrar la falla». Un robot guardado antes conserva los pines de sus sensores (`enchDeCables`) y los códigos `TR1` anteriores se abren igual.
+   - **Tres programas por robot:** línea (`prog`), laberinto (`lab`) y sumo (`sumo`).
+   - **Laberintos** (`30-pistas.js`): se arman con un número y siempre salen iguales (`lab:27`; `lin:27` es con línea al final), así el profesor dicta uno para todo el curso. Todas las paredes están unidas:
+     seguir una pared siempre saca. Dos robots de ejemplo, Topo (infrarrojos a la derecha) y Murciélago (ultrasónico adelante e infrarrojos a la izquierda).
+   - **15 retos** en tres filas del mapa: abajo (gira y detente, el robot ve, sigue la línea, no la pierdas, el robot confundido), arriba (frena antes de chocar, dobla en el pasillo, sal del laberinto,
+     la pared invisible, laberinto y línea) y competir (carrera, borde, buscar, empujar, combate). La fila de competir se abre al terminar «Sigue la línea».
+   - **9 lecciones:** se suman «Ver paredes» (`tr_pared`) y «Escoger el sensor» (`tr_elegir`); circuitos y fallas pasan al final. Las notas anteriores se conservan.
+   - **Navegación como Code Island** (`67-mapa.js`): inicio, mapa de retos y un solo botón «← …» arriba a la izquierda que dice a dónde lleva (la flecha «atrás» del navegador hace lo mismo). Pestañas: Retos,
+     Mi robot, Competir y Aprende. Dentro de un reto solo se ven sus pasos: Diseñar → Conectar → Programar.
+   - **Aspecto propio (29-dic-2026; el profesor pidió seguir con este estilo en todas las pantallas):** mesa de taller. Base de corte azul, hojas de plano con cinta de papel, naranja de herramienta y letra de plantilla
+     en los títulos (`letra-titulos.css`, Saira Stencil One, licencia OFL). No cambian los bloques (`comun/`) ni la navegación. `robot.webp` es una captura del propio juego.
+     `miniArena` dibuja la maqueta de cada reto con los datos de la simulación: cerrado es un plano de líneas, abierto toma color.
+   - **Contador de cuadros:** el estudiante no lo ve. El profesor lo abre con `#pc` al final de la dirección, en Mi robot, Programar o Competir.
 
 ## Aspecto (pedido del 25-dic-2026)
 
@@ -94,13 +115,13 @@ piezas, conexiones y código para armarlo de verdad, archivo aparte con las mism
     python build.py                      → dist/taller-robots.html
     node tests/probar_taller.js          simulación
     node tests/probar_piezas.js          dibujo de todas las piezas
-    node tests/probar_misiones.js        conexiones y las 8 primeras misiones con su solución
-    node tests/probar_sumo.js            sumo, sensor de distancia, misiones 9 a 12 y robots compartidos
+    node tests/probar_misiones.js        conexiones, retos de sensores y laberintos con su solución
+    node tests/probar_sumo.js            sumo, sensor de distancia, retos de sumo y robots compartidos
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
-    node tests/probar_aprende.js         los 28 ejercicios con su solución, textos y nota
+    node tests/probar_aprende.js         los 36 ejercicios con su solución, textos y nota
     node tests/probar_cuentas.js         dos PC, Code Island y el panel con las mismas cuentas (servidor en memoria)
     node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,piezas,carrera,sumo,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 **`tests/soluciones.js` y `tests/soluciones-aprende.js` son privados:** tienen las respuestas de las misiones y de los ejercicios y no se suben (están en `.gitignore`). Los guarda el profesor; sin ellos, las pruebas que los usan avisan y no corren.

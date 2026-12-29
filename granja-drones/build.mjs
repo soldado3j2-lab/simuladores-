@@ -3,8 +3,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const leer = (f) => readFileSync(new URL(f, import.meta.url), "utf8");
 const partes = {
   LETRA: leer("../aprende-a-programar/src/css/letra.css"), ESTILO: leer("src/estilo.css"),
-  JS: ["motor/codigo.js", "motor/mundo3d.js", "motor/banco.js", "motor/maquetas.js", "src/misiones.js", "src/taller.js", "src/biomas.js", "src/bloques.js", "src/kit.js", "src/granja.js", "src/fauna.js", "src/juego.js", "src/ayudas.js", "src/placa.js", "src/cable.js", "src/mesa.js", "src/memoria.js", "src/protoboard.js", "src/maquetas.js", "src/mimesa.js", "src/repasos.js", "src/arranque.js"].map(leer).join("\n"),
+  JS: ["motor/codigo.js", "motor/mundo3d.js", "motor/banco.js", "motor/maquetas.js", "src/misiones.js", "src/taller.js", "src/biomas.js", "src/bloques.js", "src/kit.js", "src/granja.js", "src/fauna.js", "src/juego.js", "src/ayudas.js", "src/placa.js", "src/cable.js", "src/mesa.js", "src/memoria.js", "src/protoboard.js", "src/maquetas.js", "src/mimesa.js", "src/repasos.js", "src/paginas.js", "src/arranque.js"].map(leer).join("\n"),
 };
+/* Las fotos de las tarjetas van adentro del archivo */
+partes.JS = `const FOTOS_P = ${JSON.stringify(Object.fromEntries(["tapa", "m1", "m2", "m3", "m4", "m5", "m6", "m7", "m8", "selva", "sabana", "pantano"].map((k) => [k, "data:image/webp;base64," + readFileSync(new URL(`src/img/${k}.webp`, import.meta.url)).toString("base64")])))};\n` + partes.JS;
 /* El Banco apaga las sombras con más de 300 objetos; aquí el límite sube. Si la PC es lenta, el medidor del motor las apaga igual. */
 const limite = "def.objetos.length > 300";
 if (partes.JS.split(limite).length !== 2) throw new Error("mundo3d.js cambió: buscar dónde está ahora el límite de 300 objetos");
@@ -26,7 +28,7 @@ const profe = [
   ['CLAVE = "granjaDrones.v2"', 'CLAVE = "granjaDrones.profesor"'],
   ["const hecho = (q) =>", "guardado.aprendidas = TODAS.map((u, i) => i); guardado.ganadas = TODAS.flatMap((u) => u.ejercicios.map((q) => q.id)); guardado.monedas = 9999;\nconst hecho = (q) =>"],
   ['<button id="pSig"${acabada ? "" : " disabled"}>', '<button id="pSig">'],
-  ["<span>Granja de drones</span></h1>", "<span>Granja de drones · Profesor</span></h1>"], ["<title>Granja de drones</title>", "<title>Granja de drones · Profesor</title>"],
+  ['TITULO_JUEGO = "Granja de drones"', 'TITULO_JUEGO = "Granja de drones · Profesor"'], ["<title>Granja de drones</title>", "<title>Granja de drones · Profesor</title>"],
   ["</script></body>", `</script><script>const SOLUCIONES = ${JSON.stringify(SOL ? { ...SOL.nuevas, u4e: SOL.u4e } : {})};\n${leer("src/profesor.js")}</script></body>`],
 ].reduce((t, [a, b]) => { if (t.split(a).length !== 2) throw new Error("Versión del profesor: no encuentro una sola vez " + a); return t.replace(a, () => b); }, html);
 writeFileSync(new URL("granja-profesor.html", import.meta.url), profe);

@@ -85,13 +85,9 @@ function pintarRepaso() {
 }
 $("#rCuerpo").onclick = (e) => {
   const b = e.target.closest("[data-r]"); if (!b) return; const r = b.dataset.r, t = turnoR, q = t.faltan[0];
-  if (r === "otra") { repasar(t.n); return; } if (r === "ver") { $("#repaso").close(); $("#mapa").close(); abrir(`u${q.u + 1}-0`); return; }
+  if (r === "otra") { repasar(t.n); return; } if (r === "ver") { $("#repaso").close(); abrir(`u${q.u + 1}-0`); return; }
   /* La que falla vuelve al final, hasta que salga bien */
   if (r === "sig") { t.faltan.shift(); if (t.lista[t.dada] !== q.o[0]) t.faltan.push({ ...q, vuelve: true }); otraPregunta(); return; }
   if (t.dada !== undefined) return; t.dada = +r; const bien = t.lista[t.dada] === q.o[0]; if (bien && !q.vuelve) t.bien++; sonar(bien ? "bloque" : "sensor"); pintarRepaso();
 };
-/* En «Unidades», la ruta va por módulos y cada uno termina con su repaso */
-const cabezaModulo = (i) => { const n = moduloDe(i); return n >= 0 && MODULOS[n].unidades[0] === i ? `<h3 class="modulo">Módulo ${n + 1}. ${MODULOS[n].nombre}</h3>` : ""; };
 const pieModulo = (i) => { const n = moduloDe(i); if (n < 0 || MODULOS[n].unidades.at(-1) !== i) return ""; const c = !completo(n), h = guardado.repasos.includes(n); return `<p class="repaso${h ? " hecho" : ""}"><button data-repaso="${n}"${c ? " disabled" : ""}>Repaso del módulo ${n + 1}</button> ${h ? "Hecho. Puedes repetirlo cuando quieras." : c ? "Se abre al pasar el módulo." : `6 preguntas · ${PAGO_REPASO} monedas`}</p>`; };
-$("#lista").addEventListener("click", (e) => { const b = e.target.closest("[data-repaso]"); if (b && !corriendo) repasar(+b.dataset.repaso); });
-$("#repaso").addEventListener("close", () => { if ($("#mapa").open) mapaUnidades(); });
