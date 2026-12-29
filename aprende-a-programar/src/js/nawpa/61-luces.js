@@ -22,6 +22,7 @@ async function glInicia(){
   NGL.R=R; NGL.fija=pide==='1'; R.canvas.id='nwGL'; const C=()=>new PIXI.Container();
   const imgs=await Promise.all(NW_CAPAS.map(k=>new Promise((si,no)=>{ const im=new Image(); im.onload=()=>si(im); im.onerror=no; im.src=ILUS['ley_cantuna_plaza_'+k.n]; })));
   NGL.fondos=imgs.map(im=>{ const s=new PIXI.TilingSprite({texture:PIXI.Texture.from(im),width:W,height:NW_ALTO}); s.tileScale.set(NW_ALTO/im.height); return s; });
+  NGL.fondosT=NGL.fondos.map(s=>s.texture);
   NGL.suave=PIXI.Texture.from(glPinta(128,128,g=>{ const d=g.createRadialGradient(64,64,0,64,64,64); d.addColorStop(0,'rgba(255,255,255,1)'); d.addColorStop(.35,'rgba(255,255,255,.55)'); d.addColorStop(.7,'rgba(255,255,255,.14)'); d.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=d; g.fillRect(0,0,128,128); }));
   NGL.nube=PIXI.Texture.from(glPinta(512,160,g=>{ for(let k=0;k<26;k++){ const x=70+nwRnd(k,1,1)*372, y=60+nwRnd(k,2,2)*50, r=26+nwRnd(k,3,3)*38, d=g.createRadialGradient(x,y,0,x,y,r); d.addColorStop(0,'rgba(255,255,255,.2)'); d.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=d; g.fillRect(0,0,512,160); } }));
   NGL.rayo=PIXI.Texture.from(glPinta(64,256,g=>{ const d=g.createLinearGradient(0,0,64,0); d.addColorStop(0,'rgba(255,255,255,0)'); d.addColorStop(.5,'rgba(255,255,255,1)'); d.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=d; g.fillRect(0,0,64,256); g.globalCompositeOperation='destination-in'; const v=g.createLinearGradient(0,0,0,256); v.addColorStop(0,'#000'); v.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=v; g.fillRect(0,0,64,256); }));
@@ -35,8 +36,8 @@ async function glInicia(){
     vertex:`in vec2 aPosition; out vec2 vTextureCoord; out vec2 vLuz; uniform vec4 uInputSize; uniform vec4 uOutputFrame; uniform vec4 uOutputTexture;
       void main(){ vec2 p=aPosition*uOutputFrame.zw+uOutputFrame.xy; p.x=p.x*(2.0/uOutputTexture.x)-1.0; p.y=p.y*(2.0*uOutputTexture.z/uOutputTexture.y)-uOutputTexture.z; gl_Position=vec4(p,0.0,1.0); vTextureCoord=aPosition*(uOutputFrame.zw*uInputSize.zw); vLuz=aPosition; }`,
     fragment:`in vec2 vTextureCoord; in vec2 vLuz; out vec4 finalColor; uniform sampler2D uTexture; uniform sampler2D uLuz;
-      void main(){ vec4 c=texture(uTexture,vTextureCoord); vec3 l=mix(texture(uLuz,vLuz).rgb,vec3(1.0),${claro}); finalColor=vec4(c.rgb*l,c.a); }`}),resources:{uLuz:NGL.luzT.source}}); NGL.filtro=filtro('0.0'); NGL.filtroP=filtro('0.6');
-  NGL.mundo.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.entS.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.mundo.addChild(NGL.fach,NGL.piso);
+      void main(){ vec4 c=texture(uTexture,vTextureCoord); vec3 l=mix(texture(uLuz,vLuz).rgb,vec3(1.0),${claro}); finalColor=vec4(c.rgb*l,c.a); }`}),resources:{uLuz:NGL.luzT.source},resolution:'inherit'}); NGL.filtro=filtro('0.0'); NGL.filtroP=filtro('0.6');
+  NGL.mundo.filterArea=new PIXI.Rectangle(0,0,W,H); NGL.entS.filterArea=new PIXI.Rectangle(0,0,W*DPR,H*DPR); NGL.mundo.addChild(NGL.fach,NGL.piso);
   NGL.estrellas=C(); for(let s=0;s<70;s++){ const e=new PIXI.Sprite(NGL.suave); e.anchor.set(.5); e.position.set(nwRnd(s,1,1)*W,nwRnd(s,2,2)*300); e.scale.set(.03+nwRnd(s,3,3)*.05); NGL.estrellas.addChild(e); }
   NGL.luna=C(); { const h=new PIXI.Sprite(NGL.suave); h.anchor.set(.5); h.scale.set(3.4); h.alpha=.5; h.tint=0xfff0c8; h.blendMode='add'; const l=new PIXI.Sprite(PIXI.Texture.from(glPinta(140,140,g=>{ g.scale(2,2); g.fillStyle='#fff3d2'; g.beginPath(); g.arc(35,35,33,0,7); g.fill(); g.fillStyle='rgba(214,190,140,.45)'; for(const [x,y,r] of [[25,27,7],[47,45,5],[40,23,3.5],[24,48,4]]){ g.beginPath(); g.arc(x,y,r,0,7); g.fill(); } }))); l.anchor.set(.5); l.scale.set(.5); NGL.luna.addChild(h,l); NGL.luna.position.set(640,96); }
   NGL.sol=new PIXI.Sprite(NGL.suave); NGL.sol.anchor.set(.5); NGL.sol.scale.set(6); NGL.sol.tint=0xffb95a; NGL.sol.blendMode='add'; NGL.sol.position.set(600,330);
@@ -45,7 +46,7 @@ async function glInicia(){
   for(let k=0;k<5;k++){ const r=new PIXI.Sprite(NGL.rayo); r.anchor.set(.5,0); r.rotation=.42; r.scale.set(1.2+nwRnd(k,6,6)*2,2.6); r.x=80+k*190; r.y=-60; r.blendMode='add'; r.tint=0xffe9b8; NGL.rayos.addChild(r); }
   for(let k=0;k<34;k++){ const q=new PIXI.Sprite(NGL.suave); q.anchor.set(.5); q.blendMode='add'; q.k=k; NGL.polvo.addChild(q); }
   NGL.raiz.addChild(NGL.cielo,NGL.fondos[2],NGL.niebla,NGL.rayos,NGL.mundo,NGL.entS,NGL.brillos,NGL.polvo);
-  R.canvas.addEventListener('webglcontextlost',()=>glApaga('se perdió el contexto')); canvas.before(R.canvas); $('nwMarco').classList.add('gl'); NGL.ok=true;
+  R.canvas.addEventListener('webglcontextlost',()=>glApaga('se perdió el contexto')); canvas.before(R.canvas); $('nwMarco').classList.add('gl'); NGL.ok=true; nwNitidez(true);
 }
 function glPinta(w,h,f){ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d')); return c; }
 
@@ -57,17 +58,17 @@ function glSuave(cont,i,x,y,r,c,a){ let s=cont.children[i]; if(!s){ s=new PIXI.S
 const glSobran=(cont,n)=>{ for(let i=n;i<cont.children.length;i++) cont.children[i].visible=false; };
 
 /* ---------- el piso: trozos de 8 x 8 casillas que solo se repintan si cambian ---------- */
-const GL_N=8, GL_M=26;
+const GL_N=8, GL_M=30, nwCasX=(c,r)=>GW*T<W&&(c<0||c>=GW)?(grid[r][c<0?0:GW-1]==='.'?'.':'#'):(grid[r][c]||'.');   // arena más angosta que la pantalla: a los lados se repite la orilla
 function glPiso(){
   if(NGL.pisoDe!==grid){ for(const t of NGL.trozos.values()) t.s.destroy({texture:true,textureSource:true}); NGL.trozos.clear(); NGL.piso.removeChildren(); NGL.pisoDe=grid; }
   for(const t of NGL.trozos.values()) t.s.visible=false;
-  const z=NGL.zoom, k0=c=>Math.floor(c/GL_N), a=Math.max(0,k0(nwColX(camX))), b=Math.min(k0(GW-1),k0(nwColX(camX+W/z))), e=Math.max(0,k0(nwColX(camY))), f=Math.min(k0(GH-1),k0(nwColX(camY+H/z)));
+  const z=NGL.zoom, k0=c=>Math.floor(c/GL_N), an=GW*T<W, a=an?k0(nwColX(camX)):Math.max(0,k0(nwColX(camX))), b=an?k0(nwColX(camX+W/z)):Math.min(k0(GW-1),k0(nwColX(camX+W/z))), e=Math.max(0,k0(nwColX(camY))), f=Math.min(k0(GH-1),k0(nwColX(camY+H/z)));
   for(let j=e;j<=f;j++) for(let i=a;i<=b;i++){
-    let cl=''; for(let r=j*GL_N;r<Math.min(GH,(j+1)*GL_N);r++) cl+=grid[r].slice(i*GL_N,(i+1)*GL_N).join('');
-    let t=NGL.trozos.get(i+','+j); if(!t){ t={}; NGL.trozos.set(i+','+j,t); }
+    let cl=''; for(let r=j*GL_N;r<Math.min(GH,(j+1)*GL_N);r++) for(let c=i*GL_N;c<(i+1)*GL_N;c++) cl+=nwCasX(c,r);
+    let t=NGL.trozos.get(i+','+j); if(!t){ t={}; NGL.trozos.set(i+','+j,t); } if(t.dpr!==DPR){ t.dpr=DPR; t.cl=null; t.cv=null; }
     if(t.cl!==cl){ const lado=GL_N*T+2*GL_M, vacio=!/[#▒▓]/.test(cl); if(!t.s||!vacio){ const cv=t.cv||(t.cv=glPinta(vacio?1:lado*DPR,vacio?1:lado*DPR,()=>{})); if(!vacio&&cv.width===1){ cv.width=cv.height=lado*DPR; }
         const g=cv.getContext('2d'), o=ctx; ctx=g; g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,cv.width,cv.height); g.setTransform(DPR,0,0,DPR,(GL_M-i*GL_N*T)*DPR,(GL_M-j*GL_N*T)*DPR);
-        if(!vacio) for(let r=Math.min(GH,(j+1)*GL_N)-1;r>=j*GL_N;r--) for(let c=i*GL_N;c<Math.min(GW,(i+1)*GL_N);c++){ const ch=grid[r][c]; if(ch==='#'||ch==='▒'||ch==='▓') nwCasilla(ch,c*T,r*T,c,r); }
+        if(!vacio) for(let r=Math.min(GH,(j+1)*GL_N)-1;r>=j*GL_N;r--) for(let c=i*GL_N;c<(i+1)*GL_N;c++){ const ch=nwCasX(c,r); if(ch==='#'||ch==='▒'||ch==='▓') nwCasilla(ch,c*T,r*T,c,r); }
         ctx=o; if(t.s) t.s.destroy({texture:true,textureSource:true}); t.s=new PIXI.Sprite(PIXI.Texture.from(cv,true)); t.s.position.set(i*GL_N*T-GL_M,j*GL_N*T-GL_M); t.s.scale.set(1/DPR); NGL.piso.addChild(t.s); } else t.s.alpha=0;
       t.cl=cl; if(!vacio) t.s.alpha=1; }
     t.s.visible=true;
@@ -102,13 +103,13 @@ drawWorld=function(){
   if(!NGL.ok||!level) return nwPinta2D();
   try{ glCuadro(); }catch(e){ glApaga(e); nwPinta2D(); }
 };
-function glApaga(e){ if(!NGL.ok) return; console.warn('Sigue sin tarjeta gráfica:',e); NGL.ok=NGL.pinta=false; NGL.zoom=1; ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); $('nwMarco').classList.remove('gl'); NGL.R.canvas.remove(); }
+function glApaga(e){ if(!NGL.ok) return; console.warn('Sigue sin tarjeta gráfica:',e); NGL.ok=NGL.pinta=false; NGL.zoom=1; ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); $('nwMarco').classList.remove('gl'); NGL.R.canvas.remove(); nwNitidez(false); }
 function glCuadro(){
-  const L=nwLuz(), amb=NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?NW_AMB.alba:NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
+  const L=nwLuz(), amb=NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?NW_AMB.alba:nwMu()&&NW_AMBMU[level.id]||NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
   let sx=0, sy=0; if(shakeAmt>.3){ sx=(Math.random()-.5)*shakeAmt; sy=(Math.random()-.5)*shakeAmt; shakeAmt*=.88; } else shakeAmt=0;
   /* fondos */
   const sube=Math.max(0,WH-H/z-camY), px=v=>Math.round(v*DPR)/DPR, bajo=level.vertical?330:170;
-  NW_CAPAS.forEach((k,i)=>{ const s=NGL.fondos[i]; s.tint=L.capa?nwHex(L.capa):0xffffff; s.tilePosition.x=px(-camX*k.v); s.y=px(i?H-NW_ALTO+Math.min(sube*k.vy,bajo*(i>1?1:.55))+(i>1?(L.dy||0):(L.dy||0)*.35):H-NW_ALTO+Math.min(sube*k.vy,60)); });
+  NW_CAPAS.forEach((k,i)=>{ const s=NGL.fondos[i], m=nwMu()?nwFondo(i):null; s.texture=m?(m.tx||(m.tx=PIXI.Texture.from(m))):NGL.fondosT[i]; s.tint=L.capa&&!m?nwHex(L.capa):0xffffff; s.tilePosition.x=px(-camX*k.v); s.y=px(i?H-NW_ALTO+Math.min(sube*k.vy,bajo*(i>1?1:.55))+(i>1?(L.dy||0):(L.dy||0)*.35):H-NW_ALTO+Math.min(sube*k.vy,60)); });
   NGL.estrellas.visible=NGL.luna.visible=!!L.luna; NGL.sol.visible=!!L.sol; if(L.luna) NGL.estrellas.children.forEach((e,s)=>{ e.alpha=.35+.55*Math.abs(Math.sin(frame*.02+s)); });
   /* neblina, rayos y polvo: la vida del aire */
   NGL.niebla.visible=NGL.polvo.visible=NGL.fino; NGL.rayos.visible=NGL.fino&&(!L.luna);
@@ -116,9 +117,9 @@ function glCuadro(){
     NGL.rayos.children.forEach((r,k)=>{ r.alpha=(L.sol?.17:.1)*(.6+.4*Math.sin(frame*.008+k*2)); });
     NGL.polvo.children.forEach(q=>{ const k=q.k, br=L.brasas||NAW.jefe, v=br?-(.5+k%5*.16):-.08-k%4*.04, h=H+60; q.x=((k*137+frame*(.12+k%3*.08)-camX*.9)%(W+40)+W+40)%(W+40)-20+Math.sin(frame*.02+k)*12; q.y=((k*71+frame*v-camY*.9)%h+h)%h-20; q.scale.set((br?.07:.05)+k%4*.018); q.tint=br?0xff8a3a:L.luna?0xaeb6ff:0xfff0c0; q.alpha=(br?.9:.5)*(.5+.5*Math.sin(frame*.05+k*1.7)); }); }
   /* mundo */
-  for(const c of cont){ c.scale.set(z); c.position.set((-Math.round(camX)+sx)*z,(-Math.round(camY)+sy)*z); }
+  for(const c of cont){ c.scale.set(z); c.position.set((-px(camX)+sx)*z,(-px(camY)+sy)*z); }
   glFachada(); glPiso();
-  const o=ctx; ctx=NGL.ectx; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,NGL.ent.width,NGL.ent.height); ctx.setTransform(DPR*z,0,0,DPR*z,0,0); NGL.pinta=true; ctx.save(); ctx.translate(-Math.round(camX)+sx,-Math.round(camY)+sy); nwCosas(L); ctx.restore(); NGL.pinta=false; ctx=o; NGL.entT.source.update();
+  const o=ctx; ctx=NGL.ectx; ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,NGL.ent.width,NGL.ent.height); ctx.setTransform(DPR*z,0,0,DPR*z,0,0); NGL.pinta=true; ctx.save(); ctx.translate(-px(camX)+sx,-px(camY)+sy); nwCosas(L); ctx.restore(); NGL.pinta=false; ctx=o; NGL.entT.source.update();
   /* luz */
   if(amb){ const p=nwYo(); NGL.luces.push({x:(nwCx(p)-camX)*z,y:(nwCy(p)-camY)*z,r:190*z,c:0xffe2b0,a:.34,solo:true});
     NGL.luzF.tint=(Math.round(amb[0]*255)<<16)|(Math.round(amb[1]*255)<<8)|Math.round(amb[2]*255); NGL.luces.forEach((l,i)=>glSuave(NGL.luzP,i,l.x/4,l.y/4,l.r*1.5/4,l.c,Math.min(1,l.a*1.35))); glSobran(NGL.luzP,NGL.luces.length); NGL.R.render({container:NGL.luzC,target:NGL.luzT,clear:true}); }
@@ -128,7 +129,7 @@ function glCuadro(){
   /* encima, en el lienzo de siempre: regla, números y marcador */
   ctx.clearRect(0,0,W,H); if(NAW.modo!=='juego'&&NAW.modo!=='final'){ ctx.save(); ctx.translate(-Math.round(camX),-Math.round(camY)); nwRegla(); ctx.restore(); nwNumeros(); } if(z===1) nwHud();
   /* si la computadora no alcanza, apaga adornos antes de que se note */
-  const t=performance.now(), d=t-(NGL.t0||t); NGL.t0=t; if(d<200) NGL.lento=NGL.lento*.98+d*.02; if(NGL.fino&&NGL.lento>27&&frame-(NGL.f0??=frame)>240){ NGL.fino=false; NGL.f0=frame; NGL.lento=0; NGL.R.resolution=1; NGL.R.resize(W,H); }
+  const t=performance.now(), d=t-(NGL.t0||t); NGL.t0=t; if(d<200) NGL.lento=NGL.lento*.98+d*.02; if(NGL.fino&&NGL.lento>27&&frame-(NGL.f0??=frame)>240){ NGL.fino=false; NGL.f0=frame; NGL.lento=0; nwNitidez(false); }
   else if(!NGL.fino&&NGL.lento>30&&frame-NGL.f0>300&&NAW.modo!=='final'&&!NGL.fija) glApaga('va lento');
 }
 

@@ -232,6 +232,14 @@ def construir_nawpa():
     if html.count(clave) != 1:
         sys.exit("Ñawpa: no encontré la clave de guardado (03-almacenamiento.js)")
     html = html.replace(clave, "const SKEY='nawpa_borrador_v1';")
+    ancho = "const T=40, COLS=20, ROWS=12, W=COLS*T, H=ROWS*T;"
+    if html.count(ancho) != 1:
+        sys.exit("Ñawpa: no encontré las medidas del escenario (01-configuracion.js)")
+    html = html.replace(ancho, "const T=40, COLS=20, ROWS=12, H=ROWS*T; let W=COLS*T;")   # el ancho cambia con la ventana (63-ambiente.js)
+    nitidez = "const DPR=Math.min(2,window.devicePixelRatio||1);"
+    if html.count(nitidez) != 1:
+        sys.exit("Ñawpa: no encontré la nitidez del escenario (10-motor.js)")
+    html = html.replace(nitidez, "let DPR=Math.min(2,window.devicePixelRatio||1);")   # con tarjeta gráfica sube al tamaño real de la pantalla (nwNitidez en 63-ambiente.js)
     propios = [leer(f"js/nawpa/{f.name}")[len(STRICT):] for f in sorted((SRC / "js" / "nawpa").glob("*.js"))]
     marca = "</script>\n</body>"
     if html.count(marca) != 1:

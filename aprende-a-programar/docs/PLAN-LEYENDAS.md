@@ -297,6 +297,22 @@ Grupo aparte de las leyendas (`ley:2`), porque **esto sí pasó**. Se juega con 
 - **Fuentes:** [Wikipedia](https://en.wikipedia.org/wiki/Battle_of_Pichincha), [Primicias, la batalla](https://primicias.ec/noticias/sociedad/batalla-pichincha-24mayo-panecillo-templo-patria), [Primicias, Calderón](https://primicias.ec/noticias/firmas/abdon-calderon-heroe-mito-realidad), [El Universo, Calderón](https://www.eluniverso.com/noticias/politica/las-dos-muertes-de-abdon-calderon-nota), [El Diario, mujeres](https://www.eldiario.ec/ecuador/mujeres-independencia-batalla-pichincha-ecuador-22052025/)
 - **Ojo con la prueba:** no correr más de dos partes a la vez; el jugador automático tiene límite de tiempo y con la máquina cargada da fallos falsos.
 
+### Identidad visual (MUESTRA, un nivel por leyenda: lc1, gc1 y pb2)
+
+Falta el visto bueno del profesor. Archivos: `62-materiales.js`, `63-ambiente.js`, `64-mapa.js`.
+
+| Leyenda | Material | Hora | Piezas del mapa |
+|---|---|---|---|
+| Cantuña | piedra tallada y madera de obra | día (la noche llega con la leyenda) | piedras |
+| El gallo | cal, hierro forjado, papel picado y focos | atardecer con fiesta | tejas |
+| Pichincha | tierra, paja y lona | madrugada con neblina | banderines de lona |
+
+- La lista `NW_MUESTRA` dice qué niveles llevan los materiales nuevos. El mapa, los íconos, la pantalla completa y la pieza que cae al ganar ya valen para todos.
+- Las texturas se pintan una vez con código y se guardan. La luz viene de arriba a la derecha, como en los fondos del profesor.
+- El escenario mide de 800 a 1040 de ancho según la ventana (`W` cambia; en `build.py` pasa de `const` a `let`). Una arena más angosta queda al centro.
+- Con tarjeta gráfica se dibuja al tamaño real de la pantalla; sin ella, o si va lento, a tamaño normal (`nwNitidez`).
+- Los fondos del Gallo (atardecer) y de Pichincha (pajonal) son provisionales: parten de los de Cantuña o se pintan con código, hasta tener los del profesor.
+
 ## 8. Qué hace falta del profesor
 
 1. Jugar el borrador y decir qué nivel aburre, cuál es muy difícil y cómo se siente el salto.

@@ -21,18 +21,17 @@ nwBoton('Pista','nw-osc',()=>nwPista(),'nwPie'); nwBoton('▶ Probar (P)','nw-or
 function nwVer(id){ for(const s of ['nwMapa','nwCuento','nwJuego']) $(s).classList.toggle('on',s===id); show(id==='nwJuego'?'level':'map'); }
 
 /* ---------- la obra: cada nivel ganado es una piedra; la última siempre falta ---------- */
-const NW_LEYES=[['Cantuña','📜 La revancha: programa tú al diablo'],['El gallo de la Catedral','🪶 La revancha: programa tú al gallo'],['Historia: la batalla de Pichincha','📯 El simulacro: programa tú el cañón']];
+const NW_LEYES=[['Cantuña','La revancha: programa tú al diablo','martillo'],['El gallo de la Catedral','La revancha: programa tú al gallo','pluma'],['Historia: la batalla de Pichincha','El simulacro: programa tú el cañón','corneta']];
 /* lo que cambia con cada leyenda */
 const NW_DICE=[{jefe:'diablo',arma:'martillo',sigue:'Una piedra más para la obra.',salto:''},{jefe:'gallo',arma:'bastón',sigue:'El gallo te está mirando…',salto:'; otra vez en el aire, planear'},{jefe:'cañón',arma:'sable',sigue:'Un tramo menos para llegar a Quito.',salto:'; pegado a la roca seca, saltar de pared en pared'}], nwDice=()=>NW_DICE[level.ley||0];
 function nwMapa(cual){
-  if(typeof cual==='number') NAW.ley=cual; const ley=NAW.ley||0; $('nwLeyes').innerHTML=''; NW_LEYES.forEach(([t],i)=>nwBoton(t,'nw-ley'+(i===ley?' on':''),()=>nwMapa(i),'nwLeyes')); let num=0;
-  playing=false; NAW.modo='mapa'; keysDown.clear(); const S=store.nwSoles||{}, m=$('nwMuro'); m.innerHTML='';
-  LEVELS.forEach((lv,i)=>{ if((lv.ley||0)!==ley) return; num++; const ok=store.done[lv.id], n=stars=>lv.map.join('').split('*').length-1, t=n(), dato=lv.jefeNw?(ok?'¡Vencido!':'Jefe'):`${ok?'✓ ':''}${S[lv.id]||0} de ${t} soles${ok?` · ${nwCuantas(lv)} de ${nwTotal(lv)} medallas`:''}`;
-    if(lv.revancha){ const b=$('nwRev'); b.innerHTML=NW_LEYES[ley][1]; b.onclick=()=>nwAbre(i); return; }
-    const b=document.createElement('button'); b.className='piedra'+(lv.jefeNw?' hueco':''); b.innerHTML=`<i>${num}</i><span>${lv.title}</span><em>${lv.mec}</em><u>${dato}</u>`; b.onclick=()=>nwAbre(i); m.append(b); });
-  nwVer('nwMapa');
+  if(typeof cual==='number') NAW.ley=cual; const ley=NAW.ley||0; $('nwLeyes').innerHTML=''; NW_LEYES.forEach(([t,,ic],i)=>nwBoton(nwIco(ic)+t,'nw-ley'+(i===ley?' on':''),()=>nwMapa(i),'nwLeyes')); let num=0;
+  playing=false; NAW.modo='mapa'; keysDown.clear(); const S=store.nwSoles||{}, m=$('nwMuro'); m.innerHTML=''; $('nwMapa').dataset.ley=ley;
+  LEVELS.forEach((lv,i)=>{ if((lv.ley||0)!==ley) return; num++; const ok=store.done[lv.id], n=stars=>lv.map.join('').split('*').length-1, t=n(), dato=lv.jefeNw?(ok?'¡Vencido!':'Jefe'):`${nwIco('soles')}${S[lv.id]||0} de ${t} soles${ok?`<b class="med"> · ${nwCuantas(lv)} de ${nwTotal(lv)} medallas</b>`:''}`;
+    if(lv.revancha){ const b=$('nwRev'); b.innerHTML=nwIco(NW_LEYES[ley][2])+NW_LEYES[ley][1]; b.onclick=()=>nwAbre(i); return; }
+    const b=document.createElement('button'); b.className='piedra'+(lv.jefeNw?' hueco':'')+(ok?' hecho':''); b.innerHTML=`<i>${num}</i><span>${lv.title}</span><em>${lv.mec}</em><u>${dato}</u>`; b.onclick=()=>nwAbre(i); m.append(b); });
+  nwVer('nwMapa'); nwVisteMapa();
 }
-document.querySelectorAll('#nwMapa .capa').forEach((c,i)=>{ c.style.backgroundImage=`url(${ILUS['ley_cantuna_plaza_'+NW_CAPAS[i].n]})`; });
 { let x=0; setInterval(()=>{ if(NAW.modo!=='mapa'||matchMedia('(prefers-reduced-motion:reduce)').matches) return; x+=.5; document.querySelectorAll('#nwMapa .capa').forEach((c,i)=>{ c.style.backgroundPositionX=-x*[.15,.4,1][i]+'px'; }); },33); }
 
 /* ---------- abrir ---------- */
@@ -75,12 +74,11 @@ addEventListener('keydown',e=>{ const t=e.target&&e.target.tagName; if(t==='INPU
 /* ---------- ganar ---------- */
 finishLevel=function(){
   playing=false; setGlow(new Set()); const n=stars.filter(s=>s.got).length, lv=level, i=LEVELS.indexOf(lv); store.done[lv.id]=true; store.nwSoles=store.nwSoles||{}; store.nwSoles[lv.id]=Math.max(n,store.nwSoles[lv.id]||0); save();
-  const med=nwMedallas(lv); save(); const soles=stars.length?`<div class="nw-soles">${stars.map(s=>`<i class="${s.got?'si':''}"></i>`).join('')}</div>`:'';
+  const med=nwMedallas(lv); save(); const soles=stars.length?`<div class="nw-soles">${stars.map(s=>`<i class="${s.got?'si':''}">${nwIco('soles')}</i>`).join('')}</div>`:'';
   const fin=lv.id==='lc6'?'<h3>Falta una piedra</h3><p>Canta el gallo y el atrio está <b>incompleto</b>. El diablo pierde su trato y se va hecho humo. Cantuña salvó su alma con astucia.</p><p>El contrato quedó en tus manos: ahora el diablo obedece <b>tu</b> programa.</p>'
     :lv.fin?lv.fin:lv.revancha?'<h3>¡Lo venciste otra vez!</h3><p>Y era el '+nwDice().jefe+' que <b>tú</b> programaste. ¿Puedes hacerlo más difícil?</p>':lv.iglesia?'<h3>La iglesia está en pie</h3><p>Subiste con ella, piedra por piedra. Mira bien, sobre la ventana redonda: <b>falta una</b>.</p>':`<h3>${lv.title}: ¡listo!</h3><p>${nwDice().sigue}</p>`;
-  modal(fin+soles+med,[['Volver','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]);
+  nwCae(lv,()=>modal(fin+soles+med,[['Volver','nw-osc',()=>{ closeModal(); nwMapa(); }],lv.revancha?['Cambiar su programa','nw-oro',()=>{ closeModal(); nwEmpieza(); }]:['Seguir','nw-oro',()=>{ closeModal(); nwAbre(i+1); }]]));
 };
 if(typeof tpTeclas==='function') tpTeclas=()=>[];
 document.title='Ñawpa: Ecuadorian Legends (borrador)';
-setTimeout(()=>glInicia().catch(e=>console.warn('Dibujo sin tarjeta gráfica:',e)));
-nwMapa();
+setTimeout(()=>{ nwMapa(); glInicia().catch(e=>console.warn('Dibujo sin tarjeta gráfica:',e)); });   // cuando ya cargó todo el dibujo (62 a 64)

@@ -18,6 +18,7 @@ const nwLuz=()=>NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?{capa
 const NWF={};   // dibujos propios de lo que vuela (balas, granadas)
 const NW_ALTO=540, nwCache={};
 function nwCapa(k,luz){
+  if(nwMu()){ const m=nwFondo(NW_CAPAS.indexOf(k)); if(m&&m.dpr!==DPR){ m.dpr=DPR; m.chico=nwLienzo(m.width*NW_ALTO/m.height,NW_ALTO,g=>g.drawImage(m,0,0,m.width*NW_ALTO/m.height,NW_ALTO),DPR); } return m&&{cv:m.chico,w:m.width*NW_ALTO/m.height,y0:0,h:NW_ALTO}; }
   const id=k.n+(luz.capa||''); if(nwCache[id]) return nwCache[id].cv?nwCache[id]:null;
   const e=nwCache[id]={cv:null}, im=new Image(), src=ILUS['ley_cantuna_plaza_'+k.n]; if(!src) return null;
   im.onload=()=>{
@@ -83,7 +84,7 @@ function nwLodo(){
 }
 
 /* ---------- madera, cuerda, piedra suelta ---------- */
-const nwTrazo=(w)=>{ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=w||2.4; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke(); };
+const nwTrazo=(w)=>{ ctx.strokeStyle=NW_TINTA; ctx.lineWidth=(w||2.4)*(nwMu()?.68:1); ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke(); };
 function nwMadera(x,y,w,h){ ctx.fillStyle='#b5824c'; rr(x,y,w,h,3); ctx.fill(); ctx.fillStyle='#d3a56c'; ctx.fillRect(x+3,y+2,w-6,3); ctx.strokeStyle='rgba(80,48,22,.5)'; ctx.lineWidth=1.2; for(let k=T;k<w-4;k+=T) nwLin(x+k,y+1,x+k,y+h-1); rr(x,y,w,h,3); nwTrazo(); }
 function nwPalo(x,y0,y1){ ctx.fillStyle='#9a6b3a'; ctx.fillRect(x-3.5,y0,7,y1-y0); ctx.strokeStyle=NW_TINTA; ctx.lineWidth=1.8; ctx.strokeRect(x-3.5,y0,7,y1-y0); }
 function nwSoga(x0,y0,x1,y1){ ctx.lineCap='round'; ctx.strokeStyle='#4f3820'; ctx.lineWidth=5; nwLin(x0,y0,x1,y1); ctx.strokeStyle='#d9b77e'; ctx.lineWidth=2.6; ctx.setLineDash([5,3]); nwLin(x0,y0,x1,y1); ctx.setLineDash([]); }

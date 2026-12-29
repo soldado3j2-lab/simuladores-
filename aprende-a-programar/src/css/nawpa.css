@@ -37,7 +37,7 @@
 
 /* --- jugar --- */
 #nwJuego{display:none}#nwJuego.on{display:grid;place-items:center}
-#nwMarco{position:relative;width:min(100vw,166.667vh);aspect-ratio:5/3}
+#nwMarco{position:relative;width:min(100vw,100vh*var(--asp,1.6667));aspect-ratio:var(--asp,1.6667)}
 #nwMarco canvas{width:100%;height:100%;display:block;touch-action:none;border:0;border-radius:0;background:var(--noche)}
 #nwBarra{position:absolute;right:12px;top:10px;display:flex;gap:9px}
 #nwAtras{position:absolute;left:12px;top:10px;width:48px;height:44px;padding:0!important;font-size:24px!important}
@@ -91,3 +91,47 @@
 #nwPbar button.tab{cursor:pointer;background:rgba(255,226,160,.12);font:800 17px 'Alegreya Sans',sans-serif}#nwPbar button.tab:hover{background:rgba(255,226,160,.25)}#nwPbar button.tab.on{background:var(--almagre)}
 #nw .ws-empty,#nwProg .ws-empty{white-space:normal;max-width:220px}
 #nw .ws-empty b,#nwProg .ws-empty b{color:var(--almagre)}
+
+/* =====================================================================
+   IDENTIDAD VISUAL: íconos grabados, piezas del mapa por leyenda y caída de la pieza (64-mapa.js)
+   ===================================================================== */
+.nw-ico{width:1.35em;height:1.35em;flex:none;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.nw-ico .f{stroke-width:1.3;opacity:.85}
+#nw .nw-ley,#nwRev{display:inline-flex;align-items:center;gap:9px}#nwRev{min-height:44px}#nw .nw-ley{min-height:44px}
+#btnSound .nw-ico{width:24px;height:24px;vertical-align:middle}
+#nwBarra button,#nwAtras{min-height:44px;min-width:44px}
+.nw-soles i{display:grid;place-items:center;color:#f7efe0}.nw-soles i .nw-ico{width:28px;height:28px}.nw-soles i.si{color:#5a3208;background:#e5a93b}
+#nwMapa .velo{background:linear-gradient(rgba(29,23,51,.74),rgba(29,23,51,.1) 48%,rgba(29,23,51,.42))}
+#nwMapa .muro{gap:9px;isolation:isolate}
+#nw .piedra .med{color:inherit;font-weight:inherit;margin-left:-3px}
+#nw .piedra{position:relative;background:none!important;border:0!important;box-shadow:none;border-radius:6px;padding:15px 24px;filter:drop-shadow(0 7px 7px rgba(20,10,30,.45))}
+#nw .piedra canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+#nw .piedra{isolation:isolate}
+#nw .piedra u{color:#6d3d08;display:flex;align-items:center;gap:6px}#nw .piedra em{color:#4a3022}
+#nw .piedra.hueco u .nw-ico{display:none}
+#nwMapa .soga{position:absolute;top:0;z-index:-1;pointer-events:none;max-width:none}
+/* El gallo: tejas que montan una sobre otra */
+#nwMapa[data-ley="1"] .muro{gap:0 2px}
+#nwMapa[data-ley="1"] .piedra{min-height:clamp(118px,20vh,172px);padding:30px 34px 26px;z-index:calc(9 - var(--k,0));color:#fff3dc}
+#nwMapa[data-ley="1"] .piedra:nth-of-type(n+4){margin-top:-16px}#nwMapa[data-ley="1"] .piedra:nth-of-type(4){grid-column:3/span 4}
+#nwMapa[data-ley="1"] .piedra i{color:#ffe2a0}#nwMapa[data-ley="1"] .piedra em{color:#fdebd2}#nwMapa[data-ley="1"] .piedra u{color:#ffe2a0}
+#nwMapa[data-ley="1"] .muro::before{content:"";position:absolute;left:-100vw;right:-100vw;top:-9px;height:20px;background:linear-gradient(#6b6078,#2a2233 60%);border:2px solid #1d1420;z-index:10}
+/* Pichincha: banderines colgados de la soga */
+#nwMapa[data-ley="2"] .muro{gap:12px 16px}
+#nwMapa[data-ley="2"] .piedra{grid-column:span 3;min-height:clamp(150px,25vh,212px);padding:clamp(42px,7vh,60px) 18px clamp(30px,5vh,44px);column-gap:11px;transform-origin:50% 8px}
+#nwMapa[data-ley="2"] .piedra i{font-size:clamp(38px,4.4vw,58px)}#nwMapa[data-ley="2"] .piedra span{font-size:clamp(18px,1.65vw,23px)}
+#nwMapa[data-ley="2"] .piedra.hueco{color:#fff3dc}#nwMapa[data-ley="2"] .piedra.hueco i,#nwMapa[data-ley="2"] .piedra.hueco u{color:#ffe2a0}#nwMapa[data-ley="2"] .piedra.hueco em{color:#fdebd2}
+@media (prefers-reduced-motion:no-preference){#nwMapa[data-ley="2"] .piedra{animation:nwMece 4.6s ease-in-out infinite;animation-delay:calc(var(--k,0)*-.7s)}@keyframes nwMece{0%,100%{rotate:-.55deg}50%{rotate:.7deg}}}
+#nwCae{position:absolute;inset:0;width:100%;height:100%;z-index:40;cursor:pointer}
+/* celular acostado */
+@media (max-height:480px){
+ #nwMapa header{top:10px;left:20px;max-width:none;display:flex;flex-wrap:wrap;align-items:end;gap:4px 18px}#nwMapa h1{font-size:46px}#nwMapa h1 small{font-size:15px;margin-top:2px}#nwLeyes{margin-top:0;flex-basis:100%}#nw .nw-ley{font-size:16px;padding:6px 12px}
+ #nwRev{top:10px;right:20px;font-size:15px!important}#nwMapa .muro{left:20px;right:20px;bottom:10px;gap:6px}
+ #nw .piedra{min-height:96px;padding:8px 14px;column-gap:10px;grid-column:span 4}#nw .piedra em{display:none}#nw .piedra span{font-size:20px}#nw .piedra i{font-size:42px}#nw .piedra u{font-size:14px}
+ #nwMapa[data-ley="1"] .piedra{min-height:104px;padding:20px 24px 14px}#nwMapa[data-ley="1"] .piedra:nth-of-type(n+4){margin-top:-10px}
+ #nwMapa[data-ley="2"] .med{display:none}#nwMapa[data-ley="2"] .muro{gap:4px 10px}#nwMapa[data-ley="2"] .piedra{min-height:108px;padding:30px 12px 20px;column-gap:8px}#nwMapa[data-ley="2"] .piedra i{font-size:32px}#nwMapa[data-ley="2"] .piedra span{font-size:16px}#nwMapa[data-ley="2"] .piedra u{font-size:13px;gap:3px}
+}
+/* programar en celular acostado: escenario a la izquierda, bloques a la derecha */
+@media (max-height:480px) and (min-width:640px){
+ #nwJuego.prog{grid-template-columns:minmax(0,1fr) minmax(400px,54vw);grid-template-rows:minmax(0,1fr)}#nwJuego.prog #nwReto{display:block!important;padding:8px 14px;font-size:16px}#nwReto h3{font-size:22px}#nwReto small{display:none}
+ #nwPbar{padding:5px 8px;flex-wrap:nowrap}#nwPbar button{min-height:44px;min-width:44px;white-space:nowrap}#nwPbar .tab{display:flex;align-items:center}#nwCuerpo .palette{width:190px;padding:8px 6px 30px}#nwPie{padding:5px 8px}#nwPie button{min-height:44px}
+}
