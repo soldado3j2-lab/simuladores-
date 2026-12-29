@@ -1,0 +1,7 @@
+/* Solo para revisar: lámina con muchos muñecos de una vez */
+import * as THREE from "three"; import { Muneco } from "./src/muneco.js"; import { iluminar } from "./src/escena.js"; import * as C from "./src/catalogo.js";
+let R; window.C = C; window.lamina = (recetas, { w = 220, h = 270, cols = 8, cam = [0, 1.6, 8.4], mira = [0, 1.55, 0], giro = -0.25, t = 0.6 } = {}) => {
+  R = R || new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(w, h); const S = new THREE.Scene(); S.background = new THREE.Color("#BFE3EE"); iluminar(S, R); const K = new THREE.PerspectiveCamera(28, w / h, 0.1, 50); K.position.set(...cam); K.lookAt(...mira);
+  document.body.innerHTML = ""; const c = document.createElement("canvas"); c.width = w * cols; c.height = h * Math.ceil(recetas.length / cols); document.body.style.margin = 0; document.body.append(c); const x = c.getContext("2d"), err = []; let tc = 0; const t0 = performance.now();
+  recetas.forEach((r, i) => { try { const q0 = performance.now(), m = new Muneco(r); tc += performance.now() - q0; m.anima(t, true); m.grupo.rotation.y = giro; S.add(m.grupo); R.render(S, K); x.drawImage(R.domElement, (i % cols) * w, Math.floor(i / cols) * h, w, h); m.suelta(); } catch (e) { err.push(i + " " + e.stack.slice(0, 300)); } }); return { err, armar: Math.round(tc / recetas.length), ms: Math.round((performance.now() - t0) / recetas.length) };
+};
