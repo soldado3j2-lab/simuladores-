@@ -55,6 +55,7 @@ body.cel #level#level.cel-jugando .stage{flex:1 1 auto}
 body.cel #level#level.cel-jugando #game{height:min(100dvh,calc((100vw - 104px)*.6))!important;border:0!important;padding:0!important;border-radius:0!important;box-shadow:none!important}
 body.cel #level.cel-jugando .cel-salir{display:flex;flex-direction:column;gap:6px;position:fixed;z-index:46;top:max(6px,env(safe-area-inset-top));left:var(--sl)}
 .cel-salir button{width:44px;height:44px;border:2px solid #fbf3dd;border-radius:12px;background:#b8433b;color:#fff;font:800 18px system-ui;opacity:.92}
+body.iconos .cel-salir button{font-family:'Iconos CI',system-ui}
 .cel-salir #celPausa{display:none;background:#5a4632} #level.aventura .cel-salir #celPausa{display:block} #level.aventura:not(.cel-av-pausa) .cel-salir #celStop{display:none}
 body.cel #level.active .cel-pad:not(.oculto){display:block}
 .cel-pad{position:fixed;inset:0;z-index:45;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

@@ -198,6 +198,11 @@ def escribir_letra():
     css = ("/* GENERADO por build.py: letra Baloo 2 (SIL Open Font License 1.1, ver src/assets/fuentes/OFL-Baloo2.txt) */\n"
            "@font-face{font-family:'Baloo 2';font-style:normal;font-weight:400 800;font-display:swap;"
            f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}\n")
+    # íconos dibujados (tools/iconos.py): una letra a color que reemplaza a los emojis, ver 51-iconos.js
+    ico = RAIZ / "src" / "assets" / "fuentes" / "iconos.woff2"
+    if ico.exists():
+        css += ("@font-face{font-family:'Iconos CI';font-display:block;unicode-range:U+231A-2B55,U+1F300-1FAFF;"
+                f"src:url(data:font/woff2;base64,{base64.b64encode(ico.read_bytes()).decode()}) format('woff2')}}\n")
     (SRC / "css" / "letra.css").write_text(css, encoding="utf-8")
 
 
