@@ -1,6 +1,6 @@
 /* Las zonas de aprendizaje. Aquí NO van las soluciones: están en soluciones.json, que es privado.
    meta: { e: qué debe llegar al camión, n: cuántos, q: calidad mínima, s: segundos, derrames: máximo, bloques: máximo por máquina } */
-import { fabDe, FABRICAS } from "./datos.js";
+import { fabDe, FABRICAS } from "./datos.js"; import { ZONAS_LECHE } from "./leccionesLeche.js"; import { PASOS_PROCESOS } from "./leccionesProcesos.js";
 const fila = (tipos, y = 3, x = 1) => tipos.map((t, i) => ({ id: "f" + i, t, x: x + i, y, d: 0 }));
 const A = (a) => ({ a }), W = (s) => ({ a: "esperar", s }), R = (n, ...c) => ({ a: "repetir", n, c });
 const HORNO = () => fila(["tolva", "cinta", "cinta", "horno", "cinta", "cinta", "camion"]);
@@ -373,7 +373,7 @@ export const ZONAS = [
     ],
   },
   {
-    n: 24, nombre: "La fábrica entera", concepto: "Todos tus módulos trabajando juntos", abre: [], gana: "Programaste seis fábricas, módulo por módulo. Ese es tu diploma.",
+    n: 24, nombre: "La fábrica entera", concepto: "Todos tus módulos trabajando juntos", abre: [], gana: "Ya controlas una enlatadora completa. Falta una: la de leche.",
     pasos: [
       { id: "24a", tipo: "aprende", tit: "La fábrica espera tu orden", texto: "En una fábrica de verdad nada arranca solo. Aquí el almacén espera el <b>botón de tu kit</b>, y el LED avisa que la línea está trabajando.", hacer: "Inicia y presiona el botón. Entrega 4 latas perfectas.", kit: ["kboton"], mapa: UNE("llenado", "tapado"), edita: ["almacen"], progs: { almacen: [si("n", "=", 0, [hasta("kboton", "=", 1), led("v", 1), pon("n", 1)]), ...ESTANTE], llenado: LLENAR, tapado: TAPAR }, meta: { e: "barra", n: 4, q: 1, s: 90 } },
       { id: "24b", tipo: "aprende", tit: "La luz roja", texto: "Cuando la revisión bota una lata prende el <b>LED rojo</b>, y si es buena prende el verde. Así se sabe desde lejos cómo va la línea.", hacer: "Mira el LED cada vez que llega una lata. Entrega 8 buenas.", mapa: UNE("llenado", "tapado", "revision"), edita: ["revision"], progs: { almacen: ESTANTE, llenado: LLENAR, tapado: TAPAR, revision: [...LLEGA, si2(["fuga", "=", 1, "o", "golpe", "=", 1], [led("v", 0), led("r", 1), A("botar")], [led("r", 0), led("v", 1), ...SALE])] }, meta: { e: "barra", n: 8, limpia: true, s: 60 } },
@@ -390,11 +390,14 @@ export const ZONAS = [
       mueve("24n5", "extremo", { tit: "El ingeniero", texto: "El mismo reto, contra el reloj. Con bloques normales este tiempo no se alcanza.", hacer: "Entrega 8 cajas perfectas en 88 segundos.", pista: "Busca esperas que se puedan hacer a la vez: tomar la tapa mientras sale la lata, abrir las dos válvulas, mover dos motores.", mapa: UNE("llenado", "tapado", "revision", "brazoxy"), edita: ["almacen", "llenado", "tapado", "revision", "brazoxy"], progs: { almacen: [], llenado: [], tapado: [], revision: [], brazoxy: [] }, meta: { e: "caja", n: 8, min: 6, q: 0.99, limpia: true, s: 88 } }),
     ],
   },
+  ...ZONAS_LECHE,
 ];
+/* Los pasos extra van después de los ejercicios de su zona y no cierran el paso a nadie */
+for (const z of ZONAS) if (PASOS_PROCESOS[z.n]) { const i = z.pasos.findIndex((p) => p.pro); z.pasos.splice(i < 0 ? z.pasos.length : i, 0, ...PASOS_PROCESOS[z.n]); z.abre = [...z.abre, ...new Set(PASOS_PROCESOS[z.n].flatMap((p) => p.edita))]; }
 /* Los módulos ya programados se llevan a donde se unen: el ejercicio del que sale el programa de cada máquina, el más reciente primero.
    Desde la quinta fábrica también pasa en la última zona; en las primeras se programa todo desde cero, para practicar */
 export const vieneDe = (p, t) => { if (p.tipo !== "une" && (p.fab < 5 || p.zona !== FABRICAS[p.fab].zonas.at(-1))) return []; if ((p.edita || []).length < 2 || (p.progs[t] || []).length) return []; const i = PASOS.indexOf(p), l = PASOS.slice(0, i).filter((q) => q.meta && !q.pro === !p.pro && q.tipo !== "aprende" && !q.nolleva && !q.kit && !q.meta.usa && q.id !== "13d" && q.zona !== 9 && q.edita.includes(t) && (q.fab === p.fab || q.tipo !== "facil")); return l.reverse().sort((a, b) => (b.fab === p.fab) - (a.fab === p.fab) || (b.tipo === "une") - (a.tipo === "une")); };
 export const DIF = { aprende: "Aprende", pregunta: "Predice", facil: "Fácil", une: "Únelo", medio: "Medio", dificil: "Difícil ★", extremo: "Extremo ★★" };
-export const OPCIONAL = new Set(["dificil", "extremo"]), esOpcional = (p) => !!p.pro || OPCIONAL.has(p.tipo); // el nivel avanzado no cierra el paso a nadie
+export const OPCIONAL = new Set(["dificil", "extremo"]), esOpcional = (p) => !!p.pro || !!p.extra || OPCIONAL.has(p.tipo); // el nivel avanzado no cierra el paso a nadie
 export const PASOS = ZONAS.flatMap((z) => z.pasos.map((p) => ({ ...p, zona: z.n, fab: fabDe(z.n) })));
 export const zonaPasada = (n, hechos) => { const z = ZONAS.find((q) => q.n === n); return n === 0 || (!!z && z.pasos.every((p) => esOpcional(p) || hechos[p.id])); };

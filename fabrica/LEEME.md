@@ -1,4 +1,4 @@
-# Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (3.º BGU)
+# Fábricas 3D: chocolate, café, jugos, helados, juguetes, enlatados y leche (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -20,7 +20,7 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/fisica.js` | El nivel avanzado: cómo se mueve cada pieza mientras su motor está prendido, y qué lo avería |
 | `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
 | `src/paginas.js` | Inicio, mapa y lista de ejercicios: cómo se mueve el alumno y a dónde regresa cada «←» |
-| `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
+| `src/mapa.js` | El mapa de niveles: siete fábricas en un camino, con una parada por zona |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
 | `src/curso.js` | La competencia: hace el código de una fábrica y, con ese código, corre su turno |
@@ -31,7 +31,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 ## Dos lugares distintos
 
 - **Mapa:** no hay dinero. Se toca una parada (una zona) y «Entrar» abre la lista de ejercicios de esa fábrica; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
-- **Mi fábrica:** aquí sí hay dinero. Empieza con una tolva, cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
+- **Mi fábrica:** aquí sí hay dinero. Empieza con la máquina que recibe (noria, silo, cisterna de leche…), cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
 
 | Fábrica | Zonas | Qué cambia |
 |---|---|---|
@@ -41,6 +41,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas |
 | 5. Juguetes ($16000, se paga con la caja de la 4) | Dibujar el corte (movimientos relativos) · La hoja de pedidos (listas) · La temperatura justa (control con cuentas) · La fábrica inteligente | El alumno dibuja la figura con números. Los clientes piden colores en orden. Termina con el proyecto final y un diploma para imprimir |
 | 6. Enlatados ($24000, se paga con la caja de la 5) | El almacén · El llenado · El tapado · La revisión · Toda la fábrica | Se programa **cada módulo solo** y luego se une a la fábrica, con sensores que avisan cuando la lata llega a la estación |
+| 7. Leche ($36000, se paga con la caja de la 6) | La recepción · El pasteurizador · Descremar y enfundar · La planta entera | Una pasteurizadora con sus máquinas de verdad: se mide la acidez antes de aceptar la leche, se separa la crema, se calienta a 72 °C entre placas y una **válvula** regresa la que no llegó, y se envasa en fundas selladas. La leche va por tuberías |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -78,6 +79,22 @@ línea hasta la tarima y los programas de `soluciones.json`:
 | Helado de Salcedo | Las cuatro frutas, 4 capas congeladas una por una | | | promedio + 75 % | $7632 |
 
 Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
+**Mecanismos reales:** cada fábrica recibe, trata, muele y envasa con la máquina que usa una fábrica de verdad (noria, tostador de tambor, molino de rodillos, tina a vapor…). Los nombres por fábrica están en `CAMBIOS` de `datos.js` y las formas en `modelos.js`; en leche, en `leche.js` (reglas y acciones), `leccionesLeche.js` y `modelosLeche.js`.
+
+**Pasos extra (opcionales):** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Sus ejercicios (`2p1`, `2p2`…) no cierran el paso a nadie.
+
+| Fábrica | Máquina | Qué se controla | Vale |
+|---|---|---|---|
+| Chocolate | Descascarilladora | Romper y soplar las veces justas | +20 % |
+| Chocolate | Templadora | Bajar a 27 °C y subir a 31 °C | +25 % |
+| Café | Plato enfriador | Enfriar a 40 °C o menos | +20 % |
+| Jugos | Lavadora de rodillos | Cepillar hasta que esté limpia, ni más ni menos | +20 % |
+| Helados | Bañadora de chocolate | Una capa de 2 a 3 mm, sin gotear | +30 % |
+| Juguetes | Lijadora | Fuerte al comienzo y suave al final | +25 % |
+| Enlatados | Autoclave | Calentar, mantener y enfriar 4 latas con presión | +30 % |
+
+**Dos maneras en leche:** tina a vapor (fácil) o pasteurizador de placas; envasadora (fácil) o enfundadora. La descremadora decide el tipo: entera, semidescremada o descremada.
+
 Las zonas 14 y 15 de `lecciones.js` van tercera y quinta en la fábrica: el orden lo da la lista, no el número.
 
 **Las figuras de los juguetes** (`FIGURAS`, en `datos.js`; en el juego, «Planos de las figuras»). El juego compara el dibujo, no el programa: se puede cortar en

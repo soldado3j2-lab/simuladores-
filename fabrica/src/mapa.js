@@ -1,10 +1,10 @@
-/* El mapa de niveles: seis fábricas a lo largo de un camino y una parada por zona. Solo dibuja; quien decide qué está abierto es juego.js */
+/* El mapa de niveles: siete fábricas a lo largo de un camino y una parada por zona. Solo dibuja; quien decide qué está abierto es juego.js */
 import { FABRICAS } from "./datos.js";
 import FOTO from "./arteMapa.js";
-export const TONO = { 1: "#C9604A", 2: "#3F8F70", 3: "#2F86B5", 4: "#E0748F", 5: "#7F5DB3", 6: "#2A93AC" }; // el mismo color de las paredes de cada fábrica
-export const ANCHO = 1000, ALTO = 740, FILA = [196, 431, 666];
-/* Cada región: fila, de x a x (en la segunda fila el camino vuelve hacia la izquierda) */
-export const REGION = { 1: [0, 70, 400], 2: [0, 480, 930], 3: [1, 930, 590], 4: [1, 510, 70], 5: [2, 70, 420], 6: [2, 500, 890] };
+export const TONO = { 1: "#C9604A", 2: "#3F8F70", 3: "#2F86B5", 4: "#E0748F", 5: "#7F5DB3", 6: "#2A93AC", 7: "#5E9B6E" }; // el mismo color de las paredes de cada fábrica
+export const ANCHO = 1000, ALTO = 975, FILA = [196, 431, 666, 901];
+/* Cada región: fila, de x a x (en la segunda y la cuarta el camino vuelve hacia la izquierda) */
+export const REGION = { 1: [0, 70, 400], 2: [0, 480, 930], 3: [1, 930, 590], 4: [1, 510, 70], 5: [2, 70, 420], 6: [2, 500, 890], 7: [3, 900, 470] };
 export const paradas = (f) => { const [fila, a, b] = REGION[f], z = FABRICAS[f].zonas; return z.map((n, i) => ({ n, x: a + ((b - a) * (i + 0.5)) / z.length, y: FILA[fila] })); };
 /* El producto de cada fábrica, en su letrero */
 export const PRODUCTO = {
@@ -13,6 +13,7 @@ export const PRODUCTO = {
   3: '<path d="M-7 13V-3l4-6v-6h6v6l4 6v16z" fill="#FFA726"/><path d="M-7 1H7v7H-7z" fill="#FFF3DC"/><path d="M-3.500-16h7v3h-7z" fill="#2F7540"/>',
   4: '<path d="M-2 4h4v13h-4z" fill="#DDA96B"/><path d="M-9 7V-6a9 9 0 0 1 18 0V7z" fill="#F58FA8"/><path d="M-9-2V-6a9 9 0 0 1 18 0v4c-4 4-6-1-9 2-3 3-6-3-9-2z" fill="#7A2A5E"/>',
   5: '<path d="M0-15 4-6l14 9v4L4 4l-1 7 5 4H-8l5-4-1-7-14 3V3l14-9z" fill="#D93A3A"/>',
+  7: '<path d="M-13-9C-13-17 13-17 13-9V12q0 4-4 4H-9q-4 0-4-4z" fill="#FFFDF7" stroke="#B9C7CC" stroke-width="1.5"/><path d="M-13-2H13V7H-13z" fill="#3E9A5B"/><path d="M0-1C-4 3-3 6 0 6S4 3 0-1z" fill="#FFFDF7"/><path d="M-11-12H11" stroke="#9FB4BB" stroke-width="2"/>',
   6: '<path d="M-16-6v13c0 8 32 8 32 0V-6z" fill="#1F6FA8"/><ellipse cy="-6" rx="16" ry="6" fill="#E9EDF0"/><path d="M-7-6c5-4 9-3 12 0l4-2v5l-4-2c-3 3-7 3-12-1z" fill="#1F6FA8"/>',
 };
 /* La maqueta es una foto hecha con arte/mapa.mjs: se ve en 3D y a la computadora le cuesta lo mismo que un dibujo */
@@ -30,5 +31,5 @@ export function dibujarMapa({ estado, elegida, nombreZona }) {
   }
   for (const f of Object.keys(REGION)) paradas(f).forEach((p, i) => { const e = estado(p.n), cl = e.pasada ? "lista" : !e.abierta ? "cerrada" : e.ahora ? "ahora" : "libre";
     h += `<g class="parada ${cl}${p.n === elegida ? " elegida" : ""}" data-z="${p.n}" role="button" tabindex="0" aria-pressed="${p.n === elegida}" aria-label="${FABRICAS[f].corto}, zona ${i + 1}: ${nombreZona(p.n)}. ${e.pasada ? "Pasada" : e.abierta ? `${e.hechos} de ${e.total} hechos` : "Cerrada"}"><title>${nombreZona(p.n)}</title><circle class="aro" cx="${p.x}" cy="${p.y}" r="28"/><circle class="disco" cx="${p.x}" cy="${p.y}" r="20"/>${e.pasada ? `<path class="visto" d="M${p.x - 9} ${p.y}l6 7 12-14"/>` : e.abierta ? `<text x="${p.x}" y="${p.y + 7}">${i + 1}</text>` : `<g class="candado"><path d="M${p.x - 5} ${p.y - 1}v-4a5 5 0 0 1 10 0v4"/><rect x="${p.x - 8}" y="${p.y - 2}" width="16" height="12" rx="3"/></g>`}${e.ahora ? `<g class="aqui" transform="translate(${p.x} ${p.y - 24})"><path d="M0 0c-5-9-13-14-13-23a13 13 0 0 1 26 0C13-14 5-9 0 0z"/><circle cy="-23" r="5"/></g>` : ""}</g>`; });
-  return h + `<g transform="translate(948 ${FILA[2]})"><circle r="25" fill="#F2B632" stroke="#3B2618" stroke-width="3"/><path d="M-10-11H10V-3a10 10 0 0 1-20 0zM-3 6h6v5h-6zM-8 11H8v4H-8z" fill="#3B2618"/><title>Diploma</title></g></svg>`;
+  return h + `<g transform="translate(330 ${FILA[3]})"><circle r="25" fill="#F2B632" stroke="#3B2618" stroke-width="3"/><path d="M-10-11H10V-3a10 10 0 0 1-20 0zM-3 6h6v5h-6zM-8 11H8v4H-8z" fill="#3B2618"/><title>Diploma</title></g></svg>`;
 }
