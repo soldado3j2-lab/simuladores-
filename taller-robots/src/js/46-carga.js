@@ -27,7 +27,7 @@ const PARTES_C = {
   inclina: { n: "Sensor de inclinación", hace: "Siente hacia dónde jala la gravedad y dice cuántos grados está inclinado el robot.", usa: "si inclinación =, y seguir la línea hasta que cambie la pendiente", sin: "Cree que todo es plano." },
 };
 const COLOR_C = [null, ["rojo", "#E2392C"], ["verde", "#23A455"], ["azul", "#2E6FCE"]];
-const AGARRE = 20, CUERPO = 11, PASO_N = 30, TIEMPO_C = 120, mesaC = (p) => [196, p.filas.length > 1 ? 136 : 76], ALTO_C = [0, 13, 24]; /* AGARRE: del centro del robot a la pinza; ALTO_C: altura de cada posición del elevador */
+const AGARRE = 20, CUERPO = 11, PASO_N = 30, TIEMPO_C = 120, mesaC = (p) => p.mesa || [196, p.filas.length > 1 ? 136 : 76], ALTO_C = [0, 13, 24]; /* AGARRE: del centro del robot a la pinza; ALTO_C: altura de cada posición del elevador */
 const BIEN_C = 10, MAL_C = -5, TANQUE = 4, COLS_C = [-60, -30, 0, 30, 60];
 const PRUEBAS_C = [
   { id: "c_entrega", nombre: "Primera entrega", robots: ["grua", "volqueta"], filas: [0], meta: "Hay tres latas sobre la línea. Llévalas todas a la caja que está detrás de la salida.", pista: "Las latas cambian de lugar con cada sorteo: no cuentes centímetros. «Seguir la línea hasta tener algo adelante» usa el sensor de distancia para frenar justo donde alcanza la pinza." },
@@ -36,7 +36,7 @@ const PRUEBAS_C = [
   { id: "c_fuego", nombre: "Apaga el fuego", robots: ["bombero"], filas: [-30, 0, 30], meta: "Hay diez casas y cuatro se queman. Encuéntralas y apágalas. El tanque alcanza justo para cuatro disparos.", pista: "Mira de frente cada casa y pregunta «si hay fuego». Recorre primero la fila de arriba y después la de abajo: lo que repites va en un «repetir»." },
   { id: "c_cuesta", nombre: "Sube la cuesta", robots: ["todoterreno"], filas: [0], cuesta: true, meta: "Lleva la carga hasta el final y regresa. Hay dos cuestas, y cambian de lugar con el sorteo.", pista: "«Seguir la línea hasta que cambie la pendiente» detiene al robot justo donde empieza o termina una cuesta. Ahí pregunta: si la inclinación es 0, marcha de velocidad; si no, marcha de fuerza. En velocidad casi no sube, y al bajar bota la carga." },
 ];
-const pruebaC = (id) => PRUEBAS_C.find((p) => p.id === id);
+const pruebaC = (id) => PRUEBAS_C.find((p) => p.id === id) || problemaL(id); /* problemaL: los que arma el profesor (57-libre.js) */
 /* El sorteo: cada número acomoda siempre igual, así todo el curso compite con el mismo */
 function sorteoC(id, num) {
   let s = (Math.imul(num + 17, 2654435761) ^ (id.length * 7919)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; };
@@ -199,7 +199,7 @@ const RIVALES_C = [
     c_fuego: ["bombero", [bG("izq"), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")]), bG("izq", 180), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")])]],
     c_cuesta: ["todoterreno", [bR(2, [bR(9, [bL("cuesta"), bSi({ l: { k: "inc" }, op: "==", r: bNum(0) }, [bM("vel")], [bM("fue")])]), bL("fin"), bG("izq", 180)])]] } },
 ];
-const deRival = (v, id) => ({ nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
+const deRival = (v, id) => (pruebaC(id).lib ? { nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: "libre", prog: progRivalL(id, v === RIVALES_C[0]) } : { nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
 
 /* ---------- Tabla: cada robot corre solo en tres sorteos y se suman puntos y tiempo; así todos tienen la misma mesa ---------- */
 /* El mismo programa con el mismo sorteo da siempre lo mismo: se corre una vez y se recuerda */
@@ -211,18 +211,21 @@ function tablaC(L, ids, num) {
 }
 
 /* ---------- Compartir: un código con el nombre, el estilo y los programas de cada prueba ---------- */
-const MARCA_C = "TC1";
+const MARCA_C = "TC1", TOPE_CODC = 400000; /* lleva los programas de todas las pruebas */
+/* Los programas de problemas que armó el profesor: no están en PRUEBAS_C */
+const TOPE_X = 12, suyasL = (p) => Object.keys(p || {}).filter((k) => !PRUEBAS_C.some((q) => q.id === k) && problemaL(k)).slice(-TOPE_X);
 function empacaC(r) {
-  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => { const q = r.p[p.id]; return q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop), ...(q.funs ? [q.funs.map((f) => [f.name, cortaLista(f.body)])] : [])] : 0; })])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
+  const uno = (q) => (q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop), ...(q.funs || q.arm ? [(q.funs || []).map((f) => [f.name, cortaLista(f.body)])] : []), ...(q.arm ? [q.arm] : [])] : 0);
+  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => uno(r.p[p.id])), Object.fromEntries(suyasL(r.p).map((k) => [k, uno(r.p[k])]))])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
   return `${MARCA_C}.${btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}.${h.toString(36)}`;
 }
-function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of PRUEBAS_C) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, funs: g.funs, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
+function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of [...PRUEBAS_C, ...suyasL(r.p).map(problemaL)]) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, funs: g.funs, arm: g.arm, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
 function desempacaC(texto) {
-  const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODIGO) return { error: "Ese archivo es demasiado grande: no trae programas de estos robots." }; if (/TR\d+\./.test(t)) return { error: "Ese código es de un robot de carreras o sumo. Ábrelo en esas pantallas." };
+  const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODC) return { error: "Ese archivo es demasiado grande: no trae programas de estos robots." }; if (/TR\d+\./.test(t)) return { error: "Ese código es de un robot de carreras o sumo. Ábrelo en esas pantallas." };
   const lee = (x) => x.match(/TC1\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/);
   for (const m of [lee(t), lee(t.replace(/\s+/g, ""))].filter(Boolean)) try {
     const h = parseInt(m[2], 36), B = mezcla(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
-    const [nombre, E, P] = JSON.parse(new TextDecoder().decode(B)), p = {}; PRUEBAS_C.forEach((q, i) => { const g = P[i]; if (Array.isArray(g)) p[q.id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]), funs: Array.isArray(g[3]) ? g[3].slice(0, TOPE_FUNS).map((f) => ({ name: Array.isArray(f) ? f[0] : "", body: alargaLista(Array.isArray(f) ? f[1] : []) })) : [] }; }); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
+    const [nombre, E, P, X] = JSON.parse(new TextDecoder().decode(B)), p = {}, abre = (id, g) => { if (Array.isArray(g)) p[id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]), funs: Array.isArray(g[3]) ? g[3].slice(0, TOPE_FUNS).map((f) => ({ name: Array.isArray(f) ? f[0] : "", body: alargaLista(Array.isArray(f) ? f[1] : []) })) : [], arm: g[4] }; }; PRUEBAS_C.forEach((q, i) => abre(q.id, P[i])); if (X && typeof X === "object") for (const k of suyasL(X)) abre(k, X[k]); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
   } catch (e) { /* se prueba la otra forma */ }
   return { error: "El código está incompleto o tiene letras cambiadas. Empieza con TC1: pide que te lo pasen otra vez." };
 }

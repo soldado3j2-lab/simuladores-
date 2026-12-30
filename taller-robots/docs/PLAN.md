@@ -105,7 +105,7 @@ Pedido del profesor: más tipos de robot, ya armados o armados por partes para e
 
 - Grúa y volqueta (llevar latas, separar basura, bodega), bombero (apagar fuegos) y todoterreno (cuestas y marchas). Todos tienen ruedas y siguen la línea: el profesor descartó el robot insecto. Cada uno trae un mecanismo y un sensor que lo hacen necesario.
 - **Niveles** (pedido del 30-dic: que programen desde el movimiento hasta los actuadores, con piezas del kit, y que suba de a poco). El nivel 1 son las cinco pruebas con órdenes listas. En los niveles 2 a 6 no hay ninguna orden hecha: ruedas con inercia, sensores leídos por su pin, servos por ángulo, paso a paso por pasos, bomba, zumbador, LED RGB y LCD. 2 La ronda y 3 Reparto a domicilio (Repartidor) · 4 Clasifica por color (Brazo) · 5 El huerto (Jardinero) · 6 Cajas cambiadas (Brazo).
-- Bloques nuevos en esos niveles: «repetir hasta que», condiciones con «y» u «o», y «Mis bloques» (hasta 8; en Arduino son funciones). «Ver código» da el programa completo con sus conexiones. Los motores usan 5, 6, 3 y 11 porque la librería Servo deja sin PWM a 9 y 10.
+- Bloques nuevos en esos niveles: «repetir hasta que», condiciones con «y» u «o», y «Mis bloques» (hasta 10; en Arduino son funciones). «Ver código» da el programa completo con sus conexiones. Los motores usan 5, 6, 3 y 11 porque la librería Servo deja sin PWM a 9 y 10.
 - El color se reconoce con el LED RGB y la fotorresistencia del kit, sin sensor de color. La prueba superada queda marcada en esa PC.
 - `47-obreros.js` simulación, bloques, pruebas y rivales de los niveles 2 a 6 · `52-obreros3d.js` dibujo · `69-obreros.js` editor y sensores en vivo.
 - **Niveles 7 a 12, robots de concurso** (`48-atletas.js` simulación y rivales · `53-atletas3d.js` dibujo). El profesor pidió al menos seis más, sacados de competencias reales: 7 Cazaglobos (batalla de globos) · 8 Futbolista (fútbol de robots) · 9 Velocista (seguidor de velocidad con turbina) · 10 Auto autónomo (WRO Futuros Ingenieros) · 11 Rescatista (RoboCupJunior Rescue Line) · 12 Equilibrista (balancín). De esos concursos se tomó la idea: las medidas y los puntos son del Taller. El trepador quedó fuera porque corre sobre una pared.
@@ -120,6 +120,18 @@ Pedido del profesor: más tipos de robot, ya armados o armados por partes para e
 - El sorteo se fija con un número: el profesor dicta uno y todas las PC tienen la misma mesa. Gana quien tiene más puntos y, si empatan, quien tarda menos.
 - Los programas van en `av.prog["c_…"]` (se guardan en la cuenta); las partes puestas, los mejores resultados y los rivales recibidos, solo en esa PC (`…_carga`).
 - `46-carga.js` simulación, bloques y rivales · `51-carga3d.js` dibujo · `68-carga.js` pantallas. Los rivales del Taller son programas de verdad y sirven de prueba.
+
+## Robot libre (30-dic-2026)
+
+Pedido del profesor: robots de armado libre con partes intercambiables. Primero se practica cada cosa por separado y después él pone un problema: los estudiantes deciden qué partes necesita, las ponen y programan. Los robots armados con piezas del laboratorio quedan para mucho después. Está en el inicio y en Competir → Robot libre.
+
+- **Partes:** chasis (seis formas y tres tamaños: caben 3, 5 o 7 sensores) · llantas lisas, todoterreno, orugas, mecanum o patas · motores rápidos, normales o con reducción · pinza, garra grande, pinza con elevador, ventosa, electroimán o rodillo · infrarrojos abajo, ultrasónico adelante, ultrasónicos a los lados, color, cámara de formas, giroscopio y contador de vueltas. Cada parte dice qué hace y qué tiene de malo. El peso baja la velocidad, y una parte que falta de verdad no funciona.
+- **Cada prueba guarda su propio robot** junto con su programa (`prog.arm`). Un problema empieza con el chasis vacío; se puede traer un robot ya armado y los bloques de otra prueba.
+- **Tramos:** línea L, laberinto M, carrera R, obstáculos O, terreno P, cajas T, color C, forma F y repisa E. Nueve prácticas de un tramo y seis problemas con historia.
+- **Problema del profesor:** junta hasta tres tramos y sale un código como `MLC-17` (letras y número de sorteo). Con ese código a todos les sale la misma pista. Las cajas pesadas no se juntan con ordenar por forma ni con la repisa, porque ninguna mano sirve para las dos. Se guardan los últimos 12.
+- Los rivales Hormiga y Cóndor se generan para cualquier combinación (`rivalL`). Cóndor también comprueba que cada problema se puede resolver.
+- El código Arduino es para un Mega, porque un Uno no alcanza para todos los sensores. No se ha compilado ni probado en una placa.
+- `57-libre.js` partes, pistas, simulación y rivales · `58-libre3d.js` dibujo · `71-libre.js` pantallas. Compartir (TC1), la tabla del curso y el estilo son los de «Más robots».
 
 ## Motor del Banco
 
@@ -140,11 +152,12 @@ Pedido del profesor: más tipos de robot, ya armados o armados por partes para e
     node tests/probar_misiones.js        conexiones, retos de sensores y laberintos con su solución
     node tests/probar_sumo.js            sumo, sensor de distancia, retos de sumo y robots compartidos
     node tests/probar_carga.js           «Más robots»: las dieciséis pruebas, qué pasa sin cada parte y el código TC1
+    node tests/probar_libre.js [1, 2 o 3]   robot libre: que todo se pueda resolver, partes, códigos y dibujo (sin número, todo)
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
     node tests/probar_aprende.js         los 36 ejercicios con su solución, textos y nota
     node tests/probar_cuentas.js         dos PC, Code Island y el panel con las mismas cuentas (servidor en memoria)
     node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,carga,niveles,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,carga,niveles,libre,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 **`tests/soluciones.js` y `tests/soluciones-aprende.js` son privados:** tienen las respuestas de las misiones y de los ejercicios y no se suben (están en `.gitignore`). Los guarda el profesor; sin ellos, las pruebas que los usan avisan y no corren.

@@ -261,6 +261,11 @@ body.amplia[data-p="programar"] main { grid-template-columns: 208px minmax(0, 1f
 .bq select.mini.mini { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2314263f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
 .cuenta select[data-v] { max-width: 166px; } .cuenta:has(select[data-v="a"]:not(.mini)):has(select[data-v="b"]:not(.mini)) select[data-v] { max-width: 132px; } .cuenta input[data-t] { width: 82px !important; } .cuenta input[data-n] { width: 58px !important; }
 @media (min-width: 861px) { .zona.cuatro ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Robot libre */
+.atajos .libreI { grid-column: 1 / -1; background: var(--tinta); color: #fff; gap: 12px; text-align: left; } .libreI small { display: block; font: 400 15px/1.2 "Baloo 2", system-ui, sans-serif; } .libreI span { line-height: 1.15; }
+@media (min-width: 861px) { .zona.proL ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } } .proL button > svg { aspect-ratio: 100 / 44; } .proL ol { margin-top: 14px; }
+.hazP { color: var(--tinta); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 24px; background: var(--papel); border: 2.5px solid var(--tinta); border-radius: 6px; padding: 14px 16px; } .hazP button { width: auto; height: auto; min-height: 44px; display: inline-flex; flex-direction: row; align-items: center; padding: 6px 14px; margin: 0; } .hazP .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; } .hazP .letras { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .hazP #codP { width: 128px; min-height: 44px; font: 700 20px "Baloo 2", system-ui, sans-serif; text-transform: uppercase; padding: 4px 10px; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; color: var(--tinta); } .codG { font: 400 28px/1 var(--tit); } .hazP .ir { background: var(--ambar); }
+@media (max-width: 860px) { .hazP { grid-template-columns: minmax(0, 1fr); } } .secL { margin-top: 10px; } #lado .volver + h2 { margin-top: 10px; } #info .viv + .barra { margin: 2px 0 8px; }
 </style>
 </head>
 <body>
@@ -2146,10 +2151,10 @@ for (const t of ["set", "add"]) { const antes = Codigo.bloques[t].ejecutar; Codi
 /* Deja un programa válido y numera sus bloques en orden. Solo pasa lo que está en esta lista: también servirá para los archivos de otros grupos. */
 /* Robots de 47-obreros.js: se programan enteros */
 const esBajo = (rob) => typeof rob === "string" && Object.hasOwn(ROBOTS_C, rob) && !!ROBOTS_C[rob].bajo;
-const TOPE_BLOQUES = 150, OPS = ["==", "!=", "<", ">"];
+const TOPE_BLOQUES = 150, TOPE_BLOQUES_L = 260, OPS = ["==", "!=", "<", ">"];
 const limpiaNombre = (t) => String(t ?? "").replace(/[^\p{L}\p{N}_ ]/gu, "").trim().slice(0, 16) || "lado";
 function limpiarProg(p) {
-  p = p && typeof p === "object" ? p : {}; let n = 0;
+  p = p && typeof p === "object" ? p : {}; let n = 0; const tope = p.rob === "libre" ? TOPE_BLOQUES_L : TOPE_BLOQUES; /* el robot libre junta varios problemas en un programa */
   const num = (v, a, b, x, dec = 0) => { const q = typeof v === "number" || typeof v === "string" ? Number(v) : NaN; return Number.isFinite(q) ? Math.max(a, Math.min(b, +q.toFixed(dec))) : x; };
   const pin = (v, x) => (PINES_T.includes(v) ? v : x), val = (v, a, b, dig) => (dig && v && v.k === "sen" && Object.hasOwn(SEN_O, v.s) ? { k: "sen", s: v.s } : v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && ["us", "col", "fue", "inc"].includes(v.k) ? { k: v.k } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
   /* Condiciones que miran sensores por su nombre (47-obreros.js), con una segunda parte unida por «y» u «o» */
@@ -2171,14 +2176,14 @@ function limpiarProg(p) {
     add: (b) => ({ name: limpiaNombre(b.name), n: num(b.n, -9999, 9999, 1) }),
     print: (b) => ({ v: val(b.v, -9999, 9999, true) }),
   };
-  const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= TOPE_BLOQUES) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
+  const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= tope) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
   const pm = Array.isArray(p.pm) && p.pm.length === 4 && p.pm.every((x) => PINES.includes(x)) && new Set(p.pm).size === 4 ? [...p.pm] : [...PM];
   const us = Array.isArray(p.us) && p.us.length === 2 && p.us.every((x) => PINES.includes(x)) && p.us[0] !== p.us[1] ? [...p.us] : [...US];
   if (bajo) pm.splice(0, 4, ...PM_O);
-  return { pm, us, ...(typeof p.rob === "string" && Object.hasOwn(ROBOTS_C, p.rob) ? { rob: p.rob } : {}), setup: lista(p.setup, 0), loop: lista(p.loop, 0), ...(bajo ? { funs: funsDe(p.funs, lista) } : {}) };
+  return { pm, us, ...(typeof p.rob === "string" && Object.hasOwn(ROBOTS_C, p.rob) ? { rob: p.rob } : {}), setup: lista(p.setup, 0), loop: lista(p.loop, 0), ...(bajo ? { funs: funsDe(p.funs, lista) } : {}), ...(p.rob === "libre" ? { arm: limpiaArm(p.arm) } : {}) };
 }
-/* «Mis bloques»: hasta 8, cada uno con su nombre */
-const TOPE_FUNS = 8;
+/* «Mis bloques»: hasta 10, cada uno con su nombre */
+const TOPE_FUNS = 10;
 function funsDe(L, lista) { const R = []; for (const f of (Array.isArray(L) ? L : []).slice(0, TOPE_FUNS)) if (f && typeof f === "object") { let name = limpiaNombre(f.name); for (let i = 2; R.some((q) => q.name === name); i++) name = limpiaNombre(f.name).slice(0, 13) + " " + i; R.push({ name, body: lista(f.body, 1) }); } return R; }
 /* Recorre todos los bloques, también los de adentro */
 const recorreProg = (p, f) => { const ir = (L) => { for (const b of L) { f(b); [b.then, b.other, b.body].forEach((x) => x && ir(x)); } }; ir(p.setup); ir(p.loop); for (const f of p.funs || []) ir(f.body); };
@@ -2938,7 +2943,7 @@ const PARTES_C = {
   inclina: { n: "Sensor de inclinación", hace: "Siente hacia dónde jala la gravedad y dice cuántos grados está inclinado el robot.", usa: "si inclinación =, y seguir la línea hasta que cambie la pendiente", sin: "Cree que todo es plano." },
 };
 const COLOR_C = [null, ["rojo", "#E2392C"], ["verde", "#23A455"], ["azul", "#2E6FCE"]];
-const AGARRE = 20, CUERPO = 11, PASO_N = 30, TIEMPO_C = 120, mesaC = (p) => [196, p.filas.length > 1 ? 136 : 76], ALTO_C = [0, 13, 24]; /* AGARRE: del centro del robot a la pinza; ALTO_C: altura de cada posición del elevador */
+const AGARRE = 20, CUERPO = 11, PASO_N = 30, TIEMPO_C = 120, mesaC = (p) => p.mesa || [196, p.filas.length > 1 ? 136 : 76], ALTO_C = [0, 13, 24]; /* AGARRE: del centro del robot a la pinza; ALTO_C: altura de cada posición del elevador */
 const BIEN_C = 10, MAL_C = -5, TANQUE = 4, COLS_C = [-60, -30, 0, 30, 60];
 const PRUEBAS_C = [
   { id: "c_entrega", nombre: "Primera entrega", robots: ["grua", "volqueta"], filas: [0], meta: "Hay tres latas sobre la línea. Llévalas todas a la caja que está detrás de la salida.", pista: "Las latas cambian de lugar con cada sorteo: no cuentes centímetros. «Seguir la línea hasta tener algo adelante» usa el sensor de distancia para frenar justo donde alcanza la pinza." },
@@ -2947,7 +2952,7 @@ const PRUEBAS_C = [
   { id: "c_fuego", nombre: "Apaga el fuego", robots: ["bombero"], filas: [-30, 0, 30], meta: "Hay diez casas y cuatro se queman. Encuéntralas y apágalas. El tanque alcanza justo para cuatro disparos.", pista: "Mira de frente cada casa y pregunta «si hay fuego». Recorre primero la fila de arriba y después la de abajo: lo que repites va en un «repetir»." },
   { id: "c_cuesta", nombre: "Sube la cuesta", robots: ["todoterreno"], filas: [0], cuesta: true, meta: "Lleva la carga hasta el final y regresa. Hay dos cuestas, y cambian de lugar con el sorteo.", pista: "«Seguir la línea hasta que cambie la pendiente» detiene al robot justo donde empieza o termina una cuesta. Ahí pregunta: si la inclinación es 0, marcha de velocidad; si no, marcha de fuerza. En velocidad casi no sube, y al bajar bota la carga." },
 ];
-const pruebaC = (id) => PRUEBAS_C.find((p) => p.id === id);
+const pruebaC = (id) => PRUEBAS_C.find((p) => p.id === id) || problemaL(id); /* problemaL: los que arma el profesor (57-libre.js) */
 /* El sorteo: cada número acomoda siempre igual, así todo el curso compite con el mismo */
 function sorteoC(id, num) {
   let s = (Math.imul(num + 17, 2654435761) ^ (id.length * 7919)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; };
@@ -3110,7 +3115,7 @@ const RIVALES_C = [
     c_fuego: ["bombero", [bG("izq"), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")]), bG("izq", 180), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")])]],
     c_cuesta: ["todoterreno", [bR(2, [bR(9, [bL("cuesta"), bSi({ l: { k: "inc" }, op: "==", r: bNum(0) }, [bM("vel")], [bM("fue")])]), bL("fin"), bG("izq", 180)])]] } },
 ];
-const deRival = (v, id) => ({ nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
+const deRival = (v, id) => (pruebaC(id).lib ? { nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: "libre", prog: progRivalL(id, v === RIVALES_C[0]) } : { nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
 
 /* ---------- Tabla: cada robot corre solo en tres sorteos y se suman puntos y tiempo; así todos tienen la misma mesa ---------- */
 /* El mismo programa con el mismo sorteo da siempre lo mismo: se corre una vez y se recuerda */
@@ -3122,18 +3127,21 @@ function tablaC(L, ids, num) {
 }
 
 /* ---------- Compartir: un código con el nombre, el estilo y los programas de cada prueba ---------- */
-const MARCA_C = "TC1";
+const MARCA_C = "TC1", TOPE_CODC = 400000; /* lleva los programas de todas las pruebas */
+/* Los programas de problemas que armó el profesor: no están en PRUEBAS_C */
+const TOPE_X = 12, suyasL = (p) => Object.keys(p || {}).filter((k) => !PRUEBAS_C.some((q) => q.id === k) && problemaL(k)).slice(-TOPE_X);
 function empacaC(r) {
-  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => { const q = r.p[p.id]; return q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop), ...(q.funs ? [q.funs.map((f) => [f.name, cortaLista(f.body)])] : [])] : 0; })])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
+  const uno = (q) => (q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop), ...(q.funs || q.arm ? [(q.funs || []).map((f) => [f.name, cortaLista(f.body)])] : []), ...(q.arm ? [q.arm] : [])] : 0);
+  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => uno(r.p[p.id])), Object.fromEntries(suyasL(r.p).map((k) => [k, uno(r.p[k])]))])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
   return `${MARCA_C}.${btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}.${h.toString(36)}`;
 }
-function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of PRUEBAS_C) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, funs: g.funs, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
+function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of [...PRUEBAS_C, ...suyasL(r.p).map(problemaL)]) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, funs: g.funs, arm: g.arm, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
 function desempacaC(texto) {
-  const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODIGO) return { error: "Ese archivo es demasiado grande: no trae programas de estos robots." }; if (/TR\d+\./.test(t)) return { error: "Ese código es de un robot de carreras o sumo. Ábrelo en esas pantallas." };
+  const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODC) return { error: "Ese archivo es demasiado grande: no trae programas de estos robots." }; if (/TR\d+\./.test(t)) return { error: "Ese código es de un robot de carreras o sumo. Ábrelo en esas pantallas." };
   const lee = (x) => x.match(/TC1\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/);
   for (const m of [lee(t), lee(t.replace(/\s+/g, ""))].filter(Boolean)) try {
     const h = parseInt(m[2], 36), B = mezcla(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
-    const [nombre, E, P] = JSON.parse(new TextDecoder().decode(B)), p = {}; PRUEBAS_C.forEach((q, i) => { const g = P[i]; if (Array.isArray(g)) p[q.id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]), funs: Array.isArray(g[3]) ? g[3].slice(0, TOPE_FUNS).map((f) => ({ name: Array.isArray(f) ? f[0] : "", body: alargaLista(Array.isArray(f) ? f[1] : []) })) : [] }; }); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
+    const [nombre, E, P, X] = JSON.parse(new TextDecoder().decode(B)), p = {}, abre = (id, g) => { if (Array.isArray(g)) p[id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]), funs: Array.isArray(g[3]) ? g[3].slice(0, TOPE_FUNS).map((f) => ({ name: Array.isArray(f) ? f[0] : "", body: alargaLista(Array.isArray(f) ? f[1] : []) })) : [], arm: g[4] }; }; PRUEBAS_C.forEach((q, i) => abre(q.id, P[i])); if (X && typeof X === "object") for (const k of suyasL(X)) abre(k, X[k]); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
   } catch (e) { /* se prueba la otra forma */ }
   return { error: "El código está incompleto o tiene letras cambiadas. Empieza con TC1: pide que te lo pasen otra vez." };
 }
@@ -3200,9 +3208,10 @@ Codigo.bloque({ tipo: "def", analizar: (b, info) => { nomFun(b.name, info); }, c
 const conDefs = (p) => ({ ...p, loop: [...p.loop, ...(p.funs || []).map((f) => ({ type: "def", id: 0, name: f.name, body: f.body }))] });
 /* El código para el Arduino IDE: los bloques propios van antes de setup() */
 function codigoO(prog) {
+  const X = robotDe(prog);
   const p = JSON.parse(JSON.stringify(conDefs(prog))), pm = (L) => { for (const b of L) { if (b.type === "mover") b.pm = PM_O; for (const q of [b.then, b.other, b.body]) if (q) pm(q); } }; pm(p.setup); pm(p.loop);
   const L = Codigo.generar(p).texto.split("\n"), D = [], R = []; let en = false; for (const l of L) { const t = l.trim(); if (t === "//def") en = true; else if (t === "//fin") { en = false; D.push(""); } else (en ? D : R).push(l); }
-  const C = ["// Conexiones", ...(ROBOTS_C[prog.rob].inv ? (ROBOTS_C[prog.rob].motor || []).map((s) => `//   motor ${MOT_O[s].n}: fuerza ${MOT_O[s].pwm}, sentido ${MOT_O[s].dir}`) : ["//   motor izquierdo: 5 y 6 · motor derecho: 3 y 11"]), ...ROBOTS_C[prog.rob].sen.map((s) => `//   ${SEN_O[s].n}: ${pinO(s)}`), ...(ROBOTS_C[prog.rob].serv || []).map((s) => `//   servo ${SERV_O[s].n}: pin ${SERV_O[s].pin}`), ...(ROBOTS_C[prog.rob].pone || []).map((s) => `//   ${PONE_O[s].n}: pin ${PONE_O[s].pin}`), ...(ROBOTS_C[prog.rob].luz ? ["//   LED RGB: rojo 12, verde 13, azul A1"] : []), ...(ROBOTS_C[prog.rob].pasos ? ["//   motor paso a paso: 8, 9, 10 y 12"] : []), ...(ROBOTS_C[prog.rob].lcd ? ["//   LCD: RS A1, E A2, D4 A3, D5 A4, D6 A5, D7 13"] : []), "//   El pin A0 lee de 0 a 1023"].filter((l, i, T) => i < T.length - 1 || ["ldr", "hum"].some((s) => ROBOTS_C[prog.rob].sen.includes(s))); R.splice(1, 0, ...C, "");
+  const C = ["// Conexiones", ...(X.lib ? ["//   Placa: Arduino Mega"] : []), ...(X.inv ? [] : ["//   motor izquierdo: 5 y 6 · motor derecho: 3 y 11"]), ...(X.motor || []).map((s) => `//   motor ${MOT_O[s].n}: fuerza ${MOT_O[s].pwm}, sentido ${MOT_O[s].dir}`), ...X.sen.map((s) => `//   ${SEN_O[s].n}: ${pinO(s)}`), ...(X.serv || []).map((s) => `//   servo ${SERV_O[s].n}: pin ${SERV_O[s].pin}`), ...(X.pone || []).map((s) => `//   ${PONE_O[s].n}: pin ${PONE_O[s].pin}`), ...(X.luz ? ["//   LED RGB: rojo 12, verde 13, azul A1"] : []), ...(X.pasos ? ["//   motor paso a paso: 8, 9, 10 y 12"] : []), ...(X.lcd ? ["//   LCD: RS A1, E A2, D4 A3, D5 A4, D6 A5, D7 13"] : []), "//   El pin A0 lee de 0 a 1023"].filter((l, i, T) => i < T.length - 1 || ["ldr", "hum"].some((s) => X.sen.includes(s))); R.splice(1, 0, ...C, "");
   const i = R.indexOf("void setup() {"); R.splice(i, 0, ...D); return R.join("\n").replace("Banco de Arduino", "Taller de Robots 3D").replace(/pinMode\((1[4-9]),/g, (_, q) => `pinMode(${nomPin(+q)},`);
 }
 
@@ -3232,7 +3241,7 @@ PRUEBAS_C.push(
   { id: "o_cajas", nombre: "Cajas cambiadas", nivel: 6, bajo: true, robots: ["brazo"], filas: [-36, 36], meta: "Otra vez hay 3 cubos y 3 cajas, pero ahora el sorteo también cambia las cajas de lugar. Tu robot tiene que averiguar dónde está cada una.", pista: "Usa la primera vuelta solo para mirar: con la pinza vacía, baja el brazo dentro de cada caja, léela con las luces y guarda en una variable en qué marca está cada color. Con un cubo en la pinza no puedes leer la caja, porque la luz rebota en el cubo." },
 );
 function sorteoO(id, num) {
-  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2); if (id.startsWith("a_")) return sorteoA(id, al, baraja); if (id.startsWith("i_")) return sorteoI(id, al, baraja);
+  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2); if (id.startsWith("a_")) return sorteoA(id, al, baraja); if (pruebaC(id).lib) return sorteoL(id, al, baraja); if (id.startsWith("i_")) return sorteoI(id, al, baraja);
   /* s: hacia dónde avanza el robot en ese lado; el centro del robot queda en cx al detenerse */
   const j = id === "o_color" || id === "o_cajas" ? 5 : 9, marcas = [-26, 4, 34].map((x) => ({ x: x + al(j) - (j >> 1), y: -CIR.b, s: 1 })).concat([26, -4, -34].map((x) => ({ x: x + al(j) - (j >> 1), y: CIR.b, s: -1 }))); for (const m of marcas) m.cx = m.x - m.s * PARA_O;
   const afuera = (m, o) => ({ x: m.cx, y: m.y - m.s * LADO_O, z: 0, col: 0, e: "piso", ...o }), adentro = (m, o) => ({ x: m.cx, y: m.y + m.s * LADO_O, a: (-m.s * Math.PI) / 2 + Math.PI, hay: [], ...o });
@@ -3320,7 +3329,7 @@ class Obrero {
   }
 }
 /* El robot que toca según la prueba */
-const nuevoC = (r, id, num) => new (pruebaC(id).inv ? Inventado : pruebaC(id).atl ? Atleta : pruebaC(id).bajo ? Obrero : Cargador)(r, id, num);
+const nuevoC = (r, id, num) => new (pruebaC(id).lib ? Libre : pruebaC(id).inv ? Inventado : pruebaC(id).atl ? Atleta : pruebaC(id).bajo ? Obrero : Cargador)(r, id, num);
 
 /* ---------- Rivales ---------- */
 const bS = (s) => ({ k: "sen", s }), bVeN = (s) => ({ l: bS(s), op: "==", r: { k: "alta" } }), bDosN = { ...bVeN("izq"), y: "y", l2: bS("der"), op2: "==", r2: { k: "alta" } }, bHasta = (cond, body) => ({ type: "hasta", cond, body }), bUsa = (name) => ({ type: "usa", name }), bSv = (s, n) => ({ type: "serv", s, n: typeof n === "object" ? n : bNum(n) }), bPo = (s, v) => ({ type: "pone", s, v }), bPonO = (name, n) => ({ type: "set", name, v: typeof n === "object" ? n : bNum(n) }), bSu = (name, n = 1) => ({ type: "add", name, n }), bVarO = (name) => ({ k: "var", name }), bLz = (h) => ({ type: "luz", h }), bVu = (n) => ({ type: "vuelta", n: bNum(n) }), bLcd = (f, t, v) => ({ type: "lcd", f, t, v });
@@ -3950,16 +3959,21 @@ function tiraC(tipo, w, h, pon) {
   else if (tipo === "llamas") for (let i = 0; i < 3; i++) pon([[w, (i * h) / 3], [w, ((i + 1) * h) / 3], [w * [0.35, 0.05, 0.35][i], ((i + 0.5) * h) / 3]]); else if (tipo === "rayo") pon([[0, h * 0.35], [w * 0.42, h * 0.1], [w * 0.38, h * 0.45], [w, h * 0.3], [w * 0.55, h * 0.95], [w * 0.6, h * 0.55]]);
 }
 const SEG_C = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abfgcd"];
-function estiloC(M, E, rob, zt) {
-  const dos = (f) => { f(1); f(-1); }, ad = { c: E.adorno, br: 0.35, sin: true }; dos((s) => tiraC(E.dibujo, 17, 1.8, (P) => { P = P.map(([x, y]) => [x - 8.6, s * (y + 2.95)]); M.placa(s > 0 ? P : P.reverse(), [], "xy", [0, 0, zt], 0.07, ad); }));
-  if (E.luz) M.placa(rectangulo(0, 0, 25, 17, 5), [], "xy", [0, 0, 0.25], 0.08, { c: E.luz, br: 1, a: 0.45, sin: true });
-  if (E.num) { const x0 = rob === "volqueta" ? -3.4 : 3, z = zt + 1.1, D = String(E.num).split("").map(Number); dos((s) => { M.cil(2.5, 0.3, "y", [x0, s > 0 ? 5.1 : -5.4, z], { c: "#FFFFFF", br: 0.3 }, 24); D.forEach((d, i) => { const cx = x0 - s * (i - (D.length - 1) / 2) * 1.75, y = s * 5.45, T = { a: [0, 1.2, 1], d: [0, -1.2, 1], g: [0, 0, 1], b: [0.5, 0.6, 0], c: [0.5, -0.6, 0], f: [-0.5, 0.6, 0], e: [-0.5, -0.6, 0] }; for (const k of SEG_C[d]) { const [u, v, h] = T[k]; M.caja([cx - s * u, y, z + v - (h ? 0.17 : 0.72)], h ? [1.34, 0.12, 0.34] : [0.34, 0.12, 1.44], { c: "#15171B", sin: true }); } }); }); }
-  /* Encima: en una esquina donde no estorba a ningún mecanismo */
-  const v = rob === "volqueta", x = v ? 10 : -9.4, y = 4.1, m = v ? 1 : -1, z = zt, palo = (h) => M.cil(0.22, h, "z", [x, y, z], ACERO, 8), tela = (c, a, h, w = 6, u = 0) => M.caja([x + m * (0.2 + u + w / 2), y, z + a], [w, 0.18, h], { c, br: 0.2 });
+/* El número va en un disco a cada costado */
+function numeroC(M, num, x0, y0, z) { const dos = (f) => { f(1); f(-1); }, D = String(num).split("").map(Number); dos((s) => { M.cil(2.5, 0.3, "y", [x0, s > 0 ? y0 : -y0 - 0.3, z], { c: "#FFFFFF", br: 0.3 }, 24); D.forEach((d, i) => { const cx = x0 - s * (i - (D.length - 1) / 2) * 1.75, y = s * (y0 + 0.35), T = { a: [0, 1.2, 1], d: [0, -1.2, 1], g: [0, 0, 1], b: [0.5, 0.6, 0], c: [0.5, -0.6, 0], f: [-0.5, 0.6, 0], e: [-0.5, -0.6, 0] }; for (const k of SEG_C[d]) { const [u, v, h] = T[k]; M.caja([cx - s * u, y, z + v - (h ? 0.17 : 0.72)], h ? [1.34, 0.12, 0.34] : [0.34, 0.12, 1.44], { c: "#15171B", sin: true }); } }); }); }
+function encimaC(M, E, x, y, m, z) {
+  const palo = (h) => M.cil(0.22, h, "z", [x, y, z], ACERO, 8), tela = (c, a, h, w = 6, u = 0) => M.caja([x + m * (0.2 + u + w / 2), y, z + a], [w, 0.18, h], { c, br: 0.2 });
   if (E.arriba === "bandera") { palo(11); tela("#F5C518", 8.6, 2.2); tela("#2E5FBF", 7.5, 1.1); tela("#D7262B", 6.4, 1.1); } else if (E.arriba === "carrera") { palo(11); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) tela((i + j) % 2 ? "#15171B" : "#FFFFFF", 6.8 + j * 1.3, 1.3, 1.3, i * 1.3); }
   else if (E.arriba === "antena") { palo(10); M.bola(0.9, [x, y, z + 10.6], { c: E.adorno, br: 0.5 }); } else if (E.arriba === "sirena") { M.caja([x, y, z], [2, 2, 0.6], OSC_C); M.suelto({ f: "cil", p: [x, y, z + 0.6], t: [1.7, 1.7, 1.8], c: "#E2392C", br: 1, id: M.g + "led", ce: "#ff5a4a", luz: 9 }); }
   else if (E.arriba === "globo") { palo(9); M.torno([[0, 0], [1.4, 1], [2.6, 3], [2.8, 4.4], [2.2, 6], [1, 6.9], [0, 7.1]], 18, "z", [x, y, z + 9], { c: E.adorno, br: 0.8 }); } else if (E.arriba === "helice") { palo(4); for (const g of [0.4, 0.4 + Math.PI / 2]) { const c = Math.cos(g), q = Math.sin(g), P = [[-3.4, -0.5], [3.4, -0.5], [3.4, 0.5], [-3.4, 0.5]].map(([a, b]) => [x + a * c - b * q, y + a * q + b * c]); M.placa(P, [], "xy", [0, 0, z + 4], 0.2, { c: E.adorno, br: 0.4 }); } M.bola(0.6, [x, y, z + 4.4], ORO); }
   else if (E.arriba === "corona") { M.torno([[1.5, 0], [1.9, 0], [2, 1.1], [1.6, 1.1]], 20, "z", [x, y, z], ORO); for (let i = 0; i < 6; i++) { const g = (i / 6) * PI2; M.torno([[0.55, 0], [0.12, 1.3], [0, 1.3]], 8, "z", [x + Math.cos(g) * 1.75, y + Math.sin(g) * 1.75, z + 1], ORO); M.bola(0.3, [x + Math.cos(g) * 1.75, y + Math.sin(g) * 1.75, z + 2.4], { c: "#D7262B", br: 0.8 }); } }
+}
+function estiloC(M, E, rob, zt) {
+  const dos = (f) => { f(1); f(-1); }, ad = { c: E.adorno, br: 0.35, sin: true }; dos((s) => tiraC(E.dibujo, 17, 1.8, (P) => { P = P.map(([x, y]) => [x - 8.6, s * (y + 2.95)]); M.placa(s > 0 ? P : P.reverse(), [], "xy", [0, 0, zt], 0.07, ad); }));
+  if (E.luz) M.placa(rectangulo(0, 0, 25, 17, 5), [], "xy", [0, 0, 0.25], 0.08, { c: E.luz, br: 1, a: 0.45, sin: true });
+  if (E.num) numeroC(M, E.num, rob === "volqueta" ? -3.4 : 3, 5.1, zt + 1.1);
+  /* Encima: en una esquina donde no estorba a ningún mecanismo */
+  const v = rob === "volqueta"; encimaC(M, E, v ? 10 : -9.4, 4.1, v ? 1 : -1, zt);
 }
 /* La cara va sobre los dos «ojos» del sensor de distancia: x y z son su esquina de abajo */
 function caraC(M, E, x, z) {
@@ -3971,7 +3985,7 @@ function caraC(M, E, x, z) {
 }
 /* gr(parte) dice en qué grupo va lo fijo; mv(clave), en cuál lo que se mueve; hay(parte) si se dibuja */
 function dibujaC(M, r, gr, mv, hay) {
-  if (ROBOTS_C[r.rob].inv) return dibujaI(M, r, gr, mv, hay);
+  if (r.rob === "libre") return dibujaL(M, r, gr, mv, hay); if (ROBOTS_C[r.rob].inv) return dibujaI(M, r, gr, mv, hay);
   const rob = r.rob, pinta = { c: r.color, br: 0.35 }, dos = (f) => { f(1); f(-1); }, E = limpiaE(r.est), NAR_C = { c: E.mec, br: 0.4 }, ARO = { c: E.aro, br: 0.35 }, R = radioC(rob), z0 = R + 1.2, zt = z0 + 4.4, parte = (p, f) => { if (hay(p)) { M.g = gr(p); f(); } }, mueve = (k, f) => { if (movilesC(rob).includes(k) && hay(DUENO_C[k])) { M.g = mv(k); f(); } };
   const equi = rob === "equilibrista", rec = redondear([[10.6, 5, 1.6], [-10.4, 5, 1.6], [-10.4, -5, 1.6], [10.6, -5, 1.6]]);
   parte("base", () => { M.placa(rec, [], "xy", [0, 0, z0], 0.6, pinta); M.placa(rec, [ranura(-7, 0, -9, 0, 1.2, 1)], "xy", [0, 0, zt - 0.5], 0.5, pinta); for (const x of [8.6, -8.8]) dos((s) => M.cil(0.35, 3.4, "z", [x, s * 3.9, z0 + 0.6], ORO, 8)); estiloC(M, equi ? { ...E, arriba: "nada", num: 0, luz: "" } : E, rob, zt); });
@@ -4018,8 +4032,8 @@ function escenaCarga(L) {
     M.d = [0, c.oy, 0]; M.caja([0, 0, -4], [W, H, 4], { c: "#F7F7F4", br: 0.15 }); const F = c.pr.filas, raya = { c: "#15171B", br: 0, sin: true }, marco = { c: dos ? c.r.color : "#C99B5F", br: 0.3 };
     dos2((s) => { M.caja([0, s * (H / 2 + 1), -4], [W + 4, 2, 6], marco); M.caja([s * (W / 2 + 1), 0, -4], [2, H, 6], marco); });
     /* Cuestas: una cuña con su raya encima */
-    for (const l of c.lomas) { const T = [[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]]; M.placa(T, [], "xz", [0, 13, 0], 26, { c: "#9aa7b5", br: 0.15 }, "#7d8b9b"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.12], [l.x + l.w, 0.02]], [], "xz", [0, 1, 0], 2, raya, "#15171B"); dos2((s) => { for (const q of [0.3, 0.6]) for (const m of [1, -1]) M.placa([[l.x + m * l.w * q - 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) + 0.35], [l.x + m * l.w * q - 0.5, l.h * (1 - q) + 0.35]], [], "xz", [0, s * 7 + 4, 0], 8, { c: "#FFFFFF", br: 0.1, sin: true }); }); }
-    if (c.pr.inv) mesaI(M, c, dos); else if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
+    if (!c.pr.lib) for (const l of c.lomas) { const T = [[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]]; M.placa(T, [], "xz", [0, 13, 0], 26, { c: "#9aa7b5", br: 0.15 }, "#7d8b9b"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.12], [l.x + l.w, 0.02]], [], "xz", [0, 1, 0], 2, raya, "#15171B"); dos2((s) => { for (const q of [0.3, 0.6]) for (const m of [1, -1]) M.placa([[l.x + m * l.w * q - 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) + 0.35], [l.x + m * l.w * q - 0.5, l.h * (1 - q) + 0.35]], [], "xz", [0, s * 7 + 4, 0], 8, { c: "#FFFFFF", br: 0.1, sin: true }); }); }
+    if (c.pr.lib) mesaL(M, c, raya, k, grupos); else if (c.pr.inv) mesaI(M, c, dos); else if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
     if (!c.bajo) { const aros = [[-60, "#FF9130", "#FFE8D0"], ...(c.ida >= 0 ? [[60, "#1f7a4d", "#CDEBD8"]] : [])]; for (const [x, a, b] of aros) { for (const [q, col, z] of [[14, a, 0.02], [12.6, b, 0.04]]) M.cil(q, 0.04, "z", [x, 0, z], { c: col, br: 0.1, sin: true }, 32); M.caja([x, 0, 0.09], [28, 2, 0.05], raya); } }
     if (!c.bajo && F.length > 1) for (const q of c.pr.id === "c_fuego" ? c.cosas : COLS_C.map((x) => ({ x, y: 30 + AGARRE }))) dos2((s) => { const a = c.pr.id === "c_fuego" ? 6.6 : 5.4; M.caja([q.x + s * a, q.y, 0], [0.5, a * 2 + 0.5, 0.06], { c: "#5D6C80", sin: true }); M.caja([q.x, q.y + s * a, 0], [a * 2 + 0.5, 0.5, 0.06], { c: "#5D6C80", sin: true }); });
     if (!c.pr.atl && !c.pr.inv) for (const z of c.zonas) {
@@ -4027,14 +4041,14 @@ function escenaCarga(L) {
       if (z.repisa) { const m = { c: "#D9B07A", br: 0.12, tex: "madera" }, g = { c: "#4d6079", br: 0.4 }; for (const u of [-7, 7]) for (const v of [-15.6, 15.6]) M.caja(P(u, v, 0), T(1.2, 1.2, 35), g); for (const [n, col] of [[1, 2], [2, 3]]) { M.caja(P(0, 0, ALTO_C[n] - 1), T(16, 32, 1), m); M.caja(P(-8.1, 0, ALTO_C[n] - 2.2), T(0.5, 32, 2.4), { c: COLOR_C[col][1], br: 0.3 }); for (let i = 0; i < col; i++) M.caja(P(-8.4, (i - (col - 1) / 2) * 2, ALTO_C[n] - 1.9), T(0.2, 0.9, 1.8), { c: "#FFFFFF" }); } M.caja(P(7.4, 0, 34), T(1, 32, 1.2), g); }
       else { const col = z.col ? COLOR_C[z.col][1] : "#FF9130", e = { c: col, br: 0.3 }; M.caja(P(0, 0, 0), T(18, 25, 0.5), e); for (const v of [-12.4, 12.4]) M.caja(P(0, v, 0), T(18, 0.9, 5), e); M.caja(P(8.6, 0, 0), T(0.9, 25, 5), e); for (let i = 0; i < z.col; i++) M.caja(P(-7.6, (i - (z.col - 1) / 2) * 2.4, 0.5), T(1.8, 1, 0.1), { c: "#FFFFFF" }); }
     }
-    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos) && !cosaI(M, q)) cosaC(M, q, id); });
-    grupos["r" + k] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_" + k] = [0, 0, 0]; dibujaC(M, c.r, () => "r" + k, (g) => g + "_" + k, (p) => c.tiene.has(p)); M.g = undefined;
+    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos) && !cosaI(M, q) && !cosaL(M, q)) cosaC(M, q, id); });
+    grupos["r" + k] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_" + k] = [0, 0, 0]; dibujaC(M, c.r, () => "r" + k, (g) => g + "_" + k, (p) => (c.R.lib ? partesL(c.arm).includes(p) : c.tiene.has(p))); M.g = undefined;
   });
-  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: dos && L[0].pr.id === "i_arbol" ? -Math.PI / 2 + 0.4 : -Math.PI / 2, pitch: L[0].pr.inv ? 0.62 : dos ? 1 : 0.92, dist: L[0].pr.id === "i_arbol" ? 200 : 230, centro: [0, dos ? -6 : L[0].pr.inv ? 0 : L[0].bajo ? -16 : -4, L[0].pr.inv ? 16 : 0] }, objetos: O, grupos, tope: 480 };
+  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: dos && L[0].pr.id === "i_arbol" ? -Math.PI / 2 + 0.4 : -Math.PI / 2, pitch: L[0].pr.inv ? 0.62 : dos ? 1 : 0.92, dist: L[0].pr.id === "i_arbol" ? 200 : 230, centro: [0, dos ? -6 : L[0].pr.inv ? 0 : L[0].bajo ? -16 : -4, L[0].pr.inv ? 16 : 0] }, objetos: O, grupos, tope: 480, ...(L[0].pr.lib ? { camara: { yaw: -Math.PI / 2, pitch: 0.95, dist: 300, centro: [0, dos ? -6 : 0, 0] } } : {}) };
 }
 /* Pone lo que se mueve. En Armar, dz(parte) levanta la parte que está cayendo a su lugar (null: todavía no está) */
 function colocarCarga(m, c, k, dz = () => 0) {
-  if (c.R.inv) return colocarI(m, c, k, dz);
+  if (c.R.lib) return colocarL(m, c, k, dz); if (c.R.inv) return colocarI(m, c, k, dz);
   const rob = c.r.rob, y0 = c.oy, a = c.a % PI2, ca = Math.cos(a), sa = Math.sin(a), B = c.h || 0, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
   const pon = (g, u, v, w, ry = 0, o = {}) => { const id = g + "_" + k, d = dz(DUENO_C[g]), x = u * cp - w * sp, z = u * sp + w * cp; if (d === null) return m.grupo(id, { ver: 0 }); m.grupo(id, { x: c.x + ca * x - sa * v, y: c.y + y0 + sa * x + ca * v, z: B + z + d, rz: a, ry: ry - c.pitch, ver: 1, ...o }); };
   for (const p of c.partesG || [null]) { const d = p ? dz(p) : 0, id = p ? `q${k}_${p}` : "r" + k; m.grupo(id, { x: c.x, y: c.y + y0, z: B + (d || 0), rz: a, ry: -c.pitch, ver: d === null ? 0 : 1 }); } if (c.partesG && rob === "grua" && dz("color") !== null) m.grupo(`q${k}_color`, { z: c.alto + dz("color") });
@@ -4328,6 +4342,372 @@ function colocarI(m, c, k, dz) {
   c.cosas.forEach((q, n) => { const g = `c${k}_${n}`, t = q.e === "tumbada", X = rob === "pulpo" ? -75 : 0, Y = rob === "pulpo" ? -22 : rob === "koala" ? -7 : 0; if (q === ll) { if (rob !== "koala") m.grupo(g, { x: p.x + X, y: p.y + Y + y0, z: Math.max(0, p.z - (rob === "garza" ? 1 : 0)), rz: 0, ry: 0 }); return; } m.grupo(g, { x: q.x + X, y: q.y + Y + y0, z: (t ? 2.2 : q.z) + 0, rz: 0, ry: t ? 1.4 : 0 }); });
   m.encender((c.partesG ? `q${k}_arduino` : "r" + k) + "led", c.tiene.has("bateria") && c.tiene.has("arduino") ? 1 : 0);
 }
+</script>
+<script>
+"use strict";
+/* Robot libre: el estudiante parte de un chasis vacío, le pone las partes que cree necesarias y lo programa entero.
+   La pista se arma con tramos de una letra. Una prueba de práctica tiene un tramo; un problema junta hasta tres: «ML» es un laberinto y después una línea.
+   Así el profesor puede dictar cualquier problema con sus letras y un número de sorteo. Centímetros, gramos y grados. */
+
+/* ---------- Partes. Cada puesto lleva una; los sensores ocupan un puesto cada uno ---------- */
+const FORMAS_L = { redondo: "Redondo", recto: "Rectangular", flecha: "Flecha", hexa: "Hexágono", gota: "Gota", mariposa: "Mariposa" };
+/* L: del centro al borde de adelante; r: lo que ocupa al chocar; via: entre ruedas */
+const TAMANOS_L = {
+  chico: { n: "Chico", L: 8, r: 7, via: 11.6, masa: 260, cabe: 3, que: "Lleva 3 sensores. Pesa poco y gira rápido." },
+  mediano: { n: "Mediano", L: 10.4, r: 9, via: 14.4, masa: 420, cabe: 5, que: "Lleva 5 sensores." },
+  grande: { n: "Grande", L: 13, r: 11, via: 18, masa: 640, cabe: 7, que: "Lleva 7 sensores, pero pesa más, gira lento y pasa justo por un laberinto." },
+};
+/* v: velocidad · pie: cuánto avanza en las piedras · sube: cuánto avanza en la subida */
+const RUEDAS_L = {
+  lisas: { n: "Llantas lisas", v: 1.15, masa: 100, pie: 0, sube: 0.45, hace: "Son delgadas y corren mucho en piso liso.", malo: "En las piedras patinan y en una subida pierden fuerza." },
+  gruesas: { n: "Llantas todoterreno", v: 1, masa: 200, pie: 0.6, sube: 0.85, hace: "Sus tacos agarran en piedras y subidas, y casi no pierden velocidad en piso liso.", malo: "Pesan el doble que las lisas." },
+  orugas: { n: "Orugas", v: 0.75, masa: 380, pie: 1, sube: 1, hace: "Apoyan toda la banda en el piso: no pierden nada en piedras ni en subidas.", malo: "Son lentas y pesadas." },
+  omni: { n: "Ruedas mecanum", v: 0.85, masa: 260, pie: 0, sube: 0.45, hace: "Tienen rodillos inclinados: el robot también puede ir de lado sin girar.", malo: "En las piedras los rodillos patinan." },
+  patas: { n: "Patas", v: 0.55, masa: 300, pie: 0.9, sube: 0.9, hace: "Cuatro patas que caminan. Pisan entre las piedras y suben bien.", malo: "Son lo más lento de todo." },
+};
+/* v: a cuánto llega sin peso · f: gramos con los que ya no se mueve */
+const MOTORES_L = {
+  rapidos: { n: "Motores rápidos", v: 112, f: 2300, masa: 90, hace: "Dan muchas vueltas por minuto. Son para correr.", malo: "Tienen poca fuerza: con carga pesada casi no se mueven." },
+  medios: { n: "Motores normales", v: 66, f: 3600, masa: 110, hace: "Equilibran fuerza y velocidad.", malo: "No son los mejores ni para correr ni para cargar." },
+  fuertes: { n: "Motores con reducción", v: 42, f: 9000, masa: 170, hace: "Sus engranajes cambian velocidad por fuerza. Casi no sienten la carga.", malo: "Son lentos." },
+};
+const COSAS_L = { cubo: { n: "cubo", r: 3.1, masa: 100 }, lata: { n: "lata", r: 3.2, masa: 120 }, pelota: { n: "pelota", r: 3, masa: 60 }, caja: { n: "caja grande", r: 4.6, masa: 900 } };
+const FRENTES_L = {
+  pinza: { n: "Pinza", masa: 140, serv: ["pinza"], toma: ["cubo", "lata", "pelota"], hace: "Dos dedos que mueve un servo. Al pasar de 60 grados agarra y al bajar de 30 suelta.", malo: "No abre tanto como para una caja grande." },
+  garra: { n: "Garra grande", masa: 260, serv: ["pinza"], toma: ["caja", "cubo"], hace: "Abre el doble que la pinza y abraza cajas grandes. Se mueve con un servo.", malo: "Las latas y las pelotas se le resbalan." },
+  eleva: { n: "Pinza con elevador", masa: 380, serv: ["pinza", "elevador"], toma: ["cubo", "lata", "pelota"], hace: "Es una pinza que sube por una torre. El servo elevador va de 0, en el piso, a 90 en el piso 1 y 180 en el piso 2.", malo: "Pesa casi el triple que la pinza sola." },
+  ventosa: { n: "Ventosa", masa: 180, pone: ["ventosa"], toma: ["caja", "cubo"], hace: "Una bomba saca el aire y se pega a caras planas. Se enciende para agarrar y se apaga para soltar.", malo: "En cosas redondas se escapa el aire." },
+  iman: { n: "Electroimán", masa: 160, pone: ["iman"], toma: ["lata"], hace: "Encendido atrae el metal y apagado lo suelta. No necesita apuntar tan bien.", malo: "Solo agarra latas: ni cartón, ni plástico, ni caucho." },
+  rodillo: { n: "Rodillo recogedor", masa: 300, motor: ["rodillo"], cabe: 3, toma: ["cubo", "lata", "pelota"], hace: "Un rodillo mete las cosas a una caja donde caben 3. Con fuerza positiva recoge y con negativa bota de una en una, empezando por la última.", malo: "La caja grande no entra, y no puedes elegir en qué orden salen." },
+};
+/* sen: lo que se puede leer con esa parte */
+const SENSORES_L = {
+  linea: { n: "Infrarrojos abajo", masa: 20, sen: ["li", "lc", "ld"], hace: "Son tres y miran el piso. El negro no devuelve la luz y da ALTA; el blanco sí y da BAJA.", malo: "De paredes y cosas no se enteran." },
+  frente: { n: "Ultrasónico adelante", masa: 20, sen: ["df"], hace: "Mide a cuántos centímetros está lo que hay adelante. Si no hay nada, da 200.", malo: "No sabe qué es lo que tiene adelante, solo a qué distancia está." },
+  lados: { n: "Ultrasónicos a los lados", masa: 30, sen: ["di", "dd"], hace: "Uno mira a la izquierda y otro a la derecha. Sirven para ir entre paredes y para saber si hay un pasillo.", malo: "No ven lo que viene de frente." },
+  color: { n: "Sensor de color", masa: 20, sen: ["co"], hace: "Dice de qué color es lo que está justo en la mano del robot: 0 nada, 1 rojo, 2 verde, 3 azul.", malo: "Solo funciona de muy cerca y no distingue formas." },
+  camara: { n: "Cámara de formas", masa: 40, sen: ["fo"], hace: "Es una cámara en blanco y negro que reconoce lo que tiene adelante hasta 45 centímetros: 0 nada, 1 cubo, 2 lata, 3 pelota, 4 caja.", malo: "Como ve en blanco y negro, no sabe de colores." },
+  giro: { n: "Giroscopio", masa: 10, sen: ["ru"], hace: "Dice cuántos grados ha girado el robot desde la salida: positivo a la izquierda, negativo a la derecha.", malo: "Se desvía un poquito con el tiempo." },
+  vueltas: { n: "Contador de vueltas", masa: 10, sen: ["av"], hace: "Cuenta las vueltas de las ruedas y dice cuántos centímetros avanzó desde la salida.", malo: "Si las ruedas patinan, cuenta de más." },
+};
+const PUESTOS_L = [["ruedas", "Cómo se mueve", RUEDAS_L], ["motor", "Motores", MOTORES_L], ["frente", "Mano (efector final)", FRENTES_L]];
+const deL = (T, v, d) => (typeof v === "string" && Object.hasOwn(T, v) ? v : d);
+function limpiaArm(a) {
+  a = a && typeof a === "object" ? a : {}; const tam = deL(TAMANOS_L, a.tam, "mediano"), S = Array.isArray(a.sens) ? a.sens : [];
+  return { forma: deL(FORMAS_L, a.forma, "redondo"), tam, ruedas: deL(RUEDAS_L, a.ruedas, ""), motor: deL(MOTORES_L, a.motor, ""), frente: deL(FRENTES_L, a.frente, ""), sens: Object.keys(SENSORES_L).filter((k) => S.includes(k)).slice(0, TAMANOS_L[tam].cabe) };
+}
+const BASE_L = 330; /* batería, Arduino y driver */
+const masaL = (a) => TAMANOS_L[a.tam].masa + BASE_L + (a.ruedas ? RUEDAS_L[a.ruedas].masa : 0) + (a.motor ? MOTORES_L[a.motor].masa : 0) + (a.frente ? FRENTES_L[a.frente].masa : 0) + a.sens.reduce((s, k) => s + SENSORES_L[k].masa, 0);
+/* Centímetros por segundo a toda potencia en piso liso */
+const veloL = (a, carga = 0) => { if (!a.ruedas || !a.motor) return 0; const M = MOTORES_L[a.motor], q = 1 - (masaL(a) + carga) / M.f; return q < 0.1 ? 0 : M.v * RUEDAS_L[a.ruedas].v * q; };
+/* La definición del robot que usan los bloques, el código Arduino y la pantalla */
+function defL(arm) {
+  const a = limpiaArm(arm), F = a.frente ? FRENTES_L[a.frente] : {}, motor = [...(F.motor || []), ...(a.ruedas === "omni" && a.motor ? ["lado"] : [])];
+  return { nombre: "Robot libre", bajo: true, lib: true, que: "Tú eliges sus partes.", sen: a.sens.flatMap((k) => SENSORES_L[k].sen), serv: F.serv, pone: F.pone, motor: motor.length ? motor : undefined, partes: [], arm: a };
+}
+ROBOTS_C.libre = { nombre: "Robot libre", bajo: true, lib: true, que: "Tú eliges sus partes.", sen: [], partes: [] };
+const robotDe = (prog) => (prog && prog.rob === "libre" ? defL(prog.arm) : ROBOTS_C[prog.rob]);
+
+/* ---------- Sensores y actuadores. Usa un Arduino Mega: tiene pines de sobra para cualquier combinación ---------- */
+const I2C_L = "pines 20 y 21", FORMA_NOM = [[0, "nada"], [1, "cubo"], [2, "lata"], [3, "pelota"], [4, "caja"]];
+const lineaL = (n, pin, y) => ({ n, dig: true, y, parte: "linea", pines: "pin " + pin, entra: [pin], cod: `digitalRead(${pin})` });
+Object.assign(SEN_O, {
+  li: lineaL("línea izquierda", 22, 2.2), lc: lineaL("línea centro", 23, 0), ld: lineaL("línea derecha", 24, -2.2),
+  df: { n: "distancia adelante", parte: "frente", ...SONAR_A("distancia", 26, 27, "hasta lo que está adelante") }, di: { n: "distancia izquierda", parte: "lados", ...SONAR_A("distanciaIzq", 28, 29, "a la izquierda") }, dd: { n: "distancia derecha", parte: "lados", ...SONAR_A("distanciaDer", 30, 31, "a la derecha") },
+  co: { n: "el color es", parte: "color", pines: I2C_L, us: 2800, op: "==", def: 1, nom: VE_CAM, fn: "leerColor", inc: ["#include <Wire.h>", "#include <Adafruit_TCS34725.h>"], glob: ["Adafruit_TCS34725 tcs = Adafruit_TCS34725(TCS34725_INTEGRATIONTIME_2_4MS, TCS34725_GAIN_16X);"], ini: ["tcs.begin();"], func: ["// Color de lo que está en la mano: 0 nada, 1 rojo, 2 verde, 3 azul\nint leerColor() {\n  uint16_t r, g, b, c;\n  tcs.getRawData(&r, &g, &b, &c);\n  if (c < 60) return 0;\n  if (r > g && r > b) return 1;\n  return g > b ? 2 : 3;\n}"] },
+  fo: { n: "la forma es", parte: "camara", pines: I2C_L, us: 3000, op: "==", def: 1, nom: FORMA_NOM, fn: "leerForma", inc: ["#include <Wire.h>", "#include <HUSKYLENS.h>"], glob: ["HUSKYLENS huskylens;"], ini: ["Wire.begin();", "huskylens.begin(Wire);"], func: ["// Lo que reconoce la cámara: 0 nada, 1 cubo, 2 lata, 3 pelota, 4 caja\nint leerForma() {\n  if (!huskylens.request() || !huskylens.available()) return 0;\n  return huskylens.read().ID;\n}"] },
+  ru: { ...SEN_O.rum, parte: "giro", pines: I2C_L }, av: { ...SEN_O.avz, parte: "vueltas", def: 30 },
+});
+Object.assign(SERV_O, { pinza: { n: "pinza", pin: 9, ini: 0, parte: "frente" }, elevador: { n: "elevador", pin: 10, ini: 0, parte: "frente" } });
+Object.assign(PONE_O, { iman: { n: "electroimán", pin: 40, parte: "frente" }, ventosa: { n: "ventosa", pin: 41, parte: "frente" } });
+Object.assign(MOT_O, { rodillo: { n: "rodillo", pwm: 8, dir: 43, parte: "frente", mas: "Positivo recoge, negativo bota" }, lado: { n: "de lado", pwm: 7, dir: 42, parte: "ruedas", mas: "Positivo a la izquierda, negativo a la derecha" } });
+
+/* ---------- Tramos ---------- */
+/* w: largo · da: cuántos logros tiene · t: segundos que suma */
+const TRAMOS_L = {
+  L: { n: "Seguir la línea", w: 170, da: 3, t: 50, que: "Sigue la línea hasta el otro lado.", cuento: "sigue la línea con sus curvas" },
+  M: { n: "Laberinto", w: 150, da: 3, t: 120, que: "Encuentra la salida sin chocar con las paredes.", cuento: "encuentra la salida del laberinto" },
+  R: { n: "Carrera", w: 230, da: 3, t: 50, que: "Corre entre las dos paredes sin tocarlas. No hay línea.", cuento: "corre entre las dos paredes sin tocarlas" },
+  O: { n: "Obstáculos", w: 190, da: 3, t: 70, que: "Hay tres bloques sobre la línea. Rodéalos sin tocarlos y regresa a la línea.", cuento: "rodea los tres bloques que tapan la línea" },
+  P: { n: "Terreno difícil", w: 130, da: 2, t: 50, que: "Cruza un piso de piedras y una loma.", cuento: "cruza las piedras y la loma" },
+  T: { n: "Cajas pesadas", w: 150, da: 3, t: 150, que: "Lleva las tres cajas grandes a la bodega. Cada una pesa casi un kilo.", cuento: "lleva las tres cajas grandes a la bodega" },
+  C: { n: "Ordenar por color", w: 150, da: 3, t: 150, que: "Lleva cada cubo a la zona de su color.", cuento: "lleva cada cubo a la zona de su color" },
+  F: { n: "Ordenar por forma", w: 150, da: 3, t: 150, que: "Lleva cada cosa a la zona de su forma: cubos, latas y pelotas.", cuento: "lleva cada cosa a la zona de su forma" },
+  E: { n: "Repisa", w: 150, da: 3, t: 150, que: "Sube cada lata a la repisa: las verdes al piso 1 y las azules al piso 2.", cuento: "sube las latas verdes al piso 1 de la repisa y las azules al piso 2" },
+};
+const ALTO_L = 150, PAD_L = 36, TOPE_TRAMOS = 3, COL_L = [27, 59, 91, 123], YC_L = 48, YM_L = 39, CEL_L = 30; /* COL_L: columnas de la bodega; YC_L: dónde están las cosas y las zonas; YM_L: dónde está la marca que avisa que la mano llegó */
+const BODEGA_L = "TCFE", largoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].w, 0) + PAD_L * 2, tiempoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].t, 20);
+const mayL = (t) => t[0].toUpperCase() + t.slice(1), juntaL = (L) => (L.length < 2 ? L[0] : L.slice(0, -1).join(", luego ") + " y al final " + L.at(-1));
+const metaL = (m) => `${mayL(juntaL([...m].map((k) => TRAMOS_L[k].cuento)))}. Termina en la meta de cuadros.`;
+const pruebaL = (id, nombre, m, o) => ({ id, nombre, bajo: true, lib: true, robots: ["libre"], filas: [-36, 36], mods: m, mesa: [largoL(m), ALTO_L], tiempo: tiempoL(m), meta: metaL(m), pista: "", ...o });
+PRUEBAS_C.push(
+  pruebaL("l_linea", "Sigue la línea", "L", { pista: "Los infrarrojos de abajo ven la línea. Si la izquierda ve negro, la línea se va a la izquierda: frena la rueda izquierda." }),
+  pruebaL("l_laberinto", "Sal del laberinto", "M", { pista: "Un truco que siempre funciona aquí: toca la pared derecha con la imaginación y no la sueltes. Si a la derecha hay espacio, gira a la derecha; si no, sigue recto; si adelante hay pared, gira a la izquierda. Cada casilla mide 30 centímetros." }),
+  pruebaL("l_carrera", "Carrera entre paredes", "R", { pista: "Resta las dos distancias: si a la izquierda hay más espacio que a la derecha, corrige hacia la izquierda. Mientras más grande la resta, más corrige." }),
+  pruebaL("l_obstaculos", "Obstáculos en el camino", "O", { pista: "Sigue la línea hasta que la distancia adelante sea menor que 10. Ahí sale, pasa por un lado del bloque y vuelve a buscar la línea." }),
+  pruebaL("l_terreno", "Terreno difícil", "P", { pista: "Aquí el programa es corto. Lo que importa es con qué se mueve tu robot y cuánta fuerza tiene." }),
+  pruebaL("l_carga", "Cajas pesadas", "T", { pista: "Cuando los dos infrarrojos ven negro llegaste a un cruce. En la marca del final de cada rama, la mano queda justo sobre la caja. Compara cuánto corre tu robot vacío y cuánto con la caja." }),
+  pruebaL("l_colores", "Ordena por color", "C", { pista: "Guarda el color en una variable antes de moverte. Cuenta los cruces con otra variable para saber en qué columna estás." }),
+  pruebaL("l_formas", "Ordena por forma", "F", { pista: "Se parece a ordenar por color. ¿Qué sensor distingue un cubo de una pelota? ¿Y qué mano sirve para las tres formas?" }),
+  pruebaL("l_repisa", "A la repisa", "E", { pista: "Primero agarra, después sube el elevador, y recién ahí acércate a la repisa. Suelta y baja antes de ir por la siguiente." }),
+  pruebaL("x_ML", "Fuera de la mina", "ML", { cuento: "Tu robot quedó encerrado en una mina. Tiene que encontrar la salida y volver al taller siguiendo la línea." }),
+  pruebaL("x_LC", "La farmacia", "LC", { cuento: "Los remedios llegaron mezclados. Tu robot sigue la línea hasta la farmacia y pone cada caja con las de su color." }),
+  pruebaL("x_OF", "Centro de reciclaje", "OF", { cuento: "El camino al centro de reciclaje está tapado con bloques. Pásalos y separa lo que encuentres según su forma." }),
+  pruebaL("x_PT", "Entrega en el páramo", "PT", { cuento: "Un pueblo del páramo espera tres cajas pesadas. El camino tiene piedras y una loma." }),
+  pruebaL("x_RE", "Correo urgente", "RE", { cuento: "El pasillo es largo y no tiene línea. Cruza rápido y sube cada lata a su piso de la repisa." }),
+  pruebaL("x_MPC", "La gran misión", "MPC", { cuento: "Sal del laberinto, cruza el terreno difícil y ordena los cubos. Un solo robot tiene que hacer todo." }),
+);
+/* Un problema del profesor: «x_» y sus letras. Se crea la primera vez que alguien lo pide */
+const PROBLEMAS_L = new Map(), LETRAS_L = new RegExp(`^x_[${Object.keys(TRAMOS_L).join("")}]{1,${TOPE_TRAMOS}}$`);
+/* Ninguna mano carga cajas grandes y además pelotas o latas: esos tramos no van juntos */
+const noVaL = (m) => m.includes("T") && /[FE]/.test(m);
+function problemaL(id) { if (typeof id !== "string" || !LETRAS_L.test(id) || noVaL(id.slice(2))) return undefined; let p = PROBLEMAS_L.get(id); if (!p) { p = pruebaL(id, "Problema " + id.slice(2), id.slice(2), { profe: true }); PROBLEMAS_L.set(id, p); } return p; }
+/* «MLC-17», «mlc 17» o solo «MLC» → { id, num } */
+function leeProblema(t) { const m = String(t ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^([A-Z]+)(\d{0,3})$/), id = m && "x_" + m[1]; return m && problemaL(id) ? { id, num: Math.max(1, Math.min(999, +m[2] || 1)) } : null; }
+const codigoProblema = (id, num) => `${id.slice(2)}-${num}`;
+
+/* ---------- El mundo de una prueba ---------- */
+const suave = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
+/* Laberinto de 5 × 5 sin vueltas cerradas: así la mano derecha siempre encuentra la salida */
+function laberintoL(al, baraja) {
+  const N = 5, pas = new Set(), k = (a, b) => (a < b ? a * 25 + b : b * 25 + a), visto = new Set([10]), pila = [10], vec = (c) => { const x = c % N, y = (c - x) / N, R = []; if (x) R.push(c - 1); if (x < N - 1) R.push(c + 1); if (y) R.push(c - N); if (y < N - 1) R.push(c + N); return R; };
+  while (pila.length) { const c = pila.at(-1), L = baraja(vec(c).filter((v) => !visto.has(v))); if (!L.length) { pila.pop(); continue; } visto.add(L[0]); pas.add(k(c, L[0])); pila.push(L[0]); }
+  const de = { 10: -1 }, cola = [10]; for (const c of cola) for (const v of vec(c)) if (!(v in de) && pas.has(k(c, v))) { de[v] = c; cola.push(v); } const camino = []; for (let c = 14; c >= 0; c = de[c]) camino.unshift(c);
+  const muros = [], X = (i) => i * CEL_L, Y = (j) => j * CEL_L - ALTO_L / 2; for (let c = 0; c < 25; c++) { const x = c % N, y = (c - x) / N; if (x < N - 1 && !pas.has(k(c, c + 1))) muros.push([X(x + 1), Y(y), X(x + 1), Y(y + 1)]); if (y < N - 1 && !pas.has(k(c, c + N))) muros.push([X(x), Y(y + 1), X(x + 1), Y(y + 1)]); }
+  for (const x of [0, 150]) muros.push([x, -75, x, -15], [x, 15, x, 75]); return { muros, camino };
+}
+function sorteoL(id, al, baraja) {
+  const mods = pruebaC(id).mods, S = { cosas: [], zonas: [], muros: [], bloques: [], piedras: [], lomas: [], tramos: [], rectas: [], franjas: [], total: 1 }, W = largoL(mods); let x0 = PAD_L - W / 2;
+  S.x0 = x0; S.rectas.push([-W / 2 + 6, 0, x0, 0]); S.franjas.push([x0, 0, 1.8, 9]);
+  for (const k of mods) {
+    const T = TRAMOS_L[k], t = { k, x0, x1: x0 + T.w, ya: 0 }, cosa = (forma, x, y, o) => { const q = { forma, x, y, z: 0, col: 0, e: "piso", tramo: t, ...o }; S.cosas.push(q); return q; }; S.total += T.da; S.tramos.push(t); S.franjas.push([t.x1, 0, 1.8, 9]);
+    if (k === "L") { const A = (al(2) ? 1 : -1) * (24 + al(11)), n = 1 + al(7) / 10, f = al(10) / 10, h = (x) => A * suave(x / 36) * suave((T.w - x) / 36) * Math.sin(((x - 36) / 98) * Math.PI * n + f); t.y = h; t.dy = (x) => (h(x + 0.05) - h(x - 0.05)) / 0.1; }
+    if (k === "R") { const A = (al(2) ? 1 : -1) * (18 + al(12)), n = 1.6 + al(8) / 10, h = (x) => A * suave((x - 6) / 50) * suave((T.w - 6 - x) / 50) * Math.sin(((x - 40) / 150) * Math.PI * n + 0.4), d = (x) => (h(x + 0.05) - h(x - 0.05)) / 0.1; t.y = h; for (const s of [1, -1]) { let a = null; for (let i = 0; i <= 28; i++) { const x = (i / 28) * T.w, m = d(x), l = Math.hypot(1, m), b = [x0 + x - (s * 17 * m) / l, h(x) + (s * 17) / l]; if (a) S.muros.push([...a, ...b]); a = b; } } }
+    if (k === "M") { const L = laberintoL(al, baraja); for (const [a, b, c, d] of L.muros) S.muros.push([x0 + a, b, x0 + c, d]); t.hitos = [1, 2].map((q) => L.camino[Math.round(((L.camino.length - 1) * q) / 3)]); t.camino = L.camino; t.puerta = [x0, -15, x0, 15]; /* se cierra detrás del robot: así nadie sale por donde entró */ }
+    if (k === "O") { S.rectas.push([x0, 0, t.x1, 0]); t.bloques = [40, 95, 150].map((x) => ({ x: x0 + x + al(11) - 5, y: 0, w: 6, h: 6 + al(3), tramo: t })); S.bloques.push(...t.bloques); }
+    if (k === "P") { S.rectas.push([x0, 0, t.x1, 0]); const antes = al(2), a = 34 + al(5), b = 24 + al(4), pie = { x0: x0 + (antes ? 12 : T.w - 12 - a), w: a }, lo = { x: x0 + (antes ? T.w - 14 - b : 14 + b), w: b, h: 7 + al(4) }; pie.x1 = pie.x0 + pie.w; S.piedras.push(pie); S.lomas.push(lo); t.hitos = antes ? [pie.x1 + 6, lo.x + lo.w + 4] : [lo.x + lo.w + 4, pie.x1 + 6]; }
+    if (BODEGA_L.includes(k)) {
+      const X = COL_L.map((x) => x0 + x), no = al(4), C = X.filter((_, i) => i !== no), v = [1, 2, 3].map(() => 1 + al(3)); if (new Set(v).size === 1) v[al(3)] = (v[0] % 3) + 1; S.rectas.push([x0, 0, t.x1, 0]);
+      for (const x of X) { S.rectas.push([x, 0, x, YM_L]); S.franjas.push([x, 0, 1.3, 7], [x, YM_L, 7, 1.3]); }
+      const Z = k === "T" || k === "E" ? [[X[3], 0]] : [[X[1], 1], [X[2], 2], [X[3], 3]]; for (const [x, c] of Z) { S.rectas.push([x, 0, x, -YM_L]); S.franjas.push([x, -YM_L, 7, 1.3]); S.zonas.push({ x, y: -YC_L, a: -Math.PI / 2, hay: [], tramo: t, tipo: k, ...(k === "C" ? { col: c } : k === "F" ? { forma: ["", "cubo", "lata", "pelota"][c] } : {}) }); }
+      C.forEach((x, i) => { if (k === "T") cosa("caja", x, YC_L); else if (k === "C") cosa("cubo", x, YC_L, { col: v[i] }); else if (k === "F") cosa(["", "cubo", "lata", "pelota"][v[i]], x, YC_L, { col: 1 + al(3) }); else cosa("lata", x, YC_L, { col: 2 + ((v[i] + i) % 2) }); });
+    }
+    x0 = t.x1;
+  }
+  S.meta = x0; const w = W / 2, h = ALTO_L / 2; S.muros.push([-w, -h, w, -h], [w, -h, w, h], [w, h, -w, h], [-w, h, -w, -h]); return S;
+}
+
+/* ---------- El robot en la pista ---------- */
+class Libre extends Obrero {
+  constructor(r, id, num) {
+    super(r, id, num); const S = sorteoO(id, num), a = limpiaArm(r.prog.arm), T = TAMANOS_L[a.tam]; this.R = defL(a); this.arm = a; this.S = S; this.T = T;
+    Object.assign(this, { cosas: S.cosas, zonas: S.zonas, lomas: S.lomas, total: S.total, tiene: new Set([...a.sens, ...["ruedas", "motor", "frente"].filter((k) => a[k])]), x: S.x0 - 18, y: 0, a: 0, vl: 0, mot: {}, on: {}, cm: 0, deriva: ((num * 7) % 5 - 2) * 0.012, patina: 1 + ((num * 11) % 7 - 3) * 0.003, toca: 0, choque: -9, pega: 0, alto: 0, abre: 1, rod: 0, masa: masaL(a), mano: T.L + 8, tr: 0 }); this.lleva = [];
+    this.ang = {}; this.meta = {}; for (const s of this.R.serv || []) this.ang[s] = this.meta[s] = SERV_O[s].ini; for (const s of this.R.motor || []) this.mot[s] = 0; for (const s of this.R.pone || []) this.on[s] = 0;
+    /* paredes y bloques en segmentos, separados por franjas de 30 cm para no revisar toda la pista en cada paso */
+    const B = S.bloques.flatMap((b) => { const x = b.x - b.w, X = b.x + b.w, y = b.y - b.h, Y = b.y + b.h; return [[x, y, X, y, b], [X, y, X, Y, b], [X, Y, x, Y, b], [x, Y, x, y, b]]; }), M = [...S.muros, ...B], W = this.p.mesa[0] / 2; this.muros = M; this.cerca = Array.from({ length: Math.ceil((W * 2) / 30) + 1 }, (_, i) => { const p = i * 30 - W - 16, q = p + 62; return M.filter((m) => Math.min(m[0], m[2]) < q && Math.max(m[0], m[2]) > p); }); this.W = W;
+  }
+  get carga() { return this.lleva.reduce((s, q) => s + COSAS_L[q.forma].masa, 0); }
+  tramoEn(x) { return this.S.tramos.find((t) => x >= t.x0 && x < t.x1); }
+  negro(x, y) {
+    const S = this.S; for (const f of S.franjas) if (Math.abs(x - f[0]) < f[2] && Math.abs(y - f[1]) < f[3]) return 1; for (const [a, b, c, d] of S.rectas) if (a === c ? Math.abs(x - a) < 1 && y > Math.min(b, d) && y < Math.max(b, d) : Math.abs(y - b) < 1 && x > a && x < c) return 1;
+    const t = this.tramoEn(x); if (t && t.k === "L") { const u = x - t.x0; return Math.abs(y - t.y(u)) < Math.hypot(1, t.dy(u)) ? 1 : 0; } return 0;
+  }
+  /* Primer cuerpo que ve un sensor puesto a «u0» del centro y a «resta» del borde. Mide desde adentro del robot: pegado a una pared no la atraviesa */
+  eco(u0, resta, g) {
+    const [x, y] = this.punto(u0), a = this.a + g, dx = Math.cos(a), dy = Math.sin(a); let d = rayo(this.muros, x, y, a, 200);
+    for (const q of this.cosas) { if (q.e !== "piso" && q.e !== "tumbada") continue; const u = (q.x - x) * dx + (q.y - y) * dy, v = Math.abs((q.y - y) * dx - (q.x - x) * dy), r = COSAS_L[q.forma].r; if (u > 0 && v < r + u * 0.05) d = Math.min(d, u - r); } d -= resta; return d >= 150 ? 200 : Math.max(2, Math.floor(d));
+  }
+  /* Lo que está en la mano, sin agarrarlo todavía */
+  enMano(m = 1) { return this.cosas.find((q) => { if (q.e !== "piso") return false; const [u, v] = this.desde(q); return Math.abs(u - this.mano) < 4.5 * m && Math.abs(v) < 3.6 * m; }); }
+  sen(s) {
+    const q = SEN_O[s], T = this.T; if (!this.arm.sens.includes(q.parte)) return q.cm ? 200 : 0; if (q.dig) return this.negro(...this.punto(T.L - 1, q.y));
+    if (s === "df") return this.eco(0, T.L, 0); if (s === "di") return this.eco(T.r - 2, T.r - 2, Math.PI / 2); if (s === "dd") return this.eco(T.r - 2, T.r - 2, -Math.PI / 2);
+    if (s === "co") { const c = this.lleva.at(-1) || this.enMano(1.3); return c ? c.col : 0; }
+    if (s === "fo") { let m = this.lleva.at(-1), d = 45; if (!m) for (const c of this.cosas) if (c.e === "piso") { const [u, v] = this.desde(c), l = Math.hypot(u - T.L, v); if (u > T.L && l < d && Math.abs(v) < 4 + u * 0.3) { d = l; m = c; } } return m ? ["", "cubo", "lata", "pelota", "caja"].indexOf(m.forma) : 0; }
+    if (s === "ru") return Math.round(this.a / G_A + this.deriva * this.t); return Math.round(this.cm * this.patina);
+  }
+  falta(p) { if (this.tiene.has(p)) return false; this.nota = "El programa mueve una parte que tu robot no tiene. Ponla en «Armar»."; return true; }
+  pideServo(s, n) { if (!(s in this.ang)) return void this.falta("no"); this.meta[s] = Math.max(0, Math.min(180, n)); }
+  pone(s, v) { if (!(s in this.on)) return void this.falta("no"); v = v ? 1 : 0; if (v !== this.on[s]) { this.on[s] = v; if (v) this.agarraL(s === "iman" ? 1.5 : 1.1); else this.dejaL(); } }
+  motor(s, n) { if (!(s in this.mot)) return void this.falta("no"); this.mot[s] = lim(n, 255); }
+  /* Intenta agarrar lo que tiene en la mano */
+  agarraL(m = 1) {
+    const F = FRENTES_L[this.arm.frente], q = this.enMano(m); if (this.lleva.length >= (F.cabe || 1)) return; if (this.alto > 1) { this.nota = `${F.n}: se cerró arriba. Baja el elevador para agarrar algo del piso.`; return; } if (!q) { if (!F.cabe) this.nota = `${F.n}: ahí no había nada que agarrar.`; return; }
+    const n = COSAS_L[q.forma].n; if (!F.toma.includes(q.forma)) { this.nota = `${F.n} no puede con esto: una ${n}.`.replace("una cubo", "un cubo"); return; } q.e = "va"; this.lleva.push(q); this.nota = `Agarró ${q.forma === "cubo" ? "un" : "una"} ${n}.`; return true;
+  }
+  dejaL() {
+    const q = this.lleva.pop(); if (!q) return; const [x, y] = this.punto(this.mano), z = this.zonas.find((k) => Math.abs(k.x - x) < 11 && Math.abs(k.y - y) < 10), piso = this.alto < 3 ? 0 : this.alto < 18 ? 1 : 2; Object.assign(q, { x, y, z: 0, a: this.a }); const cae = (t) => { q.e = "tumbada"; this.error(t); };
+    if (Math.abs(this.v) > 9) return cae("Soltó la carga en movimiento y se cayó."); if (!z) { if (piso) return cae("Soltó la carga en el aire y se cayó."); q.e = "piso"; this.nota = "Dejó la carga en el piso, fuera de las zonas."; return; }
+    if (z.tipo !== "E" && piso) return cae("Soltó la carga desde muy alto y se cayó."); if (z.tipo === "E" && !piso) return cae("La dejó al pie de la repisa: faltó subir el elevador."); if (z.tipo === "E" && Math.abs(this.alto - ALTO_C[piso]) > 2.5) return cae("El elevador todavía no llegaba al piso de la repisa.");
+    const n = z.hay.filter((k) => k === piso).length; z.hay.push(piso); q.x = z.x + (n % 3 - 1) * (z.tipo === "T" ? 0 : 7.4); q.y = z.y; q.a = 0; q.z = piso ? ALTO_C[piso] : 0.6; if (z.tipo === "T") { q.x = z.x + [-5.2, 5.2, 0][n % 3]; q.z = n > 1 ? 8.8 : 0.6; }
+    const si = z.tipo === "T" ? q.forma === "caja" : z.tipo === "C" ? q.forma === "cubo" && q.col === z.col : z.tipo === "F" ? q.forma === z.forma : piso === q.col - 1; q.e = si && q.tramo === z.tramo ? "bien" : "mal"; if (q.e === "bien") this.gana("¡Bien puesto!"); else this.error(z.tipo === "C" ? `Ahí van los de color ${COLOR_C[z.col][0]}.` : z.tipo === "F" ? `Ahí va otra forma: ${COSAS_L[z.forma].n}.` : z.tipo === "E" ? `Esa lata no va en el piso ${piso}.` : "Eso no va en esta bodega.");
+  }
+  paso() {
+    if (this.fin) return; this.n++; this.t = this.n * PASO; const h = PASO, S = this.S; this.ard.hasta(this.t * 1e6); if (this.fin) return; let mueve = false; const R = RUEDAS_L[this.arm.ruedas], M = MOTORES_L[this.arm.motor];
+    /* Velocidad: motor, ruedas, peso y piso */
+    let vm = 0; this.pat = 1; if (R && M) { const c = Math.cos(this.a), pend = this.pend(this.x) * c * (this.v < 0 ? -1 : 1), sube = pend > 0.05, q = 1 - ((this.masa + this.carga) * (sube ? 1.5 : 1)) / M.f, pie = S.piedras.some((p) => this.x > p.x0 && this.x < p.x1); vm = q < 0.1 ? 0 : M.v * R.v * q; if (sube) this.pat = R.sube; if (pie) { this.pat = R.pie; this.bache = Math.sin(this.x * 1.7) * 0.5; } else this.bache = 0; if (!vm && (this.pi || this.pd)) this.nota = "Los motores no pueden con tanto peso."; else if (this.pat < 0.1 && this.pi + this.pd > 60) this.nota = "Las ruedas patinan en las piedras."; } else if ((this.pi || this.pd) && !this.nota) this.nota = R ? "No tiene motores: las ruedas no giran." : "No tiene con qué moverse. Ponle ruedas, orugas o patas.";
+    const w = (p) => (Math.abs(p) >= 45 ? (p / 255) * vm : 0), k = h / 0.1; this.vi += (w(this.pi) - this.vi) * k; this.vd += (w(this.pd) - this.vd) * k; this.vl += ((this.mot.lado ? w(this.mot.lado) * 0.7 : 0) - this.vl) * k; const v = this.v * this.pat, l = this.vl * this.pat, X = this.x, Y = this.y; if (Math.abs(this.v) + Math.abs(this.vl) > this.punta) this.punta = Math.abs(this.v) + Math.abs(this.vl);
+    this.a += ((this.vd - this.vi) / this.T.via) * h; const ca = Math.cos(this.a), sa = Math.sin(this.a); this.x += (ca * v - sa * l) * h; this.y += (sa * v + ca * l) * h; this.cm += this.v * h; this.gi += (this.vi / 3.4) * h; this.gd += (this.vd / 3.4) * h; if (S.lomas.length) { this.h = this.suelo(this.x); this.pitch = Math.atan(this.pend(this.x) * ca); }
+    this.choca(X, Y, h); if (this.fin) return;
+    for (const s in this.ang) { const d = this.meta[s] - this.ang[s]; if (d) { mueve = true; const a = this.ang[s], vs = s === "elevador" ? 140 : 300; this.ang[s] += Math.abs(d) <= vs * h ? d : Math.sign(d) * vs * h; if (s === "pinza") { if (a <= 60 && this.ang[s] > 60 && !this.cerrada) { this.cerrada = true; this.agarraL(); } else if (this.cerrada && this.ang[s] < 30) { this.cerrada = false; this.dejaL(); } } } } if ("elevador" in this.ang) { const e = this.ang.elevador; this.alto = e < 90 ? (e / 90) * ALTO_C[1] : ALTO_C[1] + ((e - 90) / 90) * (ALTO_C[2] - ALTO_C[1]); }
+    if (this.mot.rodillo) { mueve = true; this.rod += this.mot.rodillo * h * 0.06; this.tr += h; if (this.mot.rodillo > 60 && this.tr > 0.3 && this.enMano(1.2) && this.lleva.length < 3) { if (this.agarraL(1.2)) this.tr = 0; } else if (this.mot.rodillo < -60 && this.tr > 0.6 && this.lleva.length) { this.tr = 0; this.dejaL(); } }
+    for (const q of this.cosas) if (q.e === "piso") { const [u, z] = this.desde(q), c = COSAS_L[q.forma].r; if (u > -this.T.L - c && u < this.T.L + c - 1 && Math.abs(z) < this.T.r + c - 1) { q.e = "tumbada"; this.error("Pasó por encima de una cosa y la tumbó."); } }
+    this.logros(); if (this.fin) return;
+    if (mueve || Math.abs(this.vi) + Math.abs(this.vd) + Math.abs(this.vl) > 0.5) this.quieto = 0; else this.quieto += h; if (this.quieto > 6 || (this.ard.fin && this.quieto > 1)) this.acaba(this.punta < 0.5 ? "quieto" : "termino", this.punta < 0.5 && /peso|motores|moverse/.test(this.nota) ? this.nota : ""); else if (this.t >= this.pr.tiempo) this.acaba("tiempo", this.pat < 0.1 ? "Se quedó patinando en las piedras." : "");
+  }
+  suelo(x) { for (const l of this.lomas) { const d = Math.abs(x - l.x); if (d < l.w) return l.h * (1 - d / l.w); } return 0; }
+  pend(x) { for (const l of this.lomas) { const d = x - l.x; if (Math.abs(d) < l.w) return (-Math.sign(d) * l.h) / l.w; } return 0; }
+  /* Choques con paredes y bloques: el robot es un círculo y la pared lo empuja hacia afuera */
+  choca(X, Y, h) {
+    const r = this.T.r, L = this.cerca[Math.max(0, Math.min(this.cerca.length - 1, Math.floor((this.x + this.W) / 30)))]; let toca = null; for (const m of L) { const ex = m[2] - m[0], ey = m[3] - m[1], u = Math.max(0, Math.min(1, ((this.x - m[0]) * ex + (this.y - m[1]) * ey) / (ex * ex + ey * ey))), dx = this.x - m[0] - ex * u, dy = this.y - m[1] - ey * u, d = Math.hypot(dx, dy); if (d < r && d > 1e-6) { const vn = ((X - this.x) * dx + (Y - this.y) * dy) / d / h; this.x += (dx / d) * (r - d); this.y += (dy / d) * (r - d); if (!toca || vn > toca.vn) toca = { vn, b: m[4] }; } }
+    if (!toca) { this.pega = 0; return; } if (toca.vn > 7 && this.t - this.choque > 1) { this.error(toca.b ? "Chocó con un bloque." : "Chocó con una pared."); this.choque = this.t; } else if (toca.vn > 7) this.choque = this.t;
+    if (Math.hypot(this.x - X, this.y - Y) < 2 * h && Math.abs(this.v) > 4) { this.pega += h; if (this.pega > 2.5) this.acaba("error", toca.b ? "Se quedó empujando un bloque." : "Se quedó empujando una pared."); } else this.pega = 0;
+  }
+  logros() {
+    for (const t of this.S.tramos) {
+      if (this.x < t.x0 || (this.x > t.x1 + 2 && t.pasado)) continue; const u = this.x - t.x0, w = t.x1 - t.x0; if (this.x > t.x1) t.pasado = true;
+      if (t.k === "L" || t.k === "R") { while (t.ya < 3 && u >= (w * (t.ya + 1)) / 3) { t.ya++; if (Math.abs(this.y - t.y(Math.min(u, w))) < (t.k === "L" ? 9 : 17)) this.gana(`Lleva ${t.ya} de 3 partes.`); else this.error("Se saltó una parte de la línea."); } }
+      else if (t.k === "M") { if (!t.cerrada && u > this.T.r + 2) { t.cerrada = true; this.muros.push(t.puerta); const i = Math.floor((t.x0 + this.W) / 30); for (const j of [i - 1, i, i + 1]) if (this.cerca[j] && !this.cerca[j].includes(t.puerta)) this.cerca[j].push(t.puerta); } const c = Math.floor(u / CEL_L) + 5 * Math.floor((this.y + ALTO_L / 2) / CEL_L); if (t.ya < 2 && c === t.hitos[t.ya]) { t.ya++; this.gana("Va por buen camino."); } if (t.ya < 3 && u > w) { t.ya = 3; this.gana("¡Salió del laberinto!"); } }
+      else if (t.k === "O") { const b = t.bloques[t.ya]; if (b && this.x > b.x + b.w + this.T.r) { t.ya++; this.gana("Bloque superado."); } }
+      else if (t.k === "P") { if (t.ya < 2 && this.x > t.hitos[t.ya]) { t.ya++; this.gana(t.ya === 1 ? "Pasó lo primero." : "¡Cruzó todo el terreno!"); } }
+    }
+    if (this.x > this.S.meta + 9) { const f = this.total - 1 - this.bien; if (f <= 0) { this.gana("¡Llegó a la meta!"); this.acaba(this.mal ? "termino" : "llego", this.mal ? "Llegó a la meta, pero con errores." : ""); } else this.acaba("termino", "Llegó a la meta antes de terminar."); }
+  }
+}
+
+/* ---------- Rivales del Taller: su robot y su programa se arman solos para cualquier problema ---------- */
+function rivalL(mods, flojo) {
+  const K = [...mods], hay = (s) => K.some((k) => s.includes(k)), bod = hay(BODEGA_L), sens = ["linea", ...(hay("MO" + BODEGA_L) ? ["frente"] : []), ...(hay("MR") ? ["lados"] : []), ...(hay("CE") ? ["color"] : []), ...(hay("F") ? ["camara"] : []), "giro", "vueltas"];
+  const frente = hay("E") ? "eleva" : hay("T") ? "garra" : bod ? "pinza" : "", arm = { forma: flojo ? "redondo" : "flecha", tam: sens.length > 5 ? "grande" : "mediano", ruedas: hay("P") ? "gruesas" : "lisas", motor: hay("T") ? "fuertes" : "medios", frente, sens }, T = TAMANOS_L[arm.tam], V = bVarO, N = (n) => bNum(Math.round(n)), S = (n, v) => ({ type: "set", name: n, v: typeof v === "object" ? v : N(v) }), C = (n, a, op, b) => bCa(n, a, op, b), Y = (l, op, r) => ({ l, op, r: typeof r === "object" ? r : N(r) }), DOS = { ...bVeN("li"), y: "y", l2: bS("ld"), op2: "==", r2: { k: "alta" } };
+  const top = flojo ? 120 : hay("T") ? 230 : hay("L") ? 140 : 190, R = (n) => [S("r", n), bUsa("girar")], Q = (n) => [S("q", n), bUsa("avanzar")], alto = [...bMover(0, 0), ...bEspera(0.15)];
+  const funs = [
+    { name: "girar", body: [C("e", V("r"), "-", bS("ru")), bHasta({ ...Y(V("e"), "<", 2), y: "y", l2: V("e"), op2: ">", r2: N(-2) }, [bSi(Y(V("e"), ">", 14), bMover(-110, 110), [bSi(Y(V("e"), "<", -14), bMover(110, -110), [bSi(Y(V("e"), ">", 0), bMover(-52, 52), bMover(52, -52))])]), C("e", V("r"), "-", bS("ru"))]), ...alto] },
+    { name: "recto", body: [C("e", V("r"), "-", bS("ru")), C("e", V("e"), "*", 5), C("i", 150, "-", V("e")), C("d", 150, "+", V("e")), bMv(V("i"), V("d"))] },
+    { name: "avanzar", body: [C("m", bS("av"), "+", V("q")), bHasta(Y(bS("av"), ">", V("m")), [bUsa("recto")]), ...alto] },
+    { name: "marca", body: [S("l", 0), bHasta(DOS, [bSi(bVeN("lc"), bMover(top, top), [bSi(Y(V("l"), ">", 0), bMover(0, top * 0.75), [bSi(Y(V("l"), "<", 0), bMover(top * 0.75, 0), bMover(top, top))])]), bSi(bVeN("li"), [S("l", 1)]), bSi(bVeN("ld"), [S("l", -1)])])] },
+    { name: "cruce", body: [bUsa("marca"), ...Q(T.L - 2)] },
+    ...(bod ? [{ name: "volver", body: [C("m", bS("av"), "-", YM_L - T.L), bHasta(Y(bS("av"), "<", V("m")), bMover(-150, -150)), ...alto] }, { name: "columnas", body: [bSi(Y(V("k"), ">", 0), R(0)), bSi(Y(V("k"), "<", 0), R(180)), bHasta(Y(V("k"), "==", 0), [bUsa("cruce"), bSi(Y(V("k"), ">", 0), [bSu("k", -1)], [bSu("k", 1)])])] }] : []),
+  ];
+  const VM = flojo ? 95 : 150, rueda = (v) => Math.round((veloL(arm) * v) / 2550), pin = (n) => [bSv("pinza", n), ...bEspera(0.5)], P = [bUsa("cruce")];
+  for (const k of K) {
+    if (k === "L" || k === "P") P.push(bUsa("cruce"), ...R(0));
+    if (k === "R") P.push(bHasta(DOS, [C("e", bS("di"), "-", bS("dd")), C("e", V("e"), "*", flojo ? 4 : 6), bSi(Y(V("e"), ">", 110), [S("e", 110)]), bSi(Y(V("e"), "<", -110), [S("e", -110)]), C("i", flojo ? 110 : 165, "-", V("e")), C("d", flojo ? 110 : 165, "+", V("e")), bMv(V("i"), V("d"))]), ...R(0), ...Q(T.L - 2));
+    if (k === "O") P.push(S("f", 0), bHasta(Y(V("f"), "==", 1), [bSi(bVeN("li"), bMover(0, 130), [bSi(bVeN("ld"), bMover(130, 0), bMover(flojo ? 110 : 140, flojo ? 110 : 140))]), bSi(Y(bS("df"), "<", 9), [...alto, ...R(90), ...Q(20), ...R(0), ...Q(40), ...R(-90), bHasta(bVeN("lc"), [bUsa("recto")]), ...Q(T.L - 1), ...R(0)]), bSi(DOS, [S("f", 1)])]), ...R(0), ...Q(T.L - 2));
+    if (k === "M") {
+      const lat = Math.floor(17 - T.r - 0.3); P.push(...Q(15 - rueda(150)), S("f", 0), bHasta(Y(V("f"), "==", 1), [
+        bSi(Y(bS("dd"), ">", 18), [S("g", V("r")), C("r", V("r"), "-", 90), bUsa("girar"), S("s", 1)], [bSi(Y(bS("df"), ">", 14), [S("s", 1)], [C("r", V("r"), "+", 90), bUsa("girar"), S("s", 0)])]),
+        bSi(Y(V("s"), "==", 1), [C("m", bS("av"), "+", 30 - rueda(VM)), bHasta({ ...Y(bS("av"), ">", V("m")), y: "o", l2: bS("df"), op2: "<", r2: N(Math.max(3, Math.round(15 - T.L) + rueda(VM))) }, [C("e", V("r"), "-", bS("ru")), C("e", V("e"), "*", 5), bSi(Y(bS("dd"), "<", 14), [C("o", lat, "-", bS("dd")), C("o", V("o"), "*", 7), C("e", V("e"), "+", V("o"))]), C("i", VM, "-", V("e")), C("d", VM, "+", V("e")), bMv(V("i"), V("d")), bSi(DOS, [S("f", 1), S("m", -999)])]), ...alto])]), ...R(0), ...Q(T.L - 2));
+    }
+    if (BODEGA_L.includes(k)) {
+      if (flojo) { P.push(bR(5, [bUsa("cruce")])); continue; }
+      const dest = k === "C" ? [S("z", bS("co")), bSu("z", 1)] : k === "F" ? [S("z", bS("fo")), bSu("z", 1)] : [S("z", 4)];
+      P.push(S("p", 0), bR(4, [bUsa("cruce"), bSu("p", 1), ...R(90), bUsa("marca"), ...alto, bSi(Y(bS("df"), "<", 8), [...dest, ...(k === "E" ? [S("n", bS("co")), bSu("n", -1), C("n", V("n"), "*", 90)] : []), ...pin(90), bUsa("volver"), C("k", V("z"), "-", V("p")), bUsa("columnas"), ...R(-90), ...(k === "E" ? [bSv("elevador", V("n")), ...bEspera(1.5)] : []), bUsa("marca"), ...alto, ...pin(0), bUsa("volver"), ...(k === "E" ? [bSv("elevador", 0)] : []), C("k", V("p"), "-", V("z")), bUsa("columnas")], [bUsa("volver")]), ...R(0)]), bUsa("cruce"));
+    }
+  }
+  return { arm, setup: [S("r", 0), ...P, ...Q(18)], funs };
+}
+const RIVAL_L = new Map();
+function progRivalL(id, flojo) { const k = id + flojo; let q = RIVAL_L.get(k); if (!q) { const r = rivalL(pruebaC(id).mods, flojo); q = limpiarProg({ rob: "libre", arm: r.arm, setup: r.setup, loop: [], funs: r.funs }); RIVAL_L.set(k, q); } return q; }
+</script>
+<script>
+"use strict";
+/* Dibujo del robot libre (57-libre.js) y de sus pistas. Cada parte se ve distinta: chasis, ruedas, motores, manos y sensores.
+   Lo que se mueve: 0 a 3 ruedas o patas · e carro del elevador · p y P dedos · t rodillo. */
+MOVIL_O.libre = ["e", "p", "P", "t"];
+const MORADO_L = { c: "#7A3FC2", br: 0.4 }, ZS_L = 7.6, RR_L = 3.4, BLANCO_L = { c: "#FFFFFF", br: 0.5 };
+/* El contorno del chasis visto desde arriba: a de largo y b de ancho, medidos desde el centro */
+function contornoL(forma, a, b) {
+  const esp = (P) => [...P, ...P.slice().reverse().filter(([, y]) => y).map(([x, y, q]) => [x, -y, q])].reverse(), H = (P) => redondear(esp(P.map(([x, y, q = 1]) => [x * a, y * b, q])));
+  if (forma === "redondo") return circulo(0, 0, 1, 40).map(([x, y]) => [x * a, y * b]); if (forma === "recto") return rectangulo(0, 0, a * 2, b * 2, 2); if (forma === "flecha") return H([[1, 0, 1.4], [0.15, 0.86, 1.4], [-0.95, 1, 1.4], [-0.68, 0, 0.8]]);
+  if (forma === "hexa") return H([[1, 0.46, 0.8], [0.4, 1, 0.8], [-0.55, 1, 0.8], [-1, 0.5, 0.8]]); if (forma === "gota") return Array.from({ length: 48 }, (_, i) => { const g = (i / 48) * PI2, x = Math.cos(g), s = Math.sin(g); return [x * a, s * b * (x > 0 ? 1 - 0.72 * x ** 1.5 : 1)]; });
+  return H([[1, 0.4, 0.8], [0.86, 0.98, 1.4], [0.34, 1, 1.4], [0.02, 0.52, 1], [-0.34, 0.92, 1.4], [-0.92, 1, 1.4], [-0.98, 0.36, 0.8]]);
+}
+function dibujaL(M, r, gr, mv, hay) {
+  const A = limpiaArm(r.prog.arm), T = TAMANOS_L[A.tam], L = T.L, w = T.via / 2, B = w + 1.7, E = limpiaE(r.est), zt = ZS_L + 2.4, MEC = { c: E.mec, br: 0.4 }, ARO = { c: E.aro, br: 0.35 }, R = RR_L, parte = (p, f) => { if (hay(p)) { M.g = gr(p); f(); } }, mueve = (p, k, f) => { if (hay(p)) { M.g = mv(k); f(); } };
+  const ojos = (x, y, z, eje = "x", s = 1) => { M.caja([x, y, z], eje === "x" ? [0.35, 5.2, 2.5] : [5.2, 0.35, 2.5], AZUL_C); dos2((q) => { const o = eje === "x" ? [x + 0.15, q * 1.4, z + 1.25] : [x + q * 1.4, y + (s > 0 ? 0.15 : -1.4), z + 1.25]; M.cil(0.98, 1.3, eje, o, ACERO, 14); M.cil(0.72, 0.1, eje, eje === "x" ? [x + 1.42, q * 1.4, z + 1.25] : [x + q * 1.4, y + (s > 0 ? 1.42 : -1.5), z + 1.25], OSC_C, 12); }); };
+  /* Chasis: piso de abajo angosto, carrocería arriba de las ruedas */
+  parte("base", () => {
+    const C = contornoL(A.forma, L, B), f = (k) => C.map(([x, y]) => [x * k, y * k]); M.placa(rectangulo(0, 0, L * 1.75, (w - 2) * 2, 1.4), [], "xy", [0, 0, 2.4], 0.6, OSC_C); for (const x of [0.66, -0.66]) dos2((s) => M.cil(0.4, ZS_L - 3, "z", [x * L, s * (w - 3.2), 3], ORO, 8));
+    M.placa(f(1.02), [], "xy", [0, 0, ZS_L], 0.5, { c: E.adorno, br: 0.35 }); M.placa(C, [], "xy", [0, 0, ZS_L + 0.5], 1.5, { c: r.color, br: 0.4 }); M.placa(f(0.9), [], "xy", [0, 0, zt - 0.4], 0.4, { c: r.color, br: 0.5 });
+    M.caja([-0.5, 0, 3], [L * 0.9, 4.6, 0.4], OSC_C); dos2((s) => M.cil(1.05, 7, "x", [-4, s * 1.15, 4.4], { c: "#3B7DD8", br: 0.6 }, 14)); const x = -L * 0.3; M.caja([x, 0, zt], [6.2, 4.6, 0.3], VERDE_C); M.caja([x + 0.6, -0.8, zt + 0.3], [3, 0.9, 0.5], OSC_C); M.caja([x - 2.7, 1.1, zt + 0.3], [1.4, 1.3, 1], ACERO); M.suelto({ f: "cil", p: [x + 2.4, 1.2, zt + 0.3], t: [0.6, 0.6, 0.4], c: "#1d5c2c", id: M.g + "led", ce: "#35ff6d", luz: 5 });
+    const lt = L * 1.15, lh = 1.5, ad = { c: E.adorno, br: 0.35, sin: true }; dos2((s) => tiraC(E.dibujo, lt, lh, (P) => { P = P.map(([x, y]) => [x - L * 0.72, s * (y + 2.7)]); M.placa(s > 0 ? P : P.reverse(), [], "xy", [0, 0, zt], 0.07, ad); }));
+    if (E.luz) M.placa(rectangulo(0, 0, L * 2.2, B * 2, 5), [], "xy", [0, 0, 0.25], 0.08, { c: E.luz, br: 1, a: 0.45, sin: true }); if (E.num) numeroC(M, E.num, L * 0.12, 3.1, zt + 2.3); encimaC(M, E, -L * 0.72, A.forma === "flecha" ? w * 0.62 : w * 0.45, -1, zt);
+    if (!A.sens.includes("frente")) { const x = L * (A.forma === "gota" ? 0.86 : 0.9) - 0.4, z = ZS_L - 2.7; M.caja([x, 0, z], [0.6, 5.4, 2.7], OSC_C); dos2((s) => { M.cil(1, 0.3, "x", [x + 0.3, s * 1.35, z + 1.35], BLANCO_L, 16); M.cil(0.5, 0.12, "x", [x + 0.6, s * 1.25, z + 1.3], { c: "#15171B", br: 0.8 }, 12); }); caraC(M, E, x - 0.3, z); }
+  });
+  /* Con qué se mueve */
+  const X = L * 0.6, SITIO = [[X, 1], [X, -1], [-X, 1], [-X, -1]];
+  if (A.ruedas === "orugas") parte("ruedas", () => dos2((s) => { const P = (q, m) => { const a = X + 0.6, O = []; for (let i = 0; i <= 10; i++) { const g = -Math.PI / 2 + (i / 10) * Math.PI; O.push([a + Math.cos(g) * q, R + Math.sin(g) * q]); } for (let i = 0; i <= 10; i++) { const g = Math.PI / 2 + (i / 10) * Math.PI; O.push([-a + Math.cos(g) * q, R + Math.sin(g) * q]); } return m ? O.reverse() : O; }; M.placa(P(R), [P(R - 0.8, 1)], "xz", [0, s * w + 1.7, 0], 3.4, GOMA); for (let i = 0; i < 9; i++) { const x = -X + (i / 8) * X * 2; for (const z of [-0.12, R * 2 - 0.3]) M.caja([x, s * w, z], [0.7, 3.5, 0.45], { c: "#3d424b", br: 0.1 }); } M.caja([0, s * w, R - 0.5], [X * 2, 1, 1], OSC_C); }));
+  SITIO.forEach(([, s], i) => mueve("ruedas", String(i), () => {
+    if (A.ruedas === "patas") { const m = s; M.cil(0.8, 1.6, "y", [0, -0.8, 0], ORO, 14); dos2((q) => M.caja([0, m * 1 + q * 0.5, -3.6], [1.3, 0.35, 3.8], MEC)); M.bola(0.75, [0, m, -3.7], ACERO); M.placa([[-0.7, 0], [0.7, 0], [0.5, -3], [-0.5, -3]].reverse(), [], "xz", [0, m + 0.35, -3.7], 0.7, ARO); M.bola(0.8, [0, m, -6.3], GOMA); return; }
+    const g = A.ruedas === "gruesas", o = A.ruedas === "omni", t = A.ruedas === "orugas", q = t ? R - 1 : g ? R + 0.15 : R, d = A.ruedas === "lisas" ? 0.7 : g ? 1.7 : 1.3, a = q * (g ? 0.52 : 0.66);
+    if (o) { M.torno([[0, -0.9], [q * 0.7, -0.9], [q * 0.7, 0.9], [0, 0.9]], 20, "y", [0, 0, 0], ARO); for (let n = 0; n < 9; n++) { const h = (n / 9) * PI2, c = Math.cos(h) * (q - 0.75), z = Math.sin(h) * (q - 0.75), k = i === 0 || i === 3 ? 1 : -1; for (let j = -2; j <= 2; j++) M.bola(j ? 0.62 : 0.75, [c - Math.sin(h) * j * 0.42 * k, j * 0.55, z + Math.cos(h) * j * 0.42 * k], j % 2 ? { c: "#4a505b", br: 0.2 } : GOMA); } return; }
+    M.torno([[a, -d], [q - 0.15, -d], [q, -d + 0.2], [q, d - 0.2], [q - 0.15, d], [a, d]], 24, "y", [0, 0, 0], GOMA, g ? 0.13 : t ? 0.02 : 0); if (g) for (let n = 0; n < 10; n++) { const h = (n / 10) * PI2; dos2((k) => M.caja([Math.cos(h) * (q - 0.35), k * 1.1, Math.sin(h) * (q - 0.35) - 0.35], [0.7, 0.9, 0.7], { c: "#3d424b", br: 0.1 })); }
+    M.torno([[0, d - 0.2], [a, d - 0.2], [a, d - 0.05]], 18, "y", [0, 0, 0], ARO); M.torno([[a, 0.05 - d], [a, 0.2 - d], [0, 0.2 - d]], 18, "y", [0, 0, 0], ARO); if (!t) { M.d = [M.d[0], M.d[1] + s * (d - 1.3), M.d[2]]; aroC(M, E.aros, a); M.d = [M.d[0], M.d[1] - s * (d - 1.3), M.d[2]]; } M.cil(0.6, d * 2 + 0.3, "y", [0, -d - 0.15, 0], ACERO, 10);
+  }));
+  parte("motor", () => { const F = A.motor === "fuertes", V = A.motor === "rapidos", e = V ? { c: "#D7262B", br: 0.6 } : F ? { c: "#8a97a6", br: 0.6 } : AMA_C; for (const x of A.motor === "medios" ? [X, -X] : [-X, X * 0.55]) dos2((s) => { const y = s * (w - 3.4); M.cil(V ? 0.95 : F ? 1.5 : 1.2, V ? 4.6 : 3.4, "x", [x - 1.7, y, R + 1.6], e, 16); M.cil(0.5, 0.6, "x", [x + 1.7, y, R + 1.6], ORO, 8); if (F) M.placa(engrane(1.7, 12), [circulo(0, 0, 0.4, 8)], "xz", [x, y + s * 0.4 + 0.25, R + 1.6], 0.5, ORO); if (V) for (let i = 0; i < 4; i++) M.torno([[0.96, 0], [1.2, 0], [1.2, 0.25], [0.96, 0.25]], 14, "x", [x - 1.4 + i * 0.9, y, R + 1.6], OSC_C); }); if (V) dos2((s) => { M.cil(0.75, 3, "x", [-L - 0.8, s * 2.6, ZS_L - 1.4], ACERO, 14); M.cil(0.5, 0.1, "x", [-L - 0.86, s * 2.6, ZS_L - 1.4], { c: "#FF7A1A", br: 1 }, 10); }); if (F) M.caja([-L * 0.72, 0, ZS_L - 2.8], [2.6, (w - 3) * 2, 2.6], { c: "#5d6874", br: 0.5 }); });
+  /* Manos */
+  const F = A.frente, dedos = (z0, ab, alto, largo, e) => { for (const [g, s] of [["p", 1], ["P", -1]]) mueve("frente", g, () => { const f = [[L + 2.4, ab, 0.3], [L + 3 + largo, ab, 0.4], [L + 3.6 + largo, ab + 1, 0.5], [L + 4.6, ab + 1.8, 0.9], [L + 2.4, ab + 1.4, 0.3]].map(([x, y, q]) => [x, s * y, q]); M.placa(redondear(s > 0 ? f : f.slice().reverse()), [], "xy", [0, 0, z0], alto, e); M.caja([L + 1.6 + largo * 0.72, s * (ab - 0.12), z0], [largo * 0.55, 0.3, alto], GOMA); M.cil(0.45, alto + 0.6, "z", [L + 3, s * (ab + 0.7), z0 - 0.2], ACERO, 10); }); };
+  if (F === "pinza") { parte("frente", () => { M.caja([L + 0.6, 0, 1.6], [2.6, 7, 0.6], MEC); M.caja([L + 1.2, 0, 2.2], [2.4, 2.6, 3], KIT_C); }); dedos(1.6, 3.5, 2, 9, MEC); }
+  if (F === "garra") { parte("frente", () => { M.caja([L + 0.4, 0, 1.4], [3, 12, 0.8], OSC_C); dos2((s) => M.caja([L + 1, s * 3.4, 2.2], [2.6, 2.4, 3.6], KIT_C)); M.caja([L, 0, 2.2], [1.4, 5, 5], MEC); }); dedos(2, 5, 4.4, 10.5, MEC); }
+  if (F === "eleva") {
+    parte("frente", () => { dos2((s) => M.caja([L + 1.2, s * 3.4, 1.4], [1.1, 1.1, 33], ACERO)); M.caja([L + 1.2, 0, 34.4], [1.8, 8.6, 1.2], MEC); M.caja([L + 1.2, 0, 35.6], [2, 2, 2.2], KIT_C); M.cil(0.42, 32, "z", [L + 1.2, 0, 2.4], ORO, 8); M.caja([L + 0.8, 0, 1], [2.8, 8.6, 1], OSC_C); });
+    mueve("frente", "e", () => { M.caja([L + 2.3, 0, 1.8], [1.5, 8.8, 3], MEC); }); dedos(2, 3.5, 2, 9, MEC);
+  }
+  if (F === "ventosa" || F === "iman") parte("frente", () => {
+    const u = L + 8, z = F === "iman" ? 10.2 : 9.9; dos2((s) => M.caja([L * 0.55 + 1.5, s * 1.9, zt], [2.2, 0.7, 4.6], OSC_C)); M.caja([(L * 0.5 + u) / 2 + 0.8, 0, zt + 3.2], [u - L * 0.5 + 1.8, 2.2, 1.2], MEC); M.cil(0.7, zt + 3.4 - z, "z", [u, 0, z], ACERO, 14);
+    if (F === "ventosa") { M.torno([[2.9, 0], [3.1, 0.2], [2, 1.3], [1.2, 1.7], [0, 1.8]], 24, "z", [u, 0, z - 1.4], { c: "#E2559A", br: 0.6 }); M.cil(1.3, 3.2, "z", [L * 0.15, w * 0.4, zt], AMA_C, 16); M.suelto({ f: "cable", p: [0, 0, 0], t: [1, 1, 1], r: 0.8, c: "#7CC4F5", pts: [[L * 0.15, w * 0.4, zt + 3], [L * 0.6, w * 0.4, zt + 8], [u - 1, 1, zt + 8], [u, 0, zt + 4.4]] }); }
+    else { M.cil(2.6, 1.4, "z", [u, 0, z - 1.1], { c: "#D7262B", br: 0.5 }, 24); M.cil(2.6, 0.5, "z", [u, 0, z - 1.4], ACERO, 24); for (let i = 0; i < 5; i++) M.torno([[1.5, 0], [2, 0], [2, 0.36], [1.5, 0.36]], 20, "z", [u, 0, z + 0.4 + i * 0.42], { c: "#C8742A", br: 0.7 }); }
+  });
+  if (F === "rodillo") { parte("frente", () => { dos2((s) => { M.caja([L + 5, s * 5.9, 4.6], [10.6, 0.7, 2.6], MEC); M.caja([L + 1, s * 5.9, 4.6], [1.2, 0.8, zt - 4], MEC); }); M.placa([[L + 5, 1], [L + 5.4, 1], [L * 0.5, zt + 0.6], [L * 0.5 - 0.6, zt + 0.6]], [], "xz", [0, 4.8, 0], 9.6, { c: "#E9EEF3", br: 0.4, a: 0.7 }); const x = -L * 0.12; dos2((s) => M.caja([x, s * 5, zt], [L * 1.3, 0.4, 4], MEC)); M.caja([x - L * 0.65, 0, zt], [0.4, 10, 4], MEC); }); mueve("frente", "t", () => { M.cil(0.9, 11, "y", [0, -5.5, 0], OSC_C, 12); for (let i = 0; i < 6; i++) { const a = (i / 6) * PI2; M.caja([Math.cos(a) * 1.7, 0, Math.sin(a) * 1.7 - 0.35], [0.9, 10.6, 0.7], AMA_C); } }); }
+  /* Sensores */
+  parte("linea", () => { const x = L - 1; M.caja([x, 0, 2.2], [1.8, 7, 0.35], AZUL_C); for (const y of [2.2, 0, -2.2]) { M.caja([x, y, 1], [1.4, 1.2, 1.3], OSC_C); M.cil(0.35, 0.25, "z", [x, y, 0.8], { c: "#cfe1fb", br: 1 }, 8); } });
+  parte("frente_s", () => { const x = L * (A.forma === "gota" ? 0.86 : 0.92), z = ZS_L - 2.6; ojos(x, 0, z); caraC(M, E, x + 0.15, z); });
+  parte("lados", () => dos2((s) => ojos(L * 0.1, s * (B - (A.forma === "mariposa" ? 3.2 : 0.4)), zt - 0.4, "y", s)));
+  parte("color", () => { const z = F === "eleva" ? 5.4 : 5.2, x = L + 1.8; M.caja([L * 0.8 + 0.6, -1.9, zt - 1.6], [L * 0.4 + 3.2, 0.9, 0.7], OSC_C); M.caja([x + 0.8, -1.9, z + 1], [0.8, 0.9, zt - z - 1.6], OSC_C); M.caja([x + 1.3, -1.9, z], [1.6, 2.4, 2], AZUL_C); M.cil(0.65, 0.4, "x", [x + 2.1, -1.9, z + 1], { c: "#FFFFFF", br: 1 }, 12); });
+  parte("camara", () => { const x = L * 0.42, y = -w * 0.42; M.cil(0.45, 5.6, "z", [x, y, zt], ACERO, 10); M.caja([x + 0.4, y, zt + 5.2], [2.4, 3.4, 2.6], { c: "#F2E6C8", br: 0.4 }); M.cil(0.95, 1.1, "x", [x + 1.6, y, zt + 6.5], OSC_C, 16); M.cil(0.6, 0.12, "x", [x + 2.7, y, zt + 6.5], { c: "#7CB8FF", br: 1 }, 12); M.suelto({ f: "cil", p: [x + 1.2, y + 1.1, zt + 7.8], t: [0.6, 0.6, 0.4], c: "#7a2a26", id: M.g + "led", ce: "#ff4a3a", luz: 5 }); });
+  parte("giro", () => { const x = L * 0.34; M.caja([x, w * 0.42, zt], [2.8, 2.4, 0.4], MORADO_L); M.caja([x, w * 0.42, zt + 0.4], [1.2, 1.2, 0.5], OSC_C); M.torno([[1.5, 0], [1.75, 0], [1.75, 0.2], [1.5, 0.2]], 20, "z", [x, w * 0.42, zt + 1.3], { c: "#F5C518", br: 0.8 }); });
+  parte("vueltas", () => dos2((s) => { M.cil(1.9, 0.25, "y", [-X * 0.2, s * (w - 3) - 0.12, R + 0.8], BLANCO_L, 20); for (let i = 0; i < 8; i++) { const g = (i / 8) * PI2; M.caja([-X * 0.2 + Math.cos(g) * 1.35, s * (w - 3), R + 0.6 + Math.sin(g) * 1.35], [0.4, 0.4, 0.4], OSC_C); } M.caja([-X * 0.2, s * (w - 3), R + 2.7], [1.2, 1.4, 0.9], { c: "#22262E", br: 0.3 }); }));
+}
+/* ---------- Pista ---------- */
+const TINTE_L = { L: "#EAF2FB", M: "#FFF1E0", R: "#FDE6E3", O: "#F1ECFA", P: "#E9E4DB", T: "#E6EEF5", C: "#EAF7EE", F: "#FFF6D9", E: "#E8EDF7" };
+const muroL = (M, [a, b, c, d], h, e, g = 0.9) => { const l = Math.hypot(c - a, d - b), u = ((c - a) / l) * g, v = ((d - b) / l) * g; M.placa([[a - u + v, b - v - u], [c + u + v, d + v - u], [c + u - v, d + v + u], [a - u - v, b - v + u]], [], "xy", [0, 0, 0], h, e); };
+function mesaL(M, c, raya, k, grupos) {
+  const S = c.S, H = ALTO_L, W = c.W, piso = (x0, x1, col, z = 0.01) => M.caja([(x0 + x1) / 2, 0, z], [x1 - x0, H, 0.03], { c: col, br: 0.08, sin: true });
+  for (const t of S.tramos) piso(t.x0, t.x1, TINTE_L[t.k]); for (const [a, b, d, e] of S.rectas) M.caja([(a + d) / 2, (b + e) / 2, 0.03], a === d ? [2, Math.abs(e - b), 0.09] : [d - a, 2, 0.09], raya); for (const [x, y, u, v] of S.franjas) M.caja([x, y, 0.03], [u * 2, v * 2, 0.1], raya);
+  for (const t of S.tramos) if (t.k === "L") { const N = 90, A = [], B = []; for (let i = 0; i <= N; i++) { const u = (i / N) * (t.x1 - t.x0), y = t.y(u), m = t.dy(u), l = Math.hypot(1, m); A.push([t.x0 + u + m / l, y - 1 / l]); B.push([t.x0 + u - m / l, y + 1 / l]); } M.placa([...A, ...B.reverse()], [], "xy", [0, 0, 0.03], 0.09, raya); }
+  const e = { c: "#FF9130", br: 0.25 }; for (const m of S.muros.slice(0, -4)) muroL(M, m, 9, e); for (const b of S.bloques) { M.caja([b.x, b.y, 0], [b.w * 2, b.h * 2, 10], { c: "#C4532E", br: 0.15 }); for (const z of [3.2, 6.6]) M.caja([b.x, b.y, z], [b.w * 2 + 0.15, b.h * 2 + 0.15, 0.4], { c: "#E8B79A", br: 0.1 }); }
+  for (const p of S.piedras) { M.caja([(p.x0 + p.x1) / 2, 0, 0.02], [p.w, H, 0.06], { c: "#B9AE9C", br: 0.05, sin: true }); const n = Math.round(p.w * 3.4); for (let i = 0; i < n; i++) { const f = (q) => { const v = Math.sin(i * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); }, y = (f(1) - 0.5) * (H - 4), q = 0.9 + f(3) * 1.3; if (Math.abs(y) < 3) continue; M.torno([[q * 1.3, 0], [q * 1.1, q * 0.6], [q * 0.5, q * 0.95], [0, q]], 7, "z", [p.x0 + 2 + f(2) * (p.w - 4), y, 0], { c: ["#8a8478", "#a39b8b", "#75706a"][i % 3], br: 0.1 }); } }
+  for (const l of S.lomas) { M.placa([[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]].reverse(), [], "xz", [0, H / 2, 0], H, { c: "#8FBF7A", br: 0.1 }, "#6E9E5C"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.14], [l.x + l.w, 0.02]].reverse(), [], "xz", [0, 1, 0], 2, raya, "#15171B"); }
+  /* salida y meta */
+  piso(-W, S.x0, "#FFE8D0"); M.placa([[-W + 9, -4], [-W + 16, 0], [-W + 9, 4]], [], "xy", [0, 12, 0.05], 0.08, { c: "#FF9130", sin: true }); piso(S.meta, W, "#FFFFFF"); for (let i = 0; i < 4; i++) for (let j = 0; j < 20; j++) if ((i + j) % 2) M.caja([S.meta + 11 + i * 5, -47.5 + j * 5, 0.03], [5, 5, 0.06], { c: "#15171B", sin: true }); dos2((s) => { const y = s * 53; M.cil(0.7, 26, "z", [S.meta + 18, y, 0], ACERO, 10); M.placa([[S.meta + 18, 25], [S.meta + 18, 17], [S.meta + 31, 21]], [], "xz", [0, y + 0.2, 0], 0.4, { c: "#FF9130", br: 0.3 }); });
+  for (const z of S.zonas) { if (z.tipo === "T") { dos2((s) => M.caja([z.x + s * 13, z.y - 1, 0], [1, 20, 12], { c: "#4d6079", br: 0.3 })); M.caja([z.x, z.y - 11, 0], [27, 1, 14], { c: "#4d6079", br: 0.3 }); M.caja([z.x, z.y - 11, 14], [29, 3, 2], { c: "#E2392C", br: 0.3 }); } if (z.forma) { const y = z.y - 9.6; M.caja([z.x, y, 0], [13, 1, 13], BLANCO_L); const g = { c: "#2E5FBF", br: 0.3 }; if (z.forma === "cubo") M.caja([z.x, y + 0.6, 3.4], [6, 0.4, 6], g); else if (z.forma === "pelota") M.cil(3.4, 0.3, "y", [z.x, y + 0.5, 6.5], g, 24); else { M.caja([z.x, y + 0.6, 2.8], [4.6, 0.4, 7.4], g); for (const q of [2.6, 9.6]) M.caja([z.x, y + 0.65, q], [5.6, 0.5, 0.9], g); } } }
+  S.tramos.forEach((t, i) => { if (!t.puerta) return; const id = `g${k}_${i}`; grupos[id] = [0, 0, 0]; const antes = M.g; M.g = id; M.caja([t.x0, 0, 0], [1.4, 29, 9], { c: "#E2392C", br: 0.3 }); for (const y of [-9, 0, 9]) M.caja([t.x0, y, 2], [1.6, 4, 2], BLANCO_L); M.g = antes; });
+}
+function cosaL(M, q) {
+  if (q.forma === "pelota") { M.bola(3, [0, 0, 3], { c: COLOR_C[q.col][1], br: 0.6 }); M.torno([[3.02, -0.35], [3.08, 0], [3.02, 0.35]], 24, "z", [0, 0, 3], BLANCO_L); return true; }
+  if (q.forma !== "caja") return false; M.caja([0, 0, 0], [9.2, 9.2, 8], CARTON_C); M.caja([0, 0, 0.02], [1.6, 9.3, 8.06], { c: "#F2E6C8", br: 0.2 }); dos2((s) => M.placa([[-1.6, 1.4], [1.6, 1.4], [0, 4]], [], "xz", [3, s > 0 ? 4.72 : -4.6, 0], 0.12, { c: "#D7262B" })); return true;
+}
+/* dz(parte): en Armar, la parte que se acaba de poner cae a su lugar */
+function colocarL(m, c, k, dz = () => 0) {
+  const T = c.T, L = T.L, A = c.arm, y0 = c.oy, a = c.a % PI2, ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), B = (c.h || 0) + (c.bache || 0), pasoP = A.ruedas === "patas" ? Math.abs(Math.sin(c.gi)) * 0.4 : 0;
+  const pon = (g, u, v, w, ry = 0, o = {}, p = "ruedas") => { const d = dz(p) || 0, x = u * cp - w * sp, z = u * sp + w * cp; m.grupo(g + "_" + k, { x: c.x + ca * x - sa * v, y: c.y + y0 + sa * x + ca * v, z: B + z + d, rz: a, ry: ry - c.pitch, ver: 1, ...o }); }, no = (g) => m.grupo(g + "_" + k, { ver: 0 });
+  for (const p of c.partesG || [null]) m.grupo(p ? `q${k}_${p}` : "r" + k, { x: c.x, y: c.y + y0, z: B + pasoP + (p ? dz(p) || 0 : 0), rz: a, ry: -c.pitch, ver: 1 });
+  const X = L * 0.6; [[X, 1], [X, -1], [-X, 1], [-X, -1]].forEach(([x, s], i) => { if (!A.ruedas) return no(String(i)); const g = s > 0 ? c.gi : c.gd; if (A.ruedas === "patas") { const f = g * 0.9 + (i === 0 || i === 3 ? 0 : Math.PI); pon(String(i), x, s * (T.via / 2), 7 + Math.max(0, Math.cos(f)) * 0.9, Math.sin(f) * 0.42); } else pon(String(i), x, s * (T.via / 2), RR_L, g % PI2); });
+  const F = A.frente, h = c.alto; if (F === "pinza" || F === "garra" || F === "eleva") { const q = c.ang.pinza / 90, g = c.lleva.length ? -0.3 : Math.min(1, q) * -(F === "garra" ? 3.2 : 2.2); pon("p", 0, g, h, 0, {}, "frente"); pon("P", 0, -g, h, 0, {}, "frente"); } else { no("p"); no("P"); } if (F === "eleva") pon("e", 0, 0, h, 0, {}, "frente"); else no("e"); if (F === "rodillo") pon("t", L + 8, 0, 8.6, c.rod % PI2, {}, "frente"); else no("t");
+  c.cosas.forEach((q, n) => { const id = `c${k}_${n}`, i = c.lleva.indexOf(q), t = q.e === "tumbada"; if (i < 0) return m.grupo(id, { x: q.x, y: q.y + y0, z: t ? 3 : q.z, rz: q.a || 0, ry: t ? 1.5 : 0 }); const u = F === "rodillo" ? -L * 0.5 + i * L * 0.42 : c.mano, z = F === "rodillo" ? ZS_L + 2.6 : h + (F === "ventosa" ? (q.forma === "caja" ? 0.5 : 2.4) : 0.8), x = u * cp - z * sp; m.grupo(id, { x: c.x + ca * x, y: c.y + y0 + sa * x, z: B + u * sp + z * cp, rz: a, ry: -c.pitch }); });
+  if (c.S && !c.partesG) c.S.tramos.forEach((t, i) => { if (t.puerta) m.grupo(`g${k}_${i}`, { x: 0, y: y0, z: t.cerrada ? 0 : -9.6, ver: t.cerrada ? 1 : 0 }); });
+  m.encender((c.partesG ? `q${k}_base` : "r" + k) + "led", 1); if (c.arm.sens.includes("camara")) m.encender((c.partesG ? `q${k}_camara` : "r" + k) + "led", 1);
+}
+/* Armar: el robot en la base de corte, cada parte en su grupo, y lo que siente cada sensor dibujado como un haz */
+function escenaArmarL(c) {
+  const O = baseCorte(0, 10, 14), grupos = {}, M = new Modelo(true), A = c.arm, T = c.T, L = T.L; for (const p of c.partesG) grupos["q0_" + p] = [0, 0, 0]; for (const g of movilesC("libre")) grupos[g + "_0"] = [0, 0, 0]; M.g = undefined; M.caja([6, 0, 0.12], [48, 2, 0.06], { c: "#15171B", br: 0, sin: true });
+  dibujaL(M, c.r, (p) => "q0_" + p, (g) => g + "_0", (p) => c.partesG.includes(p));
+  const haz = (p, P, z, col, al = 0.4) => { M.g = "h_" + p; if (!grupos[M.g]) grupos[M.g] = [0, 0, 0]; M.placa(area2(P) < 0 ? P.slice().reverse() : P, [], "xy", [0, 0, z], 0.12, { c: col, br: 1, a: al, sin: true }); }, S = A.sens;
+  if (S.includes("linea")) for (const y of [2.2, 0, -2.2]) haz("linea", circulo(L - 1, y, 1.1, 14), 0.3, "#7CB8FF", 0.7); if (S.includes("frente")) haz("frente_s", [[L, -0.4], [L + 26, -7], [L + 26, 7], [L, 0.4]], 6.4, "#7CE0B0"); if (S.includes("lados")) dos2((s) => haz("lados", [[-0.4, s * T.r], [-6, s * (T.r + 22)], [6, s * (T.r + 22)], [0.4, s * T.r]], 8, "#7CE0B0")); if (S.includes("color")) haz("color", [[L + 3.8, -2.2], [L + 10, -4], [L + 10, 1], [L + 3.8, -1.4]], 5.8, "#FFFFFF", 0.7); if (S.includes("camara")) haz("camara", [[L * 0.6, -T.via * 0.21], [L + 30, -15], [L + 30, 9]], 15, "#C9A8F2", 0.3);
+  O.push(...M.objetos()); return { tam: [90, 70], camara: { yaw: 0.72, pitch: 0.42, dist: A.frente === "eleva" ? 104 : 84, centro: [4, 0, A.frente === "eleva" ? 15 : 7] }, objetos: O, grupos };
+}
+/* Las partes que lleva puestas, con el nombre de su grupo de dibujo. «frente_s» es el sensor de adelante: «frente» ya es la mano */
+const partesL = (a) => ["base", ...["ruedas", "motor", "frente"].filter((k) => a[k]), ...a.sens.map((k) => (k === "frente" ? "frente_s" : k))];
 </script>
 <script>
 "use strict";
@@ -4669,7 +5049,7 @@ const limpiarPropio = (r) => { const q = limpiarMio(r); return q.ench ? q : limp
 /* av: misiones hechas, programas de las misiones que llevan el suyo y cables del robot dañado */
 let mio = limpiarPropio({}), mejores = {}, av = limpiarAvance(), otros = [], clave = CLAVE, tCambio = 0, tRobot = 0, robotVisto = ""; /* otros: robots recibidos; clave: dónde se guarda (la de esta PC o la del grupo que entró, 66-cuentas.js); tCambio y tRobot: cuándo cambió algo y cuándo cambió el robot */
 function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, ench: a.ench && typeof a.ench === "object" ? limpiarEnch(a.ench, { sensores: 3 }) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); }
-  for (const p of PRUEBAS_C) if (a.prog && a.prog[p.id]) q.prog[p.id] = limpiarProg(a.prog[p.id]); 
+  for (const p of PRUEBAS_C) if (a.prog && a.prog[p.id]) q.prog[p.id] = limpiarProg(a.prog[p.id]); for (const k of suyasL(a.prog)) q.prog[k] = limpiarProg({ ...a.prog[k], rob: "libre" });
   if (a.prog && a.prog.c_estilo) q.prog.c_estilo = limpiaE(a.prog.c_estilo); /* «Más robots»: programas y estilo viajan con la cuenta */
   /* Aprende: lo contestado y ganado, y el programa y los cables de cada ejercicio */
   q.apr = limpiarApr(a.apr); q.cabs = {}; for (const e of EJERCICIOS) { if (e.prog === "aparte" && a.prog && a.prog[e.id]) q.prog[e.id] = limpiarProg(a.prog[e.id]); if (!e.cabFijo && a.cabs && Array.isArray(a.cabs[e.id])) q.cabs[e.id] = limpiarCables(a.cabs[e.id], e.robot.sensores, "l298", e.robot.dist); } return q; }
@@ -4750,9 +5130,9 @@ function montarPista() {
   const pr = pantalla === "programar", su = !pr && modo === "sumo", id = pr ? campoAct() : su ? "s_combate" : esLab() ? idLab : idPista, tipo = pistaLista(id).sumo; let L = pr ? [robotAct()] : su ? enDuelo() : enPista(); com = null; entre = 0;
   if (tipo) { com = new Combate(su ? L.map(deSumo) : L, tipo); if (!su) L = com.R; } montar(escenaPista(id, L)); corredores = com ? com.L : L.map((r) => new Corredor(!pr && esLab() ? deLab(r) : r, pistaLista(id))); corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; if (!pistaLista(id).abierta) mundo.grupo("linea", { ez: 0.05 }); ponerCamara(camara); pintarCorredores(); }
 function pintarCorredores() { corredores.forEach((c, k) => { if (c.esMas) return colocarCarga(mundo, c, k); colocar3d(mundo, c.r, k, c); for (const s of c.sen) prende(k, s.pin, s.ve); for (const o of c.ojos) prende(k, o.id, o.ve); if (c.p.pared) mundo.grupo("pared", { x: c.paredX }); }); }
-function ponerCamara(c) { camara = c; if (!mundo || pantalla === "armar" || verArmar()) return; if (esCarga() && c !== "seguir") { camaraC(); botonesCamara(); return; } if (c === "seguir" && com) { mundo.inicial(); mundo.cam.dist = 105; mundo.cam.pitch = 0.6; } else if (c === "seguir") { mundo.cam.dist = 95; mundo.cam.pitch = 0.55; const q = lider(); if (q) mundo.cam.yaw = q.a + Math.PI; } else { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight); mundo.cam.dist = com ? Math.max(205 / as, 165) : Math.max((corredores[0] && corredores[0].p.mesa ? 450 : 400) / as, 300) * (corredores[0] && corredores[0].p.mesa ? 1.36 : 1) * (pantalla === "programar" ? 0.9 : 1); /* que quepa la mesa a lo ancho y a lo alto */ } botonesCamara(); }
+function ponerCamara(c) { camara = c; if (!mundo || pantalla === "armar" || verArmar()) return; if (esCarga() && c !== "seguir") { camaraC(); botonesCamara(); return; } if (c === "seguir" && com) { mundo.inicial(); mundo.cam.dist = 105; mundo.cam.pitch = 0.6; } else if (c === "seguir") { mundo.cam.dist = esCarga() && corredores[0].R.lib ? 125 : 95; mundo.cam.pitch = 0.55; const q = lider(); if (q) mundo.cam.yaw = q.a + Math.PI; } else { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight); mundo.cam.dist = com ? Math.max(205 / as, 165) : Math.max((corredores[0] && corredores[0].p.mesa ? 450 : 400) / as, 300) * (corredores[0] && corredores[0].p.mesa ? 1.36 : 1) * (pantalla === "programar" ? 0.9 : 1); /* que quepa la mesa a lo ancho y a lo alto */ } botonesCamara(); }
 const lider = () => { const L = corredores.filter((c) => !c.fin); return (L.length ? L : corredores).reduce((a, b) => (!a || b.avance > a.avance ? b : a), null); };
-function botonesCamara() { if (verArmar()) { $("#camaras").innerHTML = ""; return; } const B = esCarga() && corredores.length > 1 ? [["arriba", "Las dos mesas"]] : pantalla !== "armar" ? [["arriba", com ? "Todo el tablero" : "Toda la pista"], ["seguir", com ? "De cerca" : pantalla === "programar" ? "Seguir" : "Seguir al primero"]] : []; $("#camaras").innerHTML = B.map(([k, t]) => `<button data-cam="${k}" class="${camara === k ? "on" : ""}">${t}</button>`).join("") + (pantalla === "programar" ? `<button data-amplia aria-pressed="${document.body.classList.contains("amplia")}" class="soloPc">${document.body.classList.contains("amplia") ? "Ver bloques" : "Ampliar"}</button>` : "") || [[0, "Armado"], [1, "Desarmado"]].map(([k, t]) => `<button data-sep="${k}" class="${sep === k ? "on" : ""}">${t}</button>`).join(""); }
+function botonesCamara() { if (verArmar()) { $("#camaras").innerHTML = ""; return; } const B = esCarga() && corredores.length > 1 ? [["arriba", "Las dos mesas"], ...(corredores[0].R.lib ? [["seguir", "De cerca"]] : [])] : pantalla !== "armar" ? [["arriba", com ? "Todo el tablero" : "Toda la pista"], ["seguir", com ? "De cerca" : pantalla === "programar" ? "Seguir" : "Seguir al primero"]] : []; $("#camaras").innerHTML = B.map(([k, t]) => `<button data-cam="${k}" class="${camara === k ? "on" : ""}">${t}</button>`).join("") + (pantalla === "programar" ? `<button data-amplia aria-pressed="${document.body.classList.contains("amplia")}" class="soloPc">${document.body.classList.contains("amplia") ? "Ver bloques" : "Ampliar"}</button>` : "") || [[0, "Armado"], [1, "Desarmado"]].map(([k, t]) => `<button data-sep="${k}" class="${sep === k ? "on" : ""}">${t}</button>`).join(""); }
 
 /* ---------- Medidor de cuadros ---------- */
 const med = { u: 0, L: [], min: 0, prueba: null };
@@ -4772,7 +5152,7 @@ function cuadro(t) {
       if (mundo) pintarCorredores(); if (pantalla === "programar") vivo(); else if (esCarga()) vivoCarga();
     }
     if (camara === "seguir" && com) { const k = 1 - Math.exp(-dt * 4), c = mundo.cam, n = corredores.length; c.cx += (corredores.reduce((s, q) => s + q.x, 0) / n - c.cx) * k; c.cy += (corredores.reduce((s, q) => s + q.y, 0) / n - 3 - c.cy) * k; }
-    else if (camara === "seguir") { const q = lider(); if (q) { const k = 1 - Math.exp(-dt * 5), c = mundo.cam; let g = q.a + Math.PI - c.yaw; g -= Math.round(g / (2 * Math.PI)) * 2 * Math.PI; c.yaw += g * k * 0.6; c.cx += (q.x - c.cx) * k; c.cy += (q.y - c.cy) * k; } }
+    else if (camara === "seguir") { const q = lider(); if (q) { const k = 1 - Math.exp(-dt * 5), c = mundo.cam; let g = q.a + Math.PI - c.yaw; g -= Math.round(g / (2 * Math.PI)) * 2 * Math.PI; c.yaw += g * k * 0.6; c.cx += (q.x - c.cx) * k; c.cy += (q.y + (q.oy || 0) - c.cy) * k; } }
   }
   mundo.cuadro();
 }
@@ -4893,7 +5273,7 @@ const iconoS = (k) => `<svg viewBox="0 0 40 40" class="icS" aria-hidden="true"><
 const enRobot = () => ["armar", "conectar", "programar"].includes(pantalla), enComp = () => pantalla === "correr" || pantalla === "torneo" || pantalla === "niveles";
 /* A dónde lleva «volver»: [texto, atributos del botón] */
 function vuelve() {
-  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if ((mis && mis.carga) || (pantalla === "correr" && modo === "carga")) return ["Más robots", 'data-sal="niveles"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
+  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if ((mis && mis.carga) || (pantalla === "correr" && modo === "carga")) return [cg.lib ? "Robot libre" : "Más robots", 'data-sal="niveles"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
   if (pantalla === "aprende" && ap.lec) return ["Lecciones", 'data-lec=""']; return ["Inicio", 'data-ir="inicio"'];
 }
 function pintaNav() {
@@ -4902,7 +5282,7 @@ function pintaNav() {
   for (const [id, on] of [["tMisiones", pantalla === "misiones"], ["tRobot", enRobot()], ["tCorrer", enComp()], ["tAprende", pantalla === "aprende"]]) { const b = $("#" + id); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   const S = $("#sub"), pasos = enRobot() || (dentro && !["carrera", "sumo"].includes(mis.modo || "")); S.hidden = !pasos && !(enComp() && !enT && !dentro); if (S.hidden) return;
   if (pasos) { const P = [["armar", "Diseñar", "tArmar"], ["conectar", "Conectar", "tConectar"], ["programar", "Programar", "tProgramar"]].filter(([k]) => !(mis && mis.robot && (k === "armar" || (k === "conectar" && (mis.cabFijo || mis.robot.ench))))); S.className = "pasosN"; S.innerHTML = P.map(([k, t, id], i) => `${i ? '<i aria-hidden="true">→</i>' : ""}<button id="${id}" data-ir="${k}" class="${pantalla === k ? "on" : ""}" ${pantalla === k ? 'aria-current="step"' : ""}><b>${i + 1}</b>${t}</button>`).join(""); if (P.length < 2) S.hidden = true; }
-  else { S.className = "modosN"; S.innerHTML = [["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${(pantalla === "correr" && modo === k) || (k === "carga" && pantalla === "niveles") ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
+  else { S.className = "modosN"; S.innerHTML = [["libre", "Robot libre"], ["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${(["libre", "carga"].includes(k) ? (pantalla === "niveles" || (pantalla === "correr" && modo === "carga")) && (k === "libre") === !!cg.lib : pantalla === "correr" && modo === k) ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
 }
 /* En la página publicada hay otros juegos a dónde volver; en el archivo suelto, no */
 const enLinea = () => /^https?:$/.test(location.protocol) && location.pathname.includes("/taller-robots/dist/");
@@ -4931,7 +5311,7 @@ function hojaInicio() {
     <div class="iniT cinta"><h2>Taller de Robots 3D</h2><p class="lema">Escoge los sensores, dile a tu robot qué hacer con lo que sienten y sácalo del laberinto.</p>
       <div class="barra"><i style="width:${(n / MISIONES.length) * 100}%"></i></div><p class="cuentaR"><b>${n}</b> de ${MISIONES.length} retos</p>
       ${s ? `<button class="grande" data-mis="${s.id}">${n ? "Seguir" : "Empezar"}<small>${s.nombre}</small></button>` : '<button class="grande" data-ir="correr">Competir</button>'}
-      <div class="atajos"><button data-ir="misiones">${ico("retos")}Retos</button><button data-ir="armar">${ico("robot")}Mi robot</button><button data-ir="correr">${ico("meta")}Competir</button><button data-ir="aprende">${ico("libro")}Aprende</button></div></div></div>`;
+      <div class="atajos"><button class="libreI" data-modo="libre">${ico("robot")}<span>Robot libre<small>Arma el tuyo con las partes que quieras</small></span></button><button data-ir="misiones">${ico("retos")}Retos</button><button data-ir="armar">${ico("robot")}Mi robot</button><button data-ir="correr">${ico("meta")}Competir</button><button data-ir="aprende">${ico("libro")}Aprende</button></div></div></div>`;
 }
 
 /* ---------- Mapa de retos ---------- */
@@ -5414,7 +5794,7 @@ const pilaDe = (p, k) => { if (k === "setup" || k === "loop") return p[k]; if (/
 function pon(p, elegido) { let n = 0, s = null; recorreProg(p, (b) => { n++; if (b === elegido) s = n; }); ed.sel = s; if (s == null && !pilaDe(p, ed.pila)) ed.pila = "loop"; ponProg(p); }
 const copiaProg = () => JSON.parse(JSON.stringify(progAct()));
 function agrega(tipo, k, i) {
-  const p = copiaProg(); if (cuentaBloques(p) >= TOPE_BLOQUES) return aviso("Tu programa ya tiene 150 bloques", "Quita algunos para seguir."); const b = TIPOS[tipo][2]();
+  const p = copiaProg(); const tope = p.rob === "libre" ? TOPE_BLOQUES_L : TOPE_BLOQUES; if (cuentaBloques(p) >= tope) return aviso(`Tu programa ya tiene ${tope} bloques`, "Quita algunos para seguir."); const b = TIPOS[tipo][2]();
   if (k == null) { const q = ed.sel != null && enLista(p, (x) => x.id === ed.sel); if (q) q.L.splice(q.i + 1, 0, b); else (pilaDe(p, ed.pila) || p.loop).push(b); } else pilaDe(p, k).splice(i, 0, b);
   pon(p, b);
 }
@@ -5647,14 +6027,14 @@ const SIMS = {
 "use strict";
 /* Pantallas de «Más robots»: armar cada robot por partes, elegir prueba y sorteo, competir contra otro programa, programar con los bloques de cada robot y pasar el programa a otro grupo. */
 /* Para el editor una prueba es como un reto con programa aparte: así usa los mismos bloques, deshacer y guardado */
-const CARGAS = PRUEBAS_C.map((p) => ({ ...p, carga: true, prog: "aparte", donde: "programar", pila: p.bajo ? "loop" : "setup", robot: { ench: {}, sensores: 0 }, inicial: () => limpiarProg({ rob: p.robots[0] }) }));
+const cargaDe = (p) => ({ ...p, carga: true, prog: "aparte", donde: "programar", pila: p.bajo ? "loop" : "setup", robot: { ench: {}, sensores: 0 }, inicial: () => limpiarProg({ rob: p.robots[0] }) });
 const cg = { id: "c_entrega", num: 1, a: 0, b: 1, otros: [], mejor: {}, sin: {}, armar: null, parte: null, de: null };
 const TOPE_C = 30;
 const claveC = () => clave + "_carga";
-function leeC() { if (cg.de === clave) return; cg.de = clave; const d = leeDatos(claveC()) || {}; cg.otros = (Array.isArray(d.otros) ? d.otros : []).slice(0, TOPE_C).map(limpiaC); cg.mejor = {}; for (const p of PRUEBAS_C) { const m = d.mejor && d.mejor[p.id]; if (m && Number.isFinite(m.p) && Number.isFinite(m.t)) cg.mejor[p.id] = { p: m.p, t: m.t }; } cg.sup = PRUEBAS_C.map((p) => p.id).filter((k) => Array.isArray(d.sup) && d.sup.includes(k)); cg.sin = {}; for (const [k, r] of Object.entries(ROBOTS_C)) { const s = d.sin && d.sin[k]; if (Array.isArray(s)) cg.sin[k] = r.partes.filter((p) => s.includes(p)); } cg.a = 0; cg.b = 1; }
+function leeC() { if (cg.de === clave) return; cg.de = clave; const d = leeDatos(claveC()) || {}; cg.otros = (Array.isArray(d.otros) ? d.otros : []).slice(0, TOPE_C).map(limpiaC); cg.mejor = {}; for (const id of [...PRUEBAS_C.map((p) => p.id), ...suyasL(d.mejor)]) { const m = d.mejor && d.mejor[id]; if (m && Number.isFinite(m.p) && Number.isFinite(m.t)) cg.mejor[id] = { p: m.p, t: m.t }; } cg.sup = [...PRUEBAS_C.map((p) => p.id), ...suyasL(Object.fromEntries((Array.isArray(d.sup) ? d.sup : []).map((k) => [k, 1])))].filter((k) => Array.isArray(d.sup) && d.sup.includes(k)); cg.sin = {}; for (const [k, r] of Object.entries(ROBOTS_C)) { const s = d.sin && d.sin[k]; if (Array.isArray(s)) cg.sin[k] = r.partes.filter((p) => s.includes(p)); } cg.a = 0; cg.b = 1; }
 const guardaC = () => { try { localStorage.setItem(claveC(), JSON.stringify({ otros: cg.otros, mejor: cg.mejor, sin: cg.sin, sup: cg.sup })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
 const esCarga = () => !enT && ((pantalla === "programar" && !!mis && !!mis.carga) || (pantalla === "correr" && modo === "carga"));
-const progC = (id) => { const p = pruebaC(id), g = av.prog[id] || limpiarProg({}); return p.robots.includes(g.rob) ? g : { ...g, rob: p.robots[0] }; };
+const progC = (id) => { const p = pruebaC(id), g = av.prog[id] || limpiarProg({ rob: p.robots[0] }); return p.robots.includes(g.rob) ? g : { ...g, rob: p.robots[0] }; };
 const miE = () => limpiaE(av.prog.c_estilo || { color: mio.color }), mioC = (id) => { const g = progC(id), est = miE(); return { nombre: mio.nombre, color: est.color, est, rob: g.rob, prog: g, partes: partesDe(g.rob) }; }, listoC = (id) => cuentaBloques(progC(id)) > 0;
 const recC = (o, id) => ({ nombre: o.nombre, color: o.est.color, est: o.est, rob: (o.p[id] || {}).rob || pruebaC(id).robots[0], prog: o.p[id] || limpiarProg({}) });
 /* a: 0 el mío, n recibido n. b: 0 nadie, 1 y 2 los del Taller, 3 en adelante recibidos */
@@ -5667,28 +6047,28 @@ function montarCarga() {
   const pr = pantalla === "programar", id = pr ? mis.id : cg.id, L = (pr ? [mioC(id)] : contrinC()).map((r) => nuevoC(r, id, cg.num)); com = null; entre = 0;
   if (L.length > 1) { const y = mesaC(pruebaC(id))[1] / 2 + 6; L[0].oy = y; L[1].oy = -y; } montar(escenaCarga(L)); corredores = L; corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; ponerCamara(L.length > 1 ? "arriba" : camara); pintarCorredores();
 }
-function camaraC() { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), dos = corredores.length > 1; const alta = corredores[0].pr.filas.length > 1; mundo.cam.dist = dos ? Math.max((alta ? 330 : 290) / as, alta ? 405 : 252) : Math.max(262 / as, alta ? 205 : 150); }
+function camaraC() { mundo.inicial(); if (corredores[0].R.lib) { const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), W = corredores[0].W * 2; mundo.cam.dist = corredores.length > 1 ? Math.max((W * 1.66) / as, 460) : Math.max((W * 1.42) / as, 225); return; } const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), dos = corredores.length > 1; const alta = corredores[0].pr.filas.length > 1; mundo.cam.dist = dos ? Math.max((alta ? 330 : 290) / as, alta ? 405 : 252) : Math.max(262 / as, alta ? 205 : 150); }
 
 /* ---------- Armar: poner cada parte y ver qué hace ---------- */
 const verArmar = () => !!cg.armar && esCarga() && pantalla === "correr", pruebaDe = (rob) => (pruebaC(cg.id).robots.includes(rob) ? cg.id : PRUEBAS_C.find((p) => p.robots.includes(rob)).id), sinC = (rob) => cg.sin[rob] || [], partesDe = (rob) => ROBOTS_C[rob].partes.filter((p) => !sinC(rob).includes(p));
 function montarArmar() {
-  const id = pruebaDe(cg.armar), cam = mundo && mundo._armar === cg.armar ? { ...mundo.cam } : null, c = nuevoC({ ...mioC(id), rob: cg.armar, prog: limpiarProg({}), partes: ROBOTS_C[cg.armar].partes }, id, 1);
+  if (cg.armar === "libre") return montarArmarL(); const id = pruebaDe(cg.armar), cam = mundo && mundo._armar === cg.armar ? { ...mundo.cam } : null, c = nuevoC({ ...mioC(id), rob: cg.armar, prog: limpiarProg({}), partes: ROBOTS_C[cg.armar].partes }, id, 1);
   Object.assign(c, { x: 0, y: 0, a: 0, lleva: [], cosas: [], lomas: [], partesG: ROBOTS_C[cg.armar].partes }); com = null; corredores = [c]; corriendo = false; montar(escenaArmar(c)); if (!mundo) return; mundo._armar = cg.armar; if (cam) Object.assign(mundo.cam, cam); else if (innerWidth < 700) mundo.cam.dist *= 1.25; botonesCamara(); $("#cuenta").textContent = ""; demoC(0);
 }
 /* La parte elegida se mueve sola, para ver qué hace */
 function demoC(dt) {
-  const c = corredores[0]; if (!mundo || !c || !c.partesG) return; const p = cg.parte, T = partesDe(cg.armar), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, si = (k) => p === k && T.includes(k) && (T.includes("bateria") || !["motores", "elevador"].includes(k)); c.tiene = new Set(T); cg.tp = (cg.tp || 0) + dt; const s = cg.tp, on = (Math.sin(s * 1.8 - Math.PI / 2) + 1) / 2;
+  const c = corredores[0]; if (!mundo || !c || !c.partesG) return; if (c.R.lib) return demoL(c, dt); const p = cg.parte, T = partesDe(cg.armar), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, si = (k) => p === k && T.includes(k) && (T.includes("bateria") || !["motores", "elevador"].includes(k)); c.tiene = new Set(T); cg.tp = (cg.tp || 0) + dt; const s = cg.tp, on = (Math.sin(s * 1.8 - Math.PI / 2) + 1) / 2;
   if (si("motores")) { c.gi += dt * 6; c.gd += dt * 6; } c.alto = si("elevador") ? on * ALTO_C[2] : 0; c.abre = si("pinza") ? on : 1; if (si("rodillo")) c.rod += dt * 10; c.vuelco = si("balde") ? on : 0; c.chorro = si("bomba") ? on : 0; c.pitch = si("inclina") ? (on - 0.5) * 0.35 : 0; c.h = si("inclina") ? 2 : 0;
   if (c.bajo) demoO(c, si, on, dt); colocarCarga(mundo, c, 0, (k) => { if (!T.includes(k)) return null; const f = cg.cae && cg.cae.p === k && !quieto ? Math.max(0, 1 - (s - cg.cae.t) / 0.45) : 0; return f * f * 24; }); for (const h of ["linea", "dist", "color", "llama", ...(c.R.partes.includes("lado") ? ["lado"] : [])]) mundo.grupo("h_" + h, { ver: p === h && T.includes(h) ? 1 : 0 });
 }
 function ladoArmar() {
-  const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes;
-  return `<button class="sec volver" data-carmar="0">← Volver a competir</button><h2>Arma tu robot</h2><div class="dos pest2"><button class="sec ${cg.est ? "" : "on"}" data-cpest="0" aria-pressed="${!cg.est}">Partes</button><button class="sec ${cg.est ? "on" : ""}" data-cpest="1" aria-pressed="${!!cg.est}">Estilo</button></div><div class="op opC">${Object.entries(ROBOTS_C).map(([k, r]) => `<button data-carmar="${k}" class="${k === rob ? "on" : ""}" aria-pressed="${k === rob}">${r.nombre}</button>`).join("")}</div>${cg.est ? ladoEstilo() : `<p class="que">${ROBOTS_C[rob].que}</p>
+  if (cg.armar === "libre") return ladoArmarL(); const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes;
+  return `<button class="sec volver" data-carmar="0">← Volver a competir</button><h2>Arma tu robot</h2><div class="dos pest2"><button class="sec ${cg.est ? "" : "on"}" data-cpest="0" aria-pressed="${!cg.est}">Partes</button><button class="sec ${cg.est ? "on" : ""}" data-cpest="1" aria-pressed="${!!cg.est}">Estilo</button></div><div class="op opC">${Object.entries(ROBOTS_C).filter((q) => !q[1].lib).map(([k, r]) => `<button data-carmar="${k}" class="${k === rob ? "on" : ""}" aria-pressed="${k === rob}">${r.nombre}</button>`).join("")}</div>${cg.est ? ladoEstilo() : `<p class="que">${ROBOTS_C[rob].que}</p>
     <h3>Sus partes <span>${T.length} de ${P.length} puestas</span></h3>${P.map((p) => `<button class="riv parteC ${cg.parte === p ? "on" : ""} ${T.includes(p) ? "" : "no"}" data-cparte="${p}" aria-pressed="${cg.parte === p}"><i class="mk">${T.includes(p) ? "✓" : "+"}</i><span>${PARTES_C[p].n}</span></button>`).join("")}
     <div class="dos"><button class="sec" data-ctodas="0">Desarmar todo</button><button class="sec" data-ctodas="1">Poner todas</button></div>`}`;
 }
 function infoArmar(el) {
-  if (cg.est) { const pr = pruebaC(pruebaDe(cg.armar)); el.innerHTML = `<h2>${esc(mio.nombre)}</h2><p class="que">El estilo se ve en todos los robots y viaja con tu código. No da ventaja: aquí gana el programa.</p><button class="sec" data-cazar="1">Sorpréndeme</button><button class="ir" data-cprog="${pr.id}">Programar en «${pr.nombre}»</button>`; return; }
+  if (cg.armar === "libre" && !cg.est) return infoArmarL(el); if (cg.est) { const pr = pruebaC(pruebaDe(cg.armar)); el.innerHTML = `<h2>${esc(mio.nombre)}</h2><p class="que">El estilo se ve en todos los robots y viaja con tu código. No da ventaja: aquí gana el programa.</p><button class="sec" data-cazar="1">Sorpréndeme</button><button class="ir" data-cprog="${pr.id}">Programar en «${pr.nombre}»</button>`; return; }
   const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes, p = cg.parte, q = p && parteC(p, rob), puesta = T.includes(p), listo = T.length === P.length, pr = pruebaC(pruebaDe(rob));
   el.innerHTML = `${q ? `<h2>${q.n}</h2>${q.kit ? '<p class="av bien kitO">Viene en el kit</p>' : ""}<h3>Qué hace</h3><p>${q.hace}</p>${q.usa ? `<h3>Bloques que la usan</h3><p>${q.usa[0].toUpperCase() + q.usa.slice(1)}.</p>` : ""}<h3>Si falta</h3><p>${q.sin}</p>${puesta ? `<button class="sec" data-cquita="${p}">Quitar esta parte</button>` : `<button class="ir" data-cparte="${p}">Poner esta parte</button>`}` : "<h2>Toca una parte</h2><p class=\"que\">Verás cómo se mueve, qué hace y con qué bloques se usa.</p>"}
     ${listo ? `<p class="av bien">Tu robot está completo.</p>` : `<p class="av">Le ${P.length - T.length === 1 ? "falta 1 parte" : `faltan ${P.length - T.length} partes`}. Puedes probarlo así y ver qué pasa.</p>`}<button class="ir" data-cprog="${pr.id}">Programar en «${pr.nombre}»</button>`;
@@ -5710,14 +6090,14 @@ const cam0 = () => { if (mundo) mundo._armar = null; };
 
 /* Prueba superada: el programa del estudiante la terminó sin errores, probando o compitiendo */
 function superaC(c) { leeC(); if (c.esMas && c.fin === "llego" && !c.mal && !cg.sup.includes(c.pr.id)) { cg.sup.push(c.pr.id); guardaC(); } }
-const sigueC = (id) => { const q = PRUEBAS_C[PRUEBAS_C.findIndex((p) => p.id === id) + 1]; return q ? `<button class="sec" data-cprog="${q.id}">Siguiente: ${q.nombre}</button>` : ""; };
+const sigueC = (id) => { const p = pruebaC(id), L = pruebasDe(p.lib), i = L.indexOf(p), q = i < 0 ? null : L[i + 1]; return q ? `<button class="sec" data-cprog="${q.id}">Siguiente: ${q.nombre}</button>` : ""; };
 
 /* ---------- Competir ---------- */
 function ladoCarga() {
   leeC(); if (cg.armar) return ladoArmar(); const dis = corriendo ? "disabled" : "", p = pruebaC(cg.id), g = progC(cg.id), m = cg.mejor[cg.id], falta = sinC(g.rob).length, R = [["Nadie", "Corre solo, para medir tu tiempo.", "#b5c5d8"], ...RIVALES_C.map((v) => [v.nombre, v.que, v.color]), ...cg.otros.map((o) => [o.nombre, o.p[cg.id] ? "Programa recibido" : "No trae programa para esta prueba", o.est.color])];
-  return `<button class="sec volver" data-ir="niveles" ${dis}>← Elegir otra prueba</button><h2>${cg.sup.includes(p.id) ? "✓ " : ""}${p.nombre}</h2><p class="que">Nivel ${nivelC(p)} · ${p.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</p>
-    <p class="que">${p.meta}</p><button class="ir" data-cprog="${cg.id}" ${dis}>Programar</button><button class="sec" data-carmar="${g.rob}" ${dis}>Armar y personalizar: ${ROBOTS_C[g.rob].nombre}</button>${falta ? `<p class="av">A tu robot le ${falta === 1 ? "falta 1 parte" : `faltan ${falta} partes`}.</p>` : ""}
-    <div class="numL on"><label for="nCar">Sorteo número</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.</p>
+  return `<button class="sec volver" data-ir="niveles" ${dis}>← Elegir otra prueba</button><h2>${cg.sup.includes(p.id) ? "✓ " : ""}${p.nombre}</h2>${p.lib ? cuentoL(p) : `<p class="que">Nivel ${nivelC(p)} · ${p.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</p>`}
+    <p class="que">${p.meta}</p><button class="ir" data-cprog="${cg.id}" ${dis}>Programar</button><button class="sec" data-carmar="${g.rob}" ${dis}>${p.lib ? "Armar mi robot" : `Armar y personalizar: ${ROBOTS_C[g.rob].nombre}`}</button>${p.lib ? resumenL(g.arm) : ""}${falta ? `<p class="av">A tu robot le ${falta === 1 ? "falta 1 parte" : `faltan ${falta} partes`}.</p>` : ""}
+    <div class="numL on"><label for="nCar">Sorteo número</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.${p.id[0] === "x" ? ` El código de este problema es <b>${codigoProblema(p.id, cg.num)}</b>.` : ""}</p>
     ${cg.otros.length ? `<h3>Compite</h3><select class="sel1" id="cMio" aria-label="Quién compite" ${dis}>${[{ nombre: mio.nombre }, ...cg.otros].map((o, i) => `<option value="${i}" ${cg.a === i ? "selected" : ""}>${esc(o.nombre)} ${i ? "(recibido)" : "(el tuyo)"}</option>`).join("")}</select>` : ""}
     <h3>Contra</h3>${R.map(([n, t, c], i) => (cg.a && i === cg.a + 2 ? "" : `<button class="riv ${cg.b === i ? "on" : ""}" data-crival="${i}" aria-pressed="${cg.b === i}" ${dis}><i class="pto" style="background:${c}"></i><span>${esc(n)}<small>${t}</small></span></button>`)).join("")}
     <button class="ir ${corriendo ? "para" : ""}" id="bIr">${corriendo ? "■ Detener" : "▶ Competir"}</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}
@@ -5739,7 +6119,7 @@ function finCarga() {
 
 /* ---------- Tabla del curso ---------- */
 function dlgTabla(q) {
-  leeC(); const ids = q === "todas" ? PRUEBAS_C.map((p) => p.id) : [q], G = [{ nombre: mio.nombre, color: miE().color, de: mioC }, ...cg.otros.map((o) => ({ nombre: o.nombre, color: o.est.color, de: (id) => o.p[id] && recC(o, id) }))], R = RIVALES_C.map((v) => ({ nombre: `${v.nombre} (Taller)`, color: v.color, de: (id) => deRival(v, id) })), L = [...G, ...R];
+  leeC(); const ids = q === "todas" ? pruebasDe(cg.lib).map((p) => p.id) : [q], G = [{ nombre: mio.nombre, color: miE().color, de: mioC }, ...cg.otros.map((o) => ({ nombre: o.nombre, color: o.est.color, de: (id) => o.p[id] && recC(o, id) }))], R = RIVALES_C.map((v) => ({ nombre: `${v.nombre} (Taller)`, color: v.color, de: (id) => deRival(v, id) })), L = [...G, ...R];
   /* Con muchos grupos son cientos de carreras: van por partes para que la página no se congele */
   const cola = L.flatMap((r) => ids.flatMap((id) => { const x = r.de(id); return x && cuentaBloques(x.prog) ? sorteosC(cg.num).map((s) => [x, id, s]) : []; })), turno = (cg.turno = {}); let hecho = 0;
   const sigue = () => {
@@ -5749,7 +6129,7 @@ function dlgTabla(q) {
 }
 function muestraTabla(q, L, G, ids) {
   const T = tablaC(L, ids, cg.num), F = T.filter((x) => x.hechas && x.i < G.length); let n = 0;
-  cg.final = q !== "todas" && F.length > 1 ? [F[0].i, F[1].i] : null; $("#dlgC").innerHTML = `<h2>Tabla del curso</h2><div class="op opC"><button data-ctabla="${cg.id}" class="${q === "todas" ? "" : "on"}" aria-pressed="${q !== "todas"}">${pruebaC(cg.id).nombre}</button><button data-ctabla="todas" class="${q === "todas" ? "on" : ""}" aria-pressed="${q === "todas"}">Las ${PRUEBAS_C.length} pruebas</button></div>
+  cg.final = q !== "todas" && F.length > 1 ? [F[0].i, F[1].i] : null; $("#dlgC").innerHTML = `<h2>Tabla del curso</h2><div class="op opC"><button data-ctabla="${cg.id}" class="${q === "todas" ? "" : "on"}" aria-pressed="${q !== "todas"}">${pruebaC(cg.id).nombre}</button><button data-ctabla="todas" class="${q === "todas" ? "on" : ""}" aria-pressed="${q === "todas"}">Las ${pruebasDe(cg.lib).length} pruebas</button></div>
     <p class="que">Cada robot corre en tres sorteos: ${[0, 1, 2].map((k) => ((cg.num - 1 + k) % 999) + 1).join(", ")}. Se suman sus puntos; si empatan, gana el que tardó menos.</p><div class="tabC"><table><thead><tr><th>Lugar</th><th>Robot</th><th>Puntos</th><th>Tiempo</th></tr></thead><tbody>${T.map((x) => `<tr class="${x.i ? "" : "yo"}"><td>${x.hechas ? ++n : "–"}</td><td><i class="pto" style="background:${x.color}"></i>${esc(x.nombre)}</td><td><b>${x.hechas ? x.p : "–"}</b></td><td>${x.hechas ? coma(x.t, 1) + " s" : "Sin programa"}</td></tr>`).join("")}</tbody></table></div>
     ${cg.final ? '<button class="ir" data-cfinal="1">Ver la final: 1.º contra 2.º</button>' : cg.otros.length ? "" : '<p class="av">Para llenar la tabla, recibe los códigos de los otros grupos.</p>'}`; abreDlg();
 }
@@ -5768,7 +6148,7 @@ Object.assign(TIPOS, {
 /* Los de siempre que miran un pin, aquí miran el color */
 { const antes = TIPOS.ifx[2]; TIPOS.ifx[2] = () => (mis && mis.carga ? TIPOS[{ c: "ifcol", f: "iffue", i: "ifinc", u: "ifd" }[sensaC()[0][0]]][2]() : antes()); const pr = TIPOS.print[2]; TIPOS.print[2] = () => (mis && mis.carga ? { type: "print", v: { k: { c: "col", f: "fue", i: "inc", u: "us" }[sensaC()[0][0]] } } : pr()); const di = TIPOS.ifd[2]; TIPOS.ifd[2] = () => { const b = di(); if (mis && mis.carga) b.cond.r.n = 10; return b; }; }
 /* Los sensores que un programa de este robot puede leer */
-const sensaC = () => { if (mis.bajo) return senO(); const P = ROBOTS_C[progC(mis.id).rob].partes; return [["c", "color de adelante", "color"], ["f", "hay fuego", "llama"], ["i", "inclinación en grados", "inclina"], ["u", "distancia en cm", "dist"]].filter((s) => P.includes(s[2])).map((s) => [s[0], s[1]]); };
+const sensaC = () => { if (mis.bajo) return [...senO(), ...(mis.lib ? senFaltaL() : [])]; const P = ROBOTS_C[progC(mis.id).rob].partes; return [["c", "color de adelante", "color"], ["f", "hay fuego", "llama"], ["i", "inclinación en grados", "inclina"], ["u", "distancia en cm", "dist"]].filter((s) => P.includes(s[2])).map((s) => [s[0], s[1]]); };
 const COLORES_OP = [["0", "nada"], ...COLOR_C.slice(1).map((c, i) => [String(i + 1), c[0]])];
 /* El dibujo de los bloques propios. H trae las piezas del editor (64-editor.js): cl, dis y val */
 function bloqueC(b, H) {
@@ -5796,11 +6176,11 @@ function vivoProgC(ya) {
   if (ya || (vivoProgC.n = (vivoProgC.n || 0) + 1) % 6 === 0) { const V = Object.entries(A.vars), h = (V.length ? "<h3>Variables</h3>" + V.map(([n, v]) => `<p class="viv"><span>${esc(n)}</span><b>${v}</b></p>`).join("") : "") + (A.monitor.length ? `<h3>Monitor serie</h3><pre class="mon">${esc(A.monitor.slice(-5).join("\n"))}</pre>` : ""), v = $("#vars"); if (v && v._h !== h) { v.innerHTML = h; v._h = h; } }
   document.querySelectorAll("#bloques [data-b]").forEach((e) => { const t = A.vistos.get(+e.dataset.b), on = corriendo && t != null && A.reloj - t < 6e4; if (e._q !== on) { e._q = on; e.classList.toggle("usa", on); } });
 }
-function programaC(id) { if (pruebaC(id)) cg.id = id; const rob = cg.armar; cg.armar = null; mis = CARGAS.find((m) => m.id === cg.id); hist.c = []; hist.p = []; ed.sel = null; ed.caso = 0; ed.pila = mis.pila; if (rob && mis.robots.includes(rob) && progC(cg.id).rob !== rob) { av.prog[cg.id] = limpiarProg({ ...progC(cg.id), rob }); guardar(); } ir("programar"); }
+function programaC(id) { if (pruebaC(id)) cg.id = id; cg.lib = !!pruebaC(cg.id).lib; const rob = cg.armar; cg.armar = null; mis = cargaDe(pruebaC(cg.id)); hist.c = []; hist.p = []; ed.sel = null; ed.caso = 0; ed.pila = mis.pila; if (rob && mis.robots.includes(rob) && progC(cg.id).rob !== rob) { av.prog[cg.id] = limpiarProg({ ...progC(cg.id), rob }); guardar(); } ir("programar"); }
 
 /* ---------- Compartir y recibir ---------- */
 function dlgCompartirC() {
-  if (mio.nombre === "Mi robot") return aviso("Primero ponle un nombre", 'Tu robot todavía se llama «Mi robot». Escribe un nombre inventado, no el tuyo.</p><button class="ir" data-cestilo="1">Ponerle nombre</button><p>'); const L = PRUEBAS_C.filter((p) => listoC(p.id)); if (!L.length) return aviso("Todavía no hay nada que compartir", "Programa al menos una prueba y vuelve aquí.");
+  if (mio.nombre === "Mi robot") return aviso("Primero ponle un nombre", 'Tu robot todavía se llama «Mi robot». Escribe un nombre inventado, no el tuyo.</p><button class="ir" data-cestilo="1">Ponerle nombre</button><p>'); const L = [...PRUEBAS_C, ...suyasL(av.prog).map(problemaL)].filter((p) => listoC(p.id)); if (!L.length) return aviso("Todavía no hay nada que compartir", "Programa al menos una prueba y vuelve aquí.");
   $("#dlgC").innerHTML = `<h2>Compartir los programas de ${esc(mio.nombre)}</h2><p>Pasa este código o el archivo al otro grupo. Competirán contra tu programa, pero no lo verán.</p><p class="av bien">Lleva: ${L.map((p) => p.nombre).join(", ")}.</p><textarea class="cod" id="cod" readonly aria-label="Código de los programas"></textarea><div class="dos"><button class="sec" data-copiar="1">Copiar código</button><button class="sec" data-archivo="1">Guardar archivo</button></div>`;
   $("#cod").value = empacaC({ nombre: mio.nombre, est: miE(), p: Object.fromEntries(L.map((p) => [p.id, progC(p.id)])) }); abreDlg(); $("#cod").scrollTop = 0;
 }
@@ -5808,16 +6188,18 @@ function dlgRecibirC(msg, texto) { $("#dlgC").innerHTML = `<h2>Recibir programas
 function recibeC(t) {
   leeC(); const q = desempacaC(t); if (q.error) return dlgRecibirC(q.error, String(t || "").slice(0, 2000)); const r = q.r, i = cg.otros.findIndex((o) => o.nombre === r.nombre); if (!Object.keys(r.p).length) return dlgRecibirC("Ese código no trae ningún programa.");
   if (i < 0 && cg.otros.length >= TOPE_C) return aviso("Tu lista está llena", `Puedes guardar ${TOPE_C}. Quita uno para que entre otro.`); if (i < 0) cg.otros.push(r); else cg.otros[i] = r; guardaC(); cg.b = 3 + (i < 0 ? cg.otros.length - 1 : i); if (cg.a === cg.b - 2) cg.a = 0; montarPista(); lado(); info();
-  aviso(i < 0 ? `Llegó ${esc(r.nombre)}` : `${esc(r.nombre)} se actualizó`, `Trae programa para: ${PRUEBAS_C.filter((p) => r.p[p.id]).map((p) => p.nombre).join(", ")}.`);
+  aviso(i < 0 ? `Llegó ${esc(r.nombre)}` : `${esc(r.nombre)} se actualizó`, `Trae programa para: ${Object.keys(r.p).map((k) => pruebaC(k).nombre).join(", ")}.`);
 }
 function cambiaCarga(t) {
+  if (cambiaL(t)) return true;
   if (t.id === "nCar") { cg.num = Math.max(1, Math.min(999, Math.round(Number(t.value)) || 1)); t.value = cg.num; montarPista(); if (pantalla !== "programar") lado(); info(); return true; }
   if (t.id === "nomC") { mio = limpiarMio({ ...mio, nombre: t.value }); t.value = mio.nombre; guardar(); info(); return true; } if (t.id === "numC") { ponE({ num: t.value }); return true; }
   if (t.id === "cMio") { cg.a = +t.value; if (cg.a && cg.b === cg.a + 2) cg.b = 0; montarPista(); lado(); info(); return true; }
-  if (t.id === "arcC") { const f = t.files && t.files[0]; if (f && f.size > TOPE_CODIGO) dlgRecibirC("Ese archivo es demasiado grande: no trae programas de estos robots."); else if (f) f.text().then(recibeC, () => dlgRecibirC("No se pudo leer el archivo.")); return true; } return t.id === "codC";
+  if (t.id === "arcC") { const f = t.files && t.files[0]; if (f && f.size > TOPE_CODC) dlgRecibirC("Ese archivo es demasiado grande: no trae programas de estos robots."); else if (f) f.text().then(recibeC, () => dlgRecibirC("No se pudo leer el archivo.")); return true; } return t.id === "codC";
 }
 function clicCarga(b, d) {
-  if (clicNiveles(d)) return true; if (d.modo) { cg.armar = null; if (d.modo === "carga") { modo = "carga"; if (mis) salirMision("niveles"); else ir("niveles"); return true; } }
+  if (clicNiveles(d)) return true; if (d.modo) { cg.armar = null; if (d.modo === "carga" || d.modo === "libre") { modo = "carga"; cg.lib = d.modo === "libre"; if (mis) salirMision("niveles"); else ir("niveles"); return true; } }
+  if (d.carmar && mis) { cg.id = mis.id; cg.armar = d.carmar; cg.parte = null; cg.est = false; cam0(); modo = "carga"; salirMision("correr"); return true; } if (clicL(d)) return true;
   if (d.ofun) clicFun(d.ofun); else if (d.crival) { cg.b = +d.crival; montarPista(); lado(); info(); } else if (d.cprog) programaC(d.cprog); else if (d.ce) ponE({ [d.ce]: d.v }); else if (d.cazar) azarE(); else if (d.cpest) { cg.est = d.cpest === "1"; cg.parte = null; lado(); info(); $("#lado").scrollTop = 0; } else if (d.cestilo) { if ($("#dlg").open) $("#dlg").close(); cg.armar = progC(cg.id).rob; cg.est = true; montarPista(); lado(); info(); } else if (d.ctabla) dlgTabla(d.ctabla); else if (d.cfinal) verFinal();
   else if (d.carmar || d.cparte || d.cquita || d.ctodas) clicArmar(d);
   else if (d.crob) { ponProg({ ...copiaProg(), rob: d.crob }); } else if (d.ccompite) { modo = "carga"; salirMision("correr"); } else if (d.ccomparte) dlgCompartirC(); else if (d.crecibe) dlgRecibirC(); else if (d.cabrir) recibeC($("#codC").value);
@@ -5831,28 +6213,28 @@ function clicCarga(b, d) {
 /* Programar los robots de 47-obreros.js: sus bloques, «Mis bloques» y sus sensores en vivo. El resto de la pantalla es de 64-editor.js y 68-carga.js. */
 /* El sensor con que empieza una condición: el de línea, si el robot lo tiene */
 const sen1O = () => { const S = robO().sen; return S.includes("izq") ? "izq" : S[0]; };
-const COND_O = (s) => { const d = SEN_O[s].dig, q = SEN_O[s]; if (q.op) return { l: { k: "sen", s }, op: q.op, r: { k: "num", n: q.def } }; return { l: { k: "sen", s }, op: d ? "==" : s === "ldr" ? ">" : "<", r: d ? { k: "alta" } : { k: "num", n: { us: 30, ldr: 600, hum: 500 }[s] || 30 } }; };
-const FUN_O = (i) => { const f = (progAct().funs || [])[i]; return { type: "usa", name: f ? f.name : "bloque" }; }, robO = () => ROBOTS_C[progC(mis.id).rob];
+const COND_O = (s) => { if (!s) return { l: { k: "var", name: variablesDe(progAct())[0] || "cuenta" }, op: ">", r: { k: "num", n: 0 } }; const d = SEN_O[s].dig, q = SEN_O[s]; if (q.op) return { l: { k: "sen", s }, op: q.op, r: { k: "num", n: q.def } }; return { l: { k: "sen", s }, op: d ? "==" : s === "ldr" ? ">" : "<", r: d ? { k: "alta" } : { k: "num", n: { us: 30, ldr: 600, hum: 500 }[s] || 30 } }; };
+const FUN_O = (i) => { const f = (progAct().funs || [])[i]; return { type: "usa", name: f ? f.name : "bloque" }; }, robO = () => (mis.lib ? robotDe(progAct()) : ROBOTS_C[progC(mis.id).rob]);
 Object.assign(TIPOS, {
   serv: ["mover servo", "acc", () => ({ type: "serv", s: robO().serv[0], n: { k: "num", n: 90 } })], ...Object.fromEntries(Object.entries(SERV_O).map(([k, q]) => ["sv_" + k, ["servo " + q.n, "acc", () => ({ type: "serv", s: k, n: { k: "num", n: 90 } })]])),
   pone: ["encender", "acc", () => ({ type: "pone", s: robO().pone[0], v: 1 })], ...Object.fromEntries(Object.entries(PONE_O).flatMap(([k, q]) => [["on_" + k, ["encender " + q.n, "acc", () => ({ type: "pone", s: k, v: 1 })]], ["of_" + k, ["apagar " + q.n, "acc", () => ({ type: "pone", s: k, v: 0 })]]])),
   vuelta: ["paso a paso", "acc", () => ({ type: "vuelta", n: { k: "num", n: 2048 } })], luz: ["luz de color", "acc", () => ({ type: "luz", h: "rojo" })], lcd: ["mostrar en la LCD", "note", () => ({ type: "lcd", f: 0, t: "Dato", v: { k: "num", n: 0 } })],
   motor: ["mover motor", "out", () => ({ type: "motor", s: robO().motor[0], n: { k: "num", n: 120 } })], ...Object.fromEntries(Object.entries(MOT_O).map(([k, q]) => ["mt_" + k, ["motor " + q.n, "out", () => ({ type: "motor", s: k, n: { k: "num", n: 120 } })]])),
   hasta: ["repetir hasta que…", "ctrl", () => ({ type: "hasta", cond: COND_O(sen1O()), body: [] })], ...Object.fromEntries(Object.keys(SEN_O).map((s) => ["si_" + s, ["si " + SEN_O[s].n + (SEN_O[s].dig ? "" : SEN_O[s].nom ? (s === "cam" ? "…" : "") : SEN_O[s].op ? " " + SEN_O[s].op : s === "ldr" ? " >" : " <"), "ctrl", () => ({ type: "ifx", cond: COND_O(s), then: [], other: [] })]])),
-  calc: ["hacer una cuenta", "var", () => { const V = variablesDe(progAct()); return { type: "calc", name: V[0] || "cuenta", a: { k: "sen", s: robO().sen[0] }, op: "*", b: { k: "num", n: 2 } }; }],
+  calc: ["hacer una cuenta", "var", () => { const V = variablesDe(progAct()); return { type: "calc", name: V[0] || "cuenta", a: robO().sen.length ? { k: "sen", s: robO().sen[0] } : { k: "num", n: 1 }, op: "*", b: { k: "num", n: 2 } }; }],
   usa: ["usar mi bloque", "fun", () => FUN_O(0)], ...Object.fromEntries(Array.from({ length: TOPE_FUNS }, (_, i) => ["usa_" + i, ["", "fun", () => FUN_O(i)]])),
 });
 const esO = () => !!(mis && mis.bajo);
-{ const a = TIPOS.ifx[2], b = TIPOS.print[2]; TIPOS.ifx[2] = () => (esO() ? { type: "ifx", cond: COND_O(sen1O()), then: [], other: [] } : a()); TIPOS.print[2] = () => (esO() ? { type: "print", v: { k: "sen", s: robO().sen.at(-1) } } : b()); }
-const gruposO = (R) => [...(R.inv ? (R.motor ? [["Motores", R.motor.map((s) => "mt_" + s)]] : []) : [["Ruedas", ["mover", "parar"]]]), ...[["Actuadores", [...(R.serv || []).map((s) => "sv_" + s), ...(R.pone || []).flatMap((s) => ["on_" + s, "of_" + s]), ...(R.pasos ? ["vuelta"] : []), ...(R.luz ? ["luz"] : [])]]].filter((g) => g[1].length), ["Sensores", R.sen.map((s) => "si_" + s)], ["Control", ["wait", "ifx", "hasta", "rep"]], ["Variables", ["set", "add", "calc"]], ["Mostrar", [...(R.lcd ? ["lcd"] : []), "print"]]];
+{ const a = TIPOS.ifx[2], b = TIPOS.print[2]; TIPOS.ifx[2] = () => (esO() ? { type: "ifx", cond: COND_O(sen1O()), then: [], other: [] } : a()); TIPOS.print[2] = () => (esO() ? { type: "print", v: robO().sen.length ? { k: "sen", s: robO().sen.at(-1) } : { k: "num", n: 1 } } : b()); }
+const gruposO = (R) => [...(R.inv ? (R.motor ? [["Motores", R.motor.map((s) => "mt_" + s)]] : []) : [["Ruedas", ["mover", "parar"]], ...(R.lib && R.motor ? [["Otros motores", R.motor.map((s) => "mt_" + s)]] : [])]), ...[["Actuadores", [...(R.serv || []).map((s) => "sv_" + s), ...(R.pone || []).flatMap((s) => ["on_" + s, "of_" + s]), ...(R.pasos ? ["vuelta"] : []), ...(R.luz ? ["luz"] : [])]]].filter((g) => g[1].length), ...(R.sen.length ? [["Sensores", R.sen.map((s) => "si_" + s)]] : []), ["Control", ["wait", "ifx", "hasta", "rep"]], ["Variables", ["set", "add", "calc"]], ["Mostrar", [...(R.lcd ? ["lcd"] : []), "print"]]];
 function ladoO() {
-  const r = progC(mis.id).rob, R = ROBOTS_C[r], F = progAct().funs || [], pinta = { out: "mo", acc: "ac", ctrl: "co", var: "va", note: "lo" }; F.forEach((f, i) => { TIPOS["usa_" + i][0] = esc(f.name); });
-  return `<h2>${R.nombre}</h2>${sinC(r).length ? `<p class="av">Le falta: ${sinC(r).map((k) => PARTES_C[k].n.toLowerCase()).join(", ")}.</p>` : ""}<p class="que">${R.que}</p><div class="paleta">${gruposO(R).map(([t, L]) => `<h3><i style="background:${t === "Sensores" ? "#4cb5e6" : `var(--bq-${pinta[TIPOS[L[0]][1]]})`}"></i>${t}</h3>${L.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}`).join("")}
-    <h3><i style="background:var(--bq-fn)"></i>Mis bloques</h3>${F.length ? F.map((f, i) => `<button class="bq fun" data-nuevo="usa_${i}">${esc(f.name)}</button>`).join("") : '<p class="que">Junta varios bloques en uno, ponle nombre y úsalo las veces que quieras.</p>'}${F.length < TOPE_FUNS ? '<button class="sec" data-ofun="mas">+ Crear un bloque</button>' : ""}</div>`;
+  const r = progC(mis.id).rob, R = robO(), F = progAct().funs || [], pinta = { out: "mo", acc: "ac", ctrl: "co", var: "va", note: "lo" }; F.forEach((f, i) => { TIPOS["usa_" + i][0] = esc(f.name); });
+  return `<h2>${R.nombre}</h2>${sinC(r).length ? `<p class="av">Le falta: ${sinC(r).map((k) => PARTES_C[k].n.toLowerCase()).join(", ")}.</p>` : ""}${mis.lib ? ladoProgL() : `<p class="que">${R.que}</p>`}<div class="paleta">${gruposO(R).map(([t, L]) => `<h3><i style="background:${t === "Sensores" ? "#4cb5e6" : `var(--bq-${pinta[TIPOS[L[0]][1]]})`}"></i>${t}</h3>${L.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}`).join("")}
+    <h3><i style="background:var(--bq-fn)"></i>Mis bloques</h3>${F.length ? F.map((f, i) => `<button class="bq fun" data-nuevo="usa_${i}">${esc(f.name)}</button>`).join("") : '<p class="que">Junta varios bloques en uno, ponle nombre y úsalo las veces que quieras.</p>'}${F.length < TOPE_FUNS ? '<button class="sec" data-ofun="mas">+ Crear un bloque</button>' : ""}${mis.lib ? traeBloquesL() : ""}</div>`;
 }
 /* H: cl, dis, val, n y pila, las piezas del editor */
 function pintaO(b, H) {
-  const { cl, dis, val, pila } = H, R = robO(), sel = (f, v, L, t) => (L.length > 1 || !L.some(([k]) => String(k) === String(v)) ? `<select data-o="${f}" aria-label="${t}" ${dis}>${opc(v, L)}</select>` : `<b>${L[0][1]}</b>`);
+  const { cl, dis, val, pila } = H, R = robO(), sel = (f, v, L, t) => (R.lib && f === "s" && !L.some(([k]) => k === v) && (L = [[v, "falta: " + (SERV_O[v] || PONE_O[v] || MOT_O[v]).n], ...L]), L.length > 1 || !L.some(([k]) => String(k) === String(v)) ? `<select data-o="${f}" aria-label="${t}" ${dis}>${opc(v, L)}</select>` : `<b>${L[0][1]}</b>`);
   const cond = (c) => { const una = (l, op, r, x) => `${val(c[l], "cond." + l, "Qué mira", -9999, 9999, 2)}${c[l].k === "sen" && SEN_O[c[l].s].dig ? sel("cond." + r, c[r].k, [["alta", "ve negro"], ["baja", "ve blanco"]], "Color") : `${sel("cond." + op, c[op], [["==", "="], ["!=", "≠"], ["<", "<"], [">", ">"]], "Comparación")}${c[l].k === "sen" && SEN_O[c[l].s].nom && c[r].k === "num" ? sel("cond.nom" + r, c[r].n, SEN_O[c[l].s].nom, "Con qué compara") : val(c[r], "cond." + r, "Con qué compara", -9999, 9999, 1)}`}`; return `${una("l", "op", "r")}${sel("cond.y", c.y || "", [["", "…"], ["y", "y"], ["o", "o"]], "Unir con otra condición: y, o")}${c.y ? una("l2", "op2", "r2") : ""}`; };
   if (b.type === "ifx") return `<div ${cl}><div class="cab2"><span>si</span>${cond(b.cond)}<span>entonces</span></div>${pila(b.then, b.id + ":then")}<div class="cab2 m"><span>si no</span></div>${pila(b.other, b.id + ":other")}<div class="pie"></div></div>`;
   if (b.type === "hasta") return `<div ${cl}><div class="cab2"><span>repetir hasta que</span>${cond(b.cond)}</div>${pila(b.body, b.id + ":body")}<div class="pie"></div></div>`;
@@ -5890,12 +6272,12 @@ function infoO(el) {
   const c = corredores[0], R = c.R; el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button><label class="sorteoP">Sorteo <input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${corriendo ? "disabled" : ""}></label></div>
     ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}"><b>${c.puntos} puntos</b> en ${coma(c.t, 1)} s. ${esc(porqueC(c))}</p>${c.fin === "llego" ? '<button class="ir" data-ccompite="1">Ir a competir</button><p class="que">Prueba también con otro sorteo: ¿funciona siempre?</p>' + sigueC(mis.id) : ""}` : ""}
     <p class="viv"><span>Puntos</span><b data-cpts="0">${c.puntos}</b></p><p class="que" data-cnota="0"></p>${R.lcd ? '<pre class="lcdO" data-lcd="1" aria-label="Pantalla LCD"></pre>' : ""}<h3>Sensores en vivo</h3>${R.sen.map((s) => `<p class="viv"><span>${mayusO(SEN_O[s].n)}<small>${pinO(s)}</small></span><b data-viv="${s}">–</b></p>`).join("")}
-    ${R.inv ? (R.motor ? "<h3>Motores</h3>" : "") : "<h3>Ruedas</h3>"}${(R.inv ? (R.motor || []).map((s) => [s, mayusO(MOT_O[s].n)]) : [["i", "Izquierda"], ["d", "Derecha"]]).map(([l, t]) => `<p class="viv"><span>${t}</span><i class="med2"><i data-rue="${l}"></i></i><b data-rut="${l}">0</b></p>`).join("")}${(R.serv || R.pone) ? "<h3>Actuadores</h3>" : ""}${[...(R.serv || []).map((s) => ["a_" + s, "Servo " + SERV_O[s].n, "pin " + SERV_O[s].pin]), ...(R.pone || []).map((s) => ["a_" + s, mayusO(PONE_O[s].n), "pin " + PONE_O[s].pin]), ...(R.pasos ? [["a_prof", "Sonda enterrada", "pines 8, 9, 10 y 12"]] : []), ...(R.luz ? [["a_luz", "Luz", "pines 12, 13 y A1"]] : [])].map(([k, t, p]) => `<p class="viv"><span>${t}<small>${p}</small></span><b data-viv="${k}">–</b></p>`).join("")}<div id="vars"></div>`; vivoProgC(true);
+    ${R.inv ? (R.motor ? "<h3>Motores</h3>" : "") : "<h3>Ruedas</h3>"}${[...(R.inv ? [] : [["i", "Izquierda"], ["d", "Derecha"]]), ...(R.inv || R.lib ? (R.motor || []).map((s) => [s, mayusO(MOT_O[s].n)]) : [])].map(([l, t]) => `<p class="viv"><span>${t}</span><i class="med2"><i data-rue="${l}"></i></i><b data-rut="${l}">0</b></p>`).join("")}${(R.serv || R.pone) ? "<h3>Actuadores</h3>" : ""}${[...(R.serv || []).map((s) => ["a_" + s, "Servo " + SERV_O[s].n, "pin " + SERV_O[s].pin]), ...(R.pone || []).map((s) => ["a_" + s, mayusO(PONE_O[s].n), "pin " + PONE_O[s].pin]), ...(R.pasos ? [["a_prof", "Sonda enterrada", "pines 8, 9, 10 y 12"]] : []), ...(R.luz ? [["a_luz", "Luz", "pines 12, 13 y A1"]] : [])].map(([k, t, p]) => `<p class="viv"><span>${t}<small>${p}</small></span><b data-viv="${k}">–</b></p>`).join("")}<div id="vars"></div>`; vivoProgC(true);
 }
 function vivoO(c, pon) {
   for (const s of c.R.sen) { const v = c.sen(s); pon(s, SEN_O[s].dig ? (c.tiene.has("linea") ? (v ? "NEGRO · ALTA" : "blanco · BAJA") : "—") : s === "us" || SEN_O[s].cm ? (v >= 200 ? "nada · 200" : v + " cm") : SEN_O[s].nom ? SEN_O[s].nom[v][1] : v === SEN_O[s].nada ? "no lo ve · 200" : v + (SEN_O[s].u || "")); const e = SEN_O[s].dig && document.querySelector(`[data-viv="${s}"]`); if (e) e.className = v ? "neg" : ""; }
   for (const s in c.ang) pon("a_" + s, Math.round(c.ang[s]) + "°"); for (const s of c.R.pone || []) pon("a_" + s, c.on[s] ? "ENCENDIDO" : "apagado"); if (c.R.pasos) pon("a_prof", coma(c.prof, 1) + " cm"); pon("a_luz", LUZ_O[c.luz][0]);
-  for (const [l, u] of c.mot ? Object.entries(c.mot).map(([s, v]) => [s, v / 255]) : [["i", c.pi / 255], ["d", c.pd / 255]]) { const e = document.querySelector(`[data-rue="${l}"]`), t = document.querySelector(`[data-rut="${l}"]`); if (e) { e.style.width = Math.abs(u) * 50 + "%"; e.style.left = u < 0 ? 50 - Math.abs(u) * 50 + "%" : "50%"; t.textContent = Math.round(u * 255); } }
+  for (const [l, u] of [...(c.mot && !c.R.lib ? [] : [["i", c.pi / 255], ["d", c.pd / 255]]), ...Object.entries(c.mot || {}).map(([s, v]) => [s, v / 255])]) { const e = document.querySelector(`[data-rue="${l}"]`), t = document.querySelector(`[data-rut="${l}"]`); if (e) { e.style.width = Math.abs(u) * 50 + "%"; e.style.left = u < 0 ? 50 - Math.abs(u) * 50 + "%" : "50%"; t.textContent = Math.round(u * 255); } }
   const q = document.querySelector("[data-lcd]"); if (q) { const t = c.lcd.map((l) => (l ? `${l[0]} ${l[1]}` : "").slice(0, 16).padEnd(16)).join("\n"); if (q.textContent !== t) q.textContent = t; }
 }
 /* En Armar, la parte elegida se mueve sola */
@@ -5944,17 +6326,144 @@ function miniI(p) {
   if (p.id === "i_arbol") { tubo([[0, 0, 0], [0, 0, 62]], "#8A5A2E", 9, 2); for (const [x, z, r] of [[-15, 62, 12], [15, 62, 12], [0, 70, 15]]) bola(x, 3, z, r, "#2F9E57"); for (const q of S.cosas) { tubo([[0, 0, q.z * 0.95], [q.lado * 20, 0, q.z * 0.95]], "#8A5A2E", 3, 1); bola(q.lado * 21, -2, q.z * 0.95 - 3, 5, K(q.col)); } for (const [s, k] of [[1, 1], [-1, 3]]) caja(s * 30, -10, 18, 14, 8, K(k), "#14263f66"); bola(0, -5, 16, 9, "#e2392c"); bola(0, -6, 30, 8, "#e2392c"); for (const d of [-8, 8]) bola(d, -6, 37, 4, "#e2392c"); ojos(0, -8, 31); }
   return `<svg class="are" viewBox="${-w / 2} ${-0.33 * H - 62} ${w} ${h}" aria-hidden="true">${piso}${T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("")}</svg>`;
 }
+/* Las pruebas del robot libre tienen su propio mapa (71-libre.js) */
+const pruebasDe = (lib) => PRUEBAS_C.filter((p) => !!p.lib === !!lib);
 const nivelC = (p) => p.nivel || 1;
 function hojaNiveles() {
-  leeC(); const s = PRUEBAS_C.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.ve) || s || PRUEBAS_C[0], n = cg.sup.length, iv = PRUEBAS_C.indexOf(v), g = progC(v.id), R = ROBOTS_C[g.rob], m = cg.mejor[v.id], usa = R.partes.filter((k) => !["base", "motores", "bateria", "arduino"].includes(k)); cg.id = v.id;
+  if (cg.lib) return hojaLibre(); const PRUEBAS_C = pruebasDe(false); leeC(); const s = PRUEBAS_C.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.ve) || s || PRUEBAS_C[0], n = PRUEBAS_C.filter((p) => cg.sup.includes(p.id)).length, iv = PRUEBAS_C.indexOf(v), g = progC(v.id), R = ROBOTS_C[g.rob], m = cg.mejor[v.id], usa = R.partes.filter((k) => !["base", "motores", "bateria", "arduino"].includes(k)); cg.id = v.id;
   $("#hoja").innerHTML = `<div class="mapa"><div class="tapete cinta">${NIVELES_C.map(([t, q, si]) => `<section class="zona ${PRUEBAS_C.filter(si).length > 5 ? "seis" : PRUEBAS_C.filter(si).length === 4 ? "cuatro" : ""}"><h3>${t}<small>${q}</small></h3><ol>${PRUEBAS_C.filter(si).map((p) => { const h = cg.sup.includes(p.id); return `<li class="${h ? "hecha" : ""} ${p === v ? "ve" : ""} ${p === s ? "sigue" : ""}"><button data-cprueba="${p.id}" aria-pressed="${p === v}" aria-label="Prueba ${PRUEBAS_C.indexOf(p) + 1}, nivel ${nivelC(p)}: ${p.nombre}${h ? ", superada" : ""}">${miniC(p)}<span><i>${PRUEBAS_C.indexOf(p) + 1}</i><b>${p.nombre}</b></span></button>${h ? '<em class="sello">Hecho</em>' : ""}${p === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; }).join("")}</ol></section>`).join("")}</div>
     <aside class="cajetin fichaR">${miniC(v)}<div><p class="n">Prueba ${iv + 1} de ${PRUEBAS_C.length} · Nivel ${nivelC(v)}</p><h2>${v.nombre}</h2><p>${v.meta}</p><h3>Robot: ${v.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</h3><p class="que">Usa: ${usa.map((k) => PARTES_C[k].n.toLowerCase().replace("led rgb", "LED RGB").replace("lcd", "LCD")).join(", ")}.</p>
       <button class="ir" data-cprog="${v.id}">Programar</button><button class="sec" data-ccorre="1">Competir</button><button class="sec" data-carmar="${g.rob}">Armar y personalizar</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}
       <div class="barra" style="background:repeating-linear-gradient(90deg, transparent 0 calc(${100 / PRUEBAS_C.length}% - 2px), #14263f55 calc(${100 / PRUEBAS_C.length}% - 2px) ${100 / PRUEBAS_C.length}%) #e3ebf3"><i style="width:${(n / PRUEBAS_C.length) * 100}%"></i></div><p class="que" id="supC">${n} de ${PRUEBAS_C.length} pruebas superadas</p></div></aside></div>`;
 }
 function clicNiveles(d) {
-  if (pantalla !== "niveles") return false; if (d.ccorre) { modo = "carga"; ir("correr"); return true; } if (d.carmar) { modo = "carga"; cg.armar = d.carmar; cg.parte = null; cg.est = false; cam0(); ir("correr"); return true; }
+  if (pantalla !== "niveles") return false; if (cg.lib && clicMapaL(d)) return true; if (d.ccorre) { modo = "carga"; ir("correr"); return true; } if (d.carmar) { modo = "carga"; cg.armar = d.carmar; cg.parte = null; cg.est = false; cam0(); ir("correr"); return true; }
   if (d.cprueba) { if (cg.ve === d.cprueba) { programaC(d.cprueba); return true; } cg.ve = d.cprueba; const h = $("#hoja"), y = h.scrollTop; hojaNiveles(); h.scrollTop = y; const q = h.querySelector(`[data-cprueba="${d.cprueba}"]`); if (q) q.focus({ preventScroll: true }); return true; } return false;
+}
+</script>
+<script>
+"use strict";
+/* Pantallas del robot libre: su mapa (practicar por separado, problemas y el problema del profesor) y el taller donde se le ponen las partes.
+   Cada prueba guarda su propio robot junto con su programa: así un problema nuevo empieza con el chasis vacío y el estudiante decide qué necesita. */
+Object.assign(cg, { lib: false, veL: null, sec: "chasis", letras: "" });
+const armL = (id) => limpiaArm(progC(id).arm), vacioL = (a) => !a.ruedas && !a.motor && !a.frente && !a.sens.length;
+const TABLA_L = { ruedas: RUEDAS_L, motor: MOTORES_L, frente: FRENTES_L, sens: SENSORES_L }, SECC_L = [["chasis", "Chasis"], ["mueve", "Movimiento"], ["mano", "Mano"], ["sens", "Sensores"], ["estilo", "Estilo"]];
+const partesTxtL = (a) => [a.ruedas && RUEDAS_L[a.ruedas].n, a.motor && MOTORES_L[a.motor].n, a.frente && FRENTES_L[a.frente].n, ...a.sens.map((k) => SENSORES_L[k].n)].filter(Boolean).map((t) => t[0].toLowerCase() + t.slice(1));
+const resumenL = (arm) => { const a = limpiaArm(arm); return `<p class="${vacioL(a) ? "av" : "que"}">${vacioL(a) ? "Tu robot es solo un chasis: todavía no lleva partes." : `Lleva: ${partesTxtL(a).join(", ")}.`}</p>`; };
+const cuentoL = (p) => (p.cuento ? `<p>${p.cuento}</p>` : p.profe ? '<p class="que">Problema de tu profesor</p>' : '<p class="que">Practica por separado</p>'), pistaL = (p) => (p.pista ? `<details class="mas"><summary>Pista</summary><p>${p.pista}</p></details>` : "");
+
+/* ---------- Mapa ---------- */
+/* Maqueta de la pista, con los datos del sorteo */
+function miniL(p, num = 1) {
+  const S = sorteoO(p.id, num), [W, H] = mesaC(p), T = [], w = W + 0.26 * H + 26, h = 0.66 * H + 52, COL = [["#F2E6C8", "#c9b48a"], ["#e2392c", "#a3201a"], ["#23a455", "#17703a"], ["#2e6fce", "#1c4a92"]], g = W > 300 ? 5 : 3.6, raya = (L) => `<path class="linea" d="M${L.map(([x, y]) => P3(x, y)).join("L")}" fill="none" stroke="#15171b" stroke-width="${g}" stroke-linejoin="round"/>`, caja = (x, y, a, b, alto, c, d) => T.push([y, prisma(rect3(x, y, a, b), 0, alto, c, d)]), piso2 = (x0, x1, c) => cara3([P3(x0, -H / 2), P3(x1, -H / 2), P3(x1, H / 2), P3(x0, H / 2)], c);
+  let piso = prisma(rect3(0, 0, W + 6, H + 6), -7, 7, "#fff", "#b9c8d8", "#9fb2c6"); for (const t of S.tramos) piso += piso2(t.x0, t.x1, TINTE_L[t.k]); piso += piso2(-W / 2, S.x0, "#ffd9b0");
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 15; j++) if ((i + j) % 2) piso += cara3([P3(S.meta + i * 9, j * 10 - 75), P3(S.meta + i * 9 + 9, j * 10 - 75), P3(S.meta + i * 9 + 9, j * 10 - 65), P3(S.meta + i * 9, j * 10 - 65)], "#15171b");
+  for (const q of S.piedras) { piso += piso2(q.x0, q.x1, "#c9bfae"); for (let i = 0; i < 34; i++) caja(q.x0 + 3 + ((i * 37) % 100) / 100 * (q.w - 6), ((i * 61) % 100) / 100 * (H - 10) - H / 2 + 5, 4, 5, 3, "#a39b8b", "#75706a"); }
+  for (const [a, b, c, d] of S.rectas) piso += raya([[a, b], [c, d]]); for (const [x, y, u, v] of S.franjas) piso += raya(u > v ? [[x - u, y], [x + u, y]] : [[x, y - v], [x, y + v]]);
+  for (const t of S.tramos) if (t.k === "L") piso += raya(Array.from({ length: 41 }, (_, i) => { const u = (i / 40) * (t.x1 - t.x0); return [t.x0 + u, t.y(u)]; }));
+  for (const l of S.lomas) for (const [a, b] of [[l.x - l.w, l.x], [l.x, l.x + l.w]]) { const z = (x) => (x === l.x ? l.h : 0); T.push([H / 2, cara3([P3(a, -H / 2, z(a)), P3(b, -H / 2, z(b)), P3(b, H / 2, z(b)), P3(a, H / 2, z(a))], a === l.x ? "#6f9d5c" : "#a3cf90")]); }
+  for (const [a, b, c, d] of S.muros.slice(0, -4)) { const l = Math.hypot(c - a, d - b), u = ((c - a) / l) * 1.6, v = ((d - b) / l) * 1.6; T.push([Math.min(b, d), prisma([[a - u + v, b - v - u], [c + u + v, d + v - u], [c + u - v, d + v + u], [a - u - v, b - v + u]], 0, 11, "#ffb469", "#cf6d16", "#e98a33")]); }
+  for (const b of S.bloques) caja(b.x, b.y, b.w * 2, b.h * 2, 13, "#e2392c", "#a3201a");
+  for (const z of S.zonas) { if (z.tipo === "E") for (const n of [0, 1, 2]) T.push([z.y - n * 0.1, prisma(rect3(z.x, z.y, 26, 12), n * 12, 3, "#e9c48d", "#b98a50")]); else caja(z.x, z.y, 24, 14, z.tipo === "T" ? 12 : 4, ...(z.tipo === "C" ? COL[z.col] : ["#7d8b9b", "#4d6079"])); }
+  for (const q of S.cosas) { if (q.forma === "pelota") { const [X, Y] = P3(q.x, q.y, 6).split(" "); T.push([q.y, `<circle cx="${X}" cy="${Y}" r="6" fill="${COL[q.col][0]}"/>`]); } else if (q.forma === "lata") T.push([q.y, prisma(disco3(q.x, q.y, 5, 12), 0, 13, "#dfe5ea", COL[q.col][0])]); else if (q.forma === "caja") caja(q.x, q.y, 13, 13, 12, "#e9c48d", "#b98a50"); else caja(q.x, q.y, 9, 9, 9, ...COL[q.col]); }
+  const [luz, rob] = robot3(S.x0 - 18, 0, 0, W > 300 ? 1.25 : 1.1, []); piso += luz; T.push([-10, rob], [H / 2 - 4, bandera3(S.meta + 28, H / 2 - 4, 1.2)]);
+  return `<svg class="are" viewBox="${-w / 2} ${-0.33 * H - 38} ${w} ${h}" aria-hidden="true">${piso}${T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("")}</svg>`;
+}
+const nombreP = (p) => (p.profe ? `Problema ${codigoProblema(p.id, cg.num)}` : p.nombre);
+function hojaLibre() {
+  leeC(); const L = pruebasDe(true), P = L.filter((p) => p.id[0] === "l"), X = L.filter((p) => p.id[0] === "x"), s = L.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.veL) || s || L[0]; cg.id = v.id; const D = [...new Set([...suyasL(av.prog), ...(v.profe ? [v.id] : [])])].map(problemaL), a = armL(v.id), m = cg.mejor[v.id], n = L.filter((p) => cg.sup.includes(p.id)).length, q = cg.letras && leeProblema(cg.letras);
+  const li = (p, i) => { const h = cg.sup.includes(p.id); return `<li class="${h ? "hecha" : ""} ${p === v ? "ve" : ""} ${p === s ? "sigue" : ""}"><button data-cpl="${p.id}" aria-pressed="${p === v}" aria-label="${p.nombre}${h ? ", superada" : ""}">${miniL(p, p.profe ? cg.num : 1)}<span>${i ? `<i>${i}</i>` : ""}<b>${p.nombre}</b></span></button>${h ? '<em class="sello">Hecho</em>' : ""}${p === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; };
+  $("#hoja").innerHTML = `<div class="mapa libreM"><div class="tapete cinta">
+    <section class="zona"><h3>Practica por separado<small>Una cosa a la vez. Arma un robot que sirva para cada una.</small></h3><ol>${P.map((p, i) => li(p, i + 1)).join("")}</ol></section>
+    <section class="zona proL"><h3>El problema de tu profesor<small>Abre su código o junta tramos para crear uno.</small></h3>
+      <div class="hazP"><div><label for="codP"><b>Código del problema</b></label><div class="fila"><input id="codP" maxlength="8" autocomplete="off" spellcheck="false" placeholder="MLC-17" value=""><button class="ir" data-labre="1">Abrir</button></div><p class="que" id="codPm" role="status"></p></div>
+        <div><b>Crear un problema: hasta ${TOPE_TRAMOS} tramos</b><div class="letras">${Object.entries(TRAMOS_L).map(([k, t]) => `<button class="sec" data-llet="${k}" ${cg.letras.length >= TOPE_TRAMOS || noVaL(cg.letras + k) ? "disabled" : ""}>${t.n}</button>`).join("")}</div>${/[TFE]/.test(cg.letras) ? '<p class="que">Las cajas pesadas no van con ordenar por forma ni con la repisa: ninguna mano sirve para las dos cosas.</p>' : ""}
+        ${q ? `<p>${metaL(cg.letras)}</p><div class="fila"><label class="sorteoP">Sorteo <input id="numP" type="number" min="1" max="999" value="${cg.num}"></label><b class="codG" id="codG">${codigoProblema(q.id, cg.num)}</b><button class="sec" data-lborra="1">Borrar</button><button class="ir" data-lcrea="1">Ver el problema</button></div><p class="que">Dicta ese código al curso: a todos les sale la misma pista.</p>` : ""}</div></div>
+      ${D.length ? `<ol>${D.map((p) => li(p)).join("")}</ol>` : ""}</section>
+    <section class="zona proL"><h3>Problemas<small>Un solo robot tiene que hacer todo.</small></h3><ol>${X.map((p, i) => li(p, P.length + i + 1)).join("")}</ol></section></div>
+    <aside class="cajetin fichaR">${miniL(v, v.profe ? cg.num : 1)}<div><p class="n">${v.profe ? "Problema de tu profesor" : v.id[0] === "x" ? "Problema" : "Práctica"}</p><h2>${nombreP(v)}</h2>${v.cuento ? `<p>${v.cuento}</p>` : ""}<h3>Qué tiene que hacer</h3><p>${v.meta}</p>${resumenL(a)}
+      ${vacioL(a) ? `<button class="ir" data-carmar="libre">Armar mi robot</button><button class="sec" data-cprog="${v.id}">Programar</button>` : `<button class="ir" data-cprog="${v.id}">Programar</button><button class="sec" data-carmar="libre">Armar mi robot</button>`}<button class="sec" data-ccorre="1">Competir</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}${pistaL(v)}
+      <div class="barra" style="background:#e3ebf3"><i style="width:${(n / L.length) * 100}%"></i></div><p class="que" id="supC">${n} de ${L.length} superadas</p></div></aside></div>`;
+}
+function verMapaL(foco) { const h = $("#hoja"), y = h.scrollTop; hojaNiveles(); h.scrollTop = y; const q = foco && h.querySelector(foco); if (q) q.focus({ preventScroll: true }); }
+function abreL(q) { cg.veL = q.id; cg.num = q.num; cg.letras = ""; verMapaL(); const e = document.querySelector(`[data-cpl="${q.id}"]`); if (e) { e.scrollIntoView({ block: "nearest" }); e.focus({ preventScroll: true }); } }
+function clicMapaL(d) {
+  if (d.cpl) { if (cg.veL === d.cpl) { if (vacioL(armL(d.cpl))) return false; programaC(d.cpl); } else { cg.veL = d.cpl; verMapaL(`[data-cpl="${d.cpl}"]`); } return true; }
+  if (d.labre) { const q = leeProblema($("#codP").value); if (q) abreL(q); else { $("#codPm").textContent = "Ese código no existe. Son hasta 3 letras y un número, como MLC-17."; $("#codP").focus(); } return true; }
+  if (d.llet) { cg.letras = (cg.letras + d.llet).slice(0, TOPE_TRAMOS); verMapaL(`[data-llet="${d.llet}"]`); return true; } if (d.lborra) { cg.letras = ""; verMapaL("[data-llet]"); return true; } if (d.lcrea) { abreL({ id: "x_" + cg.letras, num: cg.num }); return true; } return false;
+}
+
+/* ---------- Armar ---------- */
+const grupoL = (p) => { if (!p) return null; const [k, v] = p.split(":"); return k !== "sens" ? k : v === "frente" ? "frente_s" : v; };
+function montarArmarL() {
+  const r = mioC(cg.id), cam = mundo && mundo._armar === "libre" ? { ...mundo.cam } : null, c = nuevoC(r, cg.id, 1); Object.assign(c, { x: 0, y: 0, a: 0, oy: 0, lleva: [], cosas: [], lomas: [], partesG: partesL(c.arm) });
+  com = null; corredores = [c]; corriendo = false; montar(escenaArmarL(c)); if (!mundo) return; mundo._armar = "libre"; if (cam) { const lejos = mundo.cam.dist, z = mundo.cam.cz; Object.assign(mundo.cam, cam); if (cg.cae === "frente" && c.arm.frente === "eleva") Object.assign(mundo.cam, { dist: Math.max(cam.dist, lejos), cz: z }); } else if (innerWidth < 700) mundo.cam.dist *= 1.25; botonesCamara(); $("#cuenta").textContent = ""; demoC(0);
+}
+/* La parte elegida se mueve sola y se ve lo que siente */
+function demoL(c, dt) {
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; cg.tp = (cg.tp || 0) + dt; const s = cg.tp, g = grupoL(cg.parte), on = (Math.sin(s * 1.8 - Math.PI / 2) + 1) / 2, a = c.arm;
+  if (a.ruedas && (g === "ruedas" || g === "motor" || g === "vueltas") && !quieto) { const v = dt * (g === "motor" && a.motor ? MOTORES_L[a.motor].v / 12 : 4); c.gi += v; c.gd += v; } if ("pinza" in c.ang) c.ang.pinza = g === "frente" ? on * 90 : 0; c.alto = a.frente === "eleva" && g === "frente" ? on * ALTO_C[2] : 0; if (a.frente === "rodillo" && g === "frente" && !quieto) c.rod += dt * 8;
+  colocarCarga(mundo, c, 0, (k) => { const f = cg.cae === k && !quieto ? Math.max(0, 1 - s / 0.45) : 0; return f * f * 24; }); for (const k of a.sens) { const h = k === "frente" ? "frente_s" : k; if (["giro", "vueltas"].includes(k)) continue; mundo.grupo("h_" + h, { ver: g === h ? 1 : 0 }); }
+}
+const opcL = (k, T, a) => Object.entries(T).map(([v, q]) => { const si = k === "sens" ? a.sens.includes(v) : a[k] === v, p = `${k}:${v}`; return `<button class="riv parteC ${cg.parte === p ? "on" : ""} ${si ? "" : "no"}" data-lp="${p}" aria-pressed="${si}"><i class="mk">${si ? "✓" : "+"}</i><span>${q.n}</span></button>`; }).join("");
+function ladoArmarL() {
+  const p = pruebaC(cg.id), a = armL(cg.id), sec = cg.sec, T = TAMANOS_L[a.tam], listo = { mueve: a.ruedas && a.motor, mano: a.frente, sens: a.sens.length };
+  const otros = [...PRUEBAS_C.filter((q) => q.lib), ...suyasL(av.prog).map(problemaL)].filter((q) => q.id !== p.id && av.prog[q.id] && !vacioL(armL(q.id)));
+  return `<button class="sec volver" data-carmar="0">← Volver a competir</button><h2>Arma tu robot</h2><p class="que"><b>${nombreP(p)}.</b> ${p.meta}</p><div class="op opC secL">${SECC_L.map(([k, t]) => `<button data-lsec="${k}" class="${sec === k ? "on" : ""}" aria-pressed="${sec === k}">${listo[k] ? "✓ " : ""}${t}</button>`).join("")}</div>${{
+    chasis: () => `<h3>Forma</h3><div class="op opC">${Object.entries(FORMAS_L).map(([k, t]) => `<button data-lfor="${k}" class="${a.forma === k ? "on" : ""}" aria-pressed="${a.forma === k}">${t}</button>`).join("")}</div><h3>Tamaño</h3><div class="op">${Object.entries(TAMANOS_L).map(([k, t]) => `<button data-ltam="${k}" class="${a.tam === k ? "on" : ""}" aria-pressed="${a.tam === k}">${t.n}</button>`).join("")}</div><p class="que">${T.que}</p>${otros.length ? `<h3>Traer un robot que ya armaste</h3><select class="sel1" id="traeL" aria-label="Traer las partes de otra prueba"><option value="">elige…</option>${otros.map((q) => `<option value="${q.id}">El de «${nombreP(q)}»</option>`).join("")}</select>` : ""}${vacioL(a) ? "" : '<button class="sec" data-lnada="1">Quitar todas las partes</button>'}`,
+    mueve: () => `<h3>Cómo se mueve</h3>${opcL("ruedas", RUEDAS_L, a)}<h3>Motores</h3>${opcL("motor", MOTORES_L, a)}`,
+    mano: () => `<h3>Mano <span>lleva una</span></h3>${opcL("frente", FRENTES_L, a)}`,
+    sens: () => `<h3>Sensores <span>${a.sens.length} de ${T.cabe}</span></h3>${opcL("sens", SENSORES_L, a)}`, estilo: () => ladoEstilo() }[sec]()}`;
+}
+const medidorL = (t, v, f, malo) => `<p class="viv"><span>${t}</span><b>${v}</b></p><div class="barra"><i style="width:${Math.round(Math.max(0, Math.min(1, f)) * 100)}%${malo ? ";background:#c9553d" : ""}"></i></div>`;
+function infoArmarL(el) {
+  const p = pruebaC(cg.id), a = armL(cg.id), T = TAMANOS_L[a.tam], [k, v] = (cg.parte || ":").split(":"), q = TABLA_L[k] && TABLA_L[k][v], si = q && (k === "sens" ? a.sens.includes(v) : a[k] === v), kg = masaL(a), vel = veloL(a), cj = FRENTES_L[a.frente] && FRENTES_L[a.frente].toma.includes("caja"), vc = veloL(a, COSAS_L.caja.masa);
+  el.innerHTML = `${q ? `<h2>${q.n}</h2><h3>Qué hace</h3><p>${q.hace}</p><h3>Lo malo</h3><p>${q.malo}</p>${k === "frente" ? `<h3>Agarra</h3><p>${mayL(q.toma.map((f) => ({ cubo: "cubos", lata: "latas", pelota: "pelotas", caja: "cajas grandes" })[f]).join(", "))}.</p>` : ""}${k === "sens" ? `<h3>Bloques que te da</h3><p>${mayL(q.sen.map((s) => SEN_O[s].n).join(", "))}.</p>` : ""}${si ? `<button class="sec" data-lquita="${cg.parte}">Quitar esta parte</button>` : `<button class="ir" data-lp="${cg.parte}">Poner esta parte</button>`}` : '<h2>Tu robot</h2><p class="que">¿Qué tiene que hacer? ¿Qué necesita para lograrlo? Toca una parte para ponerla y ver para qué sirve.</p>'}
+    <h3>Cómo va quedando</h3>${medidorL("Peso", coma(kg / 1000, 2) + " kg", kg / 2600)}${medidorL("Velocidad", Math.round(vel) + " cm/s", vel / 95, !vel)}${cj ? medidorL("Con una caja grande", Math.round(vc) + " cm/s", vc / 95, !vc) : ""}
+    ${!a.ruedas || !a.motor ? `<p class="av">Así no se mueve: le ${!a.ruedas && !a.motor ? "faltan ruedas o patas, y motores" : a.ruedas ? "faltan los motores" : "falta con qué moverse"}.</p>` : vel ? "" : '<p class="av mal">Pesa demasiado para esos motores.</p>'}<button class="ir" data-cprog="${p.id}">Programar</button>`;
+}
+/* Cambia el robot de esta prueba. El programa no se toca */
+function ponArmL(o) { av.prog[cg.id] = limpiarProg({ ...progC(cg.id), rob: "libre", arm: { ...armL(cg.id), ...o } }); guardar(); }
+function repintaL(foco) { montarPista(); const y = $("#lado").scrollTop; lado(); info(); $("#lado").scrollTop = y; const e = foco && document.querySelector(`#lado ${foco}`); if (e) e.focus({ preventScroll: true }); }
+/* Clics de estas pantallas. Devuelve true si era suyo */
+function clicL(d) {
+  if (d.ltrae != null) return traeL($("#traeB").value), true; if (cg.armar !== "libre" || pantalla !== "correr") return false; const a = armL(cg.id);
+  if (d.lsec) { cg.sec = d.lsec; cg.est = d.lsec === "estilo"; cg.parte = null; lado(); info(); $("#lado").scrollTop = 0; const e = document.querySelector(`[data-lsec="${d.lsec}"]`); if (e) e.focus({ preventScroll: true }); return true; }
+  if (d.lfor) { ponArmL({ forma: d.lfor }); repintaL(`[data-lfor="${d.lfor}"]`); return true; }
+  if (d.ltam) { const t = TAMANOS_L[d.ltam], n = a.sens.length - t.cabe; if (n > 0) aviso("No caben tus sensores", `En el chasis ${t.n.toLowerCase()} entran ${t.cabe}. Quita ${n} primero.`); else { ponArmL({ tam: d.ltam }); repintaL(`[data-ltam="${d.ltam}"]`); } return true; }
+  if (d.lnada) { cg.parte = null; ponArmL({ ruedas: "", motor: "", frente: "", sens: [] }); repintaL(); return true; }
+  if (d.lquita) { const [k, v] = d.lquita.split(":"); ponArmL(k === "sens" ? { sens: a.sens.filter((s) => s !== v) } : { [k]: "" }); repintaL(`[data-lp="${d.lquita}"]`); return true; }
+  if (d.lp) {
+    const [k, v] = d.lp.split(":"), ya = k === "sens" ? a.sens.includes(v) : a[k] === v; cg.parte = d.lp; cg.tp = 0; cg.cae = null;
+    if (!ya) { if (k === "sens" && a.sens.length >= TAMANOS_L[a.tam].cabe) { lado(); info(); aviso("Ya no caben más sensores", `Este chasis lleva ${TAMANOS_L[a.tam].cabe}. Quita uno o usa un chasis más grande.`); return true; } ponArmL(k === "sens" ? { sens: [...a.sens, v] } : { [k]: v }); cg.cae = grupoL(d.lp); } repintaL(`[data-lp="${d.lp}"]`); return true;
+  }
+  return false;
+}
+function cambiaL(t) {
+  if (t.id === "traeL") { if (pruebaC(t.value)) { const { forma, tam, ruedas, motor, frente, sens } = armL(t.value); cg.parte = null; ponArmL({ forma, tam, ruedas, motor, frente, sens }); repintaL("#traeL"); } return true; } if (t.id === "traeB" || t.id === "codP") return true;
+  if (t.id === "numP") { cg.num = Math.max(1, Math.min(999, Math.round(Number(t.value)) || 1)); t.value = cg.num; $("#codG").textContent = codigoProblema("x_" + cg.letras, cg.num); return true; } return false;
+}
+document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "codP") clicMapaL({ labre: "1" }); });
+
+/* ---------- Programar ---------- */
+const usadosL = (p) => { const S = new Set(); recorreProg(p, (b) => { for (const v of [b.cond && b.cond.l, b.cond && b.cond.r, b.cond && b.cond.l2, b.cond && b.cond.r2, b.v, b.a, b.b]) if (v && v.k === "sen") S.add(v.s); }); return [...S]; };
+/* Sensores que el programa lee y el robot ya no lleva: se ven en el bloque como «falta» */
+const senFaltaL = () => { const R = robO(); return usadosL(progAct()).filter((s) => !R.sen.includes(s)).map((s) => ["s:" + s, "falta: " + SEN_O[s].n]); };
+function faltanL(p) {
+  const R = robotDe(p), S = new Set(), F = (k) => Object.values(FRENTES_L).find((f) => [...(f.serv || []), ...(f.pone || []), ...(f.motor || [])].includes(k)); let anda = false;
+  for (const s of usadosL(p)) if (!R.sen.includes(s)) { const q = Object.values(SENSORES_L).find((k) => k.sen.includes(s)); S.add(q ? q.n : SEN_O[s].n); }
+  recorreProg(p, (b) => { if (b.type === "mover") anda = true; const L = { serv: R.serv, pone: R.pone, motor: R.motor }[b.type]; if (["serv", "pone", "motor"].includes(b.type) && !(L || []).includes(b.s)) { const f = b.s === "elevador" ? FRENTES_L.eleva : F(b.s); S.add(b.s === "lado" ? RUEDAS_L.omni.n : f ? f.n : "Otra mano"); } });
+  if (anda && !R.arm.ruedas) S.add("Ruedas o patas"); if (anda && !R.arm.motor) S.add("Motores"); return [...S];
+}
+function ladoProgL() { const p = pruebaC(mis.id), g = progAct(), F = faltanL(g); return `<p class="que"><b>${nombreP(p)}.</b> ${p.meta}</p><button class="sec" data-carmar="libre">Armar mi robot</button>${F.length ? `<p class="av">Tu programa usa partes que tu robot no lleva: ${F.map((t) => t[0].toLowerCase() + t.slice(1)).join(", ")}.</p>` : resumenL(g.arm)}${pistaL(p)}`; }
+/* Lo practicado por separado sirve en un problema: trae el programa de otra prueba como «mis bloques» */
+const conBloquesL = () => [...pruebasDe(true), ...suyasL(av.prog).map(problemaL)].filter((q) => q.id !== mis.id && listoC(q.id));
+function traeBloquesL() { const L = conBloquesL(); return L.length ? `<h3>Traer lo que ya programaste</h3><select class="sel1" id="traeB" aria-label="De qué prueba">${L.map((q) => `<option value="${q.id}">${nombreP(q)}</option>`).join("")}</select><button class="sec" data-ltrae="1">Traer como mis bloques</button>` : ""; }
+function traeL(id) {
+  if (!pruebaC(id)) return; const p = copiaProg(), o = JSON.parse(JSON.stringify(progC(id))), corto = limpiaNombre({ l_linea: "linea", l_laberinto: "laberinto", l_carrera: "carrera", l_obstaculos: "obstaculos", l_terreno: "terreno", l_carga: "cajas", l_colores: "colores", l_formas: "formas", l_repisa: "repisa" }[id] || id.slice(2).toLowerCase()), cuerpo = o.loop.length ? o.loop : o.setup; p.funs = p.funs || []; const N = [...(o.funs || []), ...(cuerpo.length ? [{ name: corto, body: cuerpo }] : [])], hay = new Set(p.funs.map((f) => f.name)), M = new Map();
+  if (p.funs.length + N.length > TOPE_FUNS) return aviso("No entran tantos bloques tuyos", `Caben ${TOPE_FUNS} y con estos serían ${p.funs.length + N.length}. Quita algunos primero.`); if (cuentaBloques(p) + cuentaBloques(o) > TOPE_BLOQUES_L) return aviso("Tu programa quedaría muy largo", `Caben ${TOPE_BLOQUES_L} bloques. Quita algunos primero.`);
+  for (const f of N) { let n = f.name, i = 2; while (hay.has(n)) n = limpiaNombre(f.name.slice(0, 13) + i++); hay.add(n); M.set(f.name, n); } recorreProg({ setup: [], loop: [], funs: N }, (b) => { if (b.type === "usa" && M.has(b.name)) b.name = M.get(b.name); }); for (const f of N) p.funs.push({ name: M.get(f.name), body: f.body }); ed.sel = null; ponProg(p);
+  aviso("Listo", `Llegaron ${N.length === 1 ? "1 bloque tuyo" : `${N.length} bloques tuyos`}. ${cuerpo.length ? `«${esc(M.get(corto) || corto)}» es lo que hacía tu robot en «${nombreP(pruebaC(id))}». ${o.loop.length ? "Repítelo hasta que termine ese tramo." : ""}` : ""}`);
 }
 </script>
 <script>

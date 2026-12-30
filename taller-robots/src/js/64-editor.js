@@ -62,7 +62,7 @@ const pilaDe = (p, k) => { if (k === "setup" || k === "loop") return p[k]; if (/
 function pon(p, elegido) { let n = 0, s = null; recorreProg(p, (b) => { n++; if (b === elegido) s = n; }); ed.sel = s; if (s == null && !pilaDe(p, ed.pila)) ed.pila = "loop"; ponProg(p); }
 const copiaProg = () => JSON.parse(JSON.stringify(progAct()));
 function agrega(tipo, k, i) {
-  const p = copiaProg(); if (cuentaBloques(p) >= TOPE_BLOQUES) return aviso("Tu programa ya tiene 150 bloques", "Quita algunos para seguir."); const b = TIPOS[tipo][2]();
+  const p = copiaProg(); const tope = p.rob === "libre" ? TOPE_BLOQUES_L : TOPE_BLOQUES; if (cuentaBloques(p) >= tope) return aviso(`Tu programa ya tiene ${tope} bloques`, "Quita algunos para seguir."); const b = TIPOS[tipo][2]();
   if (k == null) { const q = ed.sel != null && enLista(p, (x) => x.id === ed.sel); if (q) q.L.splice(q.i + 1, 0, b); else (pilaDe(p, ed.pila) || p.loop).push(b); } else pilaDe(p, k).splice(i, 0, b);
   pon(p, b);
 }

@@ -13,7 +13,7 @@ const iconoS = (k) => `<svg viewBox="0 0 40 40" class="icS" aria-hidden="true"><
 const enRobot = () => ["armar", "conectar", "programar"].includes(pantalla), enComp = () => pantalla === "correr" || pantalla === "torneo" || pantalla === "niveles";
 /* A dónde lleva «volver»: [texto, atributos del botón] */
 function vuelve() {
-  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if ((mis && mis.carga) || (pantalla === "correr" && modo === "carga")) return ["Más robots", 'data-sal="niveles"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
+  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if ((mis && mis.carga) || (pantalla === "correr" && modo === "carga")) return [cg.lib ? "Robot libre" : "Más robots", 'data-sal="niveles"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
   if (pantalla === "aprende" && ap.lec) return ["Lecciones", 'data-lec=""']; return ["Inicio", 'data-ir="inicio"'];
 }
 function pintaNav() {
@@ -22,7 +22,7 @@ function pintaNav() {
   for (const [id, on] of [["tMisiones", pantalla === "misiones"], ["tRobot", enRobot()], ["tCorrer", enComp()], ["tAprende", pantalla === "aprende"]]) { const b = $("#" + id); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   const S = $("#sub"), pasos = enRobot() || (dentro && !["carrera", "sumo"].includes(mis.modo || "")); S.hidden = !pasos && !(enComp() && !enT && !dentro); if (S.hidden) return;
   if (pasos) { const P = [["armar", "Diseñar", "tArmar"], ["conectar", "Conectar", "tConectar"], ["programar", "Programar", "tProgramar"]].filter(([k]) => !(mis && mis.robot && (k === "armar" || (k === "conectar" && (mis.cabFijo || mis.robot.ench))))); S.className = "pasosN"; S.innerHTML = P.map(([k, t, id], i) => `${i ? '<i aria-hidden="true">→</i>' : ""}<button id="${id}" data-ir="${k}" class="${pantalla === k ? "on" : ""}" ${pantalla === k ? 'aria-current="step"' : ""}><b>${i + 1}</b>${t}</button>`).join(""); if (P.length < 2) S.hidden = true; }
-  else { S.className = "modosN"; S.innerHTML = [["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${(pantalla === "correr" && modo === k) || (k === "carga" && pantalla === "niveles") ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
+  else { S.className = "modosN"; S.innerHTML = [["libre", "Robot libre"], ["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${(["libre", "carga"].includes(k) ? (pantalla === "niveles" || (pantalla === "correr" && modo === "carga")) && (k === "libre") === !!cg.lib : pantalla === "correr" && modo === k) ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
 }
 /* En la página publicada hay otros juegos a dónde volver; en el archivo suelto, no */
 const enLinea = () => /^https?:$/.test(location.protocol) && location.pathname.includes("/taller-robots/dist/");
@@ -51,7 +51,7 @@ function hojaInicio() {
     <div class="iniT cinta"><h2>Taller de Robots 3D</h2><p class="lema">Escoge los sensores, dile a tu robot qué hacer con lo que sienten y sácalo del laberinto.</p>
       <div class="barra"><i style="width:${(n / MISIONES.length) * 100}%"></i></div><p class="cuentaR"><b>${n}</b> de ${MISIONES.length} retos</p>
       ${s ? `<button class="grande" data-mis="${s.id}">${n ? "Seguir" : "Empezar"}<small>${s.nombre}</small></button>` : '<button class="grande" data-ir="correr">Competir</button>'}
-      <div class="atajos"><button data-ir="misiones">${ico("retos")}Retos</button><button data-ir="armar">${ico("robot")}Mi robot</button><button data-ir="correr">${ico("meta")}Competir</button><button data-ir="aprende">${ico("libro")}Aprende</button></div></div></div>`;
+      <div class="atajos"><button class="libreI" data-modo="libre">${ico("robot")}<span>Robot libre<small>Arma el tuyo con las partes que quieras</small></span></button><button data-ir="misiones">${ico("retos")}Retos</button><button data-ir="armar">${ico("robot")}Mi robot</button><button data-ir="correr">${ico("meta")}Competir</button><button data-ir="aprende">${ico("libro")}Aprende</button></div></div></div>`;
 }
 
 /* ---------- Mapa de retos ---------- */

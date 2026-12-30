@@ -19,16 +19,21 @@ function tiraC(tipo, w, h, pon) {
   else if (tipo === "llamas") for (let i = 0; i < 3; i++) pon([[w, (i * h) / 3], [w, ((i + 1) * h) / 3], [w * [0.35, 0.05, 0.35][i], ((i + 0.5) * h) / 3]]); else if (tipo === "rayo") pon([[0, h * 0.35], [w * 0.42, h * 0.1], [w * 0.38, h * 0.45], [w, h * 0.3], [w * 0.55, h * 0.95], [w * 0.6, h * 0.55]]);
 }
 const SEG_C = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abfgcd"];
-function estiloC(M, E, rob, zt) {
-  const dos = (f) => { f(1); f(-1); }, ad = { c: E.adorno, br: 0.35, sin: true }; dos((s) => tiraC(E.dibujo, 17, 1.8, (P) => { P = P.map(([x, y]) => [x - 8.6, s * (y + 2.95)]); M.placa(s > 0 ? P : P.reverse(), [], "xy", [0, 0, zt], 0.07, ad); }));
-  if (E.luz) M.placa(rectangulo(0, 0, 25, 17, 5), [], "xy", [0, 0, 0.25], 0.08, { c: E.luz, br: 1, a: 0.45, sin: true });
-  if (E.num) { const x0 = rob === "volqueta" ? -3.4 : 3, z = zt + 1.1, D = String(E.num).split("").map(Number); dos((s) => { M.cil(2.5, 0.3, "y", [x0, s > 0 ? 5.1 : -5.4, z], { c: "#FFFFFF", br: 0.3 }, 24); D.forEach((d, i) => { const cx = x0 - s * (i - (D.length - 1) / 2) * 1.75, y = s * 5.45, T = { a: [0, 1.2, 1], d: [0, -1.2, 1], g: [0, 0, 1], b: [0.5, 0.6, 0], c: [0.5, -0.6, 0], f: [-0.5, 0.6, 0], e: [-0.5, -0.6, 0] }; for (const k of SEG_C[d]) { const [u, v, h] = T[k]; M.caja([cx - s * u, y, z + v - (h ? 0.17 : 0.72)], h ? [1.34, 0.12, 0.34] : [0.34, 0.12, 1.44], { c: "#15171B", sin: true }); } }); }); }
-  /* Encima: en una esquina donde no estorba a ningún mecanismo */
-  const v = rob === "volqueta", x = v ? 10 : -9.4, y = 4.1, m = v ? 1 : -1, z = zt, palo = (h) => M.cil(0.22, h, "z", [x, y, z], ACERO, 8), tela = (c, a, h, w = 6, u = 0) => M.caja([x + m * (0.2 + u + w / 2), y, z + a], [w, 0.18, h], { c, br: 0.2 });
+/* El número va en un disco a cada costado */
+function numeroC(M, num, x0, y0, z) { const dos = (f) => { f(1); f(-1); }, D = String(num).split("").map(Number); dos((s) => { M.cil(2.5, 0.3, "y", [x0, s > 0 ? y0 : -y0 - 0.3, z], { c: "#FFFFFF", br: 0.3 }, 24); D.forEach((d, i) => { const cx = x0 - s * (i - (D.length - 1) / 2) * 1.75, y = s * (y0 + 0.35), T = { a: [0, 1.2, 1], d: [0, -1.2, 1], g: [0, 0, 1], b: [0.5, 0.6, 0], c: [0.5, -0.6, 0], f: [-0.5, 0.6, 0], e: [-0.5, -0.6, 0] }; for (const k of SEG_C[d]) { const [u, v, h] = T[k]; M.caja([cx - s * u, y, z + v - (h ? 0.17 : 0.72)], h ? [1.34, 0.12, 0.34] : [0.34, 0.12, 1.44], { c: "#15171B", sin: true }); } }); }); }
+function encimaC(M, E, x, y, m, z) {
+  const palo = (h) => M.cil(0.22, h, "z", [x, y, z], ACERO, 8), tela = (c, a, h, w = 6, u = 0) => M.caja([x + m * (0.2 + u + w / 2), y, z + a], [w, 0.18, h], { c, br: 0.2 });
   if (E.arriba === "bandera") { palo(11); tela("#F5C518", 8.6, 2.2); tela("#2E5FBF", 7.5, 1.1); tela("#D7262B", 6.4, 1.1); } else if (E.arriba === "carrera") { palo(11); for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) tela((i + j) % 2 ? "#15171B" : "#FFFFFF", 6.8 + j * 1.3, 1.3, 1.3, i * 1.3); }
   else if (E.arriba === "antena") { palo(10); M.bola(0.9, [x, y, z + 10.6], { c: E.adorno, br: 0.5 }); } else if (E.arriba === "sirena") { M.caja([x, y, z], [2, 2, 0.6], OSC_C); M.suelto({ f: "cil", p: [x, y, z + 0.6], t: [1.7, 1.7, 1.8], c: "#E2392C", br: 1, id: M.g + "led", ce: "#ff5a4a", luz: 9 }); }
   else if (E.arriba === "globo") { palo(9); M.torno([[0, 0], [1.4, 1], [2.6, 3], [2.8, 4.4], [2.2, 6], [1, 6.9], [0, 7.1]], 18, "z", [x, y, z + 9], { c: E.adorno, br: 0.8 }); } else if (E.arriba === "helice") { palo(4); for (const g of [0.4, 0.4 + Math.PI / 2]) { const c = Math.cos(g), q = Math.sin(g), P = [[-3.4, -0.5], [3.4, -0.5], [3.4, 0.5], [-3.4, 0.5]].map(([a, b]) => [x + a * c - b * q, y + a * q + b * c]); M.placa(P, [], "xy", [0, 0, z + 4], 0.2, { c: E.adorno, br: 0.4 }); } M.bola(0.6, [x, y, z + 4.4], ORO); }
   else if (E.arriba === "corona") { M.torno([[1.5, 0], [1.9, 0], [2, 1.1], [1.6, 1.1]], 20, "z", [x, y, z], ORO); for (let i = 0; i < 6; i++) { const g = (i / 6) * PI2; M.torno([[0.55, 0], [0.12, 1.3], [0, 1.3]], 8, "z", [x + Math.cos(g) * 1.75, y + Math.sin(g) * 1.75, z + 1], ORO); M.bola(0.3, [x + Math.cos(g) * 1.75, y + Math.sin(g) * 1.75, z + 2.4], { c: "#D7262B", br: 0.8 }); } }
+}
+function estiloC(M, E, rob, zt) {
+  const dos = (f) => { f(1); f(-1); }, ad = { c: E.adorno, br: 0.35, sin: true }; dos((s) => tiraC(E.dibujo, 17, 1.8, (P) => { P = P.map(([x, y]) => [x - 8.6, s * (y + 2.95)]); M.placa(s > 0 ? P : P.reverse(), [], "xy", [0, 0, zt], 0.07, ad); }));
+  if (E.luz) M.placa(rectangulo(0, 0, 25, 17, 5), [], "xy", [0, 0, 0.25], 0.08, { c: E.luz, br: 1, a: 0.45, sin: true });
+  if (E.num) numeroC(M, E.num, rob === "volqueta" ? -3.4 : 3, 5.1, zt + 1.1);
+  /* Encima: en una esquina donde no estorba a ningún mecanismo */
+  const v = rob === "volqueta"; encimaC(M, E, v ? 10 : -9.4, 4.1, v ? 1 : -1, zt);
 }
 /* La cara va sobre los dos «ojos» del sensor de distancia: x y z son su esquina de abajo */
 function caraC(M, E, x, z) {
@@ -40,7 +45,7 @@ function caraC(M, E, x, z) {
 }
 /* gr(parte) dice en qué grupo va lo fijo; mv(clave), en cuál lo que se mueve; hay(parte) si se dibuja */
 function dibujaC(M, r, gr, mv, hay) {
-  if (ROBOTS_C[r.rob].inv) return dibujaI(M, r, gr, mv, hay);
+  if (r.rob === "libre") return dibujaL(M, r, gr, mv, hay); if (ROBOTS_C[r.rob].inv) return dibujaI(M, r, gr, mv, hay);
   const rob = r.rob, pinta = { c: r.color, br: 0.35 }, dos = (f) => { f(1); f(-1); }, E = limpiaE(r.est), NAR_C = { c: E.mec, br: 0.4 }, ARO = { c: E.aro, br: 0.35 }, R = radioC(rob), z0 = R + 1.2, zt = z0 + 4.4, parte = (p, f) => { if (hay(p)) { M.g = gr(p); f(); } }, mueve = (k, f) => { if (movilesC(rob).includes(k) && hay(DUENO_C[k])) { M.g = mv(k); f(); } };
   const equi = rob === "equilibrista", rec = redondear([[10.6, 5, 1.6], [-10.4, 5, 1.6], [-10.4, -5, 1.6], [10.6, -5, 1.6]]);
   parte("base", () => { M.placa(rec, [], "xy", [0, 0, z0], 0.6, pinta); M.placa(rec, [ranura(-7, 0, -9, 0, 1.2, 1)], "xy", [0, 0, zt - 0.5], 0.5, pinta); for (const x of [8.6, -8.8]) dos((s) => M.cil(0.35, 3.4, "z", [x, s * 3.9, z0 + 0.6], ORO, 8)); estiloC(M, equi ? { ...E, arriba: "nada", num: 0, luz: "" } : E, rob, zt); });
@@ -87,8 +92,8 @@ function escenaCarga(L) {
     M.d = [0, c.oy, 0]; M.caja([0, 0, -4], [W, H, 4], { c: "#F7F7F4", br: 0.15 }); const F = c.pr.filas, raya = { c: "#15171B", br: 0, sin: true }, marco = { c: dos ? c.r.color : "#C99B5F", br: 0.3 };
     dos2((s) => { M.caja([0, s * (H / 2 + 1), -4], [W + 4, 2, 6], marco); M.caja([s * (W / 2 + 1), 0, -4], [2, H, 6], marco); });
     /* Cuestas: una cuña con su raya encima */
-    for (const l of c.lomas) { const T = [[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]]; M.placa(T, [], "xz", [0, 13, 0], 26, { c: "#9aa7b5", br: 0.15 }, "#7d8b9b"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.12], [l.x + l.w, 0.02]], [], "xz", [0, 1, 0], 2, raya, "#15171B"); dos2((s) => { for (const q of [0.3, 0.6]) for (const m of [1, -1]) M.placa([[l.x + m * l.w * q - 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) + 0.35], [l.x + m * l.w * q - 0.5, l.h * (1 - q) + 0.35]], [], "xz", [0, s * 7 + 4, 0], 8, { c: "#FFFFFF", br: 0.1, sin: true }); }); }
-    if (c.pr.inv) mesaI(M, c, dos); else if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
+    if (!c.pr.lib) for (const l of c.lomas) { const T = [[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]]; M.placa(T, [], "xz", [0, 13, 0], 26, { c: "#9aa7b5", br: 0.15 }, "#7d8b9b"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.12], [l.x + l.w, 0.02]], [], "xz", [0, 1, 0], 2, raya, "#15171B"); dos2((s) => { for (const q of [0.3, 0.6]) for (const m of [1, -1]) M.placa([[l.x + m * l.w * q - 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) + 0.35], [l.x + m * l.w * q - 0.5, l.h * (1 - q) + 0.35]], [], "xz", [0, s * 7 + 4, 0], 8, { c: "#FFFFFF", br: 0.1, sin: true }); }); }
+    if (c.pr.lib) mesaL(M, c, raya, k, grupos); else if (c.pr.inv) mesaI(M, c, dos); else if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
     if (!c.bajo) { const aros = [[-60, "#FF9130", "#FFE8D0"], ...(c.ida >= 0 ? [[60, "#1f7a4d", "#CDEBD8"]] : [])]; for (const [x, a, b] of aros) { for (const [q, col, z] of [[14, a, 0.02], [12.6, b, 0.04]]) M.cil(q, 0.04, "z", [x, 0, z], { c: col, br: 0.1, sin: true }, 32); M.caja([x, 0, 0.09], [28, 2, 0.05], raya); } }
     if (!c.bajo && F.length > 1) for (const q of c.pr.id === "c_fuego" ? c.cosas : COLS_C.map((x) => ({ x, y: 30 + AGARRE }))) dos2((s) => { const a = c.pr.id === "c_fuego" ? 6.6 : 5.4; M.caja([q.x + s * a, q.y, 0], [0.5, a * 2 + 0.5, 0.06], { c: "#5D6C80", sin: true }); M.caja([q.x, q.y + s * a, 0], [a * 2 + 0.5, 0.5, 0.06], { c: "#5D6C80", sin: true }); });
     if (!c.pr.atl && !c.pr.inv) for (const z of c.zonas) {
@@ -96,14 +101,14 @@ function escenaCarga(L) {
       if (z.repisa) { const m = { c: "#D9B07A", br: 0.12, tex: "madera" }, g = { c: "#4d6079", br: 0.4 }; for (const u of [-7, 7]) for (const v of [-15.6, 15.6]) M.caja(P(u, v, 0), T(1.2, 1.2, 35), g); for (const [n, col] of [[1, 2], [2, 3]]) { M.caja(P(0, 0, ALTO_C[n] - 1), T(16, 32, 1), m); M.caja(P(-8.1, 0, ALTO_C[n] - 2.2), T(0.5, 32, 2.4), { c: COLOR_C[col][1], br: 0.3 }); for (let i = 0; i < col; i++) M.caja(P(-8.4, (i - (col - 1) / 2) * 2, ALTO_C[n] - 1.9), T(0.2, 0.9, 1.8), { c: "#FFFFFF" }); } M.caja(P(7.4, 0, 34), T(1, 32, 1.2), g); }
       else { const col = z.col ? COLOR_C[z.col][1] : "#FF9130", e = { c: col, br: 0.3 }; M.caja(P(0, 0, 0), T(18, 25, 0.5), e); for (const v of [-12.4, 12.4]) M.caja(P(0, v, 0), T(18, 0.9, 5), e); M.caja(P(8.6, 0, 0), T(0.9, 25, 5), e); for (let i = 0; i < z.col; i++) M.caja(P(-7.6, (i - (z.col - 1) / 2) * 2.4, 0.5), T(1.8, 1, 0.1), { c: "#FFFFFF" }); }
     }
-    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos) && !cosaI(M, q)) cosaC(M, q, id); });
-    grupos["r" + k] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_" + k] = [0, 0, 0]; dibujaC(M, c.r, () => "r" + k, (g) => g + "_" + k, (p) => c.tiene.has(p)); M.g = undefined;
+    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos) && !cosaI(M, q) && !cosaL(M, q)) cosaC(M, q, id); });
+    grupos["r" + k] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_" + k] = [0, 0, 0]; dibujaC(M, c.r, () => "r" + k, (g) => g + "_" + k, (p) => (c.R.lib ? partesL(c.arm).includes(p) : c.tiene.has(p))); M.g = undefined;
   });
-  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: dos && L[0].pr.id === "i_arbol" ? -Math.PI / 2 + 0.4 : -Math.PI / 2, pitch: L[0].pr.inv ? 0.62 : dos ? 1 : 0.92, dist: L[0].pr.id === "i_arbol" ? 200 : 230, centro: [0, dos ? -6 : L[0].pr.inv ? 0 : L[0].bajo ? -16 : -4, L[0].pr.inv ? 16 : 0] }, objetos: O, grupos, tope: 480 };
+  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: dos && L[0].pr.id === "i_arbol" ? -Math.PI / 2 + 0.4 : -Math.PI / 2, pitch: L[0].pr.inv ? 0.62 : dos ? 1 : 0.92, dist: L[0].pr.id === "i_arbol" ? 200 : 230, centro: [0, dos ? -6 : L[0].pr.inv ? 0 : L[0].bajo ? -16 : -4, L[0].pr.inv ? 16 : 0] }, objetos: O, grupos, tope: 480, ...(L[0].pr.lib ? { camara: { yaw: -Math.PI / 2, pitch: 0.95, dist: 300, centro: [0, dos ? -6 : 0, 0] } } : {}) };
 }
 /* Pone lo que se mueve. En Armar, dz(parte) levanta la parte que está cayendo a su lugar (null: todavía no está) */
 function colocarCarga(m, c, k, dz = () => 0) {
-  if (c.R.inv) return colocarI(m, c, k, dz);
+  if (c.R.lib) return colocarL(m, c, k, dz); if (c.R.inv) return colocarI(m, c, k, dz);
   const rob = c.r.rob, y0 = c.oy, a = c.a % PI2, ca = Math.cos(a), sa = Math.sin(a), B = c.h || 0, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
   const pon = (g, u, v, w, ry = 0, o = {}) => { const id = g + "_" + k, d = dz(DUENO_C[g]), x = u * cp - w * sp, z = u * sp + w * cp; if (d === null) return m.grupo(id, { ver: 0 }); m.grupo(id, { x: c.x + ca * x - sa * v, y: c.y + y0 + sa * x + ca * v, z: B + z + d, rz: a, ry: ry - c.pitch, ver: 1, ...o }); };
   for (const p of c.partesG || [null]) { const d = p ? dz(p) : 0, id = p ? `q${k}_${p}` : "r" + k; m.grupo(id, { x: c.x, y: c.y + y0, z: B + (d || 0), rz: a, ry: -c.pitch, ver: d === null ? 0 : 1 }); } if (c.partesG && rob === "grua" && dz("color") !== null) m.grupo(`q${k}_color`, { z: c.alto + dz("color") });

@@ -27,10 +27,10 @@ for (const t of ["set", "add"]) { const antes = Codigo.bloques[t].ejecutar; Codi
 /* Deja un programa válido y numera sus bloques en orden. Solo pasa lo que está en esta lista: también servirá para los archivos de otros grupos. */
 /* Robots de 47-obreros.js: se programan enteros */
 const esBajo = (rob) => typeof rob === "string" && Object.hasOwn(ROBOTS_C, rob) && !!ROBOTS_C[rob].bajo;
-const TOPE_BLOQUES = 150, OPS = ["==", "!=", "<", ">"];
+const TOPE_BLOQUES = 150, TOPE_BLOQUES_L = 260, OPS = ["==", "!=", "<", ">"];
 const limpiaNombre = (t) => String(t ?? "").replace(/[^\p{L}\p{N}_ ]/gu, "").trim().slice(0, 16) || "lado";
 function limpiarProg(p) {
-  p = p && typeof p === "object" ? p : {}; let n = 0;
+  p = p && typeof p === "object" ? p : {}; let n = 0; const tope = p.rob === "libre" ? TOPE_BLOQUES_L : TOPE_BLOQUES; /* el robot libre junta varios problemas en un programa */
   const num = (v, a, b, x, dec = 0) => { const q = typeof v === "number" || typeof v === "string" ? Number(v) : NaN; return Number.isFinite(q) ? Math.max(a, Math.min(b, +q.toFixed(dec))) : x; };
   const pin = (v, x) => (PINES_T.includes(v) ? v : x), val = (v, a, b, dig) => (dig && v && v.k === "sen" && Object.hasOwn(SEN_O, v.s) ? { k: "sen", s: v.s } : v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && ["us", "col", "fue", "inc"].includes(v.k) ? { k: v.k } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
   /* Condiciones que miran sensores por su nombre (47-obreros.js), con una segunda parte unida por «y» u «o» */
@@ -52,14 +52,14 @@ function limpiarProg(p) {
     add: (b) => ({ name: limpiaNombre(b.name), n: num(b.n, -9999, 9999, 1) }),
     print: (b) => ({ v: val(b.v, -9999, 9999, true) }),
   };
-  const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= TOPE_BLOQUES) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
+  const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= tope) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
   const pm = Array.isArray(p.pm) && p.pm.length === 4 && p.pm.every((x) => PINES.includes(x)) && new Set(p.pm).size === 4 ? [...p.pm] : [...PM];
   const us = Array.isArray(p.us) && p.us.length === 2 && p.us.every((x) => PINES.includes(x)) && p.us[0] !== p.us[1] ? [...p.us] : [...US];
   if (bajo) pm.splice(0, 4, ...PM_O);
-  return { pm, us, ...(typeof p.rob === "string" && Object.hasOwn(ROBOTS_C, p.rob) ? { rob: p.rob } : {}), setup: lista(p.setup, 0), loop: lista(p.loop, 0), ...(bajo ? { funs: funsDe(p.funs, lista) } : {}) };
+  return { pm, us, ...(typeof p.rob === "string" && Object.hasOwn(ROBOTS_C, p.rob) ? { rob: p.rob } : {}), setup: lista(p.setup, 0), loop: lista(p.loop, 0), ...(bajo ? { funs: funsDe(p.funs, lista) } : {}), ...(p.rob === "libre" ? { arm: limpiaArm(p.arm) } : {}) };
 }
-/* «Mis bloques»: hasta 8, cada uno con su nombre */
-const TOPE_FUNS = 8;
+/* «Mis bloques»: hasta 10, cada uno con su nombre */
+const TOPE_FUNS = 10;
 function funsDe(L, lista) { const R = []; for (const f of (Array.isArray(L) ? L : []).slice(0, TOPE_FUNS)) if (f && typeof f === "object") { let name = limpiaNombre(f.name); for (let i = 2; R.some((q) => q.name === name); i++) name = limpiaNombre(f.name).slice(0, 13) + " " + i; R.push({ name, body: lista(f.body, 1) }); } return R; }
 /* Recorre todos los bloques, también los de adentro */
 const recorreProg = (p, f) => { const ir = (L) => { for (const b of L) { f(b); [b.then, b.other, b.body].forEach((x) => x && ir(x)); } }; ir(p.setup); ir(p.loop); for (const f of p.funs || []) ir(f.body); };
