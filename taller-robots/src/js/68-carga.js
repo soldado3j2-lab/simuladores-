@@ -33,7 +33,7 @@ function montarArmar() {
 function demoC(dt) {
   const c = corredores[0]; if (!mundo || !c || !c.partesG) return; const p = cg.parte, T = partesDe(cg.armar), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, si = (k) => p === k && T.includes(k) && (T.includes("bateria") || !["motores", "elevador"].includes(k)); c.tiene = new Set(T); cg.tp = (cg.tp || 0) + dt; const s = cg.tp, on = (Math.sin(s * 1.8 - Math.PI / 2) + 1) / 2;
   if (si("motores")) { c.gi += dt * 6; c.gd += dt * 6; } c.alto = si("elevador") ? on * ALTO_C[2] : 0; c.abre = si("pinza") ? on : 1; if (si("rodillo")) c.rod += dt * 10; c.vuelco = si("balde") ? on : 0; c.chorro = si("bomba") ? on : 0; c.pitch = si("inclina") ? (on - 0.5) * 0.35 : 0; c.h = si("inclina") ? 2 : 0;
-  if (c.bajo) demoO(c, si, on, dt); colocarCarga(mundo, c, 0, (k) => { if (!T.includes(k)) return null; const f = cg.cae && cg.cae.p === k && !quieto ? Math.max(0, 1 - (s - cg.cae.t) / 0.45) : 0; return f * f * 24; }); for (const h of ["linea", "dist", "color", "llama", ...(c.bajo ? ["lado"] : [])]) mundo.grupo("h_" + h, { ver: p === h && T.includes(h) ? 1 : 0 });
+  if (c.bajo) demoO(c, si, on, dt); colocarCarga(mundo, c, 0, (k) => { if (!T.includes(k)) return null; const f = cg.cae && cg.cae.p === k && !quieto ? Math.max(0, 1 - (s - cg.cae.t) / 0.45) : 0; return f * f * 24; }); for (const h of ["linea", "dist", "color", "llama", ...(c.R.partes.includes("lado") ? ["lado"] : [])]) mundo.grupo("h_" + h, { ver: p === h && T.includes(h) ? 1 : 0 });
 }
 function ladoArmar() {
   const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes;
@@ -93,7 +93,16 @@ function finCarga() {
 
 /* ---------- Tabla del curso ---------- */
 function dlgTabla(q) {
-  leeC(); const ids = q === "todas" ? PRUEBAS_C.map((p) => p.id) : [q], G = [{ nombre: mio.nombre, color: miE().color, de: mioC }, ...cg.otros.map((o) => ({ nombre: o.nombre, color: o.est.color, de: (id) => o.p[id] && recC(o, id) }))], R = RIVALES_C.map((v) => ({ nombre: `${v.nombre} (Taller)`, color: v.color, de: (id) => deRival(v, id) })), T = tablaC([...G, ...R], ids, cg.num), F = T.filter((x) => x.hechas && x.i < G.length); let n = 0;
+  leeC(); const ids = q === "todas" ? PRUEBAS_C.map((p) => p.id) : [q], G = [{ nombre: mio.nombre, color: miE().color, de: mioC }, ...cg.otros.map((o) => ({ nombre: o.nombre, color: o.est.color, de: (id) => o.p[id] && recC(o, id) }))], R = RIVALES_C.map((v) => ({ nombre: `${v.nombre} (Taller)`, color: v.color, de: (id) => deRival(v, id) })), L = [...G, ...R];
+  /* Con muchos grupos son cientos de carreras: van por partes para que la página no se congele */
+  const cola = L.flatMap((r) => ids.flatMap((id) => { const x = r.de(id); return x && cuentaBloques(x.prog) ? sorteosC(cg.num).map((s) => [x, id, s]) : []; })), turno = (cg.turno = {}); let hecho = 0;
+  const sigue = () => {
+    if (cg.turno !== turno || (hecho && !$("#dlg").open)) return; const t0 = performance.now(); while (hecho < cola.length && performance.now() - t0 < 60) corridaC(...cola[hecho++]); if (hecho >= cola.length) return muestraTabla(q, L, G, ids);
+    const f = Math.round((hecho / cola.length) * 100); $("#dlgC").innerHTML = `<h2>Tabla del curso</h2><p class="que" role="status">Corriendo los robots: ${f} %</p><div class="barra"><i style="width:${f}%"></i></div>`; if (!$("#dlg").open) abreDlg(); setTimeout(sigue, 0);
+  }; sigue();
+}
+function muestraTabla(q, L, G, ids) {
+  const T = tablaC(L, ids, cg.num), F = T.filter((x) => x.hechas && x.i < G.length); let n = 0;
   cg.final = q !== "todas" && F.length > 1 ? [F[0].i, F[1].i] : null; $("#dlgC").innerHTML = `<h2>Tabla del curso</h2><div class="op opC"><button data-ctabla="${cg.id}" class="${q === "todas" ? "" : "on"}" aria-pressed="${q !== "todas"}">${pruebaC(cg.id).nombre}</button><button data-ctabla="todas" class="${q === "todas" ? "on" : ""}" aria-pressed="${q === "todas"}">Las ${PRUEBAS_C.length} pruebas</button></div>
     <p class="que">Cada robot corre en tres sorteos: ${[0, 1, 2].map((k) => ((cg.num - 1 + k) % 999) + 1).join(", ")}. Se suman sus puntos; si empatan, gana el que tardó menos.</p><div class="tabC"><table><thead><tr><th>Lugar</th><th>Robot</th><th>Puntos</th><th>Tiempo</th></tr></thead><tbody>${T.map((x) => `<tr class="${x.i ? "" : "yo"}"><td>${x.hechas ? ++n : "–"}</td><td><i class="pto" style="background:${x.color}"></i>${esc(x.nombre)}</td><td><b>${x.hechas ? x.p : "–"}</b></td><td>${x.hechas ? coma(x.t, 1) + " s" : "Sin programa"}</td></tr>`).join("")}</tbody></table></div>
     ${cg.final ? '<button class="ir" data-cfinal="1">Ver la final: 1.º contra 2.º</button>' : cg.otros.length ? "" : '<p class="av">Para llenar la tabla, recibe los códigos de los otros grupos.</p>'}`; abreDlg();

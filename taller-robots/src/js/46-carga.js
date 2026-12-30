@@ -202,8 +202,11 @@ const RIVALES_C = [
 const deRival = (v, id) => ({ nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
 
 /* ---------- Tabla: cada robot corre solo en tres sorteos y se suman puntos y tiempo; así todos tienen la misma mesa ---------- */
+/* El mismo programa con el mismo sorteo da siempre lo mismo: se corre una vez y se recuerda */
+const CORRIDAS = new Map(), sorteosC = (num) => [0, 1, 2].map((k) => ((num - 1 + k) % 999) + 1);
+function corridaC(q, id, s) { const k = JSON.stringify([id, s, q.rob, q.partes, q.prog]); let r = CORRIDAS.get(k); if (!r) { const c = correC(q, id, s); if (CORRIDAS.size > 4000) CORRIDAS.clear(); CORRIDAS.set(k, (r = { p: c.puntos, t: c.t })); } return r; }
 function tablaC(L, ids, num) {
-  return L.map((r, i) => { let p = 0, t = 0, hechas = 0; for (const id of ids) { const q = r.de(id); if (!q || !cuentaBloques(q.prog)) continue; hechas++; for (let k = 0; k < 3; k++) { const c = correC(q, id, ((num - 1 + k) % 999) + 1); p += c.puntos; t += c.t; } } return { i, nombre: r.nombre, color: r.color, p, t, hechas }; })
+  return L.map((r, i) => { let p = 0, t = 0, hechas = 0; for (const id of ids) { const q = r.de(id); if (!q || !cuentaBloques(q.prog)) continue; hechas++; for (const s of sorteosC(num)) { const c = corridaC(q, id, s); p += c.p; t += c.t; } } return { i, nombre: r.nombre, color: r.color, p, t, hechas }; })
     .sort((a, b) => !!b.hechas - !!a.hechas || b.p - a.p || b.hechas - a.hechas || a.t - b.t || a.i - b.i);
 }
 

@@ -30,7 +30,7 @@ const SEN_O = { izq: { n: "línea izquierda", pin: 2, dig: true, y: 2.2, parte: 
 const SERV_O = { bandeja: { n: "bandeja", pin: 9, ini: 0, parte: "bandeja" }, giro: { n: "giro", pin: 8, ini: 90, parte: "giro" }, hombro: { n: "hombro", pin: 9, ini: 0, parte: "hombro" }, garra: { n: "pinza", pin: 10, ini: 0, parte: "garra" } };
 const PONE_O = { timbre: { n: "zumbador", pin: 8, parte: "timbre" }, bomba: { n: "bomba", pin: 4, parte: "riego" } };
 const LUZ_O = { apagada: ["apagada", 0, 0, 0], rojo: ["roja", 1, 0, 0], verde: ["verde", 0, 1, 0], azul: ["azul", 0, 0, 1], blanco: ["blanca", 1, 1, 1] }, PIN_LUZ = [12, 13, 15], TRIG_O = 12, ECHO_O = 13;
-const pinO = (s) => (s === "us" ? "pines 12 y 13" : "pin " + nomPin(SEN_O[s].pin));
+const pinO = (s) => (SEN_O[s].pines ? SEN_O[s].pines : s === "us" ? "pines 12 y 13" : "pin " + nomPin(SEN_O[s].pin));
 
 /* ---------- Bloques ---------- */
 const mayusO = (t) => t[0].toUpperCase() + t.slice(1);
@@ -70,7 +70,7 @@ class ArduinoO extends ArduinoC {
   entorno(c) {
     const yo = this, F = new Map((c.r.prog.funs || []).map((f) => [f.name, f.body])), base = super.entorno(c);
     return { ...base, *tiempo(ms) { yo.reloj += ms * 1000; yield; }, motores(p, i, d) { c.pi = lim(i, 255); c.pd = lim(d, 255); }, fun: (n) => F.get(n),
-      sen(s) { if (s === "us") { const d = c.sen("us"); yo.reloj += d >= 200 ? 12000 : d * 58; return d; } if (!SEN_O[s].dig) yo.reloj += 112; return c.sen(s); },
+      sen(s) { const q = SEN_O[s]; if (s === "us" || q.cm) { const d = c.sen(s); yo.reloj += d >= 200 ? 12000 : d * 58; return d; } if (!q.dig) yo.reloj += q.us || 112; return c.sen(s); },
       serv: (s, n) => c.pideServo(s, n), pone: (s, v) => c.pone(s, v), luz: (h) => { if (c.tiene.has("ojo")) c.luz = h; }, lcd: (f, t, v) => { if (c.tiene.has("pantalla")) c.lcd[f] = [t, v]; },
       /* step() no suelta el programa hasta terminar de girar: 15 vueltas por minuto */
       *pasos(n) { const id = yo.act, s = Math.sign(n); let q = Math.min(20480, Math.abs(Math.trunc(n))); while (q > 0) { const k = Math.min(q, 4); q -= k; c.baja(k * s); yo.vistos.set(id, yo.reloj); yo.reloj += (k / 512) * 1e6; if (yo.reloj >= yo.meta) yield; } },
@@ -91,7 +91,7 @@ PRUEBAS_C.push(
   { id: "o_cajas", nombre: "Cajas cambiadas", nivel: 6, bajo: true, robots: ["brazo"], filas: [-36, 36], meta: "Otra vez hay 3 cubos y 3 cajas, pero ahora el sorteo también cambia las cajas de lugar. Tu robot tiene que averiguar dónde está cada una.", pista: "Usa la primera vuelta solo para mirar: con la pinza vacía, baja el brazo dentro de cada caja, léela con las luces y guarda en una variable en qué marca está cada color. Con un cubo en la pinza no puedes leer la caja, porque la luz rebota en el cubo." },
 );
 function sorteoO(id, num) {
-  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2);
+  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2); if (id.startsWith("a_")) return sorteoA(id, al, baraja);
   /* s: hacia dónde avanza el robot en ese lado; el centro del robot queda en cx al detenerse */
   const j = id === "o_color" || id === "o_cajas" ? 5 : 9, marcas = [-26, 4, 34].map((x) => ({ x: x + al(j) - (j >> 1), y: -CIR.b, s: 1 })).concat([26, -4, -34].map((x) => ({ x: x + al(j) - (j >> 1), y: CIR.b, s: -1 }))); for (const m of marcas) m.cx = m.x - m.s * PARA_O;
   const afuera = (m, o) => ({ x: m.cx, y: m.y - m.s * LADO_O, z: 0, col: 0, e: "piso", ...o }), adentro = (m, o) => ({ x: m.cx, y: m.y + m.s * LADO_O, a: (-m.s * Math.PI) / 2 + Math.PI, hay: [], ...o });
@@ -179,7 +179,7 @@ class Obrero {
   }
 }
 /* El robot que toca según la prueba */
-const nuevoC = (r, id, num) => new (pruebaC(id).bajo ? Obrero : Cargador)(r, id, num);
+const nuevoC = (r, id, num) => new (pruebaC(id).atl ? Atleta : pruebaC(id).bajo ? Obrero : Cargador)(r, id, num);
 
 /* ---------- Rivales ---------- */
 const bS = (s) => ({ k: "sen", s }), bVeN = (s) => ({ l: bS(s), op: "==", r: { k: "alta" } }), bDosN = { ...bVeN("izq"), y: "y", l2: bS("der"), op2: "==", r2: { k: "alta" } }, bHasta = (cond, body) => ({ type: "hasta", cond, body }), bUsa = (name) => ({ type: "usa", name }), bSv = (s, n) => ({ type: "serv", s, n: typeof n === "object" ? n : bNum(n) }), bPo = (s, v) => ({ type: "pone", s, v }), bPonO = (name, n) => ({ type: "set", name, v: typeof n === "object" ? n : bNum(n) }), bSu = (name, n = 1) => ({ type: "add", name, n }), bVarO = (name) => ({ k: "var", name }), bLz = (h) => ({ type: "luz", h }), bVu = (n) => ({ type: "vuelta", n: bNum(n) }), bLcd = (f, t, v) => ({ type: "lcd", f, t, v });
