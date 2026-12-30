@@ -16,12 +16,16 @@ export const CABEZAS = {
   fantasma: { d: [0.9, 0.9, 0.82], n: 2.2 }, diablillo: { d: [0.93, 0.84, 0.82], n: 2.35, cono: 0.1 }, lapiz: { d: [0.78, 0.86, 0.76], n: 3.2, onda: [6, 0.025] },
   cacao: { d: [0.84, 0.98, 0.8], n: 2.1, onda: [9, 0.035] }, volcan: { d: [0.98, 0.86, 0.9], n: 2.6, cono: 0.36, onda: [7, 0.03] },
 };
-const TALLAS = { normal: [0.5, 0.84, 1, 0], bajo: [0.32, 0.7, 1.02, 0], alto: [0.82, 0.98, 0.98, 0], ancho: [0.42, 0.84, 1.32, 0], fuerte: [0.54, 0.92, 1.1, 1] };
+/* Figura de vinilo: cabeza grande, ancha y de esquinas redondas sobre un cuerpo chiquito */
+for (const f of Object.values(CABEZAS)) { f.d = [f.d[0] * 1.13, f.d[1] * 1.0, f.d[2] * 1.08]; f.n = Math.max(f.n, Math.min(5, f.n + 0.75)); }
+const TALLAS = { normal: [0.42, 0.74, 0.92, 0], bajo: [0.3, 0.62, 0.95, 0], alto: [0.7, 0.88, 0.9, 0], ancho: [0.38, 0.76, 1.25, 0], fuerte: [0.46, 0.82, 1.04, 1] };
 const PERFIL = [[[0, 0.36], [0.12, 0.44], [0.35, 0.45], [0.65, 0.38], [0.88, 0.29], [1, 0.2]], [[0, 0.32], [0.12, 0.37], [0.35, 0.4], [0.7, 0.49], [0.9, 0.36], [1, 0.22]]];
+/* La cabeza es plana por arriba: estos sombreros se estiran desde el borde para que la copa se vea */
+const COPA = { gorra: 1.5, toquilla: 1.75, otavalo: 1.6, casco: 1.55, birrete: 1.45, helice: 1.45, pirata: 1.15, rescate: 1.5, chimeneas: 1.12 };
 const MANGA = { camiseta: 1, rayas: 2, estrella: 1, futbol: 1, bordada: 2, capucha: 2, chaqueta: 2, overol: 1, poncho: 0, vestido: 1, bata: 2, leva: 2, heroe: 2, armadura: 2, espacial: 2, terno: 2 };
 
 export class Muneco {
-  constructor(receta, { borde = 0.018, tela = 512 } = {}) {
+  constructor(receta, { borde = 0.011, tela = 512 } = {}) {
     const r = (this.r = limpia(receta)); this.grupo = new THREE.Group(); this.basura = []; this.mats = {}; this.borde = borde; this.T = tela; this.vivos = [];
     this.tinta = this.guarda(new THREE.MeshBasicMaterial({ color: TINTA, side: THREE.BackSide })); this.tinta.onBeforeCompile = (s) => { s.vertexShader = s.vertexShader.replace("#include <begin_vertex>", `vec3 transformed = position + normalize(normal) * ${borde.toFixed(4)};`); };
     const [pl, tt, an, tipo] = TALLAS[r.talla]; this.pl = r.especie === "fantasma" ? 0.55 : pl; this.tt = tt; this.an = an; this.tipo = tipo;
@@ -29,7 +33,7 @@ export class Muneco {
     this.cab = this.nudo(this.tronco, 0, tt - 0.02, 0); this.cabeza = this.nudo(this.cab, 0, this.yCabeza - tt + 0.02, 0); this.altoTotal = this.pl + this.yCabeza + this.f.d[1];
     this.piel = this.mat(r.c.piel, r.material); this.piel2 = this.mat(r.c.piel2, r.material);
     this.haceTronco(); this.haceBrazos(); this.hacePiernas(); this.haceCabeza();
-    const s = r.sombrero, cubre = SOMBREROS[s] && SOMBREROS[s].cubre; if (r.pelo !== "no") PELOS[r.pelo](this, this.nudo(this.cabeza), !!cubre); if (s !== "no") SOMBREROS[s].hace(this, this.nudo(this.cabeza)); if (r.lentes !== "no") LENTES[r.lentes](this, this.nudo(this.cabeza));
+    const s = r.sombrero, cubre = SOMBREROS[s] && SOMBREROS[s].cubre; if (r.pelo !== "no") PELOS[r.pelo](this, this.nudo(this.cabeza), !!cubre); if (s !== "no") { const g = this.nudo(this.cabeza), k = COPA[s] || 1; SOMBREROS[s].hace(this, g); g.scale.y = k; g.position.y = s === "corona" ? 0.1 : this.f.d[1] * 0.74 * (1 - k); } if (r.lentes !== "no") LENTES[r.lentes](this, this.nudo(this.cabeza));
     if (r.espalda !== "no") { const g = this.nudo(this.tronco, 0, tt * 0.62, -this.R(0.6) * 0.86 - 0.05); ESPALDAS[r.espalda](this, g); }
     if (r.mano !== "no") MANOS[r.mano](this, this.nudo(this.brazos[1].palma));
     if (r.mascota !== "no") { this.masc = this.nudo(this.grupo, -1.35, 0, 0.35); this.masc.rotation.y = 0.35; MASCOTAS[r.mascota](this, this.masc); }
@@ -38,7 +42,7 @@ export class Muneco {
   guarda(x) { this.basura.push(x); return x; }
   nudo(padre, x = 0, y = 0, z = 0) { const g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; }
   mat(color, tipo = "mate") {
-    const k = color + tipo; if (this.mats[k]) return this.mats[k]; const c = new THREE.Color(color), o = { color: c, roughness: 0.78, metalness: 0 };
+    const k = color + tipo; if (this.mats[k]) return this.mats[k]; const c = new THREE.Color(color), o = { color: c, roughness: 0.4, metalness: 0 };
     if (tipo === "brillo") o.roughness = 0.22; if (tipo === "metal") Object.assign(o, { metalness: 0.85, roughness: 0.28 }); if (tipo === "neon") Object.assign(o, { emissive: c, emissiveIntensity: 0.75 }); if (tipo === "gelatina") Object.assign(o, { transparent: true, opacity: 0.72, roughness: 0.08 }); if (tipo === "luz") Object.assign(o, { emissive: c, emissiveIntensity: 0.9 }); if (tipo === "vidrio") Object.assign(o, { transparent: true, opacity: 0.16, roughness: 0.05, depthWrite: false });
     return (this.mats[k] = this.guarda(new THREE.MeshStandardMaterial(o)));
   }
@@ -52,7 +56,7 @@ export class Muneco {
   R(t) { const P = PERFIL[this.tipo]; t = Math.max(0, Math.min(1, t)); let i = 0; while (i < P.length - 2 && t > P[i + 1][0]) i++; const [a, x] = P[i], [b, y] = P[i + 1], k = (t - a) / (b - a), s = k * k * (3 - 2 * k) * 0.4 + k * 0.6; return (x + (y - x) * s) * (1 + (this.an - 1) * (t > 0.85 ? 0.4 : 1)); }
   /* Funda que sigue el cuerpo entre dos alturas */
   funda(t0, t1, e, extra = []) { const p = [[Math.max(0.01, this.R(t1) - 0.03), t1 * this.tt]]; for (let i = 0; i <= 12; i++) { const t = t1 + ((t0 - t1) * i) / 12; p.push([this.R(t) + e, t * this.tt]); } return p.concat(extra.length ? extra : [[this.R(t0) - 0.03, t0 * this.tt]]); }
-  tela(nombre, a, b, tipo) { const f = TELAS[nombre], k = this.T / 512; const o = { roughness: 0.85, map: this.lienzo(1024 * k, 512 * k, (x) => { x.scale(k, k); x.fillStyle = a; x.fillRect(0, 0, 1024, 512); const L = lapiz(x); L.g = 9; if (f) f(L, a, b); }) }; if (tipo === "metal") Object.assign(o, { metalness: 0.75, roughness: 0.3 }); return this.guarda(new THREE.MeshStandardMaterial(o)); }
+  tela(nombre, a, b, tipo) { const f = TELAS[nombre], k = this.T / 512; const o = { roughness: 0.5, map: this.lienzo(1024 * k, 512 * k, (x) => { x.scale(k, k); x.fillStyle = a; x.fillRect(0, 0, 1024, 512); const L = lapiz(x); L.g = 9; if (f) f(L, a, b); }) }; if (tipo === "metal") Object.assign(o, { metalness: 0.75, roughness: 0.3 }); return this.guarda(new THREE.MeshStandardMaterial(o)); }
 
   haceTronco() {
     const { r, tt } = this, T = this.tronco, c = r.c, z = 0.86, fan = r.especie === "fantasma", U = { uv: true, z };
@@ -62,7 +66,7 @@ export class Muneco {
     if (r.arriba === "no" && ["jaguar", "llama", "condor", "oso", "rana", "dragon"].includes(r.especie)) this.pon(T, F.malla(28, 6, (u, v) => { const a = u * 2 * PI, y = 0.4 + 0.33 * cos(a) * v, az = 0.72 * sin(a) * v, R = this.R(y) + 0.012; return [sin(az) * R, y * tt, cos(az) * R * z]; }), this.piel2, { borde: false });
     this.cola(T); const k = r.arriba, a = c.ropa, b = c.ropa2; if (k === "no") return; const metal = k === "armadura" ? "metal" : "", m = this.tela(k, a, b, metal);
     if (k === "poncho") { const p = [[this.R(1) - 0.02, tt], [this.R(1) + 0.04, tt - 0.01]]; for (let i = 1; i <= 10; i++) { const q = i / 10; p.push([this.R(1) + 0.05 + (this.R(0.4) + 0.42 - this.R(1)) * Math.pow(q, 0.75), tt - q * tt * 0.86]); } const [w, y] = p[p.length - 1]; p.push([w - 0.05, y - 0.01], [w - 0.2, y + 0.15]); this.pon(T, F.torneado(p, 44, { uv: true, z: 0.8 }), m); for (let i = 0; i < 30; i++) { const q = (i / 30) * 2 * PI; this.pon(T, F.bloque(0.05, 0.12, 0.05, 3), b, { p: [sin(q) * (w - 0.03), y - 0.05, cos(q) * (w - 0.03) * 0.8], borde: false }); } }
-    else { const L = { vestido: 0.42, bata: 0.36, leva: 0.12, terno: 0.08, bordada: 0.05 }[k] || 0.02, w = this.R(0), vuelo = { vestido: 0.34, bata: 0.12 }[k] || 0.05; const largo = Math.min(L, this.pl * 0.85); this.pon(T, F.torneado(this.funda(0.02, 0.97, 0.035, [[w + 0.05 + vuelo * 0.5, -largo * 0.5], [w + 0.05 + vuelo, -largo], [w + vuelo, -largo - 0.01], [w - 0.02, -largo + 0.12]]), 40, U), m); }
+    else { const L = { vestido: 0.42, bata: 0.36, leva: 0.12, terno: 0.08, bordada: 0.05 }[k] || 0.02, w = this.R(0), vuelo = { vestido: 0.34, bata: 0.12 }[k] || 0.05; const largo = Math.min(L, this.pl * 0.42); this.pon(T, F.torneado(this.funda(0.02, 0.97, 0.035, [[w + 0.05 + vuelo * 0.5, -largo * 0.5], [w + 0.05 + vuelo, -largo], [w + vuelo, -largo - 0.01], [w - 0.02, -largo + 0.12]]), 40, U), m); }
     const cuello = (g, col, h = 0.03) => this.pon(T, F.toro(this.R(0.96) + 0.05, g), col, { p: [0, tt * 0.95 + h, 0], r: [PI / 2, 0, 0], s: [1, z, 1] });
     if (["camiseta", "rayas", "estrella", "futbol", "heroe", "bordada"].includes(k)) cuello(0.045, b); if (["leva", "espacial", "armadura"].includes(k)) cuello(0.075, k === "espacial" ? "#C9D1D9" : b);
     if (k === "capucha") { cuello(0.1, a, 0.02); this.pon(T, F.bloque(0.62 * this.an, 0.42, 0.24, 2.4), a, { p: [0, tt * 0.86, -this.R(0.8) * z - 0.08], r: [-0.35, 0, 0] }); }
@@ -138,14 +142,14 @@ export class Muneco {
     if (e === "cacao" && !tapa) { this.pon(C, F.tubo(0.07, [[0, f.d[1] - 0.05, 0], [0.02, f.d[1] + 0.15, 0], [0.12, f.d[1] + 0.3, 0]]), "#8A5A35"); for (const s of [-1, 1]) this.pon(C, F.bloque(0.62, 0.06, 0.3, 2), p2, { p: [s * 0.32, f.d[1] + 0.1, 0], r: [0, s * 0.3, s * -0.35] }); }
     if (e === "volcan") { if (!tapa) { const L = this.mat(r.c.piel2, "luz"); this.pon(C, F.casco(f, (az) => 0.5 + 0.16 * cos(az * 5) + 0.1 * cos(az * 3 + 1), 0.05), L); const H = [0, 1, 2].map((i) => this.pon(C, F.esfera(0.2 + i * 0.05), "#FFFDF6", { p: [0, 1, 0], borde: true })); this.vivos.push((t) => H.forEach((m, i) => { const q = (t * 0.25 + i / 3) % 1; m.position.set(0.18 * sin(q * 5 + i), 0.95 + q * 0.75, 0); m.scale.setScalar(0.45 + sin(q * PI) * 0.65); })); } }
     if (e === "fantasma" && !tapa) this.pon(C, F.tubo((t) => 0.16 * (1 - t) + 0.02, [[0, 0.8, 0], [0.04, 1.0, 0], [0.2, 1.08, 0]]), p);
-    const w = f.d[0] * 0.86, h = f.d[1] * 0.86, cara = (c) => this.lienzo(this.T, this.T, (x) => pintaCara(x, this.T, r, c)); this.caras = [cara(false), this.T > 300 ? cara(true) : null]; const m = this.guarda(new THREE.MeshStandardMaterial({ map: this.caras[0], transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); if (e === "robot") { m.emissive = new THREE.Color("#ffffff"); m.emissiveMap = this.caras[0]; m.emissiveIntensity = 0.35; }
+    const w = f.d[0] * 0.86, h = f.d[1] * 0.86, cara = (c) => this.lienzo(this.T, this.T, (x) => pintaCara(x, this.T, r, c)); this.caras = [cara(false), this.T > 300 ? cara(true) : null]; const m = this.guarda(new THREE.MeshStandardMaterial({ map: this.caras[0], transparent: true, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); if (e === "robot") { m.emissive = new THREE.Color("#ffffff"); m.emissiveMap = this.caras[0]; m.emissiveIntensity = 0.35; }
     this.carita = this.pon(C, F.parche(f, w, h, 0.006), m, { borde: false, sombra: false }); this.carita.renderOrder = 2;
   }
 
   /* Poses: brazos [afuera, adelante, codo hacia adentro, codo hacia adelante] izq/der, piernas [adelante, afuera], y lo demás */
   anima(t, quieto) {
-    const S = (v, a = 1, f = 0) => sin(t * v + f) * a, P = { parado: () => ({ i: [0.32 + S(1.6, 0.03), 0, 0, 0.25], d: [0.32 + S(1.6, 0.03), 0, 0, 0.25] }), saludo: () => ({ i: [0.35, 0, 0, 0.25], d: [1.72, 0.55, -0.62 + S(6, 0.24), 0], cz: 0.07 }), heroe: () => ({ i: [0.95, 0, 1.75, 0.15], d: [0.95, 0, 1.75, 0.15], p: 0.14 }), celebra: () => ({ i: [2.15 + S(7, 0.12), 0.2, -0.5, 0], d: [2.15 + S(7, 0.12, 1), 0.2, -0.5, 0], y: abs(S(5, 0.13)), p: 0.08 }),
-      baile: () => ({ i: [1.25 + S(4, 0.35), 0, -0.9 + S(4, 0.5), 0.2], d: [1.25 - S(4, 0.35), 0, -0.9 - S(4, 0.5), 0.2], gz: S(4, 0.09), gy: S(2, 0.35), y: abs(S(4, 0.08)), px: S(4, 0.3), p: 0.1, cz: S(4, -0.1) }), salto: () => ({ i: [1.9, 0.1, -0.35, 0], d: [2.1, 0.1, -0.35, 0], y: 0.42 + S(3, 0.1), px: 0.65, p: 0.12, gz: -0.07 }), flota: () => ({ i: [1.15 + S(1.4, 0.1), 0, -0.25, 0.2], d: [1.15 + S(1.4, 0.1, 1), 0, -0.25, 0.2], y: 0.42 + S(1.4, 0.1), px: 0.3, p: 0.14, gz: S(0.9, 0.06), gx: 0.08 }), piensa: () => ({ i: [0.5, 0.45, 1.1, 0.75], d: [0.5, 0.85, 0.75, 1.55], cz: -0.12, cx: 0.05 }) }[this.r.pose]();
+    const S = (v, a = 1, f = 0) => sin(t * v + f) * a, P = { parado: () => ({ i: [0.32 + S(1.6, 0.03), 0, 0, 0.25], d: [0.32 + S(1.6, 0.03), 0, 0, 0.25] }), saludo: () => ({ i: [0.35, 0, 0, 0.25], d: [1.3, 0.5, -0.5 + S(6, 0.24), 0.35], cz: 0.05 }), heroe: () => ({ i: [0.95, 0, 1.75, 0.15], d: [0.95, 0, 1.75, 0.15], p: 0.14 }), celebra: () => ({ i: [1.5 + S(7, 0.14), 0.45, -0.4, 0.2], d: [1.5 + S(7, 0.14, 1), 0.45, -0.4, 0.2], y: abs(S(5, 0.13)), p: 0.08 }),
+      baile: () => ({ i: [1.25 + S(4, 0.35), 0, -0.9 + S(4, 0.5), 0.2], d: [1.25 - S(4, 0.35), 0, -0.9 - S(4, 0.5), 0.2], gz: S(4, 0.09), gy: S(2, 0.35), y: abs(S(4, 0.08)), px: S(4, 0.3), p: 0.1, cz: S(4, -0.1) }), salto: () => ({ i: [1.45, 0.4, -0.35, 0.2], d: [1.6, 0.4, -0.35, 0.2], y: 0.42 + S(3, 0.1), px: 0.65, p: 0.12, gz: -0.07 }), flota: () => ({ i: [1.15 + S(1.4, 0.1), 0, -0.25, 0.2], d: [1.15 + S(1.4, 0.1, 1), 0, -0.25, 0.2], y: 0.42 + S(1.4, 0.1), px: 0.3, p: 0.14, gz: S(0.9, 0.06), gx: 0.08 }), piensa: () => ({ i: [0.5, 0.45, 1.1, 0.75], d: [0.5, 0.85, 0.75, 1.55], cz: -0.12, cx: 0.05 }) }[this.r.pose]();
     const pon = (b, [o, ad, ci, ca]) => { b.h.rotation.set(-ad, 0, b.s * o); b.codo.rotation.set(-ca, 0, -b.s * ci); }; pon(this.brazos[0], P.i); pon(this.brazos[1], P.d);
     const fan = this.r.especie === "fantasma", y = (P.y || 0) + (fan ? 0.12 + S(1.8, 0.06) : 0); this.enAire = P.y ? y : 0; this.cuerpo.position.y = y; this.cuerpo.rotation.set(P.gx || 0, P.gy || 0, P.gz || 0); const b = 1 + S(2.2, 0.008); this.tronco.scale.set(b, 1 / b, b); this.cab.rotation.set(P.cx || 0, 0, (P.cz || 0) + S(1.1, 0.02));
     this.piernas.forEach((q) => q.h.rotation.set(-(P.px || 0) * q.s, 0, q.s * (P.p || 0.03))); if (this.colita) this.colita.rotation.y = S(2.4, 0.16);

@@ -20,6 +20,7 @@ export function lapiz(x) {
 
 function ojo(L, r, cx, cy, s, k, cerrado) {
   const c = r.c.ojos, claro = "#FFFFFF", brillo = (e = 1) => { L.elipse(cx - 0.05, cy - 0.07, 0.05 * e, 0.06 * e, claro, false); L.elipse(cx + 0.05, cy + 0.06, 0.022 * e, 0.026 * e, claro, false); };
+  if (k === "vinilo" && !cerrado) { L.elipse(cx, cy + 0.02, 0.185, 0.215, L.tinta === TINTA ? null : L.tinta, false); L.elipse(cx, cy + 0.02, 0.165, 0.195, mezcla(c, "#0B080A", 0.88), false); L.elipse(cx + 0.055, cy - 0.065, 0.035, 0.042, claro, false); return; }
   if (k === "pantalla") { L.elipse(cx, cy, 0.17, cerrado ? 0.02 : 0.2, c, false); if (!cerrado) L.elipse(cx, cy, 0.09, 0.12, mezcla(c, "#FFFFFF", 0.6), false); return; }
   if (cerrado || k === "felices") return L.linea([[cx - 0.14, cy + 0.04], [cx, cy + (cerrado ? 0.13 : -0.16)], [cx + 0.14, cy + 0.04]], L.tinta, 0.06);
   const iris = (e = 1) => { L.elipse(cx, cy + 0.01, 0.115 * e, 0.14 * e, c, false); L.elipse(cx, cy + 0.015, 0.06 * e, 0.075 * e, mezcla(c, "#0A0508", 0.75), false); };
@@ -31,7 +32,7 @@ function ojo(L, r, cx, cy, s, k, cerrado) {
   if (k === "pestanas") { L.linea([[cx - 0.17, cy - 0.08], [cx, cy - 0.29], [cx + 0.17, cy - 0.08]], L.tinta, 0.05); for (const t of [0.3, 0.75]) L.linea([[cx + s * (0.09 + t * 0.09), cy - 0.17 + t * 0.09], [cx + s * (0.17 + t * 0.11), cy - 0.27 + t * 0.12]], L.tinta, 0.035); }
 }
 function boca(L, r, y, w) {
-  const k = r.boca, negro = "#5A1A24", roja = "#EF6A6A", b = "#FFFFFF", T = L.tinta;
+  if (r.boca === "no") return; const k = r.boca, negro = "#5A1A24", roja = "#EF6A6A", b = "#FFFFFF", T = L.tinta;
   if (r.especie === "robot") L.elipse(0, y, 0, 0, null, false);
   const abierta = (h, ww = w) => { L.x.beginPath(); L.x.moveTo(-ww, y - 0.06); L.x.quadraticCurveTo(0, y, ww, y - 0.06); L.x.quadraticCurveTo(ww * 0.85, y + h, 0, y + h); L.x.quadraticCurveTo(-ww * 0.85, y + h, -ww, y - 0.06); L.x.closePath(); };
   if (k === "sonrisa") return L.linea([[-w, y - 0.04], [0, y + 0.15], [w, y - 0.04]], T, 0.05);
@@ -60,7 +61,7 @@ export function pintaCara(x, T, r, cerrado) {
   x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, T, T); x.setTransform(T / 2, 0, 0, T / 2, T / 2, T / 2); const L = lapiz(x), e = r.especie, c = r.c, robot = e === "robot", D = c.detalle, d = r.detalle;
   const oscura = !robot && luz(c.piel) < 0.27; if (robot) L.tinta = "#EAF6FF"; else if (oscura && !["oso"].includes(e)) L.tinta = luz(c.piel) < 0.12 ? "#8D7A78" : "#160B08";
   const T0 = L.tinta; L.tinta = TINTA; (MARCAS[e] || (() => {}))(L, r); L.tinta = T0;
-  const baja = ["jaguar", "oso", "llama", "dragon"].includes(e), yb = baja ? 0.44 : e === "rana" ? 0.46 : 0.36, ox = e === "alien" ? 0.4 : 0.37;
+  const baja = ["jaguar", "oso", "llama", "dragon"].includes(e), yb = baja ? 0.44 : e === "rana" ? 0.46 : 0.36, ox = e === "alien" ? 0.42 : 0.41;
   if (d === "antifaz") L.curva([[-0.72, -0.18], [-0.35, -0.38], [0, -0.16], [0.35, -0.38], [0.72, -0.18], [0.66, 0.28], [0.32, 0.24], [0.08, 0.2], [0, 0.06], [-0.08, 0.2], [-0.32, 0.24], [-0.66, 0.28], [-0.72, -0.18]], D);
   if (d === "rayo") L.poli([[-0.5, -0.62], [-0.2, -0.62], [-0.32, -0.2], [-0.14, -0.22], [-0.46, 0.5], [-0.42, 0.04], [-0.62, 0.06]], D);
   if (d === "rayas") for (const s of [-1, 1]) for (const i of [0, 1]) L.linea([[s * 0.36, 0.25 + i * 0.1], [s * 0.68, 0.19 + i * 0.1]], i ? mezcla(D, "#FFFFFF", 0.55) : D, 0.06);
@@ -68,6 +69,7 @@ export function pintaCara(x, T, r, cerrado) {
   if (d === "pecas") for (const s of [-1, 1]) for (const [a, b] of [[0.46, 0.22], [0.56, 0.27], [0.64, 0.2], [0.52, 0.33]]) L.elipse(s * a, b, 0.022, 0.022, mezcla(D, "#5A3320", 0.4), false);
   if (d === "tornillos") for (const s of [-1, 1]) { L.elipse(s * 0.6, 0.32, 0.075, 0.075, "#C9D1D9"); L.linea([[s * 0.6 - 0.04, 0.28], [s * 0.6 + 0.04, 0.36]], TINTA, 0.03); }
   const N = NARIZ[e]; if (d === "barba") { x.beginPath(); x.moveTo(-0.8, 0); x.quadraticCurveTo(-0.56, 0.36, -0.24, yb - 0.1); x.quadraticCurveTo(0, yb - 0.24, 0.24, yb - 0.1); x.quadraticCurveTo(0.56, 0.36, 0.8, 0); x.quadraticCurveTo(0.8, 0.86, 0.3, 0.9); x.quadraticCurveTo(0, 1.02, -0.3, 0.9); x.quadraticCurveTo(-0.8, 0.86, -0.8, 0); L.fin(D, true); }
+  if (d === "barba" && r.boca === "no") L.linea([[-0.12, yb + 0.12], [0, yb + 0.2], [0.12, yb + 0.12]], TINTA, 0.045);
   if (N) N[2] ? L.curva([[-N[1] * 1.2, N[0] - N[1] * 0.6], [0, N[0] - N[1] * 1.1], [N[1] * 1.2, N[0] - N[1] * 0.6], [N[1], N[0] + N[1] * 0.6], [0, N[0] + N[1] * 0.8], [-N[1], N[0] + N[1] * 0.6], [-N[1] * 1.2, N[0] - N[1] * 0.6]], N[2], false) : L.linea([[-0.05, N[0]], [0, N[0] + 0.06], [0.05, N[0]]], mezcla(c.piel, TINTA, 0.45), 0.04);
   r = { ...r, parpado: robot ? "#1E2A38" : e === "oso" ? c.piel : mezcla(c.piel, "#000000", 0.08) };
   if (r.ojos === "ciclope") { x.save(); x.translate(0, -0.08); x.scale(1.75, 1.6); ojo(L, r, 0, 0, 1, "grandes", cerrado); x.restore(); }
