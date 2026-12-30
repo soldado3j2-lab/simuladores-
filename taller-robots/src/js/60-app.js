@@ -16,7 +16,8 @@ const limpiarPropio = (r) => { const q = limpiarMio(r); return q.ench ? q : limp
 /* av: misiones hechas, programas de las misiones que llevan el suyo y cables del robot dañado */
 let mio = limpiarPropio({}), mejores = {}, av = limpiarAvance(), otros = [], clave = CLAVE, tCambio = 0, tRobot = 0, robotVisto = ""; /* otros: robots recibidos; clave: dónde se guarda (la de esta PC o la del grupo que entró, 66-cuentas.js); tCambio y tRobot: cuándo cambió algo y cuándo cambió el robot */
 function limpiarAvance(a) { a = a && typeof a === "object" ? a : {}; const q = { hechas: [], prog: {}, ench: a.ench && typeof a.ench === "object" ? limpiarEnch(a.ench, { sensores: 3 }) : null, sumo: RIVALES_S.map((r) => r.nombre).filter((n) => Array.isArray(a.sumo) && a.sumo.includes(n)) }; for (const m of MISIONES) { if (Array.isArray(a.hechas) && a.hechas.includes(m.id)) q.hechas.push(m.id); if (m.prog === "aparte" && a.prog && a.prog[m.id]) q.prog[m.id] = limpiarProg(a.prog[m.id]); }
-  for (const p of PRUEBAS_C) if (a.prog && a.prog[p.id]) q.prog[p.id] = limpiarProg(a.prog[p.id]); /* «Más robots» */
+  for (const p of PRUEBAS_C) if (a.prog && a.prog[p.id]) q.prog[p.id] = limpiarProg(a.prog[p.id]); 
+  if (a.prog && a.prog.c_estilo) q.prog.c_estilo = limpiaE(a.prog.c_estilo); /* «Más robots»: programas y estilo viajan con la cuenta */
   /* Aprende: lo contestado y ganado, y el programa y los cables de cada ejercicio */
   q.apr = limpiarApr(a.apr); q.cabs = {}; for (const e of EJERCICIOS) { if (e.prog === "aparte" && a.prog && a.prog[e.id]) q.prog[e.id] = limpiarProg(a.prog[e.id]); if (!e.cabFijo && a.cabs && Array.isArray(a.cabs[e.id])) q.cabs[e.id] = limpiarCables(a.cabs[e.id], e.robot.sensores, "l298", e.robot.dist); } return q; }
 /* Pone en uso un robot con su avance; lo que falta o está dañado queda como de fábrica */

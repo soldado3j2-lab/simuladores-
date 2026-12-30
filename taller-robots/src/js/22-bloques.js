@@ -37,7 +37,7 @@ function limpiarProg(p) {
     rep: (b, h) => ({ n: num(b.n, 1, 1000, 3), ...(b.v && b.v.k === "var" ? { v: { k: "var", name: limpiaNombre(b.v.name) } } : {}), body: lista(b.body, h) }),
     /* los de «Más robots» (46-carga.js) */
     linea: (b) => ({ h: ["cruce", "algo", "cuesta", "fin"].includes(b.h) ? b.h : "cruce" }), recto: (b) => ({ n: val(b.n, -200, 200) }), gira: (b) => ({ h: b.h === "izq" ? "izq" : "der", n: val(b.n, 0, 360) }),
-    pinza: (b) => ({ h: b.h === "abre" ? "abre" : "cierra" }), elev: (b) => ({ n: num(b.n, 0, 2, 0) }), mec: (b) => ({ h: ["agua", "alta", "baja", "vel", "fue"].includes(b.h) ? b.h : "agua" }), tolva: (b) => ({ h: b.h === "vuelca" ? "vuelca" : "recoge" }),
+    pinza: (b) => ({ h: b.h === "abre" ? "abre" : "cierra" }), elev: (b) => ({ n: num(b.n, 0, 2, 0) }), mec: (b) => ({ h: ["agua", "vel", "fue"].includes(b.h) ? b.h : "agua" }), tolva: (b) => ({ h: b.h === "vuelca" ? "vuelca" : "recoge" }),
     ifx(b, h) { const c = b.cond || {}, l = val(c.l, 0, 0, true); if (l.k === "num") { l.k = "dig"; l.pin = 2; delete l.n; } return { cond: l.k === "dig" ? { l, op: "==", r: { k: c.r && c.r.k === "baja" ? "baja" : "alta" } } : { l, op: OPS.includes(c.op) ? c.op : "==", r: val(c.r, -9999, 9999) }, then: lista(b.then, h), other: lista(b.other, h) }; },
     set(b) { const v = val(b.v, -9999, 9999, b.v && ["us", "col", "fue", "inc"].includes(b.v.k)); return { name: limpiaNombre(b.name), v }; },
     add: (b) => ({ name: limpiaNombre(b.name), n: num(b.n, -9999, 9999, 1) }),
