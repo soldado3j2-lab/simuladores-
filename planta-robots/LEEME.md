@@ -1,12 +1,13 @@
-# Planta de Robots
+# Equipos de Robots
 
-Plantas donde varios robots trabajan juntos. Cada robot tiene su Arduino, sus sensores y salidas con número de pin y su programa de bloques. Son seis plantas y 35 misiones, de 2 a 9 robots: la primera planta (banda y brazo, con cables), embotelladora, centro de paquetes, empacadora de banano, fábrica de autos y bodega automática (con avisos por la red).
+Robots distintos que trabajan juntos. Cada robot tiene su Arduino, sus sensores y salidas con número de pin y su programa de bloques. Hay un equipo, el de rescate después de un sismo (dron, perro, orugas, serpiente, médico y camilla), y seis plantas. En total son 43 misiones, de 2 a 9 robots. Las plantas: la primera planta (banda y brazo, con cables), embotelladora, centro de paquetes, empacadora de banano, fábrica de autos y bodega automática (con avisos por la red).
 
 | Archivo | Qué hay |
 |---|---|
 | `src/lenguaje.js` | los bloques, los tipos de sensor, cómo corre un programa y el código Arduino |
 | `src/planta.js` | la simulación de la primera planta |
 | `src/linea.js` | la simulación de las plantas grandes: bandas, máquinas, piezas y avisos |
+| `src/equipo.js`, `src/equipo3d.js` | la simulación y el dibujo de los equipos: robots que se mueven por un terreno. Cada aviso lleva el lugar desde donde se mandó |
 | `src/plantas.js` | cada planta grande: medidas, robots, sensores, avisos y qué se revisa |
 | `src/misiones.js` | las misiones: qué se programa, tiempos y pistas |
 | `src/mundo.js`, `src/linea3d.js`, `src/kit3d.js` | el dibujo 3D: primera planta, plantas grandes y lo que comparten |

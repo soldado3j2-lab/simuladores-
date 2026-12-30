@@ -1,9 +1,9 @@
 /* Las plantas grandes en 3D: una máquina por cada tipo de robot. Mira la simulación (linea.js) y nunca la cambia */
 import * as THREE from "three";
 import { K, X, caja, bq, cil, tubo, unir, lienzoDe, rotulo, soltar3d } from "./kit3d.js";
-import { PLANTAS } from "./plantas.js"; import { enBanda } from "./linea.js";
+import { PLANTAS } from "./plantas.js"; import { enBanda } from "./linea.js"; import { TONO } from "./equipo3d.js";
 export const PALETA = ["#1660C4", "#C2410C", "#7B3FB5", "#1E7A46", "#B0206A", "#0B7285", "#8A5A00", "#4A4F9E", "#B3261E"];
-export const colorDe = (planta, r) => PALETA[Object.keys(PLANTAS[planta].robots).indexOf(r) % PALETA.length];
+export const colorDe = (planta, r) => PLANTAS[planta].equipo ? TONO[r] : PALETA[Object.keys(PLANTAS[planta].robots).indexOf(r) % PALETA.length];
 const H = 1.2, L1 = 2.05, L2 = 2.15, HOMBRO = 2.05, MANO = 0.92, TINTE = { rojo: "#D8342B", azul: "#1F6FD6", verde: "#2E9E57", blanco: "#F7F6F2", naranja: "#F07A1A" }, ALTO = { botella: 1.25, paquete: 0.8, gajo: 0.4, caja: 0.7, auto: 1.3, motor: 0.6, rueda: 0.66, bulto: 0.8 };
 
 /* ---------- Piezas: cada una devuelve su grupo y cómo cambia con lo que le hicieron ---------- */

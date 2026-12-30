@@ -2,6 +2,13 @@
    s es la distancia desde el comienzo de la banda. puesto: cada cuánto sale una pieza. revisa(pieza, dónde) dice qué está mal, o nada. */
 const C6 = { rojo: "rojo", azul: "azul", verde: "verde", nada: "nada" };
 export const PLANTAS = {
+  /* Equipo: no hay bandas. lugares: los montones de escombros. sitio: dónde se para cada robot junto a ellos. mapa: qué hay en cada lugar. gente: gas, temperatura y peso de cada persona */
+  rescate: {
+    equipo: 1, nombre: "Rescate después del sismo", real: "En un rescate de verdad trabajan juntos drones, robots con patas, robots serpiente y robots con orugas. Cada uno llega a donde los otros no pueden.",
+    cosas: "personas", listo: "Persona a salvo", centro: [-3.2, 1.4, 29], arte: "rescate", avisos: { persona: "persona encontrada", aire: "aire limpio", viga: "viga arriba", fuera: "persona afuera", lista: "persona atendida", segura: "persona a salvo" },
+    lugares: [[-6.5, -5.5], [0, -5.5], [6.5, -5.5], [-6.5, 3], [0, 3], [6.5, 3]], pasillo: 4.5, cruce: -10.2, mapa: ["nada", "persona", "fuego", "persona", "nada", "persona"], gente: [[460, 33.5, 72], [90, 36.8, 31], [610, 34.2, 85]],
+    robots: { dron: { nombre: "Dron", tipo: "dron", vuela: 1, vel: 4.6, base: [-13.2, -7], sitio: [0, 0.6], carril: 0 }, perro: { nombre: "Perro", tipo: "perro", vel: 3.2, base: [-12.6, -3.6], sitio: [-2.6, 2.3], mira: -1.2, carril: -0.7 }, toro: { nombre: "Orugas", tipo: "toro", vel: 2.4, base: [-12.6, -1.2], sitio: [-0.9, 2.75], mira: -Math.PI / 2, carril: 0.1 }, serpiente: { nombre: "Serpiente", tipo: "serpiente", vel: 2.6, base: [-12.4, 1.2], sitio: [0.5, 2.6], mira: -Math.PI / 2, carril: 0.7 }, doc: { nombre: "Médico", tipo: "doc", vel: 2.5, base: [-12.4, 3.4], sitio: [2.0, 2.3], mira: Math.PI, carril: -0.3 }, camilla: { nombre: "Camilla", tipo: "camilla", vel: 3.2, base: [-12.2, 6.2], sitio: [1.9, 3.7], mira: Math.PI, carril: 0.4 } },
+  },
   agua: {
     nombre: "Embotelladora de agua", real: "En una embotelladora la botella se llena y se tapa casi en el mismo lugar, para que no entre polvo. Las líneas grandes llenan decenas de botellas a la vez.",
     cosas: "botellas", listo: "Botella lista", dice: { botella: "la botella" }, centro: [-1, 0, 13.5], arte: "agua", avisos: { puesto: "botella en su puesto", llena: "ya llené", tapada: "ya tapé" },

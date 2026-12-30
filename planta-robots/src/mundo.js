@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { COLOR, K, X, caja, bq, cil, tubo, unir, lienzoDe, rotulo, medirRotulos, soltar3d } from "./kit3d.js"; import { crearLinea3d } from "./linea3d.js";
+import { COLOR, K, X, caja, bq, cil, tubo, unir, lienzoDe, rotulo, medirRotulos, soltar3d } from "./kit3d.js"; import { crearLinea3d } from "./linea3d.js"; import { crearEquipo3d } from "./equipo3d.js";
 export { COLOR };
 import { M } from "./planta.js";
 const H = 1.2, R = 2.6, BX = 2.6, HOMBRO = 2.05, L1 = 2.05, L2 = 2.15, MANO = 0.92, PZ = 0.78, GAB = { banda: [-3.1, 2.75], brazo: [-0.15, 2.75] };
@@ -79,7 +79,7 @@ export function crearMundo(lienzo, alTocar) {
   let ancho = 0, alto = 0, lento = 0, calidad = Math.min(devicePixelRatio || 1, 1.5), portada = false;
   let quiere = null; function encuadrar(suave) {
     const asp = ancho / alto, an = portada && asp > 1.5 && !L3; let c = [an ? -2.6 : 1.0, 1.75, 0.9], w = 16.2, h = 6.6, s = portada ? [-0.36, 0.42, 1] : [-0.12, 0.58, 1];
-    if (L3) { const [x, z, a] = L3.centro; c = [x, 1.5, z]; w = a; h = Math.max(7.4, a * 0.4); s = [-0.1, 0.72, 1]; if (cerca && L3.robots[cerca]) { const q = L3.robots[cerca], g = q.g?.position; c = g ? [g.x, 1.8, g.z + q.dz * 0.4] : q.mira; w = q.p ? Math.min(a * 0.7, q.w + 2) : q.w + 3; h = 5.4; } }
+    if (L3) { const [x, z, a] = L3.centro; c = [x, 1.5, z]; w = a; h = Math.max(7.4, a * 0.4); s = [-0.1, 0.72, 1]; if (L3.movil && portada) { s = [-0.16, 0.5, 1]; if (asp > 1.5) { c[0] -= a * 0.16; w *= 1.08; h *= 0.9; } } if (cerca && L3.robots[cerca]) { const q = L3.robots[cerca], g = q.g?.position; c = g ? [g.x, 1.8, g.z + q.dz * 0.4] : q.mira; w = q.p ? Math.min(a * 0.7, q.w + 2) : q.w + 3; h = 5.4; } }
     const d = Math.max(w / asp, h) / 2 / Math.tan((cam.fov * Math.PI) / 360), n = Math.hypot(...s), D = d * (an ? 1.18 : 1) + 2.6; const p = new THREE.Vector3(...c.map((v, i) => v + (s[i] / n) * D)), t = new THREE.Vector3(...c); ctl.maxDistance = Math.max(38, D * 1.3); E.fog.near = Math.max(34, D + 14); E.fog.far = Math.max(62, D * 2 + 24); if (suave) quiere = { p, t }; else { quiere = null; cam.position.copy(p); ctl.target.copy(t); ctl.update(); }
     const S = sol.shadow.camera, A = L3 ? L3.centro[2] * 0.62 : 11; if (S.right !== A) { sol.target.position.set(L3 ? L3.centro[0] : 1, 0, L3 ? L3.centro[1] : 1); sol.position.copy(sol.target.position).add(new THREE.Vector3(-7, 13 + A * 0.3, 7)); Object.assign(S, { left: -A, right: A, top: A * 0.8, bottom: -A * 0.8, far: 60 }); S.updateProjectionMatrix(); }
   }
@@ -93,7 +93,7 @@ export function crearMundo(lienzo, alTocar) {
     gira.rotation.y = (giro * Math.PI) / 180; a1.rotation.z = hom; a2.rotation.z = Math.PI - b; mano.rotation.z = -(hom + Math.PI - b); dedos.forEach((q, i) => (q.position.x = (i ? 1 : -1) * (0.47 + (1 - pinza) * 0.12)));
   }
   function dibujar(dt) {
-    medir(); if (!ancho || !planta) return; const p = planta, s = p.sal, ahora = performance.now(); if (quiere) { const k = Math.min(1, dt * 5); cam.position.lerp(quiere.p, k); ctl.target.lerp(quiere.t, k); if (cam.position.distanceTo(quiere.p) < 0.05) quiere = null; } medirRotulos(rots, alto, cam.fov); if (L3) L3.dibujar(p, dt); else dibujarUno(p, s, dt); pinta(dt, ahora);
+    medir(); if (!ancho || !planta) return; const p = planta, s = p.sal, ahora = performance.now(); if (quiere) { const k = Math.min(1, dt * 5); cam.position.lerp(quiere.p, k); ctl.target.lerp(quiere.t, k); if (cam.position.distanceTo(quiere.p) < 0.05) quiere = null; } medirRotulos(rots, alto, cam.fov); if (L3) { const g = L3.movil && cerca && L3.robots[cerca].g.position, x = g?.x, z = g?.z; L3.dibujar(p, dt); if (g) { const d = new THREE.Vector3(g.x - x, 0, g.z - z); cam.position.add(d); ctl.target.add(d); if (quiere) { quiere.p.add(d); quiere.t.add(d); } } } else dibujarUno(p, s, dt); pinta(dt, ahora);
   }
   function dibujarUno(p, s, dt) {
     tela.offset.x = -((p.avance / 0.8) % 1);
@@ -112,5 +112,5 @@ export function crearMundo(lienzo, alTocar) {
   /* Rótulos de la primera planta: dónde está cada sensor */
   const A1 = { banda: { ini: [M.x0 + 0.62, H + 0.95, 0.8], fin: [0.12, H + 0.95, 0.8] }, brazo: { quieto: [BX, 0.95, 0.95], tiene: [BX - 0.9, 5.3, 0] } }, N1 = { banda: [-2.9, 0.62, 0.9], brazo: [BX + 0.9, 2.7, 0.4] };
   function rotular(D, sel, col) { for (const q of rot1) soltar3d(q); rot1 = []; if (L3) return void (rots = L3.rotular(D, sel, true)); rots = []; if (!sel) return; for (const [k, c] of Object.entries(A1[sel])) { const q = rotulo(D[sel].ent[k].n, "#FFFFFF", "#24272B", 14); q.position.set(...c); planta1.add(q); rots.push(q); } rot1 = rots; }
-  return { rotular, acercar(r) { cerca = r; if (ancho) encuadrar(true); }, usar(p) { const id = p.linea ? p.mi.planta : ""; if (id !== cual) { cual = id; L3?.soltar(); L3 = null; cerca = null; if (id) L3 = crearLinea3d(E, { MAT, pon, foco }, id); planta1.visible = !id; ancho = 0; } planta = p; if (L3) { L3.limpiar(); return; } enCola = ""; for (const v of vivas.values()) planta1.remove(v.g); vivas.clear(); tender(p.cables); const uno = p.mi.robots; gabinete.banda.visible = uno.includes("banda"); gabinete.brazo.visible = uno.includes("brazo"); }, tender, dibujar, poner(caja2, esPortada) { portada = esPortada; ancho = 0; caja2.prepend(lienzo); } };
+  return { rotular, acercar(r) { cerca = r; if (ancho) encuadrar(true); }, usar(p) { const id = p.linea ? p.mi.planta : ""; if (id !== cual) { cual = id; L3?.soltar(); L3 = null; cerca = null; if (id) L3 = (p.equipo ? crearEquipo3d : crearLinea3d)(E, { MAT, pon, foco }, id); planta1.visible = !id; ancho = 0; } planta = p; if (L3) { L3.limpiar(); return; } enCola = ""; for (const v of vivas.values()) planta1.remove(v.g); vivas.clear(); tender(p.cables); const uno = p.mi.robots; gabinete.banda.visible = uno.includes("banda"); gabinete.brazo.visible = uno.includes("brazo"); }, tender, dibujar, poner(caja2, esPortada) { portada = esPortada; ancho = 0; caja2.prepend(lienzo); } };
 }

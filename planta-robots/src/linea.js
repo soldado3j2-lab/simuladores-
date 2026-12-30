@@ -1,12 +1,15 @@
 /* El motor de las plantas grandes: bandas, estaciones, brazos, carritos y grúas que corren a la vez. No dibuja nada.
    Es liviano a propósito: nada de electrónica, cada robot es un programa que cede el turno (ver lenguaje.js) y una física de pocas cuentas.
    Pieza: { n, k (qué es), val, kg, h (lo que ya le hicieron), en: "banda|mano|carro|piso|sale|cae|dentro", b, s } */
-import { TIPOS, limpiarProg, dice, correr } from "./lenguaje.js"; import { PLANTAS } from "./plantas.js";
+import { TIPOS, limpiarProg, dice, correr } from "./lenguaje.js"; import { PLANTAS } from "./plantas.js"; import { Equipo } from "./equipo.js";
 export const DT = 0.02, VB = 1.6, JUNTO = 0.32; const VE = 0.17;
 const va = (x, m, v) => (Math.abs(m - x) <= v * DT ? m : x + Math.sign(m - x) * v * DT), giroA = (de, a) => { let d = (a - de) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
 export const enBanda = (B, s) => [B.x + (B.dx ?? 1) * s, B.z + (B.dz ?? 0) * s];
 /* ---------- Qué mide, qué enciende y qué órdenes conoce cada tipo de robot ---------- */
+const LUGAR = (f) => ({ n: "ir al lugar", f: f + ".ir", p: { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", aviso: "del aviso", cuenta: "que dice el contador", base: "de la base" } });
 const FAB = {
+  dron: () => ({ ent: [["cam", "cam", { persona: "una persona", fuego: "fuego", nada: "nada" }]], sal: [["agua", "Electroválvula"]], ord: { ir: { ...LUGAR("dron"), n: "volar al lugar" } } }), perro: () => ({ ent: [["gas", "gas"]], sal: [["vent", "Ventilador"]], ord: { ir: LUGAR("perro"), baliza: { n: "dejar una baliza", f: "perro.baliza" } } }), toro: () => ({ ent: [["arriba", "fc"], ["abajo", "fc"]], sal: [["gato", "Gato hidráulico"]], ord: { ir: LUGAR("orugas") } }),
+  serpiente: () => ({ ent: [["con", "con"]], sal: [["correa", "Correa"]], ord: { ir: LUGAR("serpiente"), entra: { n: "entrar a los escombros", f: "serpiente.entrar" }, sale: { n: "salir de los escombros", f: "serpiente.salir" } } }), doc: () => ({ ent: [["tem", "tem"]], sal: [["manta", "Manta térmica"], ["suero", "Bomba"]], ord: { ir: LUGAR("medico") } }), camilla: () => ({ ent: [["kg", "kg"]], sal: [["plat", "Plataforma"]], ord: { ir: LUGAR("camilla") } }),
   banda: (q) => ({ ent: q.ir.map((s, i) => ["ir" + i, "ir"]), sal: [["motor", "Motor"]] }), valvula: () => ({ ent: [["ir", "ir"], ["cau", "cau"]], sal: [["valvula", "Electroválvula"]] }), bomba: () => ({ ent: [["us", "us"]], sal: [["bomba", "Bomba"]] }),
   piston: () => ({ ent: [["arriba", "fc"], ["abajo", "fc"], ["ir", "ir"]], sal: [["piston", "Pistón"]] }), spray: (q) => ({ ent: [["ir", "ir"], ...(q.ve ? [["cam", "cam", q.ve]] : [])], sal: q.usa.map((u, i) => ["u" + i, u.n]) }), horno: () => ({ ent: [["ir", "ir"], ["tem", "tem"]], sal: [["calor", "Relé"]] }),
   empuja: () => ({ ent: [["ir", "ir"], ["fuera", "fc"]], sal: [["piston", "Pistón"]] }), camara: (q) => ({ ent: [["ir", "ir"], ["cam", "cam", q.ve], ...(q.kg ? [["kg", "kg"]] : [])], sal: [["led", "LED"]] }),
@@ -105,4 +108,6 @@ export class Linea {
     else if (this.t >= this.mi.tiempo) this.aviso("falla", `Se acabó el tiempo con ${this.entregadas} de ${this.mi.piezas}. Mira en qué paso está cada robot y quién pierde tiempo.`);
   }
 }
-export function corridaLinea(mi, progs) { const p = new Linea(mi, progs); while (!p.fin) p.paso(); return p; }
+/* Una planta o un equipo: se usan igual */
+export const crearSim = (mi, progs, defs) => (PLANTAS[mi.planta].equipo ? new Equipo(mi, progs, defs || (CAL[mi.planta] ??= defsDe(mi.planta))) : new Linea(mi, progs, null, defs));
+export function corridaLinea(mi, progs) { const p = crearSim(mi, progs); while (!p.fin) p.paso(); return p; }
