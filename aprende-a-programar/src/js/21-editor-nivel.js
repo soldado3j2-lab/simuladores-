@@ -222,7 +222,7 @@ const lvReto=Object.create(lvCrea,{
 function retoAbrir(d){ RETO.d=d; openLevel(lvReto,-1); }
 function retoGanado(title){
   const seg=Math.round(lt/60);
-  modal(`<h3>${title}</h3><p>🎯 ¡Superaste el reto de tu compañero en <b>${seg} s</b>! 🎉</p><p>Cuéntale tu tiempo, o crea tu propio nivel y rétalo tú.</p>`,
+  modal(`<h3>${title}</h3><p>🎯 ¡Superaste el reto de tu compañero en <b>${seg} s</b>! 🎉</p>${typeof vidasGano==='function'?vidasGano(false):''}<p>Cuéntale tu tiempo, o crea tu propio nivel y rétalo tú.</p>`,
     [['Jugar otra vez','pill',()=>{closeModal(); stopGame();}],['🛠️ Crear mi nivel','big',()=>{closeModal(); openLevel(lvCrea,GL().indexOf(lvCrea));}]]);
 }
 // abrir «Tu propio nivel» abre lvMio (con su mundo y tamaño); en el mapa de Code Island el botón 🧪 lleva aquí
