@@ -189,8 +189,8 @@ function puertasSenal(){
         ctx.strokeStyle='#f2c230'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(cx,ly-4,7,Math.PI,0); ctx.stroke();
         ctx.fillStyle='#f2c230'; rr(cx-11,ly-4,22,17,4); ctx.fill(); ctx.strokeStyle='#3B2618'; ctx.lineWidth=2; rr(cx-11,ly-4,22,17,4); ctx.stroke();
         ctx.fillStyle='#3B2618'; circ(cx,ly+2,2.6); ctx.fill(); ctx.fillRect(cx-1,ly+2,2,6); ctx.restore();
-        const by=y-(n>=2?32:34); cajaPapel(cx-20,by,40,28,9);
-        if(!drawSpr('key',cx-15,by-1,30,30)){ ctx.font='800 14px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#b8860b'; ctx.fillText('llave',cx,by+19); }
+        const by=y-(n>=2?32:34); cajaPapel(cx-24,by-8,48,36,10);
+        if(!drawSpr('key',cx-27,by-17,54,54)){ ctx.font='800 14px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillStyle='#b8860b'; ctx.fillText('llave',cx,by+19); }
       } else { const h=(n>=2?2:Math.max(1,n))*T, top=y+n*T-Math.max(2*T,h), b=Math.sin(frame*0.08)*2.5, a=0.45+0.3*Math.sin(frame*0.1);
         ctx.save(); ctx.strokeStyle=`rgba(191,90,242,${a})`; ctx.lineWidth=5; rr(x+2,top+2,T-4,y+n*T-top-2,12); ctx.stroke(); ctx.restore();
         const bw=78, bx=cx-bw/2, by=top-34+b;   // globo de diálogo con colita

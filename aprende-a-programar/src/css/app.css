@@ -746,7 +746,7 @@ body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""
   #level[data-juego=robo] #lvBack::before{content:"← Mapa";font-size:13.5px}
   #level[data-juego=robo] #btnHint,#level[data-juego=robo] #btnAvSolo{font-size:0!important;min-width:40px}
   #level[data-juego=robo] #btnHint::before{content:"💡";font-size:16px}
-  #level[data-juego=robo] #btnAvSolo::before{content:"❤️";font-size:16px}
+  #level[data-juego=robo] #btnAvSolo::before{content:"🏆";font-size:16px}
   #level[data-juego=robo] .topbar .play{min-width:0;padding:8px 14px 10px;margin-left:auto;font-size:16px}
   #level[data-juego=robo] .gamecol{padding:10px 10px 8px}
   #level[data-juego=robo] .legend{display:none}
@@ -1398,3 +1398,7 @@ body.iconos .blk,body.iconos .rep{font-family:'Baloo 2',"Segoe UI",Roboto,Helvet
 .rm-isla em{width:32px;height:32px;top:-4px;right:3px;font-size:19px}
 /* inicio: los cuatro botones en dos filas parejas */
 body:not(.cel) .rm-mas{display:grid;grid-template-columns:1fr 1fr;width:min(420px,100%)}
+
+/* vidas usadas (52-vidas.js) */
+.gana-vidas{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;margin:8px 0}
+.ow-vidas{margin:4px 0 8px;font-size:15px}
