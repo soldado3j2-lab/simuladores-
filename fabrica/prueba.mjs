@@ -185,7 +185,7 @@ const PARTES = {
   },
   async avanzado(p, ok) {
     await p.evaluate(() => { for (const q of __fabrica.PASOS) if (q.zona < 20) __fabrica.av.hechos[q.id] = 1; });
-    await p.evaluate(() => __fabrica.pag.mundo(6)); ok(await p.locator("#caminos .tituloPro").count() === 5, "cada zona separa su nivel avanzado"); await entra(p, "20n3");
+    await p.evaluate(() => __fabrica.pag.mundo(6)); ok(await p.locator("#caminos .tituloPro", { hasText: "Nivel avanzado" }).count() === 5 && await p.locator("#caminos .tituloPro", { hasText: "fábrica de verdad" }).count() === 1, "cada zona separa su nivel avanzado"); await entra(p, "20n3");
     ok((await p.textContent("#tarjeta .z")).includes("Avanzado") && await p.locator('#paleta [data-a="tomar"]').count() === 0 && await p.locator('#paleta [data-a="pin1"]').count() === 1, "solo salen los bloques de prender y apagar");
     const n = await p.locator("#programa > .lista > .b").count(); await p.click(`[data-b="${n - 3}"]`, { position: { x: 6, y: 6 } }); await p.click('#paleta [data-a="pin0"]'); await p.locator(`[data-b="${n - 2}"] [data-k="p"]`).selectOption("baja");
     await p.click("#verCod"); const c = await p.textContent("#cpp"); ok(c.includes("const int MOTOR_QUE_BAJA = ") && c.includes("digitalWrite(MOTOR_QUE_BAJA, LOW);"), "el bloque nuevo se vuelve digitalWrite, con su pin arriba"); await foto(p, "avanzado");
