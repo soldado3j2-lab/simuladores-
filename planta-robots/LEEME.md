@@ -1,6 +1,6 @@
 # Equipos de Robots
 
-Robots distintos que trabajan juntos. Cada robot tiene su Arduino, sus sensores y salidas con número de pin y su programa de bloques. Hay cuatro equipos, todos para prevenir o atender desastres naturales: rescate después de un sismo (6 robots), bosque sin incendios (5), la ciudad y el río (5) y alerta de tsunami (5). Después van seis plantas. En total son 64 misiones, de 2 a 9 robots. Las plantas: la primera planta (banda y brazo, con cables), embotelladora, centro de paquetes, empacadora de banano, fábrica de autos y bodega automática (con avisos por la red).
+Robots distintos que trabajan juntos. Cada robot tiene su Arduino, sus sensores y salidas con número de pin y su programa de bloques. Hay siete equipos, todos para prevenir o atender desastres naturales: rescate después de un sismo (6 robots), bosque sin incendios, la ciudad y el río, alerta de tsunami, vigilar el volcán, frenar el deslave y contra la sequía (5 cada uno). Los robots se ven como maquinaria real, no como animales. Después van seis plantas. En total son 85 misiones, de 2 a 9 robots. Las plantas: la primera planta (banda y brazo, con cables), embotelladora, centro de paquetes, empacadora de banano, fábrica de autos y bodega automática (con avisos por la red).
 
 | Archivo | Qué hay |
 |---|---|
@@ -8,7 +8,8 @@ Robots distintos que trabajan juntos. Cada robot tiene su Arduino, sus sensores 
 | `src/planta.js` | la simulación de la primera planta |
 | `src/linea.js` | la simulación de las plantas grandes: bandas, máquinas, piezas y avisos |
 | `src/equipo.js`, `src/equipo3d.js` | la simulación y el dibujo de los equipos: robots que se mueven por un terreno. Cada aviso lleva el lugar desde donde se mandó |
-| `src/prevenir.js`, `src/prevenir3d.js` | los equipos del bosque, el río y el mar. Cada clase define `zona`, `lee`, `alIr`, `alAvisar` y `fis`; el dibujo de cada uno está en `ESC` |
+| `src/prevenir.js`, `src/tierra.js` | la simulación de los otros seis equipos. Cada clase define `zona`, `lee`, `alIr`, `alAvisar` y `fis` |
+| `src/prevenir3d.js`, `src/escenas/` | su dibujo, un archivo por equipo. `escenas/comun.js` tiene las piezas para armar robots: orugas, llantas, brazos, rotores |
 | `src/marco3d.js` | lo que comparten los equipos en 3D y el color de cada robot (`TONO`) |
 | `src/plantas.js` | cada planta grande: medidas, robots, sensores, avisos y qué se revisa |
 | `src/misiones.js` | las misiones: qué se programa, tiempos y pistas |

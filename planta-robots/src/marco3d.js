@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { X, bq, K, lienzoDe, rotulo, soltar3d } from "./kit3d.js"; import { PLANTAS } from "./plantas.js";
 /* Color de cada robot, igual en el rótulo, el tablero y el editor (contraste mayor a 4,5 con blanco) */
-export const TONO = { dron: "#1660C4", perro: "#B45309", toro: "#8A5A00", serpiente: "#1E7A46", doc: "#0B7285", camilla: "#B3261E", globo: "#B3261E", elefante: "#3F6485", rodillo: "#8A5A00", topo: "#7A4B2A", mono: "#1E7A46", ave: "#1660C4", cangrejo: "#B3261E", rana: "#2F7A1F", castor: "#8A4B14", esfera: "#6A3FB0", manta: "#3C4C8C", sub: "#8A5A00", barco: "#B3261E", pulpo: "#8E3A9E", tortuga: "#1E7A46" };
+export const TONO = { dron: "#1660C4", perro: "#B45309", toro: "#8A5A00", serpiente: "#1E7A46", doc: "#0B7285", camilla: "#B3261E", dirigible: "#3F5668", bombero: "#B3261E", barredora: "#8A5A00", zanjadora: "#9A4A12", trepador: "#1E6B4A", avion: "#1660C4", excavadora: "#8A5A00", anfibio: "#0B7285", constructor: "#A8430E", esfera: "#4A4F57", planeador: "#8A5A00", sub: "#3C4C8C", barco: "#B3261E", rov: "#A8430E", catamaran: "#0B7285", heli: "#1660C4", hexapodo: "#A8430E", perforador: "#5B4A8A", instalador: "#0B7285", bus: "#1E7A46", cuadrupedo: "#4A4F57", drenador: "#1660C4", anclador: "#A8430E", escalador: "#B3261E", sembrador: "#2F7A1F", ala: "#3C4C8C", pozo: "#8A5A00", montador: "#0B7285", tractor: "#1E7A46", regador: "#1660C4" };
 export const esf = (r, n = 18) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7));
 export function marco(E, { pon }, planta) {
   const P = PLANTAS[planta], raiz = new THREE.Group(), robots = {}, mueve = {}, ancla = {}; E.add(raiz);
