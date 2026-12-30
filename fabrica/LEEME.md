@@ -91,7 +91,7 @@ línea hasta la tarima y los programas de `soluciones.json`:
 Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
 **Mecanismos reales:** cada fábrica recibe, trata, muele y envasa con la máquina que usa una fábrica de verdad (noria, tostador de tambor, molino de rodillos, tina a vapor…). Los nombres por fábrica están en `CAMBIOS` de `datos.js` y las formas en `modelos.js`; en leche, en `leche.js` (reglas y acciones), `leccionesLeche.js` y `modelosLeche.js`.
 
-**Pasos extra (opcionales):** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Sus ejercicios (`2p1`, `2p2`…) no cierran el paso a nadie.
+**Procesos de verdad:** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Cada máquina tiene un solo ejercicio (`2p2`, `2p4`, `5p2`…), después del medio de su zona.
 
 | Fábrica | Máquina | Qué se controla | Vale |
 |---|---|---|---|
@@ -157,7 +157,7 @@ por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de 
 Es el mismo orden de Code Island: **Inicio → Mapa → Fábrica (sus ejercicios) → Ejercicio**. Mi fábrica se abre desde Inicio o desde el mapa.
 
 - Arriba a la izquierda hay **un solo botón «←»**, que dice a dónde regresa: «← Juegos», «← Inicio», «← Mapa», «← Ejercicios».
-- Junto al botón dice dónde está: «Fábrica de café · Zona 2, Ejercicio 3 de 9».
+- Junto al botón dice dónde está: «Fábrica de café · Zona 2, Ejercicio 3 de 5».
 - En Inicio, el mapa y la lista: Esc regresa, las flechas cambian de parada o de ejercicio y Enter entra.
 - Cada lugar tiene su dirección (`#mapa`, `#fabrica-2`, `#ejercicio-3a`, `#mi-fabrica`): sirven «atrás» del navegador, recargar y pasar el enlace de un ejercicio. Si ese ejercicio sigue cerrado, se muestra su fábrica.
 
@@ -184,7 +184,7 @@ Los pines son del juego: la placa real que se conecta es la del kit.
 Las cinco máquinas de la fábrica de enlatados (almacén, llenado, tapado, revisión y brazo por coordenadas) se pueden programar **motor por motor**: se prende
 un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `digitalRead` con el nombre de cada pin.
 
-- **Dónde está:** al final de cada zona de enlatados. Es opcional: no hace falta para pasar de zona ni para el diploma.
+- **Dónde está:** en los últimos ejercicios de cada zona de enlatados. Es opcional: no hace falta para pasar de zona ni para el diploma.
 - **Averías nuevas:** un motor que sigue empujando contra el tope, los dos sentidos prendidos a la vez, una pinza que se mueve abajo o un pistón que choca con la lata.
 - **En la fábrica propia:** al ganar el ejercicio medio, la máquina muestra «Normal / Avanzado». Guarda los dos programas por separado.
 - **Por qué conviene:** varios motores pueden moverse a la vez. Con las soluciones del profesor, la misma línea gana cerca de un 33 % más.
@@ -199,7 +199,7 @@ un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `di
 - **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6; enlatados, $5 o $2).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
-- **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
+- **Zonas:** tienen 5 ejercicios como máximo, del más fácil al más difícil, y ninguno repite al anterior. El primero explica la idea y ya hay que cambiar algo; el último es un reto. Se pasan con todos menos los opcionales (★ y avanzados). Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
 - **Velocidad:** todo lo repetido se dibuja con mallas instanciadas. Si va lento, la imagen baja sola de calidad (sombras, resolución y adornos pequeños).
   **Para medir una PC:** abre `index.html#velocidad`; llena el galpón con 176 módulos y a los 20 segundos dice los cuadros por segundo.
 
