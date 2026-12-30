@@ -38,6 +38,7 @@ function limpiarProg(p) {
   const condS = (c) => { c = c && typeof c === "object" ? c : {}; const [l, op, r] = lado1(c.l, c.op, c.r), R = { l, op, r }; if (c.y === "y" || c.y === "o") { const [l2, op2, r2] = lado1(c.l2, c.op2, c.r2); Object.assign(R, { y: c.y, l2, op2, r2 }); } return R; }, bajo = esBajo(p.rob), de = (T, v, x) => (typeof v === "string" && Object.hasOwn(T, v) ? v : x);
   const HACER = {
     serv: (b) => ({ s: de(SERV_O, b.s, "bandeja"), n: val(b.n, 0, 180) }), vuelta: (b) => ({ n: val(b.n, -8192, 8192) }), pone: (b) => ({ s: de(PONE_O, b.s, "timbre"), v: b.v ? 1 : 0 }), luz: (b) => ({ h: de(LUZ_O, b.h, "rojo") }), lcd: (b) => ({ f: b.f ? 1 : 0, t: String(b.t ?? "").replace(/[^\p{L}\p{N} ]/gu, "").slice(0, 10), v: val(b.v, -9999, 9999, true) }),
+    motor: (b) => ({ s: de(MOT_O, b.s, "carro"), n: val(b.n, -255, 255) }),
     calc: (b) => ({ name: limpiaNombre(b.name), a: val(b.a, -9999, 9999, b.a && b.a.k === "sen"), op: ["+", "-", "*", "/"].includes(b.op) ? b.op : "+", b: val(b.b, -9999, 9999, b.b && b.b.k === "sen") }),
     hasta: (b, h) => ({ cond: condS(b.cond), body: lista(b.body, h) }), usa: (b) => ({ name: limpiaNombre(b.name) }),
     mover: (b) => ({ i: val(b.i, -255, 255), d: val(b.d, -255, 255) }),

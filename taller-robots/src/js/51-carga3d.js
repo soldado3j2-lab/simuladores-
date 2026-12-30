@@ -3,7 +3,7 @@
    Lo que se mueve: 0 a 3 ruedas · e carro del elevador · p y P dedos · t rodillo · v balde · w chorro · x carga. Cada cosa n lleva «c{k}_{n}». */
 const DUENO_C = { 0: "motores", 1: "motores", 2: "motores", 3: "motores", e: "elevador", p: "pinza", P: "pinza", t: "rodillo", v: "balde", w: "bomba", x: "base" };
 const OSC_C = { c: "#22262E", br: 0.3 }, AZUL_C = { c: "#2E6FCE", br: 0.4 }, AMA_C = { c: "#F5C518", br: 0.35 }, VERDE_C = { c: "#0B7F8E", br: 0.4 };
-const movilesC = (rob) => ({ grua: ["e", "p", "P"], volqueta: ["t", "v"], bombero: ["w"], todoterreno: ["x"], ...MOVIL_O })[rob].concat(["0", "1", "2", "3"]);
+const movilesC = (rob) => ({ grua: ["e", "p", "P"], volqueta: ["t", "v"], bombero: ["w"], todoterreno: ["x"], ...MOVIL_O })[rob].concat(ROBOTS_C[rob].inv ? [] : ["0", "1", "2", "3"]);
 const radioC = (rob) => (rob === "todoterreno" ? 4.4 : 3.3);
 /* ---------- Estilo ---------- */
 function aroC(M, tipo, a) {
@@ -40,6 +40,7 @@ function caraC(M, E, x, z) {
 }
 /* gr(parte) dice en qué grupo va lo fijo; mv(clave), en cuál lo que se mueve; hay(parte) si se dibuja */
 function dibujaC(M, r, gr, mv, hay) {
+  if (ROBOTS_C[r.rob].inv) return dibujaI(M, r, gr, mv, hay);
   const rob = r.rob, pinta = { c: r.color, br: 0.35 }, dos = (f) => { f(1); f(-1); }, E = limpiaE(r.est), NAR_C = { c: E.mec, br: 0.4 }, ARO = { c: E.aro, br: 0.35 }, R = radioC(rob), z0 = R + 1.2, zt = z0 + 4.4, parte = (p, f) => { if (hay(p)) { M.g = gr(p); f(); } }, mueve = (k, f) => { if (movilesC(rob).includes(k) && hay(DUENO_C[k])) { M.g = mv(k); f(); } };
   const equi = rob === "equilibrista", rec = redondear([[10.6, 5, 1.6], [-10.4, 5, 1.6], [-10.4, -5, 1.6], [10.6, -5, 1.6]]);
   parte("base", () => { M.placa(rec, [], "xy", [0, 0, z0], 0.6, pinta); M.placa(rec, [ranura(-7, 0, -9, 0, 1.2, 1)], "xy", [0, 0, zt - 0.5], 0.5, pinta); for (const x of [8.6, -8.8]) dos((s) => M.cil(0.35, 3.4, "z", [x, s * 3.9, z0 + 0.6], ORO, 8)); estiloC(M, equi ? { ...E, arriba: "nada", num: 0, luz: "" } : E, rob, zt); });
@@ -87,21 +88,22 @@ function escenaCarga(L) {
     dos2((s) => { M.caja([0, s * (H / 2 + 1), -4], [W + 4, 2, 6], marco); M.caja([s * (W / 2 + 1), 0, -4], [2, H, 6], marco); });
     /* Cuestas: una cuña con su raya encima */
     for (const l of c.lomas) { const T = [[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]]; M.placa(T, [], "xz", [0, 13, 0], 26, { c: "#9aa7b5", br: 0.15 }, "#7d8b9b"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.12], [l.x + l.w, 0.02]], [], "xz", [0, 1, 0], 2, raya, "#15171B"); dos2((s) => { for (const q of [0.3, 0.6]) for (const m of [1, -1]) M.placa([[l.x + m * l.w * q - 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) - 0.6], [l.x + m * l.w * q + 0.5, l.h * (1 - q) + 0.35], [l.x + m * l.w * q - 0.5, l.h * (1 - q) + 0.35]], [], "xz", [0, s * 7 + 4, 0], 8, { c: "#FFFFFF", br: 0.1, sin: true }); }); }
-    if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
+    if (c.pr.inv) mesaI(M, c, dos); else if (c.pr.atl) mesaA(M, c, raya); else if (c.bajo) circuitoC(M, c, raya); else for (const y of F) M.caja([0, y, 0], [122, 2, 0.08], raya); if (!c.bajo && F.length > 1) for (const x of COLS_C) M.caja([x, 0, 0], [2, 62, 0.07], raya);
     if (!c.bajo) { const aros = [[-60, "#FF9130", "#FFE8D0"], ...(c.ida >= 0 ? [[60, "#1f7a4d", "#CDEBD8"]] : [])]; for (const [x, a, b] of aros) { for (const [q, col, z] of [[14, a, 0.02], [12.6, b, 0.04]]) M.cil(q, 0.04, "z", [x, 0, z], { c: col, br: 0.1, sin: true }, 32); M.caja([x, 0, 0.09], [28, 2, 0.05], raya); } }
     if (!c.bajo && F.length > 1) for (const q of c.pr.id === "c_fuego" ? c.cosas : COLS_C.map((x) => ({ x, y: 30 + AGARRE }))) dos2((s) => { const a = c.pr.id === "c_fuego" ? 6.6 : 5.4; M.caja([q.x + s * a, q.y, 0], [0.5, a * 2 + 0.5, 0.06], { c: "#5D6C80", sin: true }); M.caja([q.x, q.y + s * a, 0], [a * 2 + 0.5, 0.5, 0.06], { c: "#5D6C80", sin: true }); });
-    if (!c.pr.atl) for (const z of c.zonas) {
+    if (!c.pr.atl && !c.pr.inv) for (const z of c.zonas) {
       const co = Math.cos(z.a), s = Math.sin(z.a), P = (u, v, h) => [z.x + co * u - s * v, z.y + s * u + co * v, h], T = (a, b, h) => (Math.abs(co) > 0.5 ? [a, b, h] : [b, a, h]);
       if (z.repisa) { const m = { c: "#D9B07A", br: 0.12, tex: "madera" }, g = { c: "#4d6079", br: 0.4 }; for (const u of [-7, 7]) for (const v of [-15.6, 15.6]) M.caja(P(u, v, 0), T(1.2, 1.2, 35), g); for (const [n, col] of [[1, 2], [2, 3]]) { M.caja(P(0, 0, ALTO_C[n] - 1), T(16, 32, 1), m); M.caja(P(-8.1, 0, ALTO_C[n] - 2.2), T(0.5, 32, 2.4), { c: COLOR_C[col][1], br: 0.3 }); for (let i = 0; i < col; i++) M.caja(P(-8.4, (i - (col - 1) / 2) * 2, ALTO_C[n] - 1.9), T(0.2, 0.9, 1.8), { c: "#FFFFFF" }); } M.caja(P(7.4, 0, 34), T(1, 32, 1.2), g); }
       else { const col = z.col ? COLOR_C[z.col][1] : "#FF9130", e = { c: col, br: 0.3 }; M.caja(P(0, 0, 0), T(18, 25, 0.5), e); for (const v of [-12.4, 12.4]) M.caja(P(0, v, 0), T(18, 0.9, 5), e); M.caja(P(8.6, 0, 0), T(0.9, 25, 5), e); for (let i = 0; i < z.col; i++) M.caja(P(-7.6, (i - (z.col - 1) / 2) * 2.4, 0.5), T(1.8, 1, 0.1), { c: "#FFFFFF" }); }
     }
-    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos)) cosaC(M, q, id); });
+    M.d = [0, 0, 0]; c.cosas.forEach((q, n) => { const id = `c${k}_${n}`; M.g = id; grupos[id] = [0, 0, 0]; if (q.fuego) grupos[id + "f"] = [0, 0, 0]; if (!cosaO(M, q, id, grupos) && !cosaA(M, q, id, grupos) && !cosaI(M, q)) cosaC(M, q, id); });
     grupos["r" + k] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_" + k] = [0, 0, 0]; dibujaC(M, c.r, () => "r" + k, (g) => g + "_" + k, (p) => c.tiene.has(p)); M.g = undefined;
   });
-  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: -Math.PI / 2, pitch: dos ? 1 : 0.92, dist: 230, centro: [0, dos ? -6 : L[0].bajo ? -16 : -4, 0] }, objetos: O, grupos, tope: 480 };
+  O.push(...M.objetos()); return { tam: [W, dos ? H * 2 + 12 : H], camara: { yaw: dos && L[0].pr.id === "i_arbol" ? -Math.PI / 2 + 0.4 : -Math.PI / 2, pitch: L[0].pr.inv ? 0.62 : dos ? 1 : 0.92, dist: L[0].pr.id === "i_arbol" ? 200 : 230, centro: [0, dos ? -6 : L[0].pr.inv ? 0 : L[0].bajo ? -16 : -4, L[0].pr.inv ? 16 : 0] }, objetos: O, grupos, tope: 480 };
 }
 /* Pone lo que se mueve. En Armar, dz(parte) levanta la parte que está cayendo a su lugar (null: todavía no está) */
 function colocarCarga(m, c, k, dz = () => 0) {
+  if (c.R.inv) return colocarI(m, c, k, dz);
   const rob = c.r.rob, y0 = c.oy, a = c.a % PI2, ca = Math.cos(a), sa = Math.sin(a), B = c.h || 0, cp = Math.cos(c.pitch), sp = Math.sin(c.pitch);
   const pon = (g, u, v, w, ry = 0, o = {}) => { const id = g + "_" + k, d = dz(DUENO_C[g]), x = u * cp - w * sp, z = u * sp + w * cp; if (d === null) return m.grupo(id, { ver: 0 }); m.grupo(id, { x: c.x + ca * x - sa * v, y: c.y + y0 + sa * x + ca * v, z: B + z + d, rz: a, ry: ry - c.pitch, ver: 1, ...o }); };
   for (const p of c.partesG || [null]) { const d = p ? dz(p) : 0, id = p ? `q${k}_${p}` : "r" + k; m.grupo(id, { x: c.x, y: c.y + y0, z: B + (d || 0), rz: a, ry: -c.pitch, ver: d === null ? 0 : 1 }); } if (c.partesG && rob === "grua" && dz("color") !== null) m.grupo(`q${k}_color`, { z: c.alto + dz("color") });
@@ -116,10 +118,12 @@ function colocarCarga(m, c, k, dz = () => 0) {
   });
   m.encender((c.partesG ? `q${k}_arduino` : "r" + k) + "led", c.tiene.has("bateria") && c.tiene.has("arduino") ? 1 : 0);
 }
+const camaraI = (r) => ({ garza: { yaw: 0.75, pitch: 0.3, dist: 95, centro: [0, 0, 18] }, pulpo: { yaw: -0.9, pitch: 0.32, dist: 140, centro: [0, 0, 26] }, submarino: { yaw: -0.8, pitch: 0.3, dist: 76, centro: [0, 0, 14] }, koala: { yaw: -1.15, pitch: 0.26, dist: 72, centro: [0, 0, 12] } })[r];
 /* Armar: el robot en la base de corte, cada parte en su grupo, y lo que siente cada sensor dibujado como un haz */
 function escenaArmar(c) {
-  const O = baseCorte(0, 10, 14), grupos = {}, M = new Modelo(true); for (const p of c.R.partes) grupos["q0_" + p] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_0"] = [0, 0, 0]; M.g = undefined; M.caja([6, 0, 0.12], [44, 2, 0.06], { c: "#15171B", br: 0, sin: true });
+  const O = baseCorte(0, 10, 14), grupos = {}, M = new Modelo(true); for (const p of c.R.partes) grupos["q0_" + p] = [0, 0, 0]; for (const g of movilesC(c.r.rob)) grupos[g + "_0"] = [0, 0, 0]; M.g = undefined; if (!c.R.inv) M.caja([6, 0, 0.12], [44, 2, 0.06], { c: "#15171B", br: 0, sin: true });
   dibujaC(M, c.r, (p) => "q0_" + p, (g) => g + "_0", (p) => c.R.partes.includes(p));
+  if (c.R.inv) { O.push(...M.objetos()); return { tam: [90, 70], camara: camaraI(c.r.rob), objetos: O, grupos }; }
   const haz = (p, x, z, largo, an, col) => { M.g = "h_" + p; grupos[M.g] = [0, 0, 0]; M.placa([[x, -0.4], [x + largo, -an], [x + largo, an], [x, 0.4]], [], "xy", [0, 0, z], 0.12, { c: col, br: 1, a: 0.45, sin: true }); }, R = radioC(c.r.rob); haz("dist", 12, R + 4, 26, 7, "#7CE0B0"); haz("color", 15, 6.8, 9, 3.4, "#FFFFFF"); haz("llama", 12, R + 9, 24, 8, "#FF9130"); if (c.R.partes.includes("lado")) { M.g = "h_lado"; grupos.h_lado = [0, 0, 0]; M.placa([[-0.4, -7.4], [-7, -30], [7, -30], [0.4, -7.4]], [], "xy", [0, 0, R + 3.9], 0.12, { c: "#7CE0B0", br: 1, a: 0.45, sin: true }); } M.g = "h_linea"; grupos.h_linea = [0, 0, 0]; dos2((s) => M.torno([[0.3, 2.6], [1.5, 0]].reverse(), 12, "z", [9.4, s * 2, 0.2], { c: "#7CB8FF", br: 1, a: 0.5, sin: true }));
   O.push(...M.objetos()); return { tam: [90, 70], camara: { yaw: 0.75, pitch: 0.45, dist: c.r.rob === "grua" || c.r.rob === "brazo" ? 88 : c.r.rob === "jardinero" ? 82 : 70, centro: [4, 0, c.r.rob === "grua" || c.r.rob === "brazo" ? 13 : 7] }, objetos: O, grupos };
 }
