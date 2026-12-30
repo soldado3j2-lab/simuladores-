@@ -4,13 +4,13 @@ import { createServer } from "node:http"; import { readFileSync } from "node:fs"
 const req = createRequire(import.meta.url); let pw; try { pw = req("playwright"); } catch { pw = req(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim() + "/playwright"); }
 const TIPOS = { html: "text/html", webp: "image/webp", woff2: "font/woff2" }, sirve = createServer((q, r) => { try { const f = new URL(".." + decodeURIComponent(q.url.split("?")[0]).replace(/\/$/, "/index.html"), import.meta.url); const d = readFileSync(f); r.writeHead(200, { "content-type": TIPOS[f.pathname.split(".").pop()] || "text/plain" }); r.end(d); } catch { r.writeHead(404); r.end(); } });
 await new Promise((r) => sirve.listen(0, "127.0.0.1", r)); const D = `http://127.0.0.1:${sirve.address().port}/probar/`, solo = process.argv[2], [parte, partes] = (process.argv[3] || "0/1").split("/").map(Number);
-const LISTA = { code: () => Object.keys(SOLS), kipu: () => Object.keys(SOLS), granja: () => Object.keys(SOLS), taller: () => [...MISIONES, ...EJERCICIOS].map((e) => e.id), fabrica: () => __fabrica.PASOS.map((p) => p.id) };
+const LISTA = { code: () => Object.keys(SOLS), kipu: () => Object.keys(SOLS), granja: () => Object.keys(SOLS), taller: () => [...MISIONES, ...EJERCICIOS, ...PRUEBAS_C].map((e) => e.id), fabrica: () => __fabrica.PASOS.map((p) => p.id) };
 /* Cada una devuelve "" si está bien o la razón */
 const REV = {
   code: (id) => { const [g, k] = id.split("/"); if (playing) stopGame(); GAME = g; const L = GL(), i = L.findIndex((l) => l.id === k), lv = L[i]; if (!isUnlocked(i)) return "cerrado"; g === "robo" ? abrirNivel(lv, i) : openLevel(lv, i); if (level.id !== k) return "no abrió";
     const sin = (x) => JSON.stringify(x, (c, v) => (c === "id" ? undefined : v)), hay = usesRobot(lv) && lv.zone !== "nivel" ? robotOf() : store.code[k]; return SOLS[id].every((pl, p) => pl.length === hay[p].length && pl.every((s, j) => sin(s.map(buildSpec)) === sin(hay[p][j].blocks))) ? "" : "sin la solución"; },
   kipu: (id) => { const l = NIVELES.flatMap((l) => todasDe(l).filter(Boolean)).find((q) => q.id === id); abrir(l); if (L !== l || JSON.stringify(PR) !== JSON.stringify(SOLS[id])) return "sin la solución"; return l.modo === "tecla" ? "" : l.v.map((v, i) => simular(l, PR, i).r).filter((r) => r !== "win").join(); },
-  taller: (id) => { if ($("#dlg").open) $("#dlg").close(); const i = MISIONES.findIndex((m) => m.id === id); if (i >= 0 && !abierta(i)) return "cerrada"; empezar(id); const m = mis; if ($("#dlg").open) return "se abre un aviso: " + $("#dlgC").innerText; if (pantalla !== m.donde) return "otra pantalla";
+  taller: (id) => { if ($("#dlg").open) $("#dlg").close(); if (pruebaC(id)) { programaC(id); return correC(mioC(id), id, 1).fin === "llego" ? "" : "no la completa"; } const i = MISIONES.findIndex((m) => m.id === id); if (i >= 0 && !abierta(i)) return "cerrada"; empezar(id); const m = mis; if ($("#dlg").open) return "se abre un aviso: " + $("#dlgC").innerText; if (pantalla !== m.donde) return "otra pantalla";
     if (id === "combate") return RIVALES_S.some((r) => pelear(deSumo(mio), r).gana === 0) ? "" : "no le gana a nadie";
     if (id === "carrera") { const T = [mio, ...EJEMPLOS_R].map((r) => { const c = new Corredor(r, pistaLista(idPista)); while (!c.fin) c.paso(); return c.fin === "llego" ? c.t : Infinity; }); return T.slice(1).some((x) => T[0] < x) ? "" : "no le gana a nadie"; }
     if (m.lec) { const f = correEn(robotAct(), m.campos[0]); if (f.fin !== "llego") return f.fin; const x = faltaEjercicio(m, robotAct(), f.t); return x ? x.t : ""; }
@@ -20,6 +20,7 @@ const REV = {
   fabrica: async (id) => { const f = __fabrica, q = (s) => document.querySelector(s); for (const d of document.querySelectorAll("dialog[open]")) d.close(); f.abrirPaso(id); if (f.paso.id !== id) return "no abrió"; const e = f.paso.edita; if (!e || !f.paso.meta) return ""; /* sin respuesta en soluciones.json: el ejercicio ya viene programado y es de mirar o predecir */
     if (q("#iniciar").hidden) return "sin Iniciar"; q("#iniciar").click(); for (let i = 0; i < 95 * 20 && f.evaluar() === null; i++) f.sim.paso(); const g = f.evaluar(); if (q("#iniciar").classList.contains("alto")) q("#iniciar").click(); return g ? "" : "no gana: " + g; },
 };
+LISTA["taller-facil"] = LISTA.taller; REV["taller-facil"] = REV.taller;
 const b = await pw.chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); let mal = 0;
 for (const j of solo ? [solo] : Object.keys(REV)) {
   const p = await b.newPage({ viewport: { width: 900, height: 600 } }), err = []; p.on("pageerror", (e) => err.push(e.message)); await p.goto(new URL(j + ".html", D).href); await p.waitForTimeout(1200); let n = 0;

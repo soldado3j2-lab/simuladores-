@@ -359,6 +359,7 @@ function owFichaNivel(x){
     <h3>${esc(lv.title)}</h3>${tipo?`<p class="ow-tipo">${esc(tipo)}</p>`:''}
     ${lv.revancha&&locked?`<p class="ow-falta">🔒 <b>${esc(owPorQue(lv))}</b></p>`:''}
     <p class="ow-desc">${lv.goal||''}</p>
+    ${typeof vidasFicha==='function'?vidasFicha(lv):''}
     ${typeof progFicha==='function'?progFicha(lv):''}
     ${nuevos?`<p class="ow-sub">🧩 Bloques nuevos</p><div class="ow-blqs">${nuevos}</div>`:''}
     <div class="chips">${(lv.chips||[]).map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>
@@ -431,7 +432,7 @@ renderMap=function(){
 (()=>{
   const pon=(id,ico,emoji,texto)=>{const b=$(id); if(b&&ilus('ico_'+ico)) b.innerHTML=icoHTML(ico,emoji)+texto;};
   pon('btnHint','pista','💡',' Pista');
-  pon('btnAvSolo','vida','🎮',' Con vidas');
+  { const b=$('btnAvSolo'); if(b) b.textContent='🏆 Por puntos'; }
 })();
 
 // estrellita de programador ⭐ en el nodo del nivel (40-estrella.js)

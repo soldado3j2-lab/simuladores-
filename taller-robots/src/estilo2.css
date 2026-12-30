@@ -75,7 +75,7 @@ body.amplia[data-p="programar"] main { grid-template-columns: 208px minmax(0, 1f
 .lec { background: var(--papel); border: 2.5px solid var(--tinta); border-radius: 18px; box-shadow: 0 5px 0 var(--tinta), 0 12px 22px #14263f55; padding: 18px 22px 24px; } @media (max-width: 560px) { .lec { padding: 12px; } }
 @media (max-width: 860px) { .soloPc { display: none; } }
 /* Con el dedo, todo lo que se toca mide al menos 44 px */
-@media (pointer: coarse) { button, #aJuegos, .bq:not(.c) { min-height: 44px; } #mision button, .barraC button, #camaras button, #sub button { min-height: 44px; } .aro button, .cols button { min-height: 0; } .aro button { width: 44px; height: 44px; } }
+@media (pointer: coarse) { button, #aJuegos, .bq:not(.c) { min-height: 44px; } #mision button, .barraC button, #camaras button, #sub button { min-height: 44px; } .aro button { min-height: 0; width: 44px; height: 44px; } .cols { grid-template-columns: repeat(auto-fill, 44px); } .cols button { width: 44px; min-height: 44px; } #lado .paleta button.bq { min-height: 44px; } }
 /* Celular acostado */
 @media (max-height: 480px) and (min-width: 600px) {
   header { min-height: 0; padding: 4px 10px; flex-wrap: nowrap; } main { padding: 6px 8px 8px; gap: 8px; } .cinta::before, .cinta::after { display: none; }
@@ -89,3 +89,21 @@ body.amplia[data-p="programar"] main { grid-template-columns: 208px minmax(0, 1f
 }
 @media (max-width: 560px) { .zona li:last-child:nth-child(odd) { grid-column: 1 / 3; } .zona li:last-child:nth-child(odd) button > svg { aspect-ratio: 100 / 40; } }
 @media (pointer: coarse) { #ayuda { display: none; } }
+.sorteoP { display: flex; align-items: center; gap: 6px; font-weight: 700; } .sorteoP input { width: 68px; min-height: 40px; font: inherit; padding: 4px 8px; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; color: var(--tinta); } #hoja .sorteoP { flex-wrap: wrap; }
+.parteC .mk { font-style: normal; font-weight: 800; width: 26px; height: 26px; flex: none; display: grid; place-items: center; border-radius: 50%; background: #1f7a4d; color: #fff; } .parteC.no .mk { background: #fff; color: var(--tinta); box-shadow: inset 0 0 0 2px var(--tinta); } .parteC.no { border-style: dashed; }
+.bq.acc { --c: var(--bq-ac); --d: var(--bq-ac-d); } .bq.fun { --c: var(--bq-fn); --d: var(--bq-fn-d); } .bq .xf { min-width: 32px; min-height: 28px; border: 0; border-radius: 7px; background: #fff; color: #14263f; font-size: 14px; cursor: pointer; } .bq b { font-weight: 800; } @media (pointer: coarse) { .bq .xf { min-width: 44px; min-height: 44px; } }
+.lcdO { margin: 8px 0; padding: 8px 12px; border-radius: 8px; border: 4px solid #14263f; background: #1d3fae; color: #f2f7ff; font: 700 17px/1.35 ui-monospace, Consolas, monospace; width: fit-content; min-height: 2.7em; white-space: pre; } .kitO { display: inline-block; margin: 4px 0; }
+ .opC { display: flex; flex-wrap: wrap; } .opC button { flex: 1 1 auto; } .volver { margin-top: 0; }
+@media (max-height: 480px) { #ayuda { display: none; } }
+.pest2 .on { background: var(--tinta); color: #fff; } .cols .sinC { background: #fff; color: var(--tinta); font-weight: 800; } .tabC { overflow: auto; max-height: 50vh; } .tabC table { width: 100%; border-collapse: collapse; } .tabC th, .tabC td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #c8d4e3; } .tabC td .pto { display: inline-block; margin-right: 6px; } .tabC .yo { background: #FFE8D0; }
+
+@media (min-width: 861px) { .zona.seis ol { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px !important; } .zona.seis li + li::before { left: -14px; width: 14px; } .zona.seis button > span { padding: 5px 6px; gap: 6px; } } .fichaR .sec { margin-top: 8px; }
+/* El botoncito que cambia un número por una variable o un sensor */
+.bq select.mini.mini { appearance: none; -webkit-appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%2314263f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat; }
+.cuenta select[data-v] { max-width: 166px; } .cuenta:has(select[data-v="a"]:not(.mini)):has(select[data-v="b"]:not(.mini)) select[data-v] { max-width: 132px; } .cuenta input[data-t] { width: 82px !important; } .cuenta input[data-n] { width: 58px !important; }
+@media (min-width: 861px) { .zona.cuatro ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Robot libre */
+.atajos .libreI { grid-column: 1 / -1; background: var(--tinta); color: #fff; gap: 12px; text-align: left; } .libreI small { display: block; font: 400 15px/1.2 "Baloo 2", system-ui, sans-serif; } .libreI span { line-height: 1.15; }
+@media (min-width: 861px) { .zona.proL ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } } .proL button > svg { aspect-ratio: 100 / 44; } .proL ol { margin-top: 14px; }
+.hazP { color: var(--tinta); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 24px; background: var(--papel); border: 2.5px solid var(--tinta); border-radius: 6px; padding: 14px 16px; } .hazP button { width: auto; height: auto; min-height: 44px; display: inline-flex; flex-direction: row; align-items: center; padding: 6px 14px; margin: 0; } .hazP .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; } .hazP .letras { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .hazP #codP { width: 128px; min-height: 44px; font: 700 20px "Baloo 2", system-ui, sans-serif; text-transform: uppercase; padding: 4px 10px; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; color: var(--tinta); } .codG { font: 400 28px/1 var(--tit); } .hazP .ir { background: var(--ambar); }
+@media (max-width: 860px) { .hazP { grid-template-columns: minmax(0, 1fr); } } .secL { margin-top: 10px; } #lado .volver + h2 { margin-top: 10px; } #info .viv + .barra { margin: 2px 0 8px; }
