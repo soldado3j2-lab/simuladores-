@@ -15,5 +15,5 @@
     abre(id); if (id === "arreglar") { av.ench = { s2: 2, s3: 3, s4: 4 }; ir(m.donde); }
   };
   /* «Más robots»: cada prueba abre con un programa que la completa */
-  const prog = programaC; programaC = function (id) { const q = pruebaC(id) ? id : cg.id; if (!listoC(q)) av.prog[q] = deRival(RIVALES_C[1], q).prog; return prog(id); };
+  const prog = programaC; programaC = function (id) { const q = pruebaC(id) ? id : cg.id; if (!listoC(q)) av.prog[q] = (typeof progFacil === "function" && progFacil(q)) || deRival(RIVALES_C[1], q).prog; return prog(id); };
 }

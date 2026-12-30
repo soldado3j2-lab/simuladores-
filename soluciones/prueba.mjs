@@ -20,6 +20,7 @@ const REV = {
   fabrica: async (id) => { const f = __fabrica, q = (s) => document.querySelector(s); for (const d of document.querySelectorAll("dialog[open]")) d.close(); f.abrirPaso(id); if (f.paso.id !== id) return "no abrió"; const e = f.paso.edita; if (!e || !f.paso.meta) return ""; /* sin respuesta en soluciones.json: el ejercicio ya viene programado y es de mirar o predecir */
     if (q("#iniciar").hidden) return "sin Iniciar"; q("#iniciar").click(); for (let i = 0; i < 95 * 20 && f.evaluar() === null; i++) f.sim.paso(); const g = f.evaluar(); if (q("#iniciar").classList.contains("alto")) q("#iniciar").click(); return g ? "" : "no gana: " + g; },
 };
+LISTA["taller-facil"] = LISTA.taller; REV["taller-facil"] = REV.taller;
 const b = await pw.chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }); let mal = 0;
 for (const j of solo ? [solo] : Object.keys(REV)) {
   const p = await b.newPage({ viewport: { width: 900, height: 600 } }), err = []; p.on("pageerror", (e) => err.push(e.message)); await p.goto(new URL(j + ".html", D).href); await p.waitForTimeout(1200); let n = 0;
