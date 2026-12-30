@@ -99,6 +99,16 @@ funciona y cuándo usarlo. Idea final: él pone un reto («el tuyo tiene que sal
 - Los ojos que se prenden con los sensores existen solo en la pantalla; en el robot real lo hacen los LED del módulo.
 - Motores, ruedas, controlador, batería y chasis **no vienen en el kit**: se compran o se cortan aparte.
 
+## Más robots (30-dic-2026)
+
+Pedido del profesor: más tipos de robot, ya armados o armados por partes para entender qué hace cada una, y que compitan sobre todo en la programación. Está en Competir → Más robots.
+
+- Grúa y volqueta (llevar latas, separar basura, bodega), bombero (apagar fuegos), todoterreno (cuestas y marchas) y araña (troncos). Cada uno trae un mecanismo y un sensor que lo hacen necesario.
+- **Armar** pone o quita partes: cada una se mueve, dice qué hace, qué bloques la usan y qué pasa si falta. En la simulación una parte que falta de verdad no funciona.
+- El sorteo se fija con un número: el profesor dicta uno y todas las PC tienen la misma mesa. Gana quien tiene más puntos y, si empatan, quien tarda menos.
+- Los programas van en `av.prog["c_…"]` (se guardan en la cuenta); las partes puestas, los mejores resultados y los rivales recibidos, solo en esa PC (`…_carga`).
+- `46-carga.js` simulación, bloques y rivales · `51-carga3d.js` dibujo · `68-carga.js` pantallas. Los rivales del Taller son programas de verdad y sirven de prueba.
+
 ## Motor del Banco
 
 - El profesor entregó `solo-arduino.html`. `tools/sacar_motor.py` saca de ahí `motor.js`, `codigo.js`, `componentes.js`, `mundo3d.js` y la letra a `motor/`.
@@ -117,11 +127,12 @@ funciona y cuándo usarlo. Idea final: él pone un reto («el tuyo tiene que sal
     node tests/probar_piezas.js          dibujo de todas las piezas
     node tests/probar_misiones.js        conexiones, retos de sensores y laberintos con su solución
     node tests/probar_sumo.js            sumo, sensor de distancia, retos de sumo y robots compartidos
+    node tests/probar_carga.js           «Más robots»: las seis pruebas, qué pasa sin cada parte y el código TC1
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
     node tests/probar_aprende.js         los 36 ejercicios con su solución, textos y nota
     node tests/probar_cuentas.js         dos PC, Code Island y el panel con las mismas cuentas (servidor en memoria)
     node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,carga,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 **`tests/soluciones.js` y `tests/soluciones-aprende.js` son privados:** tienen las respuestas de las misiones y de los ejercicios y no se suben (están en `.gitignore`). Los guarda el profesor; sin ellos, las pruebas que los usan avisan y no corren.

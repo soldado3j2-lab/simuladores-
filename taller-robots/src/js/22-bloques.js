@@ -30,20 +30,23 @@ const limpiaNombre = (t) => String(t ?? "").replace(/[^\p{L}\p{N}_ ]/gu, "").tri
 function limpiarProg(p) {
   p = p && typeof p === "object" ? p : {}; let n = 0;
   const num = (v, a, b, x, dec = 0) => { const q = typeof v === "number" || typeof v === "string" ? Number(v) : NaN; return Number.isFinite(q) ? Math.max(a, Math.min(b, +q.toFixed(dec))) : x; };
-  const pin = (v, x) => (PINES_T.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && v.k === "us" ? { k: "us" } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
+  const pin = (v, x) => (PINES_T.includes(v) ? v : x), val = (v, a, b, dig) => (v && v.k === "var" ? { k: "var", name: limpiaNombre(v.name) } : dig && v && ["us", "col", "fue", "inc"].includes(v.k) ? { k: v.k } : dig && v && v.k === "dig" ? { k: "dig", pin: pin(v.pin, 2) } : { k: "num", n: num(v && v.n, a, b, 0) });
   const HACER = {
     mover: (b) => ({ i: val(b.i, -255, 255), d: val(b.d, -255, 255) }),
     wait: (b) => ({ s: num(b.s, 0, 60, 1, 2) }),
-    rep: (b, h) => ({ n: num(b.n, 1, 1000, 3), body: lista(b.body, h) }),
+    rep: (b, h) => ({ n: num(b.n, 1, 1000, 3), ...(b.v && b.v.k === "var" ? { v: { k: "var", name: limpiaNombre(b.v.name) } } : {}), body: lista(b.body, h) }),
+    /* los de «Más robots» (46-carga.js) */
+    linea: (b) => ({ h: ["cruce", "algo", "cuesta", "fin"].includes(b.h) ? b.h : "cruce" }), recto: (b) => ({ n: val(b.n, -200, 200) }), gira: (b) => ({ h: b.h === "izq" ? "izq" : "der", n: val(b.n, 0, 360) }),
+    pinza: (b) => ({ h: b.h === "abre" ? "abre" : "cierra" }), elev: (b) => ({ n: num(b.n, 0, 2, 0) }), mec: (b) => ({ h: ["agua", "alta", "baja", "vel", "fue"].includes(b.h) ? b.h : "agua" }), tolva: (b) => ({ h: b.h === "vuelca" ? "vuelca" : "recoge" }),
     ifx(b, h) { const c = b.cond || {}, l = val(c.l, 0, 0, true); if (l.k === "num") { l.k = "dig"; l.pin = 2; delete l.n; } return { cond: l.k === "dig" ? { l, op: "==", r: { k: c.r && c.r.k === "baja" ? "baja" : "alta" } } : { l, op: OPS.includes(c.op) ? c.op : "==", r: val(c.r, -9999, 9999) }, then: lista(b.then, h), other: lista(b.other, h) }; },
-    set(b) { const v = val(b.v, -9999, 9999, b.v && b.v.k === "us"); return { name: limpiaNombre(b.name), v }; },
+    set(b) { const v = val(b.v, -9999, 9999, b.v && ["us", "col", "fue", "inc"].includes(b.v.k)); return { name: limpiaNombre(b.name), v }; },
     add: (b) => ({ name: limpiaNombre(b.name), n: num(b.n, -9999, 9999, 1) }),
     print: (b) => ({ v: val(b.v, -9999, 9999, true) }),
   };
   const lista = (L, h) => { const R = []; if (h <= 8 && Array.isArray(L)) for (const b of L) { if (n >= TOPE_BLOQUES) break; if (b && typeof b === "object" && Object.prototype.hasOwnProperty.call(HACER, b.type)) { const id = ++n; R.push({ type: b.type, id, ...HACER[b.type](b, h + 1) }); } } return R; };
   const pm = Array.isArray(p.pm) && p.pm.length === 4 && p.pm.every((x) => PINES.includes(x)) && new Set(p.pm).size === 4 ? [...p.pm] : [...PM];
   const us = Array.isArray(p.us) && p.us.length === 2 && p.us.every((x) => PINES.includes(x)) && p.us[0] !== p.us[1] ? [...p.us] : [...US];
-  return { pm, us, setup: lista(p.setup, 0), loop: lista(p.loop, 0) };
+  return { pm, us, ...(typeof p.rob === "string" && Object.hasOwn(ROBOTS_C, p.rob) ? { rob: p.rob } : {}), setup: lista(p.setup, 0), loop: lista(p.loop, 0) };
 }
 /* Recorre todos los bloques, también los de adentro */
 const recorreProg = (p, f) => { const ir = (L) => { for (const b of L) { f(b); [b.then, b.other, b.body].forEach((x) => x && ir(x)); } }; ir(p.setup); ir(p.loop); };

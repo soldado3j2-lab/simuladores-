@@ -1,0 +1,146 @@
+"use strict";
+/* Pantallas de «Más robots»: armar cada robot por partes, elegir prueba y sorteo, competir contra otro programa, programar con los bloques de cada robot y pasar el programa a otro grupo. */
+/* Para el editor una prueba es como un reto con programa aparte: así usa los mismos bloques, deshacer y guardado */
+const CARGAS = PRUEBAS_C.map((p) => ({ ...p, carga: true, prog: "aparte", donde: "programar", pila: "setup", robot: { ench: {}, sensores: 0 }, inicial: () => limpiarProg({ rob: p.robots[0] }) }));
+const cg = { id: "c_entrega", num: 1, a: 0, b: 1, otros: [], mejor: {}, sin: {}, armar: null, parte: null, de: null };
+const claveC = () => clave + "_carga";
+function leeC() { if (cg.de === clave) return; cg.de = clave; const d = leeDatos(claveC()) || {}; cg.otros = (Array.isArray(d.otros) ? d.otros : []).slice(0, TOPE_OTROS).map(limpiaC); cg.mejor = {}; for (const p of PRUEBAS_C) { const m = d.mejor && d.mejor[p.id]; if (m && Number.isFinite(m.p) && Number.isFinite(m.t)) cg.mejor[p.id] = { p: m.p, t: m.t }; } cg.sin = {}; for (const [k, r] of Object.entries(ROBOTS_C)) { const s = d.sin && d.sin[k]; if (Array.isArray(s)) cg.sin[k] = r.partes.filter((p) => s.includes(p)); } cg.a = 0; cg.b = 1; }
+const guardaC = () => { try { localStorage.setItem(claveC(), JSON.stringify({ otros: cg.otros, mejor: cg.mejor, sin: cg.sin })); } catch (e) { /* bloqueado: vale solo en esta sesión */ } };
+const esCarga = () => !enT && ((pantalla === "programar" && !!mis && !!mis.carga) || (pantalla === "correr" && modo === "carga"));
+const progC = (id) => { const p = pruebaC(id), g = av.prog[id] || limpiarProg({}); return p.robots.includes(g.rob) ? g : { ...g, rob: p.robots[0] }; };
+const mioC = (id) => { const g = progC(id); return { nombre: mio.nombre, color: mio.color, rob: g.rob, prog: g, partes: partesDe(g.rob) }; }, listoC = (id) => cuentaBloques(progC(id)) > 0;
+const recC = (o, id) => ({ nombre: o.nombre, color: o.color, rob: (o.p[id] || {}).rob || pruebaC(id).robots[0], prog: o.p[id] || limpiarProg({}) });
+/* a: 0 el mío, n recibido n. b: 0 nadie, 1 y 2 los del Taller, 3 en adelante recibidos */
+function contrinC() {
+  leeC(); const id = cg.id; if (cg.a > cg.otros.length) cg.a = 0; if (cg.b > 2 + cg.otros.length) cg.b = 1; const a = cg.a ? recC(cg.otros[cg.a - 1], id) : mioC(id), b = !cg.b ? null : cg.b < 3 ? deRival(RIVALES_C[cg.b - 1], id) : recC(cg.otros[cg.b - 3], id);
+  if (b && b.color === a.color) b.color = COLORES.find((c) => c !== a.color && c !== "#F2F2EE"); return b ? [a, b] : [a];
+}
+function montarCarga() {
+  leeC(); if (verArmar()) return montarArmar();
+  const pr = pantalla === "programar", id = pr ? mis.id : cg.id, L = (pr ? [mioC(id)] : contrinC()).map((r) => new Cargador(r, id, cg.num)); com = null; entre = 0;
+  if (L.length > 1) { const y = mesaC(pruebaC(id))[1] / 2 + 6; L[0].oy = y; L[1].oy = -y; } montar(escenaCarga(L)); corredores = L; corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; ponerCamara(L.length > 1 ? "arriba" : camara); pintarCorredores();
+}
+function camaraC() { mundo.inicial(); const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), dos = corredores.length > 1; const alta = corredores[0].pr.filas.length > 1; mundo.cam.dist = dos ? Math.max((alta ? 330 : 290) / as, alta ? 405 : 252) : Math.max(262 / as, alta ? 205 : 150); }
+
+/* ---------- Armar: poner cada parte y ver qué hace ---------- */
+const verArmar = () => !!cg.armar && esCarga() && pantalla === "correr", pruebaDe = (rob) => (pruebaC(cg.id).robots.includes(rob) ? cg.id : PRUEBAS_C.find((p) => p.robots.includes(rob)).id), sinC = (rob) => cg.sin[rob] || [], partesDe = (rob) => ROBOTS_C[rob].partes.filter((p) => !sinC(rob).includes(p));
+function montarArmar() {
+  const id = pruebaDe(cg.armar), cam = mundo && mundo._armar === cg.armar ? { ...mundo.cam } : null, c = new Cargador({ ...mioC(id), rob: cg.armar, prog: limpiarProg({}), partes: ROBOTS_C[cg.armar].partes }, id, 1);
+  Object.assign(c, { x: 0, y: 0, cosas: [], lomas: [], partesG: ROBOTS_C[cg.armar].partes }); com = null; corredores = [c]; corriendo = false; montar(escenaArmar(c)); if (!mundo) return; mundo._armar = cg.armar; if (cam) Object.assign(mundo.cam, cam); else if (innerWidth < 700) mundo.cam.dist *= 1.25; botonesCamara(); $("#cuenta").textContent = ""; demoC(0);
+}
+/* La parte elegida se mueve sola, para ver qué hace */
+function demoC(dt) {
+  const c = corredores[0]; if (!mundo || !c || !c.partesG) return; const p = cg.parte, T = partesDe(cg.armar), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches, si = (k) => p === k && T.includes(k) && (T.includes("bateria") || !["motores", "elevador"].includes(k)); c.tiene = new Set(T); cg.tp = (cg.tp || 0) + dt; const s = cg.tp, on = (Math.sin(s * 1.8 - Math.PI / 2) + 1) / 2;
+  if (si("motores")) { c.gi += dt * 6; c.gd += dt * 6; } c.alto = si("elevador") ? on * ALTO_C[2] : 0; c.abre = si("pinza") ? on : 1; if (si("rodillo")) c.rod += dt * 10; c.vuelco = si("balde") ? on : 0; c.chorro = si("bomba") ? on : 0; if (si("caderas")) c.tras += dt * 9; c.camina = si("caderas"); c.altas = si("rodillas") ? on : 0; c.pitch = si("inclina") ? (on - 0.5) * 0.35 : 0; c.h = si("inclina") ? 2 : 0;
+  colocarCarga(mundo, c, 0, (k) => { if (!T.includes(k)) return null; const f = cg.cae && cg.cae.p === k && !quieto ? Math.max(0, 1 - (s - cg.cae.t) / 0.45) : 0; return f * f * 24; }); for (const h of ["linea", "dist", "color", "llama"]) mundo.grupo("h_" + h, { ver: p === h && T.includes(h) ? 1 : 0 });
+}
+function ladoArmar() {
+  const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes;
+  return `<button class="sec volver" data-carmar="0">← Volver a competir</button><h2>Arma tu robot</h2><div class="op opC">${Object.entries(ROBOTS_C).map(([k, r]) => `<button data-carmar="${k}" class="${k === rob ? "on" : ""}" aria-pressed="${k === rob}">${r.nombre}</button>`).join("")}</div><p class="que">${ROBOTS_C[rob].que}</p>
+    <h3>Sus partes <span>${T.length} de ${P.length} puestas</span></h3>${P.map((p) => `<button class="riv parteC ${cg.parte === p ? "on" : ""} ${T.includes(p) ? "" : "no"}" data-cparte="${p}" aria-pressed="${cg.parte === p}"><i class="mk">${T.includes(p) ? "✓" : "+"}</i><span>${PARTES_C[p].n}</span></button>`).join("")}
+    <div class="dos"><button class="sec" data-ctodas="0">Desarmar todo</button><button class="sec" data-ctodas="1">Poner todas</button></div>`;
+}
+function infoArmar(el) {
+  const rob = cg.armar, T = partesDe(rob), P = ROBOTS_C[rob].partes, p = cg.parte, q = p && PARTES_C[p], puesta = T.includes(p), listo = T.length === P.length, pr = pruebaC(pruebaDe(rob));
+  el.innerHTML = `${q ? `<h2>${q.n}</h2><h3>Qué hace</h3><p>${q.hace}</p>${q.usa ? `<h3>Bloques que la usan</h3><p>${q.usa[0].toUpperCase() + q.usa.slice(1)}.</p>` : ""}<h3>Si falta</h3><p>${q.sin}</p>${puesta ? `<button class="sec" data-cquita="${p}">Quitar esta parte</button>` : `<button class="ir" data-cparte="${p}">Poner esta parte</button>`}` : "<h2>Toca una parte</h2><p class=\"que\">Verás cómo se mueve, qué hace y con qué bloques se usa.</p>"}
+    ${listo ? `<p class="av bien">Tu robot está completo.</p>` : `<p class="av">Le ${P.length - T.length === 1 ? "falta 1 parte" : `faltan ${P.length - T.length} partes`}. Puedes probarlo así y ver qué pasa.</p>`}<button class="ir" data-cprog="${pr.id}">Programar en «${pr.nombre}»</button>`;
+}
+function clicArmar(d) {
+  leeC(); if (d.carmar) { cg.armar = d.carmar === "0" ? null : d.carmar; cg.parte = null; cg.cae = null; cam0(); } else if (d.ctodas) { cg.sin[cg.armar] = d.ctodas === "1" ? [] : [...ROBOTS_C[cg.armar].partes]; cg.parte = null; guardaC(); }
+  else if (d.cquita) { cg.sin[cg.armar] = [...sinC(cg.armar), d.cquita]; guardaC(); } else { const p = d.cparte, S = sinC(cg.armar); cg.parte = p; cg.tp = 0; cg.cae = { p, t: 0 }; if (S.includes(p)) { cg.sin[cg.armar] = S.filter((x) => x !== p); guardaC(); } else cg.cae = null; }
+  if (d.carmar) { montarPista(); lado(); info(); $("#lado").scrollTop = 0; return; } const y = $("#lado").scrollTop; lado(); info(); $("#lado").scrollTop = y; const f = d.cparte && document.querySelector(`#lado [data-cparte="${d.cparte}"]`); if (f) f.focus({ preventScroll: true });
+}
+const cam0 = () => { if (mundo) mundo._armar = null; };
+
+/* ---------- Competir ---------- */
+function ladoCarga() {
+  leeC(); if (cg.armar) return ladoArmar(); const dis = corriendo ? "disabled" : "", p = pruebaC(cg.id), g = progC(cg.id), m = cg.mejor[cg.id], falta = sinC(g.rob).length, R = [["Nadie", "Corre solo, para medir tu tiempo.", "#b5c5d8"], ...RIVALES_C.map((v) => [v.nombre, v.que, v.color]), ...cg.otros.map((o) => [o.nombre, o.p[cg.id] ? "Programa recibido" : "No trae programa para esta prueba", o.color])];
+  return `<h2>Prueba</h2>${PRUEBAS_C.map((q) => `<button class="riv ${q.id === cg.id ? "on" : ""}" data-cprueba="${q.id}" aria-pressed="${q.id === cg.id}" ${dis}><span>${q.nombre}<small>${q.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}${cg.mejor[q.id] ? ` · mejor: ${cg.mejor[q.id].p} puntos` : ""}</small></span></button>`).join("")}
+    <p class="que">${p.meta}</p><button class="ir" data-cprog="${cg.id}" ${dis}>Programar</button><button class="sec" data-carmar="${g.rob}" ${dis}>Armar y conocer: ${ROBOTS_C[g.rob].nombre}</button>${falta ? `<p class="av">A tu robot le ${falta === 1 ? "falta 1 parte" : `faltan ${falta} partes`}.</p>` : ""}
+    <div class="numL on"><label for="nCar">Sorteo número</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.</p>
+    ${cg.otros.length ? `<h3>Compite</h3><select class="sel1" id="cMio" aria-label="Quién compite" ${dis}>${[{ nombre: mio.nombre }, ...cg.otros].map((o, i) => `<option value="${i}" ${cg.a === i ? "selected" : ""}>${esc(o.nombre)} ${i ? "(recibido)" : "(el tuyo)"}</option>`).join("")}</select>` : ""}
+    <h3>Contra</h3>${R.map(([n, t, c], i) => (cg.a && i === cg.a + 2 ? "" : `<button class="riv ${cg.b === i ? "on" : ""}" data-crival="${i}" aria-pressed="${cg.b === i}" ${dis}><i class="pto" style="background:${c}"></i><span>${esc(n)}<small>${t}</small></span></button>`)).join("")}
+    <button class="ir ${corriendo ? "para" : ""}" id="bIr">${corriendo ? "■ Detener" : "▶ Competir"}</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}
+    <div class="dos"><button class="sec" data-ccomparte="1" ${dis}>Compartir mis programas</button><button class="sec" data-crecibe="1" ${dis}>Recibir programas</button></div>${cg.b > 2 ? `<button class="sec" data-cborra="${cg.b - 3}" ${dis}>Quitar a ${esc(cg.otros[cg.b - 3].nombre)}</button>` : ""}`;
+}
+const FIN_C = { llego: "Terminó todo.", termino: "Su programa terminó.", tiempo: "Se acabó el tiempo.", quieto: "Se quedó sin hacer nada." };
+const porqueC = (c) => { const n = c.total, sin = n - c.bien - c.mal; return `${c.motivo || FIN_C[c.fin] || ""}${c.fin === "llego" ? "" : ` Logró ${c.bien} de ${n}${c.mal ? `, ${c.mal} ${c.mal === 1 ? "error" : "errores"}` : ""}${sin > 0 && c.fin !== "error" ? ` y le ${sin === 1 ? "faltó 1" : `faltaron ${sin}`}` : ""}.`}${c.nota && c.fin !== "llego" ? " " + c.nota : ""}`; };
+const cuentaC = (c) => `<div class="res"><p><i class="pto" style="background:${c.r.color}"></i><b>${esc(c.r.nombre)}</b><span class="t"><b data-cpts="${corredores.indexOf(c)}">${c.puntos}</b> puntos</span></p><p class="q">${c.R.nombre} · <span data-cnota="${corredores.indexOf(c)}">${c.fin ? `${coma(c.t, 1)} s. ${esc(porqueC(c))}` : corriendo ? "" : "Lista."}</span></p></div>`;
+function infoCarga(el) {
+  if (cg.armar) return infoArmar(el); if (!corredores.length || !corredores[0].esMas) return; const [a, b] = corredores, g = hubo && b ? ganaC(a, b) : null;
+  el.innerHTML = `<h2>${g === null ? "Marcador" : g < 0 ? "Empate" : `🏆 Gana ${esc(corredores[g].r.nombre)}`}</h2>${corredores.map(cuentaC).join("")}<p class="que">${corredores[0].ida >= 0 ? `Cada tramo, el de ida y el de vuelta, vale ${BIEN_C} puntos; cada error quita ${-MAL_C}.` : `Cada logro vale ${BIEN_C} puntos; cada error quita ${-MAL_C}.`} Si empatan, gana el que terminó en menos tiempo.</p>${hubo && !cg.a ? '<button class="sec" data-cprog="${cg.id}">Mejorar mi programa</button>' : ""}`;
+}
+/* En cada cuadro solo cambian los números y la última nota */
+function vivoCarga() { corredores.forEach((c, k) => { const e = document.querySelector(`[data-cpts="${k}"]`), n = document.querySelector(`[data-cnota="${k}"]`); if (e && e.textContent !== String(c.puntos)) e.textContent = c.puntos; if (n && !c.fin && n.textContent !== c.nota) n.textContent = c.nota; }); }
+function finCarga() {
+  corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const c = corredores[0], m = cg.mejor[cg.id];
+  if (!cg.a && c.puntos > 0 && (!m || c.puntos > m.p || (c.puntos === m.p && c.t < m.t))) { cg.mejor[cg.id] = { p: c.puntos, t: +c.t.toFixed(3) }; guardaC(); } lado(); info();
+}
+
+/* ---------- Programar ---------- */
+const SOLO_C = { ifcol: "color", iffue: "llama", ifinc: "inclina", ifd: "dist" };
+const GRUPOS_C = [["Movimiento", ["linea", "recto", "gira"]], ["Pinza y elevador", ["pinza", "abre", "elev"], "grua"], ["Rodillo y balde", ["tolva", "vuelca"], "volqueta"], ["Bomba", ["agua"], "bombero"], ["Caja de cambios", ["fuerza", "veloz"], "todoterreno"], ["Patas", ["altas", "bajas"], "arana"], ["Sensores", ["ifcol", "iffue", "ifinc", "ifd"]], ["Control", ["wait", "ifx", "rep"]], ["Variables", ["set", "add"]], ["Mostrar", ["print"]]];
+Object.assign(TIPOS, {
+  linea: ["seguir la línea hasta…", "out", () => ({ type: "linea", h: "cruce" })], recto: ["avanzar cm", "out", () => ({ type: "recto", n: { k: "num", n: 10 } })], gira: ["girar", "out", () => ({ type: "gira", h: "der", n: { k: "num", n: 90 } })],
+  pinza: ["cerrar pinza", "acc", () => ({ type: "pinza", h: "cierra" })], abre: ["abrir pinza", "acc", () => ({ type: "pinza", h: "abre" })], elev: ["elevador al piso", "acc", () => ({ type: "elev", n: 1 })], tolva: ["recoger", "acc", () => ({ type: "tolva", h: "recoge" })], vuelca: ["volcar", "acc", () => ({ type: "tolva", h: "vuelca" })],
+  agua: ["echar agua", "acc", () => ({ type: "mec", h: "agua" })], fuerza: ["marcha de fuerza", "acc", () => ({ type: "mec", h: "fue" })], veloz: ["marcha de velocidad", "acc", () => ({ type: "mec", h: "vel" })], altas: ["patas altas", "acc", () => ({ type: "mec", h: "alta" })], bajas: ["patas bajas", "acc", () => ({ type: "mec", h: "baja" })],
+  mec: ["mecanismo", "acc", () => ({ type: "mec", h: "agua" })], iffue: ["si hay fuego", "ctrl", () => ({ type: "ifx", cond: { l: { k: "fue" }, op: "==", r: { k: "num", n: 1 } }, then: [], other: [] })], ifinc: ["si inclinación =", "ctrl", () => ({ type: "ifx", cond: { l: { k: "inc" }, op: "==", r: { k: "num", n: 0 } }, then: [], other: [] })],
+  ifcol: ["si el color es", "ctrl", () => ({ type: "ifx", cond: { l: { k: "col" }, op: "==", r: { k: "num", n: 1 } }, then: [], other: [] })],
+});
+/* Los de siempre que miran un pin, aquí miran el color */
+{ const antes = TIPOS.ifx[2]; TIPOS.ifx[2] = () => (mis && mis.carga ? TIPOS[{ c: "ifcol", f: "iffue", i: "ifinc", u: "ifd" }[sensaC()[0][0]]][2]() : antes()); const pr = TIPOS.print[2]; TIPOS.print[2] = () => (mis && mis.carga ? { type: "print", v: { k: { c: "col", f: "fue", i: "inc", u: "us" }[sensaC()[0][0]] } } : pr()); const di = TIPOS.ifd[2]; TIPOS.ifd[2] = () => { const b = di(); if (mis && mis.carga) b.cond.r.n = 10; return b; }; }
+/* Los sensores que un programa de este robot puede leer */
+const sensaC = () => { const P = ROBOTS_C[progC(mis.id).rob].partes; return [["c", "color de adelante", "color"], ["f", "hay fuego", "llama"], ["i", "inclinación en grados", "inclina"], ["u", "distancia en cm", "dist"]].filter((s) => P.includes(s[2])).map((s) => [s[0], s[1]]); };
+const COLORES_OP = [["0", "nada"], ...COLOR_C.slice(1).map((c, i) => [String(i + 1), c[0]])];
+/* El dibujo de los bloques propios. H trae las piezas del editor (64-editor.js): cl, dis y val */
+function bloqueC(b, H) {
+  const sel = (L, t) => `<select data-h="1" aria-label="${t}" ${H.dis}>${opc(b.type === "elev" ? b.n : b.h, L)}</select>`;
+  const r = progC(mis.id), p = mis; if (b.type === "linea") return `<div ${H.cl}><span>seguir la línea hasta</span>${sel(Object.entries(DONDE_L).filter(([k]) => k === b.h || (k === "cuesta" ? r.rob === "todoterreno" : k === "algo" ? r.rob !== "todoterreno" : k !== "cruce" || p.filas.length > 1)), "Hasta dónde")}</div>`; if (b.type === "recto") return `<div ${H.cl}><span>avanzar</span>${H.val(b.n, "n", "Centímetros", -200, 200)}<span>cm</span></div>`;
+  if (b.type === "gira") return `<div ${H.cl}><span>girar a la</span>${sel([["izq", "izquierda"], ["der", "derecha"]], "Hacia dónde")}${H.val(b.n, "n", "Grados", 0, 360)}<span>grados</span></div>`;
+  if (b.type === "elev") return `<div ${H.cl}><span>elevador a</span>${sel([[0, "abajo"], [1, "piso 1"], [2, "piso 2"]], "Altura")}</div>`; return `<div ${H.cl}><span>${{ cierra: "cerrar pinza", abre: "abrir pinza", recoge: "recoger", vuelca: "volcar", agua: "echar agua", alta: "patas altas", baja: "patas bajas", vel: "marcha de velocidad", fue: "marcha de fuerza" }[b.h]}</span></div>`;
+}
+function ladoProgC(el) {
+  const r = progC(mis.id).rob, R = mis.robots;
+  el.innerHTML = `<h2>${R.length > 1 ? "Tu robot" : ROBOTS_C[r].nombre}</h2>${sinC(r).length ? `<p class="av">Le falta: ${sinC(r).map((k) => PARTES_C[k].n.toLowerCase()).join(", ")}.</p>` : ""}${R.length > 1 ? `<div class="op">${R.map((k) => `<button data-crob="${k}" class="${k === r ? "on" : ""}" aria-pressed="${k === r}">${ROBOTS_C[k].nombre}</button>`).join("")}</div>` : ""}<p class="que">${ROBOTS_C[r].que}</p><div class="paleta">${GRUPOS_C.filter((g) => !g[2] || g[2] === r).map(([t, L, x]) => [t, L.filter((k) => !SOLO_C[k] || ROBOTS_C[r].partes.includes(SOLO_C[k])), x]).map(([t, L]) => `<h3><i style="background:${t === "Sensores" ? "#4cb5e6" : `var(--bq-${{ out: "mo", acc: "ac", ctrl: "co", var: "va", note: "lo" }[TIPOS[L[0]][1]]})`}"></i>${t}</h3>${L.map((k) => `<button class="bq ${TIPOS[k][1]}" data-nuevo="${k}">${TIPOS[k][0]}</button>`).join("")}`).join("")}</div>`;
+}
+const VIVO_C = [["color", "Color de adelante", "col"], ["llama", "Hay fuego", "fue"], ["inclina", "Inclinación", "inc"], ["dist", "Distancia", "us"], ["color", "Lleva", "lleva"], ["bomba", "Agua en el tanque", "agua"], ["caja", "Marcha", "mar"], ["rodillas", "Patas", "patas"]];
+function infoProgC(el) {
+  const c = corredores[0]; if (!c || !c.esMas) return;
+  el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button><label class="sorteoP">Sorteo <input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${corriendo ? "disabled" : ""}></label></div>
+    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}"><b>${c.puntos} puntos</b> en ${coma(c.t, 1)} s. ${esc(porqueC(c))}</p>${c.fin === "llego" ? '<button class="ir" data-ccompite="1">Ir a competir</button><p class="que">Prueba también con otro sorteo: ¿funciona siempre?</p>' : ""}` : ""}
+    <p class="viv"><span>Puntos</span><b data-cpts="0">${c.puntos}</b></p><p class="que" data-cnota="0"></p><h3>Sensores en vivo</h3>${VIVO_C.filter((v) => c.R.partes.includes(v[0])).map((v) => `<p class="viv"><span>${v[1]}</span><b data-viv="${v[2]}">–</b></p>`).join("")}<div id="vars"></div>`; vivoProgC(true);
+}
+function vivoProgC(ya) {
+  const c = corredores[0]; if (!c || !c.esMas) return; const pon = (k, t) => { const e = document.querySelector(`[data-viv="${k}"]`); if (e && e.textContent !== t) e.textContent = t; }, q = c.color(), d = c.mide(), A = c.ard;
+  pon("col", q ? COLOR_C[q][0] : "nada"); pon("us", d >= 200 ? "nada" : d + " cm"); pon("lleva", c.lleva.length ? c.lleva.map((x) => COLOR_C[x.col][0]).join(", ") : "nada"); vivoCarga();
+  pon("fue", c.fuego() ? "sí" : "no"); pon("inc", c.inclina() + "°"); pon("agua", c.agua + " disparos"); pon("mar", c.marcha === "fue" ? "fuerza" : "velocidad"); pon("patas", c.altas > 0.5 ? "altas" : "bajas");
+  if (ya || (vivoProgC.n = (vivoProgC.n || 0) + 1) % 6 === 0) { const V = Object.entries(A.vars), h = (V.length ? "<h3>Variables</h3>" + V.map(([n, v]) => `<p class="viv"><span>${esc(n)}</span><b>${v}</b></p>`).join("") : "") + (A.monitor.length ? `<h3>Monitor serie</h3><pre class="mon">${esc(A.monitor.slice(-5).join("\n"))}</pre>` : ""), v = $("#vars"); if (v && v._h !== h) { v.innerHTML = h; v._h = h; } }
+  document.querySelectorAll("#bloques [data-b]").forEach((e) => { const t = A.vistos.get(+e.dataset.b), on = corriendo && t != null && A.reloj - t < 6e4; if (e._q !== on) { e._q = on; e.classList.toggle("usa", on); } });
+}
+function programaC(id) { if (pruebaC(id)) cg.id = id; const rob = cg.armar; cg.armar = null; mis = CARGAS.find((m) => m.id === cg.id); hist.c = []; hist.p = []; ed.sel = null; ed.caso = 0; ed.pila = "setup"; if (rob && mis.robots.includes(rob) && progC(cg.id).rob !== rob) { av.prog[cg.id] = limpiarProg({ ...progC(cg.id), rob }); guardar(); } ir("programar"); }
+
+/* ---------- Compartir y recibir ---------- */
+function dlgCompartirC() {
+  if (mio.nombre === "Mi robot") return aviso("Primero ponle un nombre", 'Tu robot todavía se llama «Mi robot». Escribe un nombre inventado en Diseñar, no el tuyo.</p><button class="ir" data-ir="armar">Ir a Diseñar</button><p>'); const L = PRUEBAS_C.filter((p) => listoC(p.id)); if (!L.length) return aviso("Todavía no hay nada que compartir", "Programa al menos una prueba y vuelve aquí.");
+  $("#dlgC").innerHTML = `<h2>Compartir los programas de ${esc(mio.nombre)}</h2><p>Pasa este código o el archivo al otro grupo. Competirán contra tu programa, pero no lo verán.</p><p class="av bien">Lleva: ${L.map((p) => p.nombre).join(", ")}.</p><textarea class="cod" id="cod" readonly aria-label="Código de los programas"></textarea><div class="dos"><button class="sec" data-copiar="1">Copiar código</button><button class="sec" data-archivo="1">Guardar archivo</button></div>`;
+  $("#cod").value = empacaC({ nombre: mio.nombre, color: mio.color, p: Object.fromEntries(L.map((p) => [p.id, progC(p.id)])) }); abreDlg(); $("#cod").scrollTop = 0;
+}
+function dlgRecibirC(msg, texto) { $("#dlgC").innerHTML = `<h2>Recibir programas</h2><p>Pega el código del otro grupo o elige su archivo.</p>${msg ? `<p class="av mal">${esc(msg)}</p>` : ""}<textarea class="cod" id="codC" aria-label="Código recibido" placeholder="TC1.…"></textarea><label class="archivo">O elige el archivo: <input type="file" id="arcC" accept=".txt,text/plain"></label><button class="ir" data-cabrir="1">Abrir</button>`; if (texto) $("#codC").value = texto; abreDlg(); }
+function recibeC(t) {
+  leeC(); const q = desempacaC(t); if (q.error) return dlgRecibirC(q.error, String(t || "").slice(0, 2000)); const r = q.r, i = cg.otros.findIndex((o) => o.nombre === r.nombre); if (!Object.keys(r.p).length) return dlgRecibirC("Ese código no trae ningún programa.");
+  if (i < 0 && cg.otros.length >= TOPE_OTROS) return aviso("Tu lista está llena", `Puedes guardar ${TOPE_OTROS}. Quita uno para que entre otro.`); if (i < 0) cg.otros.push(r); else cg.otros[i] = r; guardaC(); cg.b = 3 + (i < 0 ? cg.otros.length - 1 : i); if (cg.a === cg.b - 2) cg.a = 0; montarPista(); lado(); info();
+  aviso(i < 0 ? `Llegó ${esc(r.nombre)}` : `${esc(r.nombre)} se actualizó`, `Trae programa para: ${PRUEBAS_C.filter((p) => r.p[p.id]).map((p) => p.nombre).join(", ")}.`);
+}
+function cambiaCarga(t) {
+  if (t.id === "nCar") { cg.num = Math.max(1, Math.min(999, Math.round(Number(t.value)) || 1)); t.value = cg.num; montarPista(); if (pantalla !== "programar") lado(); info(); return true; }
+  if (t.id === "cMio") { cg.a = +t.value; if (cg.a && cg.b === cg.a + 2) cg.b = 0; montarPista(); lado(); info(); return true; }
+  if (t.id === "arcC") { const f = t.files && t.files[0]; if (f && f.size > TOPE_CODIGO) dlgRecibirC("Ese archivo es demasiado grande: no trae programas de estos robots."); else if (f) f.text().then(recibeC, () => dlgRecibirC("No se pudo leer el archivo.")); return true; } return t.id === "codC";
+}
+function clicCarga(b, d) {
+  if (d.modo) cg.armar = null;
+  if (d.cprueba) { cg.id = d.cprueba; montarPista(); lado(); info(); } else if (d.crival) { cg.b = +d.crival; montarPista(); lado(); info(); } else if (d.cprog) programaC(d.cprog); else if (d.carmar || d.cparte || d.cquita || d.ctodas) clicArmar(d);
+  else if (d.crob) { ponProg({ ...copiaProg(), rob: d.crob }); } else if (d.ccompite) { modo = "carga"; salirMision("correr"); } else if (d.ccomparte) dlgCompartirC(); else if (d.crecibe) dlgRecibirC(); else if (d.cabrir) recibeC($("#codC").value);
+  else if (d.cborra) { cg.otros.splice(+d.cborra, 1); cg.a = 0; cg.b = 1; guardaC(); montarPista(); lado(); info(); }
+  else if (b.id === "bIr" && esCarga() && !corriendo) { const L = contrinC(), no = L.findIndex((r) => !cuentaBloques(r.prog)); if (no < 0) return false; if (!no && !cg.a) { $("#dlgC").innerHTML = `<h2>Falta tu programa</h2><p>Todavía no programas «${pruebaC(cg.id).nombre}».</p><button class="ir" data-cprog="${cg.id}">Programar</button>`; abreDlg(); } else aviso(`${esc(L[no].nombre)} no puede competir aquí`, "No trae programa para esta prueba. Elige otra prueba u otro rival."); }
+  else return false; if (d.cprog && $("#dlg").open) $("#dlg").close(); return true;
+}
