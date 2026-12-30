@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { COLOR, K, X, caja, bq, cil, tubo, unir, lienzoDe, rotulo, medirRotulos, soltar3d } from "./kit3d.js"; import { crearLinea3d } from "./linea3d.js"; import { crearEquipo3d } from "./equipo3d.js";
+import { COLOR, K, X, caja, bq, cil, tubo, unir, lienzoDe, rotulo, medirRotulos, soltar3d } from "./kit3d.js"; import { crearLinea3d } from "./linea3d.js"; import { crearEquipo3d } from "./equipo3d.js"; import { crearPrevenir3d } from "./prevenir3d.js";
 export { COLOR };
 import { M } from "./planta.js";
 const H = 1.2, R = 2.6, BX = 2.6, HOMBRO = 2.05, L1 = 2.05, L2 = 2.15, MANO = 0.92, PZ = 0.78, GAB = { banda: [-3.1, 2.75], brazo: [-0.15, 2.75] };
@@ -112,5 +112,5 @@ export function crearMundo(lienzo, alTocar) {
   /* Rótulos de la primera planta: dónde está cada sensor */
   const A1 = { banda: { ini: [M.x0 + 0.62, H + 0.95, 0.8], fin: [0.12, H + 0.95, 0.8] }, brazo: { quieto: [BX, 0.95, 0.95], tiene: [BX - 0.9, 5.3, 0] } }, N1 = { banda: [-2.9, 0.62, 0.9], brazo: [BX + 0.9, 2.7, 0.4] };
   function rotular(D, sel, col) { for (const q of rot1) soltar3d(q); rot1 = []; if (L3) return void (rots = L3.rotular(D, sel, true)); rots = []; if (!sel) return; for (const [k, c] of Object.entries(A1[sel])) { const q = rotulo(D[sel].ent[k].n, "#FFFFFF", "#24272B", 14); q.position.set(...c); planta1.add(q); rots.push(q); } rot1 = rots; }
-  return { rotular, acercar(r) { cerca = r; if (ancho) encuadrar(true); }, usar(p) { const id = p.linea ? p.mi.planta : ""; if (id !== cual) { cual = id; L3?.soltar(); L3 = null; cerca = null; if (id) L3 = (p.equipo ? crearEquipo3d : crearLinea3d)(E, { MAT, pon, foco }, id); planta1.visible = !id; ancho = 0; } planta = p; if (L3) { L3.limpiar(); return; } enCola = ""; for (const v of vivas.values()) planta1.remove(v.g); vivas.clear(); tender(p.cables); const uno = p.mi.robots; gabinete.banda.visible = uno.includes("banda"); gabinete.brazo.visible = uno.includes("brazo"); }, tender, dibujar, poner(caja2, esPortada) { portada = esPortada; ancho = 0; caja2.prepend(lienzo); } };
+  return { rotular, acercar(r) { cerca = r; if (ancho) encuadrar(true); }, usar(p) { const id = p.linea ? p.mi.planta : ""; if (id !== cual) { cual = id; L3?.soltar(); L3 = null; cerca = null; if (id) L3 = (!p.equipo ? crearLinea3d : id === "rescate" ? crearEquipo3d : crearPrevenir3d)(E, { MAT, pon, foco }, id); planta1.visible = !id; ancho = 0; } planta = p; if (L3) { L3.limpiar(); return; } enCola = ""; for (const v of vivas.values()) planta1.remove(v.g); vivas.clear(); tender(p.cables); const uno = p.mi.robots; gabinete.banda.visible = uno.includes("banda"); gabinete.brazo.visible = uno.includes("brazo"); }, tender, dibujar, poner(caja2, esPortada) { portada = esPortada; ancho = 0; caja2.prepend(lienzo); } };
 }
