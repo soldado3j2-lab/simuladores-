@@ -2,22 +2,11 @@
    Cada pieza: [forma, color, material, posición, giro, parte móvil]. Se juntan por material y parte, así 100 máquinas iguales son pocas llamadas de dibujo. */
 import * as THREE from "three";
 import { FRUTAS, FIGURAS, PINTURAS, MODULOS, programables, puntosDe } from "./datos.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { C, caja, cil, esf, cupula, toro, tubo, perfil, X, patas, faro, base, boca, encoge } from "./piezas.js"; import { REALES } from "./reales.js"; export { C };
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-export const C = { crema: "#FFF3DC", tinta: "#3B2618", cacao: "#5A3320", choco: "#3E2013", cobre: "#D0783C", laton: "#E3B04B", acero: "#C9CDD2", oscuro: "#4A4440", goma: "#38322F", madera: "#B97A45", clara: "#DDA96B", rojo: "#C8425F", hoja: "#4E9A57", hoja2: "#6DB565", blanco: "#FFFDF7", grano: "#8A5230", vaina: "#E59A2F" };
-const caja = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-const cil = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
-const esf = (r, a = 20, b = 14) => new THREE.SphereGeometry(r, a, b);
-const cupula = (r) => new THREE.SphereGeometry(r, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-const toro = (r, g, arco = Math.PI * 2) => new THREE.TorusGeometry(r, g, 6, r < 0.2 ? 14 : 28, arco);
-const tubo = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)), false, "catmullrom", 0.2), 14, g, 7);
-const perfil = (p, n = 32) => new THREE.LatheGeometry(p.map((q) => new THREE.Vector2(...q)), n);
-const X = Math.PI / 2;
-const patas = (w, d, h, c = C.oscuro) => [[-w, -d], [w, -d], [-w, d], [w, d]].map(([x, z]) => [caja(0.14, h, 0.14, 0.03), c, "metal", [x, h / 2, z]]);
 /* Torre de luces, como en una estación industrial: azul espera, verde trabaja, ámbar atascado, rojo averiado.
    La luz prendida es una sola pieza que sube o baja a su lugar: así cuatro luces cuestan lo que una */
 export const TORRE = { espera: 0, trabaja: 0.1, atasco: 0.2, averia: 0.3 };
-const faro = (x, y, z) => [[cil(0.03, 0.03, 0.2, 8), C.acero, "metal", [x, y + 0.1, z]], [cil(0.1, 0.1, 0.03, 14), C.oscuro, "metal", [x, y + 0.2, z]], ...["#3D6E96", "#3F7D50", "#A97B2A", "#93392B"].map((c, i) => [cil(0.082, 0.082, 0.088, 14), c, "pintura", [x, y + 0.262 + i * 0.1, z]]), [cil(0.05, 0.09, 0.04, 14), C.oscuro, "metal", [x, y + 0.63, z]], [cil(0.097, 0.097, 0.09, 14), "#fff", "estado", [x, y + 0.262, z]]];
 /* La parte electrónica de cada módulo que se programa: su placa Arduino, el protoboard, el controlador de motores,
    y los sensores de la entrada y la salida con su cable */
 const bq = (w, h, d) => new THREE.BoxGeometry(w, h, d), cable = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q))), 7, g, 4);
@@ -33,8 +22,6 @@ const electronica = (entra) => [
   [cable(0.014, [-0.24, 0.2, 1.0], [-0.1, 0.165, 1.01], [0.6, 0.165, 1.0], [0.87, 0.22, 0.97], [0.88, 0.62, 0.86]), "#4E9A57", "mate"], ...(entra ? [[cable(0.014, [-0.38, 0.2, 1.0], [-0.45, 0.165, 1.01], [-0.78, 0.17, 0.99], [-0.88, 0.24, 0.96], [-0.88, 0.62, 0.86]), "#FFD24D", "mate"]] : []),
   ...(entra ? [-0.88, 0.88] : [0.88]).flatMap((x) => [[bq(0.05, 0.62, 0.03), "#9AA2A8", "metal", [x, 0.5, 0.87]], [bq(0.13, 0.17, 0.05), "#2B66A3", "pintura", [x, 0.84, 0.84]], [cil(0.035, 0.035, 0.06, 10), "#26201D", "mate", [x - 0.032, 0.86, 0.79], [X, 0, 0]], [cil(0.035, 0.035, 0.06, 10), "#DCEBF0", "mate", [x + 0.032, 0.86, 0.79], [X, 0, 0]], [bq(0.03, 0.03, 0.01), "#59E07A", "luz", [x, 0.79, 0.87]]]),
 ];
-const base = (P) => [[caja(1.86, 0.16, 1.86, 0.06), C.tinta, "mate", [0, 0.08, 0]], [caja(1.74, 0.1, 1.74, 0.05), P, "pintura", [0, 0.2, 0]]];
-const boca = (P) => [[caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [0.82, 0.64, 0]], [caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [-0.82, 0.64, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [0.78, 0.42, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [-0.78, 0.42, 0]]];
 
 /* Cinta curva: entra por el lado (z = −lado) y sale por el frente (+x). Centro del arco en (1, −lado) */
 const enArco = (r, t, y, lado) => [1 - r * Math.cos(t), y, lado * (-1 + r * Math.sin(t))];
@@ -157,7 +144,7 @@ export const MODELOS = (P, fab = 1) => { const G = GRANO[fab]; const M = ({
     ...[-0.6, 0, 0.6].map((x) => [caja(0.07, 0.86, 0.09, 0.02), C.crema, "pintura", [0.1 + x, 1.14, 0.75]]), [caja(1.6, 0.14, 1.6, 0.05), P, "pintura", [0.1, 1.64, 0]], ...Array.from({ length: 7 }, (_, i) => [caja(0.225, 0.05, 0.56, 0.02), i % 2 ? C.crema : P, "pintura", [0.1 + (i - 3) * 0.225, 1.52, 0.98], [0.42, 0, 0]]), [caja(1.3, 0.5, 0.1, 0.05), "#FFF8E6", "pintura", [0.1, 1.98, 0.3]], ...Object.values(PINTURAS).flatMap((q, i) => [[cil(0.13, 0.13, 0.05, 24), q.c, "pintura", [0.1 + (i - 1) * 0.38, 1.98, 0.37], [X, 0, 0]]]),
     [esf(0.13, 16, 12), "#F2C39A", "mate", [0.1, 1.2, 0.5]], [cil(0.12, 0.17, 0.3, 18), P, "pintura", [0.1, 0.95, 0.5]], [cupula(0.14), "#4A2E1E", "mate", [0.1, 1.23, 0.48]]],
 }); if (fab === 4) M.molino = [...M.molino.filter((q) => q[2] !== "piedra" && !(q[5] === "rueda" && q[4])), ...[0, 1, 2, 3].map((i) => [toro(0.3, 0.035, Math.PI), C.acero, "metal", [Math.cos(i * X) * 0.3, 1.2, -Math.sin(i * X) * 0.3], [Math.PI, i * X, 0], "rueda", [1, 1.5, 1]])];
-  M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; for (const t of programables) if (M[t] && t !== "robot") M[t] = [...M[t], ...electronica(!MODULOS[t].fuente)]; return M; };
+  Object.assign(M, REALES(P, fab, G, { UNA })); M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; for (const t of programables) if (M[t] && t !== "robot") M[t] = [...M[t], ...electronica(!MODULOS[t].fuente)]; return M; };
 const cajon = [[caja(0.62, 0.3, 0.62, 0.03), C.clara, "mate", [0, 0.15, 0]], [caja(0.66, 0.06, 0.66, 0.02), C.madera, "mate", [0, 0.27, 0]], [caja(0.66, 0.05, 0.66, 0.02), C.madera, "mate", [0, 0.06, 0]]];
 const granos = (c, c2, n = 9) => Array.from({ length: n }, (_, i) => [esf(0.13, 10, 7), i % 2 ? c : c2, "mate", [((i % 3) - 1) * 0.18, 0.31 + (i === 4 ? 0.07 : 0), (Math.floor(i / 3) - 1) * 0.18], [0, i * 1.3, 0.2], null, [1.15, 0.75, 0.75]]);
 const barrita = (y = 0) => [[caja(0.52, 0.09, 0.34, 0.02), C.choco, "choco", [0.02, y + 0.045, 0]], ...[0, 1].flatMap((i) => [-1, 1].map((z) => [caja(0.13, 0.05, 0.13, 0.02), C.cacao, "choco", [0.06 + i * 0.15, y + 0.1, z * 0.075]])), [caja(0.26, 0.11, 0.37, 0.02), C.rojo, "pintura", [-0.16, y + 0.05, 0]], [caja(0.05, 0.115, 0.375, 0.01), C.laton, "metal", [-0.03, y + 0.05, 0]]];
@@ -184,7 +171,6 @@ Object.assign(PRODUCTOS, {
 /* Helados de coco */
 const copo = (x, y, z, r, giro) => [0, 1, 2].map((i) => [caja(r * 2, r * 0.34, 0.02, 0.005), "#FFFFFF", "pintura", [x, y, z], giro ? [X, 0, (i * Math.PI) / 3] : [0, 0, (i * Math.PI) / 3]]);
 const hcaja = [[caja(0.8, 0.34, 0.68, 0.03), "#3B78B5", "pintura", [0, 0.17, 0]], [caja(0.82, 0.08, 0.7, 0.02), "#FFF6E4", "pintura", [0, 0.08, 0]], [caja(0.82, 0.05, 0.7, 0.02), "#F58FA8", "pintura", [0, 0.15, 0]], ...copo(0, 0.345, 0, 0.2, 1), ...copo(0.2, 0.25, 0.342, 0.06), ...copo(-0.2, 0.25, 0.342, 0.06), ...copo(-0.2, 0.25, -0.342, 0.06), ...copo(0.2, 0.25, -0.342, 0.06)];
-const encoge = (l, k, x, y, z) => l.map(([g, c, m, p, r, mov, s]) => [g, c, m, [p[0] * k + x, p[1] * k + y, p[2] * k + z], r, mov, (s || [1, 1, 1]).map((v) => v * k)]);
 Object.assign(PRODUCTOS, {
   hgrano: [...cajon, ...[[-0.16, 0.36, -0.15], [0.17, 0.36, -0.12], [-0.14, 0.36, 0.17]].flatMap(([x, y, z], i) => [[esf(0.19, 16, 12), i % 2 ? "#7A4C2C" : "#8A5A38", "mate", [x, y, z]], ...[[0.05, 0.06], [-0.04, 0.07], [0.01, -0.03]].map(([a, b]) => [esf(0.025, 6, 5), "#3B2416", "mate", [x + a, y + 0.175, z + b]])]), [cil(0.19, 0.1, 0.15, 20), "#7A4C2C", "mate", [0.15, 0.38, 0.17]], [cil(0.17, 0.17, 0.02, 20), "#FFFDF7", "pintura", [0.15, 0.455, 0.17]], [cil(0.1, 0.1, 0.02, 18), "#DDEFF0", "pintura", [0.15, 0.462, 0.17]]],
   hpasta: [[cil(0.32, 0.25, 0.36, 28), "#F58FA8", "pintura", [0, 0.18, 0]], [toro(0.32, 0.03), C.acero, "metal", [0, 0.36, 0], [X, 0, 0]], [cil(0.3, 0.3, 0.04, 28), "#FFF8EA", "choco", [0, 0.36, 0]], [toro(0.18, 0.07), "#FFFDF5", "choco", [0, 0.39, 0], [X, 0, 0]], [toro(0.08, 0.06), "#FFFDF5", "choco", [0, 0.44, 0], [X, 0, 0]], [new THREE.ConeGeometry(0.06, 0.12, 12), "#FFFDF5", "choco", [0, 0.52, 0]]],

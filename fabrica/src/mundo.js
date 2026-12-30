@@ -3,7 +3,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { MODELOS, PRODUCTOS, LUGAR, ENANG, TORRE, unir, bandaRecta, bandaCurva, C } from "./modelos.js";
+import { MODELOS, PRODUCTOS, LUGAR, ENANG, TORRE, unir, bandaRecta, bandaCurva, C } from "./modelos.js"; import { NORIA, SUBIDA } from "./reales.js";
 import { MODULOS, T, TARIMA, FRUTAS } from "./datos.js";
 import { DIR, clave } from "./sim.js";
 import { paisaje, adornosPared, afiche } from "./paisaje.js";
@@ -49,7 +49,7 @@ export function crearMundo(lienzo) {
   const asentar = (g) => { const p = g.attributes.position, c = g.attributes.color, n = g.attributes.normal; for (let i = 0; i < p.count; i++) { const h = Math.min(1, Math.max(0, p.getY(i)) / 1.1), k = (0.62 + 0.38 * h * (2 - h)) * (n.getY(i) < -0.3 ? 0.7 : 1); c.setXYZ(i, c.getX(i) * k, c.getY(i) * k * (0.97 + 0.03 * h), c.getZ(i) * k * (0.94 + 0.06 * h)); } return g; };
   let tono = "#3FA796";
   function pintar(color, fab = 1) {
-    if (tema === color + fab) return; tema = color + fab; tono = color; maquinas.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.dispose(); } }); maquinas.clear(); lotes = {};
+    if (tema === color + fab) return; tema = color + fab; tono = color; fabU = fab; maquinas.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.dispose(); } }); maquinas.clear(); lotes = {};
     for (const [t, p] of Object.entries(MODELOS(color, fab))) lotes[t] = unir(p).map((q) => { if (!q.mov && !["estado", "brasa", "luz"].includes(q.mat)) asentar(q.g); const m = malla(q.g, MAT[q.mat], q.mat !== "estado" && q.mat !== "brasa" && q.mat !== "luz"); if (q.mat === "estado" || q.mat === "brasa") m.setColorAt(0, new THREE.Color()); m.userData = q; return m; });
     lotes.cinta.push(Object.assign(malla(bandaRecta(), MAT.cinta, false), { userData: { mov: "", mat: "cinta" } }));
     for (const [k, l] of [["curvaD", 1], ["curvaI", -1]]) lotes[k].push(Object.assign(malla(bandaCurva(l), MAT.cinta, false), { userData: { mov: "", mat: "cinta" } }));
@@ -88,8 +88,16 @@ export function crearMundo(lienzo) {
     if (m.t === "revision") { const k = m.act === "botar" || m.act === "apartar" ? Math.sin((m.k || 0) * Math.PI) : 0; return { empuja: hijo(m.base, 0, 0.8, m.act === "botar" ? mez(0.36, -0.1, k) : mez(-0.36, 0.1, k), 0, m.act === "botar" ? Math.PI : 0, 0) }; }
     if (m.t === "enlatadora") { m.rota = (m.rota || 0) + (m.act === "enlatar" ? dt * 5 : 0); return { rueda: hijo(m.base, 0, 0.76, 0.79, 0, 0, m.rota) }; }
     if (m.t === "rayos") return { rayo: hijo(m.base, 0, m.act === "revisar" ? Math.sin(m.k * Math.PI * 6) * 0.15 - 0.06 : 0, 0, 0, 0, 0) };
-    if (MODULOS[m.t].fuente) return { compuerta: hijo(m.base, 0, m.act === "soltar" ? Math.sin(m.k * Math.PI) * 0.26 : 0, 0, 0, 0, 0) };
-    if (m.t === "molino") { if (m.act === "girar") m.rota = (m.giros + suave(m.k)) * Math.PI * 2; return { rueda: hijo(m.base, 0, 0, 0, 0, -(m.rota || 0), 0) }; }
+    if (MODULOS[m.t].fuente) { /* cada fábrica recibe su materia prima con otro mecanismo: ver reales.js */
+      const S = m.act === "soltar", k = m.k || 0, ida = S ? Math.sin(k * Math.PI) : 0; if (S) m.rota = (m.rota || 0) + dt; const r = m.rota || 0;
+      if (fabU === 1) { const p = (r * 1.1) % NORIA; return { sube: hijo(m.base, 0, p, 0, 0, 0, 0), baja: hijo(m.base, 0, -p, 0, 0, 0, 0) }; }
+      if (fabU === 2) return { vuelca: hijo(m.base, -0.56, 1.44, 0, 0, 0, -ida * 0.95) };
+      if (fabU === 3) return { vuelca: hijo(m.base, -0.3, 1.34 + ida * 0.36, 0, 0, 0, -ida * 1.35) };
+      if (fabU === 4) { const p = (r * 0.9) % SUBIDA.paso, a = Math.atan2(SUBIDA.y1 - SUBIDA.y0, SUBIDA.x1 - SUBIDA.x0); return { trepa: hijo(m.base, Math.cos(a) * p, Math.sin(a) * p, 0, 0, 0, 0) }; }
+      return { empuja: hijo(m.base, ida * (fabU === 5 ? 0.42 : 0.86), 0, 0, 0, 0, 0) };
+    }
+    if (m.t === "horno") { m.rota = (m.rota || 0) + (m.fuego ? dt * 2.6 : 0); return { bola: hijo(m.base, 0, 1.42, 0, 0, 0, -m.rota), tambor: hijo(m.base, 0, 1.22, 0.47, 0, 0, -m.rota) }; }
+    if (m.t === "molino") { if (m.act === "girar") m.rota = (m.giros + suave(m.k)) * Math.PI * 2; const g = m.rota || 0; return { rueda: hijo(m.base, 0, 0, 0, 0, -g, 0), volante: hijo(m.base, 0, 1.14, 0.5, 0, 0, -g), eje: hijo(m.base, 0, 1.22, 0, g, 0, 0) }; }
     if (m.t === "moldeadora") return { boquilla: hijo(m.base, 0, m.act === "llenar" ? -Math.sin(m.k * Math.PI) * 0.42 : 0, 0, 0, 0, 0) };
     if (m.t === "dosificadora") { const k = suave(m.k || 0), a = LUGAR.molde(m.act === "ir" ? mez(m.de0, m.a0, k) : m.molde || 1); m.chorro = mez(m.chorro || 0, m.abierta ? 1 : 0, Math.min(1, dt * 22)); O.position.set(a, 0, 0); return { carro: hijo(m.base, a, 0, 0, 0, 0, 0), chorro: hijo(m.base, a, 0, 0, 0, 0, 0).multiply(new THREE.Matrix4().makeScale(Math.max(0.001, m.chorro), 1, 1).setPosition(0, m.chorro > 0.02 ? 0 : -9, 0)) }; }
     if (m.t === "brazoxy") {
@@ -144,7 +152,7 @@ export function crearMundo(lienzo) {
       }
       if (m.ent.length && m.t !== "robot") { const v = local(m, m.t === "brazo" || m.t === "brazoxy" ? -0.62 : APILA[m.t] ? -0.66 : -0.86, 0.72, 0); pone(clave(m.ent[0]), v.x, v.y, v.z, -m.d * Math.PI / 2, m.act === "recibir" ? 1 - m.k * 0.9 : APILA[m.t] ? CAJA : 0.86); }
       if (m.act === "entregar" && m.saca) { const v = local(m, 0.4 + m.k * 0.6, 0.76, 0), e = m.saca; pone(e, v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
-      if (m.act === "soltar") { const v = local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.saca || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
+      if (m.act === "soltar") { const q = SUBIDA, f = fabU === 4 && !/^(caja|barra|pasta|pulpa)/.test(m.saca), v = f && m.k < 0.7 ? local(m, mez(q.x0, q.x1, m.k / 0.7), mez(q.y0, q.y1, m.k / 0.7) + 0.1, 0) : f ? local(m, mez(0.5, 1.05, (m.k - 0.7) / 0.3), mez(1.7, 0.76, ((m.k - 0.7) / 0.3) ** 2), 0) : local(m, 0.3 + m.k * 0.85, 0.98 - m.k * 0.22, 0); pone(m.saca || "grano", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.5 + m.k * 0.5); }
       if (m.t === "moldeadora") for (let i = 0; i < (m.moldes || 0); i++) { const v = local(m, i % 2 ? 0.3 : -0.3, 0.8, i > 1 ? 0.22 : -0.22); pone(m.dentro && m.dentro.fr ? clave({ e: "barra", fr: m.dentro.fr }) : "barra", v.x, v.y, v.z, -m.d * Math.PI / 2, 0.86); }
       if ((m.t === "clasificadora" || m.t === "camara") && m.dentro && m.act !== "entregar") { const k = m.act === "empujar" ? m.k : 0, [a, b] = [[1, 0], [0, 1], [0, 0], [0, -1]][m.act === "empujar" ? m.hacia : 0], v = local(m, a * k * 0.95, 0.72, b * k * 0.95); pone(clave(m.dentro), v.x, v.y, v.z, -m.d * Math.PI / 2, 0.92); }
       if (m.t === "cortadora" && m.dentro) {
@@ -270,7 +278,7 @@ export function crearMundo(lienzo) {
   function vagon() {
     const fondoFoto = new THREE.Color(tono).lerp(new THREE.Color("#FFF6E4"), 0.72), e = new THREE.Scene(), c = new THREE.PerspectiveCamera(26, 1.25, 0.1, 50), l = new THREE.DirectionalLight("#FFF0D8", 3); e.environment = amb; e.environmentIntensity = 0.8; l.position.set(4, 7, 5); e.add(l, new THREE.HemisphereLight("#FFF6E8", "#B98A68", 1)); const g = new THREE.Group(); e.add(g);
     const pr = R.getPixelRatio(), tm = R.getSize(new THREE.Vector2()); R.setPixelRatio(1); R.setSize(200, 160, false); R.setClearColor(0, 0); const antes = R.shadowMap.enabled; R.shadowMap.enabled = false; const bl = new THREE.MeshBasicMaterial({ color: "#59E07A", toneMapped: false }), br = new THREE.MeshBasicMaterial({ color: "#FFA02B", toneMapped: false });
-    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva") || t === "lineaD" || t === "lineaI") continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora", "tanque", "brazoang", "paletizador", "congelador", "meson", "peladora", "capas", "troqueladora", "cortadora", "pintadora", "ventilador", "almacen", "llenado", "tapado", "revision", "enlatadora", "rayos"].includes(t) ? partes({ t, enCinta: true, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2, nivel: 70, ang: { b: 130, a: 55 }, tarima: [] }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" || t === "linea" || t === "robot" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" || t === "linea" || t === "robot" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor(fondoFoto, 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
+    for (const [t, l2] of Object.entries(lotes)) { if (t.startsWith("curva") || t === "lineaD" || t === "lineaI") continue; g.clear(); const P = ["brazo", "brazoxy", "dosificadora", "tanque", "brazoang", "paletizador", "congelador", "meson", "peladora", "capas", "troqueladora", "cortadora", "pintadora", "ventilador", "almacen", "llenado", "tapado", "revision", "enlatadora", "rayos", "tolva", "tolvas", "horno", "molino"].includes(t) ? partes({ t, enCinta: true, base: new THREE.Matrix4(), pos: { x: 2, y: 1 }, molde: 2, nivel: 70, ang: { b: 130, a: 55 }, tarima: [] }, 0, 0) : {}; for (const q of l2) { const m = new THREE.Mesh(q.geometry, q.userData.mat === "estado" ? bl : q.userData.mat === "brasa" ? br : q.material); if (P[q.userData.mov]) { m.matrixAutoUpdate = false; m.matrix.copy(P[q.userData.mov]); } g.add(m); } const al = t === "cinta" || t === "linea" || t === "robot" ? 0.5 : t === "camion" ? 0.8 : 1.25, d = t === "cinta" || t === "linea" || t === "robot" ? 6.2 : t === "camion" ? 6.4 : 8.2; c.position.set(d * 0.5, al + d * 0.42, d * 0.76); c.lookAt(0, al, 0); R.setClearColor(fondoFoto, 1); R.render(e, c); fotos[t] = lienzo.toDataURL("image/png"); }
     if (tema && tema.endsWith("4")) for (const k of Object.keys(FRUTAS)) { g.clear(); for (const q of prod[k === "coco" ? "hgrano" : "hfruta_" + k]) g.add(new THREE.Mesh(q.geometry, q.material)); c.position.set(1.5, 1.7, 2.3); c.lookAt(0, 0.33, 0); R.setClearColor(fondoFoto, 1); R.render(e, c); fotos["f_" + k] = lienzo.toDataURL("image/png"); }
     R.shadowMap.enabled = antes; R.setPixelRatio(pr); R.setSize(tm.x, tm.y, false); aw = 0; if (ah) { ah = 0; ajustarSinVista(); } sucio = 30;
   }

@@ -80,25 +80,31 @@ const ETAPAS_JUGUETE = {
 };
 export const etapas = (fab) => ({ 2: ETAPAS_CAFE, 3: ETAPAS_JUGO, 4: ETAPAS_HELADO, 5: ETAPAS_JUGUETE, 6: ETAPAS_LATA })[fab] || ETAPAS;
 /* Los textos se escriben una vez, para el chocolate; aquí se adaptan a la fábrica. {tostado} se cambia por su precio */
+/* Cómo recibe cada fábrica su materia prima. La máquina se programa igual en todas, pero el mecanismo es el de una planta de verdad */
+const MECA = { m_tolva: { 1: "Una cadena de baldes sube el cacao y lo deja caer a la cinta.", 2: "Inclina el saco y el café cae por una criba a la cinta.", 3: "Levanta la gaveta de mangos y la voltea sobre los rodillos.", 4: "Una banda con listones saca la fruta de la tina y la sube a la cinta.", 5: "Guarda los tablones en pila y un empujador saca el de abajo.", 6: "Las latas llegan por pisos en una tarima y un empujador las pasa a la cinta." } };
+const RECIBE = { 1: ["noria", "Noria"], 2: ["vaciadora", "Vaciadora"], 3: ["volcadora", "Volcadora"], 4: ["elevadora", "Elevadora"], 5: ["alimentadora", "Alimentadora"], 6: ["despaletizadora", "Despaletizadora"] };
 const palabras = (l) => l.map(([a, b]) => [new RegExp(`(?<![\\wáéíóúñ])${a}(?![\\wáéíóúñ])`, "g"), b]);
+const TOSTADOR = [["horno eléctrico", "tostador eléctrico"], ["Horno eléctrico", "Tostador eléctrico"], ["hornos", "tostadores"], ["horno", "tostador"], ["Horno", "Tostador"]];
 const CAMBIOS = {
-  2: palabras([["pasta de chocolate", "carga de café molido"], ["cacao", "café"], ["Cacao", "Café"], ["barras", "fundas"], ["Barras", "Fundas"], ["barra", "funda"], ["Barra", "Funda"], ["pasta", "carga"], ["chocolates", "cafés"], ["chocolate", "café"], ["moldes", "puestos"], ["molde", "puesto"], ["Moldeadora", "Llenadora"], ["moldeadora", "llenadora"], ["Moldear", "Llenar"]]),
-  3: palabras([["pasta de chocolate", "jarra de jugo"], ["cacao tostado", "mango"], ["cacao", "mango"], ["Cacao", "Mango"], ["Muele", "Exprime"], ["Molino", "Exprimidor"], ["molino", "exprimidor"], ["sin moler", "sin exprimir"], ["Las piedras dan", "Los rodillos dan"], ["las piedras", "los rodillos"], ["barras", "botellas"], ["Barras", "Botellas"], ["barra", "botella"], ["Barra", "Botella"], ["pasta", "jarra"], ["chocolate", "jugo"], ["moldes", "puestos"], ["molde", "puesto"], ["Moldeadora", "Embotelladora"], ["moldeadora", "embotelladora"], ["Moldear", "Embotellar"], ["se enfríen", "se tapen"], ["enfriarse", "taparse"], ["deformes", "mal tapadas"], ["sacos", "cajones"], ["saco", "cajón"]]),
+  1: palabras(TOSTADOR),
+  2: palabras([...TOSTADOR, ["Las piedras dan", "Los discos dan"], ["las piedras", "los discos"], ["pasta de chocolate", "carga de café molido"], ["cacao", "café"], ["Cacao", "Café"], ["barras", "fundas"], ["Barras", "Fundas"], ["barra", "funda"], ["Barra", "Funda"], ["pasta", "carga"], ["chocolates", "cafés"], ["chocolate", "café"], ["moldes", "puestos"], ["molde", "puesto"], ["Moldeadora", "Llenadora"], ["moldeadora", "llenadora"], ["Moldear", "Llenar"]]),
+  3: palabras([["pasta de chocolate", "jarra de jugo"], ["cacao tostado", "mango"], ["cacao", "mango"], ["Cacao", "Mango"], ["Muele", "Exprime"], ["Molino", "Despulpador"], ["molino", "despulpador"], ["sin moler", "sin exprimir"], ["Las piedras dan una vuelta", "El tornillo da una vuelta"], ["las piedras", "la malla"], ["barras", "botellas"], ["Barras", "Botellas"], ["barra", "botella"], ["Barra", "Botella"], ["pasta", "jarra"], ["chocolate", "jugo"], ["moldes", "puestos"], ["molde", "puesto"], ["Moldeadora", "Embotelladora"], ["moldeadora", "embotelladora"], ["Moldear", "Embotellar"], ["se enfríen", "se tapen"], ["enfriarse", "taparse"], ["deformes", "mal tapadas"], ["sacos", "cajones"], ["saco", "cajón"]]),
   4: palabras([["Suelta el cacao", "Suelta la fruta"], ["Suelta cacao y", "Suelta fruta y"], ["Cada saco cuesta", "El balde de coco cuesta"], ["pasta de chocolate", "mezcla de coco"], ["cacao tostado", "coco"], ["cacao", "coco"], ["Cacao", "Coco"], ["Muele", "Bate"], ["Molino", "Mezclador"], ["molino", "mezclador"], ["sin moler", "sin batir"], ["Las piedras dan", "Las aspas dan"], ["las piedras", "las aspas"], ["barras", "paletas"], ["Barras", "Paletas"], ["barra", "paleta"], ["Barra", "Paleta"], ["pastas", "mezclas"], ["pasta", "mezcla"], ["chocolate", "helado"], ["Moldeadora", "Paletera"], ["moldeadora", "paletera"], ["Moldear", "Congelar"], ["se enfríen", "se congelen"], ["enfriarse", "congelarse"], ["sacos", "baldes"], ["saco", "balde"]]),
   5: palabras([["Suelta el cacao", "Suelta la balsa"], ["cacao tostado", "tablón"], ["cacao", "balsa"], ["Cacao", "Balsa"], ["barras", "figuras"], ["Barras", "Figuras"], ["barra", "figura"], ["Barra", "Figura"], ["chocolates", "figuras"], ["chocolate", "juguete"], ["sacos", "tablones"], ["saco", "tablón"]]),
   6: palabras([["Suelta el cacao", "Suelta latas vacías"], ["Suelta cacao y", "Suelta latas y"], ["Suelta un saco de cacao", "Suelta una lata vacía"], ["Cada saco", "Cada lata"], ["un saco", "una lata"], ["cacao tostado", "lata"], ["cacao", "lata"], ["Cacao", "Lata"], ["barras", "latas"], ["Barras", "Latas"], ["barra", "lata"], ["Barra", "Lata"], ["chocolates", "latas"], ["chocolate", "atún"], ["sacos", "latas"], ["saco", "lata"]]),
 };
-export const texto = (t, fab) => { const e = etapas(fab); let q = String(t).replace(/\{(\w+)\}/g, (_, k) => (k === "costo" || e[k] ? "$" + (k === "costo" ? FABRICAS[fab].costo : e[k].valor.toLocaleString("es-EC")) : `{${k}}`)); for (const [a, b] of CAMBIOS[fab] || []) q = q.replace(a, b); return q; };
+for (const [f, [a, b]] of Object.entries(RECIBE)) CAMBIOS[f].unshift(...palabras([["tolvas", a + "s"], ["Tolvas", b + "s"], ["tolva", a], ["Tolva", b]]));
+export const texto = (t, fab) => { const e = etapas(fab); let q = String(t).replace(/\{(\w+)\}/g, (_, k) => (k === "costo" || e[k] ? "$" + (k === "costo" ? FABRICAS[fab].costo : e[k].valor.toLocaleString("es-EC")) : MECA[k]?.[fab] || `{${k}}`)); for (const [a, b] of CAMBIOS[fab] || []) q = q.replace(a, b); return q; };
 
 /* zona: la que hay que pasar para poder comprarlo (0 = desde el comienzo). acciones: [bloque, texto, qué hace] */
 export const MODULOS = {
   cinta: { nombre: "Cinta", precio: 3, zona: 0, que: "Lleva los productos en la dirección de la flecha." },
   tolva: {
-    nombre: "Tolva", precio: 40, zona: 0, fuente: true, que: "Suelta el cacao. Cada saco cuesta {costo}.",
+    nombre: "Tolva", precio: 40, zona: 0, fuente: true, que: "{m_tolva} Cada saco cuesta {costo}.",
     acciones: [["soltar", "soltar cacao", "Suelta un saco de cacao en la cinta de adelante. Si la cinta está ocupada, se derrama."]],
   },
   tolvas: {
-    fab: 2, nombre: "Tolva con sensor", precio: 130, zona: 5, fuente: true, que: "Suelta cacao y tiene un sensor que ve si la cinta está ocupada.",
+    fab: 2, nombre: "Tolva con sensor", precio: 130, zona: 5, fuente: true, que: "{m_tolva} Tiene un sensor que ve si la cinta está ocupada.",
     acciones: [["soltar", "soltar cacao", "Suelta un saco de cacao en la cinta de adelante."]], sensores: { cinta: ["cinta ocupada", "", "1 = hay un saco, 0 = libre"] },
   },
   camion: { nombre: "Camión", precio: 30, zona: 0, que: "Vende todo lo que le llega." },

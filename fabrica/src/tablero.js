@@ -5,7 +5,7 @@ const es = (...l) => (m) => l.includes(m.act), va = (e) => (m) => m.act === "mov
 const BANDA = ["motor de la banda", (m) => m.motor], PINZA = ["pinza cerrada", (m) => !!m.mano || m.act === "pinza"];
 /* Salidas: lo que el programa mueve. [nombre, está prendida] o [nombre, valor, unidad] si es analógica */
 const SAL = {
-  tolva: [["compuerta", es("soltar")]], tolvas: [["compuerta", es("soltar")]],
+  tolva: [["motor", es("soltar")]], tolvas: [["motor", es("soltar")]],
   horno: [mete, ["fuego", (m) => m.fuego], saca], hornoe: [mete, ["resistencia", (m) => m.fuego], saca],
   molino: [mete, ["motor de las piedras", es("girar")], saca], moldeadora: [mete, ["válvula de llenado", es("llenar")], ["expulsor de barras", es("sacar")]],
   dosificadora: [mete, ["motor de la boquilla", es("ir")], ["válvula", (m) => m.abierta], ["expulsor de barras", es("sacar")]],
