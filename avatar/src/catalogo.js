@@ -6,7 +6,8 @@ export const TONOS = ["#D7263D", "#F2603C", "#FF9F1C", "#FFD23F", "#A8CF45", "#3
 const CABELLOS = ["#1F1716", "#3B2618", "#6B3E22", "#A5622E", "#D9A13B", "#F2D68A", "#B8402A", "#C9D1D9"];
 export const paletaDe = (clave, especie) => clave === "piel" && especie === "persona" ? [...PIELES, ...TONOS.filter((c) => !["#8A5A35", "#5A3320"].includes(c))] : clave === "pelo" ? [...CABELLOS, ...TONOS.slice(0, 14)] : TONOS;
 
-const L = (...x) => x.map(([id, n]) => ({ id, n }));
+/* Con un tercer dato la pieza es un premio: se abre al terminar ese juego (premios.js) */
+const L = (...x) => x.map(([id, n, premio]) => (premio ? { id, n, premio } : { id, n }));
 export const ESPECIES = [
   { id: "persona", n: "Persona", g: "Personas y robots", c: { piel: "#C98550", piel2: "#E89A7A" } },
   { id: "robot", n: "Robot", g: "Personas y robots", c: { piel: "#5BC0EB", piel2: "#FFD23F" } },
@@ -37,15 +38,15 @@ export const PESTANAS = [
     { k: "detalle", n: "Detalles", cam: "cara", col: ["detalle"], o: L(["no", "Nada"], ["rubor", "Mejillas"], ["pecas", "Pecas"], ["curita", "Curita"], ["rayas", "Pintura"], ["antifaz", "Antifaz"], ["rayo", "Rayo"], ["bigote", "Bigote"], ["barba", "Barba"], ["tornillos", "Tornillos"]) }] },
   { id: "pelo", n: "Pelo", s: [{ k: "pelo", n: "Peinado", cam: "cara", col: ["pelo"], o: L(["no", "Sin pelo"], ["corto", "Corto"], ["tupe", "Copete"], ["puntas", "Puntas"], ["cresta", "Cresta"], ["rizos", "Rizos"], ["afro", "Afro"], ["hongo", "Hongo"], ["melena", "Melena"], ["largo", "Largo"], ["trenza", "Trenza larga"], ["trenzas", "Dos trenzas"], ["coletas", "Coletas"], ["cola", "Cola alta"], ["mono", "Moño"], ["rastas", "Rastas"], ["fuego", "Fuego"], ["hojas", "Hojas"], ["nube", "Nube"], ["tentaculos", "Tentáculos"]) }] },
   { id: "cabeza", n: "Cabeza", s: [
-    { k: "sombrero", n: "Sombrero", cam: "cara", col: ["sombrero", "sombrero2"], o: L(["no", "Nada"], ["gorra", "Gorra"], ["toquilla", "Paja toquilla"], ["otavalo", "De fieltro"], ["lana", "Gorro de lana"], ["corona", "Corona"], ["mago", "De mago"], ["pirata", "Pirata"], ["chaco", "Chacó"], ["casco", "De obra"], ["astronauta", "Astronauta"], ["birrete", "Birrete"], ["chef", "De chef"], ["vincha", "Vincha de flores"], ["audifonos", "Audífonos"], ["orejas", "Orejas de gato"], ["cuernos", "Cuernos"], ["halo", "Aureola"], ["antenas", "Antenas"], ["helice", "Con hélice"]) },
-    { k: "lentes", n: "Lentes", cam: "cara", col: ["lentes"], o: L(["no", "Nada"], ["redondos", "Redondos"], ["cuadrados", "Cuadrados"], ["sol", "De sol"], ["estrellas", "Estrellas"], ["visor", "Visor"], ["monoculo", "Monóculo"], ["parche", "Parche"], ["aviador", "De aviador"]) }] },
+    { k: "sombrero", n: "Sombrero", cam: "cara", col: ["sombrero", "sombrero2"], o: L(["no", "Nada"], ["gorra", "Gorra"], ["toquilla", "Paja toquilla"], ["otavalo", "De fieltro"], ["lana", "Gorro de lana"], ["corona", "Corona"], ["mago", "De mago"], ["pirata", "Pirata"], ["chaco", "Chacó"], ["casco", "De obra"], ["astronauta", "Astronauta"], ["birrete", "Birrete"], ["chef", "De chef"], ["vincha", "Vincha de flores"], ["audifonos", "Audífonos"], ["orejas", "Orejas de gato"], ["cuernos", "Cuernos"], ["halo", "Aureola"], ["antenas", "Antenas"], ["helice", "Con hélice"], ["isla", "Isla flotante", "code"], ["chimeneas", "Fábrica con humo", "fabrica"], ["rescate", "Casco de rescate", "planta"]) },
+    { k: "lentes", n: "Lentes", cam: "cara", col: ["lentes"], o: L(["no", "Nada"], ["redondos", "Redondos"], ["cuadrados", "Cuadrados"], ["sol", "De sol"], ["estrellas", "Estrellas"], ["visor", "Visor"], ["monoculo", "Monóculo"], ["parche", "Parche"], ["aviador", "De aviador"], ["ultrasonico", "Ojos de sensor", "taller"]) }] },
   { id: "ropa", n: "Ropa", s: [
     { k: "arriba", n: "Arriba", cam: "cuerpo", col: ["ropa", "ropa2"], o: L(["no", "Nada"], ["camiseta", "Camiseta"], ["rayas", "De rayas"], ["estrella", "Con estrella"], ["futbol", "De fútbol"], ["bordada", "Bordada"], ["capucha", "Con capucha"], ["chaqueta", "Chaqueta"], ["overol", "Overol"], ["poncho", "Poncho"], ["vestido", "Vestido"], ["bata", "Bata"], ["leva", "Uniforme antiguo"], ["heroe", "Héroe"], ["armadura", "Armadura"], ["espacial", "Traje espacial"], ["terno", "Terno"]) },
     { k: "abajo", n: "Abajo", cam: "piernas", col: ["pantalon", "pantalon2"], o: L(["no", "Nada"], ["pantalon", "Pantalón"], ["corto", "Corto"], ["falda", "Falda"], ["anaco", "Anaco"], ["calentador", "Calentador"], ["remiendos", "Con parches"], ["tutu", "Tutú"]) },
     { k: "zapatos", n: "Zapatos", cam: "piernas", col: ["zapatos", "zapatos2"], o: L(["no", "Descalzo"], ["deportivos", "Deportivos"], ["botas", "Botas"], ["alpargatas", "Alpargatas"], ["patines", "Patines"], ["cohete", "Botas cohete"], ["pantuflas", "Pantuflas"]) }] },
   { id: "extras", n: "Extras", s: [
-    { k: "espalda", n: "Espalda", cam: "todo", col: ["espalda", "espalda2"], o: L(["no", "Nada"], ["mochila", "Mochila"], ["capa", "Capa"], ["alas", "Alas de ave"], ["mariposa", "Alas de mariposa"], ["murcielago", "Alas de murciélago"], ["cohete", "Propulsor"], ["guitarra", "Guitarra"], ["caparazon", "Caparazón"]) },
-    { k: "mano", n: "En la mano", cam: "todo", col: ["mano"], o: L(["no", "Nada"], ["varita", "Varita"], ["llave", "Llave"], ["helado", "Helado"], ["balon", "Balón"], ["libro", "Libro"], ["bandera", "Bandera"], ["linterna", "Farol"], ["globo", "Globo"], ["flor", "Girasol"], ["pincel", "Pincel"]) },
+    { k: "espalda", n: "Espalda", cam: "todo", col: ["espalda", "espalda2"], o: L(["no", "Nada"], ["mochila", "Mochila"], ["capa", "Capa"], ["alas", "Alas de ave"], ["mariposa", "Alas de mariposa"], ["murcielago", "Alas de murciélago"], ["cohete", "Propulsor"], ["guitarra", "Guitarra"], ["caparazon", "Caparazón"], ["rotores", "Hélices de dron", "granja"]) },
+    { k: "mano", n: "En la mano", cam: "todo", col: ["mano"], o: L(["no", "Nada"], ["varita", "Varita"], ["llave", "Llave"], ["helado", "Helado"], ["balon", "Balón"], ["libro", "Libro"], ["bandera", "Bandera"], ["linterna", "Farol"], ["globo", "Globo"], ["flor", "Girasol"], ["pincel", "Pincel"], ["kipu", "Kipu de nudos", "kipu"]) },
     { k: "mascota", n: "Mascota", cam: "todo", col: ["mascota"], o: L(["no", "Ninguna"], ["perro", "Perro"], ["gato", "Gato"], ["cuy", "Cuy"], ["colibri", "Colibrí"], ["dron", "Dron"], ["slime", "Slime"], ["tortuga", "Tortuga"], ["robotito", "Robotito"]) }] },
   { id: "escena", n: "Escena", s: [
     { k: "pose", n: "Pose", cam: "todo", col: [], o: L(["parado", "Tranquilo"], ["saludo", "Saludo"], ["heroe", "Héroe"], ["celebra", "Celebra"], ["baile", "Baile"], ["salto", "Salto"], ["flota", "Flotando"], ["piensa", "Pensando"]) },
@@ -53,6 +54,7 @@ export const PESTANAS = [
 ];
 export const COLOR = { piel: "Color principal", piel2: "Segundo color", ojos: "Ojos", pelo: "Pelo", detalle: "Detalle", sombrero: "Sombrero", sombrero2: "Adorno", lentes: "Lentes", ropa: "Ropa", ropa2: "Adorno", pantalon: "Tela", pantalon2: "Adorno", zapatos: "Zapatos", zapatos2: "Suela", espalda: "Principal", espalda2: "Adorno", mano: "Color", mascota: "Mascota" };
 export const SECCIONES = PESTANAS.flatMap((p) => p.s).filter((s) => s.o), OPC = Object.fromEntries(SECCIONES.map((s) => [s.k, s.o.map((o) => o.id)]));
+export const PREMIO = Object.fromEntries(SECCIONES.flatMap((s) => s.o.filter((o) => o.premio).map((o) => [s.k + "|" + o.id, o.premio])));
 /* Lo que no se nota en una especie se avisa en vez de ofrecerlo */
 export const NOTAS = { "condor|boca": "El cóndor habla con su pico.", "fantasma|abajo": "El fantasma no tiene piernas: escoge otra especie para usar esto.", "fantasma|zapatos": "El fantasma flota y no usa zapatos: escoge otra especie para usar esto." };
 
@@ -78,7 +80,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 export function limpia(r) { r = r && typeof r === "object" ? r : {}; const o = {}; for (const k in OPC) o[k] = OPC[k].includes(r[k]) ? r[k] : BASE[k]; const c = r.c && typeof r.c === "object" ? r.c : {}; o.c = {}; for (const k in BASE.c) o.c[k] = HEX.test(c[k]) ? c[k].toUpperCase() : BASE.c[k]; return o; }
 export function alAzar(rnd = Math.random) {
   const de = (a) => a[Math.floor(rnd() * a.length)], r = { c: {} };
-  for (const k in OPC) { const si = OPC[k].filter((x) => x !== "no"), nada = { sombrero: 0.45, lentes: 0.6, espalda: 0.55, mano: 0.45, mascota: 0.5, detalle: 0.4, cejas: 0.2, pelo: 0.12 }[k] || 0; r[k] = rnd() < nada ? "no" : de(si); }
+  for (const k in OPC) { const si = OPC[k].filter((x) => x !== "no" && !PREMIO[k + "|" + x]), nada = { sombrero: 0.45, lentes: 0.6, espalda: 0.55, mano: 0.45, mascota: 0.5, detalle: 0.4, cejas: 0.2, pelo: 0.12 }[k] || 0; r[k] = rnd() < nada ? "no" : de(si); }
   if (rnd() < 0.7) r.material = "mate"; const e = ESPECIES.find((x) => x.id === r.especie), base = de(TONOS.slice(0, 14)), otro = de(TONOS.filter((c) => c !== base));
   for (const k in BASE.c) r.c[k] = de(k === "pelo" ? paletaDe("pelo") : TONOS); Object.assign(r.c, rnd() < 0.7 ? e.c : { piel: de(TONOS), piel2: de(TONOS) }, { ropa: base, ropa2: otro, pantalon: de(TONOS), sombrero: rnd() < 0.6 ? base : otro, zapatos: otro, zapatos2: "#FFFDF6" });
   if (r.especie === "persona") { r.c.piel = de(PIELES); r.c.piel2 = "#E89A7A"; } return limpia(r);

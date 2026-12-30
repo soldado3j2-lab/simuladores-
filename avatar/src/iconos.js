@@ -12,5 +12,6 @@ export const ICONOS = {
   escena: s('<rect x="4" y="6" width="24" height="20" rx="3"/><path d="M4 22l7-7 5 5 4-4 8 7"/><circle cx="21.500" cy="11.500" r="2"/>'),
   dado: s('<rect x="5" y="5" width="22" height="22" rx="5"/><path d="M11 11h.01M21 11h.01M16 16h.01M11 21h.01M21 21h.01" stroke-width="4"/>'),
   atras: s('<path d="M10 8l-6 6 6 6M4.500 14H19a8 8 0 010 14h-4" transform="translate(1 -2)"/>'), adelante: s('<path d="M22 8l6 6-6 6M27.500 14H13a8 8 0 000 14h4" transform="translate(-1 -2)"/>'),
+  candado: s('<rect x="7" y="14" width="18" height="13" rx="3" fill="#FFCF3F"/><path d="M11 14v-4a5 5 0 0110 0v4M16 19v3"/>'),
   izq: s('<path d="M20 6l-10 10 10 10"/>'), der: s('<path d="M12 6l10 10-10 10"/>'), foto: s('<rect x="4" y="9" width="24" height="17" rx="3"/><path d="M11 9l2-4h6l2 4"/><circle cx="16" cy="17" r="4.500"/>'), color: s('<path d="M5 27l3-8L21 6l5 5L13 24z"/><path d="M18 9l5 5"/>'),
 };

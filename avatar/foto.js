@@ -12,7 +12,7 @@
   const mira = new MutationObserver(pinta); let visto = null;
   function busca() { const b = document.querySelector("#ctaB,#cuentaChip,#bCuenta"); if (b && b !== visto) { visto = b; mira.disconnect(); mira.observe(b, { childList: true }); } pinta(); }
   busca(); addEventListener("load", busca); setInterval(busca, 5000); addEventListener("avatar-foto", pinta); addEventListener("storage", (e) => { if (e.key === "avatar_fotos") pinta(); });
-  const raiz = location.pathname.replace(/(aprende-a-programar|fabrica|granja-drones|granja|kipu-ecuador|kipu|taller-robots|taller|octavo|segundo|probar|atenas|intiyan)\/.*$/, "");
+  const raiz = location.pathname.replace(/(aprende-a-programar|fabrica|granja-drones|granja|kipu-ecuador|kipu|taller-robots|planta-robots|taller|octavo|segundo|probar|atenas|intiyan)\/.*$/, "");
   function revisa() {
     const k = quien(); if (!k || lee(sessionStorage, "avatar_visto") === k || !lee(sessionStorage, "robomisiones_token") || navigator.onLine === false) return; try { sessionStorage.setItem("avatar_visto", k); } catch { return; }
     const f = document.createElement("iframe"); f.src = raiz + "avatar/?foto"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;left:-300px;top:0;width:200px;height:200px;border:0;visibility:hidden";

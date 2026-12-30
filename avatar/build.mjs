@@ -7,7 +7,7 @@ let cuentas = "", ctacss = ""; const con = existsSync(ruta("../comun/cuentas.mjs
 if (con) {
   const { colegios } = await import("../comun/cuentas.mjs");
   /* cada quien cambia solo lo suyo, así que juntar dos PC es juntar los avatares por usuario */
-  cuentas = `<script>\n"use strict";\nconst COLEGIOS_CTA = window.COLEGIOS_PRUEBA || ${JSON.stringify(colegios())};\nconst JUEGO_CTA = { id: "avatar", boton: ["#listo", "beforebegin"], hechas: () => [], mezcla: (l, n, b, M) => ({ av: M.mapa(l.av, n.av, b.av) }) };\n${leer("../comun/cuentas.js").replace('"use strict";\n', "")}if (!location.search.includes("foto")) CUENTAS.empieza();\n</script>\n<script>\n${leer("foto.js")}</script>`;
+  cuentas = `<script>\n"use strict";\nconst COLEGIOS_CTA = window.COLEGIOS_PRUEBA || ${JSON.stringify(colegios())};\nconst JUEGO_CTA = { id: "avatar", boton: ["#listo", "beforebegin"], hechas: () => [], mezcla: (l, n, b, M) => ({ av: M.mapa(l.av, n.av, b.av), pre: M.lista(l.pre, n.pre) }) };\n${leer("../comun/cuentas.js").replace('"use strict";\n', "")}if (!location.search.includes("foto")) CUENTAS.empieza();\n</script>\n<script>\n${leer("foto.js")}</script>`;
   ctacss = leer("../comun/cuentas.css");
 }
 const partes = { LETRA: leer("../aprende-a-programar/src/css/letra.css").split("\n").filter((x) => !x.includes("Iconos CI")).join("\n"), ESTILO: leer("src/estilo.css"), CTACSS: ctacss, JS: "/* Incluye three.js, licencia MIT, © three.js authors */" + r.outputFiles[0].text.replace(/<\/script/gi, "<\\/script") };

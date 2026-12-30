@@ -16,6 +16,10 @@ export const sube = async () => { if (cuenta()) await C.sincroniza(); }, baja = 
 /* Lo de aquí junto con lo recién bajado, sin esperar a que la página se abra otra vez */
 export const juntado = () => { const c = cuenta(); if (!c) return null; const t = obj(obj(C.mezcla(lee(K), C.R.n, C.R.b)).av); return tiene(t, c.usuario) ? t[c.usuario] : null; };
 export const grupo = () => { const c = cuenta(), t = c ? todos() : {}; return c ? c.integrantes.filter((a) => a.usuario !== c.usuario && tiene(t, a.usuario)).map((a) => ({ nombre: a.nombre, r: t[a.usuario] })) : []; };
+/* Premios: los gana el grupo, como el avance de los juegos. Lo ganado no se pierde */
+const PRE = "avatar_premios", lista = (x) => (Array.isArray(x) ? x.filter((y) => typeof y === "string") : []);
+export const premios = () => (cuenta() ? lista(obj(lee(K)).pre) : lista(lee(PRE))), deGrupo = () => (cuenta() ? cuenta().grupo : "");
+export function gana(L) { const t = [...new Set([...premios(), ...L])]; if (cuenta()) pon(K, { ...obj(lee(K)), pre: t }); else pon(PRE, t); }
 /* Las fotos chicas quedan en la PC para que los otros juegos las muestren (foto.js) */
 export const claveFoto = () => { const c = cuenta(); return c ? c.colegio + "/" + c.usuario : ""; };
 export const fotoAlDia = (r) => { const f = obj(lee(FOTOS))[claveFoto()]; return !!f && f.r === JSON.stringify(r); };
