@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Equipos de Robots</title>
+<style>/*LETRA*//*ESTILO*/</style></head>
+<body data-ver="inicio">
+<header id="barra"><a class="ir" href="../index.html">← Juegos</a><button class="ir" id="aMisiones" hidden>← Misiones</button><h1 id="titulo">Equipos de Robots</h1><button class="ir" id="sonido" aria-pressed="true">Sonido</button></header>
+<main id="inicio"><div class="cartel" id="cartel"><div class="lema"><h2>Equipos de Robots</h2><p>Cada robot tiene su Arduino y su tarea. Prográmalos para que logren juntos lo que uno solo no puede.</p><button class="grande" id="seguir">Empezar</button></div></div><section class="lista-m" id="misiones"></section></main>
+<main id="juego" hidden>
+  <section class="izq"><p class="que" id="que"></p><div class="escena" id="escena"><div class="botes"><button id="acercar" aria-pressed="false">Acercar</button></div><div id="alarma" role="status" aria-live="polite"></div><div id="premio" hidden></div></div>
+    <div class="mando"><button id="iniciar" class="grande">Iniciar</button><button id="reiniciar">Reiniciar</button><button id="veloz"><em>Velocidad</em> <b>×1</b></button><span id="reloj">0,0 s</span><button id="parada"><span>PARADA</span></button></div></section>
+  <section class="der"><div class="pest" id="pest" role="tablist"></div>
+    <div class="hojas"><p id="listo" class="nota" hidden></p><div id="editor" class="panel"><div class="guia"><p id="aprende"></p><button id="pista">Pista</button></div><p id="texPista" hidden></p><div id="paleta" aria-label="Bloques"></div><div id="programa"></div><div class="pieed"><button id="deshacer">Deshacer</button><button id="rehacer">Rehacer</button><button id="duplicar">Duplicar</button><button id="deCero">De nuevo</button></div></div>
+      <div id="cables" class="panel" hidden><p class="nota">Toca una salida y después la entrada del otro robot. También puedes arrastrar el cable.</p><div class="placas" id="placas"></div><ul id="puestos"></ul></div>
+      <div id="nombres" class="panel" hidden><p class="nota">Cada aparato viene con su tipo y un número. Búscalo en la planta y, si quieres, ponle un nombre. El nombre nuevo sale en los bloques y en el código.</p><div id="lista-n"></div></div>
+      <div id="codigo" class="panel" hidden><p class="nota" id="deQuien"></p><pre id="cpp" tabindex="0"></pre></div></div></section>
+  <section id="senales" class="senales" aria-label="Señales de la planta"></section>
+</main>
+<div id="aviso" role="status" aria-live="polite"></div>
+<script>/*JS*/</script></body></html>

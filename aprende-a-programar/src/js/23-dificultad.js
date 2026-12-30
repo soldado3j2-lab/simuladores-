@@ -5,16 +5,16 @@
    - Práctica de una misión: solo en los mundos con `dificultad:true`
      (los mundos nuevos, después de los de aprender); se guarda en
      store.difPractica. Los mundos de aprender se juegan en «normal».
-   Afecta: vidas de la aventura, velocidad de slimes y NPC, orbes,
+   Afecta: velocidad de slimes y NPC, orbes,
    tiempo que un NPC queda apagado, vida de los jefes, roca rodante
-   y multiplicador de puntaje. Heavy: perder todas las vidas te
-   devuelve a la primera misión de la aventura.
+   y multiplicador de puntaje. Las vidas no se acaban en ninguna:
+   solo se cuentan (52-vidas.js).
    ========================================================= */
 const DIFS={
-  facil:  {n:'🟢 Fácil',  vidas:5,vel:0.7,orbe:0.7,off:300,jefe:-1,x:1,arcade:false,desc:'5 vidas · enemigos lentos'},
-  normal: {n:'Normal',    vidas:3,vel:1,  orbe:1,  off:180,jefe:0, x:1,arcade:false,desc:''},
-  dificil:{n:'🟠 Difícil',vidas:3,vel:1,  orbe:1,  off:180,jefe:0, x:2,arcade:false,desc:'3 vidas · puntos ×2'},
-  heavy:  {n:'🔴 Heavy',  vidas:1,vel:1.5,orbe:1.6,off:90, jefe:2, x:3,arcade:true, desc:'1 vida · enemigos rápidos · si pierdes, vuelves al inicio · puntos ×3'},
+  facil:  {n:'🟢 Fácil',vel:0.7,orbe:0.7,off:300,jefe:-1,x:1,desc:'enemigos lentos'},
+  normal: {n:'Normal',vel:1,  orbe:1,  off:180,jefe:0, x:1,desc:''},
+  dificil:{n:'🟠 Difícil',vel:1,  orbe:1,  off:180,jefe:0, x:2,desc:'enemigos normales · puntos ×2'},
+  heavy:  {n:'🔴 Heavy',vel:1.5,orbe:1.6,off:90, jefe:2, x:3,desc:'enemigos rápidos · jefes más fuertes · puntos ×3'},
 };
 const DIF_ELEGIBLES=['facil','dificil','heavy'];
 function difClave(){

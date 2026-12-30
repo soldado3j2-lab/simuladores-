@@ -14,4 +14,6 @@
     else if (SOL_MIS[id]) { const p = limpiarProg(id === "parar" ? SOL_MIS.parar(mio, (q) => corre(m, q).fin === "llego", (q) => corre(m, q)) : SOL_MIS[id](mio, (q) => corre(m, q).fin === "llego")); if (m.prog === "aparte") av.prog[id] = p; else mio[["sumo", "lab"].includes(m.prog) ? m.prog : "prog"] = p; }
     abre(id); if (id === "arreglar") { av.ench = { s2: 2, s3: 3, s4: 4 }; ir(m.donde); }
   };
+  /* «Más robots»: cada prueba abre con un programa que la completa */
+  const prog = programaC; programaC = function (id) { const q = pruebaC(id) ? id : cg.id; if (!listoC(q)) av.prog[q] = (typeof progFacil === "function" && progFacil(q)) || deRival(RIVALES_C[1], q).prog; return prog(id); };
 }

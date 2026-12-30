@@ -16,7 +16,7 @@ body.cel #level#level .topbar :is(.pill,.play){height:42px;min-width:42px;paddin
 body.cel #level#level .topbar .play{padding:0 14px;font-size:16px;order:9}
 body.cel #level#level #lvBack{font-size:0!important} body.cel #level#level #lvBack::before{content:"←";font-size:20px}
 body.cel #level#level #btnHint{font-size:0!important} body.cel #level#level #btnHint::before{content:"💡";font-size:18px}
-body.cel #level#level #btnAvSolo{font-size:0!important} body.cel #level#level #btnAvSolo::before{content:"❤️";font-size:18px}
+body.cel #level#level #btnAvSolo{font-size:0!important} body.cel #level#level #btnAvSolo::before{content:"🏆";font-size:18px}
 body.cel #level#level .tb-title{flex:1 1 0;min-width:0;order:0;font-size:14px;line-height:1.1;padding:0 6px;background:none;box-shadow:none;border:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;align-self:center}
 body.cel #level#level .tb-title :is(.chip,.wchip,.ico-ilus,img){display:none}
 body.cel #level#level .tb-title::before,body.cel #level#level .tb-title::after{display:none}

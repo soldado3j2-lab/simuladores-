@@ -35,7 +35,9 @@ pone(cambia(lee("granja-drones/granja-drones.html"), 'CLAVE = "granjaDrones.v2"'
 corre("python3", ["build.py"], join(R, "taller-robots"));
 { /* las soluciones del Taller son módulos de node: aquí se envuelven y usan las funciones del propio juego */
   const mod = (f) => `(() => { const module = {}; ${lee("taller-robots/tests/" + f)}\nreturn module.exports({ ejemploProg, cablesBase }); })()`;
-  pone(cambia(cambia(cambia(sinCuentas(lee("taller-robots/dist/taller-robots.html")), 'CLAVE = "tallerRobots_v1"', 'CLAVE = "tallerRobots_soluciones"'), 'CLAVE_T = "tallerTorneo_v1"', 'CLAVE_T = "tallerTorneo_soluciones"'), "const abierta = (i) => i === 0 ||", "const abierta = (i) => true || i === 0 ||"), "taller", `const SOL_MIS = ${mod("soluciones.js")}, SOL_APR = ${mod("soluciones-aprende.js")};\n` + de("taller")); }
+  /* taller: las respuestas completas · taller-facil: las mismas pistas con programas más cortos */
+  for (const [n, clave, antes] of [["taller", "soluciones", ""], ["taller-facil", "facil", de("taller-facil")]]) { const t = cambia(cambia(cambia(sinCuentas(lee("taller-robots/dist/taller-robots.html")), 'CLAVE = "tallerRobots_v1"', `CLAVE = "tallerRobots_${clave}"`), 'CLAVE_T = "tallerTorneo_v1"', `CLAVE_T = "tallerTorneo_${clave}"`), "const abierta = (i) => i === 0 ||", "const abierta = (i) => true || i === 0 ||");
+    pone(t, n, `const SOL_MIS = ${mod("soluciones.js")}, SOL_APR = ${mod("soluciones-aprende.js")};\n` + antes + de("taller")); } }
 
 { /* La fábrica va empaquetada: los cambios se hacen en su juego.js al empaquetar */
   const F = join(R, "fabrica"), { build } = createRequire(join(F, "build.mjs"))("esbuild"), leeF = (f) => readFileSync(join(F, f), "utf8");

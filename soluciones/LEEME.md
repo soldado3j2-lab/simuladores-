@@ -12,3 +12,5 @@ Para armarla hacen falta los archivos privados del profesor (`build.mjs` dice cu
 Usa otras claves de guardado y no se conecta a las cuentas: no toca el avance de los alumnos.
 
 `juegos/*.js` es lo único que se agrega a cada juego: abrir los candados y cargar la solución. En la Fábrica lo hace `build.mjs`.
+
+`probar/taller-facil.html` es otra versión del Taller, con respuestas más sencillas (`juegos/taller-facil.js`): programas cortos, con funciones de nombre claro. La completa sigue en `probar/taller.html`.
