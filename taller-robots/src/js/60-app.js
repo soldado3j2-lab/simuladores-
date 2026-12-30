@@ -126,7 +126,7 @@ function cuadro(t) {
 function correr() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; lado(); info(); return; } montarPista(); corriendo = true; espera = 3; cuadro.fines = 0; med.prueba = []; lado(); info(); }
 function probar() { if (corriendo) { montarPista(); $("#cuenta").textContent = ""; info(); return; } montarPista(); corriendo = true; espera = 0; cuadro.fines = 0; info(); }
 function terminar() {
-  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; const c = corredores[0]; if (mis && mis.lec && c.fin === "llego") ed.falta = faltaEjercicio(mis, c.r, c.t, ed.caso); info(); vivo(true); if (mis && mis.campo && c.fin === "llego" && !(mis.lec ? ed.falta : faltaEnMision(mis, c.r.prog, c.r))) cumplida(); return; }
+  if (pantalla === "programar") { corriendo = false; $("#cuenta").textContent = ""; const c = corredores[0]; if (esCarga()) superaC(c); if (mis && mis.lec && c.fin === "llego") ed.falta = faltaEjercicio(mis, c.r, c.t, ed.caso); info(); vivo(true); if (mis && mis.campo && c.fin === "llego" && !(mis.lec ? ed.falta : faltaEnMision(mis, c.r.prog, c.r))) cumplida(); return; }
   if (esCarga()) return finCarga(); if (com) return finSumo(); if (enT) finPartido(); corriendo = false; hubo = true; med.ult = med.prueba; med.prueba = null; $("#cuenta").textContent = ""; const y = corredores.find((c) => c.r === mio);
   if (y && y.fin === "llego" && !(mejores[idPista] <= y.t)) { mejores[idPista] = y.t; guardar(); } lado(); info(); if (mis && mis.id === "carrera" && y && y.fin === "llego" && corredores.some((c) => c !== y && (c.fin !== "llego" || c.t > y.t))) cumplida();
 }

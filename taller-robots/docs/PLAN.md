@@ -104,9 +104,13 @@ funciona y cuándo usarlo. Idea final: él pone un reto («el tuyo tiene que sal
 Pedido del profesor: más tipos de robot, ya armados o armados por partes para entender qué hace cada una, y que compitan sobre todo en la programación. Está en Competir → Más robots.
 
 - Grúa y volqueta (llevar latas, separar basura, bodega), bombero (apagar fuegos) y todoterreno (cuestas y marchas). Todos tienen ruedas y siguen la línea: el profesor descartó el robot insecto. Cada uno trae un mecanismo y un sensor que lo hacen necesario.
+- **Niveles** (pedido del 30-dic: que programen desde el movimiento hasta los actuadores, con piezas del kit, y que suba de a poco). El nivel 1 son las cinco pruebas con órdenes listas. En los niveles 2 a 6 no hay ninguna orden hecha: ruedas con inercia, sensores leídos por su pin, servos por ángulo, paso a paso por pasos, bomba, zumbador, LED RGB y LCD. 2 La ronda y 3 Reparto a domicilio (Repartidor) · 4 Clasifica por color (Brazo) · 5 El huerto (Jardinero) · 6 Cajas cambiadas (Brazo).
+- Bloques nuevos en esos niveles: «repetir hasta que», condiciones con «y» u «o», y «Mis bloques» (hasta 8; en Arduino son funciones). «Ver código» da el programa completo con sus conexiones. Los motores usan 5, 6, 3 y 11 porque la librería Servo deja sin PWM a 9 y 10.
+- El color se reconoce con el LED RGB y la fotorresistencia del kit, sin sensor de color. La prueba superada queda marcada en esa PC.
+- `47-obreros.js` simulación, bloques, pruebas y rivales de los niveles 2 a 6 · `52-obreros3d.js` dibujo · `69-obreros.js` editor y sensores en vivo.
 - **Armar** pone o quita partes: cada una se mueve, dice qué hace, qué bloques la usan y qué pasa si falta. En la simulación una parte que falta de verdad no funciona.
 - **Estilo**: nombre, número, colores, cara, lo de encima, dibujo, aros y luz. No da ventaja. Se guarda con la cuenta (`av.prog.c_estilo`) y viaja en el código TC1.
-- **Tabla del curso**: junta los programas recibidos (hasta 30), corre a cada uno en tres sorteos y suma; de una prueba o de las cinco. «Ver la final» enfrenta a los dos primeros.
+- **Tabla del curso**: junta los programas recibidos (hasta 30), corre a cada uno en tres sorteos y suma; de una prueba o de las diez. «Ver la final» enfrenta a los dos primeros.
 - El sorteo se fija con un número: el profesor dicta uno y todas las PC tienen la misma mesa. Gana quien tiene más puntos y, si empatan, quien tarda menos.
 - Los programas van en `av.prog["c_…"]` (se guardan en la cuenta); las partes puestas, los mejores resultados y los rivales recibidos, solo en esa PC (`…_carga`).
 - `46-carga.js` simulación, bloques y rivales · `51-carga3d.js` dibujo · `68-carga.js` pantallas. Los rivales del Taller son programas de verdad y sirven de prueba.
@@ -129,12 +133,12 @@ Pedido del profesor: más tipos de robot, ya armados o armados por partes para e
     node tests/probar_piezas.js          dibujo de todas las piezas
     node tests/probar_misiones.js        conexiones, retos de sensores y laberintos con su solución
     node tests/probar_sumo.js            sumo, sensor de distancia, retos de sumo y robots compartidos
-    node tests/probar_carga.js           «Más robots»: las cinco pruebas, qué pasa sin cada parte y el código TC1
+    node tests/probar_carga.js           «Más robots»: las diez pruebas, qué pasa sin cada parte y el código TC1
     node tests/probar_torneo.js          torneos de 2 a 24 robots, puntos, datos dañados y tabla para Excel
     node tests/probar_aprende.js         los 36 ejercicios con su solución, textos y nota
     node tests/probar_cuentas.js         dos PC, Code Island y el panel con las mismas cuentas (servidor en memoria)
     node tests/tabla_robo.js             la tabla de 06-robo.js sigue al día
-    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,carga,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
+    node tests/probar_pantalla.js [carpeta] [misiones,editor,laberinto,piezas,carrera,sumo,carga,niveles,compartir,torneo,aprende,celular,chica]   navegador (unos 3 minutos; se puede correr por partes)
     node tests/barrido.js 600 ovalo      robots al azar en una pista, para equilibrar piezas (cerca de 1 minuto)
 
 **`tests/soluciones.js` y `tests/soluciones-aprende.js` son privados:** tienen las respuestas de las misiones y de los ejercicios y no se suben (están en `.gitignore`). Los guarda el profesor; sin ellos, las pruebas que los usan avisan y no corren.

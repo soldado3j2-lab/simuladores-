@@ -76,7 +76,7 @@ Codigo.valor({ k: "col", expr: () => "leerColor()", leer: (v, x) => (x.env.color
 
 /* El Arduino de siempre; además sabe esperar a que el robot termine una orden */
 class ArduinoC extends Arduino {
-  constructor(prog, c) { super(prog, () => 0, () => c.mide()); this.c = c; const x = Codigo.interprete(prog, this.entorno(c)); const yo = this; this.fin = false; this.hilo = (function* () { yield* x.setup(); if (!prog.loop.length) { yo.fin = true; for (;;) { yo.reloj = yo.meta; yield; } } for (;;) { yield* x.loop(); yo.reloj += 20; if (yo.reloj >= yo.meta) yield; } })(); }
+  constructor(prog, c) { super(prog, () => 0, () => c.mide()); this.c = c; const x = Codigo.interprete(prog, this.entorno(c)); const yo = this; this.fin = false; this.hilo = (function* () { yield* x.setup(); if (!prog.loop.some((b) => b.type !== "def")) { yo.fin = true; for (;;) { yo.reloj = yo.meta; yield; } } for (;;) { yield* x.loop(); yo.reloj += 20; if (yo.reloj >= yo.meta) yield; } })(); }
   entorno(c) {
     const yo = this; return {
       *bloque(b) { yo.vistos.set(b.id, yo.reloj); yo.act = b.id; yo.reloj += US_BLOQUE; if (yo.reloj >= yo.meta) yield; }, *paso() { yo.reloj += 4; if (yo.reloj >= yo.meta) yield; }, *esperar(ms) { yo.reloj += ms * 1000; yield; },
@@ -171,11 +171,11 @@ class Cargador {
       if (!z) { if (this.nivel || this.r.rob !== "grua") this.tumba(q, "Lo soltó fuera de la caja y se cayó."); else { q.e = "piso"; this.nota = "Lo dejó en el piso, fuera de la caja."; } return; }
       if (z.repisa && !this.nivel) return this.tumba(q, "Lo soltó al pie de la repisa: faltó subir el elevador."); const si = z.repisa ? this.nivel === q.col - 1 : !z.col || z.col === q.col, piso = z.repisa ? this.nivel : 0, n = z.hay.filter((w) => w === piso).length; z.hay.push(piso);
       const v = z.repisa ? (n - 1.5) * 7.2 : ((n % 3) - 1) * 7.4, u = z.repisa ? 0 : n > 2 ? 4 : -3.5, c = Math.cos(z.a), s = Math.sin(z.a); q.x = z.x + c * u - s * v; q.y = z.y + s * u + c * v; q.z = piso ? ALTO_C[piso] : 0.6; q.e = si ? "bien" : "mal"; q.a = z.a;
-      if (si) { this.bien++; this.puntos += BIEN_C; } else { this.mal++; this.puntos += MAL_C; this.nota = z.repisa ? `Una lata ${COLOR_C[q.col][0]} no va en el piso ${this.nivel}.` : `Un cubo ${COLOR_C[q.col][0]} no va en la caja ${COLOR_C[z.col][0]}.`; }
+      if (si) { this.bien++; this.puntos += BIEN_C; } else { this.mal++; this.puntos += MAL_C; this.nota = z.repisa ? `Una lata ${COLOR_C[q.col][0]} no va en el piso ${this.nivel}.` : `Un cubo ${COLOR_C[q.col][0]} no va en la caja de color ${COLOR_C[z.col][0]}.`; }
     });
   }
 }
-const correC = (r, id, num) => { const c = new Cargador(r, id, num); while (!c.fin) c.paso(); return c; };
+const correC = (r, id, num) => { const c = nuevoC(r, id, num); while (!c.fin) c.paso(); return c; };
 /* Quién gana: más puntos; si empatan, menos tiempo. 0, 1 o -1 (empate) */
 const ganaC = (a, b) => (a.puntos !== b.puntos ? (a.puntos > b.puntos ? 0 : 1) : Math.abs(a.t - b.t) < 0.01 ? -1 : a.t < b.t ? 0 : 1);
 
@@ -199,7 +199,7 @@ const RIVALES_C = [
     c_fuego: ["bombero", [bG("izq"), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")]), bG("izq", 180), bL("fin"), bR(5, [bFue([bM("agua")]), bG("der"), bL("cruce"), bG("izq")])]],
     c_cuesta: ["todoterreno", [bR(2, [bR(9, [bL("cuesta"), bSi({ l: { k: "inc" }, op: "==", r: bNum(0) }, [bM("vel")], [bM("fue")])]), bL("fin"), bG("izq", 180)])]] } },
 ];
-const deRival = (v, id) => ({ nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: [] }) });
+const deRival = (v, id) => ({ nombre: v.nombre, color: v.color, est: limpiaE(v.est), rob: v.p[id][0], prog: limpiarProg({ rob: v.p[id][0], setup: v.p[id][1], loop: v.p[id][2] || [], funs: v.p[id][3] }) });
 
 /* ---------- Tabla: cada robot corre solo en tres sorteos y se suman puntos y tiempo; así todos tienen la misma mesa ---------- */
 function tablaC(L, ids, num) {
@@ -210,16 +210,16 @@ function tablaC(L, ids, num) {
 /* ---------- Compartir: un código con el nombre, el estilo y los programas de cada prueba ---------- */
 const MARCA_C = "TC1";
 function empacaC(r) {
-  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => { const q = r.p[p.id]; return q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop)] : 0; })])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
+  const B = new TextEncoder().encode(JSON.stringify([r.nombre, Object.values(limpiaE(r.est)), PRUEBAS_C.map((p) => { const q = r.p[p.id]; return q ? [q.rob, cortaLista(q.setup), cortaLista(q.loop), ...(q.funs ? [q.funs.map((f) => [f.name, cortaLista(f.body)])] : [])] : 0; })])), h = sumaDe(B); let t = ""; for (const x of mezcla(B, h)) t += String.fromCharCode(x);
   return `${MARCA_C}.${btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")}.${h.toString(36)}`;
 }
-function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of PRUEBAS_C) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
+function limpiaC(r) { r = r && typeof r === "object" ? r : {}; const p = {}; for (const q of PRUEBAS_C) { const g = r.p && r.p[q.id]; if (g && typeof g === "object") { const l = limpiarProg({ setup: g.setup, loop: g.loop, funs: g.funs, rob: q.robots.includes(g.rob) ? g.rob : q.robots[0] }); if (cuentaBloques(l)) p[q.id] = l; } } return { nombre: limpiarRobot({ nombre: r.nombre }).nombre, est: limpiaE(r.est), p }; }
 function desempacaC(texto) {
   const t = String(texto ?? ""); if (!t.trim()) return { error: "No hay nada que abrir. Pega el código o elige el archivo." }; if (t.length > TOPE_CODIGO) return { error: "Ese archivo es demasiado grande: no trae programas de estos robots." }; if (/TR\d+\./.test(t)) return { error: "Ese código es de un robot de carreras o sumo. Ábrelo en esas pantallas." };
   const lee = (x) => x.match(/TC1\.([A-Za-z0-9_-]+)\.([a-z0-9]{1,7})/);
   for (const m of [lee(t), lee(t.replace(/\s+/g, ""))].filter(Boolean)) try {
     const h = parseInt(m[2], 36), B = mezcla(Uint8Array.from(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)), h); if (sumaDe(B) !== h) throw 0;
-    const [nombre, E, P] = JSON.parse(new TextDecoder().decode(B)), p = {}; PRUEBAS_C.forEach((q, i) => { const g = P[i]; if (Array.isArray(g)) p[q.id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]) }; }); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
+    const [nombre, E, P] = JSON.parse(new TextDecoder().decode(B)), p = {}; PRUEBAS_C.forEach((q, i) => { const g = P[i]; if (Array.isArray(g)) p[q.id] = { rob: g[0], setup: alargaLista(g[1]), loop: alargaLista(g[2]), funs: Array.isArray(g[3]) ? g[3].slice(0, TOPE_FUNS).map((f) => ({ name: Array.isArray(f) ? f[0] : "", body: alargaLista(Array.isArray(f) ? f[1] : []) })) : [] }; }); return { r: limpiaC({ nombre, est: Array.isArray(E) ? Object.fromEntries(Object.keys(limpiaE()).map((k, i) => [k, E[i]])) : {}, p }) };
   } catch (e) { /* se prueba la otra forma */ }
   return { error: "El código está incompleto o tiene letras cambiadas. Empieza con TC1: pide que te lo pasen otra vez." };
 }
