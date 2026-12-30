@@ -108,6 +108,7 @@ Pedido del profesor: más tipos de robot, ya armados o armados por partes para e
 - Bloques nuevos en esos niveles: «repetir hasta que», condiciones con «y» u «o», y «Mis bloques» (hasta 8; en Arduino son funciones). «Ver código» da el programa completo con sus conexiones. Los motores usan 5, 6, 3 y 11 porque la librería Servo deja sin PWM a 9 y 10.
 - El color se reconoce con el LED RGB y la fotorresistencia del kit, sin sensor de color. La prueba superada queda marcada en esa PC.
 - `47-obreros.js` simulación, bloques, pruebas y rivales de los niveles 2 a 6 · `52-obreros3d.js` dibujo · `69-obreros.js` editor y sensores en vivo.
+- **Mapa de niveles** (`70-niveles.js`): «Más robots» abre un tapete como el de Retos, con las diez pruebas y su ficha (Programar, Competir, Armar). Ninguna está cerrada: el profesor decide por dónde empieza.
 - **Armar** pone o quita partes: cada una se mueve, dice qué hace, qué bloques la usan y qué pasa si falta. En la simulación una parte que falta de verdad no funciona.
 - **Estilo**: nombre, número, colores, cara, lo de encima, dibujo, aros y luz. No da ventaja. Se guarda con la cuenta (`av.prog.c_estilo`) y viaja en el código TC1.
 - **Tabla del curso**: junta los programas recibidos (hasta 30), corre a cada uno en tres sorteos y suma; de una prueba o de las diez. «Ver la final» enfrenta a los dos primeros.

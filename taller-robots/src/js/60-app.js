@@ -145,7 +145,7 @@ const des = (campo, t, u, r, fijo) => `<label class="des"><span>${t}</span><b>${
 function lado() {
   const L = todos(), el = $("#lado"), propio = ver > EJEMPLOS_R.length;
   pintaNav();
-  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "inicio") return hojaInicio(); if (pantalla === "misiones") return hojaMapa(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
+  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "inicio") return hojaInicio(); if (pantalla === "misiones") return hojaMapa(); if (pantalla === "niveles") return hojaNiveles(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
   if (pantalla === "correr") {
     if (enT) { el.innerHTML = ladoPartido(); return; }
     if (modo === "carga") { el.innerHTML = ladoCarga(); return; } if (modo === "sumo") { el.innerHTML = ladoSumo(); return; } if (esLab()) { el.innerHTML = ladoLab(); return; }
@@ -171,7 +171,7 @@ function porque(c) {
   return `Se acabó el tiempo${c.p.abierta ? "" : ` al ${k} % de la vuelta`}.`;
 }
 function info() {
-  const el = $("#info"); if (["inicio", "aprende", "misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
+  const el = $("#info"); if (["inicio", "aprende", "misiones", "niveles", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
   if (pantalla === "armar") {
     const r = todos()[ver], f = fichaDe(r), giro = 0.0014 / f.inercia, $c = costo(r), mal = $c > PRESUPUESTO;
     el.innerHTML = `<h2>Ficha de ${esc(r.nombre)}</h2><div class="fila"><p>Presupuesto<b>${$c} de ${PRESUPUESTO}</b></p><div class="barra ${mal ? "mal" : ""}"><i style="width:${Math.min(100, ($c / PRESUPUESTO) * 100)}%"></i></div></div>
@@ -186,10 +186,10 @@ function info() {
 }
 /* partido: true si «correr» se abre para ver un partido del torneo */
 function ir(p, partido) {
-  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } if (mis && ["inicio", "misiones", "torneo"].includes(p)) { slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && modo !== "carga" && falta(mio).length; if (p === "correr" && !enT) { if (modo !== "sumo") marcados()[0] = !no; if (no && mis) avisoFalta(); /* en un reto se explica enseguida; paseando por Competir basta la nota del panel */ }
-  pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p; $("#cuenta").textContent = ""; barraMision();
+  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } if (mis && ["inicio", "misiones", "niveles", "torneo"].includes(p)) { slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && modo !== "carga" && falta(mio).length; if (p === "correr" && !enT) { if (modo !== "sumo") marcados()[0] = !no; if (no && mis) avisoFalta(); /* en un reto se explica enseguida; paseando por Competir basta la nota del panel */ }
+  pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p === "niveles" ? "misiones" : p; /* el mismo tapete */ $("#cuenta").textContent = ""; barraMision();
   if (p === "armar") montarTaller(); else if (p === "correr" || p === "programar") montarPista(); else { if (mundo) mundo.cerrar(); mundo = null; corredores = []; $("#lienzo").replaceChildren(); $("#info").innerHTML = ""; $("#lado").innerHTML = ""; }
-  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (["inicio", "misiones", "aprende"].includes(p)) traeGrupo();
+  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (["inicio", "misiones", "niveles", "aprende"].includes(p)) traeGrupo();
 }
 
 /* ---------- Clics ---------- */
