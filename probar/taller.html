@@ -255,6 +255,8 @@ body.amplia[data-p="programar"] main { grid-template-columns: 208px minmax(0, 1f
  .opC { display: flex; flex-wrap: wrap; } .opC button { flex: 1 1 auto; } .volver { margin-top: 0; }
 @media (max-height: 480px) { #ayuda { display: none; } }
 .pest2 .on { background: var(--tinta); color: #fff; } .cols .sinC { background: #fff; color: var(--tinta); font-weight: 800; } .tabC { overflow: auto; max-height: 50vh; } .tabC table { width: 100%; border-collapse: collapse; } .tabC th, .tabC td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #c8d4e3; } .tabC td .pto { display: inline-block; margin-right: 6px; } .tabC .yo { background: #FFE8D0; }
+
+.cajetin .b10 { background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), #14263f55 calc(10% - 2px) 10%) #e3ebf3; } .fichaR .sec { margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -4238,7 +4240,7 @@ const des = (campo, t, u, r, fijo) => `<label class="des"><span>${t}</span><b>${
 function lado() {
   const L = todos(), el = $("#lado"), propio = ver > EJEMPLOS_R.length;
   pintaNav();
-  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "inicio") return hojaInicio(); if (pantalla === "misiones") return hojaMapa(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
+  if (pantalla === "aprende") return hojaAprende(); if (pantalla === "inicio") return hojaInicio(); if (pantalla === "misiones") return hojaMapa(); if (pantalla === "niveles") return hojaNiveles(); if (pantalla === "torneo") return hojaTorneo(); if (pantalla === "conectar") return entraConectar(); if (pantalla === "programar") return entraProgramar();
   if (pantalla === "correr") {
     if (enT) { el.innerHTML = ladoPartido(); return; }
     if (modo === "carga") { el.innerHTML = ladoCarga(); return; } if (modo === "sumo") { el.innerHTML = ladoSumo(); return; } if (esLab()) { el.innerHTML = ladoLab(); return; }
@@ -4264,7 +4266,7 @@ function porque(c) {
   return `Se acabó el tiempo${c.p.abierta ? "" : ` al ${k} % de la vuelta`}.`;
 }
 function info() {
-  const el = $("#info"); if (["inicio", "aprende", "misiones", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
+  const el = $("#info"); if (["inicio", "aprende", "misiones", "niveles", "conectar", "torneo"].includes(pantalla)) return; if (pantalla === "programar") return infoProgramar(el);
   if (pantalla === "armar") {
     const r = todos()[ver], f = fichaDe(r), giro = 0.0014 / f.inercia, $c = costo(r), mal = $c > PRESUPUESTO;
     el.innerHTML = `<h2>Ficha de ${esc(r.nombre)}</h2><div class="fila"><p>Presupuesto<b>${$c} de ${PRESUPUESTO}</b></p><div class="barra ${mal ? "mal" : ""}"><i style="width:${Math.min(100, ($c / PRESUPUESTO) * 100)}%"></i></div></div>
@@ -4279,10 +4281,10 @@ function info() {
 }
 /* partido: true si «correr» se abre para ver un partido del torneo */
 function ir(p, partido) {
-  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } if (mis && ["inicio", "misiones", "torneo"].includes(p)) { slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && modo !== "carga" && falta(mio).length; if (p === "correr" && !enT) { if (modo !== "sumo") marcados()[0] = !no; if (no && mis) avisoFalta(); /* en un reto se explica enseguida; paseando por Competir basta la nota del panel */ }
-  pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p; $("#cuenta").textContent = ""; barraMision();
+  if (!partido) sueltaT(); faena = null; if (mis && (p === "aprende" || (mis.lec && !["conectar", "programar"].includes(p)))) { mis = null; hist.c = []; hist.p = []; ed.sel = null; } if (mis && ["inicio", "misiones", "niveles", "torneo"].includes(p)) { slot = cual(); mis = null; hist.c = []; hist.p = []; ed.sel = null; } /* de un ejercicio se sale al ir a otra parte */ const no = p === "correr" && !enT && modo !== "carga" && falta(mio).length; if (p === "correr" && !enT) { if (modo !== "sumo") marcados()[0] = !no; if (no && mis) avisoFalta(); /* en un reto se explica enseguida; paseando por Competir basta la nota del panel */ }
+  pantalla = p; girando = true; corriendo = false; document.body.dataset.p = p === "niveles" ? "misiones" : p; /* el mismo tapete */ $("#cuenta").textContent = ""; barraMision();
   if (p === "armar") montarTaller(); else if (p === "correr" || p === "programar") montarPista(); else { if (mundo) mundo.cerrar(); mundo = null; corredores = []; $("#lienzo").replaceChildren(); $("#info").innerHTML = ""; $("#lado").innerHTML = ""; }
-  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (["inicio", "misiones", "aprende"].includes(p)) traeGrupo();
+  if (mundo) botonesCamara(); lado(); info(); for (const q of ["#lado", "#hoja", "#info"]) $(q).scrollTop = 0; if (p === "conectar") revisaMision(); if (["inicio", "misiones", "niveles", "aprende"].includes(p)) traeGrupo();
 }
 
 /* ---------- Clics ---------- */
@@ -4330,10 +4332,10 @@ const SENSORES_T = {
 const iconoS = (k) => `<svg viewBox="0 0 40 40" class="icS" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${SENSORES_T[k].c}"/>${{ arriba: '<rect x="8" y="14" width="13" height="12" rx="3" fill="#fff"/><path d="M24 20h8M29 16l4 4-4 4" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>', abajo: '<rect x="13" y="7" width="14" height="11" rx="3" fill="#fff"/><path d="M20 21v5" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M9 31h22" stroke="#15171b" stroke-width="5" stroke-linecap="round"/>', eco: '<circle cx="12" cy="20" r="5" fill="#fff"/><path d="M20 13q5 7 0 14M26 9q8 11 0 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>' }[k]}</svg>`;
 
 /* ---------- Barra de arriba ---------- */
-const enRobot = () => ["armar", "conectar", "programar"].includes(pantalla), enComp = () => pantalla === "correr" || pantalla === "torneo";
+const enRobot = () => ["armar", "conectar", "programar"].includes(pantalla), enComp = () => pantalla === "correr" || pantalla === "torneo" || pantalla === "niveles";
 /* A dónde lleva «volver»: [texto, atributos del botón] */
 function vuelve() {
-  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if (mis && mis.carga) return ["Competir", 'data-ccompite="1"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
+  if (pantalla === "inicio") return null; if (enT) return ["Torneo", 'data-ir="torneo"']; if ((mis && mis.carga) || (pantalla === "correr" && modo === "carga")) return ["Más robots", 'data-sal="niveles"']; if (mis) return mis.lec ? ["Lección", 'data-sal="aprende"'] : ["Retos", 'data-sal="misiones"'];
   if (pantalla === "aprende" && ap.lec) return ["Lecciones", 'data-lec=""']; return ["Inicio", 'data-ir="inicio"'];
 }
 function pintaNav() {
@@ -4342,7 +4344,7 @@ function pintaNav() {
   for (const [id, on] of [["tMisiones", pantalla === "misiones"], ["tRobot", enRobot()], ["tCorrer", enComp()], ["tAprende", pantalla === "aprende"]]) { const b = $("#" + id); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   const S = $("#sub"), pasos = enRobot() || (dentro && !["carrera", "sumo"].includes(mis.modo || "")); S.hidden = !pasos && !(enComp() && !enT && !dentro); if (S.hidden) return;
   if (pasos) { const P = [["armar", "Diseñar", "tArmar"], ["conectar", "Conectar", "tConectar"], ["programar", "Programar", "tProgramar"]].filter(([k]) => !(mis && mis.robot && (k === "armar" || (k === "conectar" && (mis.cabFijo || mis.robot.ench))))); S.className = "pasosN"; S.innerHTML = P.map(([k, t, id], i) => `${i ? '<i aria-hidden="true">→</i>' : ""}<button id="${id}" data-ir="${k}" class="${pantalla === k ? "on" : ""}" ${pantalla === k ? 'aria-current="step"' : ""}><b>${i + 1}</b>${t}</button>`).join(""); if (P.length < 2) S.hidden = true; }
-  else { S.className = "modosN"; S.innerHTML = [["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${pantalla === "correr" && modo === k ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
+  else { S.className = "modosN"; S.innerHTML = [["carrera", "Seguir la línea"], ["laberinto", "Laberinto"], ["sumo", "Sumo"], ["carga", "Más robots"]].map(([k, t]) => `<button data-modo="${k}" class="${(pantalla === "correr" && modo === k) || (k === "carga" && pantalla === "niveles") ? "on" : ""}" ${corriendo ? "disabled" : ""}>${t}</button>`).join("") + `<button id="tTorneo" data-ir="torneo" class="${pantalla === "torneo" ? "on" : ""}" ${corriendo ? "disabled" : ""}>Torneo del curso</button>`; }
 }
 /* En la página publicada hay otros juegos a dónde volver; en el archivo suelto, no */
 const enLinea = () => /^https?:$/.test(location.protocol) && location.pathname.includes("/taller-robots/dist/");
@@ -5155,7 +5157,7 @@ const sigueC = (id) => { const q = PRUEBAS_C[PRUEBAS_C.findIndex((p) => p.id ===
 /* ---------- Competir ---------- */
 function ladoCarga() {
   leeC(); if (cg.armar) return ladoArmar(); const dis = corriendo ? "disabled" : "", p = pruebaC(cg.id), g = progC(cg.id), m = cg.mejor[cg.id], falta = sinC(g.rob).length, R = [["Nadie", "Corre solo, para medir tu tiempo.", "#b5c5d8"], ...RIVALES_C.map((v) => [v.nombre, v.que, v.color]), ...cg.otros.map((o) => [o.nombre, o.p[cg.id] ? "Programa recibido" : "No trae programa para esta prueba", o.est.color])];
-  return `<h2>Prueba</h2><p class="que" id="supC">Superadas: <b>${cg.sup.length} de ${PRUEBAS_C.length}</b></p>${PRUEBAS_C.map((q, i) => `${!i ? "<h3>Nivel 1: con órdenes listas</h3>" : q.bajo && !PRUEBAS_C[i - 1].bajo ? "<h3>Niveles 2 a 6: programas todo</h3>" : ""}<button class="riv ${q.id === cg.id ? "on" : ""}" data-cprueba="${q.id}" aria-pressed="${q.id === cg.id}" ${dis}><span>${cg.sup.includes(q.id) ? "✓ " : ""}${q.nombre}<small>${q.bajo ? `Nivel ${q.nivel} · ` : ""}${q.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}${cg.mejor[q.id] ? ` · mejor: ${cg.mejor[q.id].p} puntos` : ""}</small></span></button>`).join("")}
+  return `<button class="sec volver" data-ir="niveles" ${dis}>← Elegir otra prueba</button><h2>${cg.sup.includes(p.id) ? "✓ " : ""}${p.nombre}</h2><p class="que">Nivel ${nivelC(p)} · ${p.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</p>
     <p class="que">${p.meta}</p><button class="ir" data-cprog="${cg.id}" ${dis}>Programar</button><button class="sec" data-carmar="${g.rob}" ${dis}>Armar y personalizar: ${ROBOTS_C[g.rob].nombre}</button>${falta ? `<p class="av">A tu robot le ${falta === 1 ? "falta 1 parte" : `faltan ${falta} partes`}.</p>` : ""}
     <div class="numL on"><label for="nCar">Sorteo número</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.</p>
     ${cg.otros.length ? `<h3>Compite</h3><select class="sel1" id="cMio" aria-label="Quién compite" ${dis}>${[{ nombre: mio.nombre }, ...cg.otros].map((o, i) => `<option value="${i}" ${cg.a === i ? "selected" : ""}>${esc(o.nombre)} ${i ? "(recibido)" : "(el tuyo)"}</option>`).join("")}</select>` : ""}
@@ -5248,8 +5250,8 @@ function cambiaCarga(t) {
   if (t.id === "arcC") { const f = t.files && t.files[0]; if (f && f.size > TOPE_CODIGO) dlgRecibirC("Ese archivo es demasiado grande: no trae programas de estos robots."); else if (f) f.text().then(recibeC, () => dlgRecibirC("No se pudo leer el archivo.")); return true; } return t.id === "codC";
 }
 function clicCarga(b, d) {
-  if (d.modo) cg.armar = null;
-  if (d.ofun) clicFun(d.ofun); else if (d.cprueba) { cg.id = d.cprueba; montarPista(); lado(); info(); } else if (d.crival) { cg.b = +d.crival; montarPista(); lado(); info(); } else if (d.cprog) programaC(d.cprog); else if (d.ce) ponE({ [d.ce]: d.v }); else if (d.cazar) azarE(); else if (d.cpest) { cg.est = d.cpest === "1"; cg.parte = null; lado(); info(); $("#lado").scrollTop = 0; } else if (d.cestilo) { if ($("#dlg").open) $("#dlg").close(); cg.armar = progC(cg.id).rob; cg.est = true; montarPista(); lado(); info(); } else if (d.ctabla) dlgTabla(d.ctabla); else if (d.cfinal) verFinal();
+  if (clicNiveles(d)) return true; if (d.modo) { cg.armar = null; if (d.modo === "carga") { modo = "carga"; if (mis) salirMision("niveles"); else ir("niveles"); return true; } }
+  if (d.ofun) clicFun(d.ofun); else if (d.crival) { cg.b = +d.crival; montarPista(); lado(); info(); } else if (d.cprog) programaC(d.cprog); else if (d.ce) ponE({ [d.ce]: d.v }); else if (d.cazar) azarE(); else if (d.cpest) { cg.est = d.cpest === "1"; cg.parte = null; lado(); info(); $("#lado").scrollTop = 0; } else if (d.cestilo) { if ($("#dlg").open) $("#dlg").close(); cg.armar = progC(cg.id).rob; cg.est = true; montarPista(); lado(); info(); } else if (d.ctabla) dlgTabla(d.ctabla); else if (d.cfinal) verFinal();
   else if (d.carmar || d.cparte || d.cquita || d.ctodas) clicArmar(d);
   else if (d.crob) { ponProg({ ...copiaProg(), rob: d.crob }); } else if (d.ccompite) { modo = "carga"; salirMision("correr"); } else if (d.ccomparte) dlgCompartirC(); else if (d.crecibe) dlgRecibirC(); else if (d.cabrir) recibeC($("#codC").value);
   else if (d.cborra) { cg.otros.splice(+d.cborra, 1); cg.a = 0; cg.b = 1; guardaC(); montarPista(); lado(); info(); }
@@ -5325,6 +5327,34 @@ function vivoO(c, pon) {
 }
 /* En Armar, la parte elegida se mueve sola */
 function demoO(c, si, on, dt) { c.pi = c.pd = 0; for (const s in c.ang) c.ang[s] = si(SERV_O[s].parte) ? on * { bandeja: 75, giro: 180, hombro: 90, garra: 90 }[s] : SERV_O[s].ini; if (si("garra") || si("ojo")) c.ang.hombro = 55; c.on.timbre = si("timbre") && on > 0.5 ? 1 : 0; c.on.bomba = si("riego") && on > 0.4 ? 1 : 0; c.prof = si("sonda") ? on * 6 : 0; c.luz = si("ojo") ? ["rojo", "verde", "azul"][Math.floor(cg.tp / 0.8) % 3] : "apagada"; c.lcd = si("pantalla") ? [["Hola", 1], null] : [null, null]; c.t += dt; }
+</script>
+<script>
+"use strict";
+/* Mapa de «Más robots»: las pruebas por nivel, con el mismo tapete de Retos (67-mapa.js). Aquí ninguna está cerrada: el profesor decide por dónde empieza cada curso. */
+const NIVELES_C = [["Nivel 1: con órdenes listas", "Cada mecanismo tiene su bloque: tú decides cuándo usarlo.", (p) => !p.bajo], ["Niveles 2 a 6: programas todo", "Desde las ruedas hasta cada servo, motor y pantalla.", (p) => !!p.bajo]];
+/* Maqueta de la prueba, con los mismos datos del sorteo 1 */
+function miniC(p) {
+  const S = p.bajo ? sorteoO(p.id, 1) : sorteoC(p.id, 1), [W, H] = mesaC(p), T = [], k = 1.15, w = W + 0.26 * H + 26, h = 0.66 * H + 46, raya = (L, fin = "") => `<path class="linea" d="M${L.map(([x, y]) => P3(x, y)).join("L")}${fin}" fill="none" stroke="#15171b" stroke-width="3.4" stroke-linejoin="round"/>`, caja = (x, y, a, b, alto, c, d) => T.push([y, prisma(rect3(x, y, a, b), 0, alto, c, d)]), COL = [["#F2E6C8", "#c9b48a"], ["#e2392c", "#a3201a"], ["#23a455", "#17703a"], ["#2e6fce", "#1c4a92"]];
+  let piso = prisma(rect3(0, 0, W + 6, H + 6), -7, 7, "#fff", "#b9c8d8", "#9fb2c6");
+  if (p.bajo) { piso += raya(rectangulo(0, 0, CIR.a * 2, CIR.b * 2, CIR.r), "Z"); for (const m of S.marcas) piso += raya([[m.x, m.y - 6], [m.x, m.y + 6]]); } else { for (const y of p.filas) piso += raya([[-60, y], [60, y]]); if (p.filas.length > 1) for (const x of COLS_C) piso += raya([[x, -30], [x, 30]]); }
+  for (const l of S.lomas || []) for (const [a, b] of [[l.x - l.w, l.x], [l.x, l.x + l.w]]) T.push([20, cara3([P3(a, -13, a === l.x ? l.h : 0), P3(b, -13, a === l.x ? 0 : l.h), P3(b, 13, a === l.x ? 0 : l.h), P3(a, 13, a === l.x ? l.h : 0)], a === l.x ? "#7d8b9b" : "#a9b6c4")]);
+  for (const z of S.zonas) { const c = z.repisa ? ["#ffb469", "#cf6d16"] : COL[z.col] && z.col ? COL[z.col] : ["#ffb469", "#cf6d16"], al = Math.abs(Math.cos(z.a)) < 0.5; caja(z.x, z.y, al ? 24 : 16, al ? 14 : 24, z.repisa ? 26 : 5, ...c); }
+  for (const q of S.cosas) { if (q.forma === "casa") { caja(q.x, q.y, 12, 9, 9, "#4d6079", "#FBE7C6"); if (q.fuego) T.push([q.y - 0.1, cara3([P3(q.x - 5, q.y, 9), P3(q.x, q.y, 27), P3(q.x + 5, q.y, 9)], "#ff7a1a", 'class="luz"')]); } else if (q.forma === "planta") { caja(q.x, q.y, 8, 8, 8, "#5A3A22", "#c4622d"); T.push([q.y - 0.1, cara3([P3(q.x - 5, q.y, 18), P3(q.x, q.y, 8), P3(q.x + 5, q.y, 18), P3(q.x, q.y, 24)], "#23a455")]); } else if (q.forma === "poste") { caja(q.x, q.y, 2, 2, 16, "#cfd6dd", "#8a97a6"); T.push([q.y - 0.1, cara3([P3(q.x - 5, q.y, 13), P3(q.x + 5, q.y, 13), P3(q.x + 5, q.y, 22), P3(q.x - 5, q.y, 22)], "#2e6fce")]); } else caja(q.x, q.y, 8, 8, 9, ...COL[q.col]); }
+  const [luz, rob] = p.bajo ? robot3(-CIR.a, 12, -Math.PI / 2, k, []) : robot3(-60, p.filas.length > 1 ? 0 : 0, 0, k, []); T.push([p.bajo ? 4 : -8, rob]);
+  return `<svg class="are" viewBox="${-w / 2} ${-0.33 * H - 34} ${w} ${h}" aria-hidden="true">${piso}${luz}${T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("")}</svg>`;
+}
+const nivelC = (p) => p.nivel || 1;
+function hojaNiveles() {
+  leeC(); const s = PRUEBAS_C.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.ve) || s || PRUEBAS_C[0], n = cg.sup.length, iv = PRUEBAS_C.indexOf(v), g = progC(v.id), R = ROBOTS_C[g.rob], m = cg.mejor[v.id], usa = R.partes.filter((k) => !["base", "motores", "bateria", "arduino"].includes(k)); cg.id = v.id;
+  $("#hoja").innerHTML = `<div class="mapa"><div class="tapete cinta">${NIVELES_C.map(([t, q, si]) => `<section class="zona"><h3>${t}<small>${q}</small></h3><ol>${PRUEBAS_C.filter(si).map((p) => { const h = cg.sup.includes(p.id); return `<li class="${h ? "hecha" : ""} ${p === v ? "ve" : ""} ${p === s ? "sigue" : ""}"><button data-cprueba="${p.id}" aria-pressed="${p === v}" aria-label="Prueba ${PRUEBAS_C.indexOf(p) + 1}, nivel ${nivelC(p)}: ${p.nombre}${h ? ", superada" : ""}">${miniC(p)}<span><i>${PRUEBAS_C.indexOf(p) + 1}</i><b>${p.nombre}</b></span></button>${h ? '<em class="sello">Hecho</em>' : ""}${p === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; }).join("")}</ol></section>`).join("")}</div>
+    <aside class="cajetin fichaR">${miniC(v)}<div><p class="n">Prueba ${iv + 1} de ${PRUEBAS_C.length} · Nivel ${nivelC(v)}</p><h2>${v.nombre}</h2><p>${v.meta}</p><h3>Robot: ${v.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</h3><p class="que">Usa: ${usa.map((k) => PARTES_C[k].n.toLowerCase().replace("led rgb", "LED RGB").replace("lcd", "LCD")).join(", ")}.</p>
+      <button class="ir" data-cprog="${v.id}">Programar</button><button class="sec" data-ccorre="1">Competir</button><button class="sec" data-carmar="${g.rob}">Armar y personalizar</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}
+      <div class="barra b10"><i style="width:${(n / PRUEBAS_C.length) * 100}%"></i></div><p class="que" id="supC">${n} de ${PRUEBAS_C.length} pruebas superadas</p></div></aside></div>`;
+}
+function clicNiveles(d) {
+  if (pantalla !== "niveles") return false; if (d.ccorre) { modo = "carga"; ir("correr"); return true; } if (d.carmar) { modo = "carga"; cg.armar = d.carmar; cg.parte = null; cg.est = false; cam0(); ir("correr"); return true; }
+  if (d.cprueba) { if (cg.ve === d.cprueba) { programaC(d.cprueba); return true; } cg.ve = d.cprueba; const h = $("#hoja"), y = h.scrollTop; hojaNiveles(); h.scrollTop = y; const q = h.querySelector(`[data-cprueba="${d.cprueba}"]`); if (q) q.focus({ preventScroll: true }); return true; } return false;
+}
 </script>
 <script>
 "use strict";
