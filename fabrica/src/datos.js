@@ -1,5 +1,6 @@
 /* Todo lo que se ajusta del juego: módulos, precios, tiempos y valores. Una sola tabla para la simulación, la tienda y el editor. */
 import { ETAPAS_LECHE, MOD_LECHE, TIPOS } from "./leche.js"; import { MOD_PROCESOS, NIVEL_PROCESOS } from "./procesos.js"; export { TIPOS };
+import { NUEVAS, MOD_NUEVAS, NIVEL_NUEVAS, PARES_NUEVOS, FIGURA } from "./nuevas.js";
 export const TURNO = 120; // segundos de un turno de trabajo
 export const INICIO = 200; // dinero al comenzar
 
@@ -12,6 +13,9 @@ export const FABRICAS = {
   5: { nombre: "Fábrica de juguetes", corto: "Juguetes", zonas: [16, 17, 18, 19], precio: 16000, costo: 6, color: "mora", que: "Figuras de madera de balsa. Tú dibujas el corte, lees la hoja de pedidos y controlas el horno con cuentas." },
   6: { nombre: "Fábrica de enlatados", corto: "Enlatados", zonas: [20, 21, 22, 23, 24], precio: 24000, costo: 5, color: "cielo", que: "Latas de atún. Programas cada módulo con sus sensores, y después los unes uno por uno hasta tener la fábrica entera." },
   7: { nombre: "Fábrica de leche", corto: "Leche", zonas: [25, 26, 27, 28], precio: 36000, costo: 8, color: "hacienda", que: "Una pasteurizadora de verdad: mides la leche que llega, le sacas la crema, la calientas a 72 °C y la pones en fundas." },
+  8: { nombre: "Fábrica de rosas", corto: "Rosas", zonas: [29, 30, 31], precio: 52000, costo: 4, color: "rosal", que: "Rosas de exportación, de Cayambe para el mundo. Mides cada tallo contando pasos y armas ramos con figuras: círculos, estrellas y espirales." },
+  9: { nombre: "Fábrica de vidrio", corto: "Vidrio", zonas: [32, 33, 34], precio: 70000, costo: 10, color: "brasa", que: "Vidrio soplado al rojo vivo. Tú inventas la forma de cada pieza, cuidas que no se enfríe y después la enfrías muy despacio para que no se raje." },
+  10: { nombre: "Fábrica de carros", corto: "Carros", zonas: [35, 36, 37, 38], precio: 95000, costo: 40, color: "motor", que: "Carros eléctricos: un robot suelda con chispas, eliges el color, buscas cada parte en un carrusel y pruebas los frenos en la pista." },
 };
 export const fabDe = (zona) => +Object.keys(FABRICAS).find((k) => FABRICAS[k].zonas.includes(zona)) || 1;
 /* La fruta no llega pareja: siempre en este mismo orden. luz = lo que marca el sensor de color (0 a 100) */
@@ -80,7 +84,9 @@ const ETAPAS_JUGUETE = {
   grano: { nombre: "tablón de balsa", valor: 9 }, tostado: { nombre: "tablón de balsa", valor: 9 }, quemado: { nombre: "madera dañada", valor: 0 },
   pieza: { nombre: "figura sin pintar", valor: 20 }, mojada: { nombre: "figura con pintura fresca", valor: 25 }, barra: { nombre: "figura terminada", valor: 40 }, caja: { nombre: "caja de figuras", valor: 300 }, tarima: { nombre: "tarima de figuras", valor: 1600 },
 };
-export const etapas = (fab) => ({ 2: ETAPAS_CAFE, 3: ETAPAS_JUGO, 4: ETAPAS_HELADO, 5: ETAPAS_JUGUETE, 6: ETAPAS_LATA, 7: ETAPAS_LECHE })[fab] || ETAPAS;
+export const etapas = (fab) => ({ 2: ETAPAS_CAFE, 3: ETAPAS_JUGO, 4: ETAPAS_HELADO, 5: ETAPAS_JUGUETE, 6: ETAPAS_LATA, 7: ETAPAS_LECHE })[fab] || NUEVAS[fab]?.ETAPAS || ETAPAS;
+/* El nombre de una figura, un ramo, una forma o un modelo */
+export const nombreFig = (fab, k) => (FIGURA[fab] || (fab === 7 ? TIPOS : FIGURAS))[k]?.nombre || k;
 /* Los textos se escriben una vez, para el chocolate; aquí se adaptan a la fábrica. {tostado} se cambia por su precio */
 /* Cómo recibe cada fábrica su materia prima. La máquina se programa igual en todas, pero el mecanismo es el de una planta de verdad */
 const MECA = { m_tolva: { 1: "Una cadena de baldes sube el cacao y lo deja caer a la cinta.", 2: "Inclina el saco y el café cae por una criba a la cinta.", 3: "Levanta la gaveta de mangos y la voltea sobre los rodillos.", 4: "Una banda con listones saca la fruta de la tina y la sube a la cinta.", 5: "Guarda los tablones en pila y un empujador saca el de abajo.", 6: "Las latas llegan por pisos en una tarima y un empujador las pasa a la cinta." } };
@@ -95,6 +101,9 @@ const CAMBIOS = {
   5: palabras([["Suelta el cacao", "Suelta la balsa"], ["cacao tostado", "tablón"], ["cacao", "balsa"], ["Cacao", "Balsa"], ["barras", "figuras"], ["Barras", "Figuras"], ["barra", "figura"], ["Barra", "Figura"], ["chocolates", "figuras"], ["chocolate", "juguete"], ["sacos", "tablones"], ["saco", "tablón"]]),
   6: palabras([["Suelta el cacao", "Suelta latas vacías"], ["Suelta cacao y", "Suelta latas y"], ["Suelta un saco de cacao", "Suelta una lata vacía"], ["Cada saco", "Cada lata"], ["un saco", "una lata"], ["cacao tostado", "lata"], ["cacao", "lata"], ["Cacao", "Lata"], ["barras", "latas"], ["Barras", "Latas"], ["barra", "lata"], ["Barra", "Lata"], ["chocolates", "latas"], ["chocolate", "atún"], ["sacos", "latas"], ["saco", "lata"]]),
   7: palabras([["Suelta el cacao", "Bombea la leche"], ["cacao", "leche"], ["Cacao", "Leche"], ["chocolates", "fundas"], ["barras", "fundas"], ["Barras", "Fundas"], ["barra", "funda"], ["Barra", "Funda"], ["cajas", "gavetas"], ["Cajas", "Gavetas"], ["caja", "gaveta"], ["Caja", "Gaveta"], ["sacos", "lotes"], ["saco", "lote"], ["La tolva suelta", "La recepción manda"], ["la tolva", "la recepción"], ["La tolva", "La recepción"]]),
+  8: palabras([["Suelta el cacao", "Manda rosas"], ["cacao", "rosas"], ["Cacao", "Rosas"], ["chocolates", "ramos"], ["barras", "ramos"], ["Barras", "Ramos"], ["barra", "ramo"], ["Barra", "Ramo"], ["La barra", "El ramo"], ["cajas", "tabacos"], ["Cajas", "Tabacos"], ["sacos", "rosas"], ["saco", "rosa"], ["La tolva suelta", "El cable vía trae"], ["la tolva", "el cable vía"], ["La tolva", "El cable vía"]]),
+  9: palabras([["Suelta el cacao", "Suelta gotas de vidrio"], ["cacao", "vidrio"], ["Cacao", "Vidrio"], ["chocolates", "piezas"], ["barras", "piezas"], ["Barras", "Piezas"], ["barra", "pieza"], ["Barra", "Pieza"], ["sacos", "gotas"], ["saco", "gota"], ["la tolva", "el horno de fundición"], ["La tolva", "El horno de fundición"]]),
+  10: palabras([["cacao", "acero"], ["Cacao", "Acero"], ["barras", "carros"], ["barra", "carro"], ["sacos", "chasis"], ["saco", "chasis"], ["figuras", "carrocerías"], ["Figuras", "Carrocerías"], ["figura", "carrocería"], ["Figura", "Carrocería"], ["juguetes", "carros"], ["juguete", "carro"], ["la tolva", "la prensa"], ["La tolva", "La prensa"]]),
 };
 for (const [f, [a, b]] of Object.entries(RECIBE)) CAMBIOS[f].unshift(...palabras([["tolvas", a + "s"], ["Tolvas", b + "s"], ["tolva", a], ["Tolva", b]]));
 export const texto = (t, fab) => { const e = etapas(fab); let q = String(t).replace(/\{(\w+)\}/g, (_, k) => (k === "costo" || e[k] ? "$" + (k === "costo" ? FABRICAS[fab].costo : e[k].valor.toLocaleString("es-EC")) : MECA[k]?.[fab] || `{${k}}`)); for (const [a, b] of CAMBIOS[fab] || []) q = q.replace(a, b); return q.replaceAll("choco·late", "chocolate"); }; // «choco·late»: el que es chocolate en cualquier fábrica
@@ -326,11 +335,13 @@ export const MODULOS = {
     acciones: [ ["avanza", "prender la banda", "La banda de la estación se mueve. Si hay una lata en la entrada, la mete."], ["para", "parar la banda", "La banda se detiene donde está."], ["botar", "botar la lata", "La empuja al tacho de reciclaje."], ["apartar", "mandar a la derecha", "La saca por el lado derecho. Ahí debe haber una cinta o un camión."] ],
     sensores: { llego: ["lata en posición", "", "1 = hay una lata frente a los sensores"], peso: ["peso", " g", "Lo justo es de 150 a 170"], golpe: ["golpe", "", "1 = la lata está golpeada"], fuga: ["fuga", "", "1 = la tapa deja pasar aire"] },
   },
-  ...MOD_LECHE, ...MOD_PROCESOS,
+  ...MOD_LECHE, ...MOD_PROCESOS, ...MOD_NUEVAS,
   planta: { nombre: "Planta", precio: 15, zona: 0, adorno: true, que: "Una palmera para alegrar la fábrica." },
   lampara: { nombre: "Farol", precio: 25, zona: 0, adorno: true, que: "Da una luz cálida." },
   barriles: { nombre: "Barriles", precio: 20, zona: 0, adorno: true, que: "Barriles de cacao, como en las fábricas antiguas." },
 };
+/* Las máquinas de una fábrica no se venden en las nuevas, salvo las que ahí también se usan: empacar y repartir, y en la de carros, pintar y secar */
+for (const [t, m] of Object.entries(MODULOS)) if (m.no?.includes(7) || m.fab === 7) m.no = [...(m.no || []), 8, 9, ...(["pintadora", "ventilador", "hornop", "ventanilla"].includes(t) ? [] : [10])]; else if (["brazo", "brazoxy", "paletizador", "brazoang", "robot", "linea", "muelle"].includes(t)) m.no = [...(m.no || []), 10];
 /* Nivel avanzado de la fábrica de enlatados: cada motor es un pin que se prende y se apaga, y cada sensor dice dónde está una parte.
    pines: [nombre, qué hace] · sens: igual que en las máquinas */
 export const PRO = { eje: 0.12, ejexy: 0.05, cabezal: 0.08, giro: 1.1, piston: 0.08, pinza: 0.08, tope: 0.4, gruesa: 1.6, fina: 60 };
@@ -365,6 +376,7 @@ export const PARES = [
   { que: "Revisar", a: "rayos", b: "revision", va: "Caro y fácil: encuentra solo las latas malas, pero se demora.", vb: "Cuesta la tercera parte y es más rápida, pero tú decides qué lata es mala." },
   { que: "Pasteurizar", a: "tina", b: "pasteurizador", va: "Barata y fácil: 63 °C durante 30 minutos. Es lenta y pierde 10 % de calidad.", vb: "Más caro y tres veces más rápido: 72 °C durante 15 segundos. Tú controlas el vapor y la válvula de retorno." },
   { que: "Envasar", a: "envasadora", b: "enfundadora", va: "Cara y fácil: un solo bloque llena las 4 fundas. Es más lenta y pierde 10 % de calidad.", vb: "Cuesta menos de la mitad y es más rápida, pero tú programas el sello, la lámina y la válvula." },
+  ...PARES_NUEVOS,
   { que: "Congelar", a: "moldeadora", b: "congelador", va: "Más barata: llena 4 moldes, espera y vuelve a empezar.", vb: "Hace paletas sin parar, pero hay que cuidar la temperatura y la escarcha a la vez." },
   { que: "Apilar", a: "paletizador", b: "brazoang", va: "Cara y fácil: un bloque apila cada caja en su lugar.", vb: "Cuesta menos de la mitad, pero tú decides los ángulos de cada movimiento." },
 ];
@@ -384,10 +396,10 @@ export const LEDS = { v: ["verde", 10], a: ["amarillo", 9], r: ["rojo", 8] };
 export const VARIABLES = ["x", "y", "n"];
 /* Mejoras por tipo de máquina: todas las de ese tipo trabajan más rápido */
 export const NIVELES = [1, 1.25, 1.6];
-export const PRECIO_NIVEL = { ...NIVEL_PROCESOS, tolva: [80, 200], tolvas: [100, 240], horno: [180, 450], hornoe: [260, 600], molino: [350, 800], moldeadora: [600, 1400], dosificadora: [360, 850], brazo: [900, 2000], brazoxy: [500, 1200], camara: [700, 1500], clasificadora: [220, 520], tanque: [900, 2000], robot: [500, 1200], paletizador: [1600, 3400], brazoang: [800, 1800], congelador: [800, 1800], peladora: [1500, 3200], meson: [500, 1200], capas: [900, 2000], troqueladora: [1600, 3400], cortadora: [700, 1600], pintadora: [500, 1200], ventilador: [400, 1000], hornop: [900, 2000], almacen: [600, 1400], enlatadora: [2600, 5200], llenado: [700, 1600], tapado: [800, 1800], rayos: [1400, 3000], revision: [500, 1200], cisterna: [300, 700], tina: [500, 1200], descremadora: [800, 1800], pasteurizador: [1200, 2600], envasadora: [2000, 4200], enfundadora: [900, 2000] };
+export const PRECIO_NIVEL = { ...NIVEL_PROCESOS, ...NIVEL_NUEVAS, tolva: [80, 200], tolvas: [100, 240], horno: [180, 450], hornoe: [260, 600], molino: [350, 800], moldeadora: [600, 1400], dosificadora: [360, 850], brazo: [900, 2000], brazoxy: [500, 1200], camara: [700, 1500], clasificadora: [220, 520], tanque: [900, 2000], robot: [500, 1200], paletizador: [1600, 3400], brazoang: [800, 1800], congelador: [800, 1800], peladora: [1500, 3200], meson: [500, 1200], capas: [900, 2000], troqueladora: [1600, 3400], cortadora: [700, 1600], pintadora: [500, 1200], ventilador: [400, 1000], hornop: [900, 2000], almacen: [600, 1400], enlatadora: [2600, 5200], llenado: [700, 1600], tapado: [800, 1800], rayos: [1400, 3000], revision: [500, 1200], cisterna: [300, 700], tina: [500, 1200], descremadora: [800, 1800], pasteurizador: [1200, 2600], envasadora: [2000, 4200], enfundadora: [900, 2000] };
 /* Tamaños del galpón, en casillas */
 export const GALPON = [{ w: 10, h: 7, precio: 0 }, { w: 13, h: 9, precio: 500 }, { w: 16, h: 11, precio: 1800 }];
-export const COLORES = { menta: { nombre: "Menta", c: "#3FA796", precio: 0 }, frambuesa: { nombre: "Frambuesa", c: "#C8425F", precio: 60 }, cielo: { nombre: "Cielo", c: "#3C82C4", precio: 60 }, mora: { nombre: "Mora", c: "#7A55A8", precio: 120 }, dorado: { nombre: "Dorado", c: "#D9992B", precio: 250 }, hacienda: { nombre: "Hacienda", c: "#4E8C6A", precio: 120 } };
+export const COLORES = { menta: { nombre: "Menta", c: "#3FA796", precio: 0 }, frambuesa: { nombre: "Frambuesa", c: "#C8425F", precio: 60 }, cielo: { nombre: "Cielo", c: "#3C82C4", precio: 60 }, mora: { nombre: "Mora", c: "#7A55A8", precio: 120 }, dorado: { nombre: "Dorado", c: "#D9992B", precio: 250 }, hacienda: { nombre: "Hacienda", c: "#4E8C6A", precio: 120 }, rosal: { nombre: "Rosal", c: "#C2477F", precio: 120 }, brasa: { nombre: "Brasa", c: "#C85A2B", precio: 120 }, motor: { nombre: "Motor", c: "#3E5C86", precio: 120 } };
 
 /* Tiempos en segundos con la máquina de nivel 1 */
 export const T = { mano: 0.2, soltar: 0.4, tueste: 2.5, tuesteMin: 1.2, tuesteMax: 3.6, vuelta: 0.5, llenar: 0.4, enfriar: 1.2, barra: 0.25, brazo: 0.35, caja: 0.5, cinta: 1.5, eje: 0.06, pinza: 0.08, molde: 0.3, empuje: 0.25, foto: 0.5, botella: 0.4, giro: 0.6, subir: 0.2, bajar: 0.15, base: 0.3, altura: 0.12, apilar: 1.3, paleta: 0.4, preparar: 2.6, lavar: 0.2, pelar: 0.2, cortar: 0.3, pepas: 0.2, capa: 0.1, dura: 0.1, troquel: 1.6, corte: 0.05, viaje: 0.02, pintar: 0.45, limpiar: 0.6, secar: 2.6, brazoa: 0.13, pinzaa: 0.1, pedido: 0.6, enlatar: 2.4, tapa: 0.12, cabezal: 0.1, sello: 0.1, botar: 0.2, rayos: 1.4, estacion: 0.55 };

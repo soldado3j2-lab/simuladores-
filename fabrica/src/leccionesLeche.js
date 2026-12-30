@@ -52,7 +52,7 @@ export const ZONAS_LECHE = [
     ],
   },
   {
-    n: 28, nombre: "La planta entera", concepto: "Todos tus módulos, y la leche siempre segura", abre: [], gana: "Programaste siete fábricas, módulo por módulo. Ese es tu diploma.",
+    n: 28, nombre: "La planta entera", concepto: "Todos tus módulos, y la leche siempre segura", abre: [], gana: "Programaste siete fábricas. Quedan tres muy distintas: la primera huele a rosas.",
     pasos: [
       { id: "28a", tipo: "aprende", tit: "La luz de la válvula", texto: "En una planta de verdad, el operador sabe desde lejos si la leche está regresando. Aquí el <b>LED rojo</b> avisa el retorno y el verde, que va adelante.", hacer: "Mira el LED al comienzo, mientras se calienta. Entrega 8 fundas perfectas.", mapa: une("pasteurizador", "enfundadora"), edita: ["pasteurizador"], progs: { cisterna: RECIBE, enfundadora: FUNDAS, pasteurizador: [CALOR[0], CALOR[1], si("temperatura", ">", 73, [A("adelante"), led("r", 0), led("v", 1)], [A("retorno"), led("v", 0), led("r", 1)])] }, meta: { e: "barra", n: 8, q: 1, limpia: true, s: 30 } },
       { id: "28c", tipo: "pregunta", tit: "Predice", texto: "De cada lote salen 4 fundas. El pasteurizador hace un lote cada 1,6 segundos y la enfundadora una funda cada 1,1. ¿Quién marca el ritmo?", ops: ["El pasteurizador, porque 1,6 es más que 1,1", "La enfundadora, porque un lote le toma 4,4 segundos", "Los dos por igual"], ok: 1, porque: "Hay que comparar lo mismo con lo mismo: por cada lote, 1,6 contra 4 × 1,1. Ahí conviene una segunda enfundadora." },

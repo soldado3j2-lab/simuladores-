@@ -1,6 +1,6 @@
 /* Las zonas de aprendizaje. Aquí NO van las soluciones: están en soluciones.json, que es privado.
    meta: { e: qué debe llegar al camión, n: cuántos, q: calidad mínima, s: segundos, derrames: máximo, bloques: máximo por máquina } */
-import { fabDe, FABRICAS } from "./datos.js"; import { ZONAS_LECHE } from "./leccionesLeche.js"; import { PASOS_PROCESOS } from "./leccionesProcesos.js";
+import { fabDe, FABRICAS } from "./datos.js"; import { ZONAS_LECHE } from "./leccionesLeche.js"; import { PASOS_PROCESOS } from "./leccionesProcesos.js"; import { ZONAS_NUEVAS } from "./leccionesNuevas.js";
 const fila = (tipos, y = 3, x = 1) => tipos.map((t, i) => ({ id: "f" + i, t, x: x + i, y, d: 0 }));
 const A = (a) => ({ a }), W = (s) => ({ a: "esperar", s }), R = (n, ...c) => ({ a: "repetir", n, c });
 const HORNO = () => fila(["tolva", "cinta", "cinta", "horno", "cinta", "cinta", "camion"]);
@@ -391,6 +391,7 @@ export const ZONAS = [
     ],
   },
   ...ZONAS_LECHE,
+  ...ZONAS_NUEVAS,
 ];
 /* Los pasos extra van después de los ejercicios de su zona y no cierran el paso a nadie */
 for (const z of ZONAS) if (PASOS_PROCESOS[z.n]) { const i = z.pasos.findIndex((p) => p.pro); z.pasos.splice(i < 0 ? z.pasos.length : i, 0, ...PASOS_PROCESOS[z.n]); z.abre = [...z.abre, ...new Set(PASOS_PROCESOS[z.n].flatMap((p) => p.edita))]; }

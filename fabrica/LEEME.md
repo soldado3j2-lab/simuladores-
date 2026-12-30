@@ -1,4 +1,4 @@
-# Fábricas 3D: chocolate, café, jugos, helados, juguetes, enlatados y leche (3.º BGU)
+# Fábricas 3D: chocolate, café, jugos, helados, juguetes, enlatados, leche, rosas, vidrio y carros (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -20,7 +20,9 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/fisica.js` | El nivel avanzado: cómo se mueve cada pieza mientras su motor está prendido, y qué lo avería |
 | `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
 | `src/paginas.js` | Inicio, mapa y lista de ejercicios: cómo se mueve el alumno y a dónde regresa cada «←» |
-| `src/mapa.js` | El mapa de niveles: siete fábricas en un camino, con una parada por zona |
+| `src/mapa.js` | El mapa de niveles: diez fábricas en un camino, con una parada por zona |
+| `src/rosas.js`, `src/vidrio.js`, `src/autos.js` | Las tres fábricas nuevas: sus números, máquinas, reglas y acciones, cada una en su archivo. `src/nuevas.js` las junta |
+| `src/leccionesNuevas.js`, `src/modelosNuevas.js`, `src/figuras.js` | Sus ejercicios (zonas 29 a 38), sus modelos 3D y los dibujos planos del panel y de la galería |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
 | `src/curso.js` | La competencia: hace el código de una fábrica y, con ese código, corre su turno |
@@ -42,6 +44,9 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 5. Juguetes ($16000, se paga con la caja de la 4) | Dibujar el corte (movimientos relativos) · La hoja de pedidos (listas) · La temperatura justa (control con cuentas) · La fábrica inteligente | El alumno dibuja la figura con números. Los clientes piden colores en orden. Termina con el proyecto final y un diploma para imprimir |
 | 6. Enlatados ($24000, se paga con la caja de la 5) | El almacén · El llenado · El tapado · La revisión · Toda la fábrica | Se programa **cada módulo solo** y luego se une a la fábrica, con sensores que avisan cuando la lata llega a la estación |
 | 7. Leche ($36000, se paga con la caja de la 6) | La recepción · El pasteurizador · Descremar y enfundar · La planta entera | Una pasteurizadora con sus máquinas de verdad: se mide la acidez antes de aceptar la leche, se separa la crema, se calienta a 72 °C entre placas y una **válvula** regresa la que no llegó, y se envasa en fundas selladas. La leche va por tuberías |
+| 8. Rosas ($52000, se paga con la caja de la 7) | La medida del tallo · La mesa de ramos · San Valentín | Se mide **contando pasos** con una variable, y se dibujan ramos con **radio y giro** (coordenadas polares): corona, doble círculo, estrella y espiral dorada |
+| 9. Vidrio ($70000, se paga con la caja de la 8) | La sopladora · El arca de recocido · La cristalería | Cinco anchos hacen una **forma de revolución**, que se ve en 3D tal como la inventó el alumno. El vidrio se enfría mientras se trabaja, y se recuece por escalones y en grupos de 4 |
+| 10. Carros eléctricos ($95000, se paga con la caja de la 9) | El robot soldador · El carrusel de partes · La pista de pruebas · La planta de carros | Un repetir dentro de otro (puntos en filas y columnas), **buscar** una parte que no se sabe dónde está, y frenar por **etapas** con un sensor ultrasónico |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -61,6 +66,11 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | Traer latas | Tolva: cada lata cuesta $5 | Brazo del almacén $460: estante de 3 × 2, cada lata cuesta $2 |
 | Llenar y tapar latas | Enlatadora automática $2600: un bloque, pierde 10 % | Estación de llenado $540 y estación de tapado $620 |
 | Revisar latas | Túnel de rayos X $1300: un bloque | Estación de revisión $420: peso, golpe y fuga |
+| Hacer ramos | Boncheadora automática $2100: siempre una corona, pierde 10 % | Mesa de ramos $820: el alumno decide el radio y el giro de cada rosa |
+| Dar forma al vidrio | Prensa $1500: solo vasos | Sopladora $940: cinco anchos y una llama |
+| Recocer | Túnel $1700: un bloque | Arca $1100: la temperatura baja de 100 en 100, 4 piezas a la vez |
+| Soldar | Celda automática $2600: un bloque | Robot soldador $1200: punto por punto |
+| Ensamblar carros | Línea de montaje $3400: un bloque | Estación de ensamble $1500: se busca cada parte en el carrusel |
 | Apilar | Paletizador $1500: un bloque | Brazo por ángulos $690: base y altura en grados, 2 lugares y 2 pisos |
 
 **La fruta** llega siempre en el mismo orden (6 maduras, 2 verdes y 2 dañadas de cada 10). Una dañada en el exprimidor cuesta $12 de lavado; una verde deja
@@ -138,7 +148,9 @@ competencia el kit vale siempre lo mismo (botones sueltos, perilla 512, luz 600,
 **Competencia (en «Fábricas»):** cada alumno copia su código y el profesor pega todos, uno por línea. El juego corre un turno de cada fábrica y ordena
 por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
 
-**Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
+**Rosas, vidrio y carros:** los ramos (`RAMOS`) y las formas (`FORMAS`) se reconocen por el dibujo, no por el programa; una forma inventada también se vende. En los carros, la pista solo vale si el carro pasó de 60 km/h y paró entre 20 y 60 cm del muro. Un tabaco lleva 6 ramos, o sea 72 rosas: con una sola medidora no se llena en un turno, y el informe lo dice.
+
+**Para agregar una fábrica:** un archivo como `rosas.js` y su línea en `nuevas.js`; `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
 
 ## Moverse por el juego
 

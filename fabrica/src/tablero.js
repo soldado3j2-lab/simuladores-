@@ -1,11 +1,11 @@
 /* El taller: un módulo solo, con su placa Arduino. Aquí está qué sensores y motores tiene cada máquina, en qué pin van,
    y la línea pequeña donde se prueba. No simula electrónica: cada señal se lee del mismo código maestro. */
-import { MODULOS, FRUTAS, PINTURAS, TARIMA, sensoresDe } from "./datos.js"; import { SAL_PROCESOS, LLEGA_PROCESOS } from "./procesos.js";
+import { MODULOS, FRUTAS, PINTURAS, TARIMA, sensoresDe } from "./datos.js"; import { SAL_PROCESOS, LLEGA_PROCESOS } from "./procesos.js"; import { SAL_NUEVAS, LLEGA_NUEVAS, FUENTE, fuenteDe } from "./nuevas.js";
 const es = (...l) => (m) => l.includes(m.act), va = (e) => (m) => m.act === "mover" && !!m.a0 && m.de0[e] !== m.a0[e], saca = ["empujador de salida", es("entregar")], mete = ["empujador de entrada", es("recibir")];
 const BANDA = ["motor de la banda", (m) => m.motor], PINZA = ["pinza cerrada", (m) => !!m.mano || m.act === "pinza"];
 /* Salidas: lo que el programa mueve. [nombre, está prendida] o [nombre, valor, unidad] si es analógica */
 const SAL = {
-  ...SAL_PROCESOS,
+  ...SAL_PROCESOS, ...SAL_NUEVAS,
   tolva: [["motor", es("soltar")]], tolvas: [["motor", es("soltar")]],
   horno: [mete, ["fuego", (m) => m.fuego], saca], hornoe: [mete, ["resistencia", (m) => m.fuego], saca],
   molino: [mete, ["motor de las piedras", es("girar")], saca], moldeadora: [mete, ["válvula de llenado", es("llenar")], ["expulsor de barras", es("sacar")]],
@@ -61,11 +61,11 @@ export function pinesDe(t, fab, pro) {
 }
 
 /* La línea de prueba: quien le entrega, el módulo y su salida */
-const LLEGA = { ...LLEGA_PROCESOS, envasadora: "pasta", enfundadora: "pasta", molino: "tostado", moldeadora: "pasta", dosificadora: "pasta", brazo: "barra", brazoxy: "barra", tanque: "pasta", robot: "caja", paletizador: "caja", brazoang: "caja", capas: "pasta", congelador: "pasta", pintadora: "pieza", ventilador: "mojada", hornop: "mojada", rayos: "barra", tapado: "llena", revision: "barra" };
+const LLEGA = { ...LLEGA_PROCESOS, ...LLEGA_NUEVAS, envasadora: "pasta", enfundadora: "pasta", molino: "tostado", moldeadora: "pasta", dosificadora: "pasta", brazo: "barra", brazoxy: "barra", tanque: "pasta", robot: "caja", paletizador: "caja", brazoang: "caja", capas: "pasta", congelador: "pasta", pintadora: "pieza", ventilador: "mojada", hornop: "mojada", rayos: "barra", tapado: "llena", revision: "barra" };
 export function lineaDe(t, fab) {
   const da = t === "molino" ? (fab === 4 ? "pulpa" : fab > 2 ? undefined : "tostado") : LLEGA[t], l = [], pon = (t2, x, y, d = 0, m = {}) => l.push({ id: "b" + l.length, t: t2, x, y, d, ...m });
   if (MODULOS[t].fuente) { pon(t, 3, 3); pon("cinta", 4, 3); pon("cinta", 5, 3); pon("camion", 6, 3); return { mapa: l, cual: "b0" }; }
-  pon(fab === 7 ? "cisterna" : "tolvas", 2, 3, 0, { da, ...(fab === 7 ? { sanas: true } : {}) }); pon("cinta", 3, 3); pon(t, 4, 3);
+  pon(fuenteDe(fab), 2, 3, 0, { da, ...(fab === 7 ? { sanas: true } : {}) }); pon("cinta", 3, 3); pon(t, 4, 3);
   if (t === "robot") { pon("linea", 5, 3); pon("linea", 6, 3); pon("muelle", 7, 3); } else { pon("cinta", 5, 3); pon("camion", 6, 3); }
   if (["clasificadora", "camara", "revision"].includes(t)) { pon("cinta", 4, 4, 1); pon("camion", 4, 5, 1); } if (["clasificadora", "camara"].includes(t)) { pon("cinta", 4, 2, 3); pon("camion", 4, 1, 3); }
   return { mapa: l, cual: "b2" };
@@ -73,4 +73,4 @@ export function lineaDe(t, fab) {
 /* Quien entrega: una pieza cada vez que la cinta queda libre. En helados va cambiando de fruta */
 /* La llenadora recibe solo los sabores que pide el programa del alumno */
 const sabores = (t, prog) => (t === "capas" && [...new Set([...JSON.stringify(prog || []).matchAll(/"fr":"(\w+)"/g)].map((q) => q[1]))]) || [];
-export const programaDe = (fab, t, prog) => fab === 7 ? [{ a: "hasta", s: "cinta", op: "=", n: 0 }, { a: "bombear" }] : (sabores(t, prog).length ? sabores(t, prog) : fab === 4 ? ["mora", "mango", "pina", "guana", ...(["meson", "peladora"].includes(t) ? [] : ["coco"])] : [null]).flatMap((fr) => [{ a: "soltar", ...(fr ? { fr } : {}) }, { a: "hasta", s: "cinta", op: "=", n: 0 }]);
+export const programaDe = (fab, t, prog) => FUENTE[fab] ? [{ a: "hasta", s: "cinta", op: "=", n: 0 }, ...(fab > 7 ? [1, 2, 3].flatMap((k) => [{ a: FUENTE[fab][1], k }, { a: "hasta", s: "cinta", op: "=", n: 0 }]) : [{ a: "bombear" }])] : (sabores(t, prog).length ? sabores(t, prog) : fab === 4 ? ["mora", "mango", "pina", "guana", ...(["meson", "peladora"].includes(t) ? [] : ["coco"])] : [null]).flatMap((fr) => [{ a: "soltar", ...(fr ? { fr } : {}) }, { a: "hasta", s: "cinta", op: "=", n: 0 }]);
