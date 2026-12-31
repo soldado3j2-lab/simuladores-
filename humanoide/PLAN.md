@@ -1,6 +1,6 @@
 # Robots que repiten · plan
 
-Estado: **el Humanoide le gustó al profesor (31-dic-2026). Pidió otros más sencillos: Rodo, Colibrí y Oruga están hechos, por revisar.** No está en la portada hasta que él lo pida.
+Estado: **el Humanoide le gustó al profesor (31-dic-2026). Pidió otros más sencillos: Rodo, Colibrí y Oruga están hechos, por revisar.** En la portada desde el 31-dic-2026, a pedido suyo.
 
 ## La idea
 
