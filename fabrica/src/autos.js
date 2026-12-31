@@ -23,7 +23,7 @@ export const MOD = {
   ensamble: {
     nombre: "Estación de ensamble", precio: 1500, zona: 36, que: "Un carrusel trae las partes, pero nunca se sabe cuál está al frente. Van en orden: 1 batería, 2 motor, 3 asientos y 4 ruedas.",
     acciones: [["recibir", "recibir carrocería", "Espera una carrocería pintada."], ["girar", "girar el carrusel", "Pasa a la siguiente parte."], ["instalar", "instalar la parte", "El brazo pone la que está al frente. Si no es su turno, no entra."], ["entregar", "entregar", "Baja el carro a la cinta. Debe tener sus cuatro partes."]],
-    sensores: { parte: ["parte al frente", "", "1 batería, 2 motor, 3 asientos, 4 ruedas, 0 vacío"], puestas: ["partes puestas", "", "De 0 a 4"] },
+    sensores: { parte: ["parte al frente", "", "1 batería, 2 motor, 3 asientos, 4 ruedas, 0 vacío"], puestas: ["partes puestas", "", "De 0 a 4"], modelo: ["modelo", "", "1 de ciudad, 2 camioneta, 3 bus"] },
   },
   pista: {
     nombre: "Pista de pruebas", precio: 900, zona: 37, que: "Cada carro sale a correr antes de venderse. Debe llegar a 60 km/h o más y detenerse a entre 20 y 60 centímetros del muro. Un carro probado vale 40 % más.",
@@ -49,7 +49,7 @@ export function fisica(s, m, DT, falla) {
   m.vel0 = Math.max(0, Math.min(P.tope, m.vel0 + v * (m.pedal > 0 ? P.sube : m.pedal < 0 ? -fr : -1))); m.maxv = Math.max(m.maxv, m.vel0); m.dist -= m.vel0 * 2.78 * v; // 1 km/h de maqueta = 2,78 cm/s
   if (m.dist <= 0) { m.dist = 0; m.vel0 = 0; falla("El carro chocó contra el muro. Hay que frenar antes: mientras más rápido va, más distancia necesita."); }
 }
-export const sensor = (m, s) => (s === "columnas" ? (m.dentro ? deId(m.dentro.fr).col : 0) : s === "parte" ? AUTOS.carrusel[m.plato % 5] : s === "puestas" ? m.puestas : s === "velocidad" ? Math.round(m.vel0) : s === "distancia" ? Math.round(m.dist) : s === "detenido" ? (m.vel0 < 0.5 ? 1 : 0) : undefined);
+export const sensor = (m, s) => (s === "columnas" ? (m.dentro ? deId(m.dentro.fr).col : 0) : s === "parte" ? AUTOS.carrusel[m.plato % 5] : s === "puestas" ? m.puestas : s === "modelo" ? (m.dentro ? +Object.keys(MODELOS).find((k) => MODELOS[k].id === m.dentro.fr) : 0) : s === "velocidad" ? Math.round(m.vel0) : s === "distancia" ? Math.round(m.dist) : s === "detenido" ? (m.vel0 < 0.5 ? 1 : 0) : undefined);
 export const acciones = (falla, { suelta, dice }) => {
   const modelo = (n) => { if (!MODELOS[n]) falla(`El modelo ${dice(n)} no existe: 1 es de ciudad, 2 es camioneta y 3 es bus.`); return n; }, hay = (m, t) => m.dentro || falla(t);
   const suelda = (o, n) => { o.e = "pieza"; return n; }, pide = "Falta recibir un chasis.";
@@ -66,7 +66,7 @@ export const acciones = (falla, { suelta, dice }) => {
     ensamble: {
       *recibir(s, m) { if (m.dentro) falla("La estación ya tiene un carro. Primero hay que entregarlo."); m.dentro = yield* s.soloAcepta(m, "barra", "Aquí solo sirven carrocerías pintadas y secas."); m.puestas = 0; },
       *girar(s, m) { yield* s.hacer(m, AUTOS.t.girar, "girar"); m.plato = (m.plato + 1) % 5; },
-      *instalar(s, m) { hay(m, "No hay carro donde instalar. Falta recibir una carrocería."); const p = AUTOS.carrusel[m.plato], n = AUTOS.partes; if (!p) falla("Ese lugar del carrusel está vacío. Hay que girarlo hasta la parte que toca."); if (p !== m.puestas + 1) falla(m.puestas > 3 ? "El carro ya tiene sus cuatro partes. Falta entregarlo." : `Al frente está la parte ${p}, ${n[p]}, y toca la ${m.puestas + 1}, ${n[m.puestas + 1]}.`); yield* s.hacer(m, AUTOS.t.instalar, "instalar"); m.puestas++; },
+      *instalar(s, m) { hay(m, "No hay carro donde instalar. Falta recibir una carrocería."); const p = AUTOS.carrusel[m.plato], n = AUTOS.partes; if (!p) falla("Ese lugar del carrusel está vacío. Hay que girarlo hasta la parte que toca."); const toca = (m.o.orden?.[m.dentro.fr] || [1, 2, 3, 4])[m.puestas]; if (p !== toca) falla(m.puestas > 3 ? "El carro ya tiene sus cuatro partes. Falta entregarlo." : `Al frente está la parte ${p}, ${n[p]}, y en este modelo toca la ${toca}, ${n[toca]}.`); yield* s.hacer(m, AUTOS.t.instalar, "instalar"); m.puestas++; },
       *entregar(s, m) { const o = hay(m, "La estación está vacía. Falta recibir una carrocería."); if (m.puestas < 4) falla(`Al carro le falta: ${AUTOS.partes.slice(m.puestas + 1).join(", ")}.`); m.dentro = null; m.puestas = 0; o.e = "auto"; yield* s.sacar(m, o); },
     },
     pista: {
