@@ -1,0 +1,5 @@
+node_modules/
+*-profesor.html
+pruebas/soluciones.mjs
+pruebas/soluciones-plantas.mjs
+src/fijos.txt

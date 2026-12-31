@@ -37,10 +37,10 @@ const ACCESORIOS=[
   {id:'birrete',n:'Birrete',ico:'🎓',lugar:'cabeza',premio:()=>LEVELS.every(lv=>lv.editor||lv.free||lv.revancha||store.done[lv.id]),como:'Termina todo el juego (Desafíos incluidos)'},
   // paquete 3 de arte: uno nuevo cada 2 misiones ganadas (el profe puede cambiar «gana»)
   ...[['sombrero_paja','Sombrero de paja','👒','cabeza'],['orejas_gato','Orejas de gato','🐱','cabeza'],['lentes_estrella','Lentes de estrella','⭐','cara'],
-    ['cinta_roja','Cinta roja','🎽','cabeza'],['boina_artista','Boina de artista','🎨','cabeza'],['bandana_pirata','Pañuelo pirata','🏴‍☠️','cabeza'],
-    ['orejeras_hielo','Orejeras','❄️','cabeza'],['banda_ninja','Banda ninja','🥷','cabeza'],['parche_pirata','Parche pirata','🏴‍☠️','cara'],
+    ['cinta_roja','Cinta roja','🎽','cabeza'],['boina_artista','Boina de artista','🎨','cabeza'],['bandana_pirata','Pañuelo pirata','☠️','cabeza'],
+    ['orejeras_hielo','Orejeras','❄️','cabeza'],['banda_ninja','Banda ninja','🥷','cabeza'],['parche_pirata','Parche pirata','☠️','cara'],
     ['sombrero_explorador','Sombrero de explorador','🤠','cabeza'],['antena_rayo','Antena de rayo','⚡','cabeza'],['rastreador','Visor de un ojo','📟','cara'],
-    ['sombrero_pirata','Sombrero pirata','🏴‍☠️','cabeza'],['halo_angel','Aureola','😇','cabeza'],['pelo_dorado','Pelo dorado','✨','cabeza'],
+    ['sombrero_pirata','Sombrero pirata','☠️','cabeza'],['halo_angel','Aureola','😇','cabeza'],['pelo_dorado','Pelo dorado','✨','cabeza'],
     ['medalla_campeon','Medalla de campeón','🏅','cuello']].map(([id,n,ico,lugar],k)=>({id,n,ico,lugar,gana:2*(k+1)}))
     .map(a=>Object.assign(a,{premio:()=>lookGanadas()>=a.gana,como:`Gana ${a.gana} misiones`})),
 ];
@@ -52,7 +52,7 @@ const PJ_LISTA=[
   {id:'astronauta',n:'Astronauta',ico:'🚀'},
   {id:'ninja',n:'Ninja',ico:'🥷',gana:6},
   {id:'mago',n:'Aprendiz de mago',ico:'🪄',gana:12},
-  {id:'pirata',n:'Pirata',ico:'🏴‍☠️',gana:18},
+  {id:'pirata',n:'Pirata',ico:'☠️',gana:18},
   {id:'chagra',n:'Chagra',ico:'🐎',gana:24},
   {id:'futbolista',n:'Futbolista',ico:'⚽',gana:30},
   {id:'capitan',n:'Capitán',ico:'⚓',gana:36},

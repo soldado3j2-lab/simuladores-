@@ -180,8 +180,10 @@ function preguntarImportar(){
 }
 
 /* --- sincronizar: sube el progreso si hay algo pendiente; si otra PC subió antes, mezcla y vuelve a subir --- */
+let sincOtra=false;   // pidieron subir mientras se subía lo anterior: al terminar se sube otra vez (no espera los 20 s)
 async function sincronizar(){
-  if(!cuenta||!cuenta.pendiente||sincEnCurso) return;
+  if(!cuenta||!cuenta.pendiente) return;
+  if(sincEnCurso){sincOtra=true; return;}
   if(!cuenta.token&&!sinRedCon){estadoRed='reauth'; pintarCuenta(); return;}
   sincEnCurso=true; const yo=cuenta;
   try{
@@ -204,7 +206,10 @@ async function sincronizar(){
       if(r.codigo==='sesion'){yo.token=null; estadoRed='reauth'; guardarCuentas(); return;}
       estadoRed='sinred'; return;
     }
-  }finally{sincEnCurso=false; pintarCuenta();}
+  }finally{
+    sincEnCurso=false; pintarCuenta(); const otra=sincOtra; sincOtra=false;
+    if(otra&&cuenta&&cuenta.pendiente&&estadoRed==='ok') sincronizar();
+  }
 }
 function alGanar(){sincronizar();}
 

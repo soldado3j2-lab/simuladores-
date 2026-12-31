@@ -187,8 +187,14 @@ function icono(campo, k, r) {
   if (campo === "material") return svg(-3, -2, 6, 4, caja(-2.6, -1.5, 5.2, 3, k === "mdf" ? MD : r.color, 0.5).replace("/>", ` stroke="${k === "mdf" ? "#6B4424" : oscuro(r.color, 0.7)}" stroke-width=".3" ${k === "acrilico" ? 'fill-opacity=".45"' : ""}/>`));
   return "";
 }
+/* Base de corte azul con cuadrícula: el piso del taller en todas las vistas 3D. z es la altura donde se apoya todo; q, cada cuántos centímetros hay una raya */
+function baseCorte(z, q = 50, n = 10) {
+  const L = q * n * 2, O = [{ f: "caja", p: [0, 0, z - 3], t: [L * 1.1, L, 3], c: "#1A4C84", sin: true }], g = q / 100;
+  for (let i = -n; i <= n; i++) O.push({ f: "caja", p: [i * q, 0, z], t: [i % 2 ? g : g * 2, L, 0.05], c: "#4F86BD", sin: true }, { f: "caja", p: [0, i * q, z], t: [L * 1.1, i % 2 ? g : g * 2, 0.05], c: "#4F86BD", sin: true });
+  return O;
+}
 function escenaTaller(r, sep = 0) {
-  const q = robot3d(r, 0, true, sep), O = [{ f: "caja", p: [0, 0, -3], t: [90, 70, 3], c: "#E9D3AE", tex: "madera", sin: true }, { f: "caja", p: [4, 0, 0], t: [46, 34, 0.15], c: "#3F6E8C", tex: "tapete", sin: true }];
+  const q = robot3d(r, 0, true, sep), O = baseCorte(0.1, 10, 14);
   /* tira de cinta para ver qué queda sobre la línea */
   O.push({ f: "caja", p: [4, 0, 0.15], t: [44, CINTA, 0.06], c: "#15171B", sin: true });
   return { tam: [90, 70], camara: { yaw: 0.75, pitch: 0.55, dist: sep ? 104 : 54, centro: [4, 0, sep ? 17 : 4] }, objetos: O.concat(q.objetos), grupos: q.grupos };
@@ -197,7 +203,7 @@ function escenaTaller(r, sep = 0) {
 const colorSumo = (L, k) => (k && L[k].color === L[0].color ? (L[k].color2 !== L[0].color ? L[k].color2 : COLORES.find((c) => c !== L[0].color)) : L[k].color);
 /* Tablero de sumo: un disco alto, negro con el borde blanco */
 function escenaSumo(robots) {
-  const M = new Modelo(false), z = 5, grupos = {}, O = [{ f: "caja", p: [0, 0, -z - 3], t: [190, 170, 3], c: "#C8D2E6", sin: true }]; M.g = undefined;
+  const M = new Modelo(false), z = 5, grupos = {}, O = baseCorte(-z); M.g = undefined;
   M.placa(circulo(0, 0, SUMO_R + 0.6, 72), [], "xy", [0, 0, -z], z - 0.08, { c: "#D9B07A", br: 0.1, tex: "madera" }, "#8A5A2E"); M.placa(circulo(0, 0, SUMO_R, 72), [], "xy", [0, 0, -0.1], 0.1, { c: "#F7F7F4", br: 0.2, sin: true }); M.placa(circulo(0, 0, SUMO_R - SUMO_BORDE, 72), [], "xy", [0, 0, 0], 0.04, { c: "#17191E", br: 0, sin: true });
   for (const s of [1, -1]) M.caja([0, s * 5, 0.04], [14, 1.2, 0.03], { c: "#7A4F28", sin: true });
   /* aro de color en el piso: desde arriba se sabe quién es quién */
@@ -208,6 +214,7 @@ function escenaSumo(robots) {
 function escenaPista(id, robots) {
   if (datosPista(id).sumo) return escenaSumo(robots);
   const p = pistaLista(id), [W, H] = p.mesa || MESA, O = [{ f: "caja", p: [0, 0, -6], t: [W, H, 6], c: "#F4F3EE", sin: true }], grupos = { linea: [0, 0, 0] }, s = p.salida;
+  O.push(...baseCorte(-6)); /* la base de corte sigue más allá de la mesa: no queda un vacío */
   for (const [x, y, a, b] of [[0, H / 2 + 1.5, W + 6, 3], [0, -H / 2 - 1.5, W + 6, 3], [W / 2 + 1.5, 0, 3, H], [-W / 2 - 1.5, 0, 3, H]]) O.push({ f: "caja", p: [x, y, -6], t: [a, b, 9], c: "#C99B5F", tex: "madera" });
   /* Tierra: manchas con borde irregular y piedritas lejos de la línea (siempre en el mismo lugar) */
   const mt = new Modelo(false); (datosPista(id).tierra || []).forEach(([x, y, r], i) => {
@@ -216,11 +223,11 @@ function escenaPista(id, robots) {
     for (let j = 0; j < 26; j++) { const a = az(j) * PI2, q = Math.sqrt(az(j + 40)) * r * 0.92, u = x + Math.cos(a) * q, v = y + Math.sin(a) * q; if (Math.abs(u) > W / 2 - 2 || Math.abs(v) > H / 2 - 2 || p.ejes.some((e) => (e[0] - u) ** 2 + (e[1] - v) ** 2 < 100)) continue; const t = 0.5 + az(j + 80) * 0.9; mt.torno([[t, 0], [t * 0.8, t * 0.6], [0, t * 0.8]], 6, "z", [u, v, 0], { c: ["#8A6A4A", "#9C9489", "#6F5A44"][j % 3], br: 0.05 }); }
   }); O.push(...mt.objetos());
   if (p.abierta) { /* campo de misión: rayas y un círculo de meta */
-    const m = p.meta; if (!m.negro && !m.blanco && !p.pared) for (const [r, c, z] of [[m.r, "#23A455", 0.03], [m.r - 1.6, "#DDF5E4", 0.07], [m.r * 0.45, "#23A455", 0.11], [m.r * 0.45 - 1.4, "#DDF5E4", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
+    const m = p.meta; if (!m.negro && !m.blanco && !p.pared) for (const [r, c, z] of [[m.r, "#0B5A2E", 0.03], [m.r - 2, "#2FA35F", 0.07], [m.r * 0.5, "#EAF7EE", 0.11], [m.r * 0.5 - 2.4, "#2FA35F", 0.15]]) O.push({ f: "cil", p: [m.x, m.y, z], t: [r * 2, r * 2, 0.04], c, sin: true });
     for (const [x, y, r] of m.pasa || []) if (!m.negro) for (const [q, c, z] of [[r, "#E0A400", 0.03], [r - 1.6, "#FFF3CF", 0.07]]) O.push({ f: "cil", p: [x, y, z], t: [q * 2, q * 2, 0.04], c, sin: true });
     if (p.pared) { grupos.pared = [0, 0, 0]; O.push({ f: "caja", p: [1.5, 0, 0], t: [3, 70, 16], c: p.pared.negra ? "#15171B" : "#C9553D", g: "pared", br: 0.2 }, { f: "caja", p: [1.5, 0, 16], t: [3.6, 71, 1.2], c: "#F4F3EE", g: "pared", br: 0.2 }); }
     for (const [x1, y1, x2, y2, w] of p.cintas) O.push({ f: "caja", p: [(x1 + x2) / 2, (y1 + y2) / 2, 0], t: [Math.hypot(x2 - x1, y2 - y1), w, 0.08], c: "#15171B", br: 0, rz: (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI, sin: true });
-    if (p.muros) { const mu = new Modelo(false); for (const [x1, y1, x2, y2] of p.muros) { const t = [Math.abs(x2 - x1) + MURO, Math.abs(y2 - y1) + MURO], c = [(x1 + x2) / 2, (y1 + y2) / 2]; mu.caja([c[0], c[1], 0], [...t, 9], { c: "#E9B872", br: 0.12 }); mu.caja([c[0], c[1], 9], [t[0] + 0.3, t[1] + 0.3, 0.9], { c: "#23705D", br: 0.2 }); } O.push(...mu.objetos()); const s = p.salida; for (const [q, c, z] of [[20, "#F2B632", 0.02], [18, "#FFF3CF", 0.05]]) O.push({ f: "cil", p: [s.x, s.y, z], t: [q * 2, q * 2, 0.03], c, sin: true }); }
+    if (p.muros) { for (let q = 1; q < W / CASILLA - 0.5; q++) O.push({ f: "caja", p: [-W / 2 + 2 + q * CASILLA, 0, 0], t: [0.9, H, 0.05], c: "#5F8FC2", sin: true }); for (let q = -2; q <= 2; q++) O.push({ f: "caja", p: [0, q * CASILLA, 0], t: [W, 0.9, 0.05], c: "#5F8FC2", sin: true }); /* cuadrícula de casillas */ const mu = new Modelo(false); for (const [x1, y1, x2, y2] of p.muros) { const t = [Math.abs(x2 - x1) + MURO, Math.abs(y2 - y1) + MURO], c = [(x1 + x2) / 2, (y1 + y2) / 2]; mu.caja([c[0], c[1], 0], [...t, 9], { c: "#D9701C", br: 0.12 }); mu.caja([c[0], c[1], 9], [t[0] + 0.3, t[1] + 0.3, 0.9], { c: "#FF9F45", br: 0.2 }); } O.push(...mu.objetos()); const s = p.salida; for (const [q, c, z] of [[20, "#FF9130", 0.02], [18, "#FFE8D0", 0.05]]) O.push({ f: "cil", p: [s.x, s.y, z], t: [q * 2, q * 2, 0.03], c, sin: true }); }
     robots.forEach((r, k) => { const q = robot3d(r, k, false); O.push(...q.objetos); Object.assign(grupos, q.grupos); });
     return { tam: [W, H], camara: { yaw: -Math.PI / 2, pitch: p.lab ? 1.25 : 1.12, dist: 300 * (W / MESA[0]), centro: [0, -6, 0] }, objetos: O, grupos, tope: 420 };
   }

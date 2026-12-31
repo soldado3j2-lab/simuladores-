@@ -43,12 +43,13 @@ window.__pedidos = [];
   let cadena = Promise.resolve();
   window.__srv = (p, dos) => { const r = cadena.then(() => atender(p, dos)); cadena = r.catch(() => {}); return r; };
   const atender = async (p, dos) => {
-    const G = JSON.parse(await window.__srvLeer() || '{}'), D = G[dos ? 'dos' : 'uno'] = G[dos ? 'dos' : 'uno'] || {T: {}, props: {}, dt: 0};
+    const antes = await window.__srvLeer(), G = JSON.parse(antes || '{}'), D = G[dos ? 'dos' : 'uno'] = G[dos ? 'dos' : 'uno'] || {T: {}, props: {}, dt: 0};
     const env = {db: memDB(D.T), hash: s => window.sha256(s), azar, ahora: () => Date.now() + D.dt, lock: fn => fn(),
                  prop: k => D.props[k] || null, fijarProp: (k, v) => { D.props[k] = v; }};
     if (!D.props.profe_hash) fijarPassProfe(env, 'profe123');
     const r = JSON.parse(JSON.stringify(crearAPI(env).atender(p)));
-    await window.__srvGuardar(JSON.stringify(G));
+    // candado entre computadoras (LockService): si otra guardó mientras tanto, se atiende otra vez con lo nuevo
+    if (!await window.__srvGuardar(antes, JSON.stringify(G))) return atender(p, dos);
     return r;
   };
   const fetchReal = window.fetch;
@@ -68,6 +69,13 @@ window.__pedidos = [];
 SERVIDOR = {"datos": None}
 
 
+def guardar_si_nadie_guardo(antes, nuevo):
+    if SERVIDOR["datos"] != antes:
+        return False
+    SERVIDOR["datos"] = nuevo
+    return True
+
+
 class Prueba:
     def __init__(self, browser):
         self.browser, self.contextos = browser, []
@@ -78,7 +86,7 @@ class Prueba:
         """una computadora nueva (su propio localStorage). dos: la versión web, con los dos colegios"""
         ctx = self.browser.new_context(viewport={"width": 1280, "height": 860})
         ctx.expose_function("__srvLeer", lambda: SERVIDOR["datos"])
-        ctx.expose_function("__srvGuardar", lambda d: SERVIDOR.__setitem__("datos", d))
+        ctx.expose_function("__srvGuardar", guardar_si_nadie_guardo)
         if dos:
             ctx.add_init_script("window.__colegios = [{nombre: 'Uno', url: %s}, {nombre: 'Dos', url: %s}];" % (json.dumps(URL), json.dumps(URL + "2")))
         if con_servidor:
@@ -383,6 +391,15 @@ def dos_computadoras_se_mezclan(t):
     esperar(pb, "!cuenta.pendiente && store.done.m1", "B recibe lo de A al mezclar")
     d = estado_srv(pb, "ana")["estado"]
     si(d["done"].get("m1") and d["done"].get("m2") and d["code"].get("c1") == [["A"], []], "el servidor tiene todo: %r" % d)
+
+
+@prueba
+def lo_ganado_mientras_sube_no_espera(t):
+    p = t.pestana(t.pc()); codigo, _ = curso(p); crear_y_entrar(p, codigo)
+    esperar(p, "!cuenta.pendiente && !sincEnCurso", "entró")
+    p.evaluate("store.done.m1 = true; save(); sincronizar(); store.done.m2 = true; save(); sincronizar()")   # la segunda llega con la primera en camino
+    esperar(p, "!cuenta.pendiente", "sube lo segundo sin esperar los 20 segundos")
+    d = estado_srv(p, "ana")["estado"]["done"]; si(d.get("m1") and d.get("m2"), "el servidor tiene las dos: %r" % d)
 
 
 @prueba
@@ -724,9 +741,17 @@ def panel_cumplimiento(t):
     p.click(".p-cumple th [data-p='0']"); f = fila(ga); si(f[:3] == ["✓", "✓", "✗"], "una por una: %r" % f[:4]); si("1 de 2" in p.inner_text(".p-cumple tfoot"), "cuántos cumplen")
     p.select_option("#pcApp", "kipu"); si(fila(ga)[0] == "2/7", "Kipu por provincias: %r" % fila(ga)); p.select_option("#pcParte", index=1)
     f = fila(ga); si(f[1] == "✓" and f[2].split() == ["✓", "experto"] and f[3] == "✗", "Kipu dice en qué dificultad: %r" % f)
+    pid = p.evaluate("CATALOGO.fabrica.partes[0][1][0][1]")
+    srv(p, {"accion": "subirJuego", "token": tk["token"], "juego": "fabrica", "estado": {"v": 1}, "base": 0, "resumen": {"hechas": [pid], "pistas": [[pid, 1798700000000, 1], [malo, 5, 0], "x", None]}})
+    p.click("#pTabEquipos"); esperar(p, "!!document.querySelector('.p-pistas.nuevas')", "aviso de pistas"); av = p.inner_text(".p-pistas")
+    si("2 pistas nuevas" in av and "Cohetes" in av and "Zona 1" in av, "el aviso dice quién y cuál: %r" % av); p.click("#pPistasVistas")
+    esperar(p, "!!document.querySelector('.p-pistas') && !document.querySelector('.p-pistas.nuevas')", "ya vistas")
+    p.click("#pTabCumple"); esperar(p, "!!document.querySelector('.p-cumple')", "vuelve a cumplimiento"); p.select_option("#pcApp", "fabrica"); p.select_option("#pcParte", index=1)
+    f = fila(ga); si("✓" in f[0] and "💡" in f[0] and "💡" not in f[1], "marca la pista en el ejercicio: %r" % f)
+    p.select_option("#pcApp", "kipu"); p.select_option("#pcParte", index=1)
     csv = p.evaluate("(async () => cumpleCSV((await pLlamar('profe.grupos', {curso: pCurso})).grupos))()")
     si("Cohetes;Luis M.;luis;no cumplió;cumplió;cumplió en experto;no cumplió" in csv and "Rayos;Beto R.;beto;;" in csv, "Excel: %r" % csv[:400])
-    for app in ("granja", "fabrica", "taller"):
+    for app in ("granja", "fabrica", "equipos", "taller"):
         p.select_option("#pcApp", app); si(p.locator(".p-cumple th").count() > 9, app + " tiene sus partes")
     si(fila(ga)[0] == "1/15", "misiones del Taller: %r" % fila(ga)[:2])
     p.wait_for_timeout(100); si(not p.evaluate("window.__xss"), "lo que manda un alumno no corre en el panel")

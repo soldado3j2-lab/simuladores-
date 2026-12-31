@@ -2,23 +2,23 @@
 /* =========================================================
    CODE ISLAND · MODO AVENTURA
    Juega seguidas las misiones ya ganadas, sin el editor, con lo que
-   el alumno programó: vidas según la dificultad (23-dificultad.js),
-   estrellas y puntaje. También sirve para jugar UNA misión con vidas
-   (botón «🎮 Con vidas» de la misión: AV.solo).
+   el alumno programó: estrellas y puntaje según la dificultad
+   (23-dificultad.js). Las vidas no se acaban: se cuentan (AV.usadas,
+   52-vidas.js). También sirve para jugar UNA misión así (botón
+   «🏆 Por puntos» de la misión: AV.solo).
    - En la Pradera (persist:false) usa el programa de esa misión; si
      está vacío, el de «Mi robot». En los demás mundos usa «Mi robot».
    - Ganchos: stacksOf (10-motor), killPlayer → avHurt, finishLevel →
      avWin, renderMap → avMapa, drawWorld → avHUD.
    ========================================================= */
-const AV={on:false,list:[],k:0,lives:3,score:0,start:0,dif:'dificil',solo:false,est:0,pausa:false};
-/* vidas extra: cada 5 estrellas recogidas en la aventura dan +1 vida, hasta 2 más que las del inicio */
-const AV_EST_VIDA=5, AV_VIDAS_EXTRA=2;
-const avMaxVidas=()=>DIFS[AV.dif].vidas+AV_VIDAS_EXTRA;
+const AV={on:false,list:[],k:0,usadas:0,uM:0,score:0,start:0,dif:'dificil',solo:false,est:0,pausa:false};
+/* cada 5 estrellas recogidas en la aventura se recupera 1 vida de las usadas; si no han usado ninguna, dan puntos */
+const AV_EST_VIDA=5, AV_SIN_VIDAS=200;   // AV_SIN_VIDAS: bonus de la misión sin perder vidas (cada vida usada quita 50)
 function avEstrella(){
   AV.est++;
   if(AV.est%AV_EST_VIDA) return;
-  if(AV.lives<avMaxVidas()){ AV.lives++; sfx('power'); toast(`⭐ ${AV_EST_VIDA} estrellas: ¡+1 vida! ❤️`); }
-  else { AV.score+=200; toast(`⭐ ${AV_EST_VIDA} estrellas: vidas llenas, +200 puntos`); }
+  if(AV.usadas>0){ AV.usadas--; sfx('power'); toast(`⭐ ${AV_EST_VIDA} estrellas: ¡recuperaron 1 vida! ❤️`); }
+  else { AV.score+=200; toast(`⭐ ${AV_EST_VIDA} estrellas sin perder vidas: +200 puntos`); }
 }
 /* estrella de poder (como en Neón y Cielo) en las misiones de los demás mundos: una por misión, sobre el piso
    en la mitad del nivel. No en los jefes, para que la pelea siga siendo pelea */
@@ -74,7 +74,7 @@ function avStart(){
   modal(`<h3>🎮 Modo aventura</h3><p>Juegas seguidas las misiones que ya ganaste, con el programa de tu robot y sin el editor.</p>
     <p><b>Dificultad</b></p>${difBotones(d,'avDif')}
     <p><b>Empezar desde</b> <select id="avDesde" class="p-sel">${mundos.map(w=>`<option value="${w.n}">Mundo ${w.n} · ${w.name}</option>`).join('')}</select></p>
-    <p class="fnota">Cada misión da 500 puntos, cada estrella 100 y un bonus por rapidez.</p>`,
+    <p class="fnota">Cada misión da 500 puntos, cada estrella 100 y hay bonus por rapidez y por perder pocas vidas. Las vidas no se acaban: al final verán cuántas les costó.</p>`,
     [['Cancelar','pill',()=>{closeModal(); avEnd();}],['▶ ¡Empezar!','big',()=>{
       const desde=+($('avDesde')||{value:1}).value||1; closeModal();
       store.avDif=d; save();
@@ -83,22 +83,22 @@ function avStart(){
   difConectar('avDif',k=>{d=k;});
 }
 function avIniciar(list,d,solo){
-  Object.assign(AV,{on:true,list,k:0,dif:d,lives:DIFS[d].vidas,score:0,start:0,solo,est:0});
+  Object.assign(AV,{on:true,list,k:0,dif:d,usadas:0,uM:0,score:0,start:0,solo,est:0});
   avPlay(0);
 }
-// una sola misión con vidas (botón de la misión)
+// una sola misión por puntos (botón de la misión)
 function avSolo(){
   if(GAME!=='robo'||!level||level.free||level.editor) return;
   const lv=level, i=levelIndex; let d=DIFS[store.avDif]&&store.avDif!=='normal'?store.avDif:'dificil';
-  modal(`<h3>🎮 Jugar esta misión con vidas</h3><p>Sin el editor y con el programa que tienes ahora. Elige la dificultad:</p>${difBotones(d,'avDifSolo')}`,
+  modal(`<h3>🏆 Jugar esta misión por puntos</h3><p>Sin el editor y con el programa que tienes ahora. Mientras menos vidas pierdas, más puntos. Elige la dificultad:</p>${difBotones(d,'avDifSolo')}`,
     [['Cancelar','pill',()=>closeModal()],['▶ Jugar','big',()=>{closeModal(); store.avDif=d; save(); avIniciar([{lv,i}],d,true);}]]);
   difConectar('avDifSolo',k=>{d=k;});
 }
 function avPlay(k){
-  avPausa(false); AV.k=k; AV.start=AV.score; const {lv,i}=AV.list[k];
+  avPausa(false); AV.k=k; AV.start=AV.score; AV.uM=0; const {lv,i}=AV.list[k];
   openLevel(lv,i);
   $('level').classList.add('aventura');
-  $('lvTitle').innerHTML=`🎮 ${AV.solo?'Con vidas':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
+  $('lvTitle').innerHTML=`${AV.solo?'🏆':'🎮'} ${AV.solo?'Por puntos':'Aventura · '+(k+1)+'/'+AV.list.length} · ${lv.title} <small>${DIFS[AV.dif].n}</small>`;
   startGame(); avTeclas(); if(k===0) sfx('start');
   // ¿le falta una habilidad que la misión usa?
   const tiene=tiposDe([...avStacks(0)]), usa=tiposDe((lv.sol||[])[0]||[]);
@@ -138,66 +138,44 @@ function avTeclas(){
 // pausa de la aventura (botón ⏸ o tecla Esc): el juego se detiene y las teclas se sueltan
 function avPausa(v){
   if(!AV.on) return;
-  if(v==null&&!playing&&!won&&AV.lives>0&&AV.list[AV.k]){ avPlay(AV.k); return; }   // botón o Esc con el juego detenido (p. ej. por «Solución»): vuelve a empezar la misión
+  if(v==null&&!playing&&!won&&AV.list[AV.k]){ avPlay(AV.k); return; }   // botón o Esc con el juego detenido (p. ej. por «Solución»): vuelve a empezar la misión
   AV.pausa=v==null?!AV.pausa:!!v;
   if(AV.pausa) for(const k of [...keysDown]) releaseKey(k);
   const b=$('btnAvPausa'); if(b) b.textContent=AV.pausa?'▶ Seguir':'⏸ Pausa';
 }
 function avSalir(){closeModal(); if(!AV.solo) avGuardar(); const solo=AV.solo, lv=level, i=levelIndex; avEnd(); stopGame(); if(solo){openLevel(lv,i);} else {renderMap(); show('map');}}
-function avHurt(){
-  if(!AV.on||!playing) return;
-  AV.lives--;
-  if(AV.lives>0) return;
-  playing=false; updatePlayBtn(); sfx('lose');
-  const D=DIFS[AV.dif];
-  if(D.arcade&&!AV.solo&&AV.k>0){
-    modal(`<h3>💀 ¡Modo heavy!</h3><p>Perdiste tu única vida en la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.</p><p>En heavy se vuelve a empezar desde la primera misión.</p>`,
-      [['Salir','pill',avSalir],['↻ Empezar de nuevo','big',()=>{closeModal(); avGuardar(); AV.lives=D.vidas; AV.score=0; avPlay(0);}]]);
-    return;
-  }
-  modal(`<h3>💥 ¡Sin vidas!</h3><p>${AV.solo?'':`Llegaste a la misión ${AV.k+1} de ${AV.list.length} con <b>${AV.score} puntos</b>.`}</p><p>Revisa tu programa o vuelve a intentarlo.</p>`,
-    [['Salir','pill',avSalir],['↻ Reintentar esta misión','big',()=>{closeModal(); AV.lives=D.vidas; AV.score=AV.start; avPlay(AV.k);}]]);
-}
+function avHurt(){ if(AV.on&&playing){ AV.usadas++; AV.uM++; } }
 function avGuardar(){ if(AV.solo) return false; if(AV.score>(store.avBest||0)){store.avBest=AV.score; save(); return true;} return false; }
 function avWin(){
   playing=false; updatePlayBtn(); setGlow(new Set());
-  const D=DIFS[AV.dif], got=stars.filter(s=>s.got).length, rapido=Math.max(0,300-Math.floor(lt/60)*10), base=500+got*100+rapido, pts=base*D.x;
+  const D=DIFS[AV.dif], got=stars.filter(s=>s.got).length, rapido=Math.max(0,300-Math.floor(lt/60)*10), cuida=Math.max(0,AV_SIN_VIDAS-AV.uM*50), base=500+got*100+rapido+cuida, pts=base*D.x;
   AV.score+=pts;
-  const detalle=`+500 misión · +${got*100} estrellas · +${rapido} rapidez${D.x>1?` · ×${D.x} ${D.n}`:''} = <b>${pts}</b>`;
+  const detalle=`+500 misión · +${got*100} estrellas · +${rapido} rapidez · +${cuida} por cuidar vidas${D.x>1?` · ×${D.x} ${D.n}`:''} = <b>${pts}</b>`;
   if(AV.solo){
-    modal(`<h3>✅ ¡Superaste la misión en ${D.n}!</h3><p>${detalle}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)||'—'}</p>`,
-      [['Volver a practicar','pill',avSalir],['↻ Otra vez','big',()=>{closeModal(); AV.lives=D.vidas; AV.score=0; avPlay(0);}]]);
+    modal(`<h3>✅ ¡Superaste la misión en ${D.n}!</h3><p>${detalle}</p>${vidasGano(false)}`,
+      [['Volver a practicar','pill',avSalir],['↻ Otra vez','big',()=>{closeModal(); AV.usadas=0; AV.score=0; avPlay(0);}]]);
     return;
   }
   const ultimo=AV.k>=AV.list.length-1;
   if(ultimo){
     const record=avGuardar();
-    modal(`<h3>🏆 ¡Terminaste la aventura en ${D.n}!</h3><p>Puntaje final: <b>${AV.score}</b> ${record?'· ¡nuevo récord! 🎉':`· récord: ${store.avBest}`}</p><p>Vidas que te sobraron: ${'❤️'.repeat(AV.lives)}</p>`,
+    modal(`<h3>🏆 ¡Terminaste la aventura en ${D.n}!</h3><p>Puntaje final: <b>${AV.score}</b> ${record?'· ¡nuevo récord! 🎉':`· récord: ${store.avBest}`}</p>${vidasGano(false)}`,
       [['Volver al mapa','big',avSalir]]);
     return;
   }
-  modal(`<h3>✅ ¡Misión superada!</h3><p>${detalle}</p><p>Total: <b>${AV.score}</b> · ${'❤️'.repeat(AV.lives)}</p>`,
+  modal(`<h3>✅ ¡Misión superada!</h3><p>${detalle}</p><p>Total: <b>${AV.score}</b> · ${AV.uM?`en esta misión usaron ${vidasTxt(AV.uM)}`:'¡misión sin perder vidas!'} · en total ${vidasTxt(AV.usadas)}</p>`,
     [['Salir','pill',avSalir],['Siguiente misión →','big',()=>{closeModal(); avPlay(AV.k+1);}]]);
 }
 function avHUD(){
   if(!AV.on) return;
-  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText('Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
-  const max=Math.max(DIFS[AV.dif].vidas,AV.lives), vivas=Math.max(0,AV.lives), badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];
-  const conArte=sprReady(spr('heart_full'))&&sprReady(spr('heart_empty'));
+  const cel=typeof celMonitorArriba==='function'&&celMonitorArriba(), px=cel?270:10, py=cel&&typeof jefeAbajo==='function'&&jefeAbajo()?H-92:H-44;   // celular: entre los botones
+  if(AV.pausa){ ctx.fillStyle='rgba(30,20,10,.45)'; ctx.fillRect(0,0,W,H); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.font='bold 34px "Baloo 2",system-ui'; ctx.fillText('⏸ Pausa',W/2,H/2); ctx.font='bold 16px "Baloo 2",system-ui'; ctx.fillText(cel?'Pulsa ▶ para seguir o ■ para salir':'Pulsa ▶ Seguir o Esc para continuar',W/2,H/2+30); ctx.textAlign='left'; }
+  const badge={facil:'diff_easy',dificil:'diff_hard',heavy:'diff_heavy'}[AV.dif];   // las vidas usadas van arriba, junto a las estrellas (vidasHUD)
   ctx.font='bold 15px system-ui';
-  const pts=`${AV.score} pts · ⭐ ${AV.est%AV_EST_VIDA}/${AV_EST_VIDA}`, wPts=ctx.measureText(pts).width;
-  if(conArte){
-    const w=14+(badge?26:0)+max*22+10+wPts+14;
-    ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-    let x=22; if(badge&&drawSpr(badge,x,H-40,22,22)) x+=26;
-    for(let i=0;i<max;i++){ drawSpr(i<vivas?'heart_full':'heart_empty',x,H-39,20,20); x+=22; }
-    ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,x+8,H-23);
-    return;
-  }
-  const t=`${'❤️'.repeat(vivas)}${'🖤'.repeat(Math.max(0,max-vivas))}   ${pts}`;
-  const w=ctx.measureText(t).width+26;
-  ctx.fillStyle='rgba(20,20,40,.75)'; rr(10,H-44,w,32,16); ctx.fill();
-  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(t,23,H-23);
+  const pts=`${AV.score} pts · ⭐ ${AV.est%AV_EST_VIDA}/${AV_EST_VIDA}`, arte=badge&&sprReady(spr(badge)), w=ctx.measureText(pts).width+26+(arte?26:0);
+  ctx.fillStyle='rgba(20,20,40,.75)'; rr(px,py,w,32,16); ctx.fill();
+  if(arte) drawSpr(badge,px+12,py+4,22,22);
+  ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.fillText(pts,px+13+(arte?26:0),py+21);
 }
 function avBotonMision(){
   const b=$('btnAvSolo'); if(!b) return;
@@ -208,6 +186,6 @@ function avBotonMision(){
   const s=$('btnAvSolo'); if(s) s.onclick=avSolo;
   const pz=document.createElement('button'); pz.type='button'; pz.className='pill'; pz.id='btnAvPausa'; pz.textContent='⏸ Pausa'; pz.onclick=()=>avPausa();
   const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',pz);
-  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&(playing||(!won&&AV.lives>0))&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
+  window.addEventListener('keydown',e=>{ if(e.code==='Escape'&&AV.on&&(playing||!won)&&$('level').classList.contains('active')&&$('modal').classList.contains('hidden')){ e.preventDefault(); avPausa(); } });
   const back=$('lvBack').onclick; $('lvBack').onclick=()=>{ if(AV.on){const solo=AV.solo, lv=level, i=levelIndex; avGuardar(); avEnd(); if(solo){stopGame(); openLevel(lv,i); return;}} back(); };
 })();

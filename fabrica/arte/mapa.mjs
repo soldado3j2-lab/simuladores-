@@ -1,0 +1,6 @@
+/* Vuelve a fotografiar la maqueta del mapa y la guarda en src/arteMapa.js.   node arte/mapa.mjs   (solo si cambia arte/escena.js o los sitios de src/mapa.js) */
+import { build } from "esbuild"; import { writeFileSync } from "node:fs"; import { createRequire } from "node:module"; import { execSync } from "node:child_process";
+const rq = createRequire(import.meta.url); let pw; try { pw = rq("playwright"); } catch { pw = rq(execSync("npm root -g").toString().trim() + "/playwright"); }
+const r = await build({ entryPoints: [new URL("escena.js", import.meta.url).pathname], bundle: true, format: "iife", write: false, charset: "utf8" });
+const b = await pw.chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] }), p = await b.newPage(); p.on("pageerror", (e) => console.log(e.message)); await p.setContent("<body></body>"); await p.addScriptTag({ content: r.outputFiles[0].text });
+const u = await p.evaluate((a) => window.dibujar(a), 2000); await b.close(); writeFileSync(new URL("../src/arteMapa.js", import.meta.url), `/* GENERADO por arte/mapa.mjs: la foto de la maqueta del mapa */\nexport default "${u}";\n`); if (process.argv[2]) writeFileSync(process.argv[2], Buffer.from(u.split(",")[1], "base64")); console.log("mapa", Math.round(u.length / 1024) + " KB");

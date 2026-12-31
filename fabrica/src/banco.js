@@ -16,7 +16,7 @@ export function crearBanco({ $, esc, tx, son, estado, marcha, paro, unPaso, modo
     filas = todas.map(([q, w], i) => ({ q, w, li: li[i], u: null, h: new Uint8Array(HIST), x: w ? null : li[i].querySelector("canvas").getContext("2d"), c: li[i].classList.contains("en") ? "#59E07A" : "#FFB52E" }));
     B.querySelectorAll("[data-o]").forEach((b) => { b.onclick = () => ({ marcha, paro, paso: unPaso })[b.dataset.o](); }); B.querySelectorAll("[data-m]").forEach((b) => { b.onclick = () => { son.suena("toque"); modo(b.dataset.m === "1"); pintar(); }; });
     B.querySelectorAll("[data-pin]").forEach((b) => { b.onclick = () => { const { m, corre } = estado(); orden({ a: "pin", p: b.dataset.pin, n: corre && m.pines[b.dataset.pin] ? 0 : 1 }); }; });
-    B.querySelectorAll(".orden[data-a]").forEach((o) => { o.querySelector("button").onclick = () => { const b = { a: o.dataset.a }; for (const e of o.querySelectorAll("[data-k]")) { const k = e.dataset.k; if (k === "fr" || k === "fg") b[k] = e.value; else { const v = parseFloat(e.value.replace(",", ".")); b[k] = Number.isFinite(v) ? Math.max(-100, Math.min(1023, v)) : 1; if (e.tagName === "INPUT") e.value = String(b[k]).replace(".", ","); } } orden(b); }; });
+    B.querySelectorAll(".orden[data-a]").forEach((o) => { o.querySelector("button").onclick = () => { const b = { a: o.dataset.a }; for (const e of o.querySelectorAll("[data-k]")) { const k = e.dataset.k; if (k === "fr" || k === "fg") b[k] = e.value; else { const v = parseFloat(e.value.replace(",", ".")); b[k] = Number.isFinite(v) ? Math.max(-100, Math.min(1400, v)) : 1; if (e.tagName === "INPUT") e.value = String(b[k]).replace(".", ","); } } orden(b); }; });
     pintar();
   }
   /* Una muestra cada dos pasos de la simulación */

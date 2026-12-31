@@ -59,18 +59,20 @@ Con esto cada alumno tiene **su usuario y su contraseña**, y su **grupo** guard
 
 ## Actualización del 28 de diciembre de 2026: cuentas en todos los juegos
 
-Con este `Codigo.gs`, la Granja, Kipu y las Fábricas también guardan en la nube, con el mismo usuario. Hazlo **en la hoja de cada colegio**:
+Con este `Codigo.gs`, la Granja, Kipu, las Fábricas y Equipos de Robots también guardan en la nube, con el mismo usuario. Hazlo **en la hoja de cada colegio**:
 
 1. Menú **Aprende a programar → 3. Hacer una copia de seguridad**.
 2. **Extensiones → Apps Script**, borra todo, pega el `Codigo.gs` nuevo y guarda (💾).
 3. **Implementar → Administrar implementaciones → ✏️ → Versión: Nueva versión → Implementar**. La URL no cambia.
 4. Entra a tu panel y abre la pestaña **✅ Cumplimiento**.
 
-Los grupos, usuarios y avances que ya existen se quedan igual. La pestaña **Juegos** se crea sola. Mientras no lo pegues, esos tres juegos dicen «solo en esta PC» y no pierden nada: suben su avance después.
+Los grupos, usuarios y avances que ya existen se quedan igual. La pestaña **Juegos** se crea sola. Mientras no lo pegues, esos juegos dicen «solo en esta PC» y no pierden nada: suben su avance después.
 
 ## Cumplimiento
 
 En **Panel del profe → ✅ Cumplimiento** escoges el juego y qué revisar: sale quién cumplió (✓) y quién no (✗) cada actividad, y se descarga para Excel. Una raya (—) es un grupo que todavía no abre ese juego con su cuenta; en Code Island y el Taller, los grupos que jugaron antes de esta versión salen con raya hasta que vuelvan a entrar una vez.
+
+**Pistas:** si un grupo abre la pista de un ejercicio de las Fábricas, sale un aviso arriba de la pestaña Grupos y un 💡 junto al ejercicio en Cumplimiento. «Ya las vi» lo guarda; se recuerda en esa computadora.
 
 Para quien programa: las actividades de los juegos de afuera están en `src/js/16-catalogo.js`; si cambia un juego, corre `node tools/catalogo.mjs` y `python build.py`.
 

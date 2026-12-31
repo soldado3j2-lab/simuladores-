@@ -12,6 +12,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `/granja` | Granja de drones |
 | `/kipu` | Kipu por el Ecuador (entre dos en una PC) |
 | `/fabrica` | Fábricas 3D |
+| `/equipos` | Equipos de Robots |
 | `/profe` | zona del profe: panel, enlaces, torneo y juegos en prueba |
 
 ## Carpetas
@@ -23,9 +24,10 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `granja-drones/` | Granja de drones (empieza por `granja-drones/LEEME.md`) |
 | `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
 | `fabrica/` | Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (empieza por `fabrica/LEEME.md`) |
+| `planta-robots/` | Equipos de Robots: siete equipos contra desastres naturales y seis fábricas (empieza por `planta-robots/LEEME.md`) |
 | `comun/` | los bloques de programar de todos los juegos, iguales a los de Code Island (empieza por `comun/LEEME.md`) |
 | `probar/` | temporal: los juegos con todo abierto y la solución puesta, para que el profesor pruebe (empieza por `soluciones/LEEME.md`) |
 | `portada/` | letra e imágenes de la portada, estilos de la zona del profe y la prueba de las dos: `node portada/probar.js` |
-| `profe/`, `octavo/`, `segundo/`, `granja/`, `kipu/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |
+| `profe/`, `octavo/`, `segundo/`, `equipos/`, `granja/`, `kipu/`, `atenas/`, `intiyan/`, `taller/` | una página cada una: la zona del profe y los enlaces cortos |
 
 **Para agregar un juego a la portada:** agrega su tarjeta en `index.html` (el comentario de adentro dice cómo), pon su imagen en `portada/`, crea su enlace corto como `segundo/index.html` y agrégalo a la lista de `profe/index.html`.

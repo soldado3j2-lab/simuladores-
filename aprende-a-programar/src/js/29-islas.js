@@ -73,10 +73,10 @@ function hudIslas(){
   const sens=level.monitor||(level.blocks&&level.blocks.includes('spared')&&level.world==='desierto'?['spared']:[]); if(!sens.length) return;
   const ps=players.filter(p=>!p.npc), filas=[]; for(const p of ps) for(const t of sens) filas.push([p,t]);
   if(sens.every(t=>MON_CORTO[t])&&ps.length===1){   // varios números de la pantalla: en una sola fila, para no tapar al robot
-    cajaPapel(10,H-46,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
-    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,H-22); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,H-37,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,H-22); x+=44; }
+    const yb=typeof celMonitorArriba==='function'&&celMonitorArriba()?128:H-10; cajaPapel(10,yb-36,246,36,12); let x=22; ctx.font='800 15px '+LETRA_HUD;
+    for(const t of sens){ ctx.textAlign='left'; ctx.fillStyle='#3B2618'; ctx.fillText(MON_CORTO[t],x,yb-12); x+=ctx.measureText(MON_CORTO[t]).width+6; const v=evalRep(ps[0],{type:t,args:{}}); ctx.fillStyle=v?'#2D7D7B':'rgba(59,38,24,.45)'; rr(x,yb-27,34,19,9); ctx.fill(); ctx.fillStyle='#fff'; ctx.textAlign='center'; ctx.fillText(fmtNum(v),x+17,yb-12); x+=44; }
     ctx.textAlign='left'; return; }
-  const h=16+filas.length*22, y0=H-12-h, w=246;
+  const h=16+filas.length*22, cel=typeof celMonitorArriba==='function'&&celMonitorArriba(), y0=cel?92:H-12-h, w=246;
   cajaPapel(10,y0,w,h,12);
   ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([p,t],k)=>{const rep=!!DEFS[t].rep, si=rep?!!evalRep(p,{type:t,args:{}}):cond(p,{type:t}), y=y0+26+k*22;

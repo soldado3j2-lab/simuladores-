@@ -106,8 +106,8 @@ async function pintarEquipos(){
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
   const cab=juegos.map(g=>`<th>${esc(g.name)}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">Taller 3D</th>':'');
-  pCont().innerHTML=`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
-  $('pExportar').onclick=()=>exportarNotas(gs);
+  pCont().innerHTML=avisoPistas(gs)+`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
+  activarAvisoPistas(gs); $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
@@ -189,6 +189,20 @@ function bajarCSV(texto,nombre){
   }catch(e){ pError('No se pudo crear el archivo: '+e.message); }
 }
 
+/* --- aviso de pistas: los juegos mandan resumen.pistas = [[actividad, cuándo, 1 si aún no la ganaba], …] --- */
+const pNombreAct=(app,id)=>{for(const [parte,L] of (CATALOGO[app]||{partes:[]}).partes) for(const a of L) if(a.indexOf(id)>0) return `${parte}: ${a[0]}`; return id;};
+const pPistas=g=>Object.keys(g.juegos||{}).filter(k=>CATALOGO[k]).flatMap(app=>(l=>Array.isArray(l)?l:[])((g.juegos[app].resumen||{}).pistas).filter(Array.isArray).map(p=>({app,id:String(p[0]),f:Number(p[1])||0,antes:!!p[2]})));
+// las ya vistas se anotan una por una (no por fecha: el reloj de una PC del aula puede estar mal)
+const pVistasClave=()=>'robomisiones_pistas_'+pCurso, pPistaId=p=>`${p.g.grupo}/${p.app}/${p.id}`;
+function pVistas(){try{const l=JSON.parse(localStorage.getItem(pVistasClave())||'[]'); return new Set(Array.isArray(l)?l:[]);}catch(e){return new Set();}}
+function avisoPistas(gs){
+  const ya=pVistas();
+  const L=gs.flatMap(g=>pPistas(g).map(p=>({...p,g}))).sort((a,b)=>b.f-a.f), nuevas=L.filter(p=>!ya.has(pPistaId(p))); if(!L.length) return '';
+  const fila=p=>`<li><b>${esc(p.g.nombre)}</b> abrió la pista de «${esc(pNombreAct(p.app,p.id))}» en ${esc(CATALOGO[p.app].n)}${p.antes?'':' (ya lo había ganado)'} <small>${esc(fecha(p.f))}</small></li>`;
+  return `<details class="p-pistas${nuevas.length?' nuevas':''}"${nuevas.length?' open':''}><summary>💡 ${nuevas.length?`${nuevas.length===1?'1 pista nueva':nuevas.length+' pistas nuevas'} desde la última vez`:`Pistas abiertas: ${L.length}`}</summary><ul>${(nuevas.length?nuevas:L).slice(0,60).map(fila).join('')}</ul>${nuevas.length?'<button type="button" class="pill" id="pPistasVistas">✓ Ya las vi</button>':''}</details>`;
+}
+function activarAvisoPistas(gs){const b=$('pPistasVistas'); if(b) b.onclick=()=>{try{localStorage.setItem(pVistasClave(),JSON.stringify(gs.flatMap(g=>pPistas(g).map(p=>pPistaId({...p,g})))));}catch(e){} pintarEquipos();};}
+
 /* --- cumplimiento: qué actividad cumplió cada grupo, en todas las apps --- */
 // apps: las de aquí (GAMES) y las de afuera (CATALOGO, 16-catalogo.js). Cada parte es [nombre, [[actividad, id, id más difícil…]]]
 let pCumple={app:'robo',parte:''};
@@ -208,7 +222,7 @@ const pNivel=(h,a)=>{for(let i=a.length-1;i>0;i--) if(h.has(a[i])) return i; ret
 function pTablaCumple(gs){
   const apps=pApps(), app=apps.find(a=>a.id===pCumple.app)||apps[0], parte=app.partes.find(p=>p[0]===pCumple.parte)||null;
   const cols=parte?parte[1].map(a=>a[0]):app.partes.map(p=>p[0]);
-  const filas=gs.map(g=>{const h=pHechas(g,app.id); const v=h&&(parte?parte[1].map(a=>pNivel(h,a)):app.partes.map(p=>p[1].filter(a=>pNivel(h,a)).length)); return {g,v,extra:((g.juegos||{})[app.id]||{resumen:{}}).resumen.extra};});
+  const filas=gs.map(g=>{const h=pHechas(g,app.id); const v=h&&(parte?parte[1].map(a=>pNivel(h,a)):app.partes.map(p=>p[1].filter(a=>pNivel(h,a)).length)); const pi=parte?new Set(pPistas(g).filter(p=>p.app===app.id&&p.antes).map(p=>p.id)):new Set(); return {g,v,pista:parte?parte[1].map(a=>a.slice(1).some(id=>pi.has(id))):[],extra:((g.juegos||{})[app.id]||{resumen:{}}).resumen.extra};});
   return {apps,app,parte,cols,filas};
 }
 const pDe=(t,i)=>t.app.partes[i][1].length, NIV_TXT=['no cumplió','cumplió','cumplió en difícil','cumplió en experto'];
@@ -220,12 +234,12 @@ async function pintarCumple(){
   const pinta=()=>{
     const t=pTablaCumple(gs), ex=t.filas.some(f=>Array.isArray(f.extra)&&f.extra.length);
     const celda=(f,i)=>{ if(!f.v) return '<td class="p-cero">—</td>'; const n=f.v[i];
-      return t.parte?`<td class="${n?'p-si':'p-no'}" title="${NIV_TXT[n]||''}">${n?'✓'+(n>1?'<small> '+['','','difícil','experto'][n]+'</small>':''):'✗'}</td>`:`<td class="${n>=pDe(t,i)?'p-si':n?'':'p-no'}">${n}/${pDe(t,i)}</td>`; };
+      return t.parte?`<td class="${n?'p-si':'p-no'}" title="${NIV_TXT[n]||''}">${n?'✓'+(n>1?'<small> '+['','','difícil','experto'][n]+'</small>':''):'✗'}${f.pista[i]?' <span title="Abrió la pista antes de ganarlo">💡</span>':''}</td>`:`<td class="${n>=pDe(t,i)?'p-si':n?'':'p-no'}">${n}/${pDe(t,i)}</td>`; };
     const pie=t.parte?`<tfoot><tr><th>Cumplen</th>${t.cols.map((c,i)=>`<td><b>${t.filas.filter(f=>f.v&&f.v[i]).length}</b> de ${gs.length}</td>`).join('')}${ex?'<td></td>':''}</tr></tfoot>`:'';
     pCont().innerHTML=`<div class="p-cumple-op"><label>Juego <select id="pcApp" class="p-sel">${t.apps.map(a=>`<option value="${esc(a.id)}"${a===t.app?' selected':''}>${esc(a.n)}</option>`).join('')}</select></label>
       <label>Qué revisar <select id="pcParte" class="p-sel"><option value="">Todo, por partes</option>${t.app.partes.map(p=>`<option${p===t.parte?' selected':''}>${esc(p[0])}</option>`).join('')}</select></label>
       <button type="button" class="pill" id="pcBajar">📥 Descargar esta tabla (Excel)</button></div>
-      <p class="p-vacio">${t.parte?'✓ cumplió · ✗ no cumplió.':'Cuántas actividades cumplió en cada parte. Toca el nombre de una parte para ver una por una.'}${t.filas.some(f=>!f.v)?' Con raya (—): todavía no abre este juego con su cuenta.':''}</p>
+      <p class="p-vacio">${t.parte?'✓ cumplió · ✗ no cumplió.'+(t.filas.some(f=>f.pista.some(Boolean))?' 💡 abrió la pista antes de ganarlo.':''):'Cuántas actividades cumplió en cada parte. Toca el nombre de una parte para ver una por una.'}${t.filas.some(f=>!f.v)?' Con raya (—): todavía no abre este juego con su cuenta.':''}</p>
       <div class="scroll"><table class="p-tabla p-cumple"><thead><tr><th>Grupo</th>${t.cols.map((c,i)=>t.parte?`<th>${esc(c)}</th>`:`<th><button type="button" data-p="${i}">${esc(c)}</button></th>`).join('')}${ex?'<th>Además</th>':''}</tr></thead><tbody>${t.filas.map(f=>`<tr data-g="${esc(f.g.grupo)}"><td><b>${esc(f.g.nombre)}</b><br><small>${(f.g.integrantes||[]).map(a=>esc(a.nombre)).join(', ')}</small></td>${t.cols.map((c,i)=>celda(f,i)).join('')}${ex?`<td><small>${pExtra(f)}</small></td>`:''}</tr>`).join('')}</tbody>${pie}</table></div>`;
     $('pcApp').onchange=e=>{pCumple={app:e.target.value,parte:''}; pinta();}; $('pcParte').onchange=e=>{pCumple.parte=e.target.value; pinta();};
     for(const b of pCont().querySelectorAll('[data-p]')) b.onclick=()=>{pCumple.parte=t.app.partes[+b.dataset.p][0]; pinta();};
@@ -236,7 +250,7 @@ async function pintarCumple(){
 const pExtra=f=>(Array.isArray(f.extra)?f.extra:[]).filter(Array.isArray).slice(0,3).map(([n,v])=>`${esc(String(n).slice(0,30))}: ${Number(v)||0}`).join('<br>');
 function cumpleCSV(gs){
   const t=pTablaCumple(gs), filas=[['Grupo','Alumno','Usuario',...t.cols.map((c,i)=>t.parte?c:`${c} (de ${pDe(t,i)})`)]];
-  for(const f of t.filas) for(const a of (f.g.integrantes||[])) filas.push([f.g.nombre,a.nombre,a.usuario,...t.cols.map((c,i)=>!f.v?'':t.parte?(f.v[i]?NIV_TXT[f.v[i]]:'no cumplió'):f.v[i])]);
+  for(const f of t.filas) for(const a of (f.g.integrantes||[])) filas.push([f.g.nombre,a.nombre,a.usuario,...t.cols.map((c,i)=>!f.v?'':t.parte?(f.v[i]?NIV_TXT[f.v[i]]:'no cumplió')+(f.pista[i]?' (con pista)':''):f.v[i])]);
   return aCSV(filas);
 }
 

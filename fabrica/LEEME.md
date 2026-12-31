@@ -1,4 +1,4 @@
-# Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (3.º BGU)
+# Fábricas 3D: chocolate, café, jugos, helados, juguetes, enlatados, leche, rosas, vidrio y carros (3.º BGU)
 
 El alumno construye su fábrica, programa cada máquina con bloques y gana el que más dinero produce en un turno. Se entrega **`index.html`**: un solo
 archivo, se abre con doble clic y no usa internet. El plan completo está en `PLAN.md`.
@@ -20,7 +20,9 @@ archivo, se abre con doble clic y no usa internet. El plan completo está en `PL
 | `src/fisica.js` | El nivel avanzado: cómo se mueve cada pieza mientras su motor está prendido, y qué lo avería |
 | `src/sonido.js` | Los sonidos, hechos con código. Cada máquina suena según lo que hace |
 | `src/paginas.js` | Inicio, mapa y lista de ejercicios: cómo se mueve el alumno y a dónde regresa cada «←» |
-| `src/mapa.js` | El mapa de niveles: seis fábricas en un camino, con una parada por zona |
+| `src/mapa.js` | El mapa de niveles: diez fábricas en un camino, con una parada por zona |
+| `src/rosas.js`, `src/vidrio.js`, `src/autos.js` | Las tres fábricas nuevas: sus números, máquinas, reglas y acciones, cada una en su archivo. `src/nuevas.js` las junta |
+| `src/leccionesNuevas.js`, `src/modelosNuevas.js`, `src/figuras.js` | Sus ejercicios (zonas 29 a 38), sus modelos 3D y los dibujos planos del panel y de la galería |
 | `src/cable.js` | La placa Arduino por USB, con el mismo programa puente de la granja de drones |
 | `prueba-kit.mjs` | Mueve el kit en las pruebas, como lo haría un alumno |
 | `src/curso.js` | La competencia: hace el código de una fábrica y, con ese código, corre su turno |
@@ -31,7 +33,7 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 ## Dos lugares distintos
 
 - **Mapa:** no hay dinero. Se toca una parada (una zona) y «Entrar» abre la lista de ejercicios de esa fábrica; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
-- **Mi fábrica:** aquí sí hay dinero. Empieza con una tolva, cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
+- **Mi fábrica:** aquí sí hay dinero. Empieza con la máquina que recibe (noria, silo, cisterna de leche…), cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
 
 | Fábrica | Zonas | Qué cambia |
 |---|---|---|
@@ -41,6 +43,10 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | 4. Helados ($9000, se paga con la caja de la 3) | Brazo por ángulos · Bloques propios (funciones) · Cada fruta a su manera · Y, o · Helados de Salcedo · Señal entre máquinas y kit completo | El alumno escoge las frutas: cada una se prepara, se bate y se paga distinto. Lo que más paga es la tarima de 4 cajas |
 | 5. Juguetes ($16000, se paga con la caja de la 4) | Dibujar el corte (movimientos relativos) · La hoja de pedidos (listas) · La temperatura justa (control con cuentas) · La fábrica inteligente | El alumno dibuja la figura con números. Los clientes piden colores en orden. Termina con el proyecto final y un diploma para imprimir |
 | 6. Enlatados ($24000, se paga con la caja de la 5) | El almacén · El llenado · El tapado · La revisión · Toda la fábrica | Se programa **cada módulo solo** y luego se une a la fábrica, con sensores que avisan cuando la lata llega a la estación |
+| 7. Leche ($36000, se paga con la caja de la 6) | La recepción · El pasteurizador · Descremar y enfundar · La planta entera | Una pasteurizadora con sus máquinas de verdad: se mide la acidez antes de aceptar la leche, se separa la crema, se calienta a 72 °C entre placas y una **válvula** regresa la que no llegó, y se envasa en fundas selladas. La leche va por tuberías |
+| 8. Rosas ($52000, se paga con la caja de la 7) | La medida del tallo · La mesa de ramos · San Valentín | Se mide **contando pasos** con una variable, y se dibujan ramos con **radio y giro** (coordenadas polares): corona, doble círculo, estrella y espiral dorada |
+| 9. Vidrio ($70000, se paga con la caja de la 8) | La sopladora · El arca de recocido · La cristalería | Cinco anchos hacen una **forma de revolución**, que se ve en 3D tal como la inventó el alumno. El vidrio se enfría mientras se trabaja, y se recuece por escalones y en grupos de 4 |
+| 10. Carros eléctricos ($95000, se paga con la caja de la 9) | El robot soldador · El carrusel de partes · La pista de pruebas · La planta de carros | Un repetir dentro de otro (puntos en filas y columnas), **buscar** una parte que no se sabe dónde está, y frenar por **etapas** con un sensor ultrasónico |
 
 | Proceso | Fácil | Detallada |
 |---|---|---|
@@ -60,6 +66,11 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 | Traer latas | Tolva: cada lata cuesta $5 | Brazo del almacén $460: estante de 3 × 2, cada lata cuesta $2 |
 | Llenar y tapar latas | Enlatadora automática $2600: un bloque, pierde 10 % | Estación de llenado $540 y estación de tapado $620 |
 | Revisar latas | Túnel de rayos X $1300: un bloque | Estación de revisión $420: peso, golpe y fuga |
+| Hacer ramos | Boncheadora automática $2100: siempre una corona, pierde 10 % | Mesa de ramos $820: el alumno decide el radio y el giro de cada rosa |
+| Dar forma al vidrio | Prensa $1500: solo vasos | Sopladora $940: cinco anchos y una llama |
+| Recocer | Túnel $1700: un bloque | Arca $1100: la temperatura baja de 100 en 100, 4 piezas a la vez |
+| Soldar | Celda automática $2600: un bloque | Robot soldador $1200: punto por punto |
+| Ensamblar carros | Línea de montaje $3400: un bloque | Estación de ensamble $1500: se busca cada parte en el carrusel |
 | Apilar | Paletizador $1500: un bloque | Brazo por ángulos $690: base y altura en grados, 2 lugares y 2 pisos |
 
 **La fruta** llega siempre en el mismo orden (6 maduras, 2 verdes y 2 dañadas de cada 10). Una dañada en el exprimidor cuesta $12 de lavado; una verde deja
@@ -78,6 +89,22 @@ línea hasta la tarima y los programas de `soluciones.json`:
 | Helado de Salcedo | Las cuatro frutas, 4 capas congeladas una por una | | | promedio + 75 % | $7632 |
 
 Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
+**Mecanismos reales:** cada fábrica recibe, trata, muele y envasa con la máquina que usa una fábrica de verdad (noria, tostador de tambor, molino de rodillos, tina a vapor…). Los nombres por fábrica están en `CAMBIOS` de `datos.js` y las formas en `modelos.js`; en leche, en `leche.js` (reglas y acciones), `leccionesLeche.js` y `modelosLeche.js`.
+
+**Procesos de verdad:** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Cada máquina tiene un solo ejercicio (`2p2`, `2p4`, `5p2`…), después del medio de su zona.
+
+| Fábrica | Máquina | Qué se controla | Vale |
+|---|---|---|---|
+| Chocolate | Descascarilladora | Romper y soplar las veces justas | +20 % |
+| Chocolate | Templadora | Bajar a 27 °C y subir a 31 °C | +25 % |
+| Café | Plato enfriador | Enfriar a 40 °C o menos | +20 % |
+| Jugos | Lavadora de rodillos | Cepillar hasta que esté limpia, ni más ni menos | +20 % |
+| Helados | Bañadora de chocolate | Una capa de 2 a 3 mm, sin gotear | +30 % |
+| Juguetes | Lijadora | Fuerte al comienzo y suave al final | +25 % |
+| Enlatados | Autoclave | Calentar, mantener y enfriar 4 latas con presión | +30 % |
+
+**Dos maneras en leche:** tina a vapor (fácil) o pasteurizador de placas; envasadora (fácil) o enfundadora. La descremadora decide el tipo: entera, semidescremada o descremada.
+
 Las zonas 14 y 15 de `lecciones.js` van tercera y quinta en la fábrica: el orden lo da la lista, no el número.
 
 **Las figuras de los juguetes** (`FIGURAS`, en `datos.js`; en el juego, «Planos de las figuras»). El juego compara el dibujo, no el programa: se puede cortar en
@@ -121,16 +148,25 @@ competencia el kit vale siempre lo mismo (botones sueltos, perilla 512, luz 600,
 **Competencia (en «Fábricas»):** cada alumno copia su código y el profesor pega todos, uno por línea. El juego corre un turno de cada fábrica y ordena
 por dinero. La columna «Invertido» deja ver si alguien puso más máquinas de las que pudo pagar: el código no puede comprobarlo.
 
-**Para agregar una fábrica:** `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
+**Rosas, vidrio y carros:** los ramos (`RAMOS`) y las formas (`FORMAS`) se reconocen por el dibujo, no por el programa; una forma inventada también se vende. En los carros, la pista solo vale si el carro pasó de 60 km/h y paró entre 20 y 60 cm del muro. Un tabaco lleva 6 ramos, o sea 72 rosas: con una sola medidora no se llena en un turno, y el informe lo dice.
+
+**Para agregar una fábrica:** un archivo como `rosas.js` y su línea en `nuevas.js`; `FABRICAS`, sus precios y sus palabras en `datos.js`; productos en `modelos.js`; decoración en `ESTILOS` de `mundo.js` y `RINCON` de `paisaje.js`; colores de la pantalla en `estilo.css` (`body[data-fab]`).
 
 ## Moverse por el juego
 
 Es el mismo orden de Code Island: **Inicio → Mapa → Fábrica (sus ejercicios) → Ejercicio**. Mi fábrica se abre desde Inicio o desde el mapa.
 
 - Arriba a la izquierda hay **un solo botón «←»**, que dice a dónde regresa: «← Juegos», «← Inicio», «← Mapa», «← Ejercicios».
-- Junto al botón dice dónde está: «Fábrica de café · Zona 2, Ejercicio 3 de 9».
+- Junto al botón dice dónde está: «Fábrica de café · Zona 2, Ejercicio 3 de 5».
 - En Inicio, el mapa y la lista: Esc regresa, las flechas cambian de parada o de ejercicio y Enter entra.
 - Cada lugar tiene su dirección (`#mapa`, `#fabrica-2`, `#ejercicio-3a`, `#mi-fabrica`): sirven «atrás» del navegador, recargar y pasar el enlace de un ejercicio. Si ese ejercicio sigue cerrado, se muestra su fábrica.
+
+## Cómo se ve: feria industrial antigua
+
+Rótulos de letra gruesa (Alfa Slab One), latón, focos y toldos a rayas; cada fábrica conserva su color. Los bloques, el lugar de los botones y la forma de regresar son los de todos los juegos.
+
+- El mapa es una foto de una maqueta 3D: se ve con volumen y no pesa al jugar. La maqueta está en `arte/escena.js`; si se cambia, `node arte/mapa.mjs` la vuelve a fotografiar en `src/arteMapa.js`.
+- En el salón, la baranda y los adornos de pared se esconden si la computadora va lenta.
 
 ## El taller
 
@@ -148,7 +184,7 @@ Los pines son del juego: la placa real que se conecta es la del kit.
 Las cinco máquinas de la fábrica de enlatados (almacén, llenado, tapado, revisión y brazo por coordenadas) se pueden programar **motor por motor**: se prende
 un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `digitalRead` con el nombre de cada pin.
 
-- **Dónde está:** al final de cada zona de enlatados. Es opcional: no hace falta para pasar de zona ni para el diploma.
+- **Dónde está:** en los últimos ejercicios de cada zona de enlatados. Es opcional: no hace falta para pasar de zona ni para el diploma.
 - **Averías nuevas:** un motor que sigue empujando contra el tope, los dos sentidos prendidos a la vez, una pinza que se mueve abajo o un pistón que choca con la lata.
 - **En la fábrica propia:** al ganar el ejercicio medio, la máquina muestra «Normal / Avanzado». Guarda los dos programas por separado.
 - **Por qué conviene:** varios motores pueden moverse a la vez. Con las soluciones del profesor, la misma línea gana cerca de un 33 % más.
@@ -163,7 +199,7 @@ un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `di
 - **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6; enlatados, $5 o $2).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
-- **Zonas:** se pasan con los fáciles y el medio. Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
+- **Zonas:** tienen 5 ejercicios como máximo, del más fácil al más difícil, y ninguno repite al anterior. El primero explica la idea y ya hay que cambiar algo; el último es un reto. Se pasan con todos menos los opcionales (★ y avanzados). Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
 - **Velocidad:** todo lo repetido se dibuja con mallas instanciadas. Si va lento, la imagen baja sola de calidad (sombras, resolución y adornos pequeños).
   **Para medir una PC:** abre `index.html#velocidad`; llena el galpón con 176 módulos y a los 20 segundos dice los cuadros por segundo.
 

@@ -82,7 +82,7 @@ const INVENCIBLE={on:false};
   };
   const b=document.createElement('button'); b.type='button'; b.className='pill'; b.id='btnInvencible';
   const pinta=()=>{ b.textContent=INVENCIBLE.on?'🛡️ Invencible: sí':'🛡️ Invencible: no'; b.classList.toggle('on',INVENCIBLE.on); };
-  b.title='Solo en la versión profe: los robots no pierden vidas'; b.onclick=()=>{ INVENCIBLE.on=!INVENCIBLE.on; pinta(); toast(INVENCIBLE.on?'🛡️ Invencible: nada te hace daño':'🛡️ Invencible apagado'); };
+  b.title='Solo en la versión profe: los robots no gastan vidas'; b.onclick=()=>{ INVENCIBLE.on=!INVENCIBLE.on; pinta(); toast(INVENCIBLE.on?'🛡️ Invencible: nada te hace daño':'🛡️ Invencible apagado'); };
   pinta(); const t=$('lvTitle'); if(t) t.insertAdjacentElement('afterend',b);
 })();
 

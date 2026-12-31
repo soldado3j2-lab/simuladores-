@@ -17,7 +17,9 @@ archivo que se abre con doble clic. Solo usa internet si un grupo entra con su c
 | `src/protoboard.js`, `src/maquetas.js` | El dibujo del circuito de los talleres, y lo que hace cada maqueta 3D con la placa |
 | `src/mimesa.js` | «Mi mesa»: el alumno escoge piezas y maqueta e inventa su proyecto |
 | `src/paginas.js` | Las pantallas: Inicio → Lecciones → módulo → ejercicio, y el botón «←» |
-| `src/img/` | Fotos de las tarjetas (400×250, WebP). `build.mjs` las mete en el HTML |
+| `src/feria.css` | La cara del juego: feria agrícola (surcos, yute, madera solo en letreros, mantel, sobres de semillas, escarapela). Solo materiales, colores y letra de títulos |
+| `arte/feria.js`, `arte/feria.cjs` | La feria en 3D. `node arte/feria.cjs` dibuja la portada y los dos mapas en `src/img/`, y anota en `src/letreros.js` dónde va cada letrero y cada parcela (vacía, con brotes o con cosecha: `siembra*.webp`) |
+| `src/img/` | Fotos de las tarjetas (400×250, WebP). `build.mjs` las mete en el HTML, junto con la portada, los mapas y la letra Caprasimo (licencia OFL, al lado) |
 | `src/repasos.js` | Los 8 módulos y sus repasos |
 | `src/memoria.js` | Bloques de los talleres 12 a 16: calcular, recordar, listas y relojes |
 | `src/taller.js`, `src/mesa.js` | Los talleres (la placa sin dron): lecciones, y la mesa con la cinta de tiempo |

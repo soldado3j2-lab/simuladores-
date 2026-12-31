@@ -15,7 +15,7 @@ El Taller, la granja y la fábrica ya los incluyen al armarse. **Kipu se arma en
 | Archivo | Qué hay |
 |---|---|
 | `cuentas.js`, `cuentas.css` | entrar, crear grupo, guardar en la nube y juntar lo de dos PC. El mismo usuario de Code Island y del Taller |
-| `cuentas.mjs` | la ficha de cada juego (granja, kipu, fabrica) y la función que pone las cuentas en el juego ya armado |
+| `cuentas.mjs` | la ficha de cada juego (granja, kipu, fabrica, equipos) y la función que pone las cuentas en el juego ya armado: `node comun/cuentas.mjs <juego.html> <juego>` |
 | `prueba-cuentas.mjs` | `node comun/prueba-cuentas.mjs [juego]`: dos PC del mismo grupo contra la lógica real del servidor |
 
 El juego no sabe de cuentas: guarda como siempre en `localStorage`, y al armarlo su clave pasa por `CUENTAS.clave()`. Si un juego cambia **cómo guarda** (la clave o los nombres de los campos), hay que revisar su ficha. Si guarda un campo nuevo que se gana, súmalo en `mezcla`; si no, cuando dos PC lo cambian a la vez queda el de una.

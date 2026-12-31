@@ -37,7 +37,7 @@ srv.listen(0, async () => {
         ok(!p.malas.length, "sin errores " + p.malas);
       })(),
       (async () => { /* enlaces cortos y tamaños de pantalla */
-        const p = await nueva(); for (const u of ["octavo", "atenas", "intiyan"]) await llega(p, u, "/dist/web/"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html"); await llega(p, "kipu", "kipu-ecuador.html"); await llega(p, "fabrica", "/fabrica/");
+        const p = await nueva(); for (const u of ["octavo", "atenas", "intiyan"]) await llega(p, u, "/dist/web/"); await llega(p, "segundo", "taller-robots.html"); await llega(p, "taller", "taller-robots.html"); await llega(p, "granja", "granja-drones.html"); await llega(p, "kipu", "kipu-ecuador.html"); await llega(p, "fabrica", "/fabrica/"); await llega(p, "equipos", "/planta-robots/");
         for (const [w, h] of [[390, 844], [1024, 640]]) { const q = await nueva(w, h); for (const u of ["", "profe/"]) { await q.goto(B + u); await q.waitForTimeout(200); ok(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `/${u} cabe en ${w} px`); if (FOTOS) await q.screenshot({ path: path.join(FOTOS, `${u ? "profe" : "portada"}-${w}.png`), fullPage: true }); }
           for (const [u, n] of [["octavo-", "aprende-a-programar/dist/web/"], ["taller-", "taller-robots/dist/taller-robots.html"]]) { await q.goto(B + n); await q.waitForTimeout(600); await foto(q, u + w); } }
         ok(!p.malas.length, "sin errores " + p.malas);
@@ -50,6 +50,9 @@ srv.listen(0, async () => {
     /* Fábricas 3D: también 3D pesado, va aparte */
     { const p = await nueva(1366, 768); await p.goto(B); await p.click("text=Fábricas 3D"); await p.waitForURL(/\/fabrica\//); await p.waitForFunction("window.__fabrica&&__fabrica.sim"); await p.evaluate(() => __fabrica.W.fijarCalidad(0)); ok(await p.locator("#aJuegos").isVisible() && await p.locator("#iJugar").isVisible(), "Fábricas 3D abre y tiene «← Juegos»"); await foto(p, "fabrica");
       ok(!(await p.title()).includes("profesor") && !(await p.locator("#solucion").isVisible()), "es la versión de los alumnos"); await p.evaluate(() => document.getElementById("aJuegos").click()); await p.waitForURL(B); ok(true, "de Fábricas 3D se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas); }
+    /* Equipos de Robots: también 3D, va aparte */
+    { const p = await nueva(1366, 768); await p.goto(B); await p.click("text=Equipos de Robots"); await p.waitForURL(/\/planta-robots\//); await p.waitForFunction("window.PLANTA"); ok(await p.locator("#barra a.ir").isVisible() && await p.locator(".planta").count() === 13, "Equipos de Robots abre con sus 13 grupos y tiene «← Juegos»"); await foto(p, "equipos");
+      await p.evaluate(() => document.querySelector("#barra a.ir").click()); await p.waitForURL((u) => String(u).startsWith(B) && !String(u).includes("planta-robots")); ok(true, "de Equipos de Robots se vuelve a la portada"); ok(!p.malas.length, "sin errores " + p.malas); }
   } catch (e) { ok(false, e.message); }
   await b.close(); srv.close(); console.log("Pruebas de la portada que fallan: " + mal); process.exit(mal ? 1 : 0);
 });

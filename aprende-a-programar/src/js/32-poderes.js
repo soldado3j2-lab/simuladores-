@@ -316,7 +316,7 @@ function pwHUD(){
   for(const v of pwVarsUsadas()) filas.push(['var',v]);
   if(pwConPortal(level)) for(const p of players) filas.push(['por',p]);
   if(!filas.length) return;
-  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
+  const w=200, h=12+filas.length*26, x0=W-w-10, y0=typeof jefeAbajo==='function'&&jefeAbajo()&&!(typeof celMonitorArriba==='function'&&celMonitorArriba())?H-12-h:level.bloques?48:10, J=p=>players.length>1?'J'+(p.i+1)+' ':'';
   cajaPapel(x0,y0,w,h,12); ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='left';
   filas.forEach(([t,p],k)=>{ const y=y0+26+k*26; ctx.fillStyle='#3B2618';
     if(t==='en'){ ctx.fillText(J(p)+'⚡ '+Math.round(p.energia),x0+12,y); const bx=x0+92, bw=w-104;

@@ -5,18 +5,26 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Taller de Robots 3D</title>
 <link rel="stylesheet" href="../../aprende-a-programar/src/css/letra.css">
+<link rel="stylesheet" href="letra-titulos.css">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="../../comun/bloques.css">
 <link rel="stylesheet" href="../../comun/taller.css">
 <link rel="stylesheet" href="estilo2.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-retos" viewBox="0 0 24 24"><path d="M4 5.5 9 3.5l6 2 5-2v15l-5 2-6-2-5 2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 4v14M15 6v14" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-robot" viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9.5" cy="12" r="1.6" fill="currentColor"/><circle cx="14.5" cy="12" r="1.6" fill="currentColor"/><path d="M12 7V3.5M2.5 9.5v7M21.5 9.5v7M8 20.5h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+<symbol id="i-meta" viewBox="0 0 24 24"><path d="M5 21V3.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h15v10H5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 4h5v5H5zM15 4h5v5h-5zM10 9h5v5h-5z" fill="currentColor"/></symbol>
+<symbol id="i-libro" viewBox="0 0 24 24"><path d="M12 6C9.500 4.500 6 4.300 3.500 5v14c2.500-.7 6-.5 8.500 1 2.500-1.500 6-1.700 8.500-1V5C18 4.300 14.500 4.500 12 6Zm0 0v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.500" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.600"/></symbol>
+</defs></svg>
 <header>
   <a id="aJuegos" href="../../" hidden>← Todos los juegos</a><span id="volver"></span>
   <h1>Taller de Robots 3D</h1>
-  <nav id="tabs" aria-label="Partes del Taller" hidden><button id="tMisiones" class="tab" data-ir="misiones">🗺️ Retos</button><button id="tRobot" class="tab" data-ir="armar">🤖 Mi robot</button><button id="tCorrer" class="tab" data-ir="correr">🏁 Competir</button><button id="tAprende" class="tab" data-ir="aprende">📘 Aprende</button></nav>
+  <nav id="tabs" aria-label="Partes del Taller" hidden><button id="tMisiones" class="tab" data-ir="misiones"><svg class="ic" aria-hidden="true"><use href="#i-retos"/></svg>Retos</button><button id="tRobot" class="tab" data-ir="armar"><svg class="ic" aria-hidden="true"><use href="#i-robot"/></svg>Mi robot</button><button id="tCorrer" class="tab" data-ir="correr"><svg class="ic" aria-hidden="true"><use href="#i-meta"/></svg>Competir</button><button id="tAprende" class="tab" data-ir="aprende"><svg class="ic" aria-hidden="true"><use href="#i-libro"/></svg>Aprende</button></nav>
   <button id="bCuenta" class="chip cta" hidden></button>
-  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC"><b id="fps">–</b> <abbr title="Cuadros por segundo">FPS</abbr></button>
+  <button id="bPc" class="chip" title="Ver cómo corre el 3D en esta PC" hidden><b id="fps">–</b> <abbr title="Cuadros por segundo">FPS</abbr></button>
 </header>
 <nav id="sub" aria-label="Pasos" hidden></nav>
 <div id="mision" hidden></div>
@@ -43,7 +51,18 @@
 <script src="js/42-sumo.js"></script>
 <script src="js/44-torneo.js"></script>
 <script src="js/45-corte.js"></script>
+<script src="js/46-carga.js"></script>
+<script src="js/47-obreros.js"></script>
+<script src="js/48-atletas.js"></script>
+<script src="js/49-inventados.js"></script>
 <script src="js/50-robot3d.js"></script>
+<script src="js/51-carga3d.js"></script>
+<script src="js/52-obreros3d.js"></script>
+<script src="js/53-atletas3d.js"></script>
+<script src="js/54-inventados3d.js"></script>
+<script src="js/57-libre.js"></script>
+<script src="js/58-libre3d.js"></script>
+<script src="js/59-laberintos.js"></script>
 <script src="js/55-misiones.js"></script>
 <script src="js/56-lecciones.js"></script>
 <script src="js/60-app.js"></script>
@@ -53,6 +72,11 @@
 <script src="js/63-torneo.js"></script>
 <script src="js/64-editor.js"></script>
 <script src="js/65-aprende.js"></script>
+<script src="js/68-carga.js"></script>
+<script src="js/69-obreros.js"></script>
+<script src="js/70-niveles.js"></script>
+<script src="js/71-libre.js"></script>
+<script src="js/72-laberintos.js"></script>
 <script src="js/66-cuentas.js"></script>
 <script src="js/99-inicio.js"></script>
 </body>

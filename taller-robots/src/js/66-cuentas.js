@@ -52,7 +52,7 @@ function mezclaT(a, b) {
   a = a && typeof a === "object" ? a : {}; b = b && typeof b === "object" ? b : {}; const nuevo = (b.t || 0) > (a.t || 0) ? b : a, viejo = nuevo === a ? b : a, A = limpiarAvance(a.av), B = limpiarAvance(b.av), N = nuevo === a ? A : B, V = nuevo === a ? B : A, t = { ...A.apr.t };
   for (const k in B.apr.t) t[k] = k in t ? Math.min(t[k], B.apr.t[k]) : B.apr.t[k]; const mejores = {}; for (const q of [a, b]) if (q.v === VERSION && q.mejores) for (const k in PISTAS) { const x = Number(q.mejores[k]); if (x > 0 && !(mejores[k] <= x)) mejores[k] = x; }
   const R = (b.tr || 0) > (a.tr || 0) ? b : a;
-  return { v: VERSION, robot: limpiarPropio(R.robot), mejores, t: Math.max(a.t || 0, b.t || 0), tr: R.tr || 0, n: Math.max(a.n || 0, b.n || 0), av: limpiarAvance({ hechas: [...A.hechas, ...B.hechas], sumo: [...A.sumo, ...B.sumo], prog: { ...V.prog, ...N.prog }, cabs: { ...V.cabs, ...N.cabs }, ench: N.ench || V.ench, apr: { t, ok: { ...A.apr.ok, ...B.apr.ok }, ej: { ...A.apr.ej, ...B.apr.ej } } }) };
+  return { v: VERSION, robot: limpiarPropio(R.robot), mejores, t: Math.max(a.t || 0, b.t || 0), tr: R.tr || 0, n: Math.max(a.n || 0, b.n || 0), av: limpiarAvance({ hechas: [...A.hechas, ...B.hechas], sumo: [...A.sumo, ...B.sumo], sup: [...A.sup, ...B.sup], prog: { ...V.prog, ...N.prog }, cabs: { ...V.cabs, ...N.cabs }, ench: N.ench || V.ench, apr: { t, ok: { ...A.apr.ok, ...B.apr.ok }, ej: { ...A.apr.ej, ...B.apr.ej } } }) };
 }
 /* Lo que llegó del servidor entra a esta PC sin perder lo de aquí */
 function recibeNube(estado) {
@@ -68,7 +68,7 @@ function resumenRobo(e) {
 }
 /* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
-  const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
+  const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr, av.sup) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
   return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de, hechas: taller.res.hechas } }, base: red.base };
 }
 async function sincronizar() {

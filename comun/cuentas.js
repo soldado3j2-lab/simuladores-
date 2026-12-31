@@ -23,6 +23,8 @@ const CUENTAS = (() => {
     puestos: (l, n, b) => { l = arr(l); n = arr(n); b = arr(b); return [...new Set([...n.filter((x) => l.includes(x) || !b.includes(x)), ...l.filter((x) => n.includes(x) || !b.includes(x))])]; },
   };
   const mezcla = (l, n, b) => { if (!l) return n || {}; if (!n) return l; const h = J.mezcla(l, n, b || {}, M), r = { ...n, ...l, ...h }; for (const k of new Set([...Object.keys(n), ...Object.keys(l)])) if (!(k in h)) r[k] = M.uno(l[k], n[k], obj(b)[k]); for (const k in r) if (r[k] === undefined) delete r[k]; r._env = n._env; return r; };
+  /* las más nuevas primero, hasta 150: [actividad, cuándo, 1 si todavía no la ganaba] */
+  const pistas = (e) => Object.entries(obj(J.pistas(obj(e)))).filter(([, p]) => p && typeof p === "object").map(([k, p]) => [k.slice(0, 24), +p.f || 0, p.antes ? 1 : 0]).sort((a, b) => b[1] - a[1]).slice(0, 150);
   const hechas = (e) => (e ? [...new Set(J.hechas(e).map(String))] : []);
 
   /* ---------- La cuenta ---------- */
@@ -71,7 +73,7 @@ const CUENTAS = (() => {
   }
   function paquete() {
     const l = lee(K); if (!l) return null; const e = mezcla(l, R.n, R.b); if (R.n && igual(e, R.n)) return null; const id = azar().slice(0, 10), v = Object.entries(obj(obj(R.n)._env)).filter(([k]) => k !== pc()).slice(-15); e._env = { ...Object.fromEntries(v), [pc()]: id };
-    return { l, id, e, datos: { token: cta.token, juego: J.id, estado: e, resumen: { hechas: hechas(e), extra: J.extra ? J.extra(e) : [] }, base: R.a || 0 } };
+    return { l, id, e, datos: { token: cta.token, juego: J.id, estado: e, resumen: { hechas: hechas(e), extra: J.extra ? J.extra(e) : [], ...(J.pistas ? { pistas: pistas(e) } : {}) }, base: R.a || 0 } };
   }
   async function sincroniza(trae) {
     if (!cta || va || estado === "viejo") return; if (!cta.token) { estado = "entra"; return pinta(); } va = true; const yo = cta; if (R.env) trae = true; /* no se supo si el último envío llegó: primero se mira */

@@ -746,7 +746,7 @@ body[data-mundo]:not([data-mundo=""]) #level,body[data-mundo]:not([data-mundo=""
   #level[data-juego=robo] #lvBack::before{content:"← Mapa";font-size:13.5px}
   #level[data-juego=robo] #btnHint,#level[data-juego=robo] #btnAvSolo{font-size:0!important;min-width:40px}
   #level[data-juego=robo] #btnHint::before{content:"💡";font-size:16px}
-  #level[data-juego=robo] #btnAvSolo::before{content:"❤️";font-size:16px}
+  #level[data-juego=robo] #btnAvSolo::before{content:"🏆";font-size:16px}
   #level[data-juego=robo] .topbar .play{min-width:0;padding:8px 14px 10px;margin-left:auto;font-size:16px}
   #level[data-juego=robo] .gamecol{padding:10px 10px 8px}
   #level[data-juego=robo] .legend{display:none}
@@ -1390,3 +1390,20 @@ body.apr-imprime #aprPrint{display:block}
 .p-cumple-op{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:6px}.p-cumple-op label{display:grid;gap:3px;font-weight:700;font-size:14px;max-width:100%}.p-cumple-op .p-sel{max-width:340px}
 .p-cumple th{white-space:normal;min-width:84px;max-width:150px;vertical-align:bottom;line-height:1.2}.p-cumple th button{background:none;border:0;padding:4px 0;font:inherit;color:inherit;text-align:left;text-decoration:underline;cursor:pointer;min-height:32px}
 .p-cumple th:first-child,.p-cumple td:first-child{position:sticky;left:0;background:#fffbf0;z-index:1;white-space:normal;min-width:130px}.p-cumple th+th,.p-cumple td+td{text-align:center}.p-cumple th button{text-align:center!important}.p-cumple td.p-si{color:#17603a;background:#dff3d4;font-weight:700;text-align:center}.p-cumple td.p-no{color:#9a3a1e;text-align:center}.p-cumple tfoot td{text-align:center}
+
+/* --- íconos dibujados (51-iconos.js): la letra «Iconos CI» solo tiene los íconos; el texto sigue en Baloo 2 --- */
+body.iconos,body.iconos .ow-mapa svg{font-family:'Iconos CI','Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* los bloques de programar se quedan como estaban */
+body.iconos .blk,body.iconos .rep{font-family:'Baloo 2',"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+/* botones chicos más fáciles de ver y de tocar (computadora y tableta; el celular tiene los suyos en celular.css) */
+#level[data-juego=robo] .ed-bar .mini{min-height:38px;min-width:38px}
+#level[data-juego=robo] .ed-zoom .mini{font-size:21px}
+#level[data-juego=robo] .caj-b{min-width:36px;height:36px;margin:-5px -3px;padding:0;font-size:20px;line-height:1;flex:none}
+.rm-isla em{width:32px;height:32px;top:-4px;right:3px;font-size:19px}
+/* inicio: los cuatro botones en dos filas parejas */
+body:not(.cel) .rm-mas{display:grid;grid-template-columns:1fr 1fr;width:min(420px,100%)}
+
+/* vidas usadas (52-vidas.js) */
+.gana-vidas{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;margin:8px 0}
+.ow-vidas{margin:4px 0 8px;font-size:15px}
+.p-pistas{border:2px solid #d9b777;border-radius:12px;padding:8px 14px;margin-bottom:10px;background:#fffbf0}.p-pistas.nuevas{border-color:#c77d12;background:#fff0c9}.p-pistas summary{cursor:pointer;font-weight:700;min-height:32px;display:flex;align-items:center}.p-pistas ul{margin:4px 0 8px;padding-left:20px;max-height:220px;overflow:auto}.p-pistas li{margin:4px 0}

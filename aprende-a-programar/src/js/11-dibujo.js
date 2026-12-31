@@ -397,11 +397,29 @@ function drawStars(){
     ctx.fillStyle='rgba(255,255,255,.7)'; circ(s.x-3,s.y+b-4,2.5); ctx.fill();
   }
 }
+/* la llave se ve de lejos (pedido del profesor: «es bien difícil de ver»): grande, con halo que late,
+   borde claro y una flecha que salta encima mientras nadie la lleva. Solo cambia el dibujo: se coge igual. */
+function llaveDraw(it){
+  const im=spr('key'); if(!sprReady(im)) return false;
+  const suelta=!it.heldBy, b=suelta?Math.sin(frame*0.1)*2.5:0, s=suelta?60:46, cx=it.x+it.w/2, cy=it.y+it.h-s*.36+b;   // el dibujo ocupa el centro de la imagen
+  if(suelta){
+    const k=.5+.5*Math.sin(frame*0.08), r=34+4*k, g=ctx.createRadialGradient(cx,cy,4,cx,cy,r);
+    g.addColorStop(0,'rgba(255,246,190,.95)'); g.addColorStop(.55,`rgba(255,214,64,${.45+.25*k})`); g.addColorStop(1,'rgba(255,214,64,0)');
+    ctx.fillStyle=g; circ(cx,cy,r); ctx.fill();
+  }
+  ctx.save(); ctx.shadowColor='#fffbe8'; ctx.shadowBlur=5; for(let k=0;k<2;k++) ctx.drawImage(im,cx-s/2,cy-s/2,s,s); ctx.restore();
+  if(suelta){
+    const y=cy-30-Math.abs(Math.sin(frame*0.07))*7;
+    ctx.beginPath(); ctx.moveTo(cx-10,y-11); ctx.lineTo(cx+10,y-11); ctx.lineTo(cx,y); ctx.closePath();
+    ctx.lineJoin='round'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=5; ctx.stroke(); ctx.fillStyle='#ffd23f'; ctx.fill();
+  }
+  return true;
+}
 function drawItem(it){
   if(it.gone) return;
   if(it.type==='box'&&it.col){ cajaColor(it); return; }   // Fábrica de colores (30-solo.js)
   if(it.type==='box'&&drawSpr('box',it.x,it.y,it.w,it.h)) return;
-  if(it.type!=='box'&&drawSpr('key',it.x-1,it.y+(it.heldBy?0:Math.sin(frame*0.1)*1.5)-16,32,32)) return;
+  if(it.type!=='box'&&llaveDraw(it)) return;
   if(it.type==='box'){
     ctx.fillStyle='#c8894a'; rr(it.x,it.y,it.w,it.h,4); ctx.fill();
     ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=3; ctx.strokeRect(it.x+3,it.y+3,it.w-6,it.h-6);
@@ -682,13 +700,14 @@ function drawHUD(){
     ctx.fillStyle='#ffd60a'; ctx.strokeStyle='#3B2618'; ctx.lineWidth=1.8; starPath(29,26,9,4); ctx.fill(); ctx.stroke();
     ctx.fillStyle='#3B2618'; ctx.font='800 17px '+LETRA_HUD; ctx.textAlign='left'; ctx.fillText(`${got} / ${stars.length}`,45,32);
   }
+  if(typeof vidasHUD==='function') vidasHUD();
   if(boss){
     const ab=jefeAbajo(), bw=ab?280:300, cx=ab?423:W/2, bx=cx-bw/2, dy=ab?396:0;   // dy: la barra va abajo si el jefe pelea en lo alto
     cajaPapel(bx-10,8+dy,bw+20,44,14);
     ctx.fillStyle='#3B2618'; ctx.font='800 15px '+LETRA_HUD; ctx.textAlign='center'; ctx.fillText('👑 '+boss.name,cx,27+dy);
     ctx.fillStyle='rgba(59,38,24,.18)'; rr(bx,34+dy,bw,10,5); ctx.fill();
     ctx.fillStyle=boss.hp/boss.max>0.5?'#30d158':boss.hp/boss.max>0.25?'#ffd60a':'#ff453a'; rr(bx,33+dy,bw*Math.max(0,boss.hp)/boss.max,9,5); ctx.fill();
-    if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; rr(W/2-200,H/2-90,400,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.font='bold 28px system-ui'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
+    if(playing&&introT>0){ctx.globalAlpha=Math.min(1,introT/30); ctx.fillStyle='rgba(20,20,28,.7)'; ctx.font='800 28px '+LETRA_HUD; const bw=Math.max(400,ctx.measureText('¡'+boss.name+'!').width+48); rr(W/2-bw/2,H/2-90,bw,70,20); ctx.fill(); ctx.fillStyle='#fff'; ctx.fillText('¡'+boss.name+'!',W/2,H/2-46); ctx.globalAlpha=1;}
   }
   if(!playing&&!won&&!(level&&level.editor)){
     cajaPapel(W/2-215,H/2-32,430,62,18,.94);
