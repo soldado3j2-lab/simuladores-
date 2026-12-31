@@ -1,0 +1,21 @@
+/* Reglas del juego sin pantalla:   node pruebas/logica.mjs   (con soluciones.mjs, además gana cada reto) */
+import { existsSync } from "node:fs"; import * as THREE from "three";
+import { Cuerpo, firmes, limpiarPose, LISTA, SERVOS } from "../src/cuerpo.js"; import { codigo, limpiarProg } from "../src/lenguaje.js"; import { RETOS, retoDe } from "../src/retos.js"; import { Sim } from "../src/sim.js";
+let n = 0, mal = 0; const ok = (c, t) => { n++; if (!c) { mal++; console.log("✗", t); } };
+ok(LISTA.length === 16, "16 servos"); ok(LISTA.every((k) => SERVOS[k].min <= SERVOS[k].ini && SERVOS[k].ini <= SERVOS[k].max && SERVOS[k].min >= 0 && SERVOS[k].max <= 180), "todos entre 0 y 180");
+const c = new Cuerpo(); ok(c.margen > 0.04 && c.toca.D && c.toca.I, "parado queda en equilibrio"); ok(c.donde("manoD").x < 0 && c.donde("manoI").x > 0, "la derecha del robot es -x");
+c.poner({ ...firmes(), hfD: 180 }); ok(c.donde("manoD").y > c.donde("cabeza").y + 0.1, "el hombro sube la mano"); c.poner({ ...firmes(), hlD: 90 }); ok(c.donde("manoD").x < -0.5, "y la abre a su lado");
+c.reiniciar(); for (const p of [[-0.45, 1.1, 0.1], [-0.3, 1.2, 0.15], [-0.4, 0.8, 0.25]]) { const m = new THREE.Vector3(...p); for (let i = 0; i < 12; i++) c.llevar("manoD", m); ok(c.donde("manoD").distanceTo(m) < 0.04, "la mano llega a " + p + ": " + c.donde("manoD").distanceTo(m).toFixed(3)); }
+c.reiniciar(); { const m = c.donde("pieI").clone().add(new THREE.Vector3(0, 0.1, 0.1)); for (let i = 0; i < 12; i++) c.llevar("pieI", m); ok(c.alza.I > 0.07 && c.margen < 0, "levantar un pie sin pasar el peso lo tumba"); }
+/* caminar: el pie apoyado no resbala */
+c.reiniciar(); { const x0 = c.pisadas.D[1]; for (let i = 0; i <= 20; i++) c.poner({ ...firmes(), clD: 90 - i / 2, clI: 90 + i / 2 }); for (let i = 0; i <= 20; i++) c.poner({ ...firmes(), clD: 80, clI: 100, cfI: 90 + i * 1.5, roI: i }); ok(Math.abs(c.pisadas.D[1] - x0) < 0.001, "el pie de apoyo se queda en su sitio"); }
+ok(limpiarPose({ hfD: 999, coD: "x" }).hfD === 180 && limpiarPose(null).coD === 0, "una posición dañada se arregla"); ok(limpiarProg([{ t: "malo" }, { t: "rep", n: 1e9, c: [{ t: "ir", p: "<b>" }] }], [])[0].n === 99, "un programa dañado se arregla"); ok(limpiarProg("x", []).length === 0, "y si no es una lista, queda vacío");
+for (const r of RETOS.filter((q) => q.metas)) { const s = new Sim(r, [], [], () => 0.5).correrHasta(200); ok(s.fin === "falla" && s.nota, `${r.id}: vacío no gana`); }
+if (existsSync(new URL("soluciones.mjs", import.meta.url))) {
+  const { SOL } = await import("./soluciones.mjs"), copia = (x) => JSON.parse(JSON.stringify(x)), corre = (id, f, az) => { const q = copia(SOL[id]); f?.(q); return new Sim(retoDe(id), q.prog, q.poses, az).correrHasta(300); };
+  for (const id in SOL) for (let i = 0; i < 40; i++) { const s = corre(id); if (s.fin !== "gana") { ok(false, `${id}: ${s.fin} a los ${s.t.toFixed(1)} s: ${s.nota}`); break; } else if (!i) { n++; console.log(id, "gana en", s.t.toFixed(1), "s"); } }
+  ok(corre("presente", (q) => { q.prog.splice(1, 1); }).fin === "falla", "sin esperar no cuenta el segundo"); ok(/bloques/.test(corre("saludo", (q) => { const c = q.prog[0].c; q.prog = [...c, ...c, ...c, ...c, ...c]; }).nota), "sin repetir son muchos bloques");
+  ok(corre("pie", (q) => { q.prog.splice(0, 1); q.poses[1].a.clD = q.poses[1].a.clI = 90; }).fin === "cae", "sin pasar el peso se cae"); ok(/no había caja/.test(corre("cajas", (q) => { q.prog[0].c.splice(1, 1); }, () => 0.9).nota), "sin sensor cierra en vacío"); ok(/trabó/.test(corre("cajas", (q) => { q.prog[0].c.splice(3, 1); q.poses[3].a.hfD = q.poses[3].a.hfI = 70; }).nota), "sin levantar se traba"); ok(/no había nadie/.test(corre("recibe", (q) => { q.prog[0].c[0] = q.prog[0].c[0].c[0]; }).nota), "saludar siempre no vale"); ok(/no hizo la venia/.test(corre("recibe", (q) => { q.prog[0].c.pop(); }).nota), "sin micrófono no hay venia");
+  const t = codigo(SOL.recibe.prog, SOL.recibe.poses); ok(/void loop\(\) \{\n {2}if \(leerDistancia\(\) < 100\) \{\n {4}for/.test(t) && /int saludoAfuera\[16\]/.test(t), "el código Arduino"); console.log(t.slice(t.indexOf("void setup")));
+}
+console.log(`${n} revisiones, ${mal} fallas`); process.exit(mal ? 1 : 0);
