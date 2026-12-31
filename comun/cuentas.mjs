@@ -32,7 +32,7 @@ export function sinCuentas(html) { return html.replace(/<!--cuentas-->[\s\S]*?<!
 export function conCuentas(html, juego) {
   const J = JUEGOS[juego]; if (!J) throw new Error("Sin ficha de cuentas: " + juego); let t = sinCuentas(html);
   const re = new RegExp(`(["'])${J.clave.replace(/\./g, "\\.")}\\1`, "g"); if (!re.test(t)) throw new Error("Cuentas: el juego ya no guarda con " + J.clave); t = t.replace(re, (m) => `CUENTAS.clave(${m})`);
-  const js = `const COLEGIOS_CTA = window.COLEGIOS_PRUEBA || ${JSON.stringify(colegios())};\nconst arrC = (x) => (Array.isArray(x) ? x : []), objC = (x) => (x && typeof x === "object" ? x : {});\n${J.antes || ""}const JUEGO_CTA = ${J.ficha};\n${leer("cuentas.js").replace('"use strict";\n', "")}CUENTAS.empieza();\n`;
+  const js = `const COLEGIOS_CTA = window.COLEGIOS_PRUEBA || ${JSON.stringify(colegios())};\nconst arrC = (x) => (Array.isArray(x) ? x : []), objC = (x) => (x && typeof x === "object" ? x : {});\n${J.antes || ""}const JUEGO_CTA = ${J.ficha};\n${leer("cuentas.js").replace('"use strict";\n', "")}CUENTAS.empieza();\n${leer("../avatar/foto.js")}`;
   if (/<\/script/i.test(js)) throw new Error("cuentas.js contiene </script"); const i = t.indexOf("<script", t.indexOf("<body")), h = t.lastIndexOf("</style>", i) + 8;
   if (i < 0 || h < 8) throw new Error("Cuentas: no encuentro el código del juego"); return t.slice(0, h) + `${INI}<style>\n${leer("cuentas.css")}${J.css}\n</style>${FIN}` + t.slice(h, i) + `${INI}<script>\n"use strict";\n${js}</script>${FIN}\n` + t.slice(i);
 }

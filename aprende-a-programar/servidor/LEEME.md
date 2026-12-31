@@ -72,6 +72,8 @@ Los grupos, usuarios y avances que ya existen se quedan igual. La pestaña **Jue
 
 En **Panel del profe → ✅ Cumplimiento** escoges el juego y qué revisar: sale quién cumplió (✓) y quién no (✗) cada actividad, y se descarga para Excel. Una raya (—) es un grupo que todavía no abre ese juego con su cuenta; en Code Island y el Taller, los grupos que jugaron antes de esta versión salen con raya hasta que vuelvan a entrar una vez.
 
+**Avatar:** cada alumno arma el suyo en «Mi avatar» de la portada; se guarda como una app más (`avatar`) y no cuenta en Cumplimiento.
+
 **Pistas:** si un grupo abre la pista de un ejercicio de las Fábricas, sale un aviso arriba de la pestaña Grupos y un 💡 junto al ejercicio en Cumplimiento. «Ya las vi» lo guarda; se recuerda en esa computadora.
 
 Para quien programa: las actividades de los juegos de afuera están en `src/js/16-catalogo.js`; si cambia un juego, corre `node tools/catalogo.mjs` y `python build.py`.
