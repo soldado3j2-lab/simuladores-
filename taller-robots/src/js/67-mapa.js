@@ -141,7 +141,7 @@ const listaCorren = () => `<h3>¿Quiénes corren?</h3>${candidatos().map((r, i) 
 function ladoLab() {
   const m = numLab(idLab), dis = corriendo ? "disabled" : "", num = m ? +m[2] : "", lin = m && m[1] === "lin";
   return `<h2>Laberinto</h2><div class="op">${["lab1", "lab2", "lab3"].map((k) => `<button data-lab="${k}" class="${k === idLab ? "on" : ""}" ${dis}>${{ lab1: "Corto", lab2: "Largo", lab3: "Con línea" }[k]}</button>`).join("")}</div>
-    <div class="numL ${m ? "on" : ""}"><label for="nLab">Laberinto número</label><input id="nLab" type="number" min="1" max="${SEMILLAS}" value="${num}" placeholder="27" ${dis}><label class="chk"><input id="cLin" type="checkbox" ${lin ? "checked" : ""} ${dis}>y después sigue la línea</label></div>
+    <div class="numL ${m ? "on" : ""}"><label for="nLab">Laberinto número</label><input id="nLab" type="number" min="1" max="${SEMILLAS}" value="${num}" placeholder="27" ${dis}><label class="chk"><input id="cLin" type="checkbox" ${lin ? "checked" : ""} ${dis}>y después sigue la línea</label></div><button class="sec" data-labotro="1" ${dis}>Otro al azar</button>
     <p class="que">Con el mismo número sale el mismo laberinto en todas las PC: tu profesor puede dictar uno para todo el curso.</p>${listaCorren()}
     <button class="ir ${corriendo ? "para" : ""}" id="bIr" ${enPista().length ? "" : "disabled"}>${corriendo ? "■ Detener" : "▶ Entrar al laberinto"}</button><p class="que">No se chocan entre ellos. Gana el que sale en menos tiempo.</p>${botonesCompartir()}`;
 }
@@ -152,7 +152,7 @@ function cambiaLab(t) {
 
 function clicMapa(b, d) {
   if (d.reto) { if (retoVe === d.reto && abierta(MISIONES.findIndex((m) => m.id === d.reto))) empezar(d.reto); else { retoVe = d.reto; const h = $("#hoja"), y = h.scrollTop; hojaMapa(); h.scrollTop = y; const q = h.querySelector(`[data-reto="${d.reto}"]`); if (q) q.focus({ preventScroll: true }); } return true; }
-  if (d.lab) { ponLab(d.lab); return true; }
+  if (d.lab) { ponLab(d.lab); return true; } if (d.labotro) { const m = numLab(idLab); ponLab(`${(m ? m[1] === "lin" : idLab === "lab3") ? "lin" : "lab"}:${1 + Math.floor(Math.random() * SEMILLAS)}`); return true; }
   if (d.enchufa) { ponEnch(enchufaTodo(robotAct())); return true; }
   return false;
 }

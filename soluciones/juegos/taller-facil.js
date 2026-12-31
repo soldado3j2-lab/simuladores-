@@ -15,17 +15,17 @@ function facilL(mods) {
     ...(giro && hay("M") ? [{ name: "recto", body: [bSi({ l: bS("ru"), op: "<", r: VA("rumbo") }, bMover(a - FACIL_AJ.G[0], a), bMover(a, a - FACIL_AJ.G[0]))] }] : []),
     ...(bod ? [mira("atrás", 180), { name: "ir a la columna", body: [bHasta({ l: VA("estoy"), op: "==", r: VA("columna") }, [bSi({ l: VA("estoy"), op: "<", r: VA("columna") }, [U("mirar adelante"), U("cruce"), bSu("estoy")], [U("mirar atrás"), U("cruce"), bSu("estoy", -1)])])] }] : []),
   ];
-  const P = [U("cruce")], recto = giro ? [U("mirar adelante")] : [];
+  const P = K[0] === "M" ? [] : [U("cruce")], recto = giro ? [U("mirar adelante")] : [];
   for (const k of K) {
     if (k === "L" || k === "P") P.push(U("cruce"));
     if (k === "R") { const [a, b, c] = FACIL_AJ.R; P.push(bHasta(uno, [bCa("resta", bS("di"), "-", bS("dd")), bSi({ l: VA("resta"), op: ">", r: bNum(c) }, bMover(b, a), [bSi({ l: VA("resta"), op: "<", r: bNum(-c) }, bMover(a, b), bMover(a, a))])]), U("cruce"), ...recto); }
     if (k === "O") P.push(bR(3, [bHasta(si("df", "<", 9), [bSi(bVeN("li"), bMover(0, 130), [bSi(bVeN("ld"), bMover(130, 0), bMover(130, 130))])]), U("mirar arriba"), ...ir(arm.tam === "chico" ? 20 : 24), U("mirar adelante"), ...ir(40), U("mirar abajo"), bHasta(bVeN("lc"), bMover(100, 100)), ...ir(T.L), U("mirar adelante")]), U("cruce"));
     if (k === "M" && giro) { /* robot más ancho: por casillas, girando en ángulo recto */
       const [B, C2, ini, fin, sua] = FACIL_AJ.G, d = Math.round(15 - T.r), rec = (cm) => bR(Math.round((cm / ((veloL(arm) * (a - B / 2)) / 255)) / 0.05), [U("recto"), ...bEspera(0.05)]);
-      P.push(S("rumbo", 0), bHasta(uno, [bSi(si("df", "<", Math.round(15 - T.L) + C2), [bSu("rumbo", 90), U("girar")], [
+      P.push(S("rumbo", 0), ...(K[0] === "M" ? [bHasta(si("dd", "<", 14), [bSu("rumbo", 90), U("girar")])] : []) /* empieza adentro: primero busca una pared a su derecha */, bHasta(uno, [bSi(si("df", "<", Math.round(15 - T.L) + C2), [bSu("rumbo", 90), U("girar")], [
         bSi(si("dd", ">", 14), [rec(15 + T.r - 2 - ini), bSu("rumbo", -90), U("girar"), bR(rec(fin).n, [bSi({ l: bS("li"), op: "==", r: { k: "baja" } }, [U("recto"), ...bEspera(0.05)])])],
           [bSi(si("dd", "<", d - 1), bMover(a - sua, a), [bSi(si("dd", ">", d + 1), bMover(a, a - sua), [U("recto")])])])])]), U("cruce"), ...recto);
-    } else if (k === "M") { const [a, d, f, b, c] = FACIL_AJ.M; P.push(bHasta(uno, [bSi(si("df", "<", f), bMover(-c, c), [bSi(si("dd", ">", d), bMover(a, b), bMover(b, a))])]), U("cruce"), ...recto); }
+    } else if (k === "M") { const [a, d, f, b, c] = FACIL_AJ.M; P.push(...(K[0] === "M" ? [bHasta(si("dd", "<", 12), bMover(-c, c))] : []), bHasta(uno, [bSi(si("df", "<", f), bMover(-c, c), [bSi(si("dd", ">", d), bMover(a, b), bMover(b, a))])]), U("cruce"), ...recto); }
     if (BODEGA_L.includes(k)) {
       const s = k === "F" ? "fo" : "co", cosa = k === "T" ? si("df", "<", 9) : si(s, ">", 0);
       P.push(S("estoy", 0), S("turno", 1), bR(4, [
@@ -59,5 +59,5 @@ const FACIL_C = (() => {
     i_torre: ["pulpo", [S("toca", 1), bR(3, [S("x", 20), S("y", 8), U("ir"), bHasta({ l: bS("ojo"), op: "==", r: VA("toca") }, [bSu("x", 25), bSi(va("x", ">", 70), [S("x", 20), S("y", 36)]), U("ir")]), U("agarrar"), U("soltar"), bSu("toca")])], [], [{ name: "ir", body: [...eje("carro", "pox", "x", 90), ...eje("puente", "poy", "y", 90), ...E(0.3)] }, agarraP(200), sueltaP(90)]],
   };
 })();
-const facilDe = (q) => { const p = pruebaC(q); if (p.lib) { const f = facilL(p.mods); return f.arm.tam === "grande" ? null : f; } const v = FACIL_C[q]; return v ? { rob: v[0], setup: v[1], loop: v[2] || [], funs: v[3] || [] } : null; };
+const facilDe = (q) => { const p = pruebaC(q); if (p.lab) return p.azar && p.azar[0] === "G" ? null : { rob: "libre", ...progLab(null, ideaLab(q), true) }; if (p.lib) { const f = facilL(p.mods); return f.arm.tam === "grande" ? null : f; } const v = FACIL_C[q]; return v ? { rob: v[0], setup: v[1], loop: v[2] || [], funs: v[3] || [] } : null; };
 const progFacil = (q) => { const f = facilDe(q); return f && limpiarProg(f); };
