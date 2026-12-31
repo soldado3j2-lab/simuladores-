@@ -1,4 +1,4 @@
-/* En el navegador, con ratón de verdad y la versión de los alumnos.   node prueba.mjs [alumno|parque|celular]   CAPTURAS=carpeta guarda imágenes */
+/* En el navegador, con ratón de verdad y la versión de los alumnos.   node prueba.mjs [alumno|bloques|soluciones|parque|parque3|celular]   CAPTURAS=carpeta guarda imágenes */
 import { createRequire } from "node:module"; import { existsSync, mkdirSync, readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), parte = process.argv[2], CAP = process.env.CAPTURAS;
 if (CAP) mkdirSync(CAP, { recursive: true });
@@ -6,10 +6,10 @@ let mal = 0; const ok = (c, t) => { console.log((c ? "✓ " : "✗ ") + t); if (
 const U = new URL("index.html", import.meta.url).href + "?prueba", f = new URL("soluciones.json", import.meta.url), SOL = existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : null;
 const b = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 async function abre(ver, guardado) {
-  const c = await b.newContext({ viewport: ver }), p = await c.newPage();
+  const c = await b.newContext({ viewport: ver }), p = await c.newPage();p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => ok(false, "error: " + e.message)); p.on("console", (m) => m.type() === "error" && ok(false, "consola: " + m.text().slice(0, 200)));
   if (guardado) await p.addInitScript((g) => { if (!localStorage.getItem("parque")) localStorage.setItem("parque", g); }, JSON.stringify(guardado));
-  await p.goto(U); await p.waitForFunction(() => window.PARQUE);
+  await p.goto(U, { timeout: 40000 }); await p.waitForFunction(() => window.PARQUE, null, { timeout: 40000 });
   p.foto = async (n) => { if (CAP) { await p.waitForTimeout(700); await p.screenshot({ path: `${CAP}/${n}.png` }); } };
   p.corre = (s) => p.evaluate((q) => PARQUE.avanzar(q), s); return p;
 }
@@ -42,9 +42,42 @@ const PARTES = {
     d = await D(); ok(d.mejor > 0 && d.dinero === 70 + d.mejor, `gana $${d.mejor} y se suma a su dinero`);
     await p.click("#fBot .si"); await lugar(0); await p.click("#cVen"); await lugar(4); await p.click("#cVen"); d = await D(); ok(!d.cosas.length && d.dinero >= 280, "vende todo y siempre puede volver a empezar");
   },
+  /* Los bloques que llegan con la rueda y el barco */
+  async bloques() {
+    if (!SOL) return console.log("Sin soluciones: se salta.");
+    const p = await abre({ width: 1366, height: 768 }, { hechos: { a1: 1, e1: 1, e2: 1, a2: 1, e3: 1 }, progs: { e3: SOL.e3 }, parque: {} }); await p.click("#iJugar");
+    ok((await p.locator('[data-at="rueda"]').isEnabled()) && (await p.locator('[data-at="barco"]').isDisabled()), "con el carrusel aprobado se abre la rueda, y el barco todavía no"); await p.click('[data-at="rueda"]'); await p.foto("mapa2");
+    ok((await p.locator("[data-p]:not([disabled])").count()) === 1, "la rueda empieza por su primer paso"); await p.click("#mSeguir"); await p.click("#tSig");
+    await p.click("#iniciar"); await p.corre(15); ok(/torcida/.test(await p.textContent("#aviso")), "rueda 1: explica por qué la puerta no abre");
+    await p.locator('#programa [data-b="2"] .x').click(); await p.locator('#programa [data-b="1"]').click({ position: { x: 100, y: 12 } }); await p.click('#paleta [data-a="hasta"]'); ok((await p.locator('#programa [data-b="2"] select').first().inputValue()) === "cabina", "«esperar hasta que» entra después del elegido");
+    await p.click("#iniciar"); await p.corre(50); ok(await p.locator("#fin[open]").count(), "rueda 1: ganado"); await p.foto("ganado2");
+    const ir = (id) => p.evaluate((i) => { document.querySelector("#fin").close?.(); PARQUE.ir("paso", i); }, id), prog = (id) => p.evaluate((i) => PARQUE.D.progs[i], id);
+    await ir("r4"); await p.click('#paleta [data-a="si"]'); const s = p.locator('#programa [data-b="0"]'); await s.locator("select[data-k=s]").selectOption("numero"); await s.locator("input[data-k=n]").fill("3"); await s.locator("input[data-k=n]").press("Enter"); await s.locator(".mas").click(); await s.locator("select[data-k=j]").selectOption("o"); await s.locator("input[data-k=n2]").fill("6"); await s.locator("input[data-k=n2]").press("Enter");
+    await p.locator(".sino").click(); await p.click('#paleta [data-a="abrir"]'); await p.locator(".sino").click(); let b0 = (await prog("r4"))[0]; ok(b0.j === "o" && b0.n === 3 && b0.n2 === 6 && b0.s2 === "numero", "se arma una condición con «o»"); ok(b0.d.length === 1 && b0.d[0].a === "abrir" && !b0.c.length, "un bloque entra en el «si no»");
+    { const de = await p.locator('#paleta [data-a="motor"]').boundingBox(), a = await p.locator('#programa .lista[data-l="0d"]').boundingBox(); await p.mouse.move(de.x + 20, de.y + 12); await p.mouse.down(); await p.mouse.move(a.x + 30, a.y + 3, { steps: 6 }); await p.mouse.up(); b0 = (await prog("r4"))[0]; ok(b0.d.length === 2 && b0.d[0].a === "motor", "se arrastra un bloque al «si no»"); } await p.foto("si");
+    await p.click("#verCod"); const cod = await p.textContent("#cpp"); ok(/if \(numeroDeCabina\(\) == 3 \|\| numeroDeCabina\(\) == 6\)/.test(cod) && /else/.test(cod), "el código Arduino muestra el if con ||"); await p.click("#verCod");
+    await ir("b5"); await p.click('#paleta [data-a="mio"]'); await p.click('#paleta [data-a="abrir"]'); await p.locator(".nom").fill("Paseo largo"); await p.locator(".nom").press("Enter"); await p.click('#paleta [data-a="usar:Paseo_largo"]'); let m = await prog("b5"); ok(m[0].f === "Paseo_largo" && m[0].c.length === 1 && m[1].a === "usar", "se crea un bloque propio, se le pone nombre y se usa");
+    await p.locator(".nom").fill("motor"); await p.locator(".nom").press("Enter"); ok(/no se puede usar/.test(await p.textContent("#aviso")), "un nombre reservado se rechaza"); await p.locator(".nom").fill("sube"); await p.locator(".nom").press("Enter"); m = await prog("b5"); ok(m[0].f === "sube" && m[1].f === "sube", "al cambiar el nombre cambia también donde se usa");
+    await p.click('#paleta [data-a="motor"]'); const mo = p.locator('#programa > .lista > .b input[data-k=n]').last(); await mo.fill("-50"); await mo.press("Enter"); ok(JSON.stringify(await prog("b5")).includes('"n":-50'), "el motor del barco acepta números negativos"); await p.foto("mio");
+  },
+  /* Cada solución, jugada en la pantalla */
+  async soluciones() {
+    if (!SOL) return console.log("Sin soluciones: se salta."); const p = await abre({ width: 1366, height: 768 });
+    for (const id of Object.keys(SOL)) { await p.evaluate(([i, s]) => { document.querySelector("#fin").close(); PARQUE.D.progs[i] = s; PARQUE.ir("paso", i); }, [id, SOL[id]]); await p.click("#iniciar"); await p.corre(240); ok(await p.locator("#fin[open]").count(), `${id}: se gana en la pantalla`); }
+    await p.foto("final");
+  },
+  async parque3() {
+    if (!SOL) return console.log("Sin soluciones: se salta.");
+    const h = Object.fromEntries("a1 e1 e2 a2 e3 ra1 r1 r2 ra2 r3 ba1 b1 b2 ba2".split(" ").map((k) => [k, 1])), p = await abre({ width: 1366, height: 768 }, { hechos: h, progs: { e3: SOL.e3, r3: SOL.r3 }, parque: { dinero: 1400, cosas: [], n: 0, turnos: 0, mejor: 0 } }); await p.click("#iParque");
+    const L = [[-6.2, -9], [6.2, -9], [-16.4, -9], [16.4, -9], [-6.2, 3], [6.2, 3]], lugar = async (i) => { const q = await p.evaluate(([x, z]) => { const r = document.querySelector("#lienzo").getBoundingClientRect(), s = PARQUE.M.aPantalla(x, 0, z); return [s.x + r.left, s.y + r.top]; }, L[i]); await p.mouse.click(q[0], q[1]); };
+    await p.click('[data-t="barco"]'); ok(/ejercicio 3 del barco/.test(await p.textContent("#aviso")), "el barco no se vende hasta ganar su ejercicio 3");
+    await p.click('[data-t="rueda"]'); await lugar(4); await p.click('[data-t="carrusel"]'); await lugar(5); const c = await p.evaluate(() => PARQUE.D.parque); ok(c.dinero === 600 && c.cosas[0].prog.length === SOL.r3.length, "compra la rueda y viene con el programa del alumno"); await lugar(4); await p.foto("parque3");
+    await p.evaluate((q) => { const P = PARQUE.D.parque; P.cosas.push({ id: "b1", t: "barco", l: 1, prog: q, pub: "joven" }, { id: "b2", t: "ruedaA", l: 0, prog: [{ a: "vuelta" }], pub: "todos" }, { id: "b3", t: "barcoA", l: 2, prog: [{ a: "vuelta" }], pub: "familia" }); PARQUE.ir("inicio"); PARQUE.ir("parque"); }, SOL.b3);
+    await p.click("#iniciar"); await p.corre(60); await p.foto("tres"); await lugar(1); await p.foto("tresBarco"); await p.corre(61); ok(await p.locator("#fin[open]").count(), "el día termina con las tres atracciones"); ok(/Rueda/.test(await p.textContent("#fCuerpo")) && /Barco/.test(await p.textContent("#fCuerpo")), "el informe separa cada juego"); await p.foto("informe3");
+  },
   async celular() {
     const p = await abre({ width: 400, height: 800 }); await p.foto("cel1"); await p.click("#iJugar"); await p.foto("cel2"); await p.click("#mSeguir"); await p.click("#tSig"); await p.foto("cel3"); ok(await p.evaluate(() => document.documentElement.scrollWidth <= 400), "cabe en 400 px de ancho");
-    const c = await abre({ width: 1100, height: 640 }); await c.click("#iJugar"); await c.click("#mSeguir"); await c.click("#tSig"); await c.foto("chica"); ok(true, "pantalla chica");
+    const c = await abre({ width: 1100, height: 640 }); await c.click("#iJugar"); await c.click("#mSeguir"); await c.click("#tSig"); await c.foto("chica"); ok(true, "pantalla chica"); const m = await abre({ width: 400, height: 800 }, { hechos: { e3: 1, r3: 1 }, progs: {}, parque: {} }); await m.evaluate(() => PARQUE.ir("paso", "b1")); await m.foto("cel4"); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 400), "el barco cabe en 400 px");
   },
 };
 for (const [k, g] of Object.entries(PARTES)) if (!parte || parte === k) await g();

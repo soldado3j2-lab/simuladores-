@@ -1,6 +1,6 @@
 # Parque de diversiones 3D · plan
 
-Estado: **aprobado el 31-dic-2026. Entrega 1 (el carrusel) hecha, por revisar.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
+Estado: **aprobado el 31-dic-2026. Entrega 1 (el carrusel) revisada; entrega 2 (la rueda y el barco) hecha, por revisar.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
 
 ## 1. La idea
 
