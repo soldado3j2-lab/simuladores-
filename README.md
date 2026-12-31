@@ -24,6 +24,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `granja-drones/` | Granja de drones (empieza por `granja-drones/LEEME.md`) |
 | `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
 | `fabrica/` | Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (empieza por `fabrica/LEEME.md`) |
+| `parque/` | Parque 3D: el parque de diversiones, en construcción; todavía no está en la portada (empieza por `parque/LEEME.md`) |
 | `planta-robots/` | Equipos de Robots: siete equipos contra desastres naturales y seis fábricas (empieza por `planta-robots/LEEME.md`) |
 | `comun/` | los bloques de programar de todos los juegos, iguales a los de Code Island (empieza por `comun/LEEME.md`) |
 | `probar/` | temporal: los juegos con todo abierto y la solución puesta, para que el profesor pruebe (empieza por `soluciones/LEEME.md`) |

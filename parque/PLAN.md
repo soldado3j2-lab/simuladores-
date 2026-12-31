@@ -1,6 +1,6 @@
 # Parque de diversiones 3D · plan
 
-Estado: **propuesta del 31-dic-2026, falta que el profesor la apruebe.** Todavía no hay nada construido. Aquí no van soluciones: el repositorio es público.
+Estado: **aprobado el 31-dic-2026. Entrega 1 (el carrusel) hecha, por revisar.** Cómo está hecho: `LEEME.md`. Aquí no van soluciones: el repositorio es público.
 
 ## 1. La idea
 
@@ -78,15 +78,15 @@ enciende el parque al taparlo, y LED y zumbador siguen el show. **Sin kit se pue
 
 | Entrega | Qué trae |
 |---|---|
-| 1 | Terreno, visitantes, dinero y **el carrusel completo**, para ver si el estilo gusta antes de seguir |
+| 1 ✅ | Terreno, visitantes, dinero y **el carrusel completo**, para ver si el estilo gusta antes de seguir |
 | 2 | Rueda moscovita y barco pirata |
 | 3 | Montaña rusa |
 | 4 | Show nocturno, kit, competencia y proyecto final con diploma |
 
 Después de cada entrega el profesor la juega y dice qué cambiar. No se pone en la portada hasta que él lo pida.
 
-## 7. Por decidir
+## 7. Decidido así, salvo que el profesor diga otra cosa
 
-1. **El recorrido de la montaña rusa:** ¿ya viene hecho, o el alumno lo dibuja por partes? Propuesta: viene hecho en los ejercicios y se arma por partes en «Mi parque».
-2. **El punto de partida:** ¿desde cero, o para alumnos que ya programaron con bloques? Propuesta: el carrusel empieza desde cero y se avanza rápido.
-3. **El nombre.** Propuesta: «Parque 3D».
+1. **El recorrido de la montaña rusa:** viene hecho en los ejercicios y se arma por partes en «Mi parque».
+2. **El punto de partida:** el carrusel empieza desde cero y se avanza rápido.
+3. **El nombre:** «Parque 3D».

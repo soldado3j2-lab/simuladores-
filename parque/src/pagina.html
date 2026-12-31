@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Parque 3D</title>
+<style>/*LETRA*/
+/*ESTILO*/</style></head><body>
+<header id="alto"><button id="atras"></button><h1><small id="donde"></small><span id="titulo"></span></h1><p id="dinero" title="Tu dinero"></p><button id="iniciar"></button></header>
+<main>
+  <section id="vista" aria-label="El parque">
+    <canvas id="lienzo"></canvas><div id="globos" aria-hidden="true"></div>
+    <article id="tarjeta"></article>
+    <dl id="marcador"></dl>
+    <div id="controles"><button id="son"></button><button id="vel" title="Velocidad del juego">×1</button><button id="gIzq" aria-label="Girar a la izquierda">↶</button><button id="gDer" aria-label="Girar a la derecha">↷</button><button id="zMas" aria-label="Acercar">+</button><button id="zMen" aria-label="Alejar">−</button><button id="cIni" aria-label="Volver a la vista inicial">⌂</button></div>
+    <section id="tablero" aria-label="Tablero del carrusel"><ul id="lucesT"></ul><figure><canvas id="grafica"></canvas><figcaption>Velocidad</figcaption></figure></section>
+    <p id="aviso" role="status" hidden></p>
+    <div id="tienda" role="group" aria-label="Para comprar"></div>
+  </section>
+  <aside id="editor" aria-label="Programa"><div id="ficha"></div>
+    <div id="paleta" role="group" aria-label="Bloques"></div>
+    <div id="barra"><button id="deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button><button id="rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button><button id="duplicar" title="Duplicar lo elegido (Ctrl+D). Con Shift eliges varios bloques">Duplicar</button><span id="cuantos"></span><button id="verCod" aria-pressed="false">Código</button></div>
+    <div id="programa"></div><div id="codigo" hidden><p>Código Arduino. Se escribe solo.</p><pre id="cpp" tabindex="0"></pre></div>
+  </aside>
+</main>
+<section id="inicio" aria-label="Inicio" hidden></section><section id="mapa" aria-label="Atracciones" hidden></section>
+<dialog id="fin" aria-labelledby="fTit"><h2 id="fTit"></h2><div id="fCuerpo"></div><div class="botones" id="fBot"></div></dialog>
+<script>/*JS*/</script></body></html>

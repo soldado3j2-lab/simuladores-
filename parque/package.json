@@ -1,0 +1,1 @@
+{"name":"parque","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node build.mjs && node prueba-logica.mjs && node prueba.mjs"},"devDependencies":{"@fontsource/shrikhand":"^6.0.0","esbuild":"^0.25.0","three":"^0.180.0"}}
