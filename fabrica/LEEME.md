@@ -34,6 +34,11 @@ arma la versión del profesor y las pruebas saltan los ejercicios.
 
 - **Mapa:** no hay dinero. Se toca una parada (una zona) y «Entrar» abre la lista de ejercicios de esa fábrica; el marcador rojo indica dónde está el alumno. Las máquinas de cada zona ya están puestas y se programan parte por parte.
 - **Mi fábrica:** aquí sí hay dinero. Empieza con la máquina que recibe (noria, silo, cisterna de leche…), cintas y un camión, y crece comprando. Al pasar una zona se pueden comprar sus máquinas.
+- **Proyecto final de cada fábrica** (el campo `arma` de un ejercicio): el piso empieza vacío. El alumno lee un pedido con el proceso, ve la hoja con las máquinas en orden, las arrastra a donde quiera, las une con cintas y las programa. Al iniciar, el juego avisa si falta una máquina o si alguna no entrega a nadie.
+
+Al programar crece el editor y la fábrica se achica; al iniciar pasa al revés. El botón «Ampliar» o «Ver la fábrica» lo cambia a mano.
+
+**Pistas:** si el alumno abre una pista queda en `av.pistas[id] = { d, f, v, antes }`: qué ejercicio es (texto listo para mostrar), la fecha de la primera vez, cuántas visitas la abrió y si fue antes de ganar. La lista de ejercicios lo marca con «con pista».
 
 | Fábrica | Zonas | Qué cambia |
 |---|---|---|
@@ -91,7 +96,7 @@ línea hasta la tarima y los programas de `soluciones.json`:
 Lo sucio, la cáscara y las pepas cambian de una fruta a otra: contar pasadas falla y hay que mirar el sensor. El informe del turno dice cuánto dejó cada sabor.
 **Mecanismos reales:** cada fábrica recibe, trata, muele y envasa con la máquina que usa una fábrica de verdad (noria, tostador de tambor, molino de rodillos, tina a vapor…). Los nombres por fábrica están en `CAMBIOS` de `datos.js` y las formas en `modelos.js`; en leche, en `leche.js` (reglas y acciones), `leccionesLeche.js` y `modelosLeche.js`.
 
-**Procesos de verdad:** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Cada máquina tiene un solo ejercicio (`2p2`, `2p4`, `5p2`…), después del medio de su zona.
+**Procesos de verdad:** cada fábrica tiene un paso que hacen las de verdad y que sube lo que vale el producto. El aumento viaja con él hasta el camión. Están en `procesos.js`, `leccionesProcesos.js` y `modelosProcesos.js`. Cada máquina tiene un solo ejercicio (`1p2`, `2p4`, `5p2`…), después del medio de su zona.
 
 | Fábrica | Máquina | Qué se controla | Vale |
 |---|---|---|---|
@@ -132,8 +137,15 @@ cuesta $30; una caja con latas malas vale 40 %. Por turno, con una sola línea y
 | + tarimas | $9399 |
 | Solo máquinas fáciles, hasta la tarima | $4051 |
 
-**De módulo a fábrica:** en los ejercicios «Únelo» y en la última zona, cada máquina llega con el último programa que el alumno ganó con ella (`vieneDe`, en
-`lecciones.js`). Pasa en las fábricas 5 y 6; en las cuatro primeras la última zona se programa desde cero, para practicar.
+**De módulo a fábrica:** en los ejercicios «Únelo», en la última zona desde la fábrica 5 y en los que dicen `trae`, cada máquina llega con el último
+programa que el alumno ganó con ella (`vieneDe`, en `lecciones.js`). `trae: true` busca todos; `trae: ["4d", "4m"]`, solo las máquinas de esos ejercicios.
+Así nadie arma dos veces lo mismo: cada nivel pide algo nuevo. `nolleva: true` marca los programas que solo sirven en ese ejercicio.
+
+**Cómo sube la dificultad:** en las primeras fábricas la máquina obedece una lista de pasos. Desde la cuarta tiene que **darse cuenta**:
+
+- Los brazos ya no esperan solos. Si la pinza se cierra y no hay nada, se avería: antes va el sensor «hay algo». Más adelante la pieza a veces se resbala, y «pinza con algo» lo dice.
+- `o`, en una máquina del `mapa`, cambia sus condiciones solo en ese ejercicio: `ojo` (no agarrar a ciegas), `resbala` (cada cuántas veces falla la pinza), `puestas` (tarimas que llegan a medio llenar), `cansa` (la válvula pierde fuerza), `escapa` y `lento` (el tostador pierde calor, el grano tarda más), `cruce` (un montacargas en el camino del robot), `tonos` (temperatura por color), `pide` (tamaño de cada funda), `orden` (partes por modelo) y `da` (lo que llega, por turnos).
+- En la fábrica propia nada de eso pasa: los brazos esperan solos y los programas guardados siguen sirviendo.
 
 **Bloques que se abren con la fábrica 5:** «poner x en la hoja, lugar n» (en Arduino, `hoja[n - 1]`) y «poner x en» una cuenta (+, −, ×, ÷).
 
@@ -199,7 +211,7 @@ un pin, se espera al sensor y se apaga. En el código salen `digitalWrite` y `di
 - **Turno:** 120 segundos (×1, ×2 o ×4). El dinero del turno se suma al del alumno y el mejor queda como récord. Cada saco cuesta $2 (café y jugos, $3; helados, de $3 a $6 según la fruta; juguetes, $6; enlatados, $5 o $2).
 - **Se pierde dinero** si la tolva derrama, si el cacao sale crudo o quemado, si la pasta sale gruesa, si las barras no se enfrían o si la caja va incompleta.
 - **Avería:** un paso imposible (entregar con el fuego prendido, girar sin cacao) detiene la máquina y explica por qué.
-- **Zonas:** tienen 5 ejercicios como máximo, del más fácil al más difícil, y ninguno repite al anterior. El primero explica la idea y ya hay que cambiar algo; el último es un reto. Se pasan con todos menos los opcionales (★ y avanzados). Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
+- **Zonas:** tienen 5 ejercicios como máximo, del más fácil al más difícil, y ninguno repite al anterior: `prueba-logica.mjs` revisa que el mismo programa no se arme dos veces en una zona. El primero explica la idea y ya hay que cambiar algo; el último es un reto. Se pasan con todos menos los opcionales (★ y avanzados). Pasarlas abre módulos en la tienda; el programa ganado pasa a la fábrica si ahí no hay uno.
 - **Velocidad:** todo lo repetido se dibuja con mallas instanciadas. Si va lento, la imagen baja sola de calidad (sombras, resolución y adornos pequeños).
   **Para medir una PC:** abre `index.html#velocidad`; llena el galpón con 176 módulos y a los 20 segundos dice los cuadros por segundo.
 

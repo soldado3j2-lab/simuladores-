@@ -4,8 +4,10 @@ const A = (a) => ({ a }), hasta = (s, op, n) => ({ a: "hasta", s, op, n });
 const linea = (x, ...t) => ["tolvas", "cinta", ...t, "cinta", "camion"].map((q, i) => ({ id: "f" + i, t: q, x: i + 1, y: 3, d: 0, ...(i ? {} : x) }));
 const SOLA = [A("soltar"), hasta("cinta", "=", 0)], paso = (id, t, x, ini, meta, q) => ({ id, tipo: "medio", mapa: linea(x, t), edita: [t], progs: { tolvas: SOLA, [t]: ini }, meta, ...q });
 export const PASOS_PROCESOS = {
+  1: [
+    paso("1p2", "descascaradora", { da: "tostado" }, [], { q: 1, e: "tostado", ex: 1.2, n: 8, s: 20 }, { tit: "El grano tiene cáscara", texto: "El cacao tostado se <b>descascarilla</b>: unos rodillos rompen el grano y el aire se lleva la cáscara, que es liviana. Limpio vale 20 % más, y ese valor llega hasta la caja.", hacer: "Entrega 8 sacos sin cáscara en 20 segundos.", pista: "El aire no sirve si el grano está entero. Cada soplo quita 25 % y al comienzo hay 75 %: ¿cuántas veces hay que soplar?" }),
+  ],
   2: [
-    paso("2p2", "descascaradora", { da: "tostado" }, [], { q: 1, e: "tostado", ex: 1.2, n: 8, s: 20 }, { tit: "El grano tiene cáscara", texto: "El cacao tostado se <b>descascarilla</b>: unos rodillos rompen el grano y el aire se lleva la cáscara, que es liviana. Limpio vale 20 % más, y ese valor llega hasta la caja.", hacer: "Entrega 8 sacos sin cáscara en 20 segundos.", pista: "El aire no sirve si el grano está entero. Cada soplo quita 25 % y al comienzo hay 75 %." }),
     paso("2p4", "templadora", { da: "pasta" }, [A("recibir"), A("enfriar"), hasta("temperatura", "<", 28), A("entregar")], { q: 1, e: "pasta", ex: 1.25, n: 8, s: 24 }, { tit: "El secreto del brillo", texto: "El chocolate brilla y cruje porque se <b>templa</b>: baja a 27 °C y vuelve a subir a 31 °C. Si no baja lo suficiente queda opaco, y si baja demasiado se hace grumos. El bloque «esperar hasta que» mira el termómetro. El programa está a medias: ya sabe enfriar, falta calentar.", hacer: "Entrega 8 pastas templadas en 24 segundos.", pista: "Son dos esperas: una con el frío y otra con el calor. Pide «menor que 28» y después «mayor que 30»." }),
   ],
   5: [

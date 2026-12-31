@@ -154,10 +154,18 @@ export function crearMundo(lienzo) {
   const poneM = (tipo, M) => { for (const q of prod[el(tipo)]) if (q.count < TOPE * 2) q.setMatrixAt(q.count++, M); };
   const enPinza = (e, m, y) => { H.position.set(0, y, 0); H.rotation.set(0, 0, 0); H.scale.setScalar(0.56); H.updateMatrix(); poneM(e, M4.multiplyMatrices(puntas.get(m), H.matrix)); };
   const local = (m, x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(m.base);
+  /* Montacargas que cruza el camino del robot: solo en los ejercicios que lo piden */
+  const monta = new THREE.Group(), faro = new THREE.MeshBasicMaterial({ color: "#FF9A2E" }); {
+    const p = (g, c, x, y, z, m = 0.1) => { const o = new THREE.Mesh(g, c.isMaterial ? c : new THREE.MeshStandardMaterial({ color: c, roughness: 0.5, metalness: m })); o.position.set(x, y, z); o.castShadow = true; monta.add(o); return o; }, b = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+    p(b(0.86, 0.36, 0.62), "#F2B632", -0.12, 0.38, 0); p(b(0.26, 0.26, 0.6), "#3A3F4A", -0.5, 0.62, 0); p(b(0.3, 0.12, 0.42), "#3A3F4A", -0.12, 0.62, 0); p(b(0.09, 0.4, 0.42), "#3A3F4A", -0.3, 0.82, 0);
+    for (const z of [-0.26, 0.26]) { p(b(0.05, 0.78, 0.05), "#2B2F38", -0.46, 0.96, z); p(b(0.05, 0.78, 0.05), "#2B2F38", 0.24, 0.96, z); p(b(0.06, 1.3, 0.07), "#5C6472", 0.42, 0.75, z * 0.7, 0.6); p(b(0.62, 0.04, 0.09), "#8A93A3", 0.76, 0.16, z * 0.7, 0.7); for (const x of [-0.42, 0.22]) p(new THREE.CylinderGeometry(0.17, 0.17, 0.12, 18), "#23262D", x, 0.18, z * 1.12).rotation.x = Math.PI / 2; }
+    p(b(0.84, 0.05, 0.62), "#F2B632", -0.11, 1.37, 0); p(new THREE.CylinderGeometry(0.06, 0.07, 0.1, 12), faro, -0.11, 1.45, 0); p(b(0.56, 0.4, 0.52), "#C98F55", 0.77, 0.39, 0); monta.scale.setScalar(1.15); monta.visible = false; E.add(monta);
+  }
+  const cruza = (m) => { const q = m.o.cruce, c = m.cru, k = c.on ? c.k * c.k * (3 - 2 * c.k) : 1, s = c.v ? 1 : -1; monta.visible = true; monta.position.set(px(q.x + s * 1.35 * (1 - 2 * k)), 0.01, pz(q.y)); monta.rotation.y = s > 0 ? Math.PI : 0; faro.color.set(c.on && Math.floor(c.k * 14) % 2 ? "#FFE9A8" : "#E0641E"); };
   let tHumo = 0; const bocanadas = [], APILA = { brazoang: 1, paletizador: 1 }, CAJA = 0.56;
   function actores(dt, t, corre) {
     for (const l of Object.values(prod)) for (const q of l) q.count = 0;
-    for (const m of ms) {
+    monta.visible = false; for (const m of ms) {
       if (m.i >= TOPE) continue; const P = partes(m, dt, t);
       for (const q of lotes[m.forma]) { const { mov, mat } = q.userData; if (mov && P[mov]) { q.setMatrixAt(m.i, P[mov]); q.instanceMatrix.needsUpdate = true; } if (mat === "estado") { q.setMatrixAt(m.i, hijo(m.base, 0, (corre && TORRE[m.est]) || 0, 0, 0, 0, 0)); q.instanceMatrix.needsUpdate = true; q.setColorAt(m.i, col.set(corre ? ESTADO[m.est] : ESTADO.nada)); q.instanceColor.needsUpdate = true; } if (mat === "brasa") { m.calor = brasaNueva(m) ?? (m.t === "pasteurizador" ? (m.vap || 0) / 100 : m.t === "hornop" ? Math.min(1, (m.resist || 0) / 70) : m.t === "hornoe" ? Math.min(1, Math.max(0, (m.temp - 25) / 150)) : (m.calor || 0) + ((m.fuego ? 1 : 0) - (m.calor || 0)) * Math.min(1, dt * 7)); q.setColorAt(m.i, col.set("#3A1D12").lerp(new THREE.Color(m.tueste > T.tuesteMax || m.temp > (m.t === "hornop" ? 64 : m.t === "arca" ? 999 : m.t === "pasteurizador" ? 80 : 190) ? "#FF3B1A" : "#FFA02B"), m.calor * (0.86 + 0.14 * Math.sin(t * 17 + m.i)))); q.instanceColor.needsUpdate = true; } }
       if (m.item) { /* en la cinta: entra desde el lado de donde vino y sale por el frente */
@@ -190,6 +198,7 @@ export function crearMundo(lienzo) {
       if (m.t === "capas" && m.capas) m.capas.forEach((c, i) => { const v = local(m, 0, 0.75 + i * 0.076, 0.14); pone("capa_" + c.fr, v.x, v.y, v.z, -m.d * Math.PI / 2, 1); });
       if (m.t === "tanque") { if (m.act === "botella") { const v = local(m, 0.9, 0.72, 0); pone("barra", v.x, v.y, v.z, 0, 0.5 + m.k * 0.45); } if (m.jarra > 0) { const v = local(m, -0.86, 0.72, 0); pone("pasta", v.x, v.y + 0.2, v.z, -m.d * Math.PI / 2 + 0.6, 0.86); } }
       if (m.t === "robot") {
+        if (m.o?.cruce) cruza(m);
         m.ent.forEach((o, i) => { const v = local(m, -0.62 + Math.floor(i / 2) * 0.12, 0.12 + Math.floor(i / 2) * 0.3, -0.62 + (i % 2) * 0.62); if (i < 4) pone(clave(o), v.x, v.y, v.z, -m.d * Math.PI / 2, 0.55); });
         const c = puntas.get(m); if (c) m.lleva.forEach((o, i) => { H.position.set(-0.28 + (i % 2) * 0.42, 0.46 + Math.floor(i / 2) * 0.24, 0); H.rotation.set(0, Math.PI / 2, 0); H.scale.setScalar(0.52); H.updateMatrix(); poneM(clave(o), M4.multiplyMatrices(c, H.matrix)); });
       }
