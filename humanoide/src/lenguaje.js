@@ -5,6 +5,8 @@ export const DT = 1 / 60, RAPIDO = 300; /* grados por segundo: un servo de verda
 export const SENSORES = {
   dis: { n: "sensor de distancia", u: "cm", max: 200, f: "leerDistancia()" },
   caj: { n: "sensor de la mesa", v: ["no ve nada", "ve una caja"], f: "digitalRead(SENSOR_MESA)" },
+  col: { n: "sensor de color", v: ["ve azul", "ve rojo"], f: "digitalRead(SENSOR_COLOR)" },
+  hum: { n: "sensor de humedad", v: ["siente tierra húmeda", "siente tierra seca"], f: "digitalRead(SENSOR_HUMEDAD)" },
   son: { n: "micrófono", v: ["no oye nada", "oye aplausos"], f: "digitalRead(MICROFONO)" },
 };
 const cond = (s) => ({ s, ...(SENSORES[s].u ? { op: "<", n: 100 } : { v: 1 }) });
@@ -24,7 +26,7 @@ export function limpiarProg(l, poses, hondo = 0) {
   });
 }
 const cumple = (b, m) => (SENSORES[b.s].u ? (b.op === "<" ? m.mide(b.s) < b.n : m.mide(b.s) > b.n) : !!m.mide(b.s) === !!b.v);
-/* m = { pose, poses, mide(sensor), en } */
+/* m = { S: controles, pose, poses, mide(sensor), en } */
 export function* correr(l, m) {
   for (const b of l) {
     m.en = b;
@@ -37,18 +39,29 @@ export function* correr(l, m) {
   }
 }
 export function* mover(m, a, seg) {
-  if (!a) return void (yield); const de = { ...m.pose }, T = Math.max(seg, ...LISTA.map((k) => Math.abs(a[k] - de[k]) / RAPIDO));
-  for (let t = DT; ; t += DT) { const u = Math.min(1, t / T), e = u * u * (3 - 2 * u); m.pose = Object.fromEntries(LISTA.map((k) => [k, de[k] + (a[k] - de[k]) * e])); yield; if (u >= 1) return; }
+  if (!a) return void (yield); const de = { ...m.pose }, K = Object.keys(m.S), T = Math.max(seg, ...K.map((k) => Math.abs(a[k] - de[k]) / (m.S[k].vel || RAPIDO)));
+  for (let t = DT; ; t += DT) { const u = Math.min(1, t / T), e = u * u * (3 - 2 * u); m.pose = Object.fromEntries(K.map((k) => [k, de[k] + (a[k] - de[k]) * e])); yield; if (u >= 1) return; }
 }
 
 /* ---- Código Arduino, con la placa PCA9685 que maneja 16 servos ---- */
 const id = (n) => { const x = n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+(.)?/g, (_, c) => (c || "").toUpperCase()).replace(/^[^A-Za-z]+/, ""); return x ? x[0].toLowerCase() + x.slice(1) : "pose"; };
 const OCUPADAS = ["placa", "ahora", "loop", "setup", "irA", "mover", "leerDistancia", "int", "for", "if", "while", "delay", "void", "float", "bool", "long", "byte", "word", "return", "else", "char", "double", "do", "new", "this", "true", "false", "map", "max", "min", "abs", "case", "class", "const", "default", "short", "static", "switch"];
-export function codigo(prog, poses) {
+export function codigo(prog, poses, R) {
   const nom = {}, ya = new Set(OCUPADAS); for (const p of poses) { let n = id(p.n), i = 2; const b = n; while (ya.has(n)) n = b + i++; ya.add(n); nom[p.id] = n; }
   const ms = (s) => Math.round(s * 1000), si = (b) => (SENSORES[b.s].u ? `${SENSORES[b.s].f} ${b.op} ${b.n}` : `${SENSORES[b.s].f} == ${b.v ? "HIGH" : "LOW"}`), no = (b) => (SENSORES[b.s].u ? `${SENSORES[b.s].f} ${b.op === "<" ? ">=" : "<="} ${b.n}` : `${SENSORES[b.s].f} == ${b.v ? "LOW" : "HIGH"}`); let v = 0;
   const cpp = (l, s) => l.map((b) => ({ ir: () => (nom[b.p] ? `${s}irA(${nom[b.p]}, ${ms(b.n)});` : `${s}// falta escoger la posición`), espera: () => `${s}delay(${ms(b.n)});`, hasta: () => `${s}while (${no(b)}) { }`, rep: () => { const i = "i" + ++v; return `${s}for (int ${i} = 0; ${i} < ${b.n}; ${i}++) {\n${cpp(b.c, s + "  ")}\n${s}}`; }, siempre: () => `${s}while (true) {\n${cpp(b.c, s + "  ")}\n${s}}`, si: () => `${s}if (${si(b)}) {\n${cpp(b.c, s + "  ")}\n${s}}${b.d.length ? ` else {\n${cpp(b.d, s + "  ")}\n${s}}` : ""}` })[b.t]()).join("\n");
   const fin = prog.at(-1)?.t === "siempre", cuerpo = cpp(fin ? prog.slice(0, -1) : prog, "  "), ciclo = fin ? cpp(prog.at(-1).c, "  ") : "", con = (s) => usa(prog, (b) => b.s === s);
+  if (R && R.id !== "humanoide") return `// ${R.n}: cada posición guarda ${R.lista.length} números, en este orden:
+${R.lista.map((k, i) => `//   ${i}: ${R.S[k].n.toLowerCase()}${R.S[k].si ? ` (0 = ${R.S[k].si[0]}, 100 = ${R.S[k].si[1]})` : ` (${R.S[k].u === "°" ? "grados" : "cm"})`}`).join("\n")}
+// irA(posición, milisegundos) ya viene hecha en este robot.
+${con("col") ? "#define SENSOR_COLOR 7\n" : ""}${con("hum") ? "#define SENSOR_HUMEDAD 7\n" : ""}
+${poses.map((p) => `int ${nom[p.id]}[${R.lista.length}] = {${R.lista.map((k) => p.a[k]).join(", ")}};`).join("\n") || "// todavía no guardas ninguna"}
+
+void setup() {${con("col") ? "\n  pinMode(SENSOR_COLOR, INPUT);" : ""}${con("hum") ? "\n  pinMode(SENSOR_HUMEDAD, INPUT);" : ""}
+${cuerpo}${cuerpo ? "\n" : ""}}
+
+void loop() {
+${ciclo}${ciclo ? "\n" : ""}}`;
   return `#include <Wire.h>
 #include <Adafruit_PWMServoDriver.h>
 Adafruit_PWMServoDriver placa;   // la placa que mueve los 16 servos

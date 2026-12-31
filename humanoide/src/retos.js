@@ -1,5 +1,5 @@
 /* Los cinco retos y el modo libre. Cada meta es [lo que se pide, qué decir si falta]. */
-import { L } from "./cuerpo.js"; import { cuantos } from "./lenguaje.js";
+import { cuantos } from "./lenguaje.js";
 /* Cuenta las idas y vueltas de una mano levantada */
 const vaiven = () => ({ dir: 0, ext: null, n: 0 });
 function mira(q, x, arriba) { if (!arriba) { q.dir = 0; q.ext = null; return; } if (q.ext === null) { q.ext = x; return; } if (!q.dir) { if (Math.abs(x - q.ext) > 0.1) { q.dir = Math.sign(x - q.ext); q.ext = x; q.n++; } return; } if ((x - q.ext) * q.dir > 0) q.ext = x; else if (Math.abs(x - q.ext) > 0.1) { q.dir *= -1; q.ext = x; q.n++; } }
@@ -64,4 +64,3 @@ export const RETOS = [
     inicia(s) { s.van = [vaiven(), vaiven()]; s.saludos = 0; s.venias = 0; s.sale = 1.5; s.gracia = 0; s.orden = ["ve", "oye", "ve", "oye", "ve"]; for (let i = 4; i > 0; i--) { const j = Math.floor(s.azar() * (i + 1)); [s.orden[i], s.orden[j]] = [s.orden[j], s.orden[i]]; } }, paso: visitas, espera: 12 },
   { id: "libre", n: "Modo libre", que: "Inventa lo que quieras: un baile, una rutina de gimnasia, una caminata.", aprende: "Tienes todos los bloques. Con los botones de la escena te acercas al robot o aplaudes.", pista: "Para que camine: peso a un lado, adelanta el otro pie, bájalo, pasa el peso a ese pie y repite con el otro.", bloques: ["ir", "espera", "rep", "siempre", "si", "hasta"], sen: ["dis", "son"], escena: "libre" },
 ];
-export const retoDe = (id) => RETOS.find((r) => r.id === id); export const ALTO = L;

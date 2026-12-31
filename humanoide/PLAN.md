@@ -1,6 +1,6 @@
-# Humanoide 3D · plan
+# Robots que repiten · plan
 
-Estado: **muestra jugable hecha el 31-dic-2026, por revisar con el profesor.** No está en la portada hasta que él lo pida.
+Estado: **el Humanoide le gustó al profesor (31-dic-2026). Pidió otros más sencillos: Rodo, Colibrí y Oruga están hechos, por revisar.** No está en la portada hasta que él lo pida.
 
 ## La idea
 
@@ -8,7 +8,15 @@ El profesor programó una vez un humanoide al que se le guardaba la posición y 
 
 **En qué se diferencia de los otros juegos:** aquí se programa un cuerpo, no una máquina ni un vehículo. El error se ve: si el peso sale del pie, el robot se cae.
 
-## Los cinco retos
+## Los robots sencillos
+
+| Robot | Reto 1 | Reto 2 | Reto 3 |
+|---|---|---|---|
+| Rodo, rueda | las tres banderas: orden | la pelota a la caja: pinza y elevador | cada color a su caja: repetir y decidir |
+| Colibrí, vuela | los tres aros: orden y altura | la entrega: gancho y obstáculo | las plantas con sed: decidir con un sensor |
+| Oruga, se arrastra | el primer paso: qué punta se pega | hasta la hoja: repetir el paso | debajo del puente: dos pasos distintos |
+
+## El Humanoide
 
 | # | Reto | Qué se aprende |
 |---|---|---|
@@ -24,11 +32,13 @@ Después viene el modo libre: bailes, rutinas, caminar.
 
 - Los servos van de 0 a 180 grados y no pasan de 300 grados por segundo. El código Arduino usa la placa PCA9685, que maneja 16.
 - El equilibrio mira si el peso cae dentro de los pies. No cuenta el impulso de un movimiento brusco.
+- Las ruedas de Rodo van para todos lados, como las mecanum. En estos tres, el código usa `irA()` como función ya hecha.
 - Los tobillos se acomodan solos y el robot no gira al caminar.
 
 ## Por decidir
 
-1. Mover con la mano y por computadora están juntos. ¿Se quedan así?
-2. Guardar en las cuentas y salir en el panel, como los demás juegos.
-3. Un concurso de bailes o rutinas entre grupos.
-4. Conectar un robot de verdad con servos.
+1. **Que trabajen juntos** (idea del profesor para el futuro): por ejemplo, Colibrí baja el paquete, Rodo lo lleva y el Humanoide lo recibe, con avisos entre ellos.
+2. Mover con la mano y por computadora están juntos. ¿Se quedan así?
+3. Guardar en las cuentas y salir en el panel, como los demás juegos.
+4. Un concurso de bailes o rutinas entre grupos.
+5. Conectar un robot de verdad con servos.

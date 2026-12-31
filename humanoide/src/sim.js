@@ -1,9 +1,9 @@
 /* Una corrida: el programa mueve los servos, el cuerpo se acomoda, y el reto mira qué pasó. No sabe nada de la pantalla. */
-import { Cuerpo, firmes } from "./cuerpo.js"; import { correr, DT } from "./lenguaje.js";
+import { correr, DT } from "./lenguaje.js";
 export { DT };
 export class Sim {
   constructor(reto, prog, poses, azar = Math.random) {
-    this.c = new Cuerpo(); this.pose = firmes(); this.poses = poses; this.azar = azar; this.t = 0; this.en = null; this.fin = null; this.nota = ""; this.fuera = 0; this.quieto = 0; this.sen = { dis: 200, caj: 0, son: 0 }; this.eventos = [];
+    const R = reto.robot; this.S = R.S; this.c = R.cuerpo(); this.pose = R.inicio(); this.cosas = []; this.va = 0; this.poses = poses; this.azar = azar; this.t = 0; this.en = null; this.fin = null; this.nota = ""; this.fuera = 0; this.quieto = 0; this.sen = { dis: 200, caj: 0, son: 0, col: 0, hum: 0 }; this.eventos = [];
     this.reto = reto; this.prog = prog; this.metas = (reto.metas || []).map(([n, no]) => ({ n, no, ok: false, v: "" })); reto.inicia?.(this); this.g = correr(prog, this);
   }
   mide(s) { return this.sen[s]; }

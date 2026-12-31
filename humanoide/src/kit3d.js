@@ -1,6 +1,7 @@
 /* Formas y materiales. Lo quieto de cada parte se junta en una malla por acabado, para que una PC sencilla dibuje poco. */
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js"; import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+export const C = { blanco: "#F6F1E7", crema: "#E4DAC8", oscuro: "#232B3A", servo: "#2F3B50", coral: "#FF6A45", verde: "#19A58C", acero: "#AEB6C2" };
 export const X = Math.PI / 2, caja = (w, h, d, r = 0.02) => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), bq = (w, h, d) => new THREE.BoxGeometry(w, h, d), cil = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n), esf = (r, n = 22) => new THREE.SphereGeometry(r, n, Math.round(n * 0.7)), cap = (r, h) => new THREE.CapsuleGeometry(r, h, 6, 18);
 const st = (r, m) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: r, metalness: m }); export const MAT = { casco: st(0.32, 0.03), mate: st(0.8, 0), metal: st(0.34, 0.7) };
 export function pon(padre, L, sombra = true) {
