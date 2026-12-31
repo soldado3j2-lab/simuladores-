@@ -12,7 +12,7 @@ const JUEGOS = {
   hechas: (e) => [...Object.keys(objC(e.est)).filter((k) => e.est[k]), ...Object.keys(objC(e.apr)).filter((k) => e.apr[k]).map((k) => "a_" + k)], extra: (e) => [["Estrellas", Object.values(objC(e.est)).reduce((s, x) => s + (+x || 0), 0)]],
   mezcla: (l, n, b, M) => ({ est: M.mapa(l.est, n.est, b.est, M.mayor), prog: M.mapa(l.prog, n.prog, b.prog), apr: M.mapa(l.apr, n.apr, b.apr, M.mayor) }) }` },
   /* cada fábrica (dinero, máquinas y mapa) va entera: si dos PC la cambiaron a la vez, queda la que más ha ganado */
-  fabrica: { clave: "fabricaChocolate.v1", css: "body:not([data-pag]) #ctaB{display:none}", antes: `const FABS = [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => "f" + n);`, ficha: `{ id: "fabrica", pistas: (e) => e.pistas, boton: ["header", "beforeend"],
+  fabrica: { clave: "fabricaChocolate.v1", css: "@media(max-width:760px){body:not([data-pag=inicio]) #ctaB{display:none}}body:not([data-pag]) #ctaB{display:none}", antes: `const FABS = [2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => "f" + n);`, ficha: `{ id: "fabrica", pistas: (e) => e.pistas, boton: ["header", "beforeend"],
   hechas: (e) => Object.keys(objC(e.hechos)).filter((k) => e.hechos[k]), extra: (e) => [["Dinero ganado", Math.round([e, ...FABS.map((k) => e[k])].reduce((s, f) => s + (f && +f.total || 0), 0))]],
   mezcla: (l, n, b, M) => {
     const C = ["dinero", "niveles", "galpon", "color", "colores", "nombre", "record", "total", "turnos", "sig", "mapa"], saca = (o) => (o && o.mapa ? Object.fromEntries(C.map((k) => [k, o[k]])) : undefined), ig = (x, y) => JSON.stringify(x) === JSON.stringify(y);
