@@ -13,9 +13,11 @@ export function crearMundo(tela, caja3d) {
   const lados = new THREE.Group(); E.add(lados); const nombre = (t, c, x) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.44, 0.08).rotateX(-X), new THREE.MeshBasicMaterial({ transparent: true, map: lienzo(704, 128, (q) => { q.font = '800 84px "Baloo 2", sans-serif'; q.textAlign = "center"; q.fillStyle = c; q.fillText(t, 352, 92); }) })); m.position.set(x, 0.002, 0.42); lados.add(m); }; const rotulos = () => { nombre("SU DERECHA", "#FFD2C4", -0.42); nombre("SU IZQUIERDA", "#BFF5E9", 0.42); };
   if (document.fonts?.load) document.fonts.load('800 84px "Baloo 2"').then(rotulos, rotulos); else rotulos();
 
-  const vuelca = new THREE.Group(); vuelca.matrixAutoUpdate = false; E.add(vuelca); let c = null, ASAS = {}, dibuja = null, camara = null; const hechos = {};
+  let c = null, ASAS = {}, camara = null, juntos = null, decorado = null, activo = ""; const hechos = {};
   /* Cada robot se arma la primera vez que se usa */
-  function robot(R) { for (const k in hechos) hechos[k].g.visible = hechos[k].c.p.raiz.visible = false; const h = (hechos[R.id] ||= (() => { const c = R.cuerpo(), g = new THREE.Group(); E.add(g); vuelca.add(c.p.raiz); return { c, g, dibuja: R.vista(g, c) }; })()); h.g.visible = h.c.p.raiz.visible = true; lados.visible = R.id === "humanoide"; c = h.c; dibuja = h.dibuja; ASAS = R.asas; camara = R.camara; asa = encima = null; for (const k in asas) if (!ASAS[k]) asas[k].visible = false; for (const k in ASAS) if (!asas[k]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, sizeAttenuation: false, depthTest: false, transparent: true, opacity: 0.85 })); s.renderOrder = 10; E.add(s); asas[k] = s; } }
+  const arma = (R) => (hechos[R.id] ||= (() => { const c = R.cuerpo(), g = new THREE.Group(), vuelca = new THREE.Group(); vuelca.matrixAutoUpdate = false; E.add(g, vuelca); vuelca.add(c.p.raiz); return { c, g, vuelca, caida: 0, dibuja: R.vista(g, c) }; })());
+  /* R: el que se mueve. L: todos los que están en la tarima, si es un reto en equipo */
+  function robot(R, L = null, cam3 = null, vistaE = null) { juntos = L; if (L && !decorado) { const g = new THREE.Group(); E.add(g); decorado = { g, dibuja: vistaE(g) }; } if (decorado) decorado.g.visible = !!L; for (const Q of L || [R]) arma(Q); for (const k in hechos) { const si = (L || [R]).some((Q) => Q.id === k); hechos[k].g.visible = hechos[k].c.p.raiz.visible = si; } if (!L && R.id === "oruga") hechos.oruga.c.p.raiz.position.z = 0; const h = hechos[R.id]; activo = R.id; lados.visible = R.id === "humanoide" && !L; c = h.c; ASAS = R.asas; camara = cam3 || R.camara; asa = encima = null; for (const k in asas) if (!ASAS[k]) asas[k].visible = false; for (const k in ASAS) if (!asas[k]) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, sizeAttenuation: false, depthTest: false, transparent: true, opacity: 0.85 })); s.renderOrder = 10; E.add(s); asas[k] = s; } }
   /* ---- Agarrar partes ---- */
   const asas = {}, tex = lienzo(96, 96, (x) => { x.beginPath(); x.arc(48, 48, 38, 0, 7); x.fillStyle = "#FFFFFFD9"; x.fill(); x.lineWidth = 9; x.strokeStyle = "#232B3A"; x.stroke(); x.beginPath(); x.arc(48, 48, 13, 0, 7); x.fillStyle = "#232B3A"; x.fill(); });
   const orb = new OrbitControls(cam, tela); orb.enablePan = false; orb.minDistance = 1.8; orb.maxDistance = 6; orb.maxPolarAngle = 1.62; orb.minPolarAngle = 0.5; orb.enableDamping = true; orb.dampingFactor = 0.12; orb.target.set(0, 0.68, 0);
@@ -38,16 +40,16 @@ export function crearMundo(tela, caja3d) {
   new ResizeObserver(medir).observe(caja3d); medir();
   const vista = (k) => { const d = 2.85 * Math.max(1, 0.8 / cam.aspect), a = { frente: 0, perfil: X * 0.95, atras: Math.PI, tres: -0.42, visitas: -0.75 }[k] ?? 0, l = k === "visitas" ? 1.3 : 1; const { y = 0.67, lejos = 1, sube = 0.2 } = camara || {}, D = d * lejos; orb.target.set(0, y, 0); cam.position.set(Math.sin(a) * D * l, y + D * sube * l, Math.cos(a) * D * l); orb.update(); };
 
-  let caida = 0; const Mz = new THREE.Matrix4(), M2 = new THREE.Matrix4();
-  function tumbar(b, dt) { /* gira todo el robot sobre el borde del pie por donde se cayó */
-    if (!b) { caida = 0; vuelca.matrix.identity(); vuelca.matrixWorldNeedsUpdate = true; return; } caida = Math.min(1.36, caida + dt * (0.35 + caida * 5)); const [ax, az, bx, bz] = b; v.set(bx - ax, 0, bz - az).normalize(); vuelca.matrix.makeTranslation(ax, 0, az).multiply(Mz.makeRotationAxis(v, -caida)).multiply(M2.makeTranslation(-ax, 0, -az)); vuelca.matrixWorldNeedsUpdate = true;
+  const Mz = new THREE.Matrix4(), M2 = new THREE.Matrix4();
+  function tumbar(q, b, dt) { const { vuelca } = q; /* gira todo el robot sobre el borde del pie por donde se cayó */
+    if (!b) { q.caida = 0; vuelca.matrix.identity(); vuelca.matrixWorldNeedsUpdate = true; return; } q.caida = Math.min(1.36, q.caida + dt * (0.35 + q.caida * 5)); const [ax, az, bx, bz] = b; v.set(bx - ax, 0, bz - az).normalize(); vuelca.matrix.makeTranslation(ax, 0, az).multiply(Mz.makeRotationAxis(v, -q.caida)).multiply(M2.makeTranslation(-ax, 0, -az)); vuelca.matrixWorldNeedsUpdate = true;
   }
   /* s: la corrida, o null si se está enseñando */
   function cuadro(dt, s, animo) {
-    tumbar(s?.cae, dt); const t = performance.now() / 1000;
+    const t = performance.now() / 1000; for (const k in hechos) tumbar(hechos[k], juntos ? s?.a[k]?.cae : k === activo ? s?.cae : null, dt);
     for (const k in ASAS) { const o = asas[k]; o.visible = ensena; if (ensena) { lugar(k, o.position); const z = asa?.k === k ? 1.35 : encima === k ? 1.2 : 1; o.scale.setScalar(tam * z); o.material.opacity = asa && asa.k !== k ? 0.3 : 0.88; } }
-    dibuja(dt, s, animo, t, estado, previa);
+    if (juntos) { for (const Q of juntos) hechos[Q.id].dibuja(dt, s ? { cosas: [], va: 0, sen: {}, cae: s.a[Q.id].cae } : null, animo, t, estado, { cosas: [] }); decorado.dibuja(dt, s, estado, previa, (k) => hechos[k].c, c.mano); } else hechos[activo].dibuja(dt, s, animo, t, estado, previa);
     orb.update(); W.render(E, cam);
   }
-  return { robot, get cuerpo() { return c; }, cuadro, vista, medir, escuchar: (o) => { al = o; }, ensenar: (x) => { ensena = x; if (!x) { asa = null; encima = null; } }, escena: (e, p = null) => { estado = e; previa = p; }, donde: (k) => { cam.updateMatrixWorld(); lugar(k, v).project(cam); const q = dentro(); return [((v.x + 1) / 2) * q.width + q.left, ((1 - v.y) / 2) * q.height + q.top]; }, get asa() { return asa?.k; } };
+  return { robot, get cuerpo() { return c; }, cuerpoDe: (k) => hechos[k].c, cuadro, vista, medir, escuchar: (o) => { al = o; }, ensenar: (x) => { ensena = x; if (!x) { asa = null; encima = null; } }, escena: (e, p = null) => { estado = e; previa = p; }, donde: (k) => { cam.updateMatrixWorld(); lugar(k, v).project(cam); const q = dentro(); return [((v.x + 1) / 2) * q.width + q.left, ((1 - v.y) / 2) * q.height + q.top]; }, get asa() { return asa?.k; } };
 }

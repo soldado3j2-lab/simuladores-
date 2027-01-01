@@ -2,17 +2,17 @@
 import { cuantos } from "./lenguaje.js"; import { SALE } from "./cuerpos.js";
 const cerca = (a, x, z) => Math.hypot(a[0] - x, a[2] - z);
 /* Una pinza o un gancho: al cerrar agarra lo que tenga al lado y al abrir lo suelta. alCaer(cosa) dice qué pasa cuando llega abajo; suelo(x, z) a qué altura está el piso ahí */
-function agarre(s, cerrada, dt, suelo, alCaer) {
-  const P = s.c.mano, antes = s.cerrada; s.cerrada = cerrada;
-  if (cerrada && !antes && !s.tiene) { const k = s.cosas.find((q) => !q.ok && !q.cae && cerca(P, q.x, q.z) < 0.09 && Math.abs(P[1] - q.y) < 0.08); if (k) { s.tiene = k; s.eventos.push("agarra"); } }
-  const k = s.tiene; if (k && cerrada) { const u = Math.min(1, dt * 14); k.x = P[0] + (k.x - P[0]) * (1 - u); k.y = P[1] + (k.y - P[1]) * (1 - u); k.z = P[2] + (k.z - P[2]) * (1 - u); } else if (k) { k.cae = 0.01; s.tiene = null; }
-  for (const q of s.cosas) if (q.cae) { q.cae += dt * 5; q.y -= q.cae * dt; const h = suelo(q.x, q.z) + q.r; if (q.y <= h) { q.y = h; q.cae = 0; alCaer(q); } }
+export function agarre(s, cerrada, dt, suelo, alCaer, r = s) { /* r: el robot que agarra, cuando son varios */
+  const P = r.c.mano, antes = r.cerrada; r.cerrada = cerrada;
+  if (cerrada && !antes && !r.tiene) { const k = s.cosas.find((q) => !q.ok && !q.cae && !q.de && cerca(P, q.x, q.z) < 0.09 && Math.abs(P[1] - q.y) < 0.08); if (k) { r.tiene = k; k.de = r; s.eventos.push("agarra"); } }
+  const k = r.tiene; if (k && cerrada) { const u = Math.min(1, dt * 14); k.x = P[0] + (k.x - P[0]) * (1 - u); k.y = P[1] + (k.y - P[1]) * (1 - u); k.z = P[2] + (k.z - P[2]) * (1 - u); } else if (k) { k.cae = 0.01; k.de = r.tiene = null; }
+  for (const q of s.cosas) if (q.cae && (q.ult ??= r) === r) { q.cae += dt * 5; q.y -= q.cae * dt; const h = suelo(q.x, q.z) + q.r; if (q.y <= h) { q.y = h; q.cae = 0; q.ult = null; alCaer(q); } }
 }
 function lista(s, puntos, toca, eventos) { const p = puntos[s.va]; if (p && toca(p)) { s.va++; s.eventos.push(eventos); } s.metas[0].v = `${s.va} de ${puntos.length}`; s.metas[0].ok = s.va >= puntos.length; }
 
 /* ---- Rodo ---- */
 export const BANDERAS = [[-0.7, 0.35], [0, -0.7], [0.7, 0.35]], PELOTA = [-0.6, 0.4], CAJA = [0.6, 0.5], PUESTO = [0, 0.7], ROJA = [-0.72, 0.4], AZUL = [0.72, 0.4], BORDE = 0.14, MEDIA = 0.12;
-const enCaja = (x, z, [a, b]) => Math.abs(x - a) < MEDIA && Math.abs(z - b) < MEDIA, chocaCaja = (s, L) => { const { x, z } = s.c.p.raiz.position; if (L.some(([a, b]) => Math.hypot(x - a, z - b) < 0.2)) return s.acabar("falla", "Chocó con la caja. Para antes de llegar y deja que la pinza quede encima."), true; if (s.tiene && L.some((q) => enCaja(s.tiene.x, s.tiene.z, q)) && s.tiene.y - s.tiene.r < BORDE - 0.02) return s.acabar("falla", "La pelota chocó con el borde de la caja. Sube más el elevador antes de llegar."), true; return false; };
+export const enCaja = (x, z, [a, b]) => Math.abs(x - a) < MEDIA && Math.abs(z - b) < MEDIA, chocaCaja = (s, L, r = s) => { const { x, z } = r.c.p.raiz.position; if (L.some(([a, b]) => Math.hypot(x - a, z - b) < 0.2)) return s.acabar("falla", "Chocó con la caja. Para antes de llegar y deja que la pinza quede encima."), true; const k = r.tiene; if (k && L.some((q) => enCaja(k.x, k.z, q)) && k.y - k.r < BORDE - 0.02) return s.acabar("falla", (k.tipo === 3 ? "El paquete" : "La pelota") + " chocó con el borde de la caja. Sube más el elevador antes de llegar."), true; return false; };
 const pelotaNueva = (s) => { const quedan = 4 - s.lleva, t = s.colores[s.lleva]; if (quedan > 0) s.cosas = [{ x: PUESTO[0], y: 0.045, z: PUESTO[1], r: 0.045, tipo: t }]; s.sen.col = t; };
 export const DE_RODO = [
   { id: "paseo", n: "Las tres banderas", que: "Que pase por las tres banderas en orden y vuelva al centro.", aprende: "Arrastra a Rodo por el piso, guarda dónde está y toca Repetir: va a cada lugar en el mismo orden.", pista: "Son cuatro posiciones: una en cada bandera y la última en el centro.", bloques: ["ir", "espera"], sen: [], limite: 60, escena: "banderas",

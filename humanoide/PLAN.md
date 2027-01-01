@@ -1,6 +1,6 @@
 # Robots que repiten · plan
 
-Estado: **el Humanoide le gustó al profesor (31-dic-2026). Pidió otros más sencillos: Rodo, Colibrí y Oruga están hechos, por revisar.** En la portada desde el 31-dic-2026, a pedido suyo.
+Estado: **el Humanoide le gustó al profesor (31-dic-2026). Pidió otros más sencillos: Rodo, Colibrí y Oruga están hechos. El 1-ene-2027 pidió las cuentas y el trabajo en equipo: hechos, por revisar.** En la portada desde el 31-dic-2026, a pedido suyo.
 
 ## La idea
 
@@ -28,6 +28,16 @@ El profesor programó una vez un humanoide al que se le guardaba la posición y 
 
 Después viene el modo libre: bailes, rutinas, caminar.
 
+## En equipo
+
+Cada robot tiene sus posiciones y su programa, y todos empiezan a la vez. Se hablan con «avisar a» y «esperar el aviso de». Cada corrida demoran distinto, por eso no sirve esperar unos segundos fijos.
+
+| # | Reto | Qué se aprende |
+|---|---|---|
+| 1 | El relevo: Colibrí y Rodo | avisar y esperar; dejar libre el lugar antes de avisar |
+| 2 | La puerta cerrada: Oruga y Rodo | cada uno hace lo que el otro no puede |
+| 3 | La cadena: Rodo, Colibrí y el Humanoide | tres programas que dependen uno del otro |
+
 ## Qué es real y qué está simplificado
 
 - Los servos van de 0 a 180 grados y no pasan de 300 grados por segundo. El código Arduino usa la placa PCA9685, que maneja 16.
@@ -37,8 +47,6 @@ Después viene el modo libre: bailes, rutinas, caminar.
 
 ## Por decidir
 
-1. **Que trabajen juntos** (idea del profesor para el futuro): por ejemplo, Colibrí baja el paquete, Rodo lo lleva y el Humanoide lo recibe, con avisos entre ellos.
-2. Mover con la mano y por computadora están juntos. ¿Se quedan así?
-3. Guardar en las cuentas y salir en el panel, como los demás juegos.
-4. Un concurso de bailes o rutinas entre grupos.
-5. Conectar un robot de verdad con servos.
+1. Mover con la mano y por computadora están juntos. ¿Se quedan así?
+2. Un concurso de bailes o rutinas entre grupos.
+3. Conectar un robot de verdad con servos.
