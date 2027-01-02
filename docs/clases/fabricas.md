@@ -1,6 +1,6 @@
 # Fábricas 3D: qué necesita saber el alumno y qué aprende en cada zona
 
-Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 2027: 10 fábricas, 38 zonas y 159 actividades. No trae respuestas.
+Para preparar tus clases. Sale de los ejercicios del juego al 2 de enero de 2027: 10 fábricas, 38 zonas y 160 actividades. No trae respuestas.
 
 ## Cómo está armado
 
@@ -20,12 +20,10 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
 ## Lo que más conviene preparar (OJO)
 
 1. **Los proyectos para armar la línea son opcionales.** Son 11. Un alumno puede pasar todas las zonas sin armar ninguna. Si quieres que todos lo hagan, pídelo tú.
-2. **El brazo del café no sirve desde la fábrica de helados.** Ahí la pinza se avería si se cierra sin nada. En «Del estante al camión», «Gavetas para la tienda» y «Proyecto final: el hotel» el texto dice o da a entender que sirve, y confunde. No cierra el paso: casi siempre llega ya puesto el de helados, zona 2, que sí sirve. Si alguien se traba ahí, mira si copió el del café.
-3. **«Esperar hasta que»** se usa en chocolate, zona 2, y se explica en café, zona 3.
-4. **Un «repetir» dentro de otro** es obligatorio en café, zona 2, donde solo lo dice la pista. Como tema aparece en carros, zona 1.
-5. **«Repetir hasta que»** se usa en jugos, zona 3, y se explica en helados, zona 3.
-6. **El repartidor y el brazo empacador** se enseñan solo en actividades opcionales. **El ventilador** se pide en carros, zona 4, sin enseñarse antes.
-7. **Matemática que el juego da por sabida:** ángulos (helados, zona 1), negativos (helados, zona 4), multiplicar por un negativo (juguetes, zona 3) y dividir 360 (rosas, zona 2).
+2. **El brazo del café no sirve desde la fábrica de helados.** Ahí la pinza se avería si se cierra sin nada. Casi siempre llega ya puesto el de helados, zona 2, que sí sirve. Si alguien se traba, mira si copió el del café.
+3. **Tres bloques se explican en una sola frase, justo cuando se usan:** «esperar hasta que» (chocolate, zona 2), un «repetir» dentro de otro (café, zona 2) y «repetir hasta que» (jugos, zona 3). Un ejemplo tuyo en la pizarra ayuda mucho.
+4. **El brazo empacador** se enseña solo en una actividad opcional de chocolate, zona 2. **Poner tú un repartidor**, solo en la opcional de chocolate, zona 1.
+5. **Matemática que el juego da por sabida:** ángulos (helados, zona 1), negativos (helados, zona 4), multiplicar por un negativo (juguetes, zona 3) y dividir 360 (rosas, zona 2).
 
 # Fábrica 1: chocolate
 
@@ -59,7 +57,7 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «Dos órdenes en un repetir», «La línea completa» (para armar).
 - **Cómo saber que lo logró:** explica qué va dentro de «repetir» y qué va afuera. Hace lo mismo con menos bloques.
 - **Dónde se traban:** dejan afuera un bloque que debía repetirse, o ponen la noria más rápido que la máquina más lenta.
-- **OJO:** «esperar hasta que» con el termómetro se usa aquí, en una obligatoria (El secreto del brillo), y recién se explica con calma en café, zona 3. Conviene mostrar antes qué es un sensor. Además, el brazo empacador se enseña en una opcional y el proyecto para armar lo necesita.
+- **OJO:** «esperar hasta que» con el termómetro se usa aquí, en una obligatoria (El secreto del brillo), con una explicación corta. Con más calma se ve en café, zona 3. Conviene mostrar antes qué es un sensor. Además, el brazo empacador se enseña en una opcional y el proyecto para armar lo necesita.
 
 # Fábrica 2: café
 
@@ -93,7 +91,7 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «La válvula se cansa», «La línea económica».
 - **Cómo saber que lo logró:** mira el monitor y predice cuánto valdrá x en la vuelta siguiente. Dice dónde vuelve a empezar x.
 - **Dónde se traban:** olvidan sumar, suman afuera del «repetir», o no regresan x al comienzo de la fila.
-- **OJO:** «Siempre el mismo puesto» enseña a usar la variable, pero «De 49 bloques a 15», obligatoria, ya pide un «repetir» dentro de otro. Aquí solo lo dice la pista; como tema aparece recién en carros, zona 1. Dibuja en la pizarra las filas y las columnas antes de esta actividad.
+- **OJO:** «Siempre el mismo puesto» enseña a usar la variable, pero «De 49 bloques a 15», obligatoria, ya pide un «repetir» dentro de otro. El juego lo explica en una frase. Dibuja en la pizarra las filas y las columnas antes de esta actividad.
 
 ## Zona 3: La fábrica siente
 
@@ -160,7 +158,7 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «Alguien cruza el camino», «Contra el reloj».
 - **Cómo saber que lo logró:** con el dedo sobre la línea, dice qué rueda frena cuando el sensor izquierdo ve negro.
 - **Dónde se traban:** giran hacia el lado contrario, o no se dan cuenta de que al regresar también hay que seguir la línea.
-- **OJO:** «repetir hasta que» llega ya puesto y nadie explica en qué se diferencia de «repetir» y de «esperar hasta que»; en «Seguidor de línea», obligatoria, hay que llenarlo. La explicación clara viene en helados, zona 3. Conviene comparar los tres bloques antes de entrar.
+- **OJO:** «repetir hasta que» se explica en una frase de la primera actividad, y en la segunda ya hay que llenarlo. Conviene comparar antes «repetir», «esperar hasta que» y «repetir hasta que».
 
 ## Zona 4: Tu kit manda
 
@@ -306,11 +304,11 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - si (jugos, zona 1)
   - en la opcional: repetir dentro de repetir (café, zona 2)
 - **Aprende:** listas: muchos datos con un solo nombre, y un número que dice qué lugar mirar.
-  - Bloques y máquinas: leer la hoja en el lugar n, pintar de un color. Pintadora y ventanilla de pedidos.
-  - Del proceso real: se produce según el pedido de cada cliente.
+  - Bloques y máquinas: leer la hoja en el lugar n, pintar de un color, secar. Pintadora, ventanilla de pedidos, ventilador y repartidor.
+  - Del proceso real: se produce según el pedido de cada cliente. Si una máquina es lenta, se ponen dos.
 - **Practica otra vez:** variables, sumar y si.
-- **Actividades:** 4.
-  - Obligatorias (2): «Leer una lista», «Pintadora desde cero».
+- **Actividades:** 5.
+  - Obligatorias (3): «Leer una lista», «Pintadora desde cero», «Recién pintado».
   - Opcionales (2): «Todos los rojos primero», «Cada color, su figura».
 - **Cómo saber que lo logró:** mirando la hoja, dice qué color sale cuando n vale 7. Explica qué hacer después del último lugar.
 - **Dónde se traban:** miran siempre el mismo lugar, o se pasan del final de la lista.
@@ -432,7 +430,7 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (3): «Proyecto final: el gran embarque» (para armar), «Caja de seis, con motores» (avanzado), «La fábrica motor por motor» (avanzado).
 - **Cómo saber que lo logró:** prueba los módulos uno por uno, en orden, en vez de cambiar todo.
 - **Dónde se traban:** arreglan la máquina donde se ve el problema y no la que lo causa.
-- **OJO:** en «Del estante al camión», obligatoria, el texto da a entender que sirve el brazo del café. Lo probé y se avería: le falta revisar si hay algo antes de agarrar. Casi siempre llega ya puesto el de helados, zona 2, que sí sirve.
+- **OJO:** en «Del estante al camión», obligatoria, el brazo del café se avería: le falta revisar si hay algo antes de agarrar. Casi siempre llega ya puesto el de helados, zona 2, que sí sirve.
 
 # Fábrica 7: leche
 
@@ -498,7 +496,6 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «Gavetas para la tienda», «Proyecto final: la cadena de frío» (para armar).
 - **Cómo saber que lo logró:** lee una avería y dice en qué máquina empezó el problema.
 - **Dónde se traban:** cambian la máquina que se averió y no la que le mandó leche mala.
-- **OJO:** la pista de «Gavetas para la tienda», opcional, dice que el brazo es el de la fábrica de café. Lo probé y se avería: tiene que revisar antes de agarrar. Casi siempre llega ya puesto el de helados, zona 2, que sí sirve.
 
 # Fábrica 8: rosas
 
@@ -599,7 +596,6 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «Diseño propio», «Proyecto final: el hotel» (para armar).
 - **Cómo saber que lo logró:** dice qué máquina espera a cuál y por qué.
 - **Dónde se traban:** culpan al arca cuando la pieza ya venía mal de la sopladora.
-- **OJO:** la pista del proyecto para armar dice que el brazo es el de la fábrica de café. Lo probé y se avería: tiene que revisar antes de agarrar. Casi siempre llega ya puesto el de helados, zona 2, que sí sirve.
 
 # Fábrica 10: carros
 
@@ -665,7 +661,6 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
   - Opcionales (2): «Colores por pedido», «Proyecto final: del acero a la calle» (para armar).
 - **Cómo saber que lo logró:** explica qué máquina marca el ritmo de toda la línea.
 - **Dónde se traban:** prueban toda la línea a la vez, en vez de un módulo a la vez.
-- **OJO:** el ventilador se usa aquí por primera vez y ninguna actividad lo enseña. En «Tu planta de carros», obligatoria, llega sin programa. Muéstralo antes: «¿Qué módulo falla?» lo trae ya programado.
 
 ## Resumen
 
@@ -687,7 +682,7 @@ Para preparar tus clases. Sale de los ejercicios publicados al 2 de enero de 202
 | Helados, zona 5: Helados de Salcedo | repetir | recetas por capas y cantidades | 4 (2 obligatorias) |
 | Helados, zona 6: La fábrica automática | y, o; variables; kit | señales entre máquinas | 5 (3 obligatorias) |
 | Juguetes, zona 1: Dibujar el corte | repetir, negativos, plano x y | avanzar desde donde estás | 5 (3 obligatorias) |
-| Juguetes, zona 2: La hoja de pedidos | variables, si | listas | 4 (2 obligatorias) |
+| Juguetes, zona 2: La hoja de pedidos | variables, si | listas | 5 (3 obligatorias) |
 | Juguetes, zona 3: La temperatura justa | repetir hasta que, variables, negativos | corregir con una cuenta | 4 (2 obligatorias) |
 | Juguetes, zona 4: La fábrica inteligente | lo de toda la fábrica | unir máquinas y encontrar la falla | 5 (3 obligatorias) |
 | Enlatados, zona 1: El almacén | repetir dentro de repetir, variables | un módulo completo; avanzado: pines | 5 (2 obligatorias) |
