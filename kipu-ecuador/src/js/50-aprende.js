@@ -1,5 +1,5 @@
 "use strict";
-// Aprende de cada provincia: ideas con dibujos, un simulador y tres preguntas. Los bloques de ejemplo nunca son la solución de un nivel.
+// Aprende de cada provincia: ideas con dibujos, un simulador y un test. Los bloques de ejemplo nunca son la solución de un nivel.
 let AP=null;
 const bloques=(...l)=>`<div class="mini">${l.map(([k,t])=>`<div class="bl" style="--k:var(--${k})"><div class="hd">${t}</div></div>`).join('')}</div>`;
 const repe=(n,...l)=>`<div class="mini"><div class="bl box" style="--k:var(--ctl)"><div class="hd">repetir <b>${n}</b> veces</div><div class="in"><div class="list">${l.map(([k,t])=>`<div class="bl" style="--k:var(--${k})"><div class="hd">${t}</div></div>`).join('')}</div></div><div class="ft"></div></div></div>`;
@@ -54,7 +54,7 @@ const cara3=i=>`<img alt="" src="${CARITA[quien(i).id]||''}">`,vin=v=>`<div clas
  rep2=(t,...l)=>`<div class="bl box" style="--k:var(--ctl)"><div class="hd">${t}</div><div class="in"><div class="list">${l.join('')}</div></div><div class="ft"></div></div>`,blo=(k,t)=>`<div class="bl" style="--k:var(--${k})"><div class="hd">${t}</div></div>`,gor=(k,t,...l)=>`<div class="bl hat" style="--k:var(--${k})"><div class="hd">${t}</div><div class="list">${l.join('')}</div></div>`,pila=(...l)=>`<div class="mini">${l.join('')}</div>`,lado=(...l)=>`<div class="lado">${l.join('')}</div>`,
  // «si / si no» con bloques de cualquier clase adentro: sirve para mostrar una pregunta dentro de otra
  sino=(p,a,b)=>`<div class="bl box" style="--k:var(--ctl)"><div class="hd">si <b>${p}</b></div><div class="in"><div class="list">${a}</div></div><div class="mid">si no</div><div class="in"><div class="list">${b}</div></div><div class="ft"></div></div>`;
-// Cada lección: t título, p la pregunta que responde, ideas [nombre, explicación, en la vida, en el juego, bloques, nota], un simulador, tres preguntas y el nivel al que lleva
+// Cada lección: t título, p la pregunta que responde, ideas [nombre, explicación, en la vida, en el juego, bloques, nota], un simulador, el test y el nivel al que lleva
 const LECCION=(()=>{const au=LECCION_AUTO(),de=id=>({pru:()=>au[id].html,inicio:au[id].inicio});return{
 carchi:{t:'Teclas, orden y números',p:'¿Qué hace mi personaje cuando aprieto una tecla?',ir:'c1',ideas:()=>[
  ['Evento','Un programa empieza cuando <b>pasa algo</b>. Eso que pasa se llama <b>evento</b>.',[['🔔','Alguien toca el timbre'],['🚪','Abres la puerta']],[['⌨️','Aprietas la tecla Q'],['K','Kipu camina']],pila(gor('ev','al presionar <b>Q</b>',blo('mov','mover <b>derecha 2</b>'))),'El bloque amarillo es el evento. Lo que va pegado debajo es lo que hace el personaje.'],
@@ -68,7 +68,8 @@ carchi:{t:'Teclas, orden y números',p:'¿Qué hace mi personaje cuando aprieto 
  preg:[
  {q:'Programaste «al presionar D → mover derecha 5». Nadie aprieta D. ¿Qué hace tu personaje?',o:['Se mueve a la derecha','Nada: espera el evento','Se mueve más lento'],b:1,r:'El programa de una tecla empieza solo cuando pasa su evento.'},
  {q:'Tu personaje salta con fuerza 3 y no llega al escalón. ¿Qué cambias primero?',o:['La tecla','El número','El color del bloque'],b:1,r:'La tecla sí funciona, porque el personaje saltó. Lo que falta es fuerza, y eso lo dice el número.'},
- {q:'Quieres que una sola tecla haga saltar y recoger. ¿Cómo lo armas?',o:['Los dos bloques debajo del mismo «al presionar»','No se puede: una tecla hace una cosa','Aprietas la tecla dos veces'],b:0,r:'Debajo de un evento caben varios bloques, y corren en orden.'}]},
+ {q:'Quieres que una sola tecla haga saltar y recoger. ¿Cómo lo armas?',o:['Los dos bloques debajo del mismo «al presionar»','No se puede: una tecla hace una cosa','Aprietas la tecla dos veces'],b:0,r:'Debajo de un evento caben varios bloques, y corren en orden.'},
+ {q:'Tienes 2 teclas y 3 acciones: caminar, aplaudir y cantar. ¿Qué haces?',o:['Dejar una acción sin programar','Poner aplaudir y cantar en la misma tecla','Apretar dos veces la misma tecla'],b:1,r:'Debajo de un «al presionar» caben varias acciones.'}]},
 esmeraldas:{t:'Esperar y mensajes',p:'¿Cómo nos ponemos de acuerdo?',ir:'i1',ideas:()=>[
  ['Esperar','El programa se detiene unos segundos y después sigue. Sirve cuando <b>sabes</b> cuánto va a tardar algo.',[['🚌','El bus abre la puerta'],['⏳','Espera a que suban'],['🚪','La cierra']],[['S','Sisa prende la luz'],['⏳','Espera 2 segundos'],['🌙','La apaga']],pila(gor('ev','al presionar <b>Q</b>',blo('acc','prender luz'),blo('ctl','esperar <b>2</b> s'),blo('acc','apagar luz'))),'Sin «esperar», la luz se prende y se apaga tan rápido que nadie la ve.'],
  ['Mensaje','Uno <b>envía</b> una palabra. El otro la <b>recibe</b> y empieza su programa.',[['🥖','El pan sale del horno'],['📣','El panadero grita «¡listo!»'],['🙋','Vas por él']],[['K','Kipu llega y necesita ayuda'],['✉️','Envía «ayuda»'],['S','Sisa la recibe y va']],lado(pila(gor('ev','al presionar <b>Q</b>',blo('ev','enviar <b>«ayuda»</b>'))),pila(gor('ev','al recibir <b>«ayuda»</b>',blo('mov','mover <b>derecha 5</b>')))),'La palabra tiene que ser la misma en los dos programas.'],
@@ -104,7 +105,8 @@ chimborazo:{t:'Sensores, si y si no',p:'¿Cómo decide mi personaje?',ir:'k1',id
  preg:[
  {q:'Programa: si hay basura → recogerla; debajo, afuera: avanzar. No hay basura. ¿Qué hace tu personaje?',o:['Nada','Avanza','Recoge y avanza'],b:1,r:'La respuesta fue no, así que se salta «recoger». «Avanzar» está afuera y se hace siempre.'},
  {q:'Con «si… si no…», ¿cuántos de los dos caminos se hacen cada vez?',o:['Uno solo','Los dos, en orden','Depende del nivel'],b:0,r:'La respuesta es sí o es no. Se hace un solo camino.'},
- {q:'Sisa riega 10 plantas y cada una puede estar seca o húmeda. ¿Dónde va la pregunta?',o:['Una vez, antes de empezar','Al final, después de regar','Adentro de «repetir», en cada planta'],b:2,r:'Cada planta puede ser distinta: hay que preguntar en cada una.'}]},
+ {q:'Sisa riega 10 plantas y cada una puede estar seca o húmeda. ¿Dónde va la pregunta?',o:['Una vez, antes de empezar','Al final, después de regar','Adentro de «repetir», en cada planta'],b:2,r:'Cada planta puede ser distinta: hay que preguntar en cada una.'},
+ {q:'Si llueve → paraguas; si no → si hace sol → gorra; si no → salir así nomás. Hoy llueve y también hace sol. ¿Qué llevas?',o:['Solo el paraguas','Solo la gorra','Las dos cosas'],b:0,r:'La primera respuesta ya es sí. La pregunta del «si no» ni siquiera se hace.'}]},
 tungurahua:{t:'Y, o, no',p:'¿Y si tengo que revisar dos cosas?',ir:'t1',ideas:()=>[
  ['Y','Dice que sí solo cuando <b>las dos</b> cosas se cumplen.',[['🎟️','Tengo entrada'],'y',['🕒','Llegué a la hora'],['🍿','Entro al cine']],[['🔋','Hay pila'],'y',['📶','Hay señal'],['S','Sisa avanza']],pila(rep2('si <b>tengo entrada</b> y <b>es la hora</b>',blo('acc','entrar al cine'))),'Si falta una de las dos, no.'],
  ['O','Dice que sí cuando se cumple <b>al menos una</b>.',[['🤒','Estoy enferma'],'o',['🎉','Es feriado'],['🏠','Me quedo en casa']],[['🌋','Hay humo'],'o',['🔥','Hay calor'],['K','Kipu se detiene']],pila(rep2('si <b>hay humo</b> o <b>hay calor</b>',blo('acc','sonar la alarma'))),'Si se cumplen las dos, también es sí.'],
@@ -115,7 +117,8 @@ tungurahua:{t:'Y, o, no',p:'¿Y si tengo que revisar dos cosas?',ir:'t1',ideas:(
  preg:[
  {q:'La alarma suena si «hay humo o hay mucho calor». Hay humo, pero no hace calor. ¿Suena?',o:['No, falta el calor','Sí','Solo a veces'],b:1,r:'Con «o» basta una de las dos.'},
  {q:'El ascensor sube si «la puerta está cerrada y no hay sobrepeso». La puerta está cerrada y hay sobrepeso. ¿Sube?',o:['Sí','No'],b:1,r:'Hay sobrepeso, así que «no hay sobrepeso» es falso. Con «y» tienen que cumplirse las dos.'},
- {q:'¿Qué hace «esperar hasta que llegue el bus»?',o:['Espera un segundo','Pregunta una vez y sigue','Se queda ahí hasta que la respuesta sea sí'],b:2,r:'Pregunta una y otra vez. No hace falta saber cuánto va a tardar.'}]},
+ {q:'¿Qué hace «esperar hasta que llegue el bus»?',o:['Espera un segundo','Pregunta una vez y sigue','Se queda ahí hasta que la respuesta sea sí'],b:2,r:'Pregunta una y otra vez. No hace falta saber cuánto va a tardar.'},
+ {q:'«Si la fila es menor que 10 → entrar». Hay 10 personas en la fila. ¿Entras?',o:['Sí','No','Solo a veces'],b:1,r:'10 no es menor que 10. Con 9 personas sí entrarías.'}]},
 sucumbios:{t:'Repetir hasta que',p:'¿Y si no sé cuántas veces?',ir:'n1',ideas:()=>[
  ['Todo automático','En este mundo no hay teclas. Pulsan <b>Jugar</b> y los dos programas corren solos.',[['🚦','El semáforo'],['🤖','Trabaja solo: nadie lo maneja']],[['▶️','Pulsan Jugar'],['K','Una acción por turno'],['S','Una acción por turno']],pila(gor('ev','al empezar',blo('mov','avanzar <b>2</b>'))),'La línea de turnos, debajo del juego, muestra qué hizo cada uno.'],
  ['Girar','La izquierda y la derecha son <b>las del personaje</b>, no las de la pantalla. Girar cambia hacia dónde mira, pero <b>no avanza</b>.',[['🚕','«Gire a la derecha»'],['🧭','Es la derecha del chofer'],['🛣️','Después sigue de frente']],[['K','Kipu mira al frente'],['↪️','Gira: sigue en la misma casilla'],['👣','Ahora avanza hacia el otro lado']],pila(blo('mov','girar derecha'),blo('mov','avanzar <b>1</b>')),'Truco: párate, mira hacia donde mira tu personaje y gira con él.'],
@@ -125,7 +128,8 @@ sucumbios:{t:'Repetir hasta que',p:'¿Y si no sé cuántas veces?',ir:'n1',ideas
  preg:[
  {q:'¿Cuándo conviene «repetir hasta que» en lugar de «repetir 5 veces»?',o:['Cuando quiero ir más rápido','Cuando no sé cuántas veces hacen falta','Siempre'],b:1,r:'Si ya sabes el número, «repetir» con número es más claro.'},
  {q:'«Repetir hasta que hay pared → avanzar». Kipu ya está frente a una pared. ¿Qué hace?',o:['Avanza una vez y choca','No avanza: la respuesta ya es sí','Gira'],b:1,r:'Primero pregunta y después, si hace falta, repite.'},
- {q:'«Repetir hasta que estoy en mi base → esperar 1». ¿Qué pasa?',o:['Llega a la base esperando','Se queda esperando para siempre','Avanza solo'],b:1,r:'Esperar no lo acerca a la base, así que la respuesta nunca cambia.'}]},
+ {q:'«Repetir hasta que estoy en mi base → esperar 1». ¿Qué pasa?',o:['Llega a la base esperando','Se queda esperando para siempre','Avanza solo'],b:1,r:'Esperar no lo acerca a la base, así que la respuesta nunca cambia.'},
+ {q:'Tu personaje está en una casilla y hace «girar izquierda». ¿Dónde queda?',o:['Una casilla a la izquierda','Una casilla más adelante','En la misma casilla, mirando a otro lado'],b:2,r:'Girar solo cambia hacia dónde mira. Para moverse necesita «avanzar».'}]},
 pastaza:{t:'Repetir dentro de repetir',p:'¿Qué hago si se repite un grupo que ya se repite?',ir:'h1',ideas:()=>[
  ['Un grupo que tiene grupos','Por cada vuelta de <b>afuera</b> se hacen <b>todas</b> las de adentro.',[['📅','5 días de clases'],'×',['🕐','7 horas cada día'],'=',['📚','35 horas']],[['🌳','2 árboles'],'×',['🐒','3 saltos en cada uno'],'=',['K','6 saltos']],pila(rep2('repetir <b>2</b> veces',rep2('repetir <b>3</b> veces',blo('acc','aplaudir')),blo('acc','saltar'))),'Suena: 👏👏👏 salto, 👏👏👏 salto.'],
  ['¿Qué va en cada uno?','Busca primero <b>lo más pequeño</b> que se repite: eso va adentro. Lo que pasa <b>una vez por grupo</b> va en el de afuera.',[['🧱','Pones ladrillos en la fila'],['↩️','Al terminar la fila, subes'],['🏠','Repites la fila']],[['👣','Avanza por un lado'],['↪️','En la esquina gira'],['🟦','Repite el lado']],pila(rep2('por cada <b>grupo</b>',rep2('por cada <b>cosa pequeña</b>',blo('acc','hacerla')),blo('acc','lo que cierra el grupo'))),''],
@@ -134,7 +138,8 @@ pastaza:{t:'Repetir dentro de repetir',p:'¿Qué hago si se repite un grupo que 
  preg:[
  {q:'«Repetir 3 → (repetir 2 → aplaudir), saltar». ¿Cuántos saltos hay?',o:['6','3','1'],b:1,r:'Saltar está en el de afuera: una vez por cada vuelta grande.'},
  {q:'¿Y cuántos aplausos?',o:['5','6','2'],b:1,r:'Son 3 grupos de 2.'},
- {q:'Kipu dibuja un cuadrado: avanza varias casillas y gira en cada esquina. ¿Dónde va «girar»?',o:['Dentro del repetir pequeño','Después del pequeño, dentro del grande','Afuera de los dos'],b:1,r:'Si girara en cada casilla, daría vueltas en el mismo sitio.'}]},
+ {q:'Kipu dibuja un cuadrado: avanza varias casillas y gira en cada esquina. ¿Dónde va «girar»?',o:['Dentro del repetir pequeño','Después del pequeño, dentro del grande','Afuera de los dos'],b:1,r:'Si girara en cada casilla, daría vueltas en el mismo sitio.'},
+ {q:'Repetir 2 → repetir 2 → repetir 5 → dar un aplauso. ¿Cuántos aplausos son?',o:['9','20','10'],b:1,r:'Son 2 × 2 × 5. Se multiplican, no se suman.'}]},
 morona:{t:'Variables y cuentas',p:'¿Cómo recuerdo un número?',ir:'a1',ideas:()=>[
  ['Variable','Es una <b>caja con nombre</b> que guarda un número para usarlo después.',[['⚽','¡Gol!'],['🔢','El marcador guarda: goles 1']],[['🪧','Kipu lee 4 en el letrero'],['📦','Lo guarda en «caja»'],['🔐','Lejos, todavía lo recuerda']],pila(blo('dat','poner <b>goles</b> en <b>0</b>')),'En la caja cabe un solo número a la vez.'],
  ['Poner o sumar','<b>Poner</b> borra lo que había. <b>Sumar</b> agrega a lo que ya había.',[['🐷','Alcancía con 5'],'+ 2',['🐷','Alcancía con 7']],[['📦','caja vale 5'],'poner 2',['📦','caja vale 2']],lado(pila(blo('dat','sumar a <b>goles</b> <b>1</b>')),pila(blo('dat','poner <b>goles</b> en <b>1</b>'))),'Para contar se usa «sumar».'],
@@ -145,7 +150,9 @@ morona:{t:'Variables y cuentas',p:'¿Cómo recuerdo un número?',ir:'a1',ideas:(
  preg:[
  {q:'Poner [edad] en 10. Poner [edad] en 15. ¿Cuánto vale edad?',o:['25','15','10'],b:1,r:'«Poner» borra lo anterior. En la caja cabe un solo número.'},
  {q:'Kipu lee un letrero, avanza 3 y ahí necesita el número. ¿Qué debió hacer?',o:['Leerlo otra vez desde lejos','Guardarlo en una variable antes de avanzar','Adivinarlo'],b:1,r:'Fuera del letrero ya no lo ve. La variable lo recuerda.'},
- {q:'Para contar pasos, ¿qué se pone junto a cada «avanzar»?',o:['poner cuenta en 1','sumar a cuenta 1','enviar 1'],b:1,r:'Con «poner» la cuenta siempre quedaría en 1.'}]},
+ {q:'Para contar pasos, ¿qué se pone junto a cada «avanzar»?',o:['poner cuenta en 1','sumar a cuenta 1','enviar 1'],b:1,r:'Con «poner» la cuenta siempre quedaría en 1.'},
+ {q:'Poner [panes] en 4 × 5. Poner [quedan] en panes − 6. ¿Cuánto vale quedan?',o:['14','20','26'],b:0,r:'Primero 4 × 5 da 20. Después 20 − 6 da 14.'},
+ {q:'ahorro empieza en 0. «Repetir hasta que ahorro mayor que 6 → sumar a ahorro 3». ¿Cuánto vale al final?',o:['6','7','9'],b:2,r:'Va 3, 6, 9. Con 6 todavía no termina: 6 no es mayor que 6.'}]},
 eloro:{t:'Funciones',p:'¿Cómo le pongo nombre a varios bloques?',ir:'g1',ideas:()=>[
  ['Función','Es una <b>receta con nombre</b>. La defines una vez y la usas cuando quieras.',[['🍚','«Haz el arroz»'],['📋','Lavar, medir, hervir y tapar']],[['K','«hacer saludar»'],['📋','Levantar la mano y decir hola']],lado(pila(gor('fn','definir <b>saludar</b>',blo('acc','levantar la mano'),blo('acc','decir hola'))),pila(gor('ev','al empezar',blo('fn','hacer <b>saludar</b>'),blo('mov','avanzar <b>4</b>'),blo('fn','hacer <b>saludar</b>')))),'Definir no hace nada todavía: la receta corre cuando la llamas con «hacer».'],
  ['Receta con un número','Si casi todo es igual y solo cambia un número, ese número se llama <b>n</b>.',[['🍚','Arroz para 4'],'y',['🍚','Arroz para 10'],['📋','La misma receta']],[['🍌','torre(2): dos cajas'],'y',['🍌','torre(5): cinco cajas'],['📋','La misma función']],pila(gor('fn','definir <b>saludar</b> con <b>n</b>',rep2('repetir <b>n</b> veces',blo('acc','decir hola')))),'Al llamarla dices cuánto vale n esta vez.'],
@@ -155,7 +162,9 @@ eloro:{t:'Funciones',p:'¿Cómo le pongo nombre a varios bloques?',ir:'g1',ideas
  preg:[
  {q:'Definiste «saludar», pero nadie la llama. ¿Qué hace tu personaje?',o:['Saluda una vez','Nada','Saluda para siempre'],b:1,r:'Definir es escribir la receta. Falta cocinarla.'},
  {q:'«Definir ida(n) → avanzar n, girar». Llamas a ida(3) y después a ida(5). ¿Cuánto avanza en total?',o:['3','8','n'],b:1,r:'En la primera n vale 3 y en la segunda, 5.'},
- {q:'¿Cuándo conviene una función y no «repetir»?',o:['Cuando el mismo grupo aparece en partes separadas del programa','Cuando se hace seguido, igual, muchas veces','Nunca'],b:0,r:'«Repetir» sirve si es seguido. La función sirve en cualquier parte.'}]},
+ {q:'¿Cuándo conviene una función y no «repetir»?',o:['Cuando el mismo grupo aparece en partes separadas del programa','Cuando se hace seguido, igual, muchas veces','Nunca'],b:0,r:'«Repetir» sirve si es seguido. La función sirve en cualquier parte.'},
+ {q:'«fiesta» hace «saludar» y después bailar. Tu programa solo dice «hacer fiesta». ¿Qué se ve?',o:['Solo baila','Saluda y baila','Nada, porque nadie llamó a «saludar»'],b:1,r:'«fiesta» llama a «saludar» por ti.'},
+ {q:'clientes empieza en 0. «Al recibir timbre → sumar a clientes 1». Llegan 4 avisos. ¿Cuánto vale clientes?',o:['1','0','4'],b:2,r:'El programa corre 4 veces y la variable conserva su número.'}]},
 manabi:{t:'Listas',p:'¿Cómo recuerdo muchos números?',ir:'m1',ideas:()=>[
  ['Lista','Guarda <b>varios</b> números <b>en orden</b>. «Agregar» pone uno nuevo al final.',[['🛒','Lista de compras: pan, leche'],'+',['🧀','Agregas queso'],'=',['📝','pan, leche, queso']],[['🪧','Sisa lee 4, después 1'],['➕','Los agrega'],['📝','4, 1']],pila(blo('dat','agregar a la lista <b>4</b>'),blo('dat','agregar a la lista <b>1</b>')),'El orden importa: 4, 1 no es lo mismo que 1, 4.'],
  ['Por cada elemento','Repite lo de adentro <b>una vez por cada cosa</b> de la lista. «Elemento» es la que toca en esa vuelta.',[['📋','El profe pasa lista'],['🙋','Ana: ¡presente!'],['🙋‍♂️','Luis: ¡presente!']],[['1️⃣','Primera vuelta: elemento es 4'],['2️⃣','Segunda vuelta: elemento es 1']],pila(rep2('por cada <b>elemento</b>',blo('acc','tocar la campana <b>elemento</b> veces'))),'Con la lista 4, 1 suena 🔔🔔🔔🔔 y después 🔔.'],
@@ -165,7 +174,9 @@ manabi:{t:'Listas',p:'¿Cómo recuerdo muchos números?',ir:'m1',ideas:()=>[
  preg:[
  {q:'La lista tiene 5, 2. Agregas 9. ¿Cómo queda?',o:['9, 5, 2','5, 2, 9','5, 9'],b:1,r:'«Agregar» pone al final.'},
  {q:'La lista tiene 6 elementos. ¿Cuántas vueltas da «por cada elemento»?',o:['1','6','Depende de los números'],b:1,r:'Una por elemento, sin importar cuánto vale cada uno.'},
- {q:'El orden de unos colores importa y son muchos. ¿Qué usas?',o:['Una sola variable','Una lista','Una placa'],b:1,r:'Una variable guardaría solo el último.'}]},
+ {q:'El orden de unos colores importa y son muchos. ¿Qué usas?',o:['Una sola variable','Una lista','Una placa'],b:1,r:'Una variable guardaría solo el último.'},
+ {q:'La lista es 8, 2, 5. ¿Cuál es la cantidad de la lista?',o:['3','15','5'],b:0,r:'Son tres números guardados. 15 es la suma y 5 es el último.'},
+ {q:'La lista es 6, 3. Haces «vaciar lista» y después «agregar 9». ¿Cómo queda?',o:['6, 3, 9','9','Sin nada'],b:1,r:'Vaciar borra todo. Después solo entra el 9.'}]},
 galapagos:{t:'Hacer un plan',p:'¿Por dónde empiezo si el problema es grande?',ir:'x1',ideas:()=>[
  ['Partir el problema','Un problema grande son <b>varios pequeños</b>. Antes de poner bloques, conversen.',[['🚌','Unos ven el bus'],'+',['🥪','Otros la comida'],'=',['🏖️','El paseo del curso']],[['K','Kipu trae la tortuga'],'+',['S','Sisa la lleva al nido'],'=',['🐢','Rescate completo']],'','Tres preguntas para el plan: ¿qué partes tiene? ¿quién hace cada una? ¿cuándo se avisan?'],
  ['Tu caja de herramientas','Ya conocen seis. Elijan la que calce con cada parte.',[['🔨','Para clavar, el martillo'],'y',['🪛','Para atornillar, el destornillador']],[['🔁','Sé cuántas veces: repetir'],'y',['❓','No sé cuántas: hasta que']],lado(pila(blo('dat','<b>variable</b>: recordar un número'),blo('dat','<b>lista</b>: recordar varios')),pila(blo('fn','<b>función</b>: un grupo que uso en varias partes'),blo('ev','<b>mensaje</b>: ponernos de acuerdo'))),''],
@@ -175,7 +186,8 @@ galapagos:{t:'Hacer un plan',p:'¿Por dónde empiezo si el problema es grande?',
  preg:[
  {q:'El programa falla y tiene 20 bloques. ¿Qué hacen primero?',o:['Borrar todo','Ejecutar paso a paso para ver en qué turno falla','Cambiar números al azar'],b:1,r:'Primero se encuentra dónde falla. Después se corrige solo eso.'},
  {q:'Cada tortuga está a una distancia distinta y son varias. ¿Qué guarda esas distancias?',o:['Una lista','Una placa','Una sola variable'],b:0,r:'Son varios números y cada uno importa.'},
- {q:'¿Cuándo avisa Kipu que la plataforma está libre?',o:['Antes de llegar','Cuando ya dejó la carga y puede apartarse','Al empezar'],b:1,r:'Si avisa muy pronto, no habrá nada que tomar.'}]}}})();
+ {q:'¿Cuándo avisa Kipu que la plataforma está libre?',o:['Antes de llegar','Cuando ya dejó la carga y puede apartarse','Al empezar'],b:1,r:'Si avisa muy pronto, no habrá nada que tomar.'},
+ {q:'Tu personaje busca una mochila casilla por casilla. ¿Qué pregunta le avisa que la encontró?',o:['¿Estoy en el destino?','¿Hay pared adelante?','¿Hay algo aquí?'],b:2,r:'«Estoy en el destino» sirve después, para saber dónde dejarla.'}]}}})();
 // ---------- pantalla: la lista de lecciones a la izquierda y cuatro pestañas, igual que en Code Island
 const PEST=[['en','libro','Entiende'],['pr','bloque','Pruébalo'],['te','hoja','Test'],['ju','mando','Al juego']];
 function aprende(id,tab='en'){const Q=LECCION[id];AP={id,tab,idea:0,modo:'es',n:3,hist:[],resp:[]};vestir(id);$('apr').setAttribute('aria-label','Aprende: '+Q.t);$('apr').hidden=false;
