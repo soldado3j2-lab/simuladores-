@@ -81,6 +81,7 @@ const UNIDADES = [{
   concepto: "Un bucle dentro de otro", pregunta: "¿Qué es un bucle dentro de otro?",
   explica: "Un bucle puede ir <b>dentro de otro</b>. Como un reloj: el minutero da toda la vuelta (60 minutos) por cada hora que avanza. Aquí, por cada fila, el dron recorre todas sus parcelas.",
   aprende: [
+    { mapa: ["BMM"], bloques: ["avanzar", "recoger"], prog: ["avanzar", "recoger", "avanzar", "recoger"], texto: "Antes, un bloque nuevo: <b>recoger</b> guarda lo que ya está maduro. Primero el dron llega y después recoge. Toca <b>Iniciar</b> y mira los tomates." },
     { mapa: ["BMMM", ".MMM"], bloques: ["avanzar", "fila", "recoger", "rep"], prog: [[2, [3, "avanzar", "recoger"], "fila"]], texto: "El bucle de adentro recorre <b>una fila</b>. El de afuera lo repite <b>en cada fila</b>. Toca <b>Iniciar</b> y mira cuál se ilumina." },
     { mapa: ["BMMM", ".MMM", ".MMM"], bloques: ["avanzar", "fila", "recoger", "rep"], prog: [[1, [3, "avanzar", "recoger"], "fila"]], texto: "Aquí hay 3 filas, pero el programa solo hace una. ¿Cuál de los dos números hay que <b>cambiar</b>? Pruébalo.", reto: true },
     { mapa: ["BTTT", ".TTT"], bloques: ["avanzar", "fila", "sembrar", "rep"], prog: [[2, [3, "avanzar", "sembrar"], "fila"]], texto: "Lee el programa <b>sin correrlo</b>. ¿Cuántas veces va a sembrar en total?", opciones: ["3", "5", "6"], buena: 2, porque: "Siembra 3 veces en cada vuelta y da 2 vueltas: 2 × 3 = 6." },
@@ -96,7 +97,7 @@ const UNIDADES = [{
   concepto: "Leer un sensor", pregunta: "¿Qué es un sensor?",
   explica: "Un <b>sensor</b> le cuenta al Arduino cómo está el mundo, con un número. Como el termómetro cuando tienes fiebre. El de humedad da un número entre 0 y 1023: aquí, <b>mientras más alto, más seca está la tierra</b>.",
   aprende: [
-    { mapa: ["BHHH"], bloques: ["avanzar", "medir", "rep"], prog: ["avanzar", "medir"], texto: "El dron baja la sonda y el Arduino recibe un número. Toca <b>Iniciar</b> y búscalo en el <b>monitor serie</b>. Córrelo otra vez: el número cambia." },
+    { mapa: ["BHHH"], bloques: ["avanzar", "medir", "rep"], prog: ["avanzar", "medir"], texto: "El dron baja la sonda y el Arduino recibe un número. Toca <b>Iniciar</b> y búscalo en el <b>monitor serie</b>, la lista donde escribe la placa. Córrelo otra vez: cambia." },
     { mapa: ["BHHH"], bloques: ["avanzar", "medir", "rep"], prog: ["avanzar", "medir"], texto: "Agrega bloques para medir también las otras 2 plantas. Los números salen <b>en el mismo orden</b> en que mides.", reto: true },
     { mapa: ["BHH"], hs: [310, 890], bloques: ["avanzar", "medir", "rep"], prog: [[2, "avanzar", "medir"]], texto: "La primera planta va a marcar <b>310</b> y la segunda <b>890</b>. ¿Cuál tiene más sed?", opciones: ["La primera", "La segunda", "Igual"], buena: 1, porque: "En este sensor, mientras más alto el número, más seca está la tierra." },
   ],
@@ -223,6 +224,7 @@ const UNIDADES = [{
   explica: "Nadie escribe un programa grande de una sola vez. Se <b>parte en tareas</b>, se hace <b>una</b>, se prueba, y recién entonces se sigue con la otra. Si algo falla, sabes dónde buscar. Aquí hay un trabajo nuevo: el <b>secadero de cacao</b>. Si llueve (<b>más de 500</b>), el techo se cierra; si no, se abre para que entre el sol.",
   aprende: [
     { mapa: ["BSS"], lluvias: [820, 140], bloques: ["avanzar", "medirLluvia", "cerrar", "abrir", "rep", "sino"], prog: [[2, "avanzar", "medirLluvia", ["sino:lluvia>500", ["cerrar"], ["abrir"]]]], texto: "El cacao se seca al sol. El <b>sensor de lluvia</b> da un número: mientras más alto, más llueve. Un <b>servo</b> mueve el techo. Toca <b>Iniciar</b> y mira cuál se cierra." },
+    { mapa: ["BGV"], bloques: ["avanzar", "alimentar"], prog: ["avanzar", "alimentar"], texto: "Bloque nuevo: <b>dar comida</b> alimenta al animal que está donde llegó el dron. Las gallinas ya comen, pero la vaca se quedó esperando. Agrega lo que falta.", reto: true },
     { mapa: ["BDSG"], hs: [850], lluvias: [820], bloques: ["avanzar", "regar", "cerrar", "abrir", "alimentar", "si", "sino"], prog: ["avanzar", ["si:humedad>700", "regar"]], texto: "Aquí hay <b>3 tareas</b>: planta, secadero y gallinas. La primera ya está lista: <b>pruébala</b>. Después agrega la segunda y prueba otra vez. Al final, la tercera.", reto: true },
     { mapa: ["BDSG"], hs: [850], lluvias: [820], bloques: ["avanzar", "regar", "cerrar", "abrir", "alimentar", "si", "sino"], prog: ["avanzar", ["si:humedad<700", "regar"], "avanzar", ["sino:lluvia>500", ["cerrar"], ["abrir"]], "avanzar", "alimentar"], texto: "La planta marca <b>850</b> (tiene sed) y llueve con <b>820</b>. Lee el programa <b>sin correrlo</b>. ¿Qué tarea está mal?", opciones: ["El riego", "El techo", "La comida"], buena: 0, porque: "850 no es menos que 700, así que se salta el riego. Las otras dos tareas están bien: solo hay que tocar una." },
   ],

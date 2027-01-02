@@ -1,6 +1,6 @@
 # Granja de drones: guía para preparar las clases
 
-Sale de los niveles publicados el 2 de enero de 2027. No trae soluciones.
+Sale de los niveles del juego, con las pantallas agregadas el 2 de enero de 2027. No trae soluciones.
 
 ## Antes de empezar
 
@@ -25,19 +25,9 @@ Sale de los niveles publicados el 2 de enero de 2027. No trae soluciones.
 - Cuando no hay piezas que conectar, «Mi placa» usa el LED que ya viene en el Arduino.
 - Tiempo de clase por lección: **por medir**.
 
-**Los «OJO» más importantes** (en lo obligatorio, algo se usa sin haberse presentado en «Aprende»)
+**Los «OJO»**
 
-| Dónde | Qué aparece de golpe |
-|---|---|
-| Unidad 3, «Aprende» | «recoger» |
-| Unidad 4, «Aprende» | las palabras «monitor serie» |
-| Taller 12, un fácil | «esperar variable» |
-| Taller 15, un fácil y el medio | «encender dato», «apagar dato» y «brillo con dato» |
-| Taller 16, el medio | «marcar la hora» y «si ya pasaron» |
-| Unidad 12, desde «Aprende» | «dar comida» |
-| Selva, el medio | «recargar» |
-
-Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale una frase que dice qué hace.
+Todos los bloques de los ejercicios obligatorios se presentan antes en «Aprende». Lo que queda marcado con «OJO» es, sobre todo, de tres clases: bloques que solo salen en los retos opcionales, piezas que no vienen en el kit y cosas que vienen de afuera.
 
 ## Puesto 1: Órdenes
 
@@ -117,8 +107,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 ### Unidad 3. Un bucle dentro de otro
 
-> **OJO:** «Recoger» sale desde la primera pantalla y nadie lo presenta: hasta aquí solo estaba en retos opcionales. Conviene decirlo: recoger guarda lo que ya está maduro.
-
 **Necesita saber**
 
 - Repetir con número (Unidad 2).
@@ -127,7 +115,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 **Aprende**
 
 - **Bucle dentro de otro:** el de adentro recorre una fila y el de afuera repite las filas.
-- Bloque: «siguiente fila». En Arduino: un `for` dentro de otro `for`.
+- Bloques: «recoger», que guarda lo maduro, y «siguiente fila». En Arduino: un `for` dentro de otro `for`.
 
 **Practica otra vez**
 
@@ -136,7 +124,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 **Actividades**
 
-- «Aprende»: 3 pantallas, obligatorias.
+- «Aprende»: 4 pantallas, obligatorias.
 - Obligatorios (3): fáciles «Dos números» y «No cambia de fila»; medio «El campo completo».
 - Opcionales (2): difícil «Tres filas, tres corrales»; extremo «La gran jornada».
 - Placa de verdad: no hace falta. No usa piezas.
@@ -269,8 +257,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 ### Unidad 4. Leer un sensor
 
-> **OJO:** El «monitor serie» se nombra en la primera pantalla sin decir qué es. Conviene explicarlo: es la lista donde la placa escribe los números.
-
 **Necesita saber**
 
 - Secuencia y repetir (Unidades 1 y 2).
@@ -280,7 +266,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 - **Sensor:** le cuenta al Arduino cómo está el mundo con un número de 0 a 1023.
 - En el de humedad, más alto quiere decir más seco.
-- Leer números en el monitor serie.
+- Leer números en el monitor serie, la lista donde escribe la placa.
 - Bloque: «medir humedad» (`Serial.println(analogRead(A0))`).
 
 **Practica otra vez**
@@ -798,8 +784,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 ### Taller 12. Calcular
 
-> **OJO:** «Esperar variable» aparece por primera vez en un ejercicio fácil, que es obligatorio, y no sale en «Aprende».
->
 > **OJO:** El resto (`%`) se explica en el texto de la lección, pero solo se practica en el extremo. Quien hace lo obligatorio nunca lo usa.
 >
 > **OJO:** El difícil tiene resultados menores que 0. Los números negativos vienen de afuera.
@@ -824,7 +808,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 **Actividades**
 
-- «Aprende»: 4 pantallas, obligatorias.
+- «Aprende»: 5 pantallas, obligatorias.
 - Obligatorios (3): fáciles «Lámpara de noche» y «El faro lento»; medio «Una sube, otra baja».
 - Opcionales (2): difícil «Solo lo que falta»; extremo «Cada tercera caja».
 - Placa de verdad: no hace falta para pasar. Para armarlo: perilla (potenciómetro); LDR y resistencia de 10 kΩ; LED amarillo y verde (cada uno con resistencia de 220 Ω). En los opcionales, además: zumbador; LED rojo con resistencia de 220 Ω.
@@ -954,8 +938,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 ### Taller 15. Listas
 
-> **OJO:** «Aprende» solo muestra «sonar dato». «Encender dato» y «apagar dato» llegan en un fácil y «brillo con dato» en el medio: son obligatorios y no se presentaron antes. Funcionan igual, pero conviene mostrarlos.
->
 > **OJO:** «Esperar dato» aparece solo en el extremo.
 
 **Necesita saber**
@@ -978,7 +960,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 **Actividades**
 
-- «Aprende»: 4 pantallas, obligatorias.
+- «Aprende»: 6 pantallas, obligatorias.
 - Obligatorios (3): fáciles «Estrellita» y «Luces en fila»; medio «Lámpara de cuatro brillos».
 - Opcionales (2): difícil «Ida y vuelta»; extremo «Ritmo secreto».
 - Placa de verdad: no hace falta para pasar. Para armarlo: zumbador; botón 1; LED rojo, amarillo y verde (cada uno con resistencia de 220 Ω).
@@ -995,8 +977,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 - Recorrer la lista antes de guardarla.
 
 ### Taller 16. Tiempo sin parar
-
-> **OJO:** El medio, que es obligatorio, necesita «marcar la hora» y «si ya pasaron». «Aprende» no los muestra. Es el salto más grande que encontré: conviene hacer un ejemplo antes.
 
 **Necesita saber**
 
@@ -1017,7 +997,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 **Actividades**
 
-- «Aprende»: 4 pantallas, obligatorias.
+- «Aprende»: 6 pantallas, obligatorias.
 - Obligatorios (3): fáciles «Dos guiños» y «La boletería»; medio «Dos segundos más».
 - Opcionales (2): difícil «Se acaba el turno»; extremo «El dueño de la feria».
 - Placa de verdad: no hace falta para pasar. Para armarlo: botón 1; LED rojo, amarillo y verde (cada uno con resistencia de 220 Ω).
@@ -1115,8 +1095,6 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 ### Unidad 12. Proyecto final: planear y probar
 
-> **OJO:** «Dar comida» se vuelve obligatorio aquí, sin explicación: hasta ahora solo salía en retos opcionales.
->
 > **OJO:** El sensor de lluvia y el servo del techo son simulados: no vienen en el kit. La lluvia se puede probar con la perilla; el techo solo existe en el juego.
 
 **Necesita saber**
@@ -1128,7 +1106,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 - **Partir un trabajo grande en tareas** y probar una a la vez.
 - Leer el mensaje de error, arreglar una cosa y volver a probar.
-- Bloques: «medir lluvia», «cerrar techo» y «abrir techo» (`techo.write(…)`).
+- Bloques: «dar comida», «medir lluvia», «cerrar techo» y «abrir techo» (`techo.write(…)`).
 
 **Practica otra vez**
 
@@ -1137,7 +1115,7 @@ Ayuda para los que son bloques: una vez puesto en el programa, al tocarlo sale u
 
 **Actividades**
 
-- «Aprende»: 3 pantallas, obligatorias.
+- «Aprende»: 4 pantallas, obligatorias.
 - Obligatorios (3): fáciles «La tarea que falta» y «Dos errores»; medio «La granja automática».
 - Opcionales (2): difícil «Tres lotes, un plan»; extremo «La gran granja».
 - Placa de verdad: no hace falta para pasar. Para armarlo: sensor de humedad; sensor de lluvia (simulado); servo del techo (simulado). En los opcionales, además: display de 7 segmentos; sensor de nivel de agua; bomba (simulada); zumbador; un segundo Arduino.
@@ -1195,8 +1173,6 @@ Son tres lugares aparte de los 8 puestos y no cuentan para terminar el curso. La
 
 ### Selva. Coordenadas
 
-> **OJO:** «Recargar» es obligatorio en el medio y ninguna lección lo enseña: solo salía en retos opcionales. Llena la carga, y solo en la base o el campamento.
->
 > **OJO:** El sensor de sonido se presenta en una sola pantalla y después solo se usa en los opcionales.
 
 **Necesita saber**
@@ -1209,7 +1185,7 @@ Son tres lugares aparte de los 8 puestos y no cuentan para terminar el curso. La
 
 - **Coordenadas:** x es cuánto a la derecha, y cuánto hacia el fondo; primero va la x.
 - Dar a cada animal su comida y su cuidado.
-- Bloques: «ir a x, y», «tomar foto», «dar» y «cuidar».
+- Bloques: «ir a x, y», «tomar foto», «dar», «dar comida», «recargar» (solo en el campamento) y «cuidar».
 
 **Practica otra vez**
 
@@ -1218,7 +1194,7 @@ Son tres lugares aparte de los 8 puestos y no cuentan para terminar el curso. La
 
 **Actividades**
 
-- «Aprende»: 6 pantallas, obligatorias.
+- «Aprende»: 7 pantallas, obligatorias.
 - Obligatorios (3): fáciles «Tres fotos» y «Números cruzados»; medio «La ronda de comida».
 - Opcionales (2): difícil «¿Quién quiere jugar?»; extremo «El gran censo».
 - Placa de verdad: no hace falta para pasar. Lo obligatorio no usa piezas. En los opcionales: sensor de sonido; display de 7 segmentos.
@@ -1420,7 +1396,7 @@ No tienen ejercicios ni se califican. Sirven para practicar e inventar.
 |---|---|---|---|
 | Unidad 1. Secuencia | Nada de programación | Secuencia | 4 pantallas + 3 + 2 |
 | Unidad 2. Repetir | Secuencia (U1) | Repetir con número | 3 pantallas + 3 + 2 |
-| Unidad 3. Un bucle dentro de otro | Repetir (U2) | Un bucle dentro de otro | 3 pantallas + 3 + 2 |
+| Unidad 3. Un bucle dentro de otro | Repetir (U2) | Un bucle dentro de otro | 4 pantallas + 3 + 2 |
 | Taller 1. Una vez y por siempre | Secuencia (U1) | setup y loop | 4 pantallas + 3 + 2 |
 | Taller 2. Encender y esperar | setup y loop (T1); decimales | Esperar: delay | 4 pantallas + 3 + 2 |
 | Taller 3. Sonar | setup y loop (T1); esperar (T2) | Sonar: tone | 4 pantallas + 3 + 2 |
@@ -1438,17 +1414,17 @@ No tienen ejercicios ni se califican. Sirven para practicar e inventar.
 | Unidad 7. Y, o, no | Y, o, no (T9–T11); si… si no (U6) | Unir preguntas con el DHT11 | 4 pantallas + 3 + 2 |
 | Unidad 8. Repetir hasta que | Repetir (U2); preguntas (U5, T6) | Repetir hasta: while | 4 pantallas + 3 + 2 |
 | Unidad 9. Variables: guardar y contar | Si… si no (U6); filas (U3) | Variables | 4 pantallas + 3 + 2 |
-| Taller 12. Calcular | Variables (U9); brillo (T5); dividir | Calcular | 4 pantallas + 3 + 2 |
+| Taller 12. Calcular | Variables (U9); brillo (T5); dividir | Calcular | 5 pantallas + 3 + 2 |
 | Taller 13. Recordar un estado | Variables (U9); botón (T4) | Recordar un estado | 4 pantallas + 3 + 2 |
 | Taller 14. Mi propio bloque | setup y loop (T1); notas (T3); botón (T4) | Mi propio bloque: función | 4 pantallas + 3 + 2 |
 | Unidad 10. Mi bloque con número | Mi bloque (T14); filas (U3) | Función con número | 4 pantallas + 3 + 2 |
-| Taller 15. Listas | Variables (U9); notas (T3); brillo (T5) | Listas | 4 pantallas + 3 + 2 |
-| Taller 16. Tiempo sin parar | Esperar (T2); botón (T4); si (U5) | Tiempo sin parar: millis | 4 pantallas + 3 + 2 |
+| Taller 15. Listas | Variables (U9); notas (T3); brillo (T5) | Listas | 6 pantallas + 3 + 2 |
+| Taller 16. Tiempo sin parar | Esperar (T2); botón (T4); si (U5) | Tiempo sin parar: millis | 6 pantallas + 3 + 2 |
 | Unidad 11. Mensajes: trabajo en equipo | Repetir (U2) | Mensajes entre dos programas | 4 pantallas + 3 + 2 |
 | Taller 17. Mensajes entre dos Arduinos | Mensajes (U11); si (U5); una sola luz (T7) | Dos Arduinos: Serial | 4 pantallas + 3 + 2 |
-| Unidad 12. Proyecto final: planear y probar | Si… si no (U6); filas (U3) | Planear y probar por partes | 3 pantallas + 3 + 2 |
+| Unidad 12. Proyecto final: planear y probar | Si… si no (U6); filas (U3) | Planear y probar por partes | 4 pantallas + 3 + 2 |
 | Taller 18. Proyecto final con tu kit | Si… si no (U6); sensores (T4–T6) | Proyecto con varias tareas | 4 pantallas + 3 + 2 |
-| Selva. Coordenadas | Hasta la Unidad 10 | Coordenadas | 6 pantallas + 3 + 2 |
+| Selva. Coordenadas | Hasta la Unidad 10 | Coordenadas | 7 pantallas + 3 + 2 |
 | Sabana. Coordenadas con variables | Coordenadas (Selva); variables (U9) | Coordenadas con variables | 5 pantallas + 3 + 2 |
 | Pantano. Funciones con dos números | Función con número (U10); Sabana | Función con dos números | 4 pantallas + 3 + 2 |
 | Mi granja | Unidad 1 | Probar y mejorar un programa | Libre |
