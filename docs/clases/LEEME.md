@@ -23,9 +23,7 @@ Qué necesita saber el alumno para entrar a cada zona o nivel de cada juego, y q
 | Taller de Robots 3D | Haber programado con bloques | 9 lecciones, 15 retos y más robots |
 | Equipos de Robots | Orden, «por siempre» y «si». Conviene pasar antes por las lecciones 1, 2, 3 y 5 del Taller | 13 grupos, 85 misiones |
 | Ñawpa (sin publicar) | Haber usado «por siempre», «repetir» y «esperar». Necesita teclado | 3 leyendas, 22 actividades |
-| Parque 3D (sin publicar) | Nada de programación | 3 atracciones, 24 actividades |
-
-En Fábricas, «Recién pintado» (juguetes, zona 2) todavía no está en la página: es un arreglo que falta publicar.
+| Parque 3D (sin publicar) | Nada de programación | 4 atracciones, 34 actividades |
 
 ## Dónde se aprende cada tema
 
@@ -61,4 +59,4 @@ Equipos de Robots no está en la tabla porque no tiene lecciones: ahí se practi
 - **Fábricas:** los proyectos para armar la línea son opcionales. Si quieres que todos los hagan, pídelos tú.
 - **Robots que repiten:** «repetir», «si… si no» y el sensor de color, antes del tercer reto de Rodo.
 - **Ñawpa:** el primer nivel ya pide «por siempre», «esperar» y la posición x.
-- **Parque 3D:** los signos «>» y «<» y los grados, antes del barco.
+- **Parque 3D:** los números negativos y cómo se lee una gráfica sencilla, antes del carrusel.

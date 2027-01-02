@@ -10,7 +10,7 @@ Sacado de los niveles publicados el 2 de enero de 2027. No trae soluciones.
 - **Tres estrellas por nivel**: llegar los dos, recoger todo y no pasarse del número ideal de bloques.
 - **Tiempo de clase:** por medir en todas las provincias. Todavía no hay datos con alumnos.
 
-La marca **OJO** señala algo que el nivel pide y que el Aprende no explica antes. Conviene que lo muestres tú.
+La marca **OJO** señala algo que conviene que expliques o vigiles tú. Los temas que faltaban ya están en la pestaña Entiende de cada Aprende; el Pruébalo y el Test casi no los practican todavía.
 
 ## Antes de empezar
 
@@ -18,7 +18,7 @@ Lo que el alumno debe traer el primer día:
 
 - **Computadora:** usar el ratón, arrastrar o tocar bloques, escribir un número y encontrar letras y flechas en el teclado.
 - **Matemática:** contar, comparar números (mayor y menor), sumar y restar. Desde Morona Santiago, también multiplicar.
-- **Ubicación:** izquierda, derecha, fondo y frente. Desde Sucumbíos, girar a la izquierda o a la derecha mirando desde el personaje.
+- **Ubicación:** izquierda, derecha, fondo y frente. Desde Sucumbíos, la izquierda y la derecha son las del personaje.
 - **Lectura:** leer y entender una misión de dos o tres frases.
 - **Programación:** nada. El juego empieza desde cero.
 - **Trabajo en pareja:** dos personas en una misma PC, una programa a Kipu y otra a Sisa. Tienen que conversar antes de jugar: ningún nivel se gana solo.
@@ -40,6 +40,7 @@ Lo que el alumno debe traer el primer día:
 - Evento: el programa empieza cuando pasa algo. Bloque «al presionar».
 - Secuencia: los bloques se hacen de arriba abajo. Bloques «mover», «saltar» y «recoger».
 - Número: la misma acción cambia según su número. Números de «mover» y de «saltar fuerza».
+- Poner varias acciones en una tecla.
 - Cooperar: uno pisa una placa para que el otro pase, o le presta los hombros.
 
 **Del Ecuador:** el páramo de El Ángel, los frailejones, las lagunas de El Voladero y el conejo de páramo.
@@ -60,7 +61,6 @@ Lo que el alumno debe traer el primer día:
 - El personaje se mueve o salta, pero no llega: no revisan el número.
 - En las placas, uno se va antes de que el otro termine de pasar.
 - En Hombros buscan un salto más fuerte en lugar de pedir ayuda.
-- **OJO:** el desafío, y Difícil y Experto, piden poner varias acciones en una tecla. El Aprende lo muestra con un ejemplo corto, pero en Fácil casi no se practica.
 
 ### Provincia 2 · Esmeraldas
 
@@ -139,6 +139,7 @@ Lo que el alumno debe traer el primer día:
 - Sensor: mide algo y responde sí o no.
 - Si: hacer algo solo cuando la respuesta es sí. Bloque «si».
 - Si no: escoger uno de dos caminos. Bloque «si / si no».
+- Una pregunta dentro de otra, cuando hay tres caminos.
 - Un mismo programa para tres caminos distintos.
 - Acciones del lugar: «picar», «salto largo» y «cosechar».
 
@@ -160,7 +161,6 @@ Lo que el alumno debe traer el primer día:
 - Programan para el primer camino y fallan en el segundo.
 - Preguntan una sola vez, no en cada paso.
 - Van atados: si uno se adelanta, la cuerda lo frena.
-- **OJO:** el gran reto pide una pregunta dentro de otra («si» dentro de «si no»). El Aprende no lo muestra; solo aparece en una pista.
 
 ### Provincia 5 · Tungurahua
 
@@ -174,6 +174,7 @@ Lo que el alumno debe traer el primer día:
 - Y: las dos cosas tienen que cumplirse.
 - O: basta que se cumpla una.
 - No: la respuesta contraria.
+- Comparar lo que mide un sensor con un número («menor que»).
 - Esperar hasta que: quedarse quieto hasta que la respuesta sea sí. Bloque «esperar hasta que».
 - Acción del lugar: «soltar tarabita».
 
@@ -195,7 +196,6 @@ Lo que el alumno debe traer el primer día:
 - Confunden «y» con «o».
 - Buscan un sensor que no existe en lugar de dar la vuelta a una pregunta con «no».
 - Cosechan una fruta que no debían y el personaje vuelve al inicio.
-- **OJO:** la tarabita pide comparar el viento con un número («viento menor que»). El Aprende no explica esa comparación.
 
 ---
 
@@ -207,12 +207,12 @@ Lo que el alumno debe traer el primer día:
 - El orden de los bloques y los números (Carchi).
 - «Enviar» y «al recibir» (Esmeraldas).
 - «Si» y «si no» (Chimborazo), para el gran reto.
-- Girar mirando desde el personaje (viene de afuera).
+- Distinguir izquierda y derecha (viene de afuera).
 
 **Aprende**
 - Programa automático: arranca con «al empezar» y hace una acción por turno.
 - Leer la línea de turnos para ver qué hizo cada uno.
-- Moverse con «avanzar», «girar izquierda» y «girar derecha».
+- Moverse con «avanzar», «girar izquierda» y «girar derecha», mirando desde el personaje.
 - Repetir sin saber cuántas veces. Bloque «repetir hasta que».
 
 **Del Ecuador:** los ríos del Cuyabeno, el capibara y el delfín rosado. El desafío lleva al Podocarpus, en Zamora Chinchipe.
@@ -230,7 +230,7 @@ Lo que el alumno debe traer el primer día:
 - Señala en la línea de turnos dónde falló y qué hacía el otro en ese momento.
 
 **Dónde se traban**
-- **OJO:** el primer nivel ya pide girar y el Aprende no enseña a girar. Antes movían hacia el fondo o el frente; ahora la izquierda y la derecha son las del personaje. Muéstralo con el cuerpo.
+- Giran con la izquierda de la pantalla y no con la del personaje. Muéstralo con el cuerpo.
 - Cuentan casillas en un río que cambia de ancho.
 - Dejan la placa antes de que el otro cruce.
 - Ponen adentro algo que no acerca a la respuesta y el programa no termina.
@@ -244,7 +244,7 @@ Lo que el alumno debe traer el primer día:
 - Multiplicar números pequeños ayuda (viene de afuera).
 
 **Aprende**
-- Repetir dentro de repetir: un grupo que tiene grupos.
+- Repetir dentro de repetir: un grupo que tiene grupos, hasta tres niveles.
 - Encontrar qué va en el de adentro y qué en el de afuera.
 - Resolver con una cantidad fija de bloques.
 - Acciones del lugar: «poner tabla» y «saltar» una grada. En el desafío, «poner riel».
@@ -267,7 +267,6 @@ Lo que el alumno debe traer el primer día:
 - Se quedan sin bloques porque no buscaron el grupo grande.
 - Giran en cada casilla y no en cada lado.
 - Al terminar un grupo, el personaje no queda mirando hacia el siguiente.
-- **OJO:** el gran reto puede pedir tres repeticiones, una dentro de otra. El Aprende solo muestra dos.
 
 ### Provincia 8 · Morona Santiago
 
@@ -279,6 +278,7 @@ Lo que el alumno debe traer el primer día:
 **Aprende**
 - Variable: una caja con nombre que guarda un número. Bloque «poner».
 - Sumar a lo que ya había, y contar de uno en uno. Bloque «sumar a».
+- Restar, multiplicar y comparar números («mayor que», «menor que», «igual a»).
 - Mandar un número en un mensaje. Bloque «enviar» con número y «dato recibido».
 - Leer un letrero y usar su número después. Bloque «teclear».
 
@@ -300,8 +300,6 @@ Lo que el alumno debe traer el primer día:
 - Escriben el número que vieron; en la siguiente versión cambia y suena la alarma.
 - Quieren leer el letrero cuando ya no están encima.
 - Guardan un número nuevo y borran el que todavía necesitaban.
-- **OJO:** el gran reto pide parar cuando un total sea «mayor que» un número. El Aprende no muestra esa comparación.
-- **OJO:** restar y multiplicar salen en Pruébalo, pero la explicación solo trata de poner y sumar.
 
 ### Provincia 9 · El Oro
 
@@ -314,6 +312,8 @@ Lo que el alumno debe traer el primer día:
 **Aprende**
 - Función: una receta con nombre. Bloques «definir» y «hacer».
 - Función con un número, que se llama n.
+- Una función que usa otra.
+- La variable conserva su número aunque el programa vuelva a correr con cada aviso.
 - Partir un trabajo largo en viajes iguales.
 - Acciones del lugar: «tomar caja» y «dejar caja».
 
@@ -335,8 +335,6 @@ Lo que el alumno debe traer el primer día:
 - Definen la función y se olvidan de llamarla: no pasa nada.
 - La función no termina mirando hacia donde empieza el siguiente viaje.
 - Uno entra a la plataforma cuando el otro sigue encima.
-- **OJO:** el desafío y algunos niveles de Experto piden que una función use a otra. El Aprende no lo muestra.
-- **OJO:** en el gran reto, el programa de Sisa vuelve a correr con cada aviso y la variable conserva su valor. El Aprende no lo explica.
 
 ### Provincia 10 · Manabí
 
@@ -370,8 +368,6 @@ Lo que el alumno debe traer el primer día:
 **Dónde se traban**
 - Agregan un número de más al llegar a la placa.
 - Empiezan una lista nueva sin vaciar la anterior.
-- **OJO:** dos niveles piden algo que el Aprende no explica: cuántos elementos tiene la lista y «vaciar lista».
-- **OJO:** el gran reto pide elegir entre tres órdenes, otra vez con un «si» dentro de «si no» (ver Chimborazo).
 
 ### Provincia 11 · Galápagos
 
@@ -387,6 +383,7 @@ Lo que el alumno debe traer el primer día:
 - Hacer un plan: partir un problema grande en partes.
 - Repartir el trabajo y decidir cuándo avisarse.
 - Probar cada parte apenas la terminan, con el botón «Paso».
+- Dos preguntas: «hay algo aquí» y «estoy en el destino».
 - Elegir la herramienta que sirve. Casi no hay bloques nuevos, solo «tomar tortuga» y «dejar tortuga».
 
 **Del Ecuador:** San Cristóbal, Santa Cruz, Isabela y Fernandina, y el cuidado de la tortuga gigante, que puede vivir más de cien años.
@@ -407,7 +404,6 @@ Lo que el alumno debe traer el primer día:
 - Empiezan a poner bloques sin conversar.
 - Avisan antes de dejar la tortuga, o no se apartan de la plataforma.
 - En Fernandina cuentan casillas, aunque no haya nada que recoger.
-- **OJO:** el primer nivel usa las preguntas «hay algo aquí» y «estoy en el destino». Ningún Aprende las presenta; la primera solo aparece antes en un desafío opcional.
 
 ---
 
@@ -420,7 +416,7 @@ Lo que el alumno debe traer el primer día:
 | 3. Pichincha | Secuencia (1) y mensajes (2) | Repetir con número; adentro y afuera | 5 obligatorias + 1 opcional |
 | 4. Chimborazo | Repetir (3) y mensajes (2) | Sensores, si y si no | 5 obligatorias + 1 opcional |
 | 5. Tungurahua | Si y si no (4), repetir (3) y mensajes (2) | Y, o, no; esperar hasta que | 5 obligatorias + 1 opcional |
-| 6. Sucumbíos | Mensajes (2), si y si no (4); girar (de afuera) | Programa automático, turnos y repetir hasta que | 5 obligatorias + 1 opcional |
+| 6. Sucumbíos | Mensajes (2), si y si no (4); izquierda y derecha (de afuera) | Programa automático, turnos, girar y repetir hasta que | 5 obligatorias + 1 opcional |
 | 7. Pastaza | Repetir (3), repetir hasta que y girar (6) | Repetir dentro de repetir | 5 obligatorias + 1 opcional |
 | 8. Morona Santiago | Mensajes (2), repetir (3) y repetir hasta que (6); cuentas (de afuera) | Variables, contar y mandar números | 5 obligatorias + 1 opcional |
 | 9. El Oro | Repetir (3), girar (6) y variables (8) | Funciones, con y sin número | 5 obligatorias + 1 opcional |

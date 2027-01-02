@@ -1,10 +1,10 @@
 # Parque 3D: guía para preparar las clases
 
-**El juego todavía no está publicado en la portada.** Esta guía sale de los ejercicios que ya existen: Carrusel, Rueda moscovita y Barco pirata. «Montaña rusa» y «Show nocturno» aparecen en pantalla como «Pronto» y aún no tienen ejercicios, por eso no están aquí.
+**El juego todavía no está publicado en la portada.** Esta guía sale de los ejercicios que ya existen: Carrusel, Rueda moscovita, Barco pirata y Montaña rusa. «Show nocturno» aparece en pantalla como «Pronto» y aún no tiene ejercicios, por eso no está aquí.
 
-No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado antes: conviene explicarlo tú.
+No trae soluciones. Lo que dice «viene de afuera» no se enseña en el juego: conviene explicarlo tú.
 
-**Cómo se avanza:** cada atracción tiene 3 pasos «Aprende» (se miran) y 5 ejercicios. Para pasar hacen falta los 2 primeros «Aprende» y los ejercicios 1, 2 y 3. Con eso se abre la siguiente atracción. El tercer «Aprende» y los ejercicios 4 (★) y 5 (★★) son opcionales.
+**Cómo se avanza:** cada atracción tiene 3 o 4 pasos «Aprende» (se miran) y 5 ejercicios. Para pasar hacen falta los 2 primeros «Aprende» y los ejercicios 1, 2 y 3. Con eso se abre la siguiente atracción. Los demás «Aprende» y los ejercicios 4 (★) y 5 (★★) son opcionales.
 
 ## Antes de empezar
 
@@ -27,11 +27,12 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 - Repetir un número de veces: «repetir».
 - *Opcional:* guardar un número y cambiarlo: «poner x», «sumar a x».
 - *Opcional:* poner un repetir adentro de otro, y usar x como número de veces.
+- *Opcional:* guardar en x el resultado de una operación: «hacer una cuenta».
 - *Opcional:* avisar y prender luces: «tocar el timbre», «luces y música».
 
 **Practica otra vez:** es la primera atracción. Dentro de ella, el orden de los pasos y las esperas vuelven en todos los ejercicios.
 
-**Actividades: 8**
+**Actividades: 9**
 
 | Paso | Nivel | ¿Obligatoria? |
 |---|---|---|
@@ -42,6 +43,7 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 | 3. Todos contentos | Medio | Sí |
 | Un número que cambia | Aprende | Opcional |
 | 4. Cada función, más rápida | Difícil ★ | Opcional |
+| Una cuenta con x | Aprende | Opcional |
 | 5. Noche de función | Extremo ★★ | Opcional |
 
 **Cómo saber que lo logró**
@@ -54,16 +56,12 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 - El motor arranca con la puerta abierta, o la puerta se abre mientras gira: el seguro para todo.
 - Pasan el máximo de bloques porque copian en lugar de repetir.
 
-**OJO**
-- En el ejercicio 5 aparece «hacer una cuenta», y ningún «Aprende» lo muestra. Explica antes que guarda en x el resultado de una operación, y que esa operación puede usar la misma x.
-
 ## Rueda moscovita
 
 **Necesita saber**
 - Ordenar pasos y usar esperas: Carrusel.
 - «motor a»: Carrusel.
 - Repetir con número: Carrusel.
-- Repetir adentro de otro repetir, para el ejercicio 5: Carrusel, en la parte opcional.
 
 **Aprende**
 - Un sensor marca 1 o 0, y el programa puede esperar a que cambie: «esperar hasta que» con «sensor de cabina».
@@ -71,7 +69,8 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 - Una máquina pesada patina al frenar: la velocidad importa.
 - Contar usando un «repetir» que solo mira el sensor.
 - *Opcional:* decidir: «si… si no» con «número de cabina».
-- *Opcional:* unir dos condiciones con «o».
+- *Opcional:* unir dos condiciones con «o» y con «y».
+- *Opcional:* poner un repetir adentro de otro, y equilibrar el peso con cabinas que están frente a frente.
 
 **Practica otra vez:** el orden de la puerta y el motor, las esperas, «repetir» y armar un programa desde cero con un máximo de bloques.
 
@@ -99,30 +98,22 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 - En el ejercicio 4 olvidan que por la plataforma siguen pasando 8 cabinas, aunque dos no se abran.
 - En el ejercicio 5 llenan cabinas seguidas y un lado queda pesado. Ayuda dibujar la rueda en papel.
 
-**OJO**
-- **Velocidad máxima:** la rueda no debe pasar de 55, pero en el ejercicio 3 ese número solo sale en la pista (y como franja verde en la gráfica). Si lo pasan, el juego lo dice después.
-- **Unir condiciones con «o»** (ejercicio 4): solo se explica en la pista.
-- **Variables** (ejercicio 5): hay bloques de variables en la lista. Quien entró a la rueda sin hacer la parte opcional del Carrusel no los ha visto.
-- **Un repetir adentro de otro** (ejercicio 5): en la rueda no se enseña. Se ve en el «Aprende» opcional del Carrusel.
-- **El equilibrio de pesos en un círculo** (ejercicio 5): viene de afuera. El juego muestra «peso de un lado», pero no explica cómo se calcula.
-
 ## Barco pirata
 
 **Necesita saber**
 - «esperar hasta que» con un sensor que marca 1 o 0: Rueda moscovita.
 - Repetir con número: Carrusel.
 - Números negativos: viene de afuera. Aparecen en el Carrusel con «cambiar motor en».
-- Qué es un grado, al medir ángulos: viene de afuera.
-- Comparar con «>» y «<»: viene de afuera.
-- «si… si no», para el ejercicio 4: Rueda moscovita, en la parte opcional.
+- Comparar dos números: viene de afuera. El primer «Aprende» recuerda qué quieren decir «<» y «>».
 - Qué es x, para el ejercicio 5: Carrusel, en la parte opcional. El barco la vuelve a explicar como el número que recibe un bloque.
 
 **Aprende**
 - Un motor de dos sentidos: número positivo a la derecha y negativo a la izquierda.
 - Empujar en el momento justo, mirando el sensor «va a la derecha».
+- Medir la altura en grados: 0 es colgando quieto y 90 es acostado de lado.
 - Frenar suave y comprobar con un sensor que ya paró: «freno a» y «altura».
 - Repetir sin saber cuántas veces: «repetir hasta que».
-- *Opcional:* actuar solo cuando hace falta: «si… si no» mientras la máquina trabaja.
+- *Opcional:* actuar solo cuando hace falta: «si… si no» mientras la máquina trabaja. El ejercicio 4 lo explica en su texto, aunque no se haya hecho la parte opcional de la rueda.
 - *Opcional:* crear un bloque propio que recibe un número: «mi bloque». En Arduino se llama función.
 
 **Practica otra vez:** el orden de la puerta y el motor, las esperas, «repetir», «esperar hasta que» y corregir un programa que ya viene hecho. En el ejercicio 5 vuelven el timbre y las luces.
@@ -151,13 +142,48 @@ No trae soluciones. **OJO** marca lo que el juego usa sin haberlo enseñado ante
 - Abren la puerta cuando el barco aún se mece.
 - El sensor avisa cuando la altura ya pasó, así que el barco llega un poco más arriba del número escrito.
 
-**OJO**
-- **«>» y «<»:** la rueda solo usa «=». El barco empieza a comparar desde su primer «Aprende» y no explica los signos.
-- **Los grados:** se usan desde el ejercicio 1 y no se explican.
-- **El freno y la altura:** el primer «Aprende» ya los usa en su programa, pero el freno recién se explica en el ejercicio 2.
-- **«si… si no»** (ejercicio 4): el barco no lo enseña. Está en el «Aprende» opcional de la rueda, y se puede llegar aquí sin haberlo visto.
-- **Unir condiciones con «y»** (ejercicio 4): solo se menciona en la pista. No es obligatorio usarlo.
-- **Timbre y luces** (ejercicio 5): el texto dice cuándo van, pero los bloques se usan por primera vez en el ejercicio 5 del Carrusel, que es opcional.
+## Montaña rusa
+
+**Necesita saber**
+- «esperar hasta que» con un sensor que marca 1 o 0: Rueda moscovita.
+- «freno a» y frenar sin marear: Barco pirata.
+- Comparar con «<»: Barco pirata.
+- Unir dos condiciones con «y», para el ejercicio 4: se explica en el «Aprende» de antes.
+
+**Aprende**
+- Dividir un recorrido en tramos y saber si cada uno está libre u ocupado: sensores «tramo estación», «tramo subida», «tramo recorrido» y «tramo freno».
+- Mirar el tramo de adelante antes de mover un tren. Así trabajan también los trenes y el metro de verdad.
+- Subir un tren con «cadena a», y que con 0 la cadena lo sostiene.
+- Dejar algo preparado desde antes: el freno queda puesto mientras el programa atiende al otro tren.
+- *Opcional:* frenar en dos tiempos mirando la «velocidad en el freno».
+- *Opcional:* decidir en qué tramo conviene que espere cada tren.
+
+**Practica otra vez:** el orden de la puerta y el motor, las esperas con sensor, el freno y el timbre.
+
+**Actividades: 9**
+
+| Paso | Nivel | ¿Obligatoria? |
+|---|---|---|
+| Tramo por tramo | Aprende | Sí |
+| 1. El tramo equivocado | Fácil | Sí |
+| 2. Dos trenes, un choque | Fácil | Sí |
+| Dejar el freno listo | Aprende | Sí |
+| 3. Sin perder tiempo | Medio | Sí |
+| Frenar en dos tiempos | Aprende | Opcional |
+| 4. Riel mojado | Difícil ★ | Opcional |
+| La cadena sostiene | Aprende | Opcional |
+| 5. El freno no puede esperar | Extremo ★★ | Opcional |
+
+**Cómo saber que lo logró**
+- Gana el ejercicio 3 y te cuenta, con la gráfica de los cuatro tramos, dónde está cada tren en un momento dado.
+- Pregúntale: «¿Qué tiene que pasar antes de soltar el tren del freno? ¿Por qué no basta con esperar unos segundos?».
+
+**Dónde se traban**
+- Esperan el tramo donde está el tren ahora, no el que viene. El sensor ya marca 1 y el programa no espera nada.
+- Creen que un tren sale de un tramo cuando pasa la punta. Sale cuando pasa el último carro.
+- Olvidan volver a poner el freno, y el tren que llega entra rápido a la estación.
+- Atienden un solo tren a la vez, y no alcanza el tiempo.
+- En el ejercicio 5 mueven dos trenes a la vez. Ayuda dibujar los cuatro tramos y usar dos monedas.
 
 ## Resumen
 
@@ -165,8 +191,9 @@ Tiempo de clase de cada atracción: **por medir**.
 
 | Atracción | Necesita | Aprende | Actividades |
 |---|---|---|---|
-| Carrusel | Seguir pasos en orden, números negativos y leer una gráfica sencilla | Orden, esperas, cambiar de a poco y repetir. Opcional: variables, cuentas, timbre y luces | 8: 5 obligatorias y 3 opcionales |
+| Carrusel | Seguir pasos en orden, números negativos y leer una gráfica sencilla | Orden, esperas, cambiar de a poco y repetir. Opcional: variables, cuentas, timbre y luces | 9: 5 obligatorias y 4 opcionales |
 | Rueda moscovita | Orden, esperas y repetir con número (Carrusel) | Esperar a un sensor y contar con él. Opcional: «si… si no» y «o» | 8: 5 obligatorias y 3 opcionales |
-| Barco pirata | Esperar a un sensor (Rueda), repetir con número (Carrusel), negativos, grados, «>» y «<» | Motor de dos sentidos, freno y «repetir hasta que». Opcional: decidir mientras trabaja y crear bloques propios | 8: 5 obligatorias y 3 opcionales |
+| Barco pirata | Esperar a un sensor (Rueda), repetir con número (Carrusel) y números negativos | Grados, «>» y «<», motor de dos sentidos, freno y «repetir hasta que». Opcional: decidir mientras trabaja y crear bloques propios | 8: 5 obligatorias y 3 opcionales |
+| Montaña rusa | Esperar a un sensor (Rueda) y frenar suave (Barco) | Tramos libres y ocupados, dos trenes a la vez y dejar el freno listo. Opcional: unir condiciones con «y», y sostener un tren con la cadena | 9: 5 obligatorias y 4 opcionales |
 
-**Si solo puedes explicar tres cosas antes:** los signos «>» y «<» y los grados, antes del barco; «si… si no», antes del ejercicio 4 del barco; y «hacer una cuenta», antes del ejercicio 5 del carrusel.
+**Si solo puedes explicar dos cosas antes:** los números negativos, antes del carrusel, y cómo se lee una gráfica sencilla.
