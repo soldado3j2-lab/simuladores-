@@ -607,6 +607,23 @@ prueba("las vidas no se acaban: ni en heavy se corta la aventura")(r"""
   return [ok && dice, JSON.stringify({ok, dice, u: AV.usadas, k: AV.k, txt})];
 }
 """)
+prueba("ningún nivel obligatorio pide un bloque que no se enseñó antes en las dos rutas")(r"""
+() => {
+  GAME = 'robo'; store.done = {}; store.est = {}; const malo = [], comun = new Set(), ruta = {coop: new Set(), solo: new Set()}; let mundo = '';
+  const usa = (x, o) => { if (Array.isArray(x)) x.forEach(y => usa(y, o)); else if (x && typeof x === 'object') { if (DEFS[x.type]) o.add(x.type); Object.values(x).forEach(y => usa(y, o)); } return o; };
+  const cierra = () => { for (const t of ruta.coop) if (ruta.solo.has(t)) comun.add(t); };
+  for (const lv of GL()) {
+    if (lv.world !== mundo) { mundo = lv.world; ruta.coop.clear(); ruta.solo.clear(); }
+    if (lv.desafio || lv.revancha || lv.editor) continue;
+    const r = lv.solo ? 'solo' : lv.players === 2 ? 'coop' : '', nuevos = [...(lv.newBlocks || []), ...(lv.stations || []).flatMap(s => s.blocks || [])];
+    if (!r) cierra();
+    for (const t of nuevos) (r ? ruta[r] : comun).add(t);
+    // los bloques de una sola misión (la pantalla del Arcade) se explican en su texto
+    if (!r) for (const t of usa((lv.sol || []).map(pl => (pl || []).map(c => c.map(buildSpec))), new Set())) if (!comun.has(t) && !/^pw_(juego|num[ab])$/.test(t)) malo.push(lv.id + ': ' + blockText(t));
+  }
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
 prueba("contador de vidas: junta los intentos hasta ganar, lo dice al ganar y compara al repetir")(r"""
 () => {
   const malo = [], pierde = n => { for (let k = 0; k < n; k++) { players[0].inv = 0; killPlayer(players[0], 'pinchos'); } };
