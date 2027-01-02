@@ -1,0 +1,54 @@
+/* La montaña rusa: se dibuja siguiendo el recorrido de via.js, con cada tramo de su color */
+import * as THREE from "three"; import { C, pinta, pon, unir } from "./modelos.js"; import { TREN } from "./datos.js";
+const TAU = Math.PI * 2, cil = (r1, r2, h, n = 12) => new THREE.CylinderGeometry(r1, r2, h, n), bola = (r, a = 14, b = 10) => new THREE.SphereGeometry(r, a, b), caja = (x, y, z) => new THREE.BoxGeometry(x, y, z);
+const EJE = new THREE.Vector3(0, 1, 0), barra = (a, b, r, n = 8) => { const p = new THREE.Vector3(...a), q = new THREE.Vector3(...b), d = q.clone().sub(p), l = d.length(); return cil(r, r, l, n).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(EJE, d.normalize())).translate((p.x + q.x) / 2, (p.y + q.y) / 2, (p.z + q.z) / 2); };
+export const COLOR = { estacion: "#F0B93A", subida: "#1FA7A0", recorrido: "#F2654F", freno: "#3C78B5" }, NOMBRE = { estacion: "Estación", subida: "Subida", recorrido: "Recorrido", freno: "Freno" };
+const lado = ({ t, u }) => [u[1] * t[2] - u[2] * t[1], u[2] * t[0] - u[0] * t[2], u[0] * t[1] - u[1] * t[0]];
+/* Un tubo que sigue la vía, corrido a hacia el lado y b hacia arriba */
+function tubo(v, s0, s1, a, b, r, n = 6) {
+  const m = Math.max(2, Math.round((s1 - s0) / 0.2)), P = [], N = [], anillo = (i) => { const p = v.punto(s0 + ((s1 - s0) * i) / m), d = lado(p); return Array.from({ length: n + 1 }, (_, k) => { const g = (k / n) * TAU, c = Math.cos(g), s = Math.sin(g), no = d.map((w, e) => w * c + p.u[e] * s); return [[p.x, p.y, p.z].map((w, e) => w + d[e] * a + p.u[e] * b + no[e] * r), no]; }); };
+  let x = anillo(0); for (let i = 1; i <= m; i++) { const y = anillo(i); for (let k = 0; k < n; k++) for (const q of [x[k], y[k], y[k + 1], x[k], y[k + 1], x[k + 1]]) { P.push(...q[0]); N.push(...q[1]); } x = y; }
+  return new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(new Float32Array(P), 3)).setAttribute("normal", new THREE.BufferAttribute(new Float32Array(N), 3));
+}
+/* Losa con las esquinas redondas */
+const losa = (w, d, r, h, y) => { const s = new THREE.Shape(), a = w / 2, b = d / 2; s.moveTo(-a + r, -b); s.lineTo(a - r, -b); s.quadraticCurveTo(a, -b, a, -b + r); s.lineTo(a, b - r); s.quadraticCurveTo(a, b, a - r, b); s.lineTo(-a + r, b); s.quadraticCurveTo(-a, b, -a, b - r); s.lineTo(-a, -b + r); s.quadraticCurveTo(-a, -b, -a + r, -b); return new THREE.ExtrudeGeometry(s, { depth: h, bevelEnabled: false, curveSegments: 8 }).rotateX(-Math.PI / 2).translate(0, y, 0); };
+export const VAGON = 1.07, donde = (i) => 0.53 + i * VAGON;
+export function montana(auto, v) {
+  const A = auto ? C.coral : C.turq, B = C.crema, H = auto ? "#A83A34" : C.hondo, q = { pintura: [], oro: [] }, focos = [], { L, ini } = v, Ks = Object.keys(COLOR), W = 9.9, D = 7.6;
+  q.pintura.push(pinta(losa(W, D, 0.7, 0.12, 0), H), pinta(losa(W - 0.4, D - 0.4, 0.6, 0.06, 0.1), "#9CC47A"));
+  /* Cerca de las cuatro orillas, con la entrada al frente */
+  const x1 = W / 2 - 0.15, z1 = D / 2 + 0.05, linea = [[1.12, 3.9], [x1, 3.9], [x1, -z1], [-x1, -z1], [-x1, 3.9], [-1.12, 3.9]];
+  for (let i = 0; i < 5; i++) { const [a, b] = linea[i], [c, d] = linea[i + 1], l = Math.hypot(c - a, d - b), n = Math.round(l / 0.75); for (const y of [0.32, 0.7]) q.pintura.push(pinta(barra([a, y, b], [c, y, d], 0.032, 6), A)); for (let k = i ? 1 : 0; k <= n; k++) { const x = a + ((c - a) * k) / n, z = b + ((d - b) * k) / n; q.pintura.push(pinta(pon(cil(0.042, 0.042, 0.82, 8), x, 0.41, z), B)); q.oro.push(pinta(pon(bola(0.07, 8, 6), x, 0.86, z), C.oro)); } }
+  q.pintura.push(pinta(pon(caja(0.62, 0.9, 0.42), 2.0, 0.45, 3.45), H), pinta(pon(caja(0.72, 0.08, 0.56), 2.0, 0.95, 3.48, 0.42), B), pinta(pon(cil(0.07, 0.07, 0.07, 14), 2.1, 1.0, 3.52, 0.42), C.coral)); q.oro.push(pinta(pon(cil(0.06, 0.06, 0.06, 12), 1.85, 1.0, 3.52, 0.42), C.oro));
+  /* Andén: tablas a la altura del tren, y un escalón */
+  q.pintura.push(pinta(pon(caja(3.5, 0.44, 0.72), -0.05, 0.38, 3.12), "#B8733F"), pinta(pon(caja(1.9, 0.22, 0.3), 0, 0.26, 3.62), "#A8653A")); for (let i = 0; i < 14; i++) q.pintura.push(pinta(pon(caja(0.235, 0.03, 0.74), -1.675 + i * 0.25, 0.61, 3.12), i % 2 ? "#D39860" : "#C28049")); q.pintura.push(pinta(pon(caja(3.5, 0.035, 0.07), -0.05, 0.615, 2.78), C.oro));
+  /* Rieles, columna del color del tramo y durmientes */
+  Ks.forEach((k, i) => { const a = ini[k], b = ini[Ks[i + 1]] ?? L; for (const s of [-1, 1]) q.pintura.push(pinta(tubo(v, a, b, s * 0.21, 0, 0.042), C.crema)); q.pintura.push(pinta(tubo(v, a, b, 0, -0.17, 0.085, 7), COLOR[k])); });
+  const nT = Math.round(L / 0.42), m4 = new THREE.Matrix4(), V = (w) => new THREE.Vector3(...w); for (let i = 0; i < nT; i++) { const p = v.punto((i / nT) * L), g = caja(0.46, 0.045, 0.07); g.applyMatrix4(m4.makeBasis(V(lado(p)), V(p.u), V(p.t)).setPosition(p.x, p.y - 0.07, p.z)); q.pintura.push(pinta(g, H)); }
+  /* La cadena, por el centro de la subida; las llantas del andén y las zapatas del freno */
+  q.pintura.push(pinta(tubo(v, ini.subida + 1.2, ini.recorrido - 0.2, 0, 0.0, 0.035, 5), "#30343B")); for (let s = 0.5; s < ini.subida; s += 0.62) { const p = v.punto(s); q.pintura.push(pinta(pon(cil(0.12, 0.12, 0.1, 14), p.x, p.y - 0.06, p.z, 0, 0, Math.PI / 2), "#2B2F36")); }
+  const zapatas = []; for (let s = ini.freno + 0.5; s < L - 0.7; s += 0.72) { const p = v.punto(s); for (const l of [-1, 1]) { const g = caja(0.05, 0.11, 0.5); g.applyMatrix4(m4.makeBasis(V(lado(p)), V(p.u), V(p.t)).setPosition(p.x + lado(p)[0] * l * 0.1, p.y + 0.03, p.z + lado(p)[2] * l * 0.1)); zapatas.push(pinta(g, C.blanco)); } }
+  /* Soportes: bajan hasta el piso si no hay otra vía debajo */
+  const P = []; for (let s = 0; s < L; s += 0.2) P.push([s, v.punto(s)]); const libre = (s, x, z, y) => !P.some(([r, o]) => { const d = Math.abs(r - s); return Math.min(d, L - d) > 0.9 && o.y < y - 0.1 && Math.hypot(o.x - x, o.z - z) < 0.62; });
+  for (let s = 0.5; s < L - 0.5; ) { const p = v.punto(s); if (p.u[1] < 0.72 || (p.z > 2 && Math.abs(p.x) < 1.9)) { s += 0.3; continue; } const d = lado(p), y = p.y - 0.2, alto = y > 1.5, ab = alto ? 0.14 * y : 0, pies = alto ? [-1, 1].map((l) => [p.x + d[0] * l * ab, 0.14, p.z + d[2] * l * ab]) : [[p.x, 0.14, p.z]]; if (!pies.every(([x, , z]) => libre(s, x, z, p.y)) || !libre(s, p.x, p.z, p.y)) { s += 0.25; continue; } for (const f of pies) q.pintura.push(pinta(barra(f, [p.x, y, p.z], alto ? 0.06 : 0.07), B), pinta(pon(cil(0.12, 0.16, 0.12, 10), f[0], 0.2, f[2]), H)); if (alto) { const k = 0.45, e = pies.map((f) => [f[0] + (p.x - f[0]) * k, 0.14 + (y - 0.14) * k, f[2] + (p.z - f[2]) * k]); q.pintura.push(pinta(barra(...e, 0.035, 6), A)); } s += alto ? 1.75 : 1.5; }
+  /* Focos a los dos lados de la vía */
+  for (let s = 0.3; s < L; s += 0.85) { const p = v.punto(s), d = lado(p); if (p.z > 2 && Math.abs(p.x) < 1.9) continue; for (const l of [-1, 1]) focos.push([p.x + d[0] * l * 0.34, p.y + d[1] * l * 0.34 - 0.05, p.z + d[2] * l * 0.34]); }
+  /* En la cima: motor de la cadena y dos banderas */
+  const ci = v.punto(ini.recorrido - 0.2), cd = lado(ci); for (const l of [-1, 1]) { const a = [ci.x + cd[0] * l * 0.55, ci.y - 0.3, ci.z + cd[2] * l * 0.55]; q.oro.push(pinta(pon(cil(0.03, 0.03, 1.5, 8), a[0], a[1] + 0.75, a[2]), C.oro), pinta(pon(bola(0.06, 8, 6), a[0], a[1] + 1.53, a[2]), C.oro)); const f = new THREE.Shape([[0, 0], [0.62, -0.17], [0, -0.34]].map((w) => new THREE.Vector2(...w))); q.pintura.push(pinta(pon(new THREE.ExtrudeGeometry(f, { depth: 0.02, bevelEnabled: false }), a[0], a[1] + 1.44, a[2]), l < 0 ? C.coral : COLOR.estacion)); }
+  /* Pinos y rocas en los huecos */
+  let sem = 7; const az = () => (sem = (sem * 16807) % 2147483647) / 2147483647; for (let i = 0, n = 0; i < 260 && n < 15; i++) { const x = (az() - 0.5) * (W - 1.1), z = (az() - 0.5) * (D - 1.1), k = 0.5 + az() * 0.5; if (z > 2.3 && Math.abs(x) < 2.9) continue; if (P.some(([, o]) => Math.hypot(o.x - x, o.z - z) < (o.y > k * 1.5 + 0.7 ? 0.1 : 0.66))) continue; n++; if (n % 4 === 0) q.pintura.push(pinta(pon(new THREE.DodecahedronGeometry(0.24 * k), x, 0.24, z, az(), az(), 0), "#9A938A")); else { q.pintura.push(pinta(pon(cil(0.05, 0.07, 0.3, 7), x, 0.3, z), C.madera)); for (let c = 0; c < 3; c++) q.pintura.push(pinta(pon(cil(0.01, (0.34 - c * 0.08) * k, 0.45 * k, 9), x, 0.42 + (0.18 + c * 0.25) * k, z), ["#2F7A4E", "#3A8E5A", "#4BA268"][c])); } }
+  const rueda = { pintura: [pinta(pon(cil(0.3, 0.3, 0.1, 20), 0, 0, 0, Math.PI / 2), "#30343B"), ...[0, 1, 2].map((i) => pinta(pon(caja(0.52, 0.08, 0.13), 0, 0, 0, 0, 0, (i * Math.PI) / 3), C.oro))] };
+  return { quieto: unir(q), zapatas: unir({ a: zapatas }).a, llanta: unir(rueda), cima: [ci.x + cd[0] * 0.42, ci.y - 0.42, ci.z + cd[2] * 0.42], giro: Math.atan2(ci.t[2], ci.t[0]), focos, letreros: [["estacion", -2.75, 0.95, 3.45], ["subida", ...sobre(v, ini.subida + 6.3, 0.85)], ["recorrido", ...sobre(v, ini.recorrido + 4.2, 1.5)], ["freno", -3.5, 1.95, 1.4]] };
+}
+const sobre = (v, s, h) => { const p = v.punto(s); return [p.x, p.y + h, p.z]; };
+/* Un carro: mira a +z y se apoya en y = 0. El blanco toma el color del tren */
+export function vagon() {
+  const s = new THREE.Shape(); s.moveTo(-0.46, 0.1); s.lineTo(0.44, 0.1); s.quadraticCurveTo(0.5, 0.12, 0.48, 0.3); s.quadraticCurveTo(0.42, 0.5, 0.3, 0.44); s.quadraticCurveTo(0.12, 0.34, 0.0, 0.42); s.quadraticCurveTo(-0.16, 0.34, -0.3, 0.46); s.quadraticCurveTo(-0.46, 0.56, -0.49, 0.36); s.closePath();
+  const panel = (x) => new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 2, curveSegments: 6 }).rotateY(-Math.PI / 2).translate(x + 0.025, 0, 0), t = [pinta(panel(-0.36), C.blanco), pinta(panel(0.36), C.blanco), pinta(pon(caja(0.72, 0.07, 0.94), 0, 0.13, 0), "#4A3B33"), pinta(pon(caja(0.72, 0.3, 0.06), 0, 0.28, 0.44, -0.12), C.blanco)];
+  for (const z of [0.1, -0.36]) t.push(pinta(pon(caja(0.68, 0.34, 0.06), 0, 0.36, z - 0.06, -0.12), "#6B3F2A"), pinta(pon(caja(0.68, 0.08, 0.26), 0, 0.22, z + 0.1), "#8A5032"));
+  for (const z of [-0.3, 0.3]) for (const x of [-0.21, 0.21]) t.push(pinta(pon(cil(0.075, 0.075, 0.07, 10), x, 0.06, z, 0, 0, Math.PI / 2), "#2B2F36"));
+  const oro = [0.1, -0.36].map((z) => pinta(pon(cil(0.02, 0.02, 0.7, 8), 0, 0.5, z + 0.24, 0, 0, Math.PI / 2), C.oro)), n = [pinta(pon(bola(0.36, 18, 12), 0, 0.26, 0.46, 0, 0, 0, [1, 0.56, 0.62]), C.blanco), ...[-1, 1].map((l) => pinta(pon(bola(0.07, 10, 8), l * 0.17, 0.3, 0.66), "#FFF3C4")), pinta(pon(caja(0.1, 0.05, 0.4), 0, 0.46, 0.5, 0.35), C.oro)];
+  return { ...unir({ carro: t, oro }), nariz: unir({ n }).n };
+}
+/* Puesto k (0 a 11) dentro del tren: cuánto más atrás de la punta, a qué lado, y altura */
+export const enTren = (k) => ({ atras: donde(k >> 2), ade: (k >> 1) & 1 ? -0.3 : 0.16, x: k & 1 ? 0.18 : -0.18, y: 0.1 }), TALLA = 0.7, TRENES = ["#F2654F", "#3C78B5"]; export const LARGO = TREN.carros, marco = (p) => [lado(p), p.u, p.t];

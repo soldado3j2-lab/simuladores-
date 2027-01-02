@@ -1,4 +1,4 @@
-/* En el navegador, con ratón de verdad y la versión de los alumnos.   node prueba.mjs [alumno|bloques|soluciones|parque|parque3|celular]   CAPTURAS=carpeta guarda imágenes */
+/* En el navegador, con ratón de verdad y la versión de los alumnos.   node prueba.mjs [alumno|bloques|soluciones|parque|parque3|montana|celular]   CAPTURAS=carpeta guarda imágenes */
 import { createRequire } from "node:module"; import { existsSync, mkdirSync, readFileSync } from "node:fs";
 const { chromium } = createRequire(import.meta.url)("playwright"), parte = process.argv[2], CAP = process.env.CAPTURAS;
 if (CAP) mkdirSync(CAP, { recursive: true });
@@ -63,7 +63,7 @@ const PARTES = {
   /* Cada solución, jugada en la pantalla */
   async soluciones() {
     if (!SOL) return console.log("Sin soluciones: se salta."); const p = await abre({ width: 1366, height: 768 });
-    for (const id of Object.keys(SOL)) { await p.evaluate(([i, s]) => { document.querySelector("#fin").close(); PARQUE.D.progs[i] = s; PARQUE.ir("paso", i); }, [id, SOL[id]]); await p.click("#iniciar"); await p.corre(240); ok(await p.locator("#fin[open]").count(), `${id}: se gana en la pantalla`); }
+    const mitad = process.argv[3]; for (const id of Object.keys(SOL).filter((i) => !mitad || mitad.includes(i[0]))) { await p.evaluate(([i, s]) => { document.querySelector("#fin").close(); PARQUE.D.progs[i] = s; PARQUE.ir("paso", i); }, [id, SOL[id]]); await p.click("#iniciar"); await p.corre(240); ok(await p.locator("#fin[open]").count(), `${id}: se gana en la pantalla`); }
     await p.foto("final");
   },
   async parque3() {
@@ -74,6 +74,17 @@ const PARTES = {
     await p.click('[data-t="rueda"]'); await lugar(4); await p.click('[data-t="carrusel"]'); await lugar(5); const c = await p.evaluate(() => PARQUE.D.parque); ok(c.dinero === 600 && c.cosas[0].prog.length === SOL.r3.length, "compra la rueda y viene con el programa del alumno"); await lugar(4); await p.foto("parque3");
     await p.evaluate((q) => { const P = PARQUE.D.parque; P.cosas.push({ id: "b1", t: "barco", l: 1, prog: q, pub: "joven" }, { id: "b2", t: "ruedaA", l: 0, prog: [{ a: "vuelta" }], pub: "todos" }, { id: "b3", t: "barcoA", l: 2, prog: [{ a: "vuelta" }], pub: "familia" }); PARQUE.ir("inicio"); PARQUE.ir("parque"); }, SOL.b3);
     await p.click("#iniciar"); await p.corre(60); await p.foto("tres"); await lugar(1); await p.foto("tresBarco"); await p.corre(61); ok(await p.locator("#fin[open]").count(), "el día termina con las tres atracciones"); ok(/Rueda/.test(await p.textContent("#fCuerpo")) && /Barco/.test(await p.textContent("#fCuerpo")), "el informe separa cada juego"); await p.foto("informe3");
+  },
+  async montana() {
+    if (!SOL) return console.log("Sin soluciones: se salta.");
+    const h = Object.fromEntries("a1 e1 e2 a2 e3 ra1 r1 r2 ra2 r3 ba1 b1 b2 ba2 b3".split(" ").map((k) => [k, 1])), p = await abre({ width: 1366, height: 768 }, { hechos: h, progs: { e3: SOL.e3 }, parque: { dinero: 1500, cosas: [], n: 0, turnos: 0, mejor: 0 } }); await p.click("#iJugar"); await p.click('[data-at="montana"]'); await p.foto("mapa4"); await p.click("#mSeguir"); await p.corre(14); await p.foto("ma1"); await p.click("#tSig");
+    await p.click("#iniciar"); await p.corre(40); ok(/demasiado rápido/.test(await p.textContent("#aviso")), "montaña 1: explica la falla"); const s = p.locator('#programa [data-b="5"] select').first(); await s.selectOption("freno"); await p.click("#iniciar"); await p.corre(90); ok(await p.locator("#fin[open]").count(), "montaña 1: ganado"); await p.click("#fBot .si");
+    await p.click("#iniciar"); await p.corre(20); ok(/mismo tramo/.test(await p.textContent("#aviso")) && (await p.locator(".culpa").count()) === 1, "montaña 2: el seguro para los trenes"); await p.foto("seguro"); await p.click('#paleta [data-a="cadena"]'); await p.click("#verCod"); ok(/analogWrite\(CADENA/.test(await p.textContent("#cpp")) && /digitalRead\(ANDEN\)/.test(await p.textContent("#cpp")), "el código Arduino usa la cadena y los sensores");
+    await p.evaluate((q) => { PARQUE.ir("parque"); }); await p.click('[data-t="montana"]'); ok(/ejercicio 3 de la montaña/.test(await p.textContent("#aviso")), "no se vende hasta ganar su ejercicio 3"); await p.evaluate((q) => { PARQUE.D.hechos.m3 = 1; PARQUE.D.progs.m3 = q; PARQUE.ir("inicio"); PARQUE.ir("parque"); }, SOL.m3);
+    const lugar = async (x, z) => { const q = await p.evaluate(([x, z]) => { const r = document.querySelector("#lienzo").getBoundingClientRect(), s = PARQUE.M.aPantalla(x, 0, z); return [s.x + r.left, s.y + r.top]; }, [x, z]); await p.mouse.click(q[0], q[1]); }, D = () => p.evaluate(() => PARQUE.D.parque);
+    await p.click('[data-t="montana"]'); await lugar(-6.2, 3); let d = await D(); ok(d.dinero === 200 && d.cosas[0].prog.length === SOL.m3.length, "se compra y trae el programa del alumno"); await p.locator('[data-pieza="0"]').selectOption("salto"); d = await D(); ok(d.dinero === 40 && d.cosas[0].piezas[0] === "salto", "se cambia una parte y se paga"); await p.locator('[data-pieza="2"]').selectOption("rizo"); d = await D(); ok(d.dinero === 40 && /Te faltan/.test(await p.textContent("#aviso")), "sin dinero no se cambia"); await p.foto("via"); await p.locator('[data-pieza="0"]').selectOption("recta"); ok((await D()).dinero === 200, "al quitarla se devuelve");
+    await p.click("#iniciar"); await p.corre(70); await p.foto("parque4"); await p.corre(51); ok(await p.locator("#fin[open]").count(), "el día termina con la montaña");
+    const m = await abre({ width: 400, height: 800 }, { hechos: h, progs: {}, parque: {} }); await m.evaluate(() => PARQUE.ir("paso", "ma1")); await m.corre(12); await m.foto("cel5"); ok(await m.evaluate(() => document.documentElement.scrollWidth <= 400), "la montaña cabe en 400 px");
   },
   async celular() {
     const p = await abre({ width: 400, height: 800 }); await p.foto("cel1"); await p.click("#iJugar"); await p.foto("cel2"); await p.click("#mSeguir"); await p.click("#tSig"); await p.foto("cel3"); ok(await p.evaluate(() => document.documentElement.scrollWidth <= 400), "cabe en 400 px de ancho");

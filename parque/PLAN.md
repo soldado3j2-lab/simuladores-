@@ -53,7 +53,7 @@ Se pasa con los fáciles y el medio; los otros dos son opcionales.
 | Carrusel | Automático: un bloque por vuelta, siempre igual | Motor, puerta y luces por separado: el alumno decide la velocidad |
 | Rueda moscovita | Con operador: para sola en cada cabina, lenta | Con sensores: atiende solo las cabinas que hacen falta |
 | Barco pirata | Tres programas ya hechos | Se empuja a mano con el sensor de ángulo: más alto, más boletos |
-| Montaña rusa | Un solo tren | Dos o tres trenes, si el programa cuida los tramos |
+| Montaña rusa | Un solo tren | Dos trenes, si el programa cuida los tramos |
 | Show nocturno | Show grabado | Coreografía propia: mientras más sincronizada, más gente la ve |
 
 ## 4. Cómo se ve
@@ -79,8 +79,8 @@ enciende el parque al taparlo, y LED y zumbador siguen el show. **Sin kit se pue
 | Entrega | Qué trae |
 |---|---|
 | 1 ✅ | Terreno, visitantes, dinero y **el carrusel completo**, para ver si el estilo gusta antes de seguir |
-| 2 | Rueda moscovita y barco pirata |
-| 3 | Montaña rusa |
+| 2 ✅ | Rueda moscovita y barco pirata |
+| 3 ✅ | Montaña rusa |
 | 4 | Show nocturno, kit, competencia y proyecto final con diploma |
 
 Después de cada entrega el profesor la juega y dice qué cambiar. No se pone en la portada hasta que él lo pida.
