@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Crea tu avatar</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6ECD6">
+<style>/*LETRA*//*ESTILO*//*CTACSS*/</style>
+</head>
+<body>
+<header>
+  <a id="aJuegos" class="b" href="../">← Juegos</a><h1>Crea tu avatar</h1>
+  <button id="deshacer" class="b solo" aria-label="Deshacer" title="Deshacer"></button><button id="rehacer" class="b solo" aria-label="Rehacer" title="Rehacer"></button>
+  <button id="azar" class="b"><span>Sorpréndeme</span></button><button id="listo" class="b verde">Listo</button>
+</header>
+<main>
+  <section id="escenario" aria-label="Tu avatar"><canvas id="lienzo" tabindex="0" aria-label="Tu avatar en 3D. Con las flechas gira"></canvas><p id="sin3d" hidden>Este navegador no puede mostrar el 3D. Prueba con Chrome o Edge actualizado.</p>
+    <button id="gIzq" class="b solo" aria-label="Girar a la izquierda"></button><button id="gDer" class="b solo" aria-label="Girar a la derecha"></button></section>
+  <nav id="pestanas" role="tablist" aria-label="Qué quieres cambiar"></nav>
+  <section id="panel"><div id="partes"></div><div id="colores"></div><div id="opciones"></div></section>
+</main>
+<dialog id="premio" aria-labelledby="pt"><canvas id="pFoto" width="296" height="296"></canvas><h2 id="pt"></h2><p id="pTxt"></p><div id="pBarra"><i></i></div><div class="filaB"><button id="pNo" class="b">Cerrar</button><button id="pSi" class="b oro">Ponérmela</button></div></dialog>
+<p id="aviso" role="status" class="oculto"></p>
+<dialog id="final" aria-labelledby="ft"><div class="marco"><img id="foto" alt="Foto de tu avatar"></div><h2 id="ft">¡Este eres tú!</h2><p id="mio" role="status"></p><div id="miGrupo" hidden><h3>Tu grupo</h3><div id="grupo"></div></div><div class="filaB"><button id="bajar" class="b"><span>Bajar la foto</span></button><button id="sigue" class="b oro">Seguir cambiando</button></div></dialog>
+<!--CUENTAS-->
+<script>/*JS*/</script>
+</body>
+</html>
