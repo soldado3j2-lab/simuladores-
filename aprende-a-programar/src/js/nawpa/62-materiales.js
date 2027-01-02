@@ -4,10 +4,10 @@
    Cada leyenda tiene su material: Cantuña = piedra tallada y madera de obra · El gallo = cal, hierro forjado y papel picado · Pichincha = tierra, paja y lona.
    Las texturas se pintan una vez con código, como acuarela (manchas, grano y línea de tinta de grosor variable), y las casillas toman su pedazo.
    La luz viene de arriba a la derecha, igual que en los fondos del profesor.
-   MUESTRA: solo los niveles de NW_MUESTRA. Para extenderla a todos basta con que nwMu() no mire la lista.
+   Vale para todos los niveles.
    ========================================================= */
-const NW_MUESTRA=new Set(['lc1','gc1','pb2']);
-const nwMu=()=>level&&NW_MUESTRA.has(level.id);
+
+const nwMu=()=>!!level;
 const NW_LADO=320, nwTex={};   // lado de la textura (8 casillas); se repite sin costura
 const nwAz=(s)=>{ let a=s*7919+13; return ()=>{ a=(a*16807)%2147483647; return (a%100000)/100000; }; };   // azar que siempre da lo mismo
 
@@ -64,7 +64,14 @@ const NW_PARED={
   for(let k=0;k<30;k++){ const x=z()*NW_LADO,y=z()*NW_LADO,a=5+z()*13,b=a*(.62+z()*.3),c=['#a89a88','#94887b','#b9ab95','#857a72'][k%4],q=z()*3; nwVuelta(x,y,a+3,()=>{ const P=[]; for(let j=0;j<11;j++){ const t=j*Math.PI*2/11; P.push([Math.cos(t)*a*(.88+.16*Math.sin(j*2+k)),Math.sin(t)*b*(.88+.16*Math.cos(j*3+k))]); } ctx.fillStyle='rgba(34,20,18,.35)'; ctx.beginPath(); ctx.ellipse(-1.6,2.4,a,b,0,0,7); ctx.fill(); nwCamino(P); ctx.fillStyle=c; ctx.fill(); ctx.save(); ctx.clip(); ctx.fillStyle='rgba(56,34,38,.34)'; ctx.beginPath(); ctx.ellipse(-a*.4,b*.6,a,b*.8,.3,0,7); ctx.fill(); ctx.fillStyle='rgba(255,248,226,.42)'; ctx.beginPath(); ctx.ellipse(a*.32,-b*.45,a*.48,b*.3,.2,0,7); ctx.fill(); ctx.restore(); nwPluma(P,1.15,'rgba(44,26,20,.8)',true,q); }); }
   for(let k=0;k<16;k++){ const x=z()*NW_LADO,y=z()*NW_LADO,d=[z(),z(),z()]; nwVuelta(x,y,46,()=>{ nwPluma([[0,0],[5-d[0]*10,11],[2+d[1]*9,22],[-3+d[2]*10,36]],1.7,'rgba(196,160,112,.5)',false,k); nwPluma([[2,14],[10,20],[13,27]],1.1,'rgba(196,160,112,.42)',false,k+3); }); }
   nwMoja(0,0,NW_LADO,NW_LADO,1.2); } };
+NW_PARED.c=()=>{ NW_PARED[0](); ctx.globalCompositeOperation='multiply'; ctx.fillStyle='#f2cf98'; ctx.fillRect(0,0,NW_LADO,NW_LADO); ctx.globalCompositeOperation='source-over'; };   // la cantera: la misma piedra, recién cortada y ocre
 const nwPared=l=>nwTex['pared'+l]||(nwTex['pared'+l]=nwLienzo(NW_LADO,NW_LADO,NW_PARED[l]));
+const nwParedDe=()=>level.luz==='cantera'?'c':level.techo?1:level.ley||0;
+/* alero de tejas de barro: 4 casillas que se repiten */
+const nwAlero=()=>nwTex.alero||(nwTex.alero=nwLienzo(160,30,()=>{ const z=nwAz(61); for(let k=-1;k<17;k++){ const x=k*10, C=['#c4593a','#b34c31','#d27350','#bd5a3c','#a8452e'][((k%16)+16)%16%5], P=[[x,2],[x+10.4,2],[x+10.6,17],[x+8.6,23],[x+5.2,25],[x+1.8,23],[x-.2,17]]; nwCamino(P); ctx.fillStyle=C; ctx.fill(); const d=ctx.createLinearGradient(x,0,x+10,0); d.addColorStop(0,'rgba(60,18,24,.42)'); d.addColorStop(.55,'rgba(255,214,170,.12)'); d.addColorStop(.8,'rgba(255,226,186,.42)'); d.addColorStop(1,'rgba(60,18,24,.2)'); ctx.fillStyle=d; ctx.fill(); nwPluma(P,1.1,'rgba(74,26,20,.8)',true,k&15); }
+  ctx.save(); ctx.globalCompositeOperation='source-atop'; nwMoja(0,0,160,30,1.1); ctx.restore(); ctx.fillStyle='#b24a2f'; ctx.fillRect(0,1,160,6); ctx.fillStyle='rgba(255,220,180,.5)'; ctx.fillRect(0,1.6,160,1.6); for(let k=0;k<4;k++) nwPluma([[k*40,1],[k*40,7]],1.1,'rgba(74,26,20,.8)',false,k); }));
+/* ventana encendida de las casas */
+function nwVentana(x,y){ const P=[[x+7,y-9],[x+33,y-9],[x+33,y+31],[x+7,y+31]]; nwCamino(P); ctx.fillStyle='#6a4228'; ctx.fill(); nwPluma(P,1.6,NW_TINTA,true,x); const d=ctx.createLinearGradient(0,y-6,0,y+28); d.addColorStop(0,'#ffe3a0'); d.addColorStop(1,'#f0a24a'); ctx.fillStyle=d; ctx.fillRect(x+10.500,y-5.500,19,33); ctx.save(); ctx.beginPath(); ctx.rect(x+10.500,y-5.500,19,33); ctx.clip(); nwMoja(x+10,y-5,19,33,.8); ctx.restore(); ctx.fillStyle='#6a4228'; ctx.fillRect(x+19,y-5,2,33); ctx.fillRect(x+10,y+9,20,2); ctx.fillStyle='#8a5a38'; ctx.fillRect(x+4,y+30,32,4); nwPluma([[x+4,y+34],[x+36,y+34]],1.5,NW_TINTA,false,x); }
 
 /* ---------- madera, hierro y soga ---------- */
 /* tablón y tronco con veta; un lienzo largo del que se corta lo que haga falta */
@@ -114,10 +121,11 @@ const nwCasilla4=nwCasilla;
 const nwSol=(a,b)=>'#▒▓'.includes(at(a,b)||'.')||a<0||a>=GW||b>=GH;
 nwCasilla=function(ch,x,y,c,r){
   if(!nwMu()) return nwCasilla4(ch,x,y,c,r);
-  const l=level.ley||0, m=nwPared(l), K=NW_LADO/8, R=k=>nwRnd(c,r,k), libre=!nwSol(c,r-1)&&at(c,r-1)!=='≈', md=k=>((k%8)+8)%8; let h=0; while(h<6&&nwSol(c,r-1-h)) h++;
+  const l=level.ley||0, m=nwPared(nwParedDe()), K=NW_LADO/8, R=k=>nwRnd(c,r,k), libre=!nwSol(c,r-1)&&at(c,r-1)!=='≈', md=k=>((k%8)+8)%8; let h=0; while(h<6&&nwSol(c,r-1-h)) h++;
   ctx.drawImage(m,md(c)*K*2,md(r)*K*2,K*2,K*2,x,y,T,T);
   if(ch==='▓'){ if(l===2){ ctx.fillStyle='rgba(52,74,104,.62)'; ctx.fillRect(x,y,T,T); ctx.strokeStyle='rgba(214,234,250,.6)'; ctx.lineWidth=1.5; for(let k=0;k<3;k++){ const q=x+5+R(k+8)*30, w=y+3+R(k+10)*18; nwLin(q,w,q-1.5,w+8+R(k+12)*10); } }
     else { const t=nwVeta('tablon',480,24,'#e0b780',['#c08c55','#8d5d36']); ctx.drawImage(t,md(c)*80,0,80,48,x,y+13,T,13); nwPluma([[x,y+13],[x+T,y+13]],1.4,NW_TINTA,false,c); nwPluma([[x,y+26],[x+T,y+26]],1.7,NW_TINTA,false,c+2); ctx.fillStyle='#4a3a38'; rr(x+16,y+11,8,17,1.6); ctx.fill(); ctx.fillStyle='#d9a23a'; circ(x+20,y+19.5,2); ctx.fill(); } }
+  if(level.techo&&h===2&&c%4===1&&nwSol(c-1,r)&&nwSol(c+1,r)) nwVentana(x,y);
   /* hacia abajo se oscurece de a poco */
   { const a0=Math.min(.5,Math.max(0,h-.5)*.09), a1=Math.min(.5,(h+.5)*.09), d=ctx.createLinearGradient(0,y,0,y+T); d.addColorStop(0,`rgba(44,24,44,${a0})`); d.addColorStop(1,`rgba(44,24,44,${a1})`); ctx.fillStyle=d; ctx.fillRect(x,y,T,T); }
   const li=!nwSol(c-1,r)&&at(c-1,r)!=='≈', ld=!nwSol(c+1,r)&&at(c+1,r)!=='≈';
@@ -128,6 +136,7 @@ nwCasilla=function(ch,x,y,c,r){
   if(ch==='▒'){ ctx.fillStyle='rgba(255,240,206,.25)'; ctx.fillRect(x,y,T,T); nwPluma([[x+20,y],[x+13+R(1)*14,y+13],[x+22,y+22],[x+10+R(3)*18,y+T]],2.4,NW_TINTA,false,c); nwPluma([[x+22,y+22],[x+37,y+28]],1.8,NW_TINTA,false,r); }
   if(!libre) return; const a=x-(li||at(c-1,r)==='≈'&&!nwSol(c-1,r)?5:0), b=x+T+(ld||at(c+1,r)==='≈'&&!nwSol(c+1,r)?5:0);
   if(l===2) return nwPaja(x,y,a,b,R,c);
+  if(level.techo){ const d=ctx.createLinearGradient(0,y+14,0,y+32); d.addColorStop(0,'rgba(48,26,40,.5)'); d.addColorStop(1,'rgba(48,26,40,0)'); ctx.fillStyle=d; ctx.fillRect(x,y+14,T,18); const m=nwAlero(), e=m.width/160; ctx.drawImage(m,(c&3)*40*e,0,40*e,30*e,x,y-5,T+.3,30); for(const [q,w,f] of [[a,x-a,1],[x+T,b-x-T,35]]) if(w>0){ ctx.drawImage(m,f*e,0,w*e,30*e,q,y-5,w,30); } nwPluma([[a,y-4],[b,y-4]],2,NW_TINTA,false,c); return; }
   /* cornisa: losa clara tallada (Cantuña) o piedra con baranda de hierro (El gallo) */
   { const d=ctx.createLinearGradient(0,y+12,0,y+27); d.addColorStop(0,'rgba(48,26,40,.5)'); d.addColorStop(1,'rgba(48,26,40,0)'); ctx.fillStyle=d; ctx.fillRect(x,y+12,T,15); }
   ctx.save(); ctx.beginPath(); ctx.rect(a,y-3,b-a+.4,16); ctx.clip(); const d=ctx.createLinearGradient(0,y-3,0,y+13); d.addColorStop(0,l?'#d8c3a6':'#efe4cc'); d.addColorStop(.42,l?'#c2a888':'#dccbad'); d.addColorStop(.46,l?'#94785f':'#a99577'); d.addColorStop(1,l?'#b39879':'#cbb896'); ctx.fillStyle=d; ctx.fillRect(a,y-3,b-a+1,17); nwMoja(a,y-3,b-a+1,17,1.3);
@@ -160,3 +169,11 @@ const nwCasillas1=nwCasillas, nwTrozos=new Map(); let nwTrozosDe=null;
 nwCasillas=function(){ if(!nwMu()) return nwCasillas1(); if(nwTrozosDe!==grid){ nwTrozos.clear(); nwTrozosDe=grid; } const N=GL_N, M=GL_M, k0=v=>Math.floor(nwColX(v)/N), L=N*T+2*M;
   for(let j=Math.max(0,k0(camY));j<=Math.min(Math.floor((GH-1)/N),k0(camY+H));j++) for(let i=Math.max(0,k0(camX));i<=Math.min(Math.floor((GW-1)/N),k0(camX+W));i++){ let cl=DPR+''; for(let r=j*N;r<Math.min(GH,(j+1)*N);r++) cl+=grid[r].slice(i*N,(i+1)*N).join(''); if(!/[#▒▓]/.test(cl)) continue; const id=i+','+j; let t=nwTrozos.get(id);
     if(!t||t.cl!==cl){ t={cl,cv:nwLienzo(L,L,()=>{ ctx.translate(M-i*N*T,M-j*N*T); for(let r=Math.min(GH,(j+1)*N)-1;r>=j*N;r--) for(let c=i*N;c<Math.min(GW,(i+1)*N);c++){ const ch=grid[r][c]; if('#▒▓'.includes(ch)) nwCasilla(ch,c*T,r*T,c,r); } },DPR)}; nwTrozos.set(id,t); } ctx.drawImage(t.cv,i*N*T-M,j*N*T-M,L,L); } };
+
+/* la fachada que levantan los diablillos pasa por la misma acuarela, sin salirse de la piedra */
+const nwFachada1=nwFachada; nwFachada=function(){ const c=nwFachada1(); if(c.mojada) return c; c.mojada=true; const o=ctx, g=c.getContext('2d'); g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-atop'; ctx=g; try{ g.scale(1.6,1.6); nwMoja(0,0,c.width/1.6,c.height/1.6,1.5); } finally { ctx=o; g.restore(); } return c; };
+/* la sombra que persigue: bocanadas de humo pintado en lugar de círculos lisos */
+const nwBocanada=k=>nwTex['boc'+k]||(nwTex['boc'+k]=nwLienzo(110,110,()=>{ const z=nwAz(90+k), C=k===2?['190,60,46','236,120,64']:['70,20,50','112,34,62']; for(let j=0;j<15;j++){ const a=j*2.4, q=j?12+z()*22:0, x=55+Math.cos(a)*q, y=55+Math.sin(a)*q, r=15+z()*14, g=ctx.createRadialGradient(x+r*.3,y-r*.3,r*.1,x,y,r); g.addColorStop(0,`rgba(${C[1]},.75)`); g.addColorStop(.7,`rgba(${C[0]},.85)`); g.addColorStop(.92,`rgba(${C[0]},.5)`); g.addColorStop(1,`rgba(${C[0]},0)`); ctx.fillStyle=g; ctx.fillRect(x-r,y-r,2*r,2*r); } ctx.globalCompositeOperation='source-atop'; nwMoja(0,0,110,110,1.4); ctx.strokeStyle='rgba(30,10,30,.45)'; ctx.lineWidth=1.6; for(let j=0;j<4;j++){ ctx.beginPath(); ctx.arc(40+z()*30,40+z()*30,8+z()*10,z()*6,z()*6+2.6); ctx.stroke(); } },1.5));
+D.caza.frente=()=>{ const z=NAW.caza; if(!z||z.x<camX-60) return; const g=ctx.createLinearGradient(z.x-230,0,z.x+30,0); g.addColorStop(0,'rgba(38,14,46,.98)'); g.addColorStop(.75,'rgba(92,24,46,.92)'); g.addColorStop(1,'rgba(226,85,63,0)'); ctx.fillStyle=g; ctx.fillRect(camX-50,camY-10,z.x-camX+80,H+20);
+  for(let k=0;k<22;k++){ const fr=k>=8, j=fr?k-8:k, y=camY+j*(fr?38:66)-10, w=Math.sin(frame*.09+k*1.7)*13, t=(fr?74:96)+k%4*12, m=nwBocanada(k%4===2?2:k%2); ctx.save(); ctx.translate(z.x-(fr?14:48)+w,y); ctx.rotate(Math.sin(frame*.02+k*2)*.5+k); ctx.drawImage(m,-t/2,-t/2,t,t); ctx.restore(); }
+  const y=nwCy(nwYo())+Math.sin(frame*.05)*30; nwBrillo(z.x-34,y,46,'rgba(255,170,60,.5)'); for(const s of [1,-1]){ const x=z.x-34+(s>0?-15:15); ctx.fillStyle='#ffd04a'; ctx.beginPath(); ctx.moveTo(x-s*15,y-11); ctx.quadraticCurveTo(x+s*2,y-6,x+s*12,y+4); ctx.quadraticCurveTo(x-s*4,y+12,x-s*15,y-11); ctx.fill(); nwTrazo(2.4); ctx.fillStyle='#5a1420'; circ(x+s*1,y+1,2.6); ctx.fill(); } };

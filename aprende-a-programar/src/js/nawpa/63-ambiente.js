@@ -4,23 +4,28 @@
    Mientras llegan los fondos del Gallo y de Pichincha, cada leyenda tiene su hora: Cantuña de día, El gallo al atardecer con fiesta, Pichincha de madrugada en el pajonal.
    La capa media va un poco más clara y suave para que el personaje no se pierda entre las casas.
    ========================================================= */
-const NW_AMBMU={gc1:[.94,.78,.80],pb2:[.80,.82,.92]};
+const NW_AMBMU={tarde:[.94,.78,.80],neblina:[.80,.82,.92]};
+/* hora del fondo: color que multiplica al de la leyenda (las ventanas y los focos se encienden después, para que de noche brillen) */
+const NW_HORA=[{cantera:'#fbe3bd',noche:'#4d59a0',alba:'#eeb09a',cerro:'#67487f'},{fiesta:'#a98bc4',noche:'#5d64b0',cupula:'#525aa6'},{manana:'#fff3de',humo:'#e6c9ae',tormenta:'#5c6ba4'}];
+const NW_CIELO2={neblina:[[0,'#5868a4'],[.35,'#9a93bd'],[.6,'#e7b3a8'],[.8,'#ffdcae']],manana:[[0,'#a9c4e6'],[.4,'#f0dcc8'],[.7,'#ffdcae'],[1,'#ffe9c4']],mediodia:[[0,'#dcebfa'],[1,'#fffaf0']],humo:[[0,'#c9b2a4'],[.5,'#eecaa6'],[.8,'#f7c792']]};
+const nwHoraDe=l=>{ const q=level&&(level.ley||0)===l?level.luz:null; return NAW.amanece&&['cerro','cupula','humo'].includes(q)?['alba','tarde','manana'][l]:q||['dia','tarde','neblina'][l]; };
 const nwIms=NW_CAPAS.map(k=>{ const im=new Image(); im.src=ILUS['ley_cantuna_plaza_'+k.n]; return im; }), nwFon={};
 const nwDeg=(g,h,...c)=>{ const d=g.createLinearGradient(0,0,0,h); c.forEach(([p,q])=>d.addColorStop(p,q)); return d; };
 /* fondo i (0 cielo, 1 lejos, 2 medio) de una leyenda; null mientras carga */
-function nwFondo(i,l=level.ley||0){
-  const id=l+'_'+i; if(nwFon[id]) return nwFon[id]; const im=nwIms[i]; if(!(l===2&&i===2)&&(!im.complete||!im.naturalWidth)) return null;
+function nwFondo(i,l=level.ley||0,hora=nwHoraDe(l)){
+  const id=l+'_'+i+'_'+hora, cae=NW_HORA[l][hora]; if(nwFon[id]) return nwFon[id]; const im=nwIms[i]; if(!(l===2&&i===2)&&(!im.complete||!im.naturalWidth)) return null;
   const FW=1800, FH=720;
   return nwFon[id]=nwLienzo(FW,FH,g=>{
     const pon=(suave)=>{ if(suave) g.filter=`blur(${suave}px)`; g.drawImage(im,0,0,FW,FH); g.filter='none'; }, tinte=(...c)=>{ g.save(); g.globalCompositeOperation='multiply'; const t=nwLienzo(FW,FH,h=>{ h.drawImage(im,0,0,FW,FH); h.globalCompositeOperation='source-in'; h.fillStyle=nwDeg(h,FH,...c); h.fillRect(0,0,FW,FH); },1); g.drawImage(t,0,0); g.restore(); }, velo=(...c)=>{ g.globalCompositeOperation='source-atop'; g.fillStyle=nwDeg(g,FH,...c); g.fillRect(0,0,FW,FH); g.globalCompositeOperation='source-over'; };
-    if(l===2&&i===2) return nwParamo(g,FW,FH);
+    const noche=()=>{ if(!cae) return; const t=nwLienzo(FW,FH,h=>{ h.drawImage(g.canvas,0,0,FW,FH); h.globalCompositeOperation='source-in'; h.fillStyle=cae; h.fillRect(0,0,FW,FH); },1); g.globalCompositeOperation='multiply'; g.drawImage(t,0,0); g.globalCompositeOperation='source-over'; };
+    if(l===2&&i===2){ nwParamo(g,FW,FH); return noche(); }
     pon(i===2?1.3:0);
-    if(l===0){ if(i===2) velo([.3,'rgba(247,243,230,.16)'],[.8,'rgba(247,240,222,.36)'],[1,'rgba(247,240,222,.44)']); if(i===1) velo([.3,'rgba(240,246,248,.06)'],[1,'rgba(246,244,232,.34)']); }
+    if(l===0){ if(i===2) velo([.3,'rgba(247,243,230,.16)'],[.8,'rgba(247,240,222,.36)'],[1,'rgba(247,240,222,.44)']); if(i===1) velo([.3,'rgba(240,246,248,.06)'],[1,'rgba(246,244,232,.34)']); noche(); }
     if(l===1){ tinte(...[[[0,'#5a4a8e'],[.3,'#a8648f'],[.55,'#f0936c'],[.8,'#ffc98a']],[[.3,'#8d6a9c'],[1,'#c98a86']],[[.4,'#a87f9c'],[.75,'#c99a94'],[1,'#a9809a']]][i]); if(i===1) velo([.35,'rgba(255,176,120,.12)'],[.9,'rgba(255,190,140,.4)']);
-      if(i===2){ velo([.5,'rgba(255,196,150,.1)'],[1,'rgba(92,58,110,.2)']); g.globalCompositeOperation='source-over'; const V=[[28,1050],[67,1050],[118,1055],[232,1052],[343,1047],[385,1047],[447,1065],[545,1050],[590,1050],[652,1062],[682,1062],[900,1060],[941,1060],[1067,1067],[1140,1067],[1298,1056],[284,988],[575,993]];
+      if(i<2) noche(); if(i===2){ velo([.5,'rgba(255,196,150,.1)'],[1,'rgba(92,58,110,.2)']); noche(); g.globalCompositeOperation='source-over'; const V=[[28,1050],[67,1050],[118,1055],[232,1052],[343,1047],[385,1047],[447,1065],[545,1050],[590,1050],[652,1062],[682,1062],[900,1060],[941,1060],[1067,1067],[1140,1067],[1298,1056],[284,988],[575,993]];
         for(const [a,b] of V){ const x=a*1.2857,y=(b-560)*1.2857, d=g.createRadialGradient(x,y,2,x,y,46); d.addColorStop(0,'rgba(255,206,110,.6)'); d.addColorStop(1,'rgba(255,160,80,0)'); g.fillStyle=d; g.fillRect(x-46,y-46,92,92); g.fillStyle='rgba(255,221,140,.88)'; g.fillRect(x-6,y-9,12,18); g.fillStyle='rgba(90,50,46,.75)'; g.fillRect(x-.8,y-9,1.6,18); g.fillRect(x-6,y-1,12,1.6); }
         for(const [x0,y0,x1,y1,c] of [[0,540,420,500,60],[420,500,905,470,74],[905,470,1330,520,66],[1330,520,1800,540,70]]){ g.strokeStyle='rgba(58,34,50,.7)'; g.lineWidth=2; g.beginPath(); for(let k=0;k<=30;k++) g[k?'lineTo':'moveTo'](x0+(x1-x0)*k/30,y0+(y1-y0)*k/30+Math.sin(k/30*Math.PI)*c); g.stroke(); for(let k=1;k<30;k+=2){ const x=x0+(x1-x0)*k/30,y=y0+(y1-y0)*k/30+Math.sin(k/30*Math.PI)*c+4, d=g.createRadialGradient(x,y,0,x,y,17); d.addColorStop(0,'rgba(255,232,160,1)'); d.addColorStop(.22,'rgba(255,205,110,.75)'); d.addColorStop(1,'rgba(255,160,70,0)'); g.fillStyle=d; g.fillRect(x-17,y-17,34,34); } } } }
-    if(l===2){ tinte(...[[[0,'#5868a4'],[.35,'#9a93bd'],[.6,'#e7b3a8'],[.8,'#ffdcae']],[[.3,'#8191bd'],[1,'#a9b6bd']]][i]); if(i===1) velo([.3,'rgba(236,206,206,.1)'],[.75,'rgba(238,222,214,.62)'],[1,'rgba(240,228,218,.8)']); }
+    if(l===2){ tinte(...[NW_CIELO2[hora]||NW_CIELO2.neblina,hora==='mediodia'||hora==='manana'?[[.3,'#d6e0ee'],[1,'#e6ebe2']]:[[.3,'#8191bd'],[1,'#a9b6bd']]][i]); if(i===1) velo([.3,'rgba(236,206,206,.1)'],[.75,'rgba(238,222,214,.62)'],[1,'rgba(240,228,218,.8)']); noche(); }
   },1);
 }
 /* capa media de Pichincha: lomas de páramo con pajonal, chuquiraguas y piedras. Provisional, hasta tener el fondo del profesor */
@@ -52,10 +57,12 @@ const nwCam0=updateCam; updateCam=function(f){ nwCam0(f); if(level&&GW*T<W) camX
 
 /* ---------- personajes: sombra, grano de papel y filo de luz ---------- */
 const nwPA=document.createElement('canvas'), nwPB=document.createElement('canvas'); let nwDentro=null;
-const nwBrillo3=nwBrillo; nwBrillo=function(...a){ if(nwDentro) nwDentro.push(a); else { if(level&&level.id==='pb2'&&a[4]==null) a[4]=.42; nwBrillo3(...a); } };   // de madrugada los faroles alumbran sin lavar los colores
+const nwBrillo3=nwBrillo; nwBrillo=function(...a){ if(nwDentro) nwDentro.push(a); else { if(level&&level.luz==='neblina'&&a[4]==null) a[4]=.42; nwBrillo3(...a); } };   // de madrugada los faroles alumbran sin lavar los colores
 /* pinta con f() en un lienzo aparte (f usa las coordenadas del mundo) y lo pasa por acuarela. filo: 0 a 1 */
 function nwPintado(x,y,f,filo=1,w=170,h=165){
-  if(nwDentro) return f(); const s=DPR*1.3, cw=Math.round(w*s), ch=Math.round(h*s), x0=x-w/2, y0=y-h*.74, o=ctx, al=o.globalAlpha; for(const c of [nwPA,nwPB]) if(c.width!==cw||c.height!==ch){ c.width=cw; c.height=ch; }
+  if(nwDentro) return f(); const s=DPR*(w>220?1:1.3), cw=Math.round(w*s), ch=Math.round(h*s), x0=x-w/2, y0=y-h*.74, o=ctx, al=o.globalAlpha, zo=NGL.zoom||1;
+  if(x0>camX+W/zo+20||x0+w<camX-20||y0>camY+H/zo+20||y0+h<camY-20) return;   // fuera de la pantalla no se pinta
+  for(const c of [nwPA,nwPB]) if(c.width!==cw||c.height!==ch){ c.width=cw; c.height=ch; }
   const g=nwPA.getContext('2d'), k=nwPB.getContext('2d'); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation='source-over'; g.globalAlpha=1; g.clearRect(0,0,cw,ch); g.setTransform(s,0,0,s,-x0*s,-y0*s); nwDentro=[]; ctx=g; const bri=nwDentro;
   try{ g.save(); f(); g.restore(); g.globalCompositeOperation='source-atop'; g.globalAlpha=1; const d=g.createLinearGradient(x-24,y-8,x+20,y-52); d.addColorStop(0,'rgba(58,26,52,.3)'); d.addColorStop(.5,'rgba(58,26,52,.05)'); d.addColorStop(.62,'rgba(255,240,206,0)'); d.addColorStop(1,'rgba(255,240,206,.24)'); g.fillStyle=d; g.fillRect(x0,y0,w,h); g.setTransform(s,0,0,s,0,0); nwMoja(0,0,w,h,.42); g.globalCompositeOperation='source-over'; } finally { ctx=o; nwDentro=null; }
   if(al<.99) filo=0;   // parpadeando o escondido: sin filo, para que no quede un fantasma blanco
@@ -161,7 +168,13 @@ nwTropa=function(q){ if(!nwMu()) return nwTropa1(q); if(!q.aire){ ctx.fillStyle=
 const nwPajonal1=D.pajonal.frente; D.pajonal.frente=o=>{ if(!nwMu()) return nwPajonal1(o); const p=nwYo(), oc=nwOculto(p)&&nwCx(p)>o.x&&nwCx(p)<o.x+o.w, y=o.y+o.h; for(const f of [0,1]){ const id=['pj',o.n,oc?1:0,f,DPR].join(), c=nwTex[id]||(nwTex[id]=nwLienzo(o.w+60,90,()=>{ for(let k=0;k<o.n*15;k++){ if((k<o.n*6)===!!f) continue; const x=30+(k*7%(o.n*15)+.5)*T/15, h=(f?34:50)+nwRnd(k,3,3)*24, d=(nwRnd(k,3,4)-.5)*20; ctx.beginPath(); ctx.moveTo(x-1.8,90); ctx.quadraticCurveTo(x+d*.2-1.6,90-h*.6,x+d,90-h); ctx.quadraticCurveTo(x+d*.2+2,90-h*.55,x+1.8,90); ctx.closePath(); ctx.fillStyle=oc?['#8c9f4c','#b9c573','#a3b45c','#74873e'][k%4]:['#c0aa55','#e0cd84','#a08f43','#cdb964'][k%4]; ctx.fill(); ctx.strokeStyle='rgba(66,54,24,.62)'; ctx.lineWidth=.8; ctx.stroke(); } },DPR*1.2)); ctx.save(); ctx.translate(o.x-30,y); ctx.transform(1,0,-Math.sin(frame*(oc?.08:.03)+f*1.3+o.cx)*.075,1,0,0); ctx.drawImage(c,0,-90,o.w+60,90); ctx.restore(); } if(oc) nwLetreroN(o.x+o.w/2,o.y-20,'Escondido'); };
 
 /* mientras se lee la leyenda se van pintando las texturas, para que el nivel no arranque a tirones */
-const nwOpen2=openLevel; openLevel=function(lv,i){ nwOpen2(lv,i); if(!nwMu()) return; const l=lv.ley||0; [()=>nwPared(l),()=>nwFondo(0,l),()=>nwFondo(1,l),()=>nwFondo(2,l)].forEach((f,k)=>setTimeout(f,60+k*90)); };
+const nwOpen2=openLevel; openLevel=function(lv,i){ nwOpen2(lv,i); const l=lv.ley||0, h=nwHoraDe(l);
+  for(const k in nwFon) if(!k.endsWith('_'+h)||!k.startsWith(l+'_')){ const m=nwFon[k]; delete nwFon[k]; if(m.tx) m.tx.destroy(true); }   // solo se guarda el fondo del nivel abierto
+  [()=>nwPared(l),()=>nwFondo(0,l),()=>nwFondo(1,l),()=>nwFondo(2,l)].forEach((f,k)=>setTimeout(f,60+k*90));
+  if(['cerro','cupula','humo'].includes(lv.luz)) for(let k=0;k<3;k++) setTimeout(()=>{ if(level===lv) nwFondo(k,l,['alba','tarde','manana'][l]); },700+k*200); };   // el amanecer de la victoria, listo desde antes
 
 /* en pantallas bajas el botón de volver es más grande que el dibujo: el marcador se corre para no quedar debajo */
 const nwHud1=nwHud; nwHud=function(){ const e=(canvas.clientWidth||W)/W, d=Math.max(0,74/e-62); ctx.save(); ctx.translate(d,0); nwHud1(); ctx.restore(); };
+
+/* jefes y aparatos que seguían planos: pasan por la misma acuarela. [cosa, capa, ancho, alto] */
+for(const [t,k,w,h] of [['gallo','draw',330,300],['canon','draw',230,170],['bombo','atras',150,220],['rodador','atras',130,120],['barril','draw',80,90]]) if(D[t]&&D[t][k]){ const v=D[t][k]; D[t][k]=o=>nwPintado(nwCx(o),o.y+o.h,()=>v(o),.5,w,h); }

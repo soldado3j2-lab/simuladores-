@@ -105,7 +105,7 @@ drawWorld=function(){
 };
 function glApaga(e){ if(!NGL.ok) return; console.warn('Sigue sin tarjeta gráfica:',e); NGL.ok=NGL.pinta=false; NGL.zoom=1; ctx=gctx; ctx.setTransform(DPR,0,0,DPR,0,0); $('nwMarco').classList.remove('gl'); NGL.R.canvas.remove(); nwNitidez(false); }
 function glCuadro(){
-  const L=nwLuz(), amb=NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?NW_AMB.alba:nwMu()&&NW_AMBMU[level.id]||NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
+  const L=nwLuz(), amb=NAW.amanece&&['cerro','cupula','humo'].includes(level.luz)?NW_AMB.alba:NW_AMBMU[level.luz]||NW_AMB[level.luz], cont=[NGL.fach,NGL.piso]; NGL.luces.length=0; glFinal(); const z=NGL.zoom;
   let sx=0, sy=0; if(shakeAmt>.3){ sx=(Math.random()-.5)*shakeAmt; sy=(Math.random()-.5)*shakeAmt; shakeAmt*=.88; } else shakeAmt=0;
   /* fondos */
   const sube=Math.max(0,WH-H/z-camY), px=v=>Math.round(v*DPR)/DPR, bajo=level.vertical?330:170;

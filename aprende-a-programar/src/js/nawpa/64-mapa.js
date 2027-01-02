@@ -38,7 +38,7 @@ function nwPieza(l,w,h,o){
 
 /* ---------- vestir el mapa ---------- */
 const nwUrl={}; let nwAntes=0;
-function nwCapaUrl(l,i,listo){ const id=l+'_'+i; if(nwUrl[id]) return listo(nwUrl[id]); const f=nwFondo(i,l); if(!f) return setTimeout(()=>nwCapaUrl(l,i,listo),80); f.toBlob(b=>{ nwUrl[id]=nwUrl[id]||URL.createObjectURL(b); listo(nwUrl[id]); },'image/webp',.9); }
+function nwCapaUrl(l,i,listo){ const id=l+'_'+i; if(nwUrl[id]) return listo(nwUrl[id]); const f=nwFondo(i,l,['dia','tarde','neblina'][l]); if(!f) return setTimeout(()=>nwCapaUrl(l,i,listo),80); f.toBlob(b=>{ nwUrl[id]=nwUrl[id]||URL.createObjectURL(b); listo(nwUrl[id]); },'image/webp',.9); }
 // con el mapa quieto, prepara de a una las capas de las otras leyendas
 function nwAdelanta(){ if($('nwMapa').hidden) return; for(let l=0;l<3;l++) for(let i=0;i<3;i++) if(!nwUrl[l+'_'+i]) return nwCapaUrl(l,i,()=>{ nwAntes=setTimeout(nwAdelanta,150); }); }
 function nwVisteMapa(){
