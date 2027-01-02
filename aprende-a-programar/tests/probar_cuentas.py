@@ -744,7 +744,7 @@ def panel_cumplimiento(t):
     pid = p.evaluate("CATALOGO.fabrica.partes[0][1][0][1]")
     srv(p, {"accion": "subirJuego", "token": tk["token"], "juego": "fabrica", "estado": {"v": 1}, "base": 0, "resumen": {"hechas": [pid], "pistas": [[pid, 1798700000000, 1], [malo, 5, 0], "x", None]}})
     p.click("#pTabEquipos"); esperar(p, "!!document.querySelector('.p-pistas.nuevas')", "aviso de pistas"); av = p.inner_text(".p-pistas")
-    si("2 pistas nuevas" in av and "Cohetes" in av and "Zona 1" in av, "el aviso dice quién y cuál: %r" % av); p.click("#pPistasVistas")
+    si("2 pistas nuevas" in av and "Cohetes" in av and "zona 1" in av, "el aviso dice quién y cuál: %r" % av); p.click("#pPistasVistas")
     esperar(p, "!!document.querySelector('.p-pistas') && !document.querySelector('.p-pistas.nuevas')", "ya vistas")
     p.click("#pTabCumple"); esperar(p, "!!document.querySelector('.p-cumple')", "vuelve a cumplimiento"); p.select_option("#pcApp", "fabrica"); p.select_option("#pcParte", index=1)
     f = fila(ga); si("✓" in f[0] and "💡" in f[0] and "💡" not in f[1], "marca la pista en el ejercicio: %r" % f)
