@@ -31,3 +31,13 @@ El Taller, la granja y la fábrica ya los incluyen al armarse. **Kipu se arma en
 - El bloque que está corriendo lleva borde amarillo; el que se tocó, borde de tinta.
 
 Pendiente: en Kipu «enviar mensaje» sigue en Acción (verde) y en Code Island es amarillo. Se cambia en el código de Kipu, porque también cambia de grupo en la paleta.
+
+# Cuentas de grupo para cualquier juego
+
+`cuentas.js` y `cuentas.css` traen el botón de entrar, las ventanas y el guardado en la nube, con las mismas cuentas de Code Island. Ya lo usa `humanoide/`. Para agregar otro juego:
+
+1. Llamar a `crearCuentas({ juego, clave, boton, datos, poner, mezclar, resumen, hay })`. El ejemplo está al final de `humanoide/src/juego.js`.
+2. Poner `COLEGIOS_` y `ROBO_` al armarlo, como en `humanoide/build.mjs`.
+3. Agregar su nombre en `JUEGOS_PAGINA`, en `aprende-a-programar/src/js/17-panel.js`, para que salga su columna.
+
+El servidor no se toca: cada juego guarda lo suyo en `estado.juegos` y los demás lo devuelven igual.

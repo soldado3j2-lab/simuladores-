@@ -262,10 +262,13 @@ body.amplia[data-p="programar"] main { grid-template-columns: 208px minmax(0, 1f
 .cuenta select[data-v] { max-width: 166px; } .cuenta:has(select[data-v="a"]:not(.mini)):has(select[data-v="b"]:not(.mini)) select[data-v] { max-width: 132px; } .cuenta input[data-t] { width: 82px !important; } .cuenta input[data-n] { width: 58px !important; }
 @media (min-width: 861px) { .zona.cuatro ol { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* Robot libre */
+.hazP button[aria-pressed="true"], .fichaR .fila button[aria-pressed="true"] { background: var(--tinta); color: #fff; } .labP svg.are { width: 100%; background: #2a72b8; border-radius: 4px; } .zona ol + .hazP { margin-top: 16px; } .hazP + .masL { margin-top: 16px; }
+.hazP.dibP { grid-template-columns: minmax(0, 1fr); } .planoD { overflow-x: auto; } #dibL { display: block; width: 100%; max-height: 62vh; cursor: pointer; touch-action: pan-x pan-y; } #dibL .no { stroke: #b9c8d8; stroke-width: 3; stroke-dasharray: 5 7; } #dibL .si { fill: none; stroke: #c4532e; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; } #dibL .cur { fill: none; } #dibL:focus-visible .cur { stroke: #1c4a92; stroke-width: 4; } .codD { font: 700 17px/1.35 "Baloo 2", system-ui, sans-serif; overflow-wrap: anywhere; } .fichaR .fila { display: flex; flex-wrap: wrap; gap: 8px; } .fichaR .fila button { width: auto; flex: 1 1 auto; min-height: 44px; }
 .atajos .libreI { grid-column: 1 / -1; background: var(--tinta); color: #fff; gap: 12px; text-align: left; } .libreI small { display: block; font: 400 15px/1.2 "Baloo 2", system-ui, sans-serif; } .libreI span { line-height: 1.15; }
 @media (min-width: 861px) { .zona.proL ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } } .proL button > svg { aspect-ratio: 100 / 44; } .proL ol { margin-top: 14px; }
 .hazP { color: var(--tinta); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 14px 24px; background: var(--papel); border: 2.5px solid var(--tinta); border-radius: 6px; padding: 14px 16px; } .hazP button { width: auto; height: auto; min-height: 44px; display: inline-flex; flex-direction: row; align-items: center; padding: 6px 14px; margin: 0; } .hazP .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; } .hazP .letras { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .hazP #codP { width: 128px; min-height: 44px; font: 700 20px "Baloo 2", system-ui, sans-serif; text-transform: uppercase; padding: 4px 10px; border: 2px solid var(--tinta); border-radius: 6px; background: #fff; color: var(--tinta); } .codG { font: 400 28px/1 var(--tit); } .hazP .ir { background: var(--ambar); }
 @media (max-width: 860px) { .hazP { grid-template-columns: minmax(0, 1fr); } } .secL { margin-top: 10px; } #lado .volver + h2 { margin-top: 10px; } #info .viv + .barra { margin: 2px 0 8px; }
+@media (max-width: 560px) { .paleta { grid-template-columns: repeat(2, minmax(0, 1fr)); } .paleta > * { min-width: 0; max-width: 100%; } .paleta .bq { white-space: normal; text-align: left; overflow-wrap: anywhere; } }
 </style>
 </head>
 <body>
@@ -2449,10 +2452,10 @@ Object.assign(ARENAS, {
   s_borde: { nombre: "Sumo: solo", sumo: "solo" }, s_buscar: { nombre: "Sumo: buscar", sumo: "buscar" }, s_empujar: { nombre: "Sumo: empujar", sumo: "empujar" }, s_combate: { nombre: "Combate", sumo: "combate" },
 });
 /* Laberintos: casillas de 56 cm, en una mesa más grande, con una sola salida, a la derecha. El número («semilla») siempre arma el mismo, así todo el curso puede correr el 27.
-   Todo camino está unido a las paredes de afuera: seguir una pared siempre saca. Con línea, el laberinto es más corto y la línea negra empieza antes de la salida. */
+   Todo camino está unido a las paredes de afuera: seguir una pared siempre saca. Con línea, el laberinto ocupa la mitad de la mesa y la línea la otra mitad: las dos partes cuentan. La línea empieza antes de la salida. */
 
 function laberinto(sem, linea, max = 99) {
-  const C = linea ? 4 : 5, F = 4, X0 = -MESA_LAB[0] / 2 + 2, Y0 = -CASILLA * 2; let s = (sem * 2654435761) >>> 0; const az = (n) => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
+  const C = linea ? 3 : 5, F = 4, X0 = -MESA_LAB[0] / 2 + 2, Y0 = -CASILLA * 2; let s = (sem * 2654435761) >>> 0; const az = (n) => { s = (s + 0x6d2b79f5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) % n; };
   const D = [[1, 0], [0, 1], [-1, 0], [0, -1]], k = (c, f) => f * C + c, abre = new Set(), vista = new Set([0]), P = [[0, 0]], une = (a, b) => (a < b ? a + "-" + b : b + "-" + a);
   while (P.length) { const [c, f] = P[P.length - 1], L = D.map(([x, y]) => [c + x, f + y]).filter(([x, y]) => x >= 0 && y >= 0 && x < C && y < F && !vista.has(k(x, y))); if (!L.length) { P.pop(); continue; } const [x, y] = L[az(L.length)]; vista.add(k(x, y)); abre.add(une(k(c, f), k(x, y))); P.push([x, y]); }
   const lejos = (de) => { const R = Array(C * F).fill(-1), Q = [de]; R[de] = 0; for (const q of Q) { const c = q % C, f = (q - c) / C; for (const [x, y] of D) { const u = c + x, v = f + y; if (u >= 0 && v >= 0 && u < C && v < F && R[k(u, v)] < 0 && abre.has(une(q, k(u, v)))) { R[k(u, v)] = R[q] + 1; Q.push(k(u, v)); } } } return R; };
@@ -2465,7 +2468,10 @@ function laberinto(sem, linea, max = 99) {
   const J = []; for (const m of M) { const u = J.find((q) => (q[2] === m[0] && q[3] === m[1] && (q[0] === m[2] || q[1] === m[3]) && (q[0] === q[2]) === (m[0] === m[2]))); if (u) { u[2] = m[2]; u[3] = m[3]; } else J.push([...m]); }
   const ys = y(mejor.g) + CASILLA / 2, xs = x(C), sig = D.findIndex(([a, b]) => { const u = a, v = mejor.f + b; return u >= 0 && v >= 0 && v < F && abre.has(une(ini, k(u, v))) && fin[k(u, v)] === fin[ini] - 1; });
   let cintas = [], meta = { x: xs + 24, y: ys, r: 26 };
-  if (linea) { const d = ys > 0 ? -1 : 1, R = 26, xv = xs + 62, fy = d * 88, A = [[xs, ys]]; for (let i = 0; i <= 8; i++) { const a = (i / 8) * (Math.PI / 2); A.push([xv - R + Math.sin(a) * R, ys + d * (R - Math.cos(a) * R)]); } A.push([xv, fy]); cintas = A.slice(1).map((q, i) => { const p = A[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], q[0] + ((q[0] - p[0]) / l) * 0.6, q[1] + ((q[1] - p[1]) / l) * 0.6, CINTA]; }); for (const e of [1, -1]) cintas.push([xs - 50, ys + e * 26, xs + 1, ys, CINTA]); /* embudo: la encuentra el que sigue cualquiera de las dos paredes */ meta = { x: xv, y: fy, r: 16 }; }
+  if (linea) { /* la línea llena la otra mitad de la mesa: baja (o sube), cruza y regresa, con esquinas redondas */
+    const d = ys > 0 ? -1 : 1, R = 26, xa = xs + 48, xb = xs + 124, E = [[xs, ys], [xa, ys], [xa, d * 90], [xb, d * 90], [xb, -d * 62]], fy = -d * 62, xv = xb, A = [E[0]];
+    for (let q = 1; q < 4; q++) { const [p, e, n] = [E[q - 1], E[q], E[q + 1]], u = [Math.sign(e[0] - p[0]), Math.sign(e[1] - p[1])], v = [Math.sign(n[0] - e[0]), Math.sign(n[1] - e[1])]; for (let i = 0; i <= 8; i++) { const a = (i / 8) * (Math.PI / 2), f = R * (1 - Math.sin(a)), g = R * (1 - Math.cos(a)); A.push([e[0] - u[0] * f + v[0] * g, e[1] - u[1] * f + v[1] * g]); } }
+    A.push(E[4]); cintas = A.slice(1).map((q, i) => { const p = A[i], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [p[0], p[1], q[0] + ((q[0] - p[0]) / l) * 0.6, q[1] + ((q[1] - p[1]) / l) * 0.6, CINTA]; }); for (const e of [1, -1]) cintas.push([xs - 50, ys + e * 26, xs + 1, ys, CINTA]); /* embudo: la encuentra el que sigue cualquiera de las dos paredes */ meta = { x: xv, y: fy, r: 16 }; }
   const total = fin[ini] + (linea ? 3 : 1);
   return { nombre: `Laberinto ${sem}${linea ? " con línea" : ""}`, lab: true, mesa: MESA_LAB, casillas: mejor.n + 1, tiempo: 120, muros: J, cintas, meta, salida: [x(0) + CASILLA / 2, y(mejor.f) + CASILLA / 2, sig < 0 ? 0 : (sig * Math.PI) / 2], total,
     faltan: (u, v) => { const c = Math.floor((u - X0) / CASILLA), f = Math.floor((v - Y0) / CASILLA); return c < 0 || f < 0 || f >= F ? 0 : c >= C ? total - 1 : Math.max(0, fin[ini] - fin[k(c, f)]); } };
@@ -3241,7 +3247,7 @@ PRUEBAS_C.push(
   { id: "o_cajas", nombre: "Cajas cambiadas", nivel: 6, bajo: true, robots: ["brazo"], filas: [-36, 36], meta: "Otra vez hay 3 cubos y 3 cajas, pero ahora el sorteo también cambia las cajas de lugar. Tu robot tiene que averiguar dónde está cada una.", pista: "Usa la primera vuelta solo para mirar: con la pinza vacía, baja el brazo dentro de cada caja, léela con las luces y guarda en una variable en qué marca está cada color. Con un cubo en la pinza no puedes leer la caja, porque la luz rebota en el cubo." },
 );
 function sorteoO(id, num) {
-  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2); if (id.startsWith("a_")) return sorteoA(id, al, baraja); if (pruebaC(id).lib) return sorteoL(id, al, baraja); if (id.startsWith("i_")) return sorteoI(id, al, baraja);
+  let s = (Math.imul(num + 29, 2654435761) ^ (id.length * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2); if (id.startsWith("a_")) return sorteoA(id, al, baraja); if (pruebaC(id).lab) return sorteoLab(id, num); if (pruebaC(id).lib) return sorteoL(id, al, baraja); if (id.startsWith("i_")) return sorteoI(id, al, baraja);
   /* s: hacia dónde avanza el robot en ese lado; el centro del robot queda en cx al detenerse */
   const j = id === "o_color" || id === "o_cajas" ? 5 : 9, marcas = [-26, 4, 34].map((x) => ({ x: x + al(j) - (j >> 1), y: -CIR.b, s: 1 })).concat([26, -4, -34].map((x) => ({ x: x + al(j) - (j >> 1), y: CIR.b, s: -1 }))); for (const m of marcas) m.cx = m.x - m.s * PARA_O;
   const afuera = (m, o) => ({ x: m.cx, y: m.y - m.s * LADO_O, z: 0, col: 0, e: "piso", ...o }), adentro = (m, o) => ({ x: m.cx, y: m.y + m.s * LADO_O, a: (-m.s * Math.PI) / 2 + Math.PI, hay: [], ...o });
@@ -4436,13 +4442,13 @@ const TRAMOS_L = {
   E: { n: "Repisa", w: 150, da: 3, t: 150, que: "Sube cada lata a la repisa: las verdes al piso 1 y las azules al piso 2.", cuento: "sube las latas verdes al piso 1 de la repisa y las azules al piso 2" },
 };
 const ALTO_L = 150, PAD_L = 36, TOPE_TRAMOS = 3, COL_L = [27, 59, 91, 123], YC_L = 48, YM_L = 39, CEL_L = 30; /* COL_L: columnas de la bodega; YC_L: dónde están las cosas y las zonas; YM_L: dónde está la marca que avisa que la mano llegó */
-const BODEGA_L = "TCFE", largoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].w, 0) + PAD_L * 2, tiempoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].t, 20);
+const BODEGA_L = "TCFE", largoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].w, 0) + PAD_L * (m[0] === "M" ? 1 : 2) /* si comienza con laberinto, el robot ya está adentro */, tiempoL = (m) => [...m].reduce((s, k) => s + TRAMOS_L[k].t, 20);
 const mayL = (t) => t[0].toUpperCase() + t.slice(1), juntaL = (L) => (L.length < 2 ? L[0] : L.slice(0, -1).join(", luego ") + " y al final " + L.at(-1));
 const metaL = (m) => `${mayL(juntaL([...m].map((k) => TRAMOS_L[k].cuento)))}. Termina en la meta de cuadros.`;
 const pruebaL = (id, nombre, m, o) => ({ id, nombre, bajo: true, lib: true, robots: ["libre"], filas: [-36, 36], mods: m, mesa: [largoL(m), ALTO_L], tiempo: tiempoL(m), meta: metaL(m), pista: "", ...o });
 PRUEBAS_C.push(
   pruebaL("l_linea", "Sigue la línea", "L", { pista: "Los infrarrojos de abajo ven la línea. Si la izquierda ve negro, la línea se va a la izquierda: frena la rueda izquierda." }),
-  pruebaL("l_laberinto", "Sal del laberinto", "M", { pista: "Un truco que siempre funciona aquí: toca la pared derecha con la imaginación y no la sueltes. Si a la derecha hay espacio, gira a la derecha; si no, sigue recto; si adelante hay pared, gira a la izquierda. Cada casilla mide 30 centímetros." }),
+  pruebaL("l_laberinto", "Sal del laberinto", "M", { pista: "Tu robot empieza adentro, cada vez en otro lugar. Un truco que siempre funciona aquí: toca la pared derecha con la imaginación y no la sueltes. Si a la derecha hay espacio, gira a la derecha; si no, sigue recto; si adelante hay pared, gira a la izquierda. Cada casilla mide 30 centímetros." }),
   pruebaL("l_carrera", "Carrera entre paredes", "R", { pista: "Resta las dos distancias: si a la izquierda hay más espacio que a la derecha, corrige hacia la izquierda. Mientras más grande la resta, más corrige." }),
   pruebaL("l_obstaculos", "Obstáculos en el camino", "O", { pista: "Sigue la línea hasta que la distancia adelante sea menor que 10. Ahí sale, pasa por un lado del bloque y vuelve a buscar la línea." }),
   pruebaL("l_terreno", "Terreno difícil", "P", { pista: "Aquí el programa es corto. Lo que importa es con qué se mueve tu robot y cuánta fuerza tiene." }),
@@ -4461,29 +4467,29 @@ PRUEBAS_C.push(
 const PROBLEMAS_L = new Map(), LETRAS_L = new RegExp(`^x_[${Object.keys(TRAMOS_L).join("")}]{1,${TOPE_TRAMOS}}$`);
 /* Ninguna mano carga cajas grandes y además pelotas o latas: esos tramos no van juntos */
 const noVaL = (m) => m.includes("T") && /[FE]/.test(m);
-function problemaL(id) { if (typeof id !== "string" || !LETRAS_L.test(id) || noVaL(id.slice(2))) return undefined; let p = PROBLEMAS_L.get(id); if (!p) { p = pruebaL(id, "Problema " + id.slice(2), id.slice(2), { profe: true }); PROBLEMAS_L.set(id, p); } return p; }
+function problemaL(id) { if (typeof id === "string" && /^[md]_/.test(id)) return pruebaXLab(id); if (typeof id !== "string" || !LETRAS_L.test(id) || noVaL(id.slice(2))) return undefined; let p = PROBLEMAS_L.get(id); if (!p) { p = pruebaL(id, "Problema " + id.slice(2), id.slice(2), { profe: true }); PROBLEMAS_L.set(id, p); } return p; }
 /* «MLC-17», «mlc 17» o solo «MLC» → { id, num } */
-function leeProblema(t) { const m = String(t ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^([A-Z]+)(\d{0,3})$/), id = m && "x_" + m[1]; return m && problemaL(id) ? { id, num: Math.max(1, Math.min(999, +m[2] || 1)) } : null; }
-const codigoProblema = (id, num) => `${id.slice(2)}-${num}`;
+function leeProblema(t) { const lab = leeCodigoLab(t); if (lab) return lab; const m = String(t ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").match(/^([A-Z]+)(\d{0,3})$/), id = m && "x_" + m[1]; return m && problemaL(id) ? { id, num: Math.max(1, Math.min(999, +m[2] || 1)) } : null; }
+const codigoProblema = (id, num) => pruebaC(id).lab ? codigoLab(pruebaC(id), num) : `${id.slice(2)}-${num}`;
 
 /* ---------- El mundo de una prueba ---------- */
 const suave = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /* Laberinto de 5 × 5 sin vueltas cerradas: así la mano derecha siempre encuentra la salida */
-function laberintoL(al, baraja) {
+function laberintoL(al, baraja, dentro) {
   const N = 5, pas = new Set(), k = (a, b) => (a < b ? a * 25 + b : b * 25 + a), visto = new Set([10]), pila = [10], vec = (c) => { const x = c % N, y = (c - x) / N, R = []; if (x) R.push(c - 1); if (x < N - 1) R.push(c + 1); if (y) R.push(c - N); if (y < N - 1) R.push(c + N); return R; };
   while (pila.length) { const c = pila.at(-1), L = baraja(vec(c).filter((v) => !visto.has(v))); if (!L.length) { pila.pop(); continue; } visto.add(L[0]); pas.add(k(c, L[0])); pila.push(L[0]); }
-  const de = { 10: -1 }, cola = [10]; for (const c of cola) for (const v of vec(c)) if (!(v in de) && pas.has(k(c, v))) { de[v] = c; cola.push(v); } const camino = []; for (let c = 14; c >= 0; c = de[c]) camino.unshift(c);
+  const dist = Array(25).fill(-1), cola = [14]; dist[14] = 1; for (const c of cola) for (const v of vec(c)) if (dist[v] < 0 && pas.has(k(c, v))) { dist[v] = dist[c] + 1; cola.push(v); } const ini = dentro ? cola.at(-1 - al(3)) : 10; /* adentro: una de las tres casillas más lejanas de la salida */
   const muros = [], X = (i) => i * CEL_L, Y = (j) => j * CEL_L - ALTO_L / 2; for (let c = 0; c < 25; c++) { const x = c % N, y = (c - x) / N; if (x < N - 1 && !pas.has(k(c, c + 1))) muros.push([X(x + 1), Y(y), X(x + 1), Y(y + 1)]); if (y < N - 1 && !pas.has(k(c, c + N))) muros.push([X(x), Y(y + 1), X(x + 1), Y(y + 1)]); }
-  for (const x of [0, 150]) muros.push([x, -75, x, -15], [x, 15, x, 75]); return { muros, camino };
+  for (const x of [0, 150]) if (x || !dentro) muros.push([x, -75, x, -15], [x, 15, x, 75]); else muros.push([0, -75, 0, 75]); return { muros, dist, ini };
 }
 function sorteoL(id, al, baraja) {
-  const mods = pruebaC(id).mods, S = { cosas: [], zonas: [], muros: [], bloques: [], piedras: [], lomas: [], tramos: [], rectas: [], franjas: [], total: 1 }, W = largoL(mods); let x0 = PAD_L - W / 2;
-  S.x0 = x0; S.rectas.push([-W / 2 + 6, 0, x0, 0]); S.franjas.push([x0, 0, 1.8, 9]);
+  const mods = pruebaC(id).mods, S = { cosas: [], zonas: [], muros: [], bloques: [], piedras: [], lomas: [], tramos: [], rectas: [], franjas: [], total: 1 }, W = largoL(mods); const dentro = mods[0] === "M"; let x0 = (dentro ? 0 : PAD_L) - W / 2;
+  S.x0 = x0; S.H = ALTO_L; S.ini = { x: x0 - 18, y: 0 }; if (!dentro) { S.rectas.push([-W / 2 + 6, 0, x0, 0]); S.franjas.push([x0, 0, 1.8, 9]); }
   for (const k of mods) {
-    const T = TRAMOS_L[k], t = { k, x0, x1: x0 + T.w, ya: 0 }, cosa = (forma, x, y, o) => { const q = { forma, x, y, z: 0, col: 0, e: "piso", tramo: t, ...o }; S.cosas.push(q); return q; }; S.total += T.da; S.tramos.push(t); S.franjas.push([t.x1, 0, 1.8, 9]);
+    const T = TRAMOS_L[k], t = { k, x0, x1: x0 + T.w, ya: 0 }, cosa = (forma, x, y, o) => { const q = { forma, x, y, z: 0, col: 0, e: "piso", tramo: t, ...o }; S.cosas.push(q); return q; }; S.total += T.da; S.tramos.push(t); if (mods !== "M") S.franjas.push([t.x1, 0, 1.8, 9]);
     if (k === "L") { const A = (al(2) ? 1 : -1) * (24 + al(11)), n = 1 + al(7) / 10, f = al(10) / 10, h = (x) => A * suave(x / 36) * suave((T.w - x) / 36) * Math.sin(((x - 36) / 98) * Math.PI * n + f); t.y = h; t.dy = (x) => (h(x + 0.05) - h(x - 0.05)) / 0.1; }
     if (k === "R") { const A = (al(2) ? 1 : -1) * (18 + al(12)), n = 1.6 + al(8) / 10, h = (x) => A * suave((x - 6) / 50) * suave((T.w - 6 - x) / 50) * Math.sin(((x - 40) / 150) * Math.PI * n + 0.4), d = (x) => (h(x + 0.05) - h(x - 0.05)) / 0.1; t.y = h; for (const s of [1, -1]) { let a = null; for (let i = 0; i <= 28; i++) { const x = (i / 28) * T.w, m = d(x), l = Math.hypot(1, m), b = [x0 + x - (s * 17 * m) / l, h(x) + (s * 17) / l]; if (a) S.muros.push([...a, ...b]); a = b; } } }
-    if (k === "M") { const L = laberintoL(al, baraja); for (const [a, b, c, d] of L.muros) S.muros.push([x0 + a, b, x0 + c, d]); t.hitos = [1, 2].map((q) => L.camino[Math.round(((L.camino.length - 1) * q) / 3)]); t.camino = L.camino; t.puerta = [x0, -15, x0, 15]; /* se cierra detrás del robot: así nadie sale por donde entró */ }
+    if (k === "M") { const den = dentro && t.x0 === S.x0, L = laberintoL(al, baraja, den); for (const [a, b, c, d] of L.muros) S.muros.push([x0 + a, b, x0 + c, d]); Object.assign(t, { dist: L.dist, ini: L.ini, N: 5, F: 5 }); if (den) S.ini = { x: x0 + ((L.ini % 5) + 0.5) * CEL_L, y: (Math.floor(L.ini / 5) - 2) * CEL_L }; else t.puerta = [x0, -15, x0, 15]; /* se cierra detrás del robot: así nadie sale por donde entró */ }
     if (k === "O") { S.rectas.push([x0, 0, t.x1, 0]); t.bloques = [40, 95, 150].map((x) => ({ x: x0 + x + al(11) - 5, y: 0, w: 6, h: 6 + al(3), tramo: t })); S.bloques.push(...t.bloques); }
     if (k === "P") { S.rectas.push([x0, 0, t.x1, 0]); const antes = al(2), a = 34 + al(5), b = 24 + al(4), pie = { x0: x0 + (antes ? 12 : T.w - 12 - a), w: a }, lo = { x: x0 + (antes ? T.w - 14 - b : 14 + b), w: b, h: 7 + al(4) }; pie.x1 = pie.x0 + pie.w; S.piedras.push(pie); S.lomas.push(lo); t.hitos = antes ? [pie.x1 + 6, lo.x + lo.w + 4] : [lo.x + lo.w + 4, pie.x1 + 6]; }
     if (BODEGA_L.includes(k)) {
@@ -4501,7 +4507,7 @@ function sorteoL(id, al, baraja) {
 class Libre extends Obrero {
   constructor(r, id, num) {
     super(r, id, num); const S = sorteoO(id, num), a = limpiaArm(r.prog.arm), T = TAMANOS_L[a.tam]; this.R = defL(a); this.arm = a; this.S = S; this.T = T;
-    Object.assign(this, { cosas: S.cosas, zonas: S.zonas, lomas: S.lomas, total: S.total, tiene: new Set([...a.sens, ...["ruedas", "motor", "frente"].filter((k) => a[k])]), x: S.x0 - 18, y: 0, a: 0, vl: 0, mot: {}, on: {}, cm: 0, deriva: ((num * 7) % 5 - 2) * 0.012, patina: 1 + ((num * 11) % 7 - 3) * 0.003, toca: 0, choque: -9, pega: 0, alto: 0, abre: 1, rod: 0, masa: masaL(a), mano: T.L + 8, tr: 0 }); this.lleva = [];
+    Object.assign(this, { cosas: S.cosas, zonas: S.zonas, lomas: S.lomas, total: S.total, tiene: new Set([...a.sens, ...["ruedas", "motor", "frente"].filter((k) => a[k])]), x: S.ini.x, y: S.ini.y, a: 0, vl: 0, mot: {}, on: {}, cm: 0, deriva: ((num * 7) % 5 - 2) * 0.012, patina: 1 + ((num * 11) % 7 - 3) * 0.003, toca: 0, choque: -9, pega: 0, alto: 0, abre: 1, rod: 0, masa: masaL(a), mano: T.L + 8, tr: 0 }); this.lleva = [];
     this.ang = {}; this.meta = {}; for (const s of this.R.serv || []) this.ang[s] = this.meta[s] = SERV_O[s].ini; for (const s of this.R.motor || []) this.mot[s] = 0; for (const s of this.R.pone || []) this.on[s] = 0;
     /* paredes y bloques en segmentos, separados por franjas de 30 cm para no revisar toda la pista en cada paso */
     const B = S.bloques.flatMap((b) => { const x = b.x - b.w, X = b.x + b.w, y = b.y - b.h, Y = b.y + b.h; return [[x, y, X, y, b], [X, y, X, Y, b], [X, Y, x, Y, b], [x, Y, x, y, b]]; }), M = [...S.muros, ...B], W = this.p.mesa[0] / 2; this.muros = M; this.cerca = Array.from({ length: Math.ceil((W * 2) / 30) + 1 }, (_, i) => { const p = i * 30 - W - 16, q = p + 62; return M.filter((m) => Math.min(m[0], m[2]) < q && Math.max(m[0], m[2]) > p); }); this.W = W;
@@ -4553,7 +4559,7 @@ class Libre extends Obrero {
     if (this.mot.rodillo) { mueve = true; this.rod += this.mot.rodillo * h * 0.06; this.tr += h; if (this.mot.rodillo > 60 && this.tr > 0.3 && this.enMano(1.2) && this.lleva.length < 3) { if (this.agarraL(1.2)) this.tr = 0; } else if (this.mot.rodillo < -60 && this.tr > 0.6 && this.lleva.length) { this.tr = 0; this.dejaL(); } }
     for (const q of this.cosas) if (q.e === "piso") { const [u, z] = this.desde(q), c = COSAS_L[q.forma].r; if (u > -this.T.L - c && u < this.T.L + c - 1 && Math.abs(z) < this.T.r + c - 1) { q.e = "tumbada"; this.error("Pasó por encima de una cosa y la tumbó."); } }
     this.logros(); if (this.fin) return;
-    if (mueve || Math.abs(this.vi) + Math.abs(this.vd) + Math.abs(this.vl) > 0.5) this.quieto = 0; else this.quieto += h; if (this.quieto > 6 || (this.ard.fin && this.quieto > 1)) this.acaba(this.punta < 0.5 ? "quieto" : "termino", this.punta < 0.5 && /peso|motores|moverse/.test(this.nota) ? this.nota : ""); else if (this.t >= this.pr.tiempo) this.acaba("tiempo", this.pat < 0.1 ? "Se quedó patinando en las piedras." : "");
+    if (mueve || Math.abs(this.vi) + Math.abs(this.vd) + Math.abs(this.vl) > 0.5) this.quieto = 0; else this.quieto += h; if (this.quieto > 6 || (this.ard.fin && this.quieto > 1)) this.acaba(this.punta < 0.5 ? "quieto" : "termino", this.punta < 0.5 && /peso|motores|moverse/.test(this.nota) ? this.nota : ""); else if (this.t >= this.pr.tiempo) this.acaba("tiempo", this.pat < 0.1 ? "Se quedó patinando en las piedras." : this.S.tramos.some((t) => t.k === "M" && this.x > t.x0 && this.x < t.x1) && !this.tiene.has("frente") && !this.tiene.has("lados") ? "Tu robot no lleva sensores que vean las paredes." : "");
   }
   suelo(x) { for (const l of this.lomas) { const d = Math.abs(x - l.x); if (d < l.w) return l.h * (1 - d / l.w); } return 0; }
   pend(x) { for (const l of this.lomas) { const d = x - l.x; if (Math.abs(d) < l.w) return (-Math.sign(d) * l.h) / l.w; } return 0; }
@@ -4567,16 +4573,18 @@ class Libre extends Obrero {
     for (const t of this.S.tramos) {
       if (this.x < t.x0 || (this.x > t.x1 + 2 && t.pasado)) continue; const u = this.x - t.x0, w = t.x1 - t.x0; if (this.x > t.x1) t.pasado = true;
       if (t.k === "L" || t.k === "R") { while (t.ya < 3 && u >= (w * (t.ya + 1)) / 3) { t.ya++; if (Math.abs(this.y - t.y(Math.min(u, w))) < (t.k === "L" ? 9 : 17)) this.gana(`Lleva ${t.ya} de 3 partes.`); else this.error("Se saltó una parte de la línea."); } }
-      else if (t.k === "M") { if (!t.cerrada && u > this.T.r + 2) { t.cerrada = true; this.muros.push(t.puerta); const i = Math.floor((t.x0 + this.W) / 30); for (const j of [i - 1, i, i + 1]) if (this.cerca[j] && !this.cerca[j].includes(t.puerta)) this.cerca[j].push(t.puerta); } const c = Math.floor(u / CEL_L) + 5 * Math.floor((this.y + ALTO_L / 2) / CEL_L); if (t.ya < 2 && c === t.hitos[t.ya]) { t.ya++; this.gana("Va por buen camino."); } if (t.ya < 3 && u > w) { t.ya = 3; this.gana("¡Salió del laberinto!"); } }
+      else if (t.k === "M") { if (t.puerta && !t.cerrada && u > this.T.r + 2) { t.cerrada = true; this.muros.push(t.puerta); const i = Math.floor((t.x0 + this.W) / 30); for (const j of [i - 1, i, i + 1]) if (this.cerca[j] && !this.cerca[j].includes(t.puerta)) this.cerca[j].push(t.puerta); } const c = Math.floor(u / CEL_L), d = c < t.N ? t.dist[c + t.N * Math.floor((this.y + this.S.H / 2) / CEL_L)] : 0; if (t.ya < 2 && d <= (t.dist[t.ini] * (2 - t.ya)) / 3) { t.ya++; this.gana("Va por buen camino."); } if (t.ya < 3 && u > w) { while (t.ya < 2) { t.ya++; this.gana("Va por buen camino."); } t.ya = 3; this.gana("¡Salió del laberinto!"); } }
       else if (t.k === "O") { const b = t.bloques[t.ya]; if (b && this.x > b.x + b.w + this.T.r) { t.ya++; this.gana("Bloque superado."); } }
       else if (t.k === "P") { if (t.ya < 2 && this.x > t.hitos[t.ya]) { t.ya++; this.gana(t.ya === 1 ? "Pasó lo primero." : "¡Cruzó todo el terreno!"); } }
     }
+    const B = this.S.ban; if (B && Math.abs(this.x - B[0]) < 9 && Math.abs(this.y - B[1]) < 9) { const t = this.S.tramos[0]; while (t.ya < 2) { t.ya++; this.gana("Va por buen camino."); } this.gana("¡Encontró la bandera!"); this.gana("¡Llegó a la meta!"); return this.acaba(this.mal ? "termino" : "llego", this.mal ? "Llegó a la bandera, pero con choques." : ""); }
     if (this.x > this.S.meta + 9) { const f = this.total - 1 - this.bien; if (f <= 0) { this.gana("¡Llegó a la meta!"); this.acaba(this.mal ? "termino" : "llego", this.mal ? "Llegó a la meta, pero con errores." : ""); } else this.acaba("termino", "Llegó a la meta antes de terminar."); }
   }
 }
 
 /* ---------- Rivales del Taller: su robot y su programa se arman solos para cualquier problema ---------- */
 function rivalL(mods, flojo) {
+  if (mods === "M") return progLab(null, { t: "der" }, flojo);
   const K = [...mods], hay = (s) => K.some((k) => s.includes(k)), bod = hay(BODEGA_L), sens = ["linea", ...(hay("MO" + BODEGA_L) ? ["frente"] : []), ...(hay("MR") ? ["lados"] : []), ...(hay("CE") ? ["color"] : []), ...(hay("F") ? ["camara"] : []), "giro", "vueltas"];
   const frente = hay("E") ? "eleva" : hay("T") ? "garra" : bod ? "pinza" : "", arm = { forma: flojo ? "redondo" : "flecha", tam: sens.length > 5 ? "grande" : "mediano", ruedas: hay("P") ? "gruesas" : "lisas", motor: hay("T") ? "fuertes" : "medios", frente, sens }, T = TAMANOS_L[arm.tam], V = bVarO, N = (n) => bNum(Math.round(n)), S = (n, v) => ({ type: "set", name: n, v: typeof v === "object" ? v : N(v) }), C = (n, a, op, b) => bCa(n, a, op, b), Y = (l, op, r) => ({ l, op, r: typeof r === "object" ? r : N(r) }), DOS = { ...bVeN("li"), y: "y", l2: bS("ld"), op2: "==", r2: { k: "alta" } };
   const top = flojo ? 120 : hay("T") ? 230 : hay("L") ? 140 : 190, R = (n) => [S("r", n), bUsa("girar")], Q = (n) => [S("q", n), bUsa("avanzar")], alto = [...bMover(0, 0), ...bEspera(0.15)];
@@ -4588,13 +4596,13 @@ function rivalL(mods, flojo) {
     { name: "cruce", body: [bUsa("marca"), ...Q(T.L - 2)] },
     ...(bod ? [{ name: "volver", body: [C("m", bS("av"), "-", YM_L - T.L), bHasta(Y(bS("av"), "<", V("m")), bMover(-150, -150)), ...alto] }, { name: "columnas", body: [bSi(Y(V("k"), ">", 0), R(0)), bSi(Y(V("k"), "<", 0), R(180)), bHasta(Y(V("k"), "==", 0), [bUsa("cruce"), bSi(Y(V("k"), ">", 0), [bSu("k", -1)], [bSu("k", 1)])])] }] : []),
   ];
-  const VM = flojo ? 95 : 150, rueda = (v) => Math.round((veloL(arm) * v) / 2550), pin = (n) => [bSv("pinza", n), ...bEspera(0.5)], P = [bUsa("cruce")];
+  const VM = flojo ? 95 : 150, rueda = (v) => Math.round((veloL(arm) * v) / 2550), pin = (n) => [bSv("pinza", n), ...bEspera(0.5)], P = K[0] === "M" ? [] : [bUsa("cruce")];
   for (const k of K) {
     if (k === "L" || k === "P") P.push(bUsa("cruce"), ...R(0));
     if (k === "R") P.push(bHasta(DOS, [C("e", bS("di"), "-", bS("dd")), C("e", V("e"), "*", flojo ? 4 : 6), bSi(Y(V("e"), ">", 110), [S("e", 110)]), bSi(Y(V("e"), "<", -110), [S("e", -110)]), C("i", flojo ? 110 : 165, "-", V("e")), C("d", flojo ? 110 : 165, "+", V("e")), bMv(V("i"), V("d"))]), ...R(0), ...Q(T.L - 2));
     if (k === "O") P.push(S("f", 0), bHasta(Y(V("f"), "==", 1), [bSi(bVeN("li"), bMover(0, 130), [bSi(bVeN("ld"), bMover(130, 0), bMover(flojo ? 110 : 140, flojo ? 110 : 140))]), bSi(Y(bS("df"), "<", 9), [...alto, ...R(90), ...Q(20), ...R(0), ...Q(40), ...R(-90), bHasta(bVeN("lc"), [bUsa("recto")]), ...Q(T.L - 1), ...R(0)]), bSi(DOS, [S("f", 1)])]), ...R(0), ...Q(T.L - 2));
     if (k === "M") {
-      const lat = Math.floor(17 - T.r - 0.3); P.push(...Q(15 - rueda(150)), S("f", 0), bHasta(Y(V("f"), "==", 1), [
+      const lat = Math.floor(17 - T.r - 0.3); if (P.length) P.push(...Q(15 - rueda(150))); P.push(S("f", 0), bHasta(Y(V("f"), "==", 1), [
         bSi(Y(bS("dd"), ">", 18), [S("g", V("r")), C("r", V("r"), "-", 90), bUsa("girar"), S("s", 1)], [bSi(Y(bS("df"), ">", 14), [S("s", 1)], [C("r", V("r"), "+", 90), bUsa("girar"), S("s", 0)])]),
         bSi(Y(V("s"), "==", 1), [C("m", bS("av"), "+", 30 - rueda(VM)), bHasta({ ...Y(bS("av"), ">", V("m")), y: "o", l2: bS("df"), op2: "<", r2: N(Math.max(3, Math.round(15 - T.L) + rueda(VM))) }, [C("e", V("r"), "-", bS("ru")), C("e", V("e"), "*", 5), bSi(Y(bS("dd"), "<", 14), [C("o", lat, "-", bS("dd")), C("o", V("o"), "*", 7), C("e", V("e"), "+", V("o"))]), C("i", VM, "-", V("e")), C("d", VM, "+", V("e")), bMv(V("i"), V("d")), bSi(DOS, [S("f", 1), S("m", -999)])]), ...alto])]), ...R(0), ...Q(T.L - 2));
     }
@@ -4607,7 +4615,7 @@ function rivalL(mods, flojo) {
   return { arm, setup: [S("r", 0), ...P, ...Q(18)], funs };
 }
 const RIVAL_L = new Map();
-function progRivalL(id, flojo) { const k = id + flojo; let q = RIVAL_L.get(k); if (!q) { const r = rivalL(pruebaC(id).mods, flojo); q = limpiarProg({ rob: "libre", arm: r.arm, setup: r.setup, loop: [], funs: r.funs }); RIVAL_L.set(k, q); } return q; }
+function progRivalL(id, flojo) { const k = id + flojo; let q = RIVAL_L.get(k); if (!q) { const p = pruebaC(id), r = p.lab ? progLab(null, ideaLab(id), flojo) : rivalL(p.mods, flojo); q = limpiarProg({ rob: "libre", arm: r.arm, setup: r.setup, loop: r.loop || [], funs: r.funs }); if (RIVAL_L.size > 300) RIVAL_L.clear(); RIVAL_L.set(k, q); } return q; }
 </script>
 <script>
 "use strict";
@@ -4672,14 +4680,16 @@ function dibujaL(M, r, gr, mv, hay) {
 const TINTE_L = { L: "#EAF2FB", M: "#FFF1E0", R: "#FDE6E3", O: "#F1ECFA", P: "#E9E4DB", T: "#E6EEF5", C: "#EAF7EE", F: "#FFF6D9", E: "#E8EDF7" };
 const muroL = (M, [a, b, c, d], h, e, g = 0.9) => { const l = Math.hypot(c - a, d - b), u = ((c - a) / l) * g, v = ((d - b) / l) * g; M.placa([[a - u + v, b - v - u], [c + u + v, d + v - u], [c + u - v, d + v + u], [a - u - v, b - v + u]], [], "xy", [0, 0, 0], h, e); };
 function mesaL(M, c, raya, k, grupos) {
-  const S = c.S, H = ALTO_L, W = c.W, piso = (x0, x1, col, z = 0.01) => M.caja([(x0 + x1) / 2, 0, z], [x1 - x0, H, 0.03], { c: col, br: 0.08, sin: true });
+  const S = c.S, H = S.H || ALTO_L, W = c.W, piso = (x0, x1, col, z = 0.01) => M.caja([(x0 + x1) / 2, 0, z], [x1 - x0, H, 0.03], { c: col, br: 0.08, sin: true });
   for (const t of S.tramos) piso(t.x0, t.x1, TINTE_L[t.k]); for (const [a, b, d, e] of S.rectas) M.caja([(a + d) / 2, (b + e) / 2, 0.03], a === d ? [2, Math.abs(e - b), 0.09] : [d - a, 2, 0.09], raya); for (const [x, y, u, v] of S.franjas) M.caja([x, y, 0.03], [u * 2, v * 2, 0.1], raya);
   for (const t of S.tramos) if (t.k === "L") { const N = 90, A = [], B = []; for (let i = 0; i <= N; i++) { const u = (i / N) * (t.x1 - t.x0), y = t.y(u), m = t.dy(u), l = Math.hypot(1, m); A.push([t.x0 + u + m / l, y - 1 / l]); B.push([t.x0 + u - m / l, y + 1 / l]); } M.placa([...A, ...B.reverse()], [], "xy", [0, 0, 0.03], 0.09, raya); }
   const e = { c: "#FF9130", br: 0.25 }; for (const m of S.muros.slice(0, -4)) muroL(M, m, 9, e); for (const b of S.bloques) { M.caja([b.x, b.y, 0], [b.w * 2, b.h * 2, 10], { c: "#C4532E", br: 0.15 }); for (const z of [3.2, 6.6]) M.caja([b.x, b.y, z], [b.w * 2 + 0.15, b.h * 2 + 0.15, 0.4], { c: "#E8B79A", br: 0.1 }); }
   for (const p of S.piedras) { M.caja([(p.x0 + p.x1) / 2, 0, 0.02], [p.w, H, 0.06], { c: "#B9AE9C", br: 0.05, sin: true }); const n = Math.round(p.w * 3.4); for (let i = 0; i < n; i++) { const f = (q) => { const v = Math.sin(i * 12.9898 + q * 78.233) * 43758.5453; return v - Math.floor(v); }, y = (f(1) - 0.5) * (H - 4), q = 0.9 + f(3) * 1.3; if (Math.abs(y) < 3) continue; M.torno([[q * 1.3, 0], [q * 1.1, q * 0.6], [q * 0.5, q * 0.95], [0, q]], 7, "z", [p.x0 + 2 + f(2) * (p.w - 4), y, 0], { c: ["#8a8478", "#a39b8b", "#75706a"][i % 3], br: 0.1 }); } }
   for (const l of S.lomas) { M.placa([[l.x - l.w, 0], [l.x, l.h], [l.x + l.w, 0]].reverse(), [], "xz", [0, H / 2, 0], H, { c: "#8FBF7A", br: 0.1 }, "#6E9E5C"); M.placa([[l.x - l.w, 0.02], [l.x, l.h + 0.14], [l.x + l.w, 0.02]].reverse(), [], "xz", [0, 1, 0], 2, raya, "#15171B"); }
   /* salida y meta */
-  piso(-W, S.x0, "#FFE8D0"); M.placa([[-W + 9, -4], [-W + 16, 0], [-W + 9, 4]], [], "xy", [0, 12, 0.05], 0.08, { c: "#FF9130", sin: true }); piso(S.meta, W, "#FFFFFF"); for (let i = 0; i < 4; i++) for (let j = 0; j < 20; j++) if ((i + j) % 2) M.caja([S.meta + 11 + i * 5, -47.5 + j * 5, 0.03], [5, 5, 0.06], { c: "#15171B", sin: true }); dos2((s) => { const y = s * 53; M.cil(0.7, 26, "z", [S.meta + 18, y, 0], ACERO, 10); M.placa([[S.meta + 18, 25], [S.meta + 18, 17], [S.meta + 31, 21]], [], "xz", [0, y + 0.2, 0], 0.4, { c: "#FF9130", br: 0.3 }); });
+  if (S.x0 > -W) { piso(-W, S.x0, "#FFE8D0"); M.placa([[-W + 9, -4], [-W + 16, 0], [-W + 9, 4]], [], "xy", [0, 12, 0.05], 0.08, { c: "#FF9130", sin: true }); } else M.cil(12, 0.04, "z", [S.ini.x, S.ini.y, 0.02], { c: "#FFC78F", sin: true }, 32); /* empieza adentro */
+  if (S.ban) { const [x, y] = S.ban; M.caja([x, y, 0.02], [24, 24, 0.05], { c: "#23A455", sin: true }); M.caja([x, y, 0.05], [18, 18, 0.05], { c: "#BFEBCB", sin: true }); M.cil(0.7, 26, "z", [x + 10, y + 10, 0], ACERO, 10); M.placa([[x + 10, 25], [x + 10, 15], [x - 4, 20]], [], "xz", [0, y + 10.2, 0], 0.4, { c: "#23A455", br: 0.3 }); }
+  if (S.meta < W) { const lar = Math.min(100, H - 20), n = lar / 5; piso(S.meta, W, "#FFFFFF"); for (let i = 0; i < 4; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) M.caja([S.meta + 11 + i * 5, 2.5 - lar / 2 + j * 5, 0.03], [5, 5, 0.06], { c: "#15171B", sin: true }); dos2((s) => { const y = s * (lar / 2 + 3); M.cil(0.7, 26, "z", [S.meta + 18, y, 0], ACERO, 10); M.placa([[S.meta + 18, 25], [S.meta + 18, 17], [S.meta + 31, 21]], [], "xz", [0, y + 0.2, 0], 0.4, { c: "#FF9130", br: 0.3 }); }); }
   for (const z of S.zonas) { if (z.tipo === "T") { dos2((s) => M.caja([z.x + s * 13, z.y - 1, 0], [1, 20, 12], { c: "#4d6079", br: 0.3 })); M.caja([z.x, z.y - 11, 0], [27, 1, 14], { c: "#4d6079", br: 0.3 }); M.caja([z.x, z.y - 11, 14], [29, 3, 2], { c: "#E2392C", br: 0.3 }); } if (z.forma) { const y = z.y - 9.6; M.caja([z.x, y, 0], [13, 1, 13], BLANCO_L); const g = { c: "#2E5FBF", br: 0.3 }; if (z.forma === "cubo") M.caja([z.x, y + 0.6, 3.4], [6, 0.4, 6], g); else if (z.forma === "pelota") M.cil(3.4, 0.3, "y", [z.x, y + 0.5, 6.5], g, 24); else { M.caja([z.x, y + 0.6, 2.8], [4.6, 0.4, 7.4], g); for (const q of [2.6, 9.6]) M.caja([z.x, y + 0.65, q], [5.6, 0.5, 0.9], g); } } }
   S.tramos.forEach((t, i) => { if (!t.puerta) return; const id = `g${k}_${i}`; grupos[id] = [0, 0, 0]; const antes = M.g; M.g = id; M.caja([t.x0, 0, 0], [1.4, 29, 9], { c: "#E2392C", br: 0.3 }); for (const y of [-9, 0, 9]) M.caja([t.x0, y, 2], [1.6, 4, 2], BLANCO_L); M.g = antes; });
 }
@@ -4708,6 +4718,140 @@ function escenaArmarL(c) {
 }
 /* Las partes que lleva puestas, con el nombre de su grupo de dibujo. «frente_s» es el sensor de adelante: «frente» ya es la mano */
 const partesL = (a) => ["base", ...["ruedas", "motor", "frente"].filter((k) => a[k]), ...a.sens.map((k) => (k === "frente" ? "frente_s" : k))];
+</script>
+<script>
+"use strict";
+/* Laberintos del robot libre. El robot empieza adentro, sin ninguna línea: tiene que salir o llegar a la bandera.
+   Hay tres clases: los fijos (LABS_F), al azar («m_» tamaño y clase: m_MS, con el número del sorteo) y los que dibuja el profesor («d_» y su código).
+   Casillas de 30 cm; la fila 0 es la de abajo. Direcciones: 0 derecha, 1 arriba, 2 izquierda, 3 abajo; girar a la izquierda suma 1. */
+const TAM_LAB = { C: { n: "Chico", N: 5, F: 4 }, M: { n: "Mediano", N: 7, F: 5 }, G: { n: "Grande", N: 10, F: 7 } }, DIR_LAB = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+const CLASE_LAB = {
+  S: { n: "Salir", meta: "Tu robot empieza adentro. Encuentra la salida sin chocar.", que: "Todas las paredes están unidas a las de afuera." },
+  B: { n: "Llegar a la bandera", meta: "Tu robot empieza adentro. Llega al cuadro verde de la bandera sin chocar.", que: "No hay salida: la meta está adentro." },
+  I: { n: "Salir, con islas", meta: "Tu robot empieza adentro. Encuentra la salida sin chocar. Cuidado: hay paredes sueltas.", que: "Hay paredes que no tocan a las de afuera. Quien sigue siempre la misma pared da vueltas a una isla." },
+};
+/* Un laberinto: N columnas, F filas, mv[i] pared entre la casilla i y la de su derecha, mh[i] entre la casilla i y la de arriba, ini, y sale (fila de la salida, a la derecha) o ban (casilla de la bandera) */
+const labVacio = (N, F, ini, o) => ({ N, F, mv: new Uint8Array(N * F), mh: new Uint8Array(N * F), ini, sale: -1, ban: -1, ...o });
+function abiertoL(g, c, d) {
+  const x = c % g.N, y = (c - x) / g.N; if (d === 0) return x < g.N - 1 ? !g.mv[c] : y === g.sale; if (d === 2) return x > 0 && !g.mv[c - 1]; if (d === 1) return y < g.F - 1 && !g.mh[c]; return y > 0 && !g.mh[c - g.N];
+}
+const vaL = (g, c, d) => (d === 0 && c % g.N === g.N - 1 ? -1 : c + DIR_LAB[d][0] + DIR_LAB[d][1] * g.N), finL = (g, c) => (g.sale >= 0 ? c < 0 : c === g.ban);
+/* A cuántas casillas de la meta está cada una; -1 si no hay camino. Afuera cuenta como una más */
+function distL(g) {
+  const D = new Array(g.N * g.F).fill(-1), Q = [g.sale >= 0 ? g.sale * g.N + g.N - 1 : g.ban]; D[Q[0]] = g.sale >= 0 ? 1 : 0;
+  for (const c of Q) for (let d = 0; d < 4; d++) if (abiertoL(g, c, d)) { const v = vaL(g, c, d); if (v >= 0 && D[v] < 0) { D[v] = D[c] + 1; Q.push(v); } } return D;
+}
+/* Recorre las casillas con la mano en la pared. giros: solo busca la pared mientras le falte deshacer giros. k: a las k casillas cambia de mano. Devuelve cuántas casillas anda, o 0 si nunca llega */
+function andaL(g, { mano = 1, giros = false, k = 0 } = {}) {
+  let c = g.ini, d = 0, n = 0, t = 0; const tope = g.N * g.F * 12;
+  for (let i = 0; i < tope * 3 && n < tope; i++) {
+    if (finL(g, c)) return n || 1; const m = k && n >= k ? -mano : mano, lado = (d + (m > 0 ? 3 : 1)) & 3;
+    if ((!giros || t > 0) && abiertoL(g, c, lado)) { d = lado; t--; } else if (!abiertoL(g, c, d)) { d = (d + (m > 0 ? 1 : 3)) & 3; t++; continue; } c = vaL(g, c, d); n++;
+  } return 0;
+}
+/* El camino más corto, como tramos: [dirección, casillas] */
+function rutaL(g) { const D = distL(g), R = []; if (D[g.ini] < 0) return null; for (let c = g.ini; !finL(g, c); ) { let d = [0, 1, 2, 3].find((q) => { if (!abiertoL(g, c, q)) return false; const v = vaL(g, c, q); return v < 0 ? g.sale >= 0 : D[v] === D[c] - 1; }); const u = R.at(-1); if (u && u[0] === d) u[1]++; else R.push([d, 1]); c = vaL(g, c, d); } return R; }
+/* Con qué idea se resuelve, de la más sencilla a la más larga */
+function ideaL(g) {
+  if (distL(g)[g.ini] < 0) return null; const der = andaL(g), izq = andaL(g, { mano: -1 }); if (der || izq) return der && (!izq || der <= izq + 6) ? { t: "der" } : { t: "izq" };
+  if (andaL(g, { giros: true })) return { t: "giros" }; let m = null; for (let k = 1; k <= 60; k++) { const n = andaL(g, { k }); if (n && (!m || n < m.n)) m = { t: "cambia", k, n }; } return m && m.n <= g.N * g.F * 2 ? m : { t: "ruta", r: rutaL(g) };
+}
+const IDEA_LAB = { der: "Se llega siguiendo siempre la pared derecha.", izq: "Se llega siguiendo siempre la pared izquierda.", giros: "Seguir una sola pared no alcanza: hay que contar los giros.", cambia: "Seguir una sola pared no alcanza: en algún momento hay que cambiar de pared.", ruta: "Ninguna pared lleva a la meta: hay que contar casillas y seguir una ruta." };
+
+/* ---------- Al azar ---------- */
+function arbolL(g, al, baraja) {
+  g.mv.fill(1); g.mh.fill(1); const v = new Set([g.ini]), P = [g.ini]; while (P.length) { const c = P.at(-1), x = c % g.N, y = (c - x) / g.N, L = baraja([0, 1, 2, 3].filter((d) => { const u = x + DIR_LAB[d][0], w = y + DIR_LAB[d][1]; return u >= 0 && w >= 0 && u < g.N && w < g.F && !v.has(w * g.N + u); })); if (!L.length) { P.pop(); continue; } const d = L[0], n = c + DIR_LAB[d][0] + DIR_LAB[d][1] * g.N; if (d === 0) g.mv[c] = 0; else if (d === 2) g.mv[n] = 0; else if (d === 1) g.mh[c] = 0; else g.mh[n] = 0; v.add(n); P.push(n); }
+}
+function azarL(tam, clase, al, baraja) {
+  const { N, F } = TAM_LAB[tam], T = N * F; let mejor = null;
+  for (let q = 0; q < 60; q++) {
+    const g = labVacio(N, F, al(T)); arbolL(g, al, baraja); if (clase === "B") g.ban = al(T); else g.sale = al(F);
+    if (clase === "I") for (let i = 0, n = Math.round(T * 0.28); i < n * 4 && n > 0; i++) { const c = al(T), x = c % N, y = (c - x) / N; if (al(2) ? x < N - 1 && g.mv[c] && !(g.mv[c] = 0) : y < F - 1 && g.mh[c] && !(g.mh[c] = 0)) n--; }
+    const D = distL(g); if (clase !== "I") { /* empieza lejos, pero no siempre en la más lejana */ const L = D.map((d, i) => [d, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]); g.ini = L[al(3)][1]; const d = D[g.ini], n = andaL(g); if (d >= (N + F) * 0.8 && n <= T * 1.6) return g; if (!mejor || d > mejor.d) mejor = { d, g }; continue; }
+    for (const c of baraja([...Array(T).keys()])) { if (D[c] < (N + F) * 0.55) continue; g.ini = c; const n = andaL(g, { giros: true }); if (!andaL(g) && !andaL(g, { mano: -1 }) && n && n < T * 1.5) return g; }
+  }
+  return mejor ? mejor.g : azarL(tam, clase, al, baraja);
+}
+
+/* ---------- Código de un laberinto dibujado: DIB y letras. Lleva tamaño, metas, paredes y una suma que descubre letras mal copiadas ---------- */
+const ALF_LAB = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", sumaLab = (B) => B.reduce((s, b, i) => (s * 31 + b * 7 + i) % 1021, 5);
+function empacaLab(g) {
+  const B = [], n = (v, k) => { for (let i = k - 1; i >= 0; i--) B.push((v >> i) & 1); }; n(Object.values(TAM_LAB).findIndex((t) => t.N === g.N), 2); n(g.sale >= 0 ? 0 : 1, 1); n(g.ini, 7); n(g.sale >= 0 ? g.sale : g.ban, 7);
+  for (let c = 0; c < g.N * g.F; c++) { if (c % g.N < g.N - 1) B.push(g.mv[c]); if (c < g.N * (g.F - 1)) B.push(g.mh[c]); } while ((B.length + 10) % 5) B.push(0); n(sumaLab(B), 10); let t = ""; for (let i = 0; i < B.length; i += 5) t += ALF_LAB[parseInt(B.slice(i, i + 5).join(""), 2)]; return t;
+}
+const LEIDOS_LAB = new Map();
+function abreLab(t) {
+  if (typeof t !== "string" || t.length > 40) return null; if (LEIDOS_LAB.has(t)) return LEIDOS_LAB.get(t); let g = null;
+  const B = [...t].flatMap((q) => { const v = ALF_LAB.indexOf(q); return v < 0 ? [9] : [16, 8, 4, 2, 1].map((k) => (v & k ? 1 : 0)); });
+  if (!B.includes(9) && B.length > 27) { let i = 0; const n = (k) => { let v = 0; while (k--) v = v * 2 + (B[i++] || 0); return v; }, T = Object.values(TAM_LAB)[n(2)], ban = n(1), ini = n(7), m = n(7);
+    if (T && ini < T.N * T.F && m < (ban ? T.N * T.F : T.F)) { const q = labVacio(T.N, T.F, ini, ban ? { ban: m } : { sale: m }); for (let c = 0; c < T.N * T.F; c++) { if (c % T.N < T.N - 1) q.mv[c] = B[i++] || 0; if (c < T.N * (T.F - 1)) q.mh[c] = B[i++] || 0; } if (empacaLab(q) === t && distL(q)[ini] > 0) g = q; } }
+  if (LEIDOS_LAB.size > 200) LEIDOS_LAB.clear(); LEIDOS_LAB.set(t, g); return g;
+}
+
+/* ---------- Las pruebas ---------- */
+const mesaLab = (N, F, ban) => [N * CEL_L + (ban ? 0 : PAD_L), F * CEL_L], tiempoLab = (N, F) => 50 + N * F * 5;
+const pruebaLab = (id, nombre, N, F, ban, o) => ({ id, nombre, bajo: true, lib: true, lab: true, robots: ["libre"], filas: [-36, 36], mods: "M", mesa: mesaLab(N, F, ban), tiempo: tiempoLab(N, F), meta: CLASE_LAB[ban ? "B" : "S"].meta, pista: "", ...o });
+/* Los fijos: de fácil a difícil, y cada uno pide una idea nueva */
+const LABS_F = [
+  ["m_caracol", "El caracol", "8G10NAGNJJQ9AP0JB", { cuento: "Un solo camino que da vueltas, sin nada que escoger.", pista: "No hace falta escoger camino: avanza hasta tener una pared adelante y gira hacia donde haya espacio. ¿De qué lado conviene mirar?" }],
+  ["m_callejones", "Los callejones", "8Z0GP1KB8GNAX34GA", { cuento: "Muchos caminos no llevan a ningún lado. Tu robot tiene que regresar solo.", pista: "La mano en la pared: si a la derecha hay espacio, gira a la derecha y avanza una casilla; si no, y adelante está libre, avanza; si no, gira a la izquierda. En un callejón eso lo hace dar la vuelta." }],
+  ["m_bandera", "La bandera", "C18HH9D38N2BKT07V", { meta: "Llega al cuadro verde de la bandera sin chocar, en menos de 80 segundos.", tiempo: 80, cuento: "No hay salida: hay que llegar a un punto. Y el tiempo es corto.", pista: "Las dos paredes llevan a la bandera, pero una tarda mucho más. ¿Cuál conviene seguir?" }],
+  ["m_isla", "La isla", "8G10H04S8N4TK423K", { meta: CLASE_LAB.I.meta, cuento: "Aquí la mano en la pared no alcanza: tu robot da vueltas a una isla y nunca sale.", pista: "Cuenta los giros: suma al girar a la izquierda y resta al girar a la derecha. Cuando la cuenta vuelve a cero, suelta la pared y sigue de frente. Solo busca la pared derecha mientras la cuenta sea mayor que cero." }],
+  ["m_escondida", "La bandera escondida", "CK20G24PHAE5682BG", { cuento: "La bandera está junto a una isla. Ninguna pared te lleva sola hasta allá.", pista: "Cuenta las casillas que avanza tu robot con una variable. Empieza con la mano en una pared y, cuando la cuenta llegue al número correcto, cambia a la otra." }],
+];
+/* van después de las prácticas y antes de los problemas */
+PRUEBAS_C.splice(PRUEBAS_C.findIndex((p) => p.id[0] === "x"), 0, ...LABS_F.map(([id, nombre, t, o]) => { const g = abreLab(t); return pruebaLab(id, nombre, g.N, g.F, g.ban >= 0, { fijo: t, ...o }); }));
+const ID_LAB = /^m_([CMG])([SBI])$/, LABS_X = new Map();
+/* Al azar o dibujado; undefined si el código no existe */
+function pruebaXLab(id) {
+  let p = LABS_X.get(id); if (p) return p; const m = ID_LAB.exec(id);
+  if (m) { const t = TAM_LAB[m[1]], q = CLASE_LAB[m[2]]; p = pruebaLab(id, `Al azar: ${t.n.toLowerCase()}, ${q.n.toLowerCase()}`, t.N, t.F, m[2] === "B", { azar: m[1] + m[2], profe: true, meta: q.meta, pista: m[2] === "I" ? LABS_F[3][3].pista : LABS_F[1][3].pista }); }
+  else if (id.startsWith("d_")) { const g = abreLab(id.slice(2)); if (g) p = pruebaLab(id, "Laberinto dibujado", g.N, g.F, g.ban >= 0, { fijo: id.slice(2), dibujo: true, profe: true }); }
+  if (p) { if (LABS_X.size > 200) LABS_X.clear(); LABS_X.set(id, p); } return p;
+}
+/* «LAB-MS-17» o «DIB-…» → { id, num }. Al dictarlo, la O vale 0 y la I o la L valen 1 */
+function leeCodigoLab(t) {
+  const s = String(t ?? "").toUpperCase().replace(/[^A-Z0-9]/g, ""), m = /^LAB([CMG])([SBI])(\d{0,3})$/.exec(s); if (m) return { id: "m_" + m[1] + m[2], num: Math.max(1, Math.min(999, +m[3] || 1)) };
+  if (!s.startsWith("DIB")) return null; const id = "d_" + s.slice(3).replace(/O/g, "0").replace(/[IL]/g, "1"); return pruebaXLab(id) ? { id, num: 1 } : null;
+}
+const codigoLab = (p, num) => (p.azar ? `LAB-${p.azar}-${num}` : `DIB-${p.fijo.match(/.{1,4}/g).join("-")}`);
+const HECHOS_LAB = new Map();
+function labDe(id, num) {
+  const p = pruebaC(id); if (p.fijo) return abreLab(p.fijo); const k = id + num; let g = HECHOS_LAB.get(k); if (g) return g;
+  let s = (Math.imul(num + 71, 2654435761) ^ (id.charCodeAt(2) * 7919 + id.charCodeAt(3) * 104729)) >>> 0; const al = (n) => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return Math.floor((s / 4294967296) * n); }, baraja = (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }; for (let i = 0; i < 5; i++) al(2);
+  g = azarL(p.azar[0], p.azar[1], al, baraja); if (HECHOS_LAB.size > 300) HECHOS_LAB.clear(); HECHOS_LAB.set(k, g); return g;
+}
+/* Paredes en centímetros, con la esquina de abajo a la izquierda en x0, y0. Las seguidas se juntan */
+function murosLab(g, x0, y0) {
+  const M = [], X = (i) => x0 + i * CEL_L, Y = (j) => y0 + j * CEL_L, linea = (n, hay, pon) => { for (let i = 0, a = -1; i <= n; i++) { const h = i < n && hay(i); if (h && a < 0) a = i; if (!h && a >= 0) { pon(a, i); a = -1; } } };
+  for (let i = 0; i <= g.N; i++) linea(g.F, (j) => (i === 0 ? true : i === g.N ? j !== g.sale : !!g.mv[j * g.N + i - 1]), (a, b) => M.push([X(i), Y(a), X(i), Y(b)]));
+  for (let j = 0; j <= g.F; j++) linea(g.N, (i) => (j === 0 || j === g.F ? true : !!g.mh[(j - 1) * g.N + i]), (a, b) => M.push([X(a), Y(j), X(b), Y(j)])); return M;
+}
+function sorteoLab(id, num) {
+  const g = labDe(id, num), [W, H] = mesaC(pruebaC(id)), x0 = -W / 2, y0 = -H / 2, cen = (c) => [x0 + ((c % g.N) + 0.5) * CEL_L, y0 + (Math.floor(c / g.N) + 0.5) * CEL_L], x1 = x0 + g.N * CEL_L, w = W / 2, h = H / 2, [ix, iy] = cen(g.ini);
+  const t = { k: "M", x0, x1, ya: 0, dist: distL(g), ini: g.ini, N: g.N, F: g.F }; return { cosas: [], zonas: [], bloques: [], piedras: [], lomas: [], rectas: [], franjas: [], tramos: [t], total: 4, H, x0, ini: { x: ix, y: iy }, meta: g.sale >= 0 ? x1 : Infinity, ysale: g.sale >= 0 ? y0 + (g.sale + 0.5) * CEL_L : 0, ban: g.ban >= 0 ? cen(g.ban) : null, muros: [...murosLab(g, x0, y0), [-w, -h, w, -h], [w, -h, w, h], [w, h, -w, h], [-w, h, -w, -h]] };
+}
+
+/* ---------- La respuesta: un programa por casillas, según la idea que haga falta ---------- */
+function progLab(g, idea, flojo) {
+  const arm = { forma: flojo ? "redondo" : "flecha", tam: "mediano", ruedas: "lisas", motor: "medios", frente: "", sens: ["frente", "lados", "giro", "vueltas"] }, T = TAMANOS_L[arm.tam], V = bVarO, S = bPonO, U = bUsa, C = bCa, vm = flojo ? 95 : 160, rueda = (veloL(arm) * vm) / 2550, cond = (l, op, r) => ({ l, op, r: typeof r === "object" ? r : bNum(r) }), alto = [...bMover(0, 0), ...bEspera(0.15)];
+  const lat = Math.floor(15 - T.r - 0.9), freno = Math.max(3, Math.round(15 - T.L + rueda));
+  const lado = (s, d) => (flojo ? [] : [bSi(cond(bS(s), "<", 14), [C("centro", d > 0 ? lat : bS(s), "-", d > 0 ? bS(s) : lat), C("centro", V("centro"), "*", 5), C("error", V("error"), "+", V("centro"))])]);
+  const funs = [
+    { name: "girar", body: [C("error", V("rumbo"), "-", bS("ru")), bHasta({ ...cond(V("error"), "<", 2), y: "y", l2: V("error"), op2: ">", r2: bNum(-2) }, [bSi(cond(V("error"), ">", 14), bMover(-110, 110), [bSi(cond(V("error"), "<", -14), bMover(110, -110), [bSi(cond(V("error"), ">", 0), bMover(-52, 52), bMover(52, -52))])]), C("error", V("rumbo"), "-", bS("ru"))]), ...alto] },
+    { name: "izquierda", body: [bSu("rumbo", 90), U("girar")] }, { name: "derecha", body: [bSu("rumbo", -90), U("girar")] },
+    { name: "avanzar casilla", body: [C("llega", bS("av"), "+", Math.round(30 - rueda)), bHasta({ ...cond(bS("av"), ">", V("llega")), y: "o", l2: bS("df"), op2: "<", r2: bNum(freno) }, [C("error", V("rumbo"), "-", bS("ru")), C("error", V("error"), "*", 5), ...(flojo ? [] : [bSi(cond(bS("dd"), "<", 14), lado("dd", 1)[0].then, lado("di", -1))]), C("izq", vm, "-", V("error")), C("der", vm, "+", V("error")), bMv(V("izq"), V("der"))]), ...alto] },
+  ];
+  const libre = Math.round(15 - T.L) + 9, ancho = Math.round(15 - T.r) + 9, A = U("avanzar casilla"), hueco = (s) => bCo(s, ">", ancho);
+  const mano = (m, giros) => { const s = m > 0 ? "dd" : "di", a = m > 0 ? "derecha" : "izquierda", b = m > 0 ? "izquierda" : "derecha"; return bSi(giros ? bYa(cond(V("rumbo"), ">", 0), "y", hueco(s)) : hueco(s), [U(a), A], [bSi(bCo("df", ">", libre), [A], [U(b)])]); };
+  let setup = [S("rumbo", 0)], loop; const t = idea ? idea.t : "der";
+  if (t === "ruta") { loop = []; let d = 0; funs.push({ name: "avanzar varias", body: [{ type: "rep", n: 1, v: V("casillas"), body: [A] }] }); for (const [k, n] of idea.r) { const q = (k - d + 4) & 3; if (q === 1) setup.push(U("izquierda")); else if (q === 3) setup.push(U("derecha")); else if (q === 2) setup.push(U("izquierda"), U("izquierda")); d = k; setup.push(S("casillas", n), U("avanzar varias")); } setup.push(...bMover(0, 0)); }
+  else if (t === "cambia") { setup.push(S("casillas", 0)); funs[3].body.push(bSu("casillas", 1)); loop = [bSi(cond(V("casillas"), "<", idea.k), [mano(1)], [mano(-1)])]; }
+  else loop = [mano(t === "izq" ? -1 : 1, t === "giros")];
+  return { arm, setup, loop, funs };
+}
+/* El mejor programa para un laberinto. Los que salen al azar usan una idea que sirve para cualquier número */
+const ideaLab = (id) => { const p = pruebaC(id); if (p.azar) return { t: p.azar[1] === "I" ? "giros" : "der" }; return p.lab ? ideaL(abreLab(p.fijo)) : { t: "der" }; };
 </script>
 <script>
 "use strict";
@@ -5401,7 +5545,7 @@ const listaCorren = () => `<h3>¿Quiénes corren?</h3>${candidatos().map((r, i) 
 function ladoLab() {
   const m = numLab(idLab), dis = corriendo ? "disabled" : "", num = m ? +m[2] : "", lin = m && m[1] === "lin";
   return `<h2>Laberinto</h2><div class="op">${["lab1", "lab2", "lab3"].map((k) => `<button data-lab="${k}" class="${k === idLab ? "on" : ""}" ${dis}>${{ lab1: "Corto", lab2: "Largo", lab3: "Con línea" }[k]}</button>`).join("")}</div>
-    <div class="numL ${m ? "on" : ""}"><label for="nLab">Laberinto número</label><input id="nLab" type="number" min="1" max="${SEMILLAS}" value="${num}" placeholder="27" ${dis}><label class="chk"><input id="cLin" type="checkbox" ${lin ? "checked" : ""} ${dis}>y después sigue la línea</label></div>
+    <div class="numL ${m ? "on" : ""}"><label for="nLab">Laberinto número</label><input id="nLab" type="number" min="1" max="${SEMILLAS}" value="${num}" placeholder="27" ${dis}><label class="chk"><input id="cLin" type="checkbox" ${lin ? "checked" : ""} ${dis}>y después sigue la línea</label></div><button class="sec" data-labotro="1" ${dis}>Otro al azar</button>
     <p class="que">Con el mismo número sale el mismo laberinto en todas las PC: tu profesor puede dictar uno para todo el curso.</p>${listaCorren()}
     <button class="ir ${corriendo ? "para" : ""}" id="bIr" ${enPista().length ? "" : "disabled"}>${corriendo ? "■ Detener" : "▶ Entrar al laberinto"}</button><p class="que">No se chocan entre ellos. Gana el que sale en menos tiempo.</p>${botonesCompartir()}`;
 }
@@ -5412,7 +5556,7 @@ function cambiaLab(t) {
 
 function clicMapa(b, d) {
   if (d.reto) { if (retoVe === d.reto && abierta(MISIONES.findIndex((m) => m.id === d.reto))) empezar(d.reto); else { retoVe = d.reto; const h = $("#hoja"), y = h.scrollTop; hojaMapa(); h.scrollTop = y; const q = h.querySelector(`[data-reto="${d.reto}"]`); if (q) q.focus({ preventScroll: true }); } return true; }
-  if (d.lab) { ponLab(d.lab); return true; }
+  if (d.lab) { ponLab(d.lab); return true; } if (d.labotro) { const m = numLab(idLab); ponLab(`${(m ? m[1] === "lin" : idLab === "lab3") ? "lin" : "lab"}:${1 + Math.floor(Math.random() * SEMILLAS)}`); return true; }
   if (d.enchufa) { ponEnch(enchufaTodo(robotAct())); return true; }
   return false;
 }
@@ -6047,7 +6191,7 @@ function montarCarga() {
   const pr = pantalla === "programar", id = pr ? mis.id : cg.id, L = (pr ? [mioC(id)] : contrinC()).map((r) => nuevoC(r, id, cg.num)); com = null; entre = 0;
   if (L.length > 1) { const y = mesaC(pruebaC(id))[1] / 2 + 6; L[0].oy = y; L[1].oy = -y; } montar(escenaCarga(L)); corredores = L; corriendo = false; hubo = false; acum = 0; ed.falta = null; if (!mundo) return; ponerCamara(L.length > 1 ? "arriba" : camara); pintarCorredores();
 }
-function camaraC() { mundo.inicial(); if (corredores[0].R.lib) { const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), W = corredores[0].W * 2; mundo.cam.dist = corredores.length > 1 ? Math.max((W * 1.66) / as, 460) : Math.max((W * 1.42) / as, 225); return; } const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), dos = corredores.length > 1; const alta = corredores[0].pr.filas.length > 1; mundo.cam.dist = dos ? Math.max((alta ? 330 : 290) / as, alta ? 405 : 252) : Math.max(262 / as, alta ? 205 : 150); }
+function camaraC() { mundo.inicial(); if (corredores[0].R.lib) { const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), W = corredores[0].W * 2, H = corredores[0].S.H, M = corredores[0].S.tramos[0].k === "M"; mundo.cam.dist = corredores.length > 1 ? Math.max((W * 1.66) / as, H * 3.07) : Math.max((W * 1.42) / as, H * 1.5) * (M ? 1.18 : 1); return; } const l = $("#lienzo"), as = l.clientWidth / Math.max(1, l.clientHeight), dos = corredores.length > 1; const alta = corredores[0].pr.filas.length > 1; mundo.cam.dist = dos ? Math.max((alta ? 330 : 290) / as, alta ? 405 : 252) : Math.max(262 / as, alta ? 205 : 150); }
 
 /* ---------- Armar: poner cada parte y ver qué hace ---------- */
 const verArmar = () => !!cg.armar && esCarga() && pantalla === "correr", pruebaDe = (rob) => (pruebaC(cg.id).robots.includes(rob) ? cg.id : PRUEBAS_C.find((p) => p.robots.includes(rob)).id), sinC = (rob) => cg.sin[rob] || [], partesDe = (rob) => ROBOTS_C[rob].partes.filter((p) => !sinC(rob).includes(p));
@@ -6095,9 +6239,9 @@ const sigueC = (id) => { const p = pruebaC(id), L = pruebasDe(p.lib), i = L.inde
 /* ---------- Competir ---------- */
 function ladoCarga() {
   leeC(); if (cg.armar) return ladoArmar(); const dis = corriendo ? "disabled" : "", p = pruebaC(cg.id), g = progC(cg.id), m = cg.mejor[cg.id], falta = sinC(g.rob).length, R = [["Nadie", "Corre solo, para medir tu tiempo.", "#b5c5d8"], ...RIVALES_C.map((v) => [v.nombre, v.que, v.color]), ...cg.otros.map((o) => [o.nombre, o.p[cg.id] ? "Programa recibido" : "No trae programa para esta prueba", o.est.color])];
-  return `<button class="sec volver" data-ir="niveles" ${dis}>← Elegir otra prueba</button><h2>${cg.sup.includes(p.id) ? "✓ " : ""}${p.nombre}</h2>${p.lib ? cuentoL(p) : `<p class="que">Nivel ${nivelC(p)} · ${p.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</p>`}
+  return `<button class="sec volver" data-ir="niveles" ${dis}>← Elegir otra prueba</button><h2>${cg.sup.includes(p.id) ? "✓ " : ""}${p.lib ? nombreP(p) : p.nombre}</h2>${p.lib ? cuentoL(p) : `<p class="que">Nivel ${nivelC(p)} · ${p.robots.map((r) => ROBOTS_C[r].nombre).join(" o ")}</p>`}
     <p class="que">${p.meta}</p><button class="ir" data-cprog="${cg.id}" ${dis}>Programar</button><button class="sec" data-carmar="${g.rob}" ${dis}>${p.lib ? "Armar mi robot" : `Armar y personalizar: ${ROBOTS_C[g.rob].nombre}`}</button>${p.lib ? resumenL(g.arm) : ""}${falta ? `<p class="av">A tu robot le ${falta === 1 ? "falta 1 parte" : `faltan ${falta} partes`}.</p>` : ""}
-    <div class="numL on"><label for="nCar">Sorteo número</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.${p.id[0] === "x" ? ` El código de este problema es <b>${codigoProblema(p.id, cg.num)}</b>.` : ""}</p>
+    ${p.fijo ? (p.dibujo ? `<p class="que">El código de este laberinto es <b class="codD">${codigoLab(p, 1)}</b>.</p>` : "") : `<div class="numL on"><label for="nCar">${p.lab ? "Laberinto número" : "Sorteo número"}</label><input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${dis}></div><p class="que">Con el mismo número, las cosas salen en el mismo lugar en todas las PC: tu profesor puede dictar uno para todo el curso.${p.id[0] === "x" || p.azar ? ` El código de este problema es <b>${codigoProblema(p.id, cg.num)}</b>.` : ""}</p>${p.azar ? `<button class="sec" data-cotro="1" ${dis}>Otro al azar</button>` : ""}`}
     ${cg.otros.length ? `<h3>Compite</h3><select class="sel1" id="cMio" aria-label="Quién compite" ${dis}>${[{ nombre: mio.nombre }, ...cg.otros].map((o, i) => `<option value="${i}" ${cg.a === i ? "selected" : ""}>${esc(o.nombre)} ${i ? "(recibido)" : "(el tuyo)"}</option>`).join("")}</select>` : ""}
     <h3>Contra</h3>${R.map(([n, t, c], i) => (cg.a && i === cg.a + 2 ? "" : `<button class="riv ${cg.b === i ? "on" : ""}" data-crival="${i}" aria-pressed="${cg.b === i}" ${dis}><i class="pto" style="background:${c}"></i><span>${esc(n)}<small>${t}</small></span></button>`)).join("")}
     <button class="ir ${corriendo ? "para" : ""}" id="bIr">${corriendo ? "■ Detener" : "▶ Competir"}</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}
@@ -6200,6 +6344,7 @@ function cambiaCarga(t) {
 function clicCarga(b, d) {
   if (clicNiveles(d)) return true; if (d.modo) { cg.armar = null; if (d.modo === "carga" || d.modo === "libre") { modo = "carga"; cg.lib = d.modo === "libre"; if (mis) salirMision("niveles"); else ir("niveles"); return true; } }
   if (d.carmar && mis) { cg.id = mis.id; cg.armar = d.carmar; cg.parte = null; cg.est = false; cam0(); modo = "carga"; salirMision("correr"); return true; } if (clicL(d)) return true;
+  if (d.cotro) { cg.num = otroNum(); montarPista(); if (pantalla !== "programar") lado(); info(); return true; }
   if (d.ofun) clicFun(d.ofun); else if (d.crival) { cg.b = +d.crival; montarPista(); lado(); info(); } else if (d.cprog) programaC(d.cprog); else if (d.ce) ponE({ [d.ce]: d.v }); else if (d.cazar) azarE(); else if (d.cpest) { cg.est = d.cpest === "1"; cg.parte = null; lado(); info(); $("#lado").scrollTop = 0; } else if (d.cestilo) { if ($("#dlg").open) $("#dlg").close(); cg.armar = progC(cg.id).rob; cg.est = true; montarPista(); lado(); info(); } else if (d.ctabla) dlgTabla(d.ctabla); else if (d.cfinal) verFinal();
   else if (d.carmar || d.cparte || d.cquita || d.ctodas) clicArmar(d);
   else if (d.crob) { ponProg({ ...copiaProg(), rob: d.crob }); } else if (d.ccompite) { modo = "carga"; salirMision("correr"); } else if (d.ccomparte) dlgCompartirC(); else if (d.crecibe) dlgRecibirC(); else if (d.cabrir) recibeC($("#codC").value);
@@ -6269,8 +6414,8 @@ const senO = () => robO().sen.map((s) => ["s:" + s, SEN_O[s].n]);
 
 /* ---------- En vivo ---------- */
 function infoO(el) {
-  const c = corredores[0], R = c.R; el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button><label class="sorteoP">Sorteo <input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${corriendo ? "disabled" : ""}></label></div>
-    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}"><b>${c.puntos} puntos</b> en ${coma(c.t, 1)} s. ${esc(porqueC(c))}</p>${c.fin === "llego" ? '<button class="ir" data-ccompite="1">Ir a competir</button><p class="que">Prueba también con otro sorteo: ¿funciona siempre?</p>' + sigueC(mis.id) : ""}` : ""}
+  const c = corredores[0], R = c.R; el.innerHTML = `<div class="ctl"><button class="ir ${corriendo ? "para" : ""}" id="bProbar">${corriendo ? "■ Detener" : "▶ Probar"}</button><button data-lento="1" class="${ed.lento ? "on" : ""}" aria-pressed="${ed.lento}">Lento</button>${pruebaC(mis.id).fijo ? "" : `<label class="sorteoP">${pruebaC(mis.id).lab ? "Número" : "Sorteo"} <input id="nCar" type="number" min="1" max="999" value="${cg.num}" ${corriendo ? "disabled" : ""}></label>`}</div>${pruebaC(mis.id).azar && !corriendo ? '<button class="sec" data-cotro="1">Otro al azar</button>' : ""}
+    ${c.fin && !corriendo ? `<p class="av ${c.fin === "llego" ? "bien" : ""}"><b>${c.puntos} puntos</b> en ${coma(c.t, 1)} s. ${esc(porqueC(c))}</p>${c.fin === "llego" ? '<button class="ir" data-ccompite="1">Ir a competir</button>' + (pruebaC(mis.id).fijo ? "" : '<p class="que">Prueba también con otro sorteo: ¿funciona siempre?</p>') + sigueC(mis.id) : ""}` : ""}
     <p class="viv"><span>Puntos</span><b data-cpts="0">${c.puntos}</b></p><p class="que" data-cnota="0"></p>${R.lcd ? '<pre class="lcdO" data-lcd="1" aria-label="Pantalla LCD"></pre>' : ""}<h3>Sensores en vivo</h3>${R.sen.map((s) => `<p class="viv"><span>${mayusO(SEN_O[s].n)}<small>${pinO(s)}</small></span><b data-viv="${s}">–</b></p>`).join("")}
     ${R.inv ? (R.motor ? "<h3>Motores</h3>" : "") : "<h3>Ruedas</h3>"}${[...(R.inv ? [] : [["i", "Izquierda"], ["d", "Derecha"]]), ...(R.inv || R.lib ? (R.motor || []).map((s) => [s, mayusO(MOT_O[s].n)]) : [])].map(([l, t]) => `<p class="viv"><span>${t}</span><i class="med2"><i data-rue="${l}"></i></i><b data-rut="${l}">0</b></p>`).join("")}${(R.serv || R.pone) ? "<h3>Actuadores</h3>" : ""}${[...(R.serv || []).map((s) => ["a_" + s, "Servo " + SERV_O[s].n, "pin " + SERV_O[s].pin]), ...(R.pone || []).map((s) => ["a_" + s, mayusO(PONE_O[s].n), "pin " + PONE_O[s].pin]), ...(R.pasos ? [["a_prof", "Sonda enterrada", "pines 8, 9, 10 y 12"]] : []), ...(R.luz ? [["a_luz", "Luz", "pines 12, 13 y A1"]] : [])].map(([k, t, p]) => `<p class="viv"><span>${t}<small>${p}</small></span><b data-viv="${k}">–</b></p>`).join("")}<div id="vars"></div>`; vivoProgC(true);
 }
@@ -6350,14 +6495,14 @@ const armL = (id) => limpiaArm(progC(id).arm), vacioL = (a) => !a.ruedas && !a.m
 const TABLA_L = { ruedas: RUEDAS_L, motor: MOTORES_L, frente: FRENTES_L, sens: SENSORES_L }, SECC_L = [["chasis", "Chasis"], ["mueve", "Movimiento"], ["mano", "Mano"], ["sens", "Sensores"], ["estilo", "Estilo"]];
 const partesTxtL = (a) => [a.ruedas && RUEDAS_L[a.ruedas].n, a.motor && MOTORES_L[a.motor].n, a.frente && FRENTES_L[a.frente].n, ...a.sens.map((k) => SENSORES_L[k].n)].filter(Boolean).map((t) => t[0].toLowerCase() + t.slice(1));
 const resumenL = (arm) => { const a = limpiaArm(arm); return `<p class="${vacioL(a) ? "av" : "que"}">${vacioL(a) ? "Tu robot es solo un chasis: todavía no lleva partes." : `Lleva: ${partesTxtL(a).join(", ")}.`}</p>`; };
-const cuentoL = (p) => (p.cuento ? `<p>${p.cuento}</p>` : p.profe ? '<p class="que">Problema de tu profesor</p>' : '<p class="que">Practica por separado</p>'), pistaL = (p) => (p.pista ? `<details class="mas"><summary>Pista</summary><p>${p.pista}</p></details>` : "");
+const cuentoL = (p) => (p.cuento ? `<p>${p.cuento}</p>` : p.lab ? '<p class="que">Laberinto</p>' : p.profe ? '<p class="que">Problema de tu profesor</p>' : '<p class="que">Practica por separado</p>'), pistaL = (p) => (p.pista ? `<details class="mas"><summary>Pista</summary><p>${p.pista}</p></details>` : "");
 
 /* ---------- Mapa ---------- */
 /* Maqueta de la pista, con los datos del sorteo */
 function miniL(p, num = 1) {
   const S = sorteoO(p.id, num), [W, H] = mesaC(p), T = [], w = W + 0.26 * H + 26, h = 0.66 * H + 52, COL = [["#F2E6C8", "#c9b48a"], ["#e2392c", "#a3201a"], ["#23a455", "#17703a"], ["#2e6fce", "#1c4a92"]], g = W > 300 ? 5 : 3.6, raya = (L) => `<path class="linea" d="M${L.map(([x, y]) => P3(x, y)).join("L")}" fill="none" stroke="#15171b" stroke-width="${g}" stroke-linejoin="round"/>`, caja = (x, y, a, b, alto, c, d) => T.push([y, prisma(rect3(x, y, a, b), 0, alto, c, d)]), piso2 = (x0, x1, c) => cara3([P3(x0, -H / 2), P3(x1, -H / 2), P3(x1, H / 2), P3(x0, H / 2)], c);
-  let piso = prisma(rect3(0, 0, W + 6, H + 6), -7, 7, "#fff", "#b9c8d8", "#9fb2c6"); for (const t of S.tramos) piso += piso2(t.x0, t.x1, TINTE_L[t.k]); piso += piso2(-W / 2, S.x0, "#ffd9b0");
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 15; j++) if ((i + j) % 2) piso += cara3([P3(S.meta + i * 9, j * 10 - 75), P3(S.meta + i * 9 + 9, j * 10 - 75), P3(S.meta + i * 9 + 9, j * 10 - 65), P3(S.meta + i * 9, j * 10 - 65)], "#15171b");
+  let piso = prisma(rect3(0, 0, W + 6, H + 6), -7, 7, "#fff", "#b9c8d8", "#9fb2c6"); for (const t of S.tramos) piso += piso2(t.x0, t.x1, TINTE_L[t.k]); if (S.x0 > -W / 2) piso += piso2(-W / 2, S.x0, "#ffd9b0"); else piso += cara3(disco3(S.ini.x, S.ini.y, 13, 20).map((q) => P3(...q)), "#ffc78f"); if (S.ban) piso += cara3(rect3(...S.ban, 24, 24).map((q) => P3(...q)), "#23a455");
+  const alto = Math.min(150, H); if (S.meta < W / 2) for (let i = 0; i < 4; i++) for (let j = 0; j < alto / 10; j++) if ((i + j) % 2) piso += cara3([P3(S.meta + i * 9, j * 10 - alto / 2), P3(S.meta + i * 9 + 9, j * 10 - alto / 2), P3(S.meta + i * 9 + 9, j * 10 - alto / 2 + 10), P3(S.meta + i * 9, j * 10 - alto / 2 + 10)], "#15171b");
   for (const q of S.piedras) { piso += piso2(q.x0, q.x1, "#c9bfae"); for (let i = 0; i < 34; i++) caja(q.x0 + 3 + ((i * 37) % 100) / 100 * (q.w - 6), ((i * 61) % 100) / 100 * (H - 10) - H / 2 + 5, 4, 5, 3, "#a39b8b", "#75706a"); }
   for (const [a, b, c, d] of S.rectas) piso += raya([[a, b], [c, d]]); for (const [x, y, u, v] of S.franjas) piso += raya(u > v ? [[x - u, y], [x + u, y]] : [[x, y - v], [x, y + v]]);
   for (const t of S.tramos) if (t.k === "L") piso += raya(Array.from({ length: 41 }, (_, i) => { const u = (i / 40) * (t.x1 - t.x0); return [t.x0 + u, t.y(u)]; }));
@@ -6366,30 +6511,32 @@ function miniL(p, num = 1) {
   for (const b of S.bloques) caja(b.x, b.y, b.w * 2, b.h * 2, 13, "#e2392c", "#a3201a");
   for (const z of S.zonas) { if (z.tipo === "E") for (const n of [0, 1, 2]) T.push([z.y - n * 0.1, prisma(rect3(z.x, z.y, 26, 12), n * 12, 3, "#e9c48d", "#b98a50")]); else caja(z.x, z.y, 24, 14, z.tipo === "T" ? 12 : 4, ...(z.tipo === "C" ? COL[z.col] : ["#7d8b9b", "#4d6079"])); }
   for (const q of S.cosas) { if (q.forma === "pelota") { const [X, Y] = P3(q.x, q.y, 6).split(" "); T.push([q.y, `<circle cx="${X}" cy="${Y}" r="6" fill="${COL[q.col][0]}"/>`]); } else if (q.forma === "lata") T.push([q.y, prisma(disco3(q.x, q.y, 5, 12), 0, 13, "#dfe5ea", COL[q.col][0])]); else if (q.forma === "caja") caja(q.x, q.y, 13, 13, 12, "#e9c48d", "#b98a50"); else caja(q.x, q.y, 9, 9, 9, ...COL[q.col]); }
-  const [luz, rob] = robot3(S.x0 - 18, 0, 0, W > 300 ? 1.25 : 1.1, []); piso += luz; T.push([-10, rob], [H / 2 - 4, bandera3(S.meta + 28, H / 2 - 4, 1.2)]);
+  const [luz, rob] = robot3(S.ini.x, S.ini.y, 0, W > 300 ? 1.25 : 1.1, []); piso += luz; T.push([S.ini.y - 10, rob], S.ban ? [S.ban[1], bandera3(S.ban[0] + 8, S.ban[1] + 6, 1.2)] : [H / 2 - 4, bandera3(S.meta + 28, H / 2 - 4, 1.2)]);
   return `<svg class="are" viewBox="${-w / 2} ${-0.33 * H - 38} ${w} ${h}" aria-hidden="true">${piso}${T.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("")}</svg>`;
 }
-const nombreP = (p) => (p.profe ? `Problema ${codigoProblema(p.id, cg.num)}` : p.nombre);
+const nombreP = (p) => (p.lab ? nombreLab(p) : p.profe ? `Problema ${codigoProblema(p.id, cg.num)}` : p.nombre);
 function hojaLibre() {
-  leeC(); const L = pruebasDe(true), P = L.filter((p) => p.id[0] === "l"), X = L.filter((p) => p.id[0] === "x"), s = L.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.veL) || s || L[0]; cg.id = v.id; const D = [...new Set([...suyasL(av.prog), ...(v.profe ? [v.id] : [])])].map(problemaL), a = armL(v.id), m = cg.mejor[v.id], n = L.filter((p) => cg.sup.includes(p.id)).length, q = cg.letras && leeProblema(cg.letras);
-  const li = (p, i) => { const h = cg.sup.includes(p.id); return `<li class="${h ? "hecha" : ""} ${p === v ? "ve" : ""} ${p === s ? "sigue" : ""}"><button data-cpl="${p.id}" aria-pressed="${p === v}" aria-label="${p.nombre}${h ? ", superada" : ""}">${miniL(p, p.profe ? cg.num : 1)}<span>${i ? `<i>${i}</i>` : ""}<b>${p.nombre}</b></span></button>${h ? '<em class="sello">Hecho</em>' : ""}${p === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; };
+  if (cg.dibuja) return hojaDibujo(); leeC(); const L = pruebasDe(true), P = L.filter((p) => p.id[0] === "l"), X = L.filter((p) => p.id[0] === "x"), s = L.find((p) => !cg.sup.includes(p.id)), v = pruebaC(cg.veL) || s || L[0]; cg.id = v.id; const D = [...new Set([...suyasL(av.prog), ...(v.profe ? [v.id] : [])])].map(problemaL), Z = L.filter((p) => p.lab), a = armL(v.id), m = cg.mejor[v.id], n = L.filter((p) => cg.sup.includes(p.id)).length, q = cg.letras && leeProblema(cg.letras);
+  const li = (p, i) => { const h = cg.sup.includes(p.id); return `<li class="${h ? "hecha" : ""} ${p === v ? "ve" : ""} ${p === s ? "sigue" : ""}"><button data-cpl="${p.id}" aria-pressed="${p === v}" aria-label="${nombreP(p)}${h ? ", superada" : ""}">${miniL(p, p.profe ? cg.num : 1)}<span>${i ? `<i>${i}</i>` : ""}<b>${p.profe ? nombreP(p) : p.nombre}</b></span></button>${h ? '<em class="sello">Hecho</em>' : ""}${p === s ? '<em class="aquiVas" aria-hidden="true">Aquí vas</em>' : ""}</li>`; };
   $("#hoja").innerHTML = `<div class="mapa libreM"><div class="tapete cinta">
     <section class="zona"><h3>Practica por separado<small>Una cosa a la vez. Arma un robot que sirva para cada una.</small></h3><ol>${P.map((p, i) => li(p, i + 1)).join("")}</ol></section>
+    ${seccionLab(li, Z, D.filter((p) => p.lab), P.length + 1)}
     <section class="zona proL"><h3>El problema de tu profesor<small>Abre su código o junta tramos para crear uno.</small></h3>
-      <div class="hazP"><div><label for="codP"><b>Código del problema</b></label><div class="fila"><input id="codP" maxlength="8" autocomplete="off" spellcheck="false" placeholder="MLC-17" value=""><button class="ir" data-labre="1">Abrir</button></div><p class="que" id="codPm" role="status"></p></div>
+      <div class="hazP"><div><label for="codP"><b>Código del problema</b></label><div class="fila"><input id="codP" maxlength="60" autocomplete="off" spellcheck="false" placeholder="MLC-17" value=""><button class="ir" data-labre="1">Abrir</button></div><p class="que" id="codPm" role="status"></p></div>
         <div><b>Crear un problema: hasta ${TOPE_TRAMOS} tramos</b><div class="letras">${Object.entries(TRAMOS_L).map(([k, t]) => `<button class="sec" data-llet="${k}" ${cg.letras.length >= TOPE_TRAMOS || noVaL(cg.letras + k) ? "disabled" : ""}>${t.n}</button>`).join("")}</div>${/[TFE]/.test(cg.letras) ? '<p class="que">Las cajas pesadas no van con ordenar por forma ni con la repisa: ninguna mano sirve para las dos cosas.</p>' : ""}
         ${q ? `<p>${metaL(cg.letras)}</p><div class="fila"><label class="sorteoP">Sorteo <input id="numP" type="number" min="1" max="999" value="${cg.num}"></label><b class="codG" id="codG">${codigoProblema(q.id, cg.num)}</b><button class="sec" data-lborra="1">Borrar</button><button class="ir" data-lcrea="1">Ver el problema</button></div><p class="que">Dicta ese código al curso: a todos les sale la misma pista.</p>` : ""}</div></div>
-      ${D.length ? `<ol>${D.map((p) => li(p)).join("")}</ol>` : ""}</section>
-    <section class="zona proL"><h3>Problemas<small>Un solo robot tiene que hacer todo.</small></h3><ol>${X.map((p, i) => li(p, P.length + i + 1)).join("")}</ol></section></div>
-    <aside class="cajetin fichaR">${miniL(v, v.profe ? cg.num : 1)}<div><p class="n">${v.profe ? "Problema de tu profesor" : v.id[0] === "x" ? "Problema" : "Práctica"}</p><h2>${nombreP(v)}</h2>${v.cuento ? `<p>${v.cuento}</p>` : ""}<h3>Qué tiene que hacer</h3><p>${v.meta}</p>${resumenL(a)}
+      ${D.some((p) => !p.lab) ? `<ol>${D.filter((p) => !p.lab).map((p) => li(p)).join("")}</ol>` : ""}</section>
+    <section class="zona proL"><h3>Problemas<small>Un solo robot tiene que hacer todo.</small></h3><ol>${X.map((p, i) => li(p, P.length + Z.length + i + 1)).join("")}</ol></section></div>
+    <aside class="cajetin fichaR">${miniL(v, v.profe ? cg.num : 1)}<div><p class="n">${v.lab ? "Laberinto" : v.profe ? "Problema de tu profesor" : v.id[0] === "x" ? "Problema" : "Práctica"}</p><h2>${nombreP(v)}</h2>${v.cuento ? `<p>${v.cuento}</p>` : ""}${v.dibujo ? `<p class="codD">${codigoLab(v, 1)}</p><button class="sec" data-labcambia="${v.id}">Cambiar este dibujo</button>` : ""}<h3>Qué tiene que hacer</h3><p>${v.meta}</p>${resumenL(a)}
       ${vacioL(a) ? `<button class="ir" data-carmar="libre">Armar mi robot</button><button class="sec" data-cprog="${v.id}">Programar</button>` : `<button class="ir" data-cprog="${v.id}">Programar</button><button class="sec" data-carmar="libre">Armar mi robot</button>`}<button class="sec" data-ccorre="1">Competir</button>${m ? `<p class="av">Tu mejor resultado: <b>${m.p} puntos</b> en ${coma(m.t, 1)} s.</p>` : ""}${pistaL(v)}
       <div class="barra" style="background:#e3ebf3"><i style="width:${(n / L.length) * 100}%"></i></div><p class="que" id="supC">${n} de ${L.length} superadas</p></div></aside></div>`;
 }
 function verMapaL(foco) { const h = $("#hoja"), y = h.scrollTop; hojaNiveles(); h.scrollTop = y; const q = foco && h.querySelector(foco); if (q) q.focus({ preventScroll: true }); }
 function abreL(q) { cg.veL = q.id; cg.num = q.num; cg.letras = ""; verMapaL(); const e = document.querySelector(`[data-cpl="${q.id}"]`); if (e) { e.scrollIntoView({ block: "nearest" }); e.focus({ preventScroll: true }); } }
 function clicMapaL(d) {
+  if (clicLab(d)) return true;
   if (d.cpl) { if (cg.veL === d.cpl) { if (vacioL(armL(d.cpl))) return false; programaC(d.cpl); } else { cg.veL = d.cpl; verMapaL(`[data-cpl="${d.cpl}"]`); } return true; }
-  if (d.labre) { const q = leeProblema($("#codP").value); if (q) abreL(q); else { $("#codPm").textContent = "Ese código no existe. Son hasta 3 letras y un número, como MLC-17."; $("#codP").focus(); } return true; }
+  if (d.labre) { const q = leeProblema($("#codP").value); if (q) abreL(q); else { $("#codPm").textContent = "Ese código no existe. Es como MLC-17, como LAB-MS-17 o empieza con DIB. Revisa cada letra."; $("#codP").focus(); } return true; }
   if (d.llet) { cg.letras = (cg.letras + d.llet).slice(0, TOPE_TRAMOS); verMapaL(`[data-llet="${d.llet}"]`); return true; } if (d.lborra) { cg.letras = ""; verMapaL("[data-llet]"); return true; } if (d.lcrea) { abreL({ id: "x_" + cg.letras, num: cg.num }); return true; } return false;
 }
 
@@ -6440,6 +6587,7 @@ function clicL(d) {
   return false;
 }
 function cambiaL(t) {
+  if (cambiaLb(t)) return true;
   if (t.id === "traeL") { if (pruebaC(t.value)) { const { forma, tam, ruedas, motor, frente, sens } = armL(t.value); cg.parte = null; ponArmL({ forma, tam, ruedas, motor, frente, sens }); repintaL("#traeL"); } return true; } if (t.id === "traeB" || t.id === "codP") return true;
   if (t.id === "numP") { cg.num = Math.max(1, Math.min(999, Math.round(Number(t.value)) || 1)); t.value = cg.num; $("#codG").textContent = codigoProblema("x_" + cg.letras, cg.num); return true; } return false;
 }
@@ -6465,6 +6613,70 @@ function traeL(id) {
   for (const f of N) { let n = f.name, i = 2; while (hay.has(n)) n = limpiaNombre(f.name.slice(0, 13) + i++); hay.add(n); M.set(f.name, n); } recorreProg({ setup: [], loop: [], funs: N }, (b) => { if (b.type === "usa" && M.has(b.name)) b.name = M.get(b.name); }); for (const f of N) p.funs.push({ name: M.get(f.name), body: f.body }); ed.sel = null; ponProg(p);
   aviso("Listo", `Llegaron ${N.length === 1 ? "1 bloque tuyo" : `${N.length} bloques tuyos`}. ${cuerpo.length ? `«${esc(M.get(corto) || corto)}» es lo que hacía tu robot en «${nombreP(pruebaC(id))}». ${o.loop.length ? "Repítelo hasta que termine ese tramo." : ""}` : ""}`);
 }
+</script>
+<script>
+"use strict";
+/* Pantallas de los laberintos: la sección del mapa, el generador al azar y el dibujante del profesor (59-laberintos.js) */
+cg.lt = "M"; cg.lc = "S"; cg.dib = null; let usoD = "pared", curD = 0;
+const nombreLab = (p) => (p.azar ? `Laberinto ${codigoLab(p, cg.num)}` : p.dibujo ? `Laberinto dibujado ${p.fijo.slice(-4)}` : p.nombre), otroNum = () => { let n = cg.num; while (n === cg.num) n = 1 + Math.floor(Math.random() * 999); return n; };
+const elegirL = (k, T, v, a) => `<div class="fila">${Object.entries(T).map(([q, t]) => `<button class="sec" data-${k}="${q}" aria-pressed="${q === v}">${a(t)}</button>`).join("")}</div>`;
+function seccionLab(li, L, D, i0) {
+  const p = pruebaC(`m_${cg.lt}${cg.lc}`);
+  return `<section class="zona"><h3>Laberintos<small>Tu robot empieza adentro. Cada uno pide una idea nueva.</small></h3><ol>${L.map((q, i) => li(q, i0 + i)).join("")}</ol>
+    <div class="hazP labP"><div>${miniL(p, cg.num)}</div><div><b>Un laberinto al azar</b>${elegirL("labt", TAM_LAB, cg.lt, (t) => t.n)}${elegirL("labc", CLASE_LAB, cg.lc, (t) => t.n)}<p class="que">${CLASE_LAB[cg.lc].que}</p>
+      <div class="fila"><button class="ir" data-labaz="1">Otro al azar</button><label class="sorteoP">Número <input id="numLb" type="number" min="1" max="999" value="${cg.num}"></label><b class="codG" id="codLb">${codigoLab(p, cg.num)}</b><button class="ir" data-labusa="1">Usar este</button></div><p class="que">Con el mismo código sale el mismo laberinto en todas las PC.</p>
+      <div class="fila"><button class="sec" data-labdib="1">${cg.dib ? "Seguir dibujando mi laberinto" : "Dibujar un laberinto"}</button></div></div></div>${D.length ? `<ol class="masL">${D.map((q) => li(q)).join("")}</ol>` : ""}</section>`;
+}
+
+/* ---------- Dibujar ---------- */
+const nuevoDib = (t) => { const { N, F } = TAM_LAB[t]; curD = 0; return labVacio(N, F, 0, { sale: F - 1 }); };
+function estadoDib(g) {
+  if (g.ini === g.ban) return { mal: "El robot ya está sobre la bandera. Muévelo a otra casilla." }; const d = distL(g)[g.ini]; if (d < 0) return { mal: "No hay camino del robot a la meta. Quita alguna pared." };
+  const id = "d_" + empacaLab(g), i = ideaL(g); return { id, d: g.sale >= 0 ? d : d + 0, idea: IDEA_LAB[i.t] };
+}
+function planoDib(g) {
+  const K = 60, W = g.N * K, H = g.F * K, y = (j) => H - j * K, E = []; let s = `<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>`;
+  for (let c = 0; c < g.N * g.F; c++) { const x = c % g.N, f = (c - x) / g.N; if (c === curD) s += `<rect class="cur" x="${x * K + 5}" y="${y(f + 1) + 5}" width="${K - 10}" height="${K - 10}" rx="4"/>`; if (x < g.N - 1) E.push([g.mv[c], (x + 1) * K, y(f), (x + 1) * K, y(f + 1)]); if (f < g.F - 1) E.push([g.mh[c], x * K, y(f + 1), (x + 1) * K, y(f + 1)]); }
+  const cen = (c) => [((c % g.N) + 0.5) * K, y(Math.floor(c / g.N) + 0.5)], [a, b] = cen(g.ini);
+  s += E.filter((e) => !e[0]).map(([, ...q]) => `<path class="no" d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}"/>`).join(""); if (g.ban >= 0) { const [u, v] = cen(g.ban); s += `<rect x="${u - 22}" y="${v - 22}" width="44" height="44" fill="#23a455"/><path d="M${u - 9} ${v + 15}V${v - 16}L${u + 15} ${v - 8}L${u - 9} ${v}" fill="#fff" stroke="#14263f" stroke-width="3" stroke-linejoin="round"/>`; }
+  s += `<circle cx="${a}" cy="${b}" r="23" fill="#ffc78f"/><rect x="${a - 15}" y="${b - 11}" width="26" height="22" rx="4" fill="#e2392c" stroke="#14263f" stroke-width="3"/><path d="M${a + 11} ${b - 8}L${a + 20} ${b}L${a + 11} ${b + 8}Z" fill="#14263f"/>`;
+  s += E.filter((e) => e[0]).map(([, ...q]) => `<path class="si" d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}"/>`).join(""); s += `<path class="si" d="M${W} ${g.sale >= 0 ? y(g.sale + 1) : 0}V0H0V${H}H${W}${g.sale >= 0 ? `V${y(g.sale)}` : "V0"}"/>`;
+  if (g.sale >= 0) s += `<path d="M${W + 6} ${y(g.sale + 0.5)}h22m-10 -10l11 10l-11 10" fill="none" stroke="#23a455" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<svg id="dibL" data-n="${g.N}" tabindex="0" role="application" aria-label="Plano del laberinto. Con las flechas te mueves entre casillas. Mayúsculas y una flecha pone o quita la pared de ese lado. Enter pone el robot o la meta." viewBox="-8 -8 ${W + 46} ${H + 16}" style="min-width:${Math.round(g.N * 44)}px">${s}</svg>`;
+}
+const USOS_D = { pared: "Paredes", robot: "Robot", salida: "Salida", bandera: "Bandera" }, AYUDA_D = { pared: "Toca entre dos casillas para poner o quitar una pared.", robot: "Toca la casilla donde empieza el robot.", salida: "Toca la fila por donde se sale. La salida queda a la derecha.", bandera: "Toca la casilla adonde hay que llegar. Entonces ya no hay salida." };
+function hojaDibujo() {
+  const g = cg.dib, e = estadoDib(g), tam = Object.keys(TAM_LAB).find((k) => TAM_LAB[k].N === g.N);
+  $("#hoja").innerHTML = `<div class="mapa libreM"><div class="tapete cinta"><section class="zona"><h3>Dibuja un laberinto<small>${AYUDA_D[usoD]}</small></h3>
+    <div class="hazP dibP"><div class="fila">${Object.entries(USOS_D).map(([k, t]) => `<button class="sec" data-duso="${k}" aria-pressed="${k === usoD}">${t}</button>`).join("")}</div><div class="planoD">${planoDib(g)}</div></div></section></div>
+    <aside class="cajetin fichaR"><div><button class="sec volver" data-labvuelve="1">← Volver al mapa</button><h2>Tu laberinto</h2>${e.mal ? `<p class="av mal" role="status">${e.mal}</p>` : `<p role="status">El camino más corto es de ${e.d} ${e.d === 1 ? "casilla" : "casillas"}.</p><p class="av bien">${e.idea}</p><h3>Código para tu curso</h3><p class="codD" id="codD">${codigoLab(pruebaC(e.id), 1)}</p><button class="sec" data-dcopia="1">Copiar el código</button><button class="ir" data-dusa="${e.id}">Usar este laberinto</button>`}
+      <h3>Empezar de nuevo</h3>${elegirL("dtam", TAM_LAB, tam, (t) => t.n)}<button class="sec" data-dazar="1">Llenar al azar</button><button class="sec" data-dlimpia="1">Quitar las paredes</button><p class="que">Se escribe igual en «El problema de tu profesor». Con la misma pantalla puedes corregir uno: abre su código y toca «Cambiar este dibujo».</p></div></aside></div>`;
+}
+function repintaD(foco) { const h = $("#hoja"), y = h.scrollTop, q = h.querySelector(".planoD"), x = q ? q.scrollLeft : 0; hojaNiveles(); h.scrollTop = y; const n = h.querySelector(".planoD"); if (n) n.scrollLeft = x; const f = foco && h.querySelector(foco); if (f) f.focus({ preventScroll: true }); }
+const cambiaPared = (c, d) => { const g = cg.dib, x = c % g.N, f = (c - x) / g.N; if (d === 0 && x < g.N - 1) g.mv[c] ^= 1; else if (d === 2 && x) g.mv[c - 1] ^= 1; else if (d === 1 && f < g.F - 1) g.mh[c] ^= 1; else if (d === 3 && f) g.mh[c - g.N] ^= 1; };
+function ponCasilla(c) { const g = cg.dib; curD = c; if (usoD === "robot") g.ini = c; else if (usoD === "salida") { g.sale = Math.floor(c / g.N); g.ban = -1; } else if (usoD === "bandera") { g.ban = c; g.sale = -1; } }
+function tocaPlano(e, s) {
+  const m = s.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), g = cg.dib, u = p.x / 60, v = g.F - p.y / 60, x = Math.max(0, Math.min(g.N - 1, Math.floor(u))), f = Math.max(0, Math.min(g.F - 1, Math.floor(v))), c = f * g.N + x; curD = c;
+  if (usoD === "pared") { const L = [x + 1 - u, f + 1 - v, u - x, v - f]; cambiaPared(c, L.indexOf(Math.min(...L))); } else ponCasilla(c); repintaD();
+}
+document.addEventListener("click", (e) => { const s = e.target.closest && e.target.closest("#dibL"); if (s && cg.dib) tocaPlano(e, s); });
+document.addEventListener("keydown", (e) => {
+  if (!cg.dib || !e.target.closest || !e.target.closest("#dibL")) return; const d = ["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown"].indexOf(e.key), g = cg.dib; if (d < 0 && e.key !== "Enter") return; e.preventDefault();
+  if (d < 0) ponCasilla(curD); else if (e.shiftKey) cambiaPared(curD, d); else { const x = (curD % g.N) + DIR_LAB[d][0], f = Math.floor(curD / g.N) + DIR_LAB[d][1]; if (x >= 0 && f >= 0 && x < g.N && f < g.F) curD = f * g.N + x; } repintaD("#dibL");
+});
+function clicLab(d) {
+  if (d.labt) { cg.lt = d.labt; repintaD(`[data-labt="${d.labt}"]`); return true; } if (d.labc) { cg.lc = d.labc; repintaD(`[data-labc="${d.labc}"]`); return true; }
+  if (d.labaz) { cg.num = otroNum(); repintaD("[data-labaz]"); return true; } if (d.labusa) { abreL({ id: `m_${cg.lt}${cg.lc}`, num: cg.num }); return true; }
+  if (d.labdib) { cg.dibuja = true; cg.dib = cg.dib || nuevoDib("M"); repintaD(); $("#hoja").scrollTop = 0; return true; } if (d.labvuelve) { cg.dibuja = false; repintaD("[data-labdib]"); return true; }
+  if (d.labcambia) { const g = abreLab(pruebaC(d.labcambia).fijo); cg.dib = { ...g, mv: g.mv.slice(), mh: g.mh.slice() }; curD = 0; cg.dibuja = true; repintaD(); $("#hoja").scrollTop = 0; return true; }
+  if (!cg.dibuja) return false;
+  if (d.duso) { usoD = d.duso; repintaD(`[data-duso="${d.duso}"]`); return true; } if (d.dtam) { cg.dib = nuevoDib(d.dtam); repintaD(`[data-dtam="${d.dtam}"]`); return true; }
+  if (d.dazar) { const g = cg.dib, t = Object.keys(TAM_LAB).find((k) => TAM_LAB[k].N === g.N), al = (n) => Math.floor(Math.random() * n), q = azarL(t, g.ban >= 0 ? "B" : al(3) ? "S" : "I", al, (L) => { for (let i = L.length - 1; i > 0; i--) { const j = al(i + 1); [L[i], L[j]] = [L[j], L[i]]; } return L; }); cg.dib = q; repintaD("[data-dazar]"); return true; }
+  if (d.dlimpia) { cg.dib.mv.fill(0); cg.dib.mh.fill(0); repintaD("[data-dlimpia]"); return true; }
+  if (d.dcopia) { const t = $("#codD").textContent, b = $("[data-dcopia]"), mano = () => { const s = getSelection(), r = document.createRange(); r.selectNodeContents($("#codD")); s.removeAllRanges(); s.addRange(r); let ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; } b.textContent = ok ? "✓ Copiado" : "Presiona Ctrl + C"; }; if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(() => { b.textContent = "✓ Copiado"; }, mano); else mano(); return true; }
+  if (d.dusa) { cg.dibuja = false; abreL({ id: d.dusa, num: 1 }); return true; } return false;
+}
+function cambiaLb(t) { if (t.id !== "numLb") return false; cg.num = Math.max(1, Math.min(999, Math.round(Number(t.value)) || 1)); repintaD("#numLb"); return true; }
 </script>
 <script>
 "use strict";
@@ -6534,10 +6746,12 @@ function resumenRobo(e) {
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
+/* Los demás juegos de la página (../comun/cuentas.js) también van en estas cuentas: su parte del resumen se devuelve igual */
+function resumenJuegosPag(u) { const J = Object.entries(u.juegos && typeof u.juegos === "object" ? u.juegos : {}).filter(([, j]) => j && j.res).map(([k, j]) => [k, { mis: Number(j.res.mis) || 0, de: Number(j.res.de) || 0 }]); return J.length ? { juegos: Object.fromEntries(J) } : {}; }
 /* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
   const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
-  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de } }, base: red.base };
+  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de }, ...resumenJuegosPag(u) }, base: red.base };
 }
 async function sincronizar() {
   if (!cta || red.va) return; if (!cta.token) { red.estado = "reauth"; pintaCuenta(); return; } if (!red.pend && red.ult !== undefined) return; red.va = true; const yo = cta;

@@ -14,6 +14,11 @@
     else if (SOL_MIS[id]) { const p = limpiarProg(id === "parar" ? SOL_MIS.parar(mio, (q) => corre(m, q).fin === "llego", (q) => corre(m, q)) : SOL_MIS[id](mio, (q) => corre(m, q).fin === "llego")); if (m.prog === "aparte") av.prog[id] = p; else mio[["sumo", "lab"].includes(m.prog) ? m.prog : "prog"] = p; }
     abre(id); if (id === "arreglar") { av.ench = { s2: 2, s3: 3, s4: 4 }; ir(m.donde); }
   };
+  /* Competir abre con un robot listo para la línea, el laberinto (con y sin línea) y el sumo */
+  if (!cuentaBloques(mio.prog) && !cuentaBloques(mio.lab)) {
+    robot({ ...SOL_MIS._robot.reto, dist: 1, bateria: "pilas" }); const gana = (q) => ["lab1", "lab2", "lab3"].every((c) => corre({ campo: c }, q).fin === "llego");
+    mio.lab = limpiarProg(SOL_MIS.reto(mio, gana)); mio.prog = limpiarProg({ setup: [], loop: [negro(2, [M(-120, 170)], [negro(3, [M(170, -120)], [M(170, 170)])])] }); mio.sumo = limpiarProg(SOL_MIS.empujar()); guardar();
+  }
   /* «Más robots»: cada prueba abre con un programa que la completa */
   const prog = programaC; programaC = function (id) { const q = pruebaC(id) ? id : cg.id; if (!listoC(q)) av.prog[q] = (typeof progFacil === "function" && progFacil(q)) || deRival(RIVALES_C[1], q).prog; return prog(id); };
 }

@@ -3,11 +3,10 @@
 <style>/*LETRA*/
 /*ESTILO*/</style></head><body>
 <header>
-  <a id="aJuegos" href="../" hidden>← Juegos</a><button id="atras" hidden></button>
+  <a id="aJuegos" href="../" hidden>← Juegos</a><button id="atras" hidden></button><button id="iniciar"></button><button id="solucion" hidden>Ver solución</button>
   <h1><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M4 35V18l9 6v-6l9 6v-6l9 6V6h5v29z" fill="#C8425F" stroke="#3B2618" stroke-width="3" stroke-linejoin="round"/><path d="M11 30h4M20 30h4" stroke="#FFE7B8" stroke-width="3.5" stroke-linecap="round"/></svg><span class="tt"><small id="donde" hidden></small><span id="titulo">Fábricas 3D</span></span></h1>
   <nav aria-label="Lugares"><button id="bFabrica" hidden>Mi fábrica</button><button id="bFabricas" hidden>Cambiar de fábrica</button></nav>
   <p id="dinero" title="Tu dinero"></p>
-  <button id="iniciar"></button>
 </header>
 <div id="paginas" hidden>
   <section id="inicio" aria-label="Inicio" hidden></section>
@@ -36,8 +35,7 @@
       <p><span id="kMsj" role="status">Sin placa.</span><button id="kCable">Conectar mi placa</button><button id="kPuente">Preparar</button></p>
     </section>
     <div id="cuerpo">
-      <div id="paleta" role="group" aria-label="Bloques"></div>
-      <div id="barra"><button id="deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button><button id="rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button><button id="duplicar" title="Duplicar lo elegido (Ctrl+D). Con Shift eliges varios bloques" disabled>Duplicar</button><button id="solucion" hidden>Ver solución</button><button id="verCod" aria-pressed="false">Código</button></div>
+      <div id="paleta" role="group" aria-label="Bloques"></div><div id="barra"><button id="ampliar" aria-pressed="false">Ampliar</button><button id="deshacer" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button><button id="rehacer" aria-label="Rehacer" title="Rehacer (Ctrl+Y)">↷</button><button id="duplicar" title="Duplicar lo elegido (Ctrl+D). Con Shift eliges varios bloques" disabled>Duplicar</button><button id="verCod" aria-pressed="false">Código</button></div>
       <div id="programa"></div>
       <div id="codigo" hidden><p>Código Arduino. Se escribe solo. <button id="verTodo" aria-pressed="false">Ver el código maestro</button></p><pre id="cpp" tabindex="0"></pre></div>
     </div>

@@ -35,7 +35,7 @@ export const MOD_LECHE = {
   enfundadora: {
     fab: 7, nombre: "Enfundadora", precio: 760, zona: 27, que: "Baja una lámina de plástico en forma de tubo, la llena por arriba y la sella. Cada sello cierra una funda y es el fondo de la siguiente. Lo justo es de 950 a 1080 mililitros.",
     acciones: [["recibir", "recibir leche", "Espera un lote pasteurizado. Alcanza para 4 fundas."], ["sellar", "sellar y cortar", "Las mordazas calientes cierran el plástico. Si ya tiene leche, corta la funda y la entrega."], ["bajar", "bajar la lámina", "Baja el plástico para la siguiente funda."], ["abrir", "abrir la válvula", "Cae leche hasta que la cierres. Sin sello abajo, se riega."], ["cerrar", "cerrar la válvula", "Deja de caer. Todavía gotean unos 30 mililitros."]],
-    sensores: { ml: ["llenado", " ml", "Lo justo es de 950 a 1080"], quedan: ["quedan", "", "Para cuántas fundas alcanza la leche"] },
+    sensores: { ml: ["llenado", " ml", "Lo justo es de 950 a 1080"], quedan: ["quedan", "", "Cuántos litros quedan"], pide: ["funda pedida", " ml", "De cuánto debe ser la siguiente"] },
   },
 };
 export const inicioLeche = () => ({ mues: false, lote: null, vap: 0, valv: 0, pos: 0, tmin: 999, tmax: 0, vueltasP: 0, rev: 0, sello: false, lam: false, ml: 0, litros: 0, liq: null });
@@ -64,7 +64,9 @@ export function fisicaLeche(s, m, DT, falla) {
     if (m.sello && m.lam) { m.ml += cae; if (m.ml > 1400) falla("La funda se reventó: la válvula estuvo abierta mucho tiempo."); } else { m.regado += cae; if (m.regado >= 500) { m.regado -= 500; s.derrames++; m.litros = Math.max(0, m.litros - 0.5); s.avisar(m, m.lam ? "Se riega la leche: la funda no está sellada por abajo." : "Se riega la leche: no hay funda debajo de la válvula. Falta bajar la lámina."); } }
   }
 }
-export const sensorLeche = (m, s) => (s === "acidez" ? (m.mues && m.lote ? m.lote.ac : 0) : s === "grasa" ? (m.dentro ? uno(m.dentro.gr) : 0) : s === "fin" ? (m.dentro && m.pos >= 0.7 ? 1 : 0) : s === "ml" ? Math.round(m.ml) : s === "quedan" && m.t === "enfundadora" ? Math.floor(m.litros) : undefined);
+/* De cuánto debe ser la funda que sigue: siempre un litro, o según la lista del ejercicio (o.pide) */
+const pedida = (m) => (m.o?.pide ? m.o.pide[m.np % m.o.pide.length] : 1000);
+export const sensorLeche = (m, s) => (s === "acidez" ? (m.mues && m.lote ? m.lote.ac : 0) : s === "grasa" ? (m.dentro ? uno(m.dentro.gr) : 0) : s === "fin" ? (m.dentro && m.pos >= 0.7 ? 1 : 0) : s === "ml" ? Math.round(m.ml) : s === "pide" ? pedida(m) : s === "quedan" && m.t === "enfundadora" ? Math.floor(m.litros) : undefined);
 export const accionesLeche = (falla) => ({
   cisterna: {
     *muestra(s, m) { m.lote ||= nuevoLote(s, m); yield* s.hacer(m, LECHE.t.muestra, "muestra"); m.mues = true; },
@@ -88,7 +90,7 @@ export const accionesLeche = (falla) => ({
     *abrir(s, m) { m.abierta = true; m.est = "trabaja"; if (m.litros < 1) s.avisar(m, "La válvula se abrió, pero no hay leche. Falta recibir."); }, *cerrar(s, m) { if (m.abierta) m.resto = LECHE.gota; m.abierta = false; m.est = "trabaja"; },
     *sellar(s, m) {
       if (m.abierta) falla("Las mordazas cerraron con la válvula abierta y la leche saltó. Falta cerrarla antes."); yield* s.hacer(m, LECHE.t.sella, "sellar"); const ml = m.ml, llena = m.lam && m.sello && ml > 0; m.sello = true; m.lam = false; m.ml = 0; m.resto = 0; if (!llena) return;
-      m.np++; m.litros = Math.max(0, m.litros - 1); const [a, b] = LECHE.ml, o = { ...m.liq, e: "barra", ml }; if (ml < a) o.q *= Math.max(0.1, ml / a) * 0.8; else if (ml > b) o.q *= 0.8; if (ml < a || ml > b) s.avisar(m, `Salió una funda con ${Math.round(ml)} mililitros: ${ml < a ? "le falta" : "le sobra"}.`); yield* s.sacar(m, o);
+      const pd = pedida(m) / 1000, [a, b] = LECHE.ml.map((k) => k * pd); m.np++; m.litros = Math.max(0, m.litros - pd); const o = { ...m.liq, e: "barra", ml }; if (ml < a) o.q *= Math.max(0.1, ml / a) * 0.8; else if (ml > b) o.q *= 0.8; if (ml < a || ml > b) s.avisar(m, `Salió una funda con ${Math.round(ml)} mililitros: ${ml < a ? "le falta" : "le sobra"}.`); yield* s.sacar(m, o);
     },
   },
 });

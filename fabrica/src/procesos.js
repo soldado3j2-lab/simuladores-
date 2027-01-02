@@ -12,7 +12,7 @@ export const PROCESO = {
 const solo = (f) => [1, 2, 3, 4, 5, 6, 7].filter((n) => n !== f), P = PROCESO;
 const REC = (que, txt) => ["recibir", "recibir " + que, txt], SACA = (txt) => ["entregar", "entregar", txt];
 export const MOD_PROCESOS = {
-  descascaradora: { fab: 1, no: solo(1), nombre: "Descascarilladora", precio: 260, zona: 2, que: "Va después del tostador. Rompe los granos y un chorro de aire se lleva la cáscara. Todo lo que hagas con ese cacao vale 20 % más.",
+  descascaradora: { fab: 1, no: solo(1), nombre: "Descascarilladora", precio: 260, zona: 1, que: "Va después del tostador. Rompe los granos y un chorro de aire se lleva la cáscara. Todo lo que hagas con ese cacao vale 20 % más.",
     acciones: [REC("cacao", "Espera cacao tostado y lo mete."), ["romper", "romper los granos", "Los rodillos parten el grano y sueltan la cáscara."], ["soplar", "soplar la cáscara", "El aire se lleva 25 % de la cáscara. Si ya no hay, se lleva el cacao."], SACA("Pone el cacao limpio en la cinta.")] },
   templadora: { fab: 1, no: solo(1), nombre: "Templadora", precio: 480, zona: 2, que: "Va después del molino. Enfría la pasta a 27 °C y la vuelve a calentar a 31 °C: así el chocolate queda brillante y cruje. Vale 25 % más.",
     acciones: [REC("pasta", "Espera una pasta. Llega a 45 °C."), ["enfriar", "prender el frío", "Baja 14 °C cada segundo."], ["calentar", "prender el calor", "Sube 14 °C cada segundo."], ["apagar", "apagar", "La pasta se queda a esa temperatura."], SACA("Debe salir entre 30 y 33 °C, después de haber bajado a 27.")], sensores: { temperatura: ["temperatura", " °C", "Primero baja a 27, después sube a 31"] } },

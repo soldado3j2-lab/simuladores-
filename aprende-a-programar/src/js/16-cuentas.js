@@ -100,6 +100,8 @@ function mezclar(local,otro){
   m.vars=[...new Set([...(viejo.vars||[]),...(nuevo.vars||[])])];
   // Taller de Robots 3D (../taller-robots): vive en la misma cuenta y lleva su propio contador de subidas; aquí solo se guarda y se devuelve igual
   { const T=[viejo.taller,nuevo.taller].filter(x=>x&&typeof x==='object').sort((a,b)=>(Number(b.n)||0)-(Number(a.n)||0))[0]; if(T) m.taller=T; else delete m.taller; }
+  // los demás juegos de la página (../comun/cuentas.js): de cada uno, la copia con más subidas; aquí solo se guardan y se devuelven igual
+  { const J={}; for(const o of [viejo.juegos,nuevo.juegos]) if(o&&typeof o==='object') for(const k in o) if(o[k]&&(!J[k]||(Number(o[k].n)||0)>(Number(J[k].n)||0))) J[k]=o[k]; if(Object.keys(J).length) m.juegos=J; else delete m.juegos; }
   m.teacher=!!local.teacher; m._t=Math.max(local._t||0,otro._t||0);
   return m;
 }
@@ -119,6 +121,8 @@ function resumenJuegos(){
 function calcResumen(){
   const r=resumenJuegos(), t=store.taller&&store.taller.res;
   if(t&&typeof t==='object'){ r.taller={mis:Number(t.mis)||0,de:Number(t.de)||0}; if(t.apr&&typeof t.apr==='object') r.apr=Object.assign({},t.apr,r.apr); }
+  const J=store.juegos&&typeof store.juegos==='object'?store.juegos:{}, j={}; for(const k in J) if(J[k]&&J[k].res) j[k]={mis:Number(J[k].res.mis)||0,de:Number(J[k].res.de)||0};
+  if(Object.keys(j).length) r.juegos=j;
   return r;
 }
 
