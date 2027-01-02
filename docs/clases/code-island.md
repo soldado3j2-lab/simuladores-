@@ -1,6 +1,6 @@
 # Code Island: qué necesita saber el alumno y qué aprende en cada isla
 
-Documento para preparar clases. Sale de los niveles publicados el 2 de enero de 2027: los textos de cada misión, los bloques que se presentan en cada una y los candados del mapa. No trae soluciones.
+Documento para preparar clases. Sale de los niveles publicados en enero de 2027: los textos de cada misión, los bloques que se presentan en cada una y los candados del mapa. No trae soluciones.
 
 **Cómo leerlo**
 
@@ -187,12 +187,12 @@ Documento para preparar clases. Sale de los niveles publicados el 2 de enero de 
 **Aprende**
 
 - Decidir: «si… entonces» y «si… entonces / si no».
-- Sensor: una pregunta que se responde sí o no. «¿tocando el suelo?», «¿tecla ( ) presionada?» y «¿llevo un objeto?».
+- Sensor: una pregunta que se responde sí o no. «¿tocando el suelo?», «¿tecla ( ) presionada?», «¿llevo un objeto?» y «¿peligro delante?» (Nivel 2; lo pide el Jefe).
 - Una misma tecla que hace cosas distintas según la situación.
 - El bucle del juego: «por siempre» con varios «si» adentro.
 - Programa automático: el robot se protege solo. Lo pide el Jefe.
 - «Escudo» y «planear».
-- En la ruta Cooperativa: «¿peligro delante?», «¿hueco delante?», «¿muro delante?» y «poner bloque».
+- En la ruta Cooperativa: «¿hueco delante?», «¿muro delante?» y «poner bloque».
 - En la ruta Solo: «¿estoy en un ascensor?», «¿llevo caja roja?», «subir ( )» y «bajar ( )».
 
 **Practica otra vez**
@@ -219,7 +219,6 @@ Documento para preparar clases. Sale de los niveles publicados el 2 de enero de 
 
 **OJO**
 
-- **El más importante:** el Jefe es obligatorio y necesita el sensor «¿peligro delante?». Ese sensor solo se presenta en el primer Cooperativo. Quien va por la ruta Solo llega al Jefe sin conocerlo; ahí solo lo ve en el monitor y en la pista. Muéstralo antes.
 - El Desafío usa «¿estoy en un ascensor?», que solo se enseña en la ruta Solo.
 - El Jefe se llama «Jefe final», pero todavía faltan cuatro islas.
 
@@ -339,6 +338,7 @@ Aquí el alumno programa a los enemigos y al mismo tiempo maneja a su robot con 
 - Contar algo mientras pasa y usar ese número después.
 - Variables que maneja el juego: «mi energía» y «gemas recogidas».
 - Operaciones: «( ) + ( )», «( ) − ( )» y «( ) × ( )», con números que cambian.
+- Comparar si dos números son iguales: «( ) = ( )» (Nivel 2; lo pide el Jefe).
 - «Lanzar orbe de energía» cuidando la energía.
 - En las rutas: «código encontrado» y «¿diana o slime delante?».
 - Solo en la ruta Solo: «ascensor: ir al piso ( )» y «¿estoy en el ascensor?».
@@ -367,7 +367,7 @@ Aquí el alumno programa a los enemigos y al mismo tiempo maneja a su robot con 
 
 **OJO**
 
-- El Jefe es obligatorio y usa cuatro bloques por primera vez: «juego de la pantalla», «número A», «número B» y «( ) = ( )». Los tres primeros se explican en su texto, pero **la comparación «=» no se enseña en ningún nivel anterior** (antes solo salen «<» y «>»).
+- El Jefe es obligatorio y usa tres bloques por primera vez: «juego de la pantalla», «número A» y «número B». Se explican en su propio texto.
 - «Fijar ( ) a ( )» se presenta en el Nivel 1, pero solo hace falta en el tercer nivel Solo. Quien va por la ruta Cooperativa casi no lo practica.
 
 ---
@@ -419,7 +419,6 @@ Aquí el alumno programa a los enemigos y al mismo tiempo maneja a su robot con 
 **OJO**
 
 - El tercer Cooperativo, «El portero automático», usa mensajes. Solo los conoce quien hizo la ruta Cooperativa de la Cueva (isla 2).
-- La Revancha vuelve a pedir «¿peligro delante?», que solo se presenta en la ruta Cooperativa de la Fábrica (isla 4).
 
 ---
 
@@ -427,8 +426,6 @@ Aquí el alumno programa a los enemigos y al mismo tiempo maneja a su robot con 
 
 | Dónde | Qué pasa | ¿Obligatorio? |
 |---|---|---|
-| Jefe de Fábrica volcán (isla 4) | Necesita «¿peligro delante?»; la ruta Solo no lo enseña | Sí |
-| Jefe de Ciudad Neón (isla 7) | Usa «=» por primera vez, sin explicarlo antes | Sí |
 | Taller de NPC (isla 5) | «Tu propio nivel» hay que ganarlo para abrir el Desierto | Sí |
 | Cooperativo 3 de Reino del Cielo (isla 8) | Usa mensajes, que solo se ven en el Cooperativo 3 de la Cueva | Solo en esa ruta |
 | Desafío de Fábrica volcán (isla 4) | Usa «¿estoy en un ascensor?», que solo se ve en la ruta Solo | No |
@@ -444,9 +441,9 @@ Aquí el alumno programa a los enemigos y al mismo tiempo maneja a su robot con 
 | 1 · Pradera | Usar mouse y teclado, leer instrucciones (viene de afuera) | Eventos, secuencia, parámetros | 11: 6 obligatorias, 5 opcionales |
 | 2 · Cueva | Eventos y parámetros (isla 1) | Esperar, encendido/apagado, temporizador; mensajes en la ruta Cooperativa | 11: 6 obligatorias, 5 opcionales |
 | 3 · Hielo | Controles (isla 1), agacharse y linterna (isla 2) | Repetir con número, por siempre | 11: 6 obligatorias, 5 opcionales |
-| 4 · Fábrica volcán | Por siempre y repetir (isla 3) | Si, si no, sensores, bucle del juego | 11: 6 obligatorias, 5 opcionales |
+| 4 · Fábrica volcán | Por siempre y repetir (isla 3) | Si, si no, sensores, bucle del juego, escudo automático | 11: 6 obligatorias, 5 opcionales |
 | 5 · Taller de NPC | Por siempre (isla 3), si y sensores (isla 4) | Programar a otros; y, o, no, <, >; diseñar un nivel | 10: 9 obligatorias, 1 opcional |
 | 6 · Desierto | Si no y sensores (isla 4), «no» (isla 5) | Repetir hasta que, trepar con sensor | 11: 6 obligatorias, 5 opcionales |
-| 7 · Ciudad Neón | Si (isla 4), comparar (isla 5), trepar (isla 6), sumar, restar y multiplicar (viene de afuera) | Variables y operaciones | 11: 6 obligatorias, 5 opcionales |
+| 7 · Ciudad Neón | Si (isla 4), comparar (isla 5), trepar (isla 6), sumar, restar y multiplicar (viene de afuera) | Variables, operaciones, comparar con «=» | 11: 6 obligatorias, 5 opcionales |
 | 8 · Reino del Cielo | Si no (isla 4), trepar (isla 6), orbes, energía y código (isla 7) | Portal propio, bloques propios, bloques con valor | 11: 6 obligatorias, 5 opcionales |
 | **Total** | | | **87: 51 obligatorias, 36 opcionales** |

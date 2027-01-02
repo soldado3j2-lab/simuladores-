@@ -53,7 +53,7 @@ Equipos de Robots no está en la tabla porque no tiene lecciones: ahí se practi
 
 ## Lo que más conviene explicar antes
 
-- **Code Island:** «¿peligro delante?» antes del jefe de la isla 4, y el signo «=» antes del jefe de la isla 7.
+- **Code Island:** «Tu propio nivel» (isla 5) parece un extra, pero hay que ganarlo para abrir la isla 6. Reserva tiempo para eso.
 - **Kipu:** todas las provincias están abiertas desde el primer día. Pide que sigan el orden.
 - **Granja:** cómo se usa el protoboard y el Arduino IDE, si van a usar la placa de verdad. El salto más grande es el Taller 16.
 - **Taller:** el reto 5, «El robot confundido», pide la lección 9 y cierra el paso a los siguientes. Da antes esa lección o haz el reto entre todos.

@@ -109,5 +109,6 @@ body.cel .modal-card p{font-size:15px;line-height:1.35;margin:0 0 8px}
 body.cel #home .cuenta-barra{top:16px;left:24px;right:calc(50% + 22px);display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-start}
 body.cel #home .cuenta-barra .cuenta-chip{min-width:0;min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.cel #home #salirChip{flex:none;font-size:12.5px;padding:8px 9px}
-body.cel #home #aJuegos{position:absolute;top:auto!important;right:auto!important;bottom:18px;left:24px!important;min-height:40px;padding:8px 12px;font-size:14px}
+/* se mide desde arriba: «Panel del profe» va debajo de la página y la alarga (antes este botón quedaba cortado) */
+body.cel #home #aJuegos{position:absolute;top:calc(100vh - 62px)!important;top:calc(100dvh - 62px)!important;right:auto!important;bottom:auto;left:24px!important;min-height:40px;padding:8px 12px;font-size:14px}
 @media (max-height:350px){body.cel .rm-antes{display:none} body.cel .rm-pag{gap:5px} body.cel .rm-jugar{padding:6px 20px}}

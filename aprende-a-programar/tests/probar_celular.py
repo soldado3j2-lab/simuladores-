@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 RAIZ = Path(__file__).resolve().parent.parent
 URL = (RAIZ / 'src' / 'index.html').as_uri()
 TAM = [(740, 360), (667, 375), (844, 390), (915, 412), (640, 320)]
-# si falla la revisión de la cuenta (pasó 2 veces de 10 y no se repitió), dice dónde estaba cada cosa y qué la tapaba
+# si falla la revisión de la cuenta, dice dónde estaba cada cosa y qué la tapaba
 DIAG = r"""()=>['cuentaChip','aJuegos','salirChip'].map(i=>{ const r=caja('#'+i), e=document.elementFromPoint(r.cx,r.cy); return i+' '+[r.x,r.y,r.w,r.h].map(Math.round)+' toca '+(e&&(e.id||e.className||e.tagName)); }).join(' | ')+' | islas.y '+Math.round(caja('.rm-islas').y)"""
 PON = r"""()=>{ GAME='robo'; LEVELS.forEach(l=>store.done[l.id]=true);
  window.pon=(id,jugar)=>{ GAME='robo'; const L=GL(), i=L.findIndex(l=>l.id===id), lv=L[i], R=robotOf(); R[0]=[];R[1]=[];R[2]=[]; store.code[lv.id]=[[],[],[]];
@@ -53,7 +53,7 @@ def prueba(tam):
         g.evaluate(PON)
         ok(g.evaluate("dentro('#rmJugar')&&tocable('#rmJugar')"), 'bienvenida: «Jugar» no se ve entero')
         ok(g.evaluate("[...document.querySelectorAll('#home .rm-b')].every(e=>dentro(e)&&caja(e).y+caja(e).h<=caja('.rm-der').y+caja('.rm-der').h)"), 'bienvenida: algún botón queda cortado')
-        g.evaluate("()=>{ $('cuentaChip').textContent='👥 Los Super Robots de 8.º B'; $('aJuegos').classList.remove('oculto'); $('salirChip').classList.remove('oculto'); $('cuentaChip').classList.remove('oculto'); }")
+        g.evaluate("()=>{ $('cuentaChip').textContent='👥 Los Super Robots de 8.º B'; $('aJuegos').classList.remove('oculto'); $('salirChip').classList.remove('oculto'); $('cuentaChip').classList.remove('oculto'); $('btnPanel').classList.remove('oculto'); }")
         ok(g.evaluate("[$('cuentaChip'),$('aJuegos'),$('salirChip')].every(tocable)&&[$('cuentaChip'),$('aJuegos')].every(e=>dentro(e)&&caja(e).x+caja(e).w<=caja('.rm-der').x+4)&&caja('#cuentaChip').y+caja('#cuentaChip').h<=caja('.rm-islas').y"), 'bienvenida: la cuenta tapa otra cosa · '+g.evaluate(DIAG))
         g.evaluate("rmAlMapa(null)"); g.wait_for_timeout(200)
         ok(g.evaluate("dentro('#map .ow-mapa svg')&&dentro('#map .ow-ficha .big')"), 'mapa de islas: no cabe entero')
