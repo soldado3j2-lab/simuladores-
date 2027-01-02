@@ -135,3 +135,7 @@
  #nwJuego.prog{grid-template-columns:minmax(0,1fr) minmax(400px,54vw);grid-template-rows:minmax(0,1fr)}#nwJuego.prog #nwReto{display:block!important;padding:8px 14px;font-size:16px}#nwReto h3{font-size:22px}#nwReto small{display:none}
  #nwPbar{padding:5px 8px;flex-wrap:nowrap}#nwPbar button{min-height:44px;min-width:44px;white-space:nowrap}#nwPbar .tab{display:flex;align-items:center}#nwCuerpo .palette{width:190px;padding:8px 6px 30px}#nwPie{padding:5px 8px}#nwPie button{min-height:44px}
 }
+/* texto del mapa: contraste de 4,5 o más sobre la piedra, la teja y la lona */
+#nwMapa .piedra i{color:#86200f}#nwMapa .piedra.hueco i{color:var(--oro)}#nw .piedra u{color:#5a3006}#nw .piedra.hueco u{color:var(--oro2)}
+#nwMapa[data-ley="1"] .piedra u,#nwMapa[data-ley="2"] .piedra.hueco u{color:#ffe9b8}
+#nwMapa[data-ley="0"] .velo{background:linear-gradient(rgba(29,23,51,.8),rgba(29,23,51,.6) 24%,rgba(29,23,51,.08) 48%,rgba(29,23,51,.42))}
