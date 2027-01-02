@@ -43,3 +43,17 @@ Kipu recibe las cuentas con `aplicar.mjs`, igual que los bloques. Code Island y 
 - El bloque que está corriendo lleva borde amarillo; el que se tocó, borde de tinta.
 
 Pendiente: en Kipu «enviar mensaje» sigue en Acción (verde) y en Code Island es amarillo. Se cambia en el código de Kipu, porque también cambia de grupo en la paleta.
+
+# Cuentas de grupo para cualquier juego
+
+`cuentas-grupo.js` y `cuentas-grupo.css` traen el botón de entrar, las ventanas y el guardado en la nube, con las mismas cuentas de Code Island. Ya lo usa `humanoide/`. Para agregar otro juego:
+
+1. Llamar a `crearCuentas({ juego, clave, boton, datos, poner, mezclar, resumen, hay })`. El ejemplo está al final de `humanoide/src/juego.js`.
+2. Poner `COLEGIOS_` y `ROBO_` al armarlo, como en `humanoide/build.mjs`.
+3. Agregar su nombre en `JUEGOS_PAGINA`, en `aprende-a-programar/src/js/17-panel.js`, para que salga su columna.
+
+`resumen` devuelve también `hechas` (los ids ganados): con eso sale en Cumplimiento, después de sumarlo en `aprende-a-programar/tools/catalogo.mjs`.
+
+El servidor no se toca: cada juego guarda lo suyo en `estado.juegos` y los demás lo devuelven igual.
+
+La Granja, Kipu, Fábricas y Equipos usan otra forma, `cuentas.mjs` y `cuentas.js`: cada juego va en su propia fila del servidor, así el avance grande no infla la cuenta. Las dos comparten usuario y sesión.

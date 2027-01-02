@@ -3,6 +3,7 @@
 import { createRequire } from "node:module"; import { execFileSync } from "node:child_process"; import { readFileSync, writeFileSync } from "node:fs";
 const req = createRequire(import.meta.url); let pw; try { pw = req("playwright"); } catch { pw = req(execFileSync("npm", ["root", "-g"], { encoding: "utf8" }).trim() + "/playwright"); }
 const { MISIONES: MIS_EQ } = await import("../../planta-robots/src/misiones.js"), { PLANTAS: PL_EQ } = await import("../../planta-robots/src/plantas.js");
+const { SECCIONES: SEC_RO } = await import("../../humanoide/src/robots.js");
 const { ZONAS } = await import("../../fabrica/src/lecciones.js");
 /* Cada parte: [nombre, [[actividad, id, …]]]. Con varios ids, el segundo y el tercero son la misma actividad más difícil. Los ids son los de «hechas» (../../comun/cuentas.mjs y taller-robots/src/js/56-lecciones.js) */
 const JUEGOS = {
@@ -13,7 +14,8 @@ const JUEGOS = {
 };
 const b = await pw.chromium.launch(), C = {}; await Promise.all(Object.entries(JUEGOS).map(async ([k, [n, f, g]]) => { const p = await b.newPage({ viewport: { width: 320, height: 240 } }); await p.addInitScript(() => { window.requestAnimationFrame = () => 0; window.COLEGIOS_PRUEBA = []; }); await p.goto(new URL("../../" + f, import.meta.url).href); C[k] = { n, partes: await p.evaluate(g) }; })); await b.close();
 { const g = {}; for (const m of MIS_EQ) (g[m.planta || ""] ||= []).push([m.nombre, m.id]); const eq = Object.keys(PL_EQ).filter((k) => PL_EQ[k].equipo); C.equipos = { n: "Equipos de Robots", partes: [...eq, "", ...Object.keys(PL_EQ).filter((k) => !eq.includes(k))].filter((k) => g[k]).map((k) => [k ? PL_EQ[k].nombre : "La primera planta", g[k]]) }; }
+C.repiten = { n: "Robots que repiten", partes: SEC_RO.map((s) => [s.n, s.retos.filter((r) => r.metas).map((r) => [r.n, r.id])]) };
 for (const p of C.fabrica.partes) { const z = ZONAS.find((q) => q.n === +p[0]); p[0] = `Zona ${z.n}. ${z.nombre}`; }
 for (const k in C) { const ids = C[k].partes.flatMap((p) => p[1].flatMap((a) => a.slice(1))); if (new Set(ids).size !== ids.length || C[k].partes.some((p) => p[1].some((a) => !a[0] || !a[1]))) throw new Error("Actividades repetidas o sin nombre en " + k); console.log(k, C[k].partes.length, "partes", ids.length, "actividades"); }
-const js = `"use strict";\n/* GENERADO por tools/catalogo.mjs: no lo edites a mano */\nconst CATALOGO=${JSON.stringify(Object.fromEntries([...Object.keys(JUEGOS), "equipos"].map((k) => [k, C[k]])))};\n`, sale = new URL("../src/js/16-catalogo.js", import.meta.url);
+const js = `"use strict";\n/* GENERADO por tools/catalogo.mjs: no lo edites a mano */\nconst CATALOGO=${JSON.stringify(Object.fromEntries([...Object.keys(JUEGOS), "equipos", "repiten"].map((k) => [k, C[k]])))};\n`, sale = new URL("../src/js/16-catalogo.js", import.meta.url);
 if (process.argv[2] === "--revisa") { const bien = readFileSync(sale, "utf8") === js; console.log(bien ? "Al día" : "Hay que correr tools/catalogo.mjs y build.py"); process.exit(bien ? 0 : 1); } writeFileSync(sale, js);

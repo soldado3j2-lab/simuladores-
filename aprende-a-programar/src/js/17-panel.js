@@ -105,13 +105,13 @@ async function pintarEquipos(){
   const gs=r.grupos||[];
   if(!gs.length){pCont().innerHTML=`<p class="p-vacio">Ningún grupo se registró todavía. Comparte el código <b class="p-codigo">${esc(pCurso)}</b>: en cada grupo, una persona toca «👥 Entrar → Crear grupo» y después registra a sus compañeros.</p>`; return;}
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
-  const cab=juegos.map(g=>`<th>${esc(g.name)}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">Taller 3D</th>':'');
+  const cab=juegos.map(g=>`<th>${esc(g.name)}</th>`).join('')+(usanTaller(gs)?'<th title="Misiones del Taller de Robots 3D">Taller 3D</th>':'')+pOtros(gs).map(([k,n])=>`<th title="Retos de ${esc(n)}">${esc(n)}</th>`).join('');
   pCont().innerHTML=avisoPistas(gs)+`<p class="p-exportar"><button type="button" class="pill" id="pExportar" title="Archivo para Excel o Google Sheets con el avance de cada alumno">📥 Descargar notas (Excel)</button></p><div class="scroll"><table class="p-tabla"><thead><tr><th>Grupo</th><th>Integrantes</th>${cab}<th title="Nota de cada lección de Aprende, sobre 10 (test al primer intento + ejercicios con bloques)">📘 Aprende</th><th>Puntos</th><th title="Veces que se apagó el robot (detalle por nivel en 👀)">💥 Caídas</th><th>Último acceso</th><th>Acciones</th></tr></thead><tbody></tbody></table></div>`;
   activarAvisoPistas(gs); $('pExportar').onclick=()=>exportarNotas(gs);
   const tb=pCont().querySelector('tbody');
   for(const g of gs){
     const tr=document.createElement('tr'); tr.dataset.g=g.grupo;
-    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=misJuego(j)?'p-lleno':n?'':'p-cero'}">${n}/${misJuego(j)}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'');
+    const celdas=juegos.map(j=>{const n=Number(g.resumen&&g.resumen[j.id])||0; return `<td class="${n>=misJuego(j)?'p-lleno':n?'':'p-cero'}">${n}/${misJuego(j)}</td>`;}).join('')+(usanTaller(gs)?(t=>{const n=Number(t.mis)||0, de=Number(t.de)||12; return `<td class="${n>=de?'p-lleno':n?'':'p-cero'}">${n}/${de}</td>`;})(pTaller(g)||{}):'')+pOtros(gs).map(([k])=>{const q=pOtro(g,k); return `<td class="${q.de&&q.mis>=q.de?'p-lleno':q.mis?'':'p-cero'}">${q.mis}/${q.de||pDeJ(gs,k)}</td>`;}).join('');
     const alumno=a=>`<li data-u="${esc(a.usuario)}"><span><b>${esc(a.nombre)}</b>${a.creador?' ⭐':''}<br><small>${esc(a.usuario)} · ${a.debeCambiar?'<em class="p-temp">clave temporal</em>':a.ultimoAcceso?'entró '+esc(fecha(a.ultimoAcceso)):'no ha entrado'}</small></span>
       <span class="p-acc-al"><button type="button" class="pill p-al-editar" title="Cambiar el nombre">✏️</button><button type="button" class="pill p-reset" title="Restablecer su contraseña">🔑</button><button type="button" class="pill p-al-quitar" title="Quitar del grupo">✕</button></span></li>`;
     tr.innerHTML=`<td><b>${esc(g.nombre)}</b></td>
@@ -160,6 +160,9 @@ async function pintarEquipos(){
 // Taller de Robots 3D (../taller-robots): usa las mismas cuentas. Sus lecciones están en ese juego (56-lecciones.js); aquí solo sus nombres para la tabla
 const LECS_TALLER=[['tr_ruedas','Movimiento'],['tr_ver','Infrarrojo abajo'],['tr_memoria','Variables'],['tr_pared','Infrarrojo arriba'],['tr_distancia','Distancia'],['tr_elegir','Cuál usar'],['tr_sumo','Estrategia'],['tr_energia','Circuito'],['tr_fallas','Fallas']].map(([id,corto])=>({id,corto,curso:'Taller de Robots '}));
 const pTaller=g=>g&&g.resumen&&g.resumen.taller||null, usanTaller=gs=>(gs||[]).some(g=>pTaller(g)&&(Number(pTaller(g).mis)||LECS_TALLER.some(l=>g.resumen.apr&&l.id in g.resumen.apr)));
+// Los demás juegos de la página que usan estas cuentas (../comun/cuentas.js). Cada uno sube cuántos retos lleva; la columna sale cuando algún grupo ya jugó
+const JUEGOS_PAGINA=[['repiten','Robots que repiten']];
+const pOtro=(g,k)=>{const q=g&&g.resumen&&g.resumen.juegos&&g.resumen.juegos[k]||{}; return {mis:Number(q.mis)||0,de:Number(q.de)||0};}, pDeJ=(gs,k)=>Math.max(0,...(gs||[]).map(g=>pOtro(g,k).de)), pOtros=gs=>JUEGOS_PAGINA.filter(([k])=>pDeJ(gs,k));
 // notas de Aprende de un grupo: una cajita por lección (— si no la empezó)
 // las lecciones de Cocina Bot y Brawl Bots solo salen si algún grupo ya tiene nota en ellas
 function pLecs(gs){ if(typeof LECCIONES==='undefined') return [];
@@ -173,10 +176,10 @@ const celCSV=v=>{let t=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(t)) t="'"+t;
 const aCSV=filas=>'\ufeff'+filas.map(f=>f.map(celCSV).join(';')).join('\r\n');
 function notasCSV(gs){
   const juegos=GAME_ORDER.map(id=>GAMES[id]);
-  const lecs=pLecs(gs), tall=usanTaller(gs);
-  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 15)']:[]),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
+  const lecs=pLecs(gs), tall=usanTaller(gs), otros=pOtros(gs);
+  const filas=[['Grupo','Alumno','Usuario',...juegos.map(j=>`${j.name} (de ${misJuego(j)})`),'Estrellas de programador','Desafíos y revanchas ganados',...(tall?['Taller de Robots 3D (misiones de 15)']:[]),...otros.map(([k,n])=>`${n} (retos de ${pDeJ(gs,k)})`),...lecs.map(l=>`Aprende ${l.curso||APR_JUEGOS[l.juego||'robo'].curso}${pCorto(l)} (nota /10)`),'Puntos del grupo','Caídas','Último acceso del alumno']];
   for(const g of gs){ const r=g.resumen||{};
-    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
+    for(const a of (g.integrantes||[])) filas.push([g.nombre,a.nombre,a.usuario,...juegos.map(j=>Number(r[j.id])||0),Number(r.prog)||0,(r.desafios||[]).length,...(tall?[Number((r.taller||{}).mis)||0]:[]),...otros.map(([k])=>pOtro(g,k).mis),...lecs.map(l=>{const v=r.apr&&r.apr[l.id]; return typeof v==='number'&&isFinite(v)?String(v).replace('.',','):'';}),Number(g.puntos)||0,Number(r.caidas)||0,a.ultimoAcceso?new Date(a.ultimoAcceso).toLocaleString('es-EC'):'no ha entrado']);
   }
   return aCSV(filas);
 }
@@ -214,7 +217,7 @@ function pApps(){
 }
 // lista de lo que cumplió el grupo en esa app; null = nunca entró con su cuenta, o no la abre desde antes de que esto existiera
 function pHechas(g,app){
-  const r=g.resumen||{}, x=app==='taller'?r.taller&&r.taller.hechas:GAMES[app]?r.hechas:((g.juegos||{})[app]||{resumen:{}}).resumen.hechas;
+  const r=g.resumen||{}, x=app==='taller'?r.taller&&r.taller.hechas:JUEGOS_PAGINA.some(j=>j[0]===app)?((r.juegos||{})[app]||{}).hechas:GAMES[app]?r.hechas:((g.juegos||{})[app]||{resumen:{}}).resumen.hechas;
   return Array.isArray(x)?new Set(x.map(String)):null;
 }
 // 0 = no cumplió; 1 = cumplió; 2 y 3 = en su versión más difícil

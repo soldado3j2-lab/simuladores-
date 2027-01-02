@@ -6749,10 +6749,12 @@ function resumenRobo(e) {
   for (const id in ROBO.lecs) { const [n, ej] = ROBO.lecs[id]; let bien = 0, algo = 0; for (let i = 1; i <= n; i++) { const k = id + ":" + i; if (k in t) algo++; if (t[k] === 1) bien++; } const h = ej.filter((x) => hecho[x]).length; if (algo + h) a[id] = Math.round((100 * (bien + h)) / Math.max(1, n + ej.length)) / 10; }
   if (Object.keys(a).length) r.apr = a; return r;
 }
+/* Los demás juegos de la página (../comun/cuentas.js) también van en estas cuentas: su parte del resumen se devuelve igual */
+function resumenJuegosPag(u) { const J = Object.entries(u.juegos && typeof u.juegos === "object" ? u.juegos : {}).filter(([, j]) => j && j.res).map(([k, j]) => { const h = Array.isArray(j.res.hechas) ? j.res.hechas : (j.datos || {}).hechos; return [k, { mis: Number(j.res.mis) || 0, de: Number(j.res.de) || 0, ...(Array.isArray(h) ? { hechas: h.slice(0, 200).map(String) } : {}) }]; }); return J.length ? { juegos: Object.fromEntries(J) } : {}; }
 /* Lo que se sube: el estado del servidor con nuestra parte puesta al día. Code Island deja en resRobo su propio resumen, para que aquí no se pierda; si el grupo jugó antes de que existiera, se calcula con la tabla de 06-robo.js */
 function paquete() {
   const u = red.ult || {}, v = u.taller || {}, taller = { ...mezclaT(datosAct(), v), n: (v.n || 0) + 1, res: resumenTaller(av.hechas, av.apr, av.sup) }, R = u.resRobo && typeof u.resRobo === "object" ? u.resRobo : resumenRobo(u);
-  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de, hechas: taller.res.hechas } }, base: red.base };
+  return { estado: { ...u, taller }, resumen: { ...R, apr: { ...R.apr, ...taller.res.apr }, taller: { mis: taller.res.mis, de: taller.res.de, hechas: taller.res.hechas }, ...resumenJuegosPag(u) }, base: red.base };
 }
 async function sincronizar() {
   if (!cta || red.va) return; if (!cta.token && !sinRedCon) { red.estado = "reauth"; pintaCuenta(); return; } if (!red.pend && red.ult !== undefined) return; red.va = true; const yo = cta;
@@ -6840,15 +6842,15 @@ ir(location.hash === "#torneo" ? "torneo" : "inicio"); cuidaAtras(); requestAnim
   const lee = (d, k) => { try { return d.getItem(k); } catch { return null; } }, json = (k) => { try { return JSON.parse(lee(localStorage, k)) || {}; } catch { return {}; } };
   const quien = () => { const u = lee(sessionStorage, "robomisiones_sesion"), c = u && json("robomisiones_cuentas")[u]; return c ? c.colegio + "/" + u : ""; };
   function pinta() {
-    const b = document.querySelector("#ctaB,#cuentaChip,#bCuenta"), k = quien(); if (!b || !k) return; const f = json("avatar_fotos")[k], i = f && f.i; if (!/^data:image\/(webp|png);base64,[\w+/=]+$/.test(i || "")) return;
+    const b = document.querySelector("#ctaB,#cuentaChip,#bCuenta,#cuenta"), k = quien(); if (!b || !k) return; const f = json("avatar_fotos")[k], i = f && f.i; if (!/^data:image\/(webp|png);base64,[\w+/=]+$/.test(i || "")) return;
     const ya = b.querySelector(".fotoAv"); if (ya) { if (ya.src !== i) ya.src = i; return; }
     const m = document.createElement("img"); m.className = "fotoAv"; m.alt = ""; m.src = i; m.style.cssText = "width:34px;height:34px;margin:-3px 6px -3px -6px;border:2px solid #3B2618;border-radius:50%;flex:none;vertical-align:middle;object-fit:cover;display:inline-block";
     const t = b.firstChild; if (t && t.nodeType === 3) t.data = t.data.replace(/^\s*👤\s*/u, ""); b.prepend(m);
   }
   const mira = new MutationObserver(pinta); let visto = null;
-  function busca() { const b = document.querySelector("#ctaB,#cuentaChip,#bCuenta"); if (b && b !== visto) { visto = b; mira.disconnect(); mira.observe(b, { childList: true }); } pinta(); }
+  function busca() { const b = document.querySelector("#ctaB,#cuentaChip,#bCuenta,#cuenta"); if (b && b !== visto) { visto = b; mira.disconnect(); mira.observe(b, { childList: true }); } pinta(); }
   busca(); addEventListener("load", busca); setInterval(busca, 5000); addEventListener("avatar-foto", pinta); addEventListener("storage", (e) => { if (e.key === "avatar_fotos") pinta(); });
-  const raiz = location.pathname.replace(/(aprende-a-programar|fabrica|granja-drones|granja|kipu-ecuador|kipu|taller-robots|planta-robots|taller|octavo|segundo|probar|atenas|intiyan)\/.*$/, "");
+  const raiz = location.pathname.replace(/(aprende-a-programar|fabrica|humanoide|robots|granja-drones|granja|kipu-ecuador|kipu|taller-robots|planta-robots|taller|octavo|segundo|probar|atenas|intiyan)\/.*$/, "");
   function revisa() {
     const k = quien(); if (!k || lee(sessionStorage, "avatar_visto") === k || !lee(sessionStorage, "robomisiones_token") || navigator.onLine === false) return; try { sessionStorage.setItem("avatar_visto", k); } catch { return; }
     const f = document.createElement("iframe"); f.src = raiz + "avatar/?foto"; f.tabIndex = -1; f.setAttribute("aria-hidden", "true"); f.style.cssText = "position:fixed;left:-300px;top:0;width:200px;height:200px;border:0;visibility:hidden";
