@@ -1,13 +1,15 @@
 /* El motor de las plantas grandes: bandas, estaciones, brazos, carritos y grúas que corren a la vez. No dibuja nada.
    Es liviano a propósito: nada de electrónica, cada robot es un programa que cede el turno (ver lenguaje.js) y una física de pocas cuentas.
    Pieza: { n, k (qué es), val, kg, h (lo que ya le hicieron), en: "banda|mano|carro|piso|sale|cae|dentro", b, s } */
-import { TIPOS, limpiarProg, dice, correr } from "./lenguaje.js"; import { PLANTAS } from "./plantas.js"; import { Equipo } from "./equipo.js"; import { Bosque, Rio, Mar } from "./prevenir.js"; import { Volcan, Ladera, Campo } from "./tierra.js"; const CLASE = { bosque: Bosque, rio: Rio, mar: Mar, volcan: Volcan, ladera: Ladera, campo: Campo };
+import { TIPOS, limpiarProg, dice, correr } from "./lenguaje.js"; import { PLANTAS } from "./plantas.js"; import { Equipo } from "./equipo.js"; import { Bosque, Rio, Mar } from "./prevenir.js"; import { Volcan, Ladera, Campo } from "./tierra.js"; import { Escuela } from "./escuela.js"; import { recorta } from "./academia.js"; const CLASE = { bosque: Bosque, rio: Rio, mar: Mar, volcan: Volcan, ladera: Ladera, campo: Campo, escuela: Escuela };
 export const DT = 0.02, VB = 1.6, JUNTO = 0.32; const VE = 0.17;
 const va = (x, m, v) => (Math.abs(m - x) <= v * DT ? m : x + Math.sign(m - x) * v * DT), giroA = (de, a) => { let d = (a - de) % 360; if (d > 180) d -= 360; if (d < -180) d += 360; return d; };
 export const enBanda = (B, s) => [B.x + (B.dx ?? 1) * s, B.z + (B.dz ?? 0) * s];
 /* ---------- Qué mide, qué enciende y qué órdenes conoce cada tipo de robot ---------- */
 const LUGAR = (f) => ({ n: "ir al lugar", f: f + ".ir", p: { 1: "1", 2: "2", 3: "3", 4: "4", 5: "5", 6: "6", aviso: "del aviso", cuenta: "que dice el contador", base: "de la base" } });
 const FAB = {
+  /* academia */
+  cisterna: () => ({ ent: [["con", "con"], ["ir", "ir"], ["niv", "niv"], ["cam", "cam", { sano: "un tanque sano", roto: "un tanque roto", nada: "nada" }]], sal: [["led", "LED"], ["bomba", "Bomba"], ["sirena", "Sirena"]], ord: { ir: LUGAR("cisterna") } }), vigia: () => ({ ent: [["cam", "cam", { tanque: "un tanque", nada: "nada" }]], sal: [["led", "LED"]], ord: { ir: { ...LUGAR("vigia"), n: "volar al lugar" } } }),
   dron: () => ({ ent: [["cam", "cam", { persona: "una persona", fuego: "fuego", nada: "nada" }]], sal: [["agua", "Electroválvula"]], ord: { ir: { ...LUGAR("dron"), n: "volar al lugar" } } }), perro: () => ({ ent: [["gas", "gas"]], sal: [["vent", "Ventilador"]], ord: { ir: LUGAR("perro"), baliza: { n: "dejar una baliza", f: "perro.baliza" } } }), toro: () => ({ ent: [["arriba", "fc"], ["abajo", "fc"]], sal: [["gato", "Gato hidráulico"]], ord: { ir: LUGAR("orugas") } }),
   serpiente: () => ({ ent: [["con", "con"]], sal: [["correa", "Correa"]], ord: { ir: LUGAR("serpiente"), entra: { n: "entrar a los escombros", f: "serpiente.entrar" }, sale: { n: "salir de los escombros", f: "serpiente.salir" } } }), doc: () => ({ ent: [["tem", "tem"]], sal: [["manta", "Manta térmica"], ["suero", "Bomba"]], ord: { ir: LUGAR("medico") } }), /* bosque */
   dirigible: () => ({ ent: [["cam", "cam", { fogata: "una fogata", hojas: "hojas secas", nada: "nada" }]], sal: [["led", "LED"]], ord: { ir: { ...LUGAR("dirigible"), n: "volar al lugar" } } }), bombero: () => ({ ent: [["tem", "tem"], ["niv", "niv"]], sal: [["bomba", "Bomba"]], ord: { ir: LUGAR("bombero"), carga: { n: "cargar agua", f: "bombero.cargar" } } }), barredora: () => ({ ent: [["ir", "ir"], ["kg", "kg"]], sal: [["rastro", "Rastrillo"]], ord: { ir: LUGAR("barredora"), vacia: { n: "vaciar las hojas", f: "barredora.vaciar" } } }),
@@ -127,5 +129,5 @@ export class Linea {
   }
 }
 /* Una planta o un equipo: se usan igual */
-export const crearSim = (mi, progs, defs) => (PLANTAS[mi.planta].equipo ? new (CLASE[mi.planta] || Equipo)(mi, progs, defs || (CAL[mi.planta] ??= defsDe(mi.planta))) : new Linea(mi, progs, null, defs));
+export const crearSim = (mi, progs, defs) => (PLANTAS[mi.planta].equipo ? new (CLASE[mi.planta] || Equipo)(mi, progs, defs || recorta(CAL[mi.planta] ??= defsDe(mi.planta), mi)) : new Linea(mi, progs, null, defs));
 export function corridaLinea(mi, progs) { const p = crearSim(mi, progs); while (!p.fin) p.paso(); return p; }

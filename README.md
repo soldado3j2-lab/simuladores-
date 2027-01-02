@@ -26,7 +26,7 @@ Juegos para aprender a programar con bloques, del Ing. Bryan Guañuna, Atenas Sc
 | `kipu-ecuador/` | Kipu por el Ecuador: solo el juego armado, sin las soluciones |
 | `fabrica/` | Fábricas 3D: chocolate, café, jugos, helados, juguetes y enlatados (empieza por `fabrica/LEEME.md`) |
 | `avatar/` | Crea tu avatar: el personaje 3D de cada alumno (empieza por `avatar/LEEME.md`) |
-| `planta-robots/` | Equipos de Robots: siete equipos contra desastres naturales y seis fábricas (empieza por `planta-robots/LEEME.md`) |
+| `planta-robots/` | Equipos de Robots: una academia de ocho lecciones, siete equipos contra desastres naturales y seis fábricas (empieza por `planta-robots/LEEME.md`) |
 | `humanoide/` | Robots que repiten: se les guardan posiciones y las hacen en orden (ruedas, dron, oruga y humanoide) (empieza por `humanoide/LEEME.md`) |
 | `comun/` | los bloques de programar de todos los juegos, iguales a los de Code Island (empieza por `comun/LEEME.md`) |
 | `probar/` | temporal: los juegos con todo abierto y la solución puesta, para que el profesor pruebe (empieza por `soluciones/LEEME.md`) |

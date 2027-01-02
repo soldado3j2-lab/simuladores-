@@ -39,6 +39,12 @@ export const PLANTAS = {
     cosas: "cultivos", listo: "Cultivo a salvo", centro: [-3.2, 1.4, 29], arte: "campo", avisos: { seco: "cultivo seco", pozo: "pozo listo", panel: "panel listo", surcos: "surcos listos", lista: "cultivo a salvo" }, lugares: [[-6.5, -7], [0, -7], [6.5, -7], [-6.5, 3.4], [0, 3.4], [6.5, 3.4]], pasillo: 4.5, cruce: -10.2, mapa: ["seco", "sano", "nada", "seco", "sano", "seco"],
     robots: { ala: { nombre: "Ala solar", tipo: "ala", vel: 4.6, base: [-13.4, -7], sitio: [0, 0.8], mira: 0, carril: 0, vuela: 1, cta: 1 }, pozo: { nombre: "Perforadora", tipo: "pozo", vel: 2.4, base: [-12.8, -3.4], sitio: [-2.7, 2.6], mira: -0.9, carril: -0.4 }, montador: { nombre: "Montador", tipo: "montador", vel: 2.7, base: [-12.8, -0.4], sitio: [-1.2, 3.0], mira: -1.9, carril: 0.5 }, tractor: { nombre: "Tractor", tipo: "tractor", vel: 2.9, base: [-12.6, 2.6], sitio: [1.2, 2.6], mira: 0, carril: 0.1, cta: 1 }, regador: { nombre: "Regador", tipo: "regador", vel: 2.8, base: [-13, 6], sitio: [0.7, 0.3], mira: 0, carril: -0.2 } },
   },
+  /* El patio de la Academia (src/escuela.js). No sale en la lista de equipos */
+  escuela: {
+    equipo: 1, academia: 1, nombre: "Academia", real: "Después de un desastre, lo primero que falta es el agua. Por eso se guardan tanques llenos antes de la emergencia.",
+    cosas: "metas", listo: "Listo", centro: [-3, 1.4, 25.5], arte: "escuela", avisos: { falta: "falta agua", lista: "tanque listo" }, lugares: [[-6.5, -7], [0, -7], [6.5, -7], [-6.5, 3.4], [0, 3.4], [6.5, 3.4]], pasillo: 4.5, cruce: -10.2, mapa: ["nada", "nada", "nada", "nada", "nada", "nada"],
+    robots: { cisterna: { nombre: "Cisterna", tipo: "cisterna", vel: 4.2, base: [-12.8, -1], sitio: [-0.2, 2.6], mira: -1.57, carril: 0, cta: 1 }, vigia: { nombre: "Vigía", tipo: "vigia", vel: 5, base: [-13.2, -7], sitio: [0, 0.4], mira: 0, carril: 0, vuela: 1, cta: 1 } },
+  },
   agua: {
     nombre: "Embotelladora de agua", real: "En una embotelladora la botella se llena y se tapa casi en el mismo lugar, para que no entre polvo. Las líneas grandes llenan decenas de botellas a la vez.",
     cosas: "botellas", listo: "Botella lista", dice: { botella: "la botella" }, centro: [-1, 0, 13.5], arte: "agua", avisos: { puesto: "botella en su puesto", llena: "ya llené", tapada: "ya tapé" },
