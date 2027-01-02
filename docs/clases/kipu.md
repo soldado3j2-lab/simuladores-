@@ -10,7 +10,7 @@ Sacado de los niveles publicados el 2 de enero de 2027. No trae soluciones.
 - **Tres estrellas por nivel**: llegar los dos, recoger todo y no pasarse del número ideal de bloques.
 - **Tiempo de clase:** por medir en todas las provincias. Todavía no hay datos con alumnos.
 
-La marca **OJO** señala algo que conviene que expliques o vigiles tú. Los temas que faltaban ya están en la pestaña Entiende de cada Aprende; el Pruébalo y el Test casi no los practican todavía.
+La marca **OJO** señala algo que conviene que expliques o vigiles tú. Los temas que faltaban ya están en la pestaña Entiende de cada Aprende y el Test los pregunta.
 
 ## Antes de empezar
 
