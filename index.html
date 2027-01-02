@@ -13,6 +13,8 @@
 body{margin:0;background:var(--papel);color:var(--tinta);font:500 1.0625rem/1.4 Baloo,system-ui,sans-serif}
 main{max-width:1040px;margin:auto;padding:20px 16px max(28px,env(safe-area-inset-bottom));display:grid;gap:14px}
 h1,h2,p{margin:0}h1{font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;line-height:1.1}h2{font-size:1.3rem;font-weight:800;line-height:1.2}
+header{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.avatar{display:flex;align-items:center;gap:10px;min-height:56px;padding:4px 18px 4px 6px;background:#FFCF3F;border:2px solid var(--tinta);border-radius:30px;box-shadow:0 3px 0 var(--tinta);color:inherit;font-size:1.15rem;font-weight:800;text-decoration:none}.avatar:active{transform:translateY(3px);box-shadow:none}.avatar img{width:46px;height:46px;border:2px solid var(--tinta);border-radius:50%}
 header p,.juego p{color:var(--suave)}
 img{display:block;width:100%;height:100%;object-fit:cover}
 .juego{background:var(--hoja);border:2px solid var(--tinta);border-radius:16px;overflow:hidden;color:inherit;text-decoration:none}
@@ -26,12 +28,13 @@ footer{text-align:right}footer a{display:inline-block;padding:10px 4px;color:var
 .pronto img{filter:saturate(.35) opacity(.7)}.pronto b{color:#8A4B00}
 a:focus-visible{outline:3px solid #1D5FBF;outline-offset:3px}
 @media (hover:hover){a.fila:hover{background:#fff}.entrar a:hover{filter:brightness(1.1)}}
-@media (min-width:760px){main{grid-template-columns:repeat(4,1fr);gap:18px;padding-top:32px}header,.robo,footer{grid-column:1/-1}.robo{display:grid;grid-template-columns:1.1fr 1fr}.robo img{aspect-ratio:auto;height:100%;max-height:300px;border:0;border-right:2px solid var(--tinta)}.robo>div{align-self:center;padding:20px 24px}.fila{display:block}.fila img{height:auto;aspect-ratio:8/5;border:0;border-bottom:2px solid var(--tinta)}}
+@media (min-width:760px){main{grid-template-columns:repeat(6,1fr);gap:18px;padding-top:32px}header,.robo,footer{grid-column:1/-1}.robo{display:grid;grid-template-columns:1.1fr 1fr}.robo img{aspect-ratio:auto;height:100%;max-height:300px;border:0;border-right:2px solid var(--tinta)}.robo>div{align-self:center;padding:20px 24px}.fila{display:block;grid-column:span 2}.media{grid-column:span 3}.fila img{height:auto;aspect-ratio:8/5;border:0;border-bottom:2px solid var(--tinta)}}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Aprende a programar</h1><p>Elige un juego. Cada uno se abre por separado.</p></header>
+<header><div><h1>Aprende a programar</h1><p>Elige un juego. Cada uno se abre por separado.</p></div>
+<a class="avatar" href="avatar/"><img src="portada/avatar.webp" width="96" height="96" alt="">Mi avatar</a></header>
 
 <section class="juego robo"><img src="portada/robo.webp" width="720" height="450" alt="">
 <div><h2>Code Island</h2><p>Programa tu robot con bloques y cruza 8 islas. Entra con tu usuario para guardar tu avance.</p>
@@ -40,9 +43,15 @@ a:focus-visible{outline:3px solid #1D5FBF;outline-offset:3px}
 <a class="juego fila" href="granja-drones/granja-drones.html"><img src="portada/granja.webp" width="560" height="350" alt=""><div><h2>Granja de drones</h2><p>Arduino con bloques: luces, sonido y sensores.</p></div></a>
 <a class="juego fila" href="taller/"><img src="portada/taller.webp" width="560" height="350" alt=""><div><h2>Taller de Robots 3D</h2><p>Escoge los sensores, programa tu robot y sácalo del laberinto.</p></div></a>
 <a class="juego fila" href="kipu/"><img src="portada/kipu.webp" width="560" height="350" alt=""><div><h2>Kipu por el Ecuador</h2><p>Recorran las provincias entre dos, en una PC con teclado.</p></div></a>
-<a class="juego fila" href="fabrica/"><img src="portada/fabrica.webp" width="560" height="350" alt=""><div><h2>Fábricas 3D</h2><p>Programa seis fábricas y gana más que nadie.</p></div></a>
-<!-- Para agregar un juego: otra tarjeta <a class="juego fila"> como estas. Si aún no está listo: <div class="juego fila pronto">, sin enlace y con <b>Pronto.</b> en el texto -->
+<a class="juego fila" href="fabrica/"><img src="portada/fabrica.webp" width="560" height="350" alt=""><div><h2>Fábricas 3D</h2><p>Programa diez fábricas y gana más que nadie.</p></div></a>
+<a class="juego fila" href="planta-robots/"><img src="portada/equipos.webp" width="560" height="350" alt=""><div><h2>Equipos de Robots</h2><p>Programa robots que trabajan juntos contra los desastres naturales.</p></div></a>
+<a class="juego fila" href="robots/"><img src="portada/robots.webp" width="560" height="350" alt=""><div><h2>Robots que repiten</h2><p>Mueve al robot, guarda sus posiciones y haz que las repita.</p></div></a>
+<!-- Para agregar un juego: otra tarjeta <a class="juego fila"> como estas. Van 3 por fila; con «media» van 2. Si aún no está listo: <div class="juego fila pronto">, sin enlace y con <b>Pronto.</b> en el texto -->
 <footer><a href="profe/">Zona del profe</a></footer>
 </main>
+<script>
+/* Si ya entró y tiene avatar, el botón muestra el suyo */
+try { const u = sessionStorage.getItem("robomisiones_sesion"), c = u && JSON.parse(localStorage.getItem("robomisiones_cuentas"))[u], f = c && (JSON.parse(localStorage.getItem("avatar_fotos")) || {})[c.colegio + "/" + u]; if (f && /^data:image\/(webp|png);base64,/.test(f.i)) document.querySelector(".avatar img").src = f.i; } catch { /* queda el dibujo */ }
+</script>
 </body>
 </html>

@@ -44,7 +44,7 @@ const PROGRAMAS = {
   },
 };
 const programaDe = (r) => { const p = limpiarProg(r.prog || PROGRAMAS[r.programa].hacer(r)); recorreProg(p, (b) => { if (b.type === "mover") b.pm = p.pm; for (const v of [b.cond && b.cond.l, b.cond && b.cond.r, b.v]) if (v && v.k === "us") v.p = p.us; }); return p; };
-const codigoIno = (r) => Codigo.generar(programaDe(r)).texto.replace("Banco de Arduino", "Taller de Robots 3D").replace(/pinMode\((1[4-9]),/g, (_, p) => `pinMode(${nomPin(+p)},`);
+const codigoIno = (r) => r.prog && esBajo(r.prog.rob) ? codigoO(r.prog) : Codigo.generar(programaDe(r)).texto.replace("Banco de Arduino", "Taller de Robots 3D").replace(/pinMode\((1[4-9]),/g, (_, p) => `pinMode(${nomPin(+p)},`);
 
 /* Corre el programa del Arduino al ritmo de la simulación. Cada bloque tarda US_BLOQUE, como en una placa de verdad:
    así un programa largo reacciona un poco más tarde que uno corto. */

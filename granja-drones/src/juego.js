@@ -325,7 +325,7 @@ function cartel() {
   guardar(); menu(); $("#gTit").textContent = titulo; $("#gTxt").textContent = texto; $("#premio").textContent = premio;
   for (const [n, q] of [["#sig", sig], ["#extra", otro]]) { $(n).hidden = !q; if (q) { $(n).textContent = q[1]; $(n).onclick = q[2] || (() => abrir(q[0])); } }
   if (!M.libre && UNIDADES[9].ejercicios.includes(M) && titulo.startsWith("¡Unidad")) $("#premio").textContent += " Además se abre la selva: mírala en «Lecciones».";
-  $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
+  fiesta(!M.libre && titulo !== "¡Lo lograste!"); $("#gano").hidden = false; sonar("gana"); (sig ? $("#sig") : $("#otra")).focus();
 }
 function boton() { const b = $("#run"); b.textContent = corriendo ? "■ Detener" : "▶ Iniciar"; b.classList.toggle("alto", corriendo); document.body.classList.toggle("corre", corriendo); if (corriendo && !M.kit) tarjeta(false); /* en «Mi kit» los botones están en la tarjeta y se usan mientras corre */ $("#bPaso").textContent = porPasos ? "Siguiente paso" : "Paso a paso"; $("#bPaso").classList.toggle("irA", porPasos); $("#bPaso").disabled = corriendo; $("#bPlaca").disabled = corriendo; $$("#bEquipo,#bAlbum,#pasos button,#paginas button").forEach((n) => { n.disabled = corriendo || n.dataset.cerrada === "1"; }); }
 $("#run").onclick = () => { if (!corriendo) iniciar(); else if (espera) { const e = espera; espera = null; e.no(ALTO_PROGRAMA); } else if (oye && !anim) callar(); else if (anim) { const a = anim; anim = null; a.no(ALTO_PROGRAMA); } };
@@ -348,13 +348,17 @@ function menu() {
 $("#pasos").onclick = (e) => { const b = e.target.closest("[data-m]"); if (b && !corriendo) abrir(b.dataset.m); };
 /* Diploma: se dibuja aquí mismo. El nombre no se guarda en ninguna parte */
 function diploma() {
-  const c = $("#papel"), g = c.getContext("2d"), letra = getComputedStyle(document.body).fontFamily, t = (s, y, px, color = "#3B2618", peso = 700) => { g.font = `${peso} ${px}px ${letra}`; g.fillStyle = color; g.fillText(s, 600, y, 1040); }, opc = EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional && hecho(q)).length;
-  g.fillStyle = "#FFFAEE"; g.fillRect(0, 0, 1200, 820); g.lineWidth = 14; g.strokeStyle = "#2F7A45"; g.strokeRect(24, 24, 1152, 772); g.lineWidth = 3; g.strokeStyle = "#E2792B"; g.strokeRect(44, 44, 1112, 732); g.textAlign = "center";
-  t("Granja de drones", 130, 40, "#75502F"); t("Diploma de programación", 215, 76, "#2F7A45", 800); t("Este diploma es para", 290, 32, "#75502F", 500); t($("#dNombre").value.trim() || "…", 385, 68, "#3B2618", 800); g.fillStyle = "#E2792B"; g.fillRect(260, 410, 680, 4);
+  const c = $("#papel"), g = c.getContext("2d"), letra = getComputedStyle(document.body).fontFamily, t = (s, y, px, color = "#3B2618", peso = 700) => { g.font = peso === 800 ? `400 ${px}px Caprasimo,${letra}` : `${peso} ${px}px ${letra}`; g.fillStyle = color; g.fillText(s, 600, y, 1040); }, opc = EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional && hecho(q)).length;
+  g.fillStyle = "#FFF8E6"; g.fillRect(0, 0, 1200, 820); g.lineWidth = 14; g.strokeStyle = "#2F6B3C"; g.strokeRect(24, 24, 1152, 772);
+  /* El toldo de la feria, y la escarapela abajo a la derecha */
+  for (let i = 0; i < 20; i++) { g.fillStyle = i % 2 ? "#FFF6E0" : "#B3392F"; g.beginPath(); g.rect(i * 60, 0, 60, 52); g.arc(i * 60 + 30, 52, 30, 0, Math.PI); g.fill(); g.lineWidth = 2; g.strokeStyle = "#33231A55"; g.beginPath(); g.arc(i * 60 + 30, 52, 30, 0, Math.PI); g.stroke(); }
+  const sello = (x, y, k) => { g.fillStyle = "#1D5E9E"; for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x + s * 4 * k, y); g.lineTo(x + s * 20 * k, y + 44 * k); g.lineTo(x + s * 11 * k, y + 39 * k); g.lineTo(x + s * 5 * k, y + 47 * k); g.fill(); } g.beginPath(); for (let i = 0; i < 32; i++) { const a = i * Math.PI / 16, q = (i % 2 ? 24 : 20) * k; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.fillStyle = "#2E86C1"; g.fill(); g.lineWidth = 3; g.strokeStyle = "#17466F"; g.stroke(); g.beginPath(); g.arc(x, y, 13 * k, 0, 7); g.fillStyle = "#FFF6E0"; g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - 6 * k, y); g.lineTo(x - k, y + 5 * k); g.lineTo(x + 7 * k, y - 5 * k); g.lineWidth = 4 * k; g.strokeStyle = "#2F6B3C"; g.lineCap = g.lineJoin = "round"; g.stroke(); };
+  sello(1060, 690, 1.9); g.textAlign = "center";
+  t("Granja de drones", 142, 40, "#75502F"); t("Diploma de programación", 222, 74, "#2F6B3C", 800); t("Este diploma es para", 290, 32, "#75502F", 500); t($("#dNombre").value.trim() || "…", 385, 68, "#3B2618", 800); g.fillStyle = "#E2792B"; g.fillRect(260, 410, 680, 4);
   t("por programar una granja automática y pasar las 12 unidades:", 475, 32, "#3B2618", 500); t("secuencia, bucles, sensores, decisiones, variables, funciones y mensajes", 525, 32, "#3B2618", 600); t(`Retos opcionales ganados: ${opc} de ${EJERCICIOS.filter((q) => NIVELES[q.nivel].opcional).length}     Récord de cosecha: ${guardado.record}`, 600, 32, "#A8480F");
   g.fillRect(420, 700, 360, 3); t("Profesor de robótica", 740, 26, "#75502F", 500); t(new Date().toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" }), 655, 26, "#75502F", 500);
 }
-$("#dNombre").oninput = diploma;
+$("#dNombre").oninput = diploma; document.fonts.load("20px Caprasimo").then(() => $("#diploma").open && diploma());
 $("#dGuardar").onclick = () => { const a = document.createElement("a"); a.download = "diploma-granja-de-drones.png"; a.href = $("#papel").toDataURL("image/png"); a.click(); };
 let eleccion = -1, acabada = false;
 /* Botones de una página de «Aprende»: responder (la respuesta corre el programa) y pasar a la siguiente */

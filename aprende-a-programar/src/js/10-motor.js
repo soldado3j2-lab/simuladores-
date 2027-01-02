@@ -207,7 +207,7 @@ function caidaAnota(){
 function killPlayer(p,cause){
   if(p.inv>0||p.poder>0) return;   // estrella de poder (32-poderes.js)
   if(p.shield&&SHIELD_OK.includes(cause)) return;
-  caidaAnota();
+  caidaAnota(); if(typeof vidasPierde==='function') vidasPierde();
   burst(p.x+p.w/2,p.y+p.h/2,p.color,18,4); sfx('hurt'); if(cause==='agua') fxSpr('fx_splash',p.x+p.w/2,p.y+p.h-8,{s0:30,s1:60,life:24}); else fxHumo(p.x+p.w/2,p.y+p.h/2);
   if(p.held){const it=p.held;it.heldBy=null;it.x=it.sx;it.y=it.sy;it.vy=0;p.held=null;}
   p.x=p.sx;p.y=p.sy;p.vy=0;p.vx=0;p.inv=90; p.crouch=false;p.h=34;
@@ -590,7 +590,7 @@ function finishLevel(title){
   const cuenta=WD[level.world]?`<p class="gana-cuenta">${WD[level.world].name}: <b>${hechos} de ${enMundo.length}</b> misiones</p>`:'';
   const prog=progRevisar(level);
   const sello=GAME==='robo'&&typeof ILUS!=='undefined'&&ILUS.victoria&&(typeof ARTE_ILUS==='undefined'||ARTE_ILUS.on)?`<div class="gana-banda"><img src="${ILUS.victoria}" alt=""><span>¡Lo lograron!</span></div>`:SELLO_GANA;   // dibujo de victoria (paquete 3)
-  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${prog}${cuenta}${extra}</div>`,
+  modal(`<div class="gana">${sello}<h3>${title}</h3><p class="gana-sub">Aprendiste</p><div class="aprendiste">${level.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>${typeof vidasGano==='function'?vidasGano(yaGanado):''}${prog}${cuenta}${extra}</div>`,
     [['Volver al mapa','pill',()=>{closeModal();stopGame();renderMap();show('map');}],
      last?(GAME==='robo'?['🛠️ Crear y retar','big',()=>{closeModal();$('btnFreeMap').click();}]:['🧪 Modo libre','big',()=>{closeModal();openLevel(GAMES[GAME].free,-1);}]):['Siguiente →','big',()=>{closeModal();abrirNivel(LV[sig1],sig1);}]]);
 }

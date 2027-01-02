@@ -35,10 +35,10 @@ def main():
         prueba("«Todas las soluciones» lista los juegos de la portada (hoy solo Code Island)", r["n"] > 50 and r["juegos"], r)
         r = pg.evaluate("""() => { GAME='robo'; const L=GL(), i=L.findIndex(l=>l.id==='p1'); avIniciar([{lv:L[i],i}],'dificil',true);
             const b=$('btnInvencible'), visible=!!b&&b.offsetParent!==null; b.click();
-            const P=players[0]; const v0=AV.lives; P.inv=0; killPlayer(P,'slime'); P.inv=0; killPlayer(P,'jefe');
-            P.x+=200; P.y=WH+60; P.inv=0; killPlayer(P,'caida'); const vuelve=P.x===P.sx&&P.y===P.sy, v1=AV.lives;
-            b.click(); P.inv=0; killPlayer(P,'slime'); const v2=AV.lives; avSalir(); return {visible, v0, v1, v2, vuelve}; }""")
-        prueba("«🛡️ Invencible» se ve en la aventura: no pierde vidas y si cae vuelve a su punto", r["visible"] and r["v0"] == r["v1"] and r["v2"] == r["v0"] - 1 and r["vuelve"], r)
+            const P=players[0]; const v0=AV.usadas; P.inv=0; killPlayer(P,'slime'); P.inv=0; killPlayer(P,'jefe');
+            P.x+=200; P.y=WH+60; P.inv=0; killPlayer(P,'caida'); const vuelve=P.x===P.sx&&P.y===P.sy, v1=AV.usadas;
+            b.click(); P.inv=0; killPlayer(P,'slime'); const v2=AV.usadas; avSalir(); return {visible, v0, v1, v2, vuelve}; }""")
+        prueba("«🛡️ Invencible» se ve en la aventura: no pierde vidas y si cae vuelve a su punto", r["visible"] and r["v0"] == r["v1"] and r["v2"] == r["v0"] + 1 and r["vuelve"], r)
         r = pg.evaluate("""() => { GAME='robo'; const L=GL(), i=L.findIndex(l=>l.id==='p2'); avIniciar([{lv:L[i],i}],'facil',true);
             avPausa(true); $('btnProfeSol').click(); const sigue=playing&&!won, pausa=AV.pausa;
             stopGame(); $('btnAvPausa').click(); const vuelve=playing&&!AV.pausa; avSalir(); return {sigue, pausa, vuelve}; }""")

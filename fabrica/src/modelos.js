@@ -2,22 +2,11 @@
    Cada pieza: [forma, color, material, posición, giro, parte móvil]. Se juntan por material y parte, así 100 máquinas iguales son pocas llamadas de dibujo. */
 import * as THREE from "three";
 import { FRUTAS, FIGURAS, PINTURAS, MODULOS, programables, puntosDe } from "./datos.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { C, caja, cil, esf, cupula, toro, tubo, perfil, X, patas, faro, base, boca, encoge } from "./piezas.js"; import { REALES } from "./reales.js"; import { LECHERAS, PRODUCTOS_LECHE } from "./modelosLeche.js"; import { MODELOS_PROCESOS } from "./modelosProcesos.js"; import { MODELOS_NUEVOS, PRODUCTOS_NUEVOS } from "./modelosNuevas.js"; import { PROCESO } from "./procesos.js"; export { C };
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-export const C = { crema: "#FFF3DC", tinta: "#3B2618", cacao: "#5A3320", choco: "#3E2013", cobre: "#D0783C", laton: "#E3B04B", acero: "#C9CDD2", oscuro: "#4A4440", goma: "#38322F", madera: "#B97A45", clara: "#DDA96B", rojo: "#C8425F", hoja: "#4E9A57", hoja2: "#6DB565", blanco: "#FFFDF7", grano: "#8A5230", vaina: "#E59A2F" };
-const caja = (w, h, d, r = 0.06) => new RoundedBoxGeometry(w, h, d, 1, Math.min(r, w / 2.01, h / 2.01, d / 2.01));
-const cil = (a, b, h, n = 28) => new THREE.CylinderGeometry(a, b, h, n);
-const esf = (r, a = 20, b = 14) => new THREE.SphereGeometry(r, a, b);
-const cupula = (r) => new THREE.SphereGeometry(r, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
-const toro = (r, g, arco = Math.PI * 2) => new THREE.TorusGeometry(r, g, 6, r < 0.2 ? 14 : 28, arco);
-const tubo = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q)), false, "catmullrom", 0.2), 14, g, 7);
-const perfil = (p, n = 32) => new THREE.LatheGeometry(p.map((q) => new THREE.Vector2(...q)), n);
-const X = Math.PI / 2;
-const patas = (w, d, h, c = C.oscuro) => [[-w, -d], [w, -d], [-w, d], [w, d]].map(([x, z]) => [caja(0.14, h, 0.14, 0.03), c, "metal", [x, h / 2, z]]);
 /* Torre de luces, como en una estación industrial: azul espera, verde trabaja, ámbar atascado, rojo averiado.
    La luz prendida es una sola pieza que sube o baja a su lugar: así cuatro luces cuestan lo que una */
 export const TORRE = { espera: 0, trabaja: 0.1, atasco: 0.2, averia: 0.3 };
-const faro = (x, y, z) => [[cil(0.03, 0.03, 0.2, 8), C.acero, "metal", [x, y + 0.1, z]], [cil(0.1, 0.1, 0.03, 14), C.oscuro, "metal", [x, y + 0.2, z]], ...["#3D6E96", "#3F7D50", "#A97B2A", "#93392B"].map((c, i) => [cil(0.082, 0.082, 0.088, 14), c, "pintura", [x, y + 0.262 + i * 0.1, z]]), [cil(0.05, 0.09, 0.04, 14), C.oscuro, "metal", [x, y + 0.63, z]], [cil(0.097, 0.097, 0.09, 14), "#fff", "estado", [x, y + 0.262, z]]];
 /* La parte electrónica de cada módulo que se programa: su placa Arduino, el protoboard, el controlador de motores,
    y los sensores de la entrada y la salida con su cable */
 const bq = (w, h, d) => new THREE.BoxGeometry(w, h, d), cable = (g, ...p) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((q) => new THREE.Vector3(...q))), 7, g, 4);
@@ -33,8 +22,6 @@ const electronica = (entra) => [
   [cable(0.014, [-0.24, 0.2, 1.0], [-0.1, 0.165, 1.01], [0.6, 0.165, 1.0], [0.87, 0.22, 0.97], [0.88, 0.62, 0.86]), "#4E9A57", "mate"], ...(entra ? [[cable(0.014, [-0.38, 0.2, 1.0], [-0.45, 0.165, 1.01], [-0.78, 0.17, 0.99], [-0.88, 0.24, 0.96], [-0.88, 0.62, 0.86]), "#FFD24D", "mate"]] : []),
   ...(entra ? [-0.88, 0.88] : [0.88]).flatMap((x) => [[bq(0.05, 0.62, 0.03), "#9AA2A8", "metal", [x, 0.5, 0.87]], [bq(0.13, 0.17, 0.05), "#2B66A3", "pintura", [x, 0.84, 0.84]], [cil(0.035, 0.035, 0.06, 10), "#26201D", "mate", [x - 0.032, 0.86, 0.79], [X, 0, 0]], [cil(0.035, 0.035, 0.06, 10), "#DCEBF0", "mate", [x + 0.032, 0.86, 0.79], [X, 0, 0]], [bq(0.03, 0.03, 0.01), "#59E07A", "luz", [x, 0.79, 0.87]]]),
 ];
-const base = (P) => [[caja(1.86, 0.16, 1.86, 0.06), C.tinta, "mate", [0, 0.08, 0]], [caja(1.74, 0.1, 1.74, 0.05), P, "pintura", [0, 0.2, 0]]];
-const boca = (P) => [[caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [0.82, 0.64, 0]], [caja(0.42, 0.14, 1.06, 0.04), C.oscuro, "metal", [-0.82, 0.64, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [0.78, 0.42, 0]], [caja(0.36, 0.36, 0.9, 0.05), P, "pintura", [-0.78, 0.42, 0]]];
 
 /* Cinta curva: entra por el lado (z = −lado) y sale por el frente (+x). Centro del arco en (1, −lado) */
 const enArco = (r, t, y, lado) => [1 - r * Math.cos(t), y, lado * (-1 + r * Math.sin(t))];
@@ -48,7 +35,7 @@ const riel = (r, lado) => tubo(0.075, ...Array.from({ length: 9 }, (_, i) => enA
 const arcoDe = (lado) => [[riel(0.31, lado), C.crema, "pintura"], [riel(1.69, lado), C.crema, "pintura"], ...[0.5, 0.85, 1.2, 1.5].map((r) => [riel(r, lado), C.oscuro, "metal", [0, -0.15, 0]]), [cil(0.1, 0.14, 0.6, 14), C.oscuro, "metal", [0.3, 0.3, -0.3 * lado]]];
 
 /* Lo que cambia de una fábrica a otra: el color de los granos crudos, tostados y del adorno del camión */
-const GRANO = { 1: ["#E59A2F", "#D97B2B", "#8A5230", "#5A3320", "#C8425F"], 2: ["#B9BE7C", "#96A35C", "#6B4227", "#47291A", "#2F6B50"], 3: ["#F4A32B", "#EE7A2E", "#F4A32B", "#F28A1E", "#2B78A8"], 4: ["#8A5A38", "#6E4427", "#F7EFE0", "#EFE3CC", "#3B78B5"], 5: ["#E3BC83", "#CFA063", "#E3BC83", "#CFA063", "#6A4C93"], 6: ["#C9CDD2", "#AEB6BE", "#C9CDD2", "#AEB6BE", "#1F6FA8"] };
+const GRANO = { 1: ["#E59A2F", "#D97B2B", "#8A5230", "#5A3320", "#C8425F"], 2: ["#B9BE7C", "#96A35C", "#6B4227", "#47291A", "#2F6B50"], 3: ["#F4A32B", "#EE7A2E", "#F4A32B", "#F28A1E", "#2B78A8"], 4: ["#8A5A38", "#6E4427", "#F7EFE0", "#EFE3CC", "#3B78B5"], 5: ["#E3BC83", "#CFA063", "#E3BC83", "#CFA063", "#6A4C93"], 6: ["#C9CDD2", "#AEB6BE", "#C9CDD2", "#AEB6BE", "#1F6FA8"], 7: ["#FFF3D2", "#F4E3B8", "#FFFFFF", "#EEF3F5", "#4E8C6A"], 8: ["#D42B3F", "#5E9455", "#D42B3F", "#F2789F", "#C2477F"], 9: ["#FF9636", "#F0692B", "#BFE3EA", "#2F6FD8", "#C85A2B"], 10: ["#B4BBC1", "#8C969E", "#B4BBC1", "#8C969E", "#3E5C86"] };
 const latas = () => [[0, 0], [0.44, 0.08], [-0.4, 0.24], [-0.2, -0.42], [0.28, -0.4], [0.2, 0.46], [-0.6, -0.12]].map(([x, z], i) => [cil(0.23, 0.23, 0.17, 22), i % 2 ? C.acero : "#E9EDF0", "metal", [x, 2.32 + (i ? 0 : 0.1), z], [0.5 * Math.sin(i * 2), i, 0.4 * Math.cos(i)]]);
 const tablones = (g) => [[-0.34, 0.12, 0.35], [-0.12, -0.12, -0.2], [0.1, 0.14, 0.15], [0.32, -0.08, -0.3]].map(([x, z, a], i) => [caja(0.1, 0.95, 0.42, 0.02), g[i % 2], "mate", [x, 2.38, z], [a * 0.5, a * 1.6, a * 0.7]]);
 const conos = (g) => [[0, 0], [0.42, 0.1], [-0.36, 0.3], [-0.2, -0.42], [0.28, -0.38], [0.2, 0.45], [-0.55, -0.1]].map(([x, z], i) => [esf(0.22, 12, 8), g[i % 2], "mate", [x, 2.3 + (i === 0 ? 0.1 : 0), z], [0.3 * i, i, 0], null, [1.35, 0.8, 0.8]]);
@@ -157,7 +144,8 @@ export const MODELOS = (P, fab = 1) => { const G = GRANO[fab]; const M = ({
     ...[-0.6, 0, 0.6].map((x) => [caja(0.07, 0.86, 0.09, 0.02), C.crema, "pintura", [0.1 + x, 1.14, 0.75]]), [caja(1.6, 0.14, 1.6, 0.05), P, "pintura", [0.1, 1.64, 0]], ...Array.from({ length: 7 }, (_, i) => [caja(0.225, 0.05, 0.56, 0.02), i % 2 ? C.crema : P, "pintura", [0.1 + (i - 3) * 0.225, 1.52, 0.98], [0.42, 0, 0]]), [caja(1.3, 0.5, 0.1, 0.05), "#FFF8E6", "pintura", [0.1, 1.98, 0.3]], ...Object.values(PINTURAS).flatMap((q, i) => [[cil(0.13, 0.13, 0.05, 24), q.c, "pintura", [0.1 + (i - 1) * 0.38, 1.98, 0.37], [X, 0, 0]]]),
     [esf(0.13, 16, 12), "#F2C39A", "mate", [0.1, 1.2, 0.5]], [cil(0.12, 0.17, 0.3, 18), P, "pintura", [0.1, 0.95, 0.5]], [cupula(0.14), "#4A2E1E", "mate", [0.1, 1.23, 0.48]]],
 }); if (fab === 4) M.molino = [...M.molino.filter((q) => q[2] !== "piedra" && !(q[5] === "rueda" && q[4])), ...[0, 1, 2, 3].map((i) => [toro(0.3, 0.035, Math.PI), C.acero, "metal", [Math.cos(i * X) * 0.3, 1.2, -Math.sin(i * X) * 0.3], [Math.PI, i * X, 0], "rueda", [1, 1.5, 1]])];
-  M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; for (const t of programables) if (M[t] && t !== "robot") M[t] = [...M[t], ...electronica(!MODULOS[t].fuente)]; return M; };
+  const deProceso = MODELOS_PROCESOS(P); for (const t of Object.keys(PROCESO)) if (MODULOS[t].fab === fab) M[t] = deProceso[t];
+  if (fab === 7) Object.assign(M, LECHERAS(P)); if (fab > 7) Object.assign(M, MODELOS_NUEVOS(P, fab)); Object.assign(M, REALES(P, Math.min(fab, 7), G, { UNA })); M.tolvas = [...M.tolva, [caja(0.12, 0.62, 0.12, 0.03), C.oscuro, "metal", [0.8, 0.5, 0.78]], [caja(0.24, 0.24, 0.26, 0.05), "#2B66A3", "pintura", [0.84, 0.92, 0.76]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.7], [0, 0, X]], [cil(0.07, 0.07, 0.05, 18), "#9CE7FF", "luz", [0.97, 0.94, 0.83], [0, 0, X]]]; for (const t of programables) if (M[t] && t !== "robot") M[t] = [...M[t], ...electronica(!MODULOS[t].fuente)]; return M; };
 const cajon = [[caja(0.62, 0.3, 0.62, 0.03), C.clara, "mate", [0, 0.15, 0]], [caja(0.66, 0.06, 0.66, 0.02), C.madera, "mate", [0, 0.27, 0]], [caja(0.66, 0.05, 0.66, 0.02), C.madera, "mate", [0, 0.06, 0]]];
 const granos = (c, c2, n = 9) => Array.from({ length: n }, (_, i) => [esf(0.13, 10, 7), i % 2 ? c : c2, "mate", [((i % 3) - 1) * 0.18, 0.31 + (i === 4 ? 0.07 : 0), (Math.floor(i / 3) - 1) * 0.18], [0, i * 1.3, 0.2], null, [1.15, 0.75, 0.75]]);
 const barrita = (y = 0) => [[caja(0.52, 0.09, 0.34, 0.02), C.choco, "choco", [0.02, y + 0.045, 0]], ...[0, 1].flatMap((i) => [-1, 1].map((z) => [caja(0.13, 0.05, 0.13, 0.02), C.cacao, "choco", [0.06 + i * 0.15, y + 0.1, z * 0.075]])), [caja(0.26, 0.11, 0.37, 0.02), C.rojo, "pintura", [-0.16, y + 0.05, 0]], [caja(0.05, 0.115, 0.375, 0.01), C.laton, "metal", [-0.03, y + 0.05, 0]]];
@@ -184,7 +172,6 @@ Object.assign(PRODUCTOS, {
 /* Helados de coco */
 const copo = (x, y, z, r, giro) => [0, 1, 2].map((i) => [caja(r * 2, r * 0.34, 0.02, 0.005), "#FFFFFF", "pintura", [x, y, z], giro ? [X, 0, (i * Math.PI) / 3] : [0, 0, (i * Math.PI) / 3]]);
 const hcaja = [[caja(0.8, 0.34, 0.68, 0.03), "#3B78B5", "pintura", [0, 0.17, 0]], [caja(0.82, 0.08, 0.7, 0.02), "#FFF6E4", "pintura", [0, 0.08, 0]], [caja(0.82, 0.05, 0.7, 0.02), "#F58FA8", "pintura", [0, 0.15, 0]], ...copo(0, 0.345, 0, 0.2, 1), ...copo(0.2, 0.25, 0.342, 0.06), ...copo(-0.2, 0.25, 0.342, 0.06), ...copo(-0.2, 0.25, -0.342, 0.06), ...copo(0.2, 0.25, -0.342, 0.06)];
-const encoge = (l, k, x, y, z) => l.map(([g, c, m, p, r, mov, s]) => [g, c, m, [p[0] * k + x, p[1] * k + y, p[2] * k + z], r, mov, (s || [1, 1, 1]).map((v) => v * k)]);
 Object.assign(PRODUCTOS, {
   hgrano: [...cajon, ...[[-0.16, 0.36, -0.15], [0.17, 0.36, -0.12], [-0.14, 0.36, 0.17]].flatMap(([x, y, z], i) => [[esf(0.19, 16, 12), i % 2 ? "#7A4C2C" : "#8A5A38", "mate", [x, y, z]], ...[[0.05, 0.06], [-0.04, 0.07], [0.01, -0.03]].map(([a, b]) => [esf(0.025, 6, 5), "#3B2416", "mate", [x + a, y + 0.175, z + b]])]), [cil(0.19, 0.1, 0.15, 20), "#7A4C2C", "mate", [0.15, 0.38, 0.17]], [cil(0.17, 0.17, 0.02, 20), "#FFFDF7", "pintura", [0.15, 0.455, 0.17]], [cil(0.1, 0.1, 0.02, 18), "#DDEFF0", "pintura", [0.15, 0.462, 0.17]]],
   hpasta: [[cil(0.32, 0.25, 0.36, 28), "#F58FA8", "pintura", [0, 0.18, 0]], [toro(0.32, 0.03), C.acero, "metal", [0, 0.36, 0], [X, 0, 0]], [cil(0.3, 0.3, 0.04, 28), "#FFF8EA", "choco", [0, 0.36, 0]], [toro(0.18, 0.07), "#FFFDF5", "choco", [0, 0.39, 0], [X, 0, 0]], [toro(0.08, 0.06), "#FFFDF5", "choco", [0, 0.44, 0], [X, 0, 0]], [new THREE.ConeGeometry(0.06, 0.12, 12), "#FFFDF5", "choco", [0, 0.52, 0]]],
@@ -207,7 +194,7 @@ for (const [k, f] of Object.entries(FRUTAS)) {
   PRODUCTOS["hpasta_" + k] = [[cil(0.32, 0.25, 0.36, 28), "#F58FA8", "pintura", [0, 0.18, 0]], [toro(0.32, 0.03), C.acero, "metal", [0, 0.36, 0], [X, 0, 0]], [cil(0.3, 0.3, 0.04, 28), f.color, "choco", [0, 0.36, 0]], [toro(0.18, 0.07), f.color2, "choco", [0, 0.39, 0], [X, 0, 0]], [toro(0.08, 0.06), f.color, "choco", [0, 0.44, 0], [X, 0, 0]], [new THREE.ConeGeometry(0.06, 0.12, 12), f.color2, "choco", [0, 0.52, 0]]];
   PRODUCTOS["hbarra_" + k] = [...paletaDe([f.color]), ...[[0.0, 0.05], [0.13, -0.05], [0.21, 0.06]].map(([x, z]) => [caja(0.06, 0.02, 0.05, 0.008), f.color2, "mate", [x, 0.13, z], [0, x * 20, 0]])];
 }
-PRODUCTOS.hbarra_salcedo = paletaDe(["#7A2A5E", "#FFA829", "#FFF8EA", "#F7D54A"]); PRODUCTOS.hbarra_surtido = paletaDe(["#C98A9B"]); PRODUCTOS.hpasta_surtido = PRODUCTOS.hpasta;
+PRODUCTOS.hbarra_ban = [[caja(0.44, 0.15, 0.29, 0.065), "#3E2013", "choco", [0.09, 0.08, 0]], ...[-0.06, 0.05, 0.16, 0.25].map((x) => [caja(0.025, 0.02, 0.26, 0.008), "#7A4A2C", "choco", [x, 0.158, 0], [0, 0.35, 0]]), [caja(0.24, 0.035, 0.075, 0.015), C.clara, "mate", [-0.24, 0.07, 0]]]; PRODUCTOS.hbarra_salcedo = paletaDe(["#7A2A5E", "#FFA829", "#FFF8EA", "#F7D54A"]); PRODUCTOS.hbarra_surtido = paletaDe(["#C98A9B"]); PRODUCTOS.hpasta_surtido = PRODUCTOS.hpasta;
 /* Juguetes: la figura 3D sale del mismo plano que cortan los alumnos */
 const lamina = (k, esc2, alto) => { const [p0, ...p] = puntosDe(k), f = new THREE.Shape(), q = ([x, y]) => [(x - 4) * esc2, (y - 3) * esc2]; f.moveTo(...q(p0)); p.forEach((v) => f.lineTo(...q(v))); const g = new THREE.ExtrudeGeometry(f, { depth: alto, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 1, curveSegments: 1 }); g.rotateX(-X); g.deleteAttribute("uv"); return g; };
 const pun = (x, y, h = 0.2) => [(x - 4) * 0.085, h, -(y - 3) * 0.085], DETALLE = {
@@ -238,6 +225,7 @@ const lcaja = [[caja(0.82, 0.24, 0.68, 0.03), "#1F6FA8", "pintura", [0, 0.12, 0]
 Object.assign(PRODUCTOS, { lgrano: vacia(), lllena: [...vacia(), ...atunes], lbarra: conTapa(), ltapa: [[cil(0.235, 0.235, 0.022, 28), "#E9EDF0", "metal", [0, 0.011, 0]], [toro(0.235, 0.014), "#C3CAD0", "metal", [0, 0.012, 0], [X, 0, 0]]], lgrano_golpe: abolla(vacia()), lllena_golpe: abolla([...vacia(), ...atunes]), lbarra_golpe: abolla(conTapa()), lquemado: abolla(vacia()), lcaja,
   ltarima: [...[-0.24, 0, 0.24].map((z) => [caja(0.94, 0.04, 0.18, 0.01), C.clara, "mate", [0, 0.1, z]]), ...[-0.4, 0, 0.4].map((x) => [caja(0.1, 0.08, 0.66, 0.01), C.madera, "mate", [x, 0.04, 0]]), ...[[-0.23, 0], [0.23, 0], [-0.23, 1], [0.23, 1]].flatMap(([x, k]) => encoge(lcaja, 0.55, x, 0.12 + k * 0.18, 0))] });
 /* Une las piezas en una malla por «parte móvil + material», con el color en los vértices */
+Object.assign(PRODUCTOS, PRODUCTOS_LECHE, PRODUCTOS_NUEVOS);
 export function unir(piezas) {
   const G = new Map(), o = new THREE.Object3D(), col = new THREE.Color();
   for (const [g0, c, mat, p = [0, 0, 0], r, mov, s] of piezas) {

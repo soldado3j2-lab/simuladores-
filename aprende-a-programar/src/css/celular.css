@@ -16,7 +16,7 @@ body.cel #level#level .topbar :is(.pill,.play){height:42px;min-width:42px;paddin
 body.cel #level#level .topbar .play{padding:0 14px;font-size:16px;order:9}
 body.cel #level#level #lvBack{font-size:0!important} body.cel #level#level #lvBack::before{content:"←";font-size:20px}
 body.cel #level#level #btnHint{font-size:0!important} body.cel #level#level #btnHint::before{content:"💡";font-size:18px}
-body.cel #level#level #btnAvSolo{font-size:0!important} body.cel #level#level #btnAvSolo::before{content:"❤️";font-size:18px}
+body.cel #level#level #btnAvSolo{font-size:0!important} body.cel #level#level #btnAvSolo::before{content:"🏆";font-size:18px}
 body.cel #level#level .tb-title{flex:1 1 0;min-width:0;order:0;font-size:14px;line-height:1.1;padding:0 6px;background:none;box-shadow:none;border:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;align-self:center}
 body.cel #level#level .tb-title :is(.chip,.wchip,.ico-ilus,img){display:none}
 body.cel #level#level .tb-title::before,body.cel #level#level .tb-title::after{display:none}
@@ -109,5 +109,6 @@ body.cel .modal-card p{font-size:15px;line-height:1.35;margin:0 0 8px}
 body.cel #home .cuenta-barra{top:16px;left:24px;right:calc(50% + 22px);display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-start}
 body.cel #home .cuenta-barra .cuenta-chip{min-width:0;min-height:40px;padding:8px 12px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.cel #home #salirChip{flex:none;font-size:12.5px;padding:8px 9px}
-body.cel #home #aJuegos{position:absolute;top:auto!important;right:auto!important;bottom:18px;left:24px!important;min-height:40px;padding:8px 12px;font-size:14px}
+/* se mide desde arriba: «Panel del profe» va debajo de la página y la alarga (antes este botón quedaba cortado) */
+body.cel #home #aJuegos{position:absolute;top:calc(100vh - 62px)!important;top:calc(100dvh - 62px)!important;right:auto!important;bottom:auto;left:24px!important;min-height:40px;padding:8px 12px;font-size:14px}
 @media (max-height:350px){body.cel .rm-antes{display:none} body.cel .rm-pag{gap:5px} body.cel .rm-jugar{padding:6px 20px}}

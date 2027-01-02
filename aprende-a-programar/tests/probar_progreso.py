@@ -411,7 +411,7 @@ prueba("NPC: el evento «al golpear a un enemigo» corre el sonido y el efecto")
   return [NPS.fxS > 0 && NPS.fxE > 0, JSON.stringify(NPS)];
 }
 """)
-prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r"""
+prueba("aventura: juega seguidas las misiones ganadas, y cuenta las vidas usadas")(r"""
 () => {
   GAME = 'robo'; store.done = {p1: true, p2: true, crea: true}; store.teacher = false;
   store.code.p1 = [[{id: uid(), x: 20, y: 20, blocks: [B('tecla', {key: 'ArrowRight'}), B('mover', {n: 5})].map(buildSpec)}], []];
@@ -421,8 +421,8 @@ prueba("aventura: juega seguidas las misiones ganadas, con vidas y puntaje")(r""
   const camino = players[0].x > 200; won = true; finishLevel('ok');   // (winLevel llama a finishLevel con setTimeout)
   const gano = !playing && AV.score >= 500; closeModal();
   avPlay(1); players[0].inv = 0; killPlayer(players[0], 'pinchos');
-  const vidas = AV.lives; avEnd();
-  return [lista === 'p1,p2' && usa === 1 && camino && gano && vidas === 2, JSON.stringify({lista, usa, gano, score: AV.score, vidas})];
+  const vidas = AV.usadas; avEnd();
+  return [lista === 'p1,p2' && usa === 1 && camino && gano && vidas === 1, JSON.stringify({lista, usa, gano, score: AV.score, vidas})];
 }
 """)
 prueba("nivel propio: se dibuja, se guarda y la ficha escapa el texto")(r"""
@@ -596,23 +596,64 @@ prueba("dificultad: fácil, heavy y los mundos de aprender en normal")(r"""
     JSON.stringify({practica, sinSelector, facil, heavy, pf, ph, conSelector, clave})];
 }
 """)
-prueba("aventura heavy: 1 vida y si pierdes vuelves a la primera misión")(r"""
+prueba("las vidas no se acaban: ni en heavy se corta la aventura")(r"""
 () => {
   GAME = 'robo'; store.done = {p1: true, p2: true, ca: true}; store.teacher = false;
-  avIniciar(avLista(1), 'heavy', false); const vidas0 = AV.lives;
-  AV.score = 900; avPlay(2); players[0].inv = 0; killPlayer(players[0], 'pinchos');
-  const msg = $('modal').textContent.includes('primera misión');
-  const btn = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes('Empezar de nuevo')); btn && btn.click();
-  const ok = vidas0 === 1 && msg && AV.k === 0 && AV.score === 0 && AV.lives === 1; avEnd();
-  return [ok, JSON.stringify({vidas0, msg, k: AV.k, score: AV.score, lives: AV.lives})];
+  avIniciar(avLista(1), 'heavy', false); AV.score = 900; avPlay(2);
+  for (let k = 0; k < 12; k++) { players[0].inv = 0; killPlayer(players[0], 'pinchos'); }
+  const ok = playing && AV.k === 2 && AV.score === 900 && AV.usadas === 12 && $('modal').classList.contains('hidden');
+  won = true; finishLevel('ok'); const txt = $('modal').textContent, dice = txt.includes('Les costó 12 vidas') && AV.score <= 900 + 800 * 3;   // con 12 vidas usadas no hay bonus por cuidarlas
+  closeModal(); avEnd();
+  return [ok && dice, JSON.stringify({ok, dice, u: AV.usadas, k: AV.k, txt})];
 }
 """)
-prueba("una misión con vidas: no guarda récord y vuelve a la práctica")(r"""
+prueba("ningún nivel obligatorio pide un bloque que no se enseñó antes en las dos rutas")(r"""
+() => {
+  GAME = 'robo'; store.done = {}; store.est = {}; const malo = [], comun = new Set(), ruta = {coop: new Set(), solo: new Set()}; let mundo = '';
+  const usa = (x, o) => { if (Array.isArray(x)) x.forEach(y => usa(y, o)); else if (x && typeof x === 'object') { if (DEFS[x.type]) o.add(x.type); Object.values(x).forEach(y => usa(y, o)); } return o; };
+  const cierra = () => { for (const t of ruta.coop) if (ruta.solo.has(t)) comun.add(t); };
+  for (const lv of GL()) {
+    if (lv.world !== mundo) { mundo = lv.world; ruta.coop.clear(); ruta.solo.clear(); }
+    if (lv.desafio || lv.revancha || lv.editor) continue;
+    const r = lv.solo ? 'solo' : lv.players === 2 ? 'coop' : '', nuevos = [...(lv.newBlocks || []), ...(lv.stations || []).flatMap(s => s.blocks || [])];
+    if (!r) cierra();
+    for (const t of nuevos) (r ? ruta[r] : comun).add(t);
+    // los bloques de una sola misión (la pantalla del Arcade) se explican en su texto
+    if (!r) for (const t of usa((lv.sol || []).map(pl => (pl || []).map(c => c.map(buildSpec))), new Set())) if (!comun.has(t) && !/^pw_(juego|num[ab])$/.test(t)) malo.push(lv.id + ': ' + blockText(t));
+  }
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("contador de vidas: junta los intentos hasta ganar, lo dice al ganar y compara al repetir")(r"""
+() => {
+  const malo = [], pierde = n => { for (let k = 0; k < n; k++) { players[0].inv = 0; killPlayer(players[0], 'pinchos'); } };
+  GAME = 'robo'; store.teacher = false; store.done = {p1: true}; store.caidas = {}; const L2 = GL(), i = L2.findIndex(l => l.id === 'p2');
+  openLevel(L2[i], i); closeModal(); startGame(); if (vidasN() !== 0) malo.push('no empieza en 0');
+  pierde(2); stopGame(); startGame(); pierde(1); if (vidasN() !== 3) malo.push('no junta los intentos: ' + vidasN());
+  if (vidasN() !== store.caidas.p2) malo.push('no es la misma cifra del panel');
+  won = true; finishLevel('ok'); if (!$('modal').textContent.includes('Les costó 3 vidas')) malo.push('la ventana no dice cuántas'); if (vidasN() !== 3) malo.push('cambia al ganar'); closeModal(); stopGame();
+  startGame(); if (vidasN() !== 0) malo.push('al repetir no empieza en 0'); pierde(1); if (vidasN() !== 1 || store.caidas.p2 !== 3) malo.push('al repetir cuenta mal');
+  won = true; finishLevel('ok'); { const t = $('modal').textContent; if (!t.includes('Les costó 1 vida salir') || !t.includes('La primera vez fueron 3')) malo.push('no compara: ' + t); } closeModal(); stopGame();
+  startGame(); won = true; finishLevel('ok'); if (!$('modal').textContent.includes('sin perder ninguna vida')) malo.push('no felicita sin perder vidas'); closeModal(); stopGame();
+  if (!vidasFicha(L2[i]).includes('3 vidas')) malo.push('el mapa no lo dice');
+  return [!malo.length, malo.join(' | ') || 'ok'];
+}
+""")
+prueba("la llave se ve grande y con halo, y se coge igual que antes")(r"""
+async () => {
+  GAME = 'robo'; const L2 = GL(), i = L2.findIndex(l => l.id === 'p2'); openLevel(L2[i], i); closeModal(); startGame();
+  for (let k = 0; k < 60 && !sprReady(spr('key')); k++) await new Promise(r => setTimeout(r, 50));
+  const it = items.find(x => x.type === 'key'), caja = [it.w, it.h].join('x'), c = ctx, w = [];
+  const di = c.drawImage; c.drawImage = function (im, x, y, a) { w.push(a); }; llaveDraw(it); delete c.drawImage;
+  const ok = caja === '30x16' && Math.max(...w) >= 56; stopGame(); return [ok, JSON.stringify({caja, w})];
+}
+""")
+prueba("una misión por puntos: no guarda récord y vuelve a la práctica")(r"""
 () => {
   GAME = 'robo'; store.avBest = 0; const L = GL(), i = L.findIndex(l => l.id === 'p2'); openLevel(L[i], i);
   const visible = $('btnAvSolo').style.display !== 'none';
   avSolo(); const b = [...document.querySelectorAll('#modal button')].find(b => b.textContent.includes('Jugar')); b.click();
-  const solo = AV.on && AV.solo && AV.list.length === 1 && AV.lives === 3;
+  const solo = AV.on && AV.solo && AV.list.length === 1 && AV.usadas === 0;
   AV.score = 5000; avSalir();
   return [visible && solo && !AV.on && !store.avBest && level.id === 'p2', JSON.stringify({visible, solo, best: store.avBest, lv: level.id})];
 }
@@ -1255,15 +1296,15 @@ prueba("aprende: ejercicio con bloques se abre, se gana y vuelve a la lección")
 }
 """)
 
-# Aventura: cada 5 estrellas +1 vida (hasta 2 más) y una estrella de poder en cada misión que no es jefe.
-prueba("aventura: estrellas dan vidas, pausa y estaciones")(r"""
+# Aventura: cada 5 estrellas se recupera 1 vida usada (o +200 puntos) y una estrella de poder en cada misión que no es jefe.
+prueba("aventura: estrellas recuperan vidas, pausa y estaciones")(r"""
 () => {
   const malo = [];
   GAME = 'robo'; const L = GL();
   const i = L.findIndex(l => l.id === 'p1'); avIniciar([{lv:L[i], i}], 'dificil', true);
-  const v0 = AV.lives; for (let k = 0; k < 4; k++) avEstrella(); if (AV.lives !== v0) malo.push('dio vida antes de 5 estrellas');
-  avEstrella(); if (AV.lives !== v0 + 1) malo.push('5 estrellas no dieron vida');
-  for (let k = 0; k < 20; k++) avEstrella(); if (AV.lives !== DIFS.dificil.vidas + 2) malo.push('el máximo de vidas debía ser ' + (DIFS.dificil.vidas + 2) + ': ' + AV.lives);
+  AV.usadas = 1; for (let k = 0; k < 4; k++) avEstrella(); if (AV.usadas !== 1) malo.push('recuperó vida antes de 5 estrellas');
+  avEstrella(); if (AV.usadas !== 0) malo.push('5 estrellas no recuperaron vida');
+  { const p0 = AV.score; for (let k = 0; k < 5; k++) avEstrella(); if (AV.usadas !== 0 || AV.score !== p0 + 200) malo.push('sin vidas usadas debía dar +200'); }
   // estrella de poder: solo donde la pone el nivel (Neón y Cielo); en los mundos de antes no se agrega
   for (const id of ['p1', 'p2', 'ca']) { const j = L.findIndex(l => l.id === id); avIniciar([{lv:L[j], i:j}], 'facil', true); if (PW.estrellas.length) malo.push('estrella de poder agregada en ' + id); }
   // pausa: el juego no avanza; y una estación de bloque nuevo no traba la aventura (no hay editor ni ▶ Seguir)

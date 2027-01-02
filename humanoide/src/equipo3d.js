@@ -1,0 +1,17 @@
+/* Lo que hay en la tarima en los retos en equipo. Los robots se dibujan solos, cada uno con su vista */
+import * as THREE from "three"; import { X, C, caja, bq, cil, pon } from "./kit3d.js"; import { grupo, cosas, cajon, malla, mat } from "./robots3d.js"; import { TECHO } from "./retosChicos.js"; import { MESA, A } from "./retos.js"; import { PUNTO, CASA, RECIBE, PARED, CARRIL, TUNEL, BOTON, VANO, CAJA2, SUBE, bandeja } from "./equipo.js";
+const marca = (E, [x, z]) => { const m = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.125, 40).rotateX(-X), new THREE.MeshBasicMaterial({ color: "#FFD23E" })); m.position.set(x, 0.004, z); E.add(m); };
+export function vistaEquipo(E) {
+  const re = grupo(E), pu = grupo(E), ca = grupo(E), toma = cosas(E);
+  { const [x, z] = CASA; pon(re, [[caja(0.32, TECHO - 0.02, 0.3, 0.012), C.crema, "mate", [x, TECHO / 2 - 0.01, z]], [caja(0.36, 0.02, 0.34, 0.006), "#2F73D9", "mate", [x, TECHO - 0.01, z]], ...[-0.08, 0.08].map((d) => [bq(0.06, 0.07, 0.006), "#5F87A3", "casco", [x + d, 0.17, z + 0.15]]), [bq(0.06, 0.1, 0.006), "#7A4A2A", "mate", [x, 0.05, z + 0.15]]]); marca(re, PUNTO); cajon(re, RECIBE, "#F2B21B"); }
+  /* pared con una puerta que se levanta y un túnel bajito */
+  const alto = 0.56, g = 0.05, ladrillo = "#C9785A", tramo = (z0, z1, y0 = 0, y1 = alto) => [caja(g, y1 - y0, z1 - z0, 0.006), ladrillo, "mate", [PARED, (y0 + y1) / 2, (z0 + z1) / 2]], t0 = CARRIL - 0.12, t1 = CARRIL + 0.12;
+  pon(pu, [tramo(-0.95, VANO[0]), tramo(VANO[1], t0), tramo(t0, t1, TUNEL), tramo(t1, 1), ...[VANO[0], VANO[1]].map((z) => [caja(0.07, alto + 0.05, 0.03, 0.006), C.oscuro, "casco", [PARED, (alto + 0.05) / 2, z]]), [caja(0.2, 0.012, 0.22, 0.004), "#8CC63F", "mate", [PARED, TUNEL, CARRIL]]]); cajon(pu, CAJA2, "#F2B21B"); pon(pu, [[cil(0.09, 0.1, 0.02), C.oscuro, "casco", [BOTON + 0.07, 0.01, CARRIL]]]);
+  const hoja = grupo(pu, [PARED, 0, 0], [[caja(0.026, alto - 0.03, VANO[1] - VANO[0] - 0.03, 0.006), "#E0A526", "casco", [0, alto / 2, (VANO[0] + VANO[1]) / 2]], ...[0.14, 0.28, 0.42].map((y) => [bq(0.03, 0.016, VANO[1] - VANO[0] - 0.05), C.oscuro, "casco", [0, y, (VANO[0] + VANO[1]) / 2]])]), boton = malla(pu, cil(0.06, 0.06, 0.03), mat("#D93A2B"), [BOTON + 0.07, 0.03, CARRIL]);
+  marca(ca, SUBE); { const q = grupo(ca, [A[0], 0, A[1]]); q.rotation.y = Math.atan2(A[0], A[1]); pon(q, [[caja(0.4, 0.035, 0.24, 0.012), C.blanco, "casco", [0, MESA.alto - 0.0175, 0.02]], [caja(0.404, 0.014, 0.244, 0.006), C.verde, "casco", [0, MESA.alto - 0.045, 0.02]], [cil(0.03, 0.03, MESA.alto - 0.05), C.acero, "metal", [0, MESA.alto / 2 - 0.02, 0.05]], [cil(0.12, 0.14, 0.03), C.oscuro, "casco", [0, 0.015, 0.05]]]); }
+  const ban = grupo(ca, [0, 0, 0], [[caja(0.36, 0.014, 0.24, 0.006), C.acero, "metal"], ...[-1, 1].flatMap((s) => [[caja(0.36, 0.03, 0.012, 0.004), C.verde, "casco", [0, 0.012, s * 0.12]], [caja(0.012, 0.03, 0.24, 0.004), C.verde, "casco", [s * 0.18, 0.012, 0]]])]);
+  return (dt, s, estado, previa, cuerpo, mano) => {
+    re.visible = estado === "relevo"; pu.visible = estado === "puerta"; ca.visible = estado === "cadena"; toma(s || previa, mano || [9, 9, 9], !s, dt); const ab = s?.abre || 0; hoja.position.y = ab * (alto - 0.06); const on = !!s?.metas?.[0]?.ok; boton.position.y = on && pu.visible ? 0.02 : 0.03; boton.material.color.set(on ? "#19A55C" : "#D93A2B");
+    if (ca.visible) { const b = bandeja(cuerpo("humanoide")); ban.visible = true; ban.position.set(b.x, b.y, b.z); ban.rotation.y = b.g; }
+  };
+}
